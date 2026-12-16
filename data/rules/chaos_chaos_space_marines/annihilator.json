@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "279e-62d4-bff1-141",
+    "name": "Annihilator",
+    "hash": "fnv1a64:01651c81a77d1eaa"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "damage",
+            "dice": "one",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

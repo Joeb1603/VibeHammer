@@ -92,7 +92,11 @@
         "Ld": 6,
         "OC": 0
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 190,
+        "hull": true
+      },
       "default_weapons": [
         "Lashing warp energies"
       ],

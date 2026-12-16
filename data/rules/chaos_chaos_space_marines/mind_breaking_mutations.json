@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7263-70e5-b424-61eb",
+    "name": "Mind-breaking Mutations (Aura)",
+    "hash": "fnv1a64:57cc1c67c74edc35"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "enemy",
+            "not_keywords": [
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

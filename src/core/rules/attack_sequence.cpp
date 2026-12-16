@@ -503,7 +503,7 @@ InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup
                                    std::span<const int> save_rolls, const AttackProfile& profile,
                                    const ModelChooser& choose_model, bool ask_when_forced,
                                    const DamageRoller& roll_damage, const FeelNoPainRoller& fnp,
-                                   const AllocationGate& zero_damage) {
+                                   const AllocationGate& zero_damage, const DamageAdjust& adjust) {
     InflictDamageResult out;
     std::vector<int> rolls(save_rolls.begin(), save_rolls.end());
     std::sort(rolls.begin(), rolls.end());  // lowest result(s) to highest result(s)
@@ -542,6 +542,7 @@ InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup
                 step.damage_roll = roll_damage(profile.damage);
                 d = step.damage_roll->value;
             }
+            if (adjust && d > 0) d = adjust(target, chosen, d);  // M164 (D-170): as allocated to this model
             step.damage = resolve_damage(target, chosen, d, fnp,  // M104: 24.12 per wound of the attack's D
                                          attack_wound_origin(profile, false));  // D-144 follow-up
             out.models_destroyed += step.damage->destroyed ? 1 : 0;

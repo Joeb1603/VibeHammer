@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2078-97ce-8793-3382",
+    "name": "Attached Unit",
+    "hash": "fnv1a64:c65fbd952a5b28c2"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "bodyguard_lists"
+        }
+      ]
+    }
+  ]
+}

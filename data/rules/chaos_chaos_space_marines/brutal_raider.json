@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "beed-356b-2fec-2c2a",
+    "name": "Brutal Raider",
+    "hash": "fnv1a64:7136e9c31ee52517"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "this_model",
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

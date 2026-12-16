@@ -14,7 +14,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|
-| 10476 | 731 | 193 | 3 | 9549 | 0 | 4845 | 74 |
+| 10509 | 731 | 312 | 6 | 9460 | 0 | 4865 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -27,14 +27,14 @@ Applied / rules, by kind.
 |---|---|---|---|---|---|---|---|
 | `data/catalogues/aeldari_craftworlds.json` | 0 / 8 | 0 / 125 | 0 / 4 | 1 / 22 | 0 / 52 | 0 / 78 | 14 / 16 |
 | `data/catalogues/aeldari_drukhari.json` | 0 / 7 | 0 / 80 | 0 / 2 | 0 / 10 | 0 / 30 | 0 / 45 | 12 / 12 |
-| `data/catalogues/chaos_chaos_daemons.json` | 2 / 19 | 4 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
-| `data/catalogues/chaos_chaos_knights.json` | 1 / 18 | 0 / 174 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
-| `data/catalogues/chaos_chaos_space_marines.json` | 2 / 19 | 4 / 256 | 0 / 2 | 17 / 19 | 59 / 62 | 83 / 93 | 21 / 21 |
-| `data/catalogues/chaos_death_guard.json` | 0 / 7 | 0 / 120 | 0 / 0 | 0 / 9 | 0 / 28 | 0 / 45 | 15 / 15 |
-| `data/catalogues/chaos_emperors_children.json` | 0 / 8 | 0 / 108 | 0 / 0 | 0 / 11 | 0 / 34 | 0 / 51 | 17 / 17 |
-| `data/catalogues/chaos_thousand_sons.json` | 0 / 11 | 0 / 121 | 0 / 2 | 0 / 9 | 0 / 30 | 0 / 45 | 17 / 17 |
-| `data/catalogues/chaos_titanicus_traitoris.json` | 0 / 17 | 0 / 164 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
-| `data/catalogues/chaos_world_eaters.json` | 0 / 9 | 0 / 116 | 0 / 0 | 0 / 8 | 0 / 26 | 0 / 39 | 16 / 16 |
+| `data/catalogues/chaos_chaos_daemons.json` | 2 / 19 | 28 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
+| `data/catalogues/chaos_chaos_knights.json` | 1 / 18 | 9 / 174 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
+| `data/catalogues/chaos_chaos_space_marines.json` | 2 / 20 | 90 / 266 | 2 / 2 | 17 / 19 | 59 / 62 | 83 / 93 | 21 / 21 |
+| `data/catalogues/chaos_death_guard.json` | 0 / 7 | 0 / 126 | 0 / 0 | 0 / 9 | 0 / 28 | 0 / 45 | 15 / 15 |
+| `data/catalogues/chaos_emperors_children.json` | 0 / 8 | 0 / 110 | 0 / 0 | 0 / 11 | 0 / 34 | 0 / 51 | 17 / 17 |
+| `data/catalogues/chaos_thousand_sons.json` | 0 / 11 | 0 / 129 | 0 / 2 | 0 / 9 | 0 / 30 | 0 / 45 | 17 / 17 |
+| `data/catalogues/chaos_titanicus_traitoris.json` | 0 / 17 | 1 / 164 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
+| `data/catalogues/chaos_world_eaters.json` | 0 / 9 | 0 / 122 | 0 / 0 | 0 / 8 | 0 / 26 | 0 / 39 | 16 / 16 |
 | `data/catalogues/genestealer_cults.json` | 3 / 14 | 0 / 96 | 0 / 4 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
 | `data/catalogues/imperium_adepta_sororitas.json` | 0 / 14 | 0 / 166 | 0 / 13 | 0 / 9 | 0 / 25 | 0 / 36 | 21 / 21 |
 | `data/catalogues/imperium_adeptus_custodes.json` | 0 / 19 | 0 / 135 | 0 / 14 | 0 / 13 | 0 / 29 | 0 / 41 | 27 / 27 |

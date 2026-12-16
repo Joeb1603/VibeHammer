@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "683f-bfb2-f8d0-c39e",
+    "name": "Warptime (Psychic)",
+    "hash": "fnv1a64:24b102b98f028b52"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

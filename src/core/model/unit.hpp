@@ -153,6 +153,10 @@ struct UnitPhaseFlags {
     // cleared on leaving each End of Phase step. JSON omitted when empty.
     std::vector<std::string> rules_used;
     std::vector<std::string> rules_passed;
+    // M164 (D-170): the unit's attacks destroyed one or more enemy units this phase (a record's "this_phase":
+    // ["destroyed_unit"]: Warp Strike, Soul Eater). Recorded only with a record in play that reads it; cleared on leaving
+    // each End of Phase step. JSON omitted when false.
+    bool destroyed_unit = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

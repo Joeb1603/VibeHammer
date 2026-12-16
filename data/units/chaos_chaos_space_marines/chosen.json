@@ -503,5 +503,218 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 140
+      },
+      {
+        "min_models": 6,
+        "points": 280
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chosen w/ boltgun",
+        "fixed": [
+          "Bolt pistol",
+          "Boltgun",
+          "Accursed weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ boltgun and plasma pistol",
+        "fixed": [
+          "Plasma pistol",
+          "Accursed weapon",
+          "Boltgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ combi-weapon and bolt pistol",
+        "fixed": [
+          "Accursed weapon",
+          "Bolt pistol",
+          "Combi-weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ paired accursed weapons and plasma pistol",
+        "fixed": [
+          "Plasma pistol",
+          "Paired accursed weapons"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ power fist and bolt pistol",
+        "fixed": [
+          "Boltgun",
+          "Bolt pistol",
+          "Power fist"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ combi-weapon and plasma pistol",
+        "fixed": [
+          "Accursed weapon",
+          "Plasma pistol",
+          "Combi-weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ paired accursed weapons and bolt pistol",
+        "fixed": [
+          "Bolt pistol",
+          "Paired accursed weapons"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen w/ power fist and plasma pistol",
+        "fixed": [
+          "Boltgun",
+          "Plasma pistol",
+          "Power fist"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chosen Champion",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Bolt Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Boltgun and Accursed Weapon",
+            "default": "Boltgun and Accursed weapon",
+            "options": [
+              {
+                "name": "Boltgun and Accursed weapon",
+                "weapons": [
+                  "Boltgun",
+                  "Accursed weapon"
+                ]
+              },
+              {
+                "name": "Boltgun and Power fist",
+                "weapons": [
+                  "Boltgun",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Combi-weapon and Accursed weapon",
+                "weapons": [
+                  "Combi-weapon",
+                  "Accursed weapon"
+                ]
+              },
+              {
+                "name": "Combi-weapon and Power fist",
+                "weapons": [
+                  "Combi-weapon",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Paired accursed weapons",
+                "weapons": [
+                  "Paired accursed weapons"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "weapons": [
+          "Combi-weapon"
+        ],
+        "max": 4
+      },
+      {
+        "weapons": [
+          "Combi-weapon"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "weapons": [
+          "Paired accursed weapons"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Power fist"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

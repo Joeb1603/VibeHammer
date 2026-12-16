@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a3ab-ed12-fa70-2042",
+    "name": "Malevolent Locus (Aura)",
+    "hash": "fnv1a64:1be82e7bac6f976a"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        }
+      ]
+    }
+  ]
+}

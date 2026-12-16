@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1780-25b8-ce0b-898d",
+    "name": "Faithful Flock",
+    "hash": "fnv1a64:eb2a33caf1728356"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Cult Demagogue"
+          ]
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 5
+          }
+        }
+      ]
+    }
+  ]
+}

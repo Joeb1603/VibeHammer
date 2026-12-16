@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9030-f62d-417-fc92",
+    "name": "Infused with the Blessings of Nurgle",
+    "hash": "fnv1a64:9b24481dd4db422d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "T",
+            "subtract": 1,
+            "not_cumulative": 1
+          }
+        }
+      ]
+    }
+  ]
+}

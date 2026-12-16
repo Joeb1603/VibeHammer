@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "46e1-2159-7c26-9105",
+    "name": "Spirit Thief",
+    "hash": "fnv1a64:0730aacd52c8a2ec"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "VEHICLE"
+              ],
+              "visible": true
+            },
+            "count": 1,
+            "as": "spirit_thief"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "HERETIC ASTARTES"
+                ]
+              },
+              "target": {
+                "selected": "spirit_thief"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

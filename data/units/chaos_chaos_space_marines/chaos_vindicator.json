@@ -90,7 +90,12 @@
         "Ld": 6,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 75,
+        "length_mm": 115,
+        "hull": true
+      },
       "default_weapons": [
         "Demolisher cannon",
         "Armoured tracks"

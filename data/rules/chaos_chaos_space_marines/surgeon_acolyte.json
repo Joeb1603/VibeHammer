@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cd9c-96e7-6dcb-bedf",
+    "name": "Surgeon Acolyte",
+    "hash": "fnv1a64:38048ff667319655"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "attack_allocated",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Fabius Bile"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "set": 0,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

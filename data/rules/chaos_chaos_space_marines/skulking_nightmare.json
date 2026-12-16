@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9573-8b24-3796-d9d9",
+    "name": "Skulking Nightmare",
+    "hash": "fnv1a64:47e6aee503c30c45"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "near": {
+          "within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "INFANTRY"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "29f9-fc47-787e-d9d3",
+    "name": "Scuttling Walker",
+    "hash": "fnv1a64:89e967cf816ae61e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance",
+              "fall_back"
+            ],
+            "models": {
+              "not_keywords": [
+                "TITANIC"
+              ]
+            },
+            "terrain": "all",
+            "desperate_escape": "passed"
+          }
+        }
+      ]
+    }
+  ]
+}

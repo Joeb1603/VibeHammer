@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cb66-af7-2cca-1c85",
+    "name": "Fiery Faith",
+    "hash": "fnv1a64:0c06b43f1cbb823f"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "leadership",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

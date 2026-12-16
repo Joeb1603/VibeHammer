@@ -1659,8 +1659,11 @@ class ListReader:
             if self.dropped_constraint(c):
                 continue
             # M136 (D-138): an EPIC HERO's "max 1" is scoped to the roster: one army, so the same limit.
-            if (c.get("field") == "selections" and c.get("scope") in ("force", "roster") and c.get("type") == "max"
-                    and copies_id is None):
+            # M164 (D-170): or scoped to the entry's parent (the force it is selected in: Chaos Spawn), counting the
+            # unit's own selections only.
+            if (c.get("field") == "selections" and c.get("type") == "max" and copies_id is None
+                    and (c.get("scope") in ("force", "roster")
+                         or (c.get("scope") == "parent" and not c.get("includeChildSelections")))):
                 copies_id, copies = c.get("id"), int(float(c["value"]))
             else:
                 self.fail(u.name, f"constraint {c}")
@@ -1703,6 +1706,12 @@ class ListReader:
             self.check_unit_children(u)
 
         wargear = [self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
+        # M164 (D-170): a bracket for more models than the composition allows can't be reached (Obliterators' 3 models
+        # at 360, the unit now 2 models): left out, with a note.
+        for b in [b for b in brackets if b["min_models"] > comp_max]:
+            print(f"note: D-079: {u.name}: size bracket {b} is above the composition's {comp_max} models; left out "
+                  "(D-170)", file=sys.stderr)
+        brackets = [b for b in brackets if b["min_models"] <= comp_max]
         points = [{"min_models": comp_min, "points": base}] + sorted(brackets, key=lambda b: b["min_models"])
         if any(a["min_models"] >= b["min_models"] for a, b in zip(points, points[1:])) or \
                 points[-1]["min_models"] > comp_max:
@@ -1782,7 +1791,8 @@ class ListReader:
                         and c.get("type") in ("min", "max")):
                     self.fail(where, f"constraint {c}")
             for mod in m.mods:
-                if not self.dropped_modifier(mod) and not self.model_error_group(mod, m, mt["max"]):
+                if not self.dropped_modifier(mod) and not self.model_error_group(mod, m, mt["max"]) \
+                        and not self.per_models_error(mod, m, None, where):
                     self.fail(where, f"modifier {mod}")
             self.check_modgroups(m, where)
         fixed, slots, places = [], [], []   # places: per fixed weapon or slot, the entries each choice gives
@@ -1973,7 +1983,8 @@ class ListReader:
             else:
                 self.fail(where, f"constraint {c}")
         for m in e.mods:
-            if m.get("field") not in handled and not self.dropped_modifier(m):
+            if m.get("field") not in handled and not self.dropped_modifier(m) \
+                    and not self.per_models_error(m, e, model, where):
                 self.fail(where, f"modifier {m}")
         self.check_modgroups(e, where)
 
@@ -2054,6 +2065,55 @@ class ListReader:
             return False
         self.add_unit_limit({"model_type": model.name, "max": own_max,
                              "below_models": {"models": int(float(lt[0]["value"])), "max": int(float(gt[0]["value"]))}})
+        return True
+
+    def unit_like_scope(self, scope) -> bool:
+        """M164 (D-170): the unit itself, by its id, "unit", or an entry or link of the same name (BSData scopes a
+        count to the shared entry or to the link that reaches it)."""
+        if self.unit_scope(scope):
+            return True
+        n = self.idx.by_id.get(scope)
+        return isinstance(n, dict) and n.get("name") == self.unit.name and n.get("type") not in ("model", "upgrade")
+
+    def per_models_error(self, m: dict, target: LNode, model: LNode | None, where: str) -> bool:
+        """M164 (D-170): 'add error' worded "Max N <x> per M models", its condition groups (one "and", or an "or" of
+        them) each "fewer than T models and more than K of <x>" with K = N x ((T - 1) / M): a unit limit of N per M
+        models on <x>, the model type or the weapon `target` is. Any other wording or count is not read."""
+        if m.get("field") != "error" or m.get("type") != "add" or m.get("conditions") or m.get("repeats"):
+            return False
+        words = re.fullmatch(r"Max (\d+) .+ per (\d+) models", str(m.get("value", "")))
+        groups = m.get("conditionGroups", [])
+        if not words or len(groups) != 1:
+            return False
+        n, per = int(words.group(1)), int(words.group(2))
+        g = groups[0]
+        ands = [g] if g.get("type") == "and" else g.get("conditionGroups", []) if g.get("type") == "or" else []
+        if not ands or (g.get("type") == "or" and g.get("conditions")):
+            return False
+        for a in ands:
+            conds = a.get("conditions", [])
+            if a.get("type") != "and" or a.get("conditionGroups") or a.get("localConditionGroups") or len(conds) != 2:
+                return False
+            lt = [c for c in conds if c.get("type") == "lessThan" and c.get("childId") == "model"
+                  and self.unit_like_scope(c.get("scope")) and c.get("field") == "selections"]
+            gt = [c for c in conds if c.get("type") == "greaterThan" and c.get("childId") == target.id
+                  and self.unit_like_scope(c.get("scope")) and c.get("field") == "selections"]
+            if len(lt) != 1 or len(gt) != 1:
+                return False
+            t, k = int(float(lt[0]["value"])), int(float(gt[0]["value"]))
+            if k != n * ((t - 1) // per):
+                return False
+        if target.type == "model":
+            limit = {"model_type": target.name}
+        elif target.weapon() and model is not None:
+            name = self.wname(model, target)
+            if any(key[1] == target.id for key in self.renames) or self.carriers.get(name, set()) - {target.id}:
+                return False
+            limit = {"weapons": [name]}
+        else:
+            return False
+        limit.update({"max": 0, "per_models": {"models": per, "add": n}})
+        self.add_unit_limit(limit)
         return True
 
     def add_unit_limit(self, limit: dict) -> None:

@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "980d-c80a-19b2-f641",
+    "name": "Gift of Chaos (Psychic)",
+    "hash": "fnv1a64:f09dcb201d7d0bb2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "has_shot",
+          "has_fought"
+        ],
+        "bearer": true
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "psychic": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "leadership",
+            "units": "selected",
+            "fail": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3",
+                  "psychic": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -419,7 +419,17 @@ or by a stratagem for the battle, a Charge roll's modifier per unit (`"per"`, `"
 (`"against"`, `"not_cumulative": "negative"`), a charge after a Rapid Disembark, `attack_allocated` for the bearer's unit,
 a rider in an aura, a TARGET of up to N units without an aura, and a selection of up to N units by battle size
 (`ArmyRulesState::strike_force`, written only when a record reads it; `SelectRuleTargets::up_to`); a replay with a
-Desperate Pact (`tests/replays/m163_chaos_cult.json`); saves and replays keep format 8. The finished milestones are in
+Desperate Pact (`tests/replays/m163_chaos_cult.json`); saves and replays keep format 8.
+M164 wrote the Chaos Space Marines' datasheet abilities (D-170): 85 records (the datasheets' and their wargear's
+abilities, the hull datasheets' too, the Crucible's champions, Karanak's Pack Leader, the bodyguard sentences as the
+hand-written `bodyguard_lists`; Brutal Example, Malign Sacrifice, Raider's Due, Mutated Bodyguard and Crown of Worms
+wait for M168), each tested as `AR_<Rule>`, with the forms they needed: `"led"` and `"chosen"` filter parts, a unit that
+destroyed a unit this phase (`UnitPhaseFlags::destroyed_unit`), a trigger's `"if": {"unit": ...}`, `"who": "trigger"`
+(the unit that targeted the rule's model), `"units": "self"` on ends_move, a selection's `"once_each"`, a Leadership
+re-roll, a step's `"if_option"`, D halved as an attack is allocated (`record_damage_adjust`), an optional rule just
+after another rule (`WindowTiming::AfterRuleUsed`) and `"armed"` models, and a support unit leads too (19.01); four
+sourced hull footprints (awaiting the user's spot-check) and list building for Chaos Spawn, Obliterators and Chosen; a
+replay with Unholy Bloodshed (`tests/replays/m164_unholy_bloodshed.json`); saves and replays keep format 8. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -941,6 +951,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   option set by the test step in `engine/triggered_rules.cpp`), `RecordSelect::count_strike_force` / `up_to` with
   `ArmyRulesState::strike_force` (set by `add_army_rules`). A new condition or count is one of these parts, never code
   keyed on a rule's name.
+- M164's forms (D-170): `RecordUnitFilter`'s `led`, `chosen_as` / `chosen_option` and `armed_with` / `armed_at_least`
+  (read by `state_holds` and `model_matches`), `RecordEvent::DestroyedUnit` (`RuleRecord::reads_destroyed_unit`),
+  `RecordOn::unit_if` and `self`, `RecordWho::Trigger` (the trigger's `about` unit), `RecordSelect::once_each`
+  (`select_candidates`), `RecordRoll::Leadership` (`record_leadership_reroll`, read by the rule test step),
+  `RecordEffect::step_option` with `RuleResolution::chosen`, an allocated attack's D modifier (`record_allocated_damage`,
+  `record_damage_adjust`, passed to `inflict_damage` as its `DamageAdjust`), `WindowTiming::AfterRuleUsed`, and the
+  hand-written `kBodyguardLists`. A new condition, subject or trigger key is one of these parts, never code keyed on a
+  rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

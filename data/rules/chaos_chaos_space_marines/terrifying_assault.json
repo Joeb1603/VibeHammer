@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "acb5-dbf2-e3a6-ad94",
+    "name": "Terrifying Assault",
+    "hash": "fnv1a64:b471e069f89e2842"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -60,6 +60,8 @@ struct RuleResolution {
     std::optional<bool> test_passed;
     int test_result = 0;
     std::optional<ModelId> healed_model;
+    // M164 (D-170): the option its choice step chose (0-based), read by a later step's "if_option".
+    std::optional<std::uint32_t> chosen;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

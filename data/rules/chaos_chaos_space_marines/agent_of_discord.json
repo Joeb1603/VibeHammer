@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f399-fe33-375b-d1a2",
+    "name": "Agent of Discord (Aura)",
+    "hash": "fnv1a64:7f70767d45b014c2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "enemy",
+          "within_in": 12
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": 1,
+            "opponent": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -732,8 +732,33 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      p95 0.26-0.72 s, max 9.7 s (Chaos Cult). The first run found Fellhammer's games throwing: the bot's hazard and
      mortal-wound sums kept a stratagem's Feel No Pain grant on the scratch copy they inflict wounds on, so core asked for
      a roll none gave; the copy now drops it (D-169 section 4, `M163_Odds`).
-8. **M164: the Chaos Space Marines' datasheet abilities** (high), and its 6 hull datasheets (sourced footprints, the
-   user's spot-check); a fetch-tool pass so its 13 datasheets without list building get it (D-163 section 3).
+8. **M164: the Chaos Space Marines' datasheet abilities** (high). ✅ Done: D-170. And its 6 hull datasheets (sourced
+   footprints, the user's spot-check); a fetch-tool pass so its 13 datasheets without list building get it (D-163
+   section 3).
+   - Acceptance: a record per text in `data/rules/chaos_chaos_space_marines/` with the vocabulary of D-164-D-169 (a text
+     no block fits waits for M168, or the milestone D-166/D-167 names, or becomes a named hand-written block), each
+     tested (`AR_<Rule>`) and worded by the client without raw JSON (`M164_Cards`); the coverage report regenerated;
+     with army rules off every game byte for byte as before (the identity set); the bot measured with army rules on
+     (against the stock Tyranid Strike Force list); a replay; the full `ctest`.
+   - Results: 85 records (81 of the survey's rows, and four of the hull datasheets' abilities, which reach the inventory
+     once their footprints load: Destructor, Annihilator, Malevolent Locus and Assault Ramp; the survey gained rows
+     550-556 for them, Siege Shield, Malign Cover and Fortification waiting for M168), each tested (`AR_<Rule>`,
+     `D170_*`) and worded by the client (`M164_Cards`); Brutal Example, Malign Sacrifice, Raider's Due, Mutated
+     Bodyguard and Crown of Worms wait for M168. The forms they needed are D-170 section 2; a support unit now leads too
+     (19.01: Master of Executions' Warp-sighted Butcher). Four hull footprints sourced for the user's spot-check (the
+     Chaos Land Raider, both Predators and the Noctilith Crown; the Vindicator on the Rhino hull, own decision); the
+     Lord of Skulls has no sourced width and stays unloadable. List building for Chaos Spawn, Obliterators and Chosen
+     (and, by the same form, the Venatari and the Sanguinor); the other ten wait for M168 with their reasons. The
+     coverage report: 312 rules by records, 988 datasheets load (972 before), 539 with list building (516). A replay
+     with a Dark Pact then Unholy Bloodshed (`m164_unholy_bloodshed.json`). The full `ctest`: 3,651 tests, 9 failing
+     on the first run (counts of before M164, a refusal's wording, the survey's rows, and arena tests run while a
+     record was being edited), each fixed or re-run green. The identity set: the thirteen runs at 40 games and the
+     matrix at 75 identical to the M163 binary line for line (595 of 595), and the seven army-rules runs (315 games)
+     too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`).
+     The bot with army rules on (Release arena, the stock CSM Strike Force list with a Defiler, Possessed, Warp Talons,
+     a Helbrute, Chaos Spawn, a Master of Executions, a Dark Apostle and a Sorcerer against the stock Tyranid Strike
+     Force list, 3 games with each side first): won 3 of 6 (all three as the second player); every game finished clean
+     (no rejected, reverted or fallback action), decision p95 0.46-0.50 s, max 3.5 s.
 9. **M165: the Tyranids' detachments** (high). The 9 left.
 10. **M166: the Tyranids' datasheet abilities and shared rules** (high), the 3 hulls, and [HARPOONED]; Crucible out
     (answer 5); a fetch-tool pass so its 18 datasheets without list building get it (D-163 section 3).

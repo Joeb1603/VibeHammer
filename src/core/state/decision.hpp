@@ -84,6 +84,9 @@ enum class WindowTiming : std::uint8_t {
     StartOfMoveUnits,     // the start of the Move Units step (app 09.02.03: its Reinforcements step)
     AfterTest,            // a unit took a Battle-shock or Leadership test (08.03, 01.06, 01.07)
     AfterTargeted,        // a unit was selected as a target of an enemy unit's attacks (10.02, 12.04)
+    // M164 (D-170): a unit used a rule (a Dark Pact), for an optional rule triggered by it ("once per battle, when this
+    // unit makes a Dark Pact, ...": Unholy Bloodshed).
+    AfterRuleUsed,
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name

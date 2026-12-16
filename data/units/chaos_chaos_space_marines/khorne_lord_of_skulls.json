@@ -183,5 +183,75 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 450
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 25
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Khorne Lord of Skulls",
+        "fixed": [
+          "Great cleaver of Khorne"
+        ],
+        "slots": [
+          {
+            "name": "Hades gatling cannon",
+            "default": "Hades gatling cannon",
+            "options": [
+              {
+                "name": "Hades gatling cannon",
+                "weapons": [
+                  "Hades gatling cannon"
+                ]
+              },
+              {
+                "name": "Skullhurler",
+                "weapons": [
+                  "Skullhurler"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Gorestorm cannon",
+            "default": "Gorestorm cannon",
+            "options": [
+              {
+                "name": "Gorestorm cannon",
+                "weapons": [
+                  "Gorestorm cannon"
+                ]
+              },
+              {
+                "name": "Daemongore cannon",
+                "weapons": [
+                  "Daemongore cannon"
+                ]
+              },
+              {
+                "name": "Ichor cannon",
+                "weapons": [
+                  "Ichor cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

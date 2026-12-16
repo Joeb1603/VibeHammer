@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "287f-7d48-59cf-dc1e",
+    "name": "Sacrificial Dagger",
+    "hash": "fnv1a64:0cc245ec92b1f243"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_shoot",
+          "selected_to_fight"
+        ]
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "for": "phase",
+      "do": [
+        {
+          "mortal_wounds": {
+            "dice": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "psychic": true
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "psychic": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

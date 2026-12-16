@@ -101,6 +101,10 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D153_Replay.DISABLED_RegenerateM151Replay
 # and m162_marks_of_chaos.json (army rules on: Pactbound Zealots, a CHAOS UNDIVIDED unit's Profane Zeal, seed 162) (M162):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D168_Replay.DISABLED_RegenerateM162Replay
+# and m163_chaos_cult.json (army rules on: Chaos Cult, a Desperate Pact) (M163):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D169_Replay.DISABLED_RegenerateM163Replay
+# and m164_unholy_bloodshed.json (army rules on: Possessed, a Dark Pact then Unholy Bloodshed, seed 164) (M164):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D170_Replay.DISABLED_RegenerateM164Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -447,3 +451,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   Zealots detachment: CHAOS UNDIVIDED Legionaries (the mark, format 2's unit `"mark"`, read into the unit's keywords)
   against ten Termagants, seed 162: the faction stratagem Profane Zeal just after they are selected to shoot (its
   TARGET a CHAOS UNDIVIDED unit), then their boltguns at the Termagants; it stops as the Charge phase starts.
+- M164 (D-170): no format change. New: `m164_unholy_bloodshed.json` (`D170_Replay`), army rules on: five Possessed
+  engaged with ten Termagants from the start, with the stock CSM list's records and the Possessed's own, seed 164: a
+  Dark Pact just after they are selected to fight, then their datasheet ability Unholy Bloodshed (a `UseRule` in the
+  new window just after the pact, `AfterRuleUsed`); it stops as side A's Fight phase ends. It uses rules in windows,
+  so `D095_Closure` checks it paced only.

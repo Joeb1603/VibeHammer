@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cd9c-96e7-6dcb-bedf",
+    "name": "Enhanced Warriors",
+    "hash": "fnv1a64:8db028d15b04fab3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1,
+        "if": {
+          "unit": {
+            "led": true
+          }
+        }
+      },
+      "who": "unit",
+      "for": "battle",
+      "models": {
+        "bodyguard": true
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

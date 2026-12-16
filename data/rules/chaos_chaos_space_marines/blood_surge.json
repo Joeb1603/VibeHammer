@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3832-4208-11e9-ca22",
+    "name": "Blood Surge",
+    "hash": "fnv1a64:5a8ea9a598780592"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6+2",
+            "if": "model_destroyed"
+          }
+        }
+      ]
+    }
+  ]
+}

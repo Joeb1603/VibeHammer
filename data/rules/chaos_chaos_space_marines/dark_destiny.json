@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "76b4-a2c4-208e-ceb9",
+    "name": "Dark Destiny",
+    "hash": "fnv1a64:7d37258ddf9a884c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts",
+        "if": {
+          "passed": true,
+          "result_at_least": 7
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

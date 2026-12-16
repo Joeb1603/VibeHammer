@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d9e3-8baf-128f-6389",
+    "name": "Lord of Badab (Aura)",
+    "hash": "fnv1a64:79a70a74d292d09b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "INFANTRY"
+            ],
+            "not_keywords": [
+              "DAMNED"
+            ],
+            "battle_shocked": false
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

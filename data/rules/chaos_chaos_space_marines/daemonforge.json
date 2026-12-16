@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "29f9-fc47-787e-d9d3",
+    "name": "Daemonforge",
+    "hash": "fnv1a64:87c206adb0cd620b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts"
+      },
+      "who": "this_model",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "23aa-b45a-6d5d-e92b",
+    "name": "Howling Horde",
+    "hash": "fnv1a64:568724a34a6b226e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6",
+            "if": "model_destroyed"
+          }
+        }
+      ]
+    }
+  ]
+}

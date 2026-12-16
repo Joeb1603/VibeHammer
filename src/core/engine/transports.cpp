@@ -414,11 +414,13 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     const bool shocked = d.mode == DisembarkMode::Combat || d.mode == DisembarkMode::Emergency;
     if (d.mode != DisembarkMode::Tactical) unit.turn_flags.cannot_charge = true;  // not eligible to declare a charge
     // M163 (D-169): Raid Leader: a Rapid Disembark from a TRANSPORT that made a Normal move this turn (not its ingress
-    // move: set up this turn) leaves the unit eligible to declare a charge.
+    // move: set up this turn) leaves the unit eligible to declare a charge. M164 (D-170): Assault Ramp: the transport's
+    // own record does so for each unit disembarking from it.
     if (d.mode == DisembarkMode::Rapid && records_in_play(state)) {
         const Unit* transport = state.find_unit(d.transport);
         if (transport != nullptr && !transport->turn_flags.set_up_this_turn &&
-            record_charges_after_rapid_disembark(state, unit)) {
+            (record_charges_after_rapid_disembark(state, unit) ||
+             record_charges_after_rapid_disembark(state, *transport))) {
             unit.turn_flags.cannot_charge = false;
         }
     }

@@ -5,8 +5,8 @@
   "totals": {
     "datasheets": 1086,
     "converted": 1086,
-    "loads": 972,
-    "list_building": 516,
+    "loads": 988,
+    "list_building": 539,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
@@ -14,15 +14,15 @@
     "excluded_missing": 0,
     "refused_profiles": 13,
     "unreadable_abilities": 14,
-    "data_absences": 114,
+    "data_absences": 98,
     "gaps": 0,
     "sizeless": {
-      "sourced": 14,
-      "unsourced": 112
+      "sourced": 30,
+      "unsourced": 96
     },
-    "without_list_building_reported": 456,
+    "without_list_building_reported": 449,
     "points_crosscheck": {
-      "agree": 515,
+      "agree": 538,
       "differ": 0,
       "not_in_wahapedia": 1
     }
@@ -72,7 +72,7 @@
       "excluded_missing": 0,
       "converted": 107,
       "loads": 100,
-      "list_building": 67,
+      "list_building": 68,
       "not_converted": 0,
       "written_here": 0
     },
@@ -103,8 +103,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 147,
-      "loads": 134,
-      "list_building": 91,
+      "loads": 139,
+      "list_building": 99,
       "not_converted": 0,
       "written_here": 61
     },
@@ -119,8 +119,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 69,
-      "loads": 59,
-      "list_building": 39,
+      "loads": 62,
+      "list_building": 42,
       "not_converted": 0,
       "written_here": 39
     },
@@ -135,8 +135,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 56,
-      "loads": 50,
-      "list_building": 31,
+      "loads": 51,
+      "list_building": 33,
       "not_converted": 0,
       "written_here": 26
     },
@@ -151,8 +151,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 68,
-      "loads": 59,
-      "list_building": 42,
+      "loads": 63,
+      "list_building": 46,
       "not_converted": 0,
       "written_here": 38
     },
@@ -183,8 +183,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 63,
-      "loads": 54,
-      "list_building": 33,
+      "loads": 57,
+      "list_building": 37,
       "not_converted": 0,
       "written_here": 33
     },
@@ -232,7 +232,7 @@
       "excluded_missing": 0,
       "converted": 93,
       "loads": 81,
-      "list_building": 43,
+      "list_building": 44,
       "not_converted": 0,
       "written_here": 32
     },
@@ -328,7 +328,7 @@
       "excluded_missing": 0,
       "converted": 157,
       "loads": 140,
-      "list_building": 64,
+      "list_building": 65,
       "not_converted": 0,
       "written_here": 14
     },
@@ -4094,18 +4094,17 @@
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Land Raider' model type 'Chaos Land Raider': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Chaos Land Raider': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Chaos Land Raider': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 12 Heretic Astartes Infantry (excluding O'; written as transport_text (D-139)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_chaos_space_marines/chaos_lord.json",
@@ -4161,17 +4160,16 @@
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Annihilator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Annihilator': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_chaos_space_marines/chaos_predator_destructor.json",
@@ -4180,17 +4178,16 @@
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Destructor' model type 'Chaos Predator Destructor': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Destructor': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Destructor' model type 'Chaos Predator Destructor' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Destructor': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_chaos_space_marines/chaos_rhino.json",
@@ -4216,16 +4213,10 @@
       "id": "7263-70e5-b424-61eb",
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "note: D-079: Chaos Spawn: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Chaos Spawn: constraint {'id': 'c7fb-1fe5-6958-8464', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: Chaos Spawn: modifier {'field': 'c7fb-1fe5-6958-8464', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'd62d-db22-4893-4bc0', 'childName': '1. Incursion (1000 Point limit)', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'type': 'atLea",
-        "warning: D-079: 'Chaos Spawn': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Chaos Spawn: constraint {'id': 'c7fb-1fe5-6958-8464', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}"
+      "notes": []
     },
     {
       "path": "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
@@ -4245,17 +4236,16 @@
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Vindicator' model type 'Chaos Vindicator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Vindicator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Vindicator' model type 'Chaos Vindicator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Vindicator': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_chaos_space_marines/chosen.json",
@@ -4263,16 +4253,10 @@
       "id": "4e85-615b-5d49-dfa4",
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Chosen/Chosen w/ combi-weapon and bolt pistol/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '4e85-6",
-        "warning: D-079: Chosen/Chosen w/ combi-weapon and plasma pistol/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '4e85",
-        "warning: D-079: Chosen/Chosen Champion/Wargear/Boltgun and Accursed Weapon/Boltgun and accursed weapon/Boltgun/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections',",
-        "warning: D-079: 'Chosen': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Chosen/Chosen w/ combi-weapon and bolt pistol/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '4e85-6"
+      "notes": []
     },
     {
       "path": "data/units/chaos_chaos_space_marines/cultist_firebrand.json",
@@ -4551,8 +4535,6 @@
         "warning: D-079: Khorne Berzerkers/Berzerker w/ chainblade and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'sele",
         "warning: D-079: Khorne Berzerkers/Berzerker w/ eviscerator and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name",
         "warning: D-079: Khorne Berzerkers/Berzerker w/ eviscerator and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'sel",
-        "warning: D-079: Khorne Berzerkers/Berzerker w/ eviscerator and plasma pistol/Khornate eviscerator: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 Khornate eviscerator per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model',",
-        "warning: D-079: Khorne Berzerkers/Berzerker w/ eviscerator and bolt pistol/Khornate eviscerator: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 Khornate eviscerator per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', '",
         "warning: D-079: 'Khorne Berzerkers': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Khorne Berzerkers/Icon of Khorne: a unit-level entry"
@@ -4571,11 +4553,7 @@
       },
       "notes": [
         "warning: 'Khorne Lord of Skulls': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Khorne Lord of Skulls' model type 'Khorne Lord of Skulls' has a missing max, base or profile; the engine's loader will refuse this file",
-        "note: D-079: Khorne Lord of Skulls: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Khorne Lord of Skulls: constraint {'id': '2094-1b2f-fef4-0276', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: Khorne Lord of Skulls: modifier {'field': '2094-1b2f-fef4-0276', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'd62d-db22-4893-4bc0', 'childName': '1. Incursion (1000 Point limit)', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'typ",
-        "warning: D-079: 'Khorne Lord of Skulls': no list_building written (unrecognised data above)"
+        "warning: 'Khorne Lord of Skulls' model type 'Khorne Lord of Skulls' has a missing max, base or profile; the engine's loader will refuse this file"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -4691,17 +4669,16 @@
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Noctilith Crown' model type 'Noctilith Crown': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Noctilith Crown': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Noctilith Crown' model type 'Noctilith Crown' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Noctilith Crown': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_chaos_space_marines/noise_marines.json",
@@ -4720,14 +4697,12 @@
       "id": "2311-fa63-364-22a3",
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Obliterators: size brackets [{'min_models': 2, 'points': 160}, {'min_models': 3, 'points': 360}] don't fit 2-2 models",
-        "warning: D-079: 'Obliterators': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Obliterators: size brackets [{'min_models': 2, 'points': 160}, {'min_models': 3, 'points': 360}] don't fit 2-2 models"
+        "note: D-079: Obliterators: size bracket {'min_models': 3, 'points': 360} is above the composition's 2 models; left out (D-170)"
+      ]
     },
     {
       "path": "data/units/chaos_chaos_space_marines/plague_marines.json",
@@ -4740,10 +4715,6 @@
       },
       "notes": [
         "warning: D-079: Plague Marines/Special weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue':",
-        "warning: D-079: Plague Marines/Plague Marine w/ bubotic weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True",
-        "warning: D-079: Plague Marines/Plague Marine w/ heavy plague weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': ",
-        "warning: D-079: Plague Marines/Plague Marine w/ blight launcher: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True",
-        "warning: D-079: Plague Marines/Plague Marine w/ plague spewer: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, ",
         "warning: D-079: Plague Marines/Plague Marine w/ icon of despair/Icon of Despair: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Plague Marines': no list_building written (unrecognised data above)"
       ],
@@ -5074,17 +5045,11 @@
         "loads": true
       },
       "notes": [
-        "warning: D-079: Blightlord Terminators/Blightlord Champion/Ranged weapon/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 3 {this} per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'ce08-9881-e037-3df6', 'childId': 'mode",
         "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 3 Combi-weapon per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'bcfa-be49-dfe6-d5e2', 'childId': 'model',",
-        "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ combi-weapon/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 3 {this} per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'ce08-9881-e037-3df6', 'childId': '",
         "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ plague spewer and CCW: modifier {'field': 'error', 'type': 'add', 'value': 'This model can only be taken if the unit has exactly 3 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': '2350-1597-53a1-f44d', 'childId': 'mod",
-        "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ flail: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': '388d-87d5-4c71-ac4e', 'childId': 'model', 'field': 'se",
-        "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ blight launcher: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 blight launcher per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': '71e1-f4eb-22c1-daa3', 'childId': 'm",
-        "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ reaper autocannon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 autocannon per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': '1bf8-f7fa-6357-212a', 'childId': 'mode",
-        "warning: D-079: Blightlord Terminators/Blightlord Terminator w/ plague spewer and bubotic blade: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'c603-d34b-f574-665e', 'child",
         "warning: D-079: 'Blightlord Terminators': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Blightlord Terminators/Blightlord Champion/Ranged weapon/Combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 3 {this} per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'ce08-9881-e037-3df6', 'childId': 'mode"
+      "list_building_reason": "Blightlord Terminators/Blightlord Terminator w/ combi-weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 3 Combi-weapon per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'bcfa-be49-dfe6-d5e2', 'childId': 'model',"
     },
     {
       "path": "data/units/chaos_death_guard/chaos_land_raider.json",
@@ -5093,17 +5058,16 @@
       "catalogue": "Chaos - Death Guard",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Land Raider' model type 'Chaos Land Raider': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Land Raider': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_death_guard/chaos_predator_annihilator.json",
@@ -5112,17 +5076,16 @@
       "catalogue": "Chaos - Death Guard",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Annihilator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Annihilator': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_death_guard/chaos_predator_destructor.json",
@@ -5131,17 +5094,16 @@
       "catalogue": "Chaos - Death Guard",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Destructor' model type 'Chaos Predator Destructor': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Destructor': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Destructor' model type 'Chaos Predator Destructor' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Destructor': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_death_guard/chaos_rhino.json",
@@ -5726,18 +5688,17 @@
       "catalogue": "Chaos - Emperor's Children",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Land Raider' model type 'Chaos Land Raider': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Chaos Land Raider': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Chaos Land Raider': Transport profile not read into a capacity: a model taking more space that is not a list of keywords: 'Terminator and Flawless Blade model'; written as transport_text (D-139)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_emperors_children/chaos_rhino.json",
@@ -5764,16 +5725,10 @@
       "id": "896c-5816-3abd-5199",
       "catalogue": "Chaos - Emperor's Children",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "note: D-079: Chaos Spawn: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Chaos Spawn: constraint {'id': '2483-3cde-30ea-2bb0', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: Chaos Spawn: modifier {'field': '2483-3cde-30ea-2bb0', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'd62d-db22-4893-4bc0', 'childName': '1. Incursion (1000 Point limit)', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'type': 'atLea",
-        "warning: D-079: 'Chaos Spawn': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Chaos Spawn: constraint {'id': '2483-3cde-30ea-2bb0', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}"
+      "notes": []
     },
     {
       "path": "data/units/chaos_emperors_children/chaos_terminators.json",
@@ -5786,9 +5741,9 @@
       },
       "notes": [
         "warning: D-079: 'Chaos Terminators/Heavy weapon': the slots don't cover the weapon options exactly",
+        "note: D-079: Chaos Terminators: size bracket {'min_models': 6, 'points': 360} is above the composition's 5 models; left out (D-170)",
         "warning: D-079: Chaos Terminators/Heavy weapon/Melee weapon: slot 'Melee weapon': its default 1923-7bd-4a79-35be is not one of its entries",
         "warning: D-079: Chaos Terminators/Heavy weapon/Melee weapon: slot 'Melee weapon': its default entry gives no option",
-        "warning: D-079: Chaos Terminators: size brackets [{'min_models': 5, 'points': 155}, {'min_models': 6, 'points': 360}] don't fit 5-5 models",
         "warning: D-079: 'Chaos Terminators': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Chaos Terminators/Heavy weapon/Melee weapon: slot 'Melee weapon': its default 1923-7bd-4a79-35be is not one of its entries"
@@ -6248,17 +6203,16 @@
       "catalogue": "Chaos - Thousand Sons",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Land Raider' model type 'Chaos Land Raider': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Land Raider': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_thousand_sons/chaos_predator_annihilator.json",
@@ -6267,17 +6221,16 @@
       "catalogue": "Chaos - Thousand Sons",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Annihilator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Annihilator': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_thousand_sons/chaos_predator_destructor.json",
@@ -6286,17 +6239,16 @@
       "catalogue": "Chaos - Thousand Sons",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Destructor' model type 'Chaos Predator Destructor': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Destructor': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Destructor' model type 'Chaos Predator Destructor' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Destructor': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_thousand_sons/chaos_rhino.json",
@@ -6345,17 +6297,16 @@
       "catalogue": "Chaos - Thousand Sons",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Vindicator' model type 'Chaos Vindicator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Vindicator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Vindicator' model type 'Chaos Vindicator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Vindicator': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_thousand_sons/daemon_prince_of_tzeentch.json",
@@ -6931,17 +6882,16 @@
       "catalogue": "Chaos - World Eaters",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Land Raider' model type 'Chaos Land Raider': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Land Raider': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Land Raider' model type 'Chaos Land Raider' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Land Raider': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_world_eaters/chaos_predator_annihilator.json",
@@ -6950,17 +6900,16 @@
       "catalogue": "Chaos - World Eaters",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Annihilator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Annihilator' model type 'Chaos Predator Annihilator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Annihilator': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_world_eaters/chaos_predator_destructor.json",
@@ -6969,17 +6918,16 @@
       "catalogue": "Chaos - World Eaters",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chaos Predator Destructor' model type 'Chaos Predator Destructor': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chaos Predator Destructor': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chaos Predator Destructor' model type 'Chaos Predator Destructor' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Chaos Predator Destructor': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/chaos_world_eaters/chaos_rhino.json",
@@ -7005,16 +6953,10 @@
       "id": "edde-57bf-bccc-d8b2",
       "catalogue": "Chaos - World Eaters",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "note: D-079: Chaos Spawn: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Chaos Spawn: constraint {'id': 'c7fb-1fe5-6958-8464', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: Chaos Spawn: modifier {'field': 'c7fb-1fe5-6958-8464', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'd62d-db22-4893-4bc0', 'childName': '1. Incursion (1000 Point limit)', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'type': 'atLea",
-        "warning: D-079: 'Chaos Spawn': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Chaos Spawn: constraint {'id': 'c7fb-1fe5-6958-8464', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}"
+      "notes": []
     },
     {
       "path": "data/units/chaos_world_eaters/chaos_terminators.json",
@@ -7226,6 +7168,7 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: Jakhals: size bracket {'min_models': 11, 'points': 120} is above the composition's 2 models; left out (D-170)",
         "warning: D-079: Jakhals: modifier {'field': '0ce0-ebde-7eb7-c6ac', 'type': 'set', 'value': 6}",
         "warning: D-079: Jakhals/Jakhals: a unit-level group without model types",
         "warning: D-079: Jakhals/8 chainblades: a unit-level entry",
@@ -7236,7 +7179,7 @@
         "warning: D-079: Jakhals/Dishonoured: modifier {'field': '8665-285f-d6b8-3c73', 'type': 'set', 'value': 2, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': 'c2d6-b088-fddb-cca6', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue': False, 's",
         "warning: D-079: Jakhals/Dishonoured: modifier {'field': 'a3cf-4206-5e1b-262f', 'type': 'set', 'value': 2, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': 'c2d6-b088-fddb-cca6', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue': False, 's",
         "warning: D-079: Jakhals/Icon of Khorne: a unit-level entry",
-        "warning: D-079: Jakhals: size brackets [{'min_models': 3, 'points': 65}, {'min_models': 11, 'points': 120}] don't fit 3-2 models",
+        "warning: D-079: Jakhals: size brackets [{'min_models': 3, 'points': 65}] don't fit 3-2 models",
         "warning: D-079: 'Jakhals': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Jakhals: modifier {'field': '0ce0-ebde-7eb7-c6ac', 'type': 'set', 'value': 6}"
@@ -7268,8 +7211,6 @@
         "note: 'Khorne Berzerkers' ability 'Deep Strike' is hidden for this datasheet (D-105) and left out",
         "warning: D-079: Khorne Berzerkers/Icon of Khorne: a unit-level entry",
         "warning: D-079: Khorne Berzerkers/Khorne Berzerker: modifier {'field': '9a73-d7f9-8179-db60', 'type': 'decrement', 'value': 1, 'repeats': [{'childId': '4f41-f423-56bf-73f3', 'field': 'selections', 'includeChildSelections': True, 'repeats': 1, 'roundUp': False, 'scope': 'parent', 'shared': True, 'val",
-        "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ eviscerator and bolt pistol/Khornate eviscerator: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 Khornate eviscerator per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'mo",
-        "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ eviscerator and plasma pistol/Khornate eviscerator: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 Khornate eviscerator per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '",
         "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ eviscerator and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name",
         "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ eviscerator and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field",
         "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ chainblade and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name",
@@ -7292,11 +7233,7 @@
       },
       "notes": [
         "warning: 'Khorne Lord of Skulls': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Khorne Lord of Skulls' model type 'Khorne Lord of Skulls' has a missing max, base or profile; the engine's loader will refuse this file",
-        "note: D-079: Khorne Lord of Skulls: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Khorne Lord of Skulls: constraint {'id': '2094-1b2f-fef4-0276', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': False, 'percentValue': False, 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: Khorne Lord of Skulls: modifier {'field': '2094-1b2f-fef4-0276', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'd62d-db22-4893-4bc0', 'childName': '1. Incursion (1000 Point limit)', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'typ",
-        "warning: D-079: 'Khorne Lord of Skulls': no list_building written (unrecognised data above)"
+        "warning: 'Khorne Lord of Skulls' model type 'Khorne Lord of Skulls' has a missing max, base or profile; the engine's loader will refuse this file"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -7489,6 +7426,7 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: Atalan Jackals: size bracket {'min_models': 10, 'points': 150} is above the composition's 9 models; left out (D-170)",
         "warning: D-079: Atalan Jackals: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 160, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': ",
         "warning: D-079: Atalan Jackals: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName': ",
         "warning: D-079: Atalan Jackals/Atalan Jackal w/ Grenade launcher/Grenade launcher: modifier {'field': 'e425-482c-6e1b-e62a', 'type': 'set', 'value': 2, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-4f85', 'shared': T",
@@ -7496,7 +7434,6 @@
         "warning: D-079: Atalan Jackals/Atalan Jackal w/ Grenade launcher & power weapon/Grenade launcher: modifier {'field': '33c2-8a09-8d68-3432', 'type': 'set', 'value': 2, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-4f8",
         "warning: D-079: Atalan Jackals/Atalan Jackal w/ Grenade launcher & power weapon/Atalan power weapon: modifier {'field': 'fe5d-413b-7f3b-e24f', 'type': 'set', 'value': 4, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-",
         "warning: D-079: Atalan Jackals/Atalan Wolfquad: modifier {'field': 'f747-cb13-c7c9-f53a', 'type': 'increment', 'value': 1, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-4f85', 'shared': True, 'type': 'atLeast', 'valu",
-        "warning: D-079: Atalan Jackals: size brackets [{'min_models': 5, 'points': 85}, {'min_models': 10, 'points': 150}] don't fit 5-9 models",
         "warning: D-079: 'Atalan Jackals': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Atalan Jackals: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 160, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': "
@@ -9106,15 +9043,13 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: 'Venatari with Verutum Lances' ability 'Feel No Pain 5+*' named 'Feel No Pain 5+ against mortal wounds' from the datasheet's text (D-144)",
-        "warning: D-079: Venatari with Verutum Lances: size brackets [{'min_models': 3, 'points': 270}, {'min_models': 4, 'points': 300}] don't fit 3-3 models",
-        "warning: D-079: 'Venatari with Verutum Lances': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Venatari with Verutum Lances: size brackets [{'min_models': 3, 'points': 270}, {'min_models': 4, 'points': 300}] don't fit 3-3 models"
+        "note: D-079: Venatari with Verutum Lances: size bracket {'min_models': 4, 'points': 300} is above the composition's 3 models; left out (D-170)"
+      ]
     },
     {
       "path": "data/units/imperium_adeptus_custodes/vertus_praetors.json",
@@ -10800,6 +10735,7 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: Cadian Shock Troops: size bracket {'min_models': 11, 'points': 145} is above the composition's 0 models; left out (D-170)",
         "warning: D-079: Cadian Shock Troops/Unit Composition: a unit-level group without model types",
         "warning: D-079: Cadian Shock Troops/1 Shock Trooper Sergeant and 9 Shock Troopers: a unit-level entry",
         "warning: D-079: Cadian Shock Troops/2 Shock Trooper Sergeants and 18 Shock Troopers: a unit-level entry",
@@ -10811,7 +10747,7 @@
         "warning: D-079: Cadian Shock Troops/Designation Force Enhancements: a unit-level group without model types",
         "warning: D-079: Cadian Shock Troops/Recon Star: a unit-level entry",
         "warning: D-079: Cadian Shock Troops/Long-range Scout: a unit-level entry",
-        "warning: D-079: Cadian Shock Troops: size brackets [{'min_models': 1, 'points': 70}, {'min_models': 11, 'points': 145}] don't fit 1-0 models",
+        "warning: D-079: Cadian Shock Troops: size brackets [{'min_models': 1, 'points': 70}] don't fit 1-0 models",
         "warning: D-079: 'Cadian Shock Troops': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Cadian Shock Troops/Unit Composition: a unit-level group without model types"
@@ -10855,6 +10791,7 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: Catachan Jungle Fighters: size bracket {'min_models': 11, 'points': 135} is above the composition's 0 models; left out (D-170)",
         "warning: D-079: Catachan Jungle Fighters/Unit Composition: a unit-level group without model types",
         "warning: D-079: Catachan Jungle Fighters/1 Jungle Fighter Sergeant and 9 Jungle Fighters: a unit-level entry",
         "warning: D-079: Catachan Jungle Fighters/2 Jungle Fighter Sergeants and 18 Jungle Fighters: a unit-level entry",
@@ -10866,7 +10803,7 @@
         "warning: D-079: Catachan Jungle Fighters/Designation Force Enhancements: a unit-level group without model types",
         "warning: D-079: Catachan Jungle Fighters/Recon Star: a unit-level entry",
         "warning: D-079: Catachan Jungle Fighters/Long-range Scout: a unit-level entry",
-        "warning: D-079: Catachan Jungle Fighters: size brackets [{'min_models': 1, 'points': 70}, {'min_models': 11, 'points': 135}] don't fit 1-0 models",
+        "warning: D-079: Catachan Jungle Fighters: size brackets [{'min_models': 1, 'points': 70}] don't fit 1-0 models",
         "warning: D-079: 'Catachan Jungle Fighters': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Catachan Jungle Fighters/Unit Composition: a unit-level group without model types"
@@ -11010,6 +10947,7 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: Death Korps of Krieg: size bracket {'min_models': 11, 'points': 135} is above the composition's 0 models; left out (D-170)",
         "warning: D-079: Death Korps of Krieg/Unit Composition: a unit-level group without model types",
         "warning: D-079: Death Korps of Krieg/1 Death Korps Watchmaster and 9 Death Korps Troopers: a unit-level entry",
         "warning: D-079: Death Korps of Krieg/2 Death Korps Watchmaster and 18 Death Korps Troopers: a unit-level entry",
@@ -11021,7 +10959,7 @@
         "warning: D-079: Death Korps of Krieg/Designation Force Enhancements: a unit-level group without model types",
         "warning: D-079: Death Korps of Krieg/Recon Star: a unit-level entry",
         "warning: D-079: Death Korps of Krieg/Long-range Scout: a unit-level entry",
-        "warning: D-079: Death Korps of Krieg: size brackets [{'min_models': 1, 'points': 70}, {'min_models': 11, 'points': 135}] don't fit 1-0 models",
+        "warning: D-079: Death Korps of Krieg: size brackets [{'min_models': 1, 'points': 70}] don't fit 1-0 models",
         "warning: D-079: 'Death Korps of Krieg': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Death Korps of Krieg/Unit Composition: a unit-level group without model types"
@@ -12163,10 +12101,7 @@
         "warning: D-079: Sword Brethren Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 140, 'conditions': [{'id': '8c55-cc1f-8b59-6cc0', 'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True, 'type': 'equalTo', 'val",
         "warning: D-079: Sword Brethren Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 250, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True, 'type': 'atLeast",
         "warning: D-079: Sword Brethren Squad/Sword Brother: modifier {'field': 'c707-6035-e75a-14b8', 'type': 'set', 'value': 3, 'conditions': [{'id': '9321-cb30-c04-17c4', 'childId': '3378-f713-ff02-3d7c', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True",
-        "warning: D-079: Sword Brethren Squad/Sword Brother/Pistol Option/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 4 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelection",
-        "warning: D-079: Sword Brethren Squad/Sword Brother/Pistol Option/Hand flamer: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 4 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections'",
         "warning: D-079: Sword Brethren Squad/Sword Brother/Pistol Option/Hand flamer: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 4 models', 'conditions': [{'childId': '9dc6-6ad8-818e-db2e', 'childName': 'Hand flamer', 'field': 'selections', 'includeChildSelections': True, 'scope':",
-        "warning: D-079: Sword Brethren Squad/Sword Brother/Melee Option/Thunder Hammer: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 4 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelection",
         "warning: D-079: Sword Brethren Squad/Sword Brother w/ Twin Lightning Claws/Twin Lightning Claws: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 4 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'incl",
         "warning: D-079: 'Sword Brethren Squad': no list_building written (unrecognised data above)"
       ],
@@ -12325,15 +12260,10 @@
         "loads": true
       },
       "notes": [
-        "warning: D-079: Death Company Marines with Jump Packs/Death Company Marine/Pistol Weapon/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelecti",
-        "warning: D-079: Death Company Marines with Jump Packs/Death Company Marine/Pistol Weapon/Hand flamer: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelection",
-        "warning: D-079: Death Company Marines with Jump Packs/Death Company Marine/Pistol Weapon/Inferno Pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelect",
-        "warning: D-079: Death Company Marines with Jump Packs/Death Company Marine/Melee Weapon/Power weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelection",
         "warning: D-079: Death Company Marines with Jump Packs/Death Company Marine/Melee Weapon/Power fist: modifier {'field': 'error', 'type': 'add', 'value': 'Max {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': ",
-        "warning: D-079: Death Company Marines with Jump Packs/Death Company Marine/Melee Weapon/Eviscerator: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections",
         "warning: D-079: 'Death Company Marines with Jump Packs': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Death Company Marines with Jump Packs/Death Company Marine/Pistol Weapon/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelecti"
+      "list_building_reason": "Death Company Marines with Jump Packs/Death Company Marine/Melee Weapon/Power fist: modifier {'field': 'error', 'type': 'add', 'value': 'Max {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': "
     },
     {
       "path": "data/units/imperium_blood_angels/lemartes.json",
@@ -12399,15 +12329,10 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "note: D-079: The Sanguinor: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: The Sanguinor: constraint {'id': 'f8a8-20a9-9ba4-1851', 'field': 'selections', 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 1}",
-        "warning: D-079: 'The Sanguinor': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "The Sanguinor: constraint {'id': 'f8a8-20a9-9ba4-1851', 'field': 'selections', 'scope': 'parent', 'shared': True, 'type': 'max', 'value': 1}"
+      "notes": []
     },
     {
       "path": "data/units/imperium_dark_angels/asmodai.json",
@@ -15492,10 +15417,11 @@
       },
       "notes": [
         "note: D-079: Wolf Scouts: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
+        "note: D-079: Wolf Scouts: size bracket {'min_models': 12, 'points': 190} is above the composition's 0 models; left out (D-170)",
         "warning: D-079: Wolf Scouts/Wolf Scouts: a unit-level group without model types",
         "warning: D-079: Wolf Scouts/12 Models: a unit-level entry",
         "warning: D-079: Wolf Scouts/6 Models: a unit-level entry",
-        "warning: D-079: Wolf Scouts: size brackets [{'min_models': 1, 'points': 95}, {'min_models': 12, 'points': 190}] don't fit 1-0 models",
+        "warning: D-079: Wolf Scouts: size brackets [{'min_models': 1, 'points': 95}] don't fit 1-0 models",
         "warning: D-079: 'Wolf Scouts': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Wolf Scouts/Wolf Scouts: a unit-level group without model types"
@@ -24158,7 +24084,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 515,
+    "agree": 538,
     "differ": [],
     "not_in_wahapedia": [
       "data/units/chaos_thousand_sons/chaos_spawn_flesh_change.json"

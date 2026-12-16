@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4e85-615b-5d49-dfa4",
+    "name": "Chosen Marauders",
+    "hash": "fnv1a64:56e6235b8ae544cb"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "advanced",
+              "fell_back"
+            ],
+            "charge": [
+              "advanced",
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

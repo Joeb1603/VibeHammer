@@ -1812,5 +1812,79 @@ class D154_Bearers(unittest.TestCase):
         self.assertIsNone(got)   # an ability: not read
 
 
+class D170_ListBuilding(unittest.TestCase):
+    """M164 (D-170): the forms the Chaos Space Marines' datasheets without list building needed."""
+
+    @staticmethod
+    def squad(*model_kw: dict, unit_kw: dict | None = None) -> dict:
+        """A unit of 5-10 models: a Sergeant and up to 9 Marines, 100 points, 200 from 6 models."""
+        marine = {"id": "m2", "name": "Marine", "type": "model", "profiles": [profile("Marine", **STATS, Base="32mm")],
+                  "selectionEntries": [weapon_entry("w1", "Boltgun")],
+                  "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 4},
+                                  {"type": "max", "field": "selections", "scope": "parent", "value": 9}]}
+        for kw in model_kw:
+            marine = {**marine, **kw}
+        sergeant = {"id": "m1", "name": "Sergeant", "type": "model",
+                    "profiles": [profile("Sergeant", **STATS, Base="32mm")],
+                    "selectionEntries": [weapon_entry("w0", "Chainsword")],
+                    "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 1},
+                                    {"type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        bracket = {"field": PTS, "type": "set", "value": 200, "conditions": [
+            {"childId": "model", "field": "selections", "scope": "u", "type": "atLeast", "value": 6}]}
+        return unit("u", "Squad", costs=[{"typeId": PTS, "value": 100}], modifiers=[bracket],
+                    selectionEntries=[sergeant, marine], **(unit_kw or {}))
+
+    @staticmethod
+    def per_five(child: str, *pairs: tuple[int, int], text: str = "Max 1 {this} per 5 models") -> dict:
+        ands = [{"type": "and", "conditions": [
+            {"childId": "model", "field": "selections", "scope": "u", "type": "lessThan", "value": t},
+            {"childId": child, "field": "selections", "scope": "u", "type": "greaterThan", "value": k}]}
+            for t, k in pairs]
+        group = ands[0] if len(ands) == 1 else {"type": "or", "conditionGroups": ands}
+        return {"field": "error", "type": "add", "value": text, "conditionGroups": [group]}
+
+    def test_an_error_worded_per_m_models_is_a_unit_limit_per_models(self):
+        plasma = weapon_entry("w9", "Plasma gun", lo=0)
+        plasma["modifiers"] = [self.per_five("w9", (10, 1))]
+        out, err = convert(self.squad({"selectionEntries": [weapon_entry("w1", "Boltgun"), plasma]}))
+        self.assertIn("list_building", out, err)
+        self.assertIn({"weapons": ["Plasma gun"], "max": 0, "per_models": {"models": 5, "add": 1}},
+                      out["list_building"]["unit_limits"])
+
+    def test_an_or_of_steps_on_a_model_type_is_read_when_every_step_agrees(self):
+        out, err = convert(self.squad({"modifiers": [self.per_five("m2", (10, 1), (15, 2))]}))
+        self.assertIn("list_building", out, err)
+        self.assertIn({"model_type": "Marine", "max": 0, "per_models": {"models": 5, "add": 1}},
+                      out["list_building"]["unit_limits"])
+
+    def test_a_step_that_disagrees_with_the_wording_or_other_wording_is_not_read(self):
+        for modifier in (self.per_five("w9", (10, 2)), self.per_five("w9", (10, 1), text="Unit must have 10 models")):
+            plasma = weapon_entry("w9", "Plasma gun", lo=0)
+            plasma["modifiers"] = [modifier]
+            out, err = convert(self.squad({"selectionEntries": [weapon_entry("w1", "Boltgun"), plasma]}))
+            self.assertNotIn("list_building", out)
+            self.assertIn("no list_building written", err)
+
+    def test_a_copy_limit_scoped_to_the_parent_counts_the_unit_itself(self):
+        copies = {"id": "u-copies", "type": "max", "field": "selections", "scope": "parent", "value": 3}
+        out, err = convert(self.squad(unit_kw={"constraints": [copies]}))
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["max_copies"]["default"], 3)
+        copies["includeChildSelections"] = True
+        out, err = convert(self.squad(unit_kw={"constraints": [copies]}))
+        self.assertNotIn("list_building", out)
+
+    def test_a_bracket_above_the_composition_is_left_out_with_a_note(self):
+        unreachable = {"field": PTS, "type": "set", "value": 400, "conditions": [
+            {"childId": "model", "field": "selections", "scope": "u", "type": "atLeast", "value": 11}]}
+        squad = self.squad()
+        squad["modifiers"] = squad["modifiers"] + [unreachable]
+        out, err = convert(squad)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["points"], [{"min_models": 5, "points": 100},
+                                                          {"min_models": 6, "points": 200}])
+        self.assertIn("left out (D-170)", err)
+
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)
