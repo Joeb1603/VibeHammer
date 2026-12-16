@@ -440,7 +440,16 @@ TEST(D172_ArmyRuleCopy, TheHyperadaptedRavenersHaveShadowInTheWarp) {
     const std::uint32_t shadow = record_index(gs, "Shadow in the Warp");
     // The army rule's record is attached to the unit (with the Ravener Prime, whose wargear it is).
     bool attached = false;
-    for (const RecordAttachment& a : gs.army_rules->attachments) attached = attached || (a.record == shadow && a.unit == raveners.id);
+    for (const RecordAttachment& a : gs.army_rules->attachments) {
+        if (a.record != shadow || a.unit != raveners.id) continue;
+        attached = true;
+        // 22.04: the bearer's only (it applies until the Ravener Prime is destroyed).
+        ASSERT_EQ(a.models.size(), 1u);
+        const auto prime = std::find_if(raveners.models.begin(), raveners.models.end(),
+                                        [&a](const Model& m) { return m.id == a.models.front(); });
+        ASSERT_NE(prime, raveners.models.end());
+        EXPECT_EQ(prime->type_name, "Ravener Prime");
+    }
     EXPECT_TRUE(attached);
     // One rule, the army's (its once-per-battle use shared): its Command phase offers it once, not once per copy.
     detail::Trigger t;
