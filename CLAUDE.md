@@ -953,9 +953,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   keyed on a rule's name.
 - M164's forms (D-170): `RecordUnitFilter`'s `led`, `chosen_as` / `chosen_option` and `armed_with` / `armed_at_least`
   (read by `state_holds` and `model_matches`), `RecordEvent::DestroyedUnit` (`RuleRecord::reads_destroyed_unit`),
-  `RecordOn::unit_if` and `self`, `RecordWho::Trigger` (the trigger's `about` unit), `RecordSelect::once_each`
-  (`select_candidates`), `RecordRoll::Leadership` (`record_leadership_reroll`, read by the rule test step),
-  `RecordEffect::step_option` with `RuleResolution::chosen`, an allocated attack's D modifier (`record_allocated_damage`,
+  `RecordOn::unit_if`, `self` and `on_battlefield`, `RecordWho::Trigger` (the trigger's `about` unit),
+  `RecordSelect::once_each` (`select_candidates`), `RecordRoll::Leadership` (`record_leadership_reroll`, read by the rule
+  test step, a Battle-shock test's too), `RecordEffect::step_option` with `RuleResolution::chosen`, `cumulative` and
+  `limit_army` (`use_of`, `begin_effect`), an allocated attack's D modifier (`record_allocated_damage`,
   `record_damage_adjust`, passed to `inflict_damage` as its `DamageAdjust`), `WindowTiming::AfterRuleUsed`, and the
   hand-written `kBodyguardLists`. A new condition, subject or trigger key is one of these parts, never code keyed on a
   rule's name.
