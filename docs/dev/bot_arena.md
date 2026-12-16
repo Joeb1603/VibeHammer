@@ -608,5 +608,6 @@ M164 (D-170) writes the Chaos Space Marines' datasheet abilities' records, sourc
 Predators, the Land Raider, the Vindicator and the Noctilith Crown load) and gives three more datasheets list building;
 the stock lists use none of them, so play is unchanged. The proof: the thirteen runs at 40 games and the matrix at 75
 (army rules off) identical, line for line, to the M163 binary (595 of 595 games), and the seven army-rules runs (315
-games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`). Its one change to an existing rule (a support unit leads
-its bodyguard unit too, 19.01) reaches only Master of Executions and Masters of the Maelstrom, in no list of the set.
+games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`). Its one change to an existing
+rule (a support unit leads its bodyguard unit too, 19.01) reaches only Master of Executions and Masters of the
+Maelstrom, in no list of the set.
