@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d9e3-8baf-128f-6389",
+    "name": "Hamadrya’s Knowledge (Psychic)",
+    "hash": "fnv1a64:d859e4e6372ef24d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "opponent",
+        "moves": [
+          "normal",
+          "advance",
+          "fall_back"
+        ],
+        "units": {
+          "side": "enemy",
+          "within_in": 8
+        },
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": "D3+3"
+          }
+        }
+      ]
+    }
+  ]
+}

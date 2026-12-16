@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "acb5-dbf2-e3a6-ad94",
+    "name": "Fearsome (Aura)",
+    "hash": "fnv1a64:81e96a262bda54eb"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "tests",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

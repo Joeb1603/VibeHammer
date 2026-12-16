@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dcc0-b70c-9779-e6c9",
+    "name": "Reorder Reality",
+    "hash": "fnv1a64:a6b4429ba800fe0a"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "targeted",
+        "by": {
+          "within_in": 18
+        }
+      },
+      "who": "trigger",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "VASHTORR THE ARKIFANE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Hazardous",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

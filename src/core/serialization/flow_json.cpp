@@ -65,6 +65,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.no_other_battle_shock_tests) j["no_other_battle_shock_tests"] = true;  // D-165: omitted when false
     if (!v.rules_used.empty()) j["rules_used"] = v.rules_used;        // D-168: omitted when empty
     if (!v.rules_passed.empty()) j["rules_passed"] = v.rules_passed;  // D-168: omitted when empty
+    if (v.destroyed_unit) j["destroyed_unit"] = true;                 // D-170: omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -93,6 +94,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     v.no_other_battle_shock_tests = j.value("no_other_battle_shock_tests", false);  // D-165
     if (const auto it = j.find("rules_used"); it != j.end()) it->get_to(v.rules_used);        // D-168
     if (const auto it = j.find("rules_passed"); it != j.end()) it->get_to(v.rules_passed);  // D-168
+    v.destroyed_unit = j.value("destroyed_unit", false);  // D-170
 }
 
 // ---- moves ----
@@ -1295,6 +1297,7 @@ void to_json(Json& j, const RuleResolution& v) {
     if (v.test_passed) j["test_passed"] = *v.test_passed;
     if (v.test_result != 0) j["test_result"] = v.test_result;
     if (v.healed_model) j["healed_model"] = *v.healed_model;
+    if (v.chosen) j["chosen"] = *v.chosen;  // M164 (D-170): omitted when unset
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1316,6 +1319,7 @@ void from_json(const Json& j, RuleResolution& v) {
     if (const auto it = j.find("test_passed"); it != j.end()) v.test_passed = it->get<bool>();
     v.test_result = j.value("test_result", 0);
     if (const auto it = j.find("healed_model"); it != j.end()) v.healed_model = it->get<ModelId>();
+    if (const auto it = j.find("chosen"); it != j.end()) v.chosen = it->get<std::uint32_t>();  // M164 (D-170)
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

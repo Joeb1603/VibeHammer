@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f2e7-80c9-853d-2c6c",
+    "name": "Bringers of Change",
+    "hash": "fnv1a64:ebb0ea8524773076"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "objective": "not_controlled"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

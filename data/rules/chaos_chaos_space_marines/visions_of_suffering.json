@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f666-1f5d-0c20-06c1",
+    "name": "Visions of Suffering (Psychic)",
+    "hash": "fnv1a64:efccf6bcd317e337"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "strength": "below_starting"
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -652,8 +652,10 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
         EXPECT_EQ(paced.format, kReplayFormatCurrent);  // D-096: format 3; D-097: 4; D-099: 5; D-108: 6; D-114 (M112): 7
         // D-096: inline play declines every window, so a game that uses a stratagem has no inline twin; it is checked
         // paced only (m95_stratagems.json, D096_Replay; m96_reactions.json, D097_Replay; m97_stratagems.json, D099_Replay).
+        // M164 (D-170): a record's rule used in a window (UseRule) is a window's answer too (m164_unholy_bloodshed.json).
         const bool uses_stratagems = std::any_of(paced.steps.begin(), paced.steps.end(), [](const ReplayStep& s) {
-            return std::holds_alternative<action::UseStratagem>(s.action);
+            return std::holds_alternative<action::UseStratagem>(s.action) ||
+                   std::holds_alternative<action::UseRule>(s.action);
         });
         if (uses_stratagems) {
             ++with_stratagems;
@@ -679,8 +681,9 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
     // M97 (D-099): m97_stratagems.json too; M110 (D-112): m110_reserves.json; M112 (D-114): m112's; M134 (D-136):
     // m134_mission_pack_bot_game.json (the bot plays Command Re-roll and Fire Overwatch by default); M151 (D-153):
     // m151_army_rules.json (a faction stratagem, Black Crusade); M162 (D-168): m162_marks_of_chaos.json (Profane Zeal);
-    // M163 (D-169): m163_chaos_cult.json (Chosen for Glory).
-    EXPECT_EQ(with_stratagems, 9);
+    // M163 (D-169): m163_chaos_cult.json (Chosen for Glory); M164 (D-170): m164_unholy_bloodshed.json (a Dark Pact and
+    // Unholy Bloodshed, each a UseRule).
+    EXPECT_EQ(with_stratagems, 10);
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 

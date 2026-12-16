@@ -1,0 +1,138 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "76b4-a2c4-208e-ceb9",
+    "name": "The Warmaster",
+    "hash": "fnv1a64:9c39758026fc575f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "this_model",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
+            ],
+            "as": "warmaster",
+            "names": [
+              "Paragon of Hatred",
+              "Mark of Chaos Ascendant",
+              "Lord of the Traitor Legions"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES"
+            ],
+            "not_keywords": [
+              "DAMNED"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "warmaster",
+          "option": 1
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES"
+            ],
+            "any_keywords": [
+              "INFANTRY",
+              "MOUNTED"
+            ],
+            "not_keywords": [
+              "DAMNED"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "warmaster",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES"
+            ],
+            "not_keywords": [
+              "DAMNED"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "warmaster",
+          "option": 3
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "leadership",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -90,7 +90,12 @@
         "Ld": 6,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 97,
+        "length_mm": 116,
+        "hull": true
+      },
       "default_weapons": [
         "Predator twin lascannon",
         "Armoured tracks"

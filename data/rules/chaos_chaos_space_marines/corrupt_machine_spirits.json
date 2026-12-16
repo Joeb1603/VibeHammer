@@ -1,0 +1,81 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "46e1-2159-7c26-9105",
+    "name": "Corrupt Machine Spirits",
+    "hash": "fnv1a64:e4776025e53e8e03"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "VEHICLE"
+              ],
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": []
+              },
+              {
+                "from": 2,
+                "to": 3,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "units": "selected"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 4,
+                "to": 5,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": 3,
+                      "units": "selected"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3+3",
+                      "units": "selected"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

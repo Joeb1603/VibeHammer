@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9bbd-a535-a4ef-9680",
+    "name": "Dark Blessing (Aura)",
+    "hash": "fnv1a64:45dec96396eb6a8f"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "INFANTRY"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "cover": {}
+        }
+      ]
+    }
+  ]
+}

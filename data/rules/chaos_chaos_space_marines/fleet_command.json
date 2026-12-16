@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a998-9dce-fbab-8d32",
+    "name": "Fleet Command",
+    "hash": "fnv1a64:55fc63ca67b96897"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HERETIC ASTARTES"
+              ]
+            },
+            "up_to": 3,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

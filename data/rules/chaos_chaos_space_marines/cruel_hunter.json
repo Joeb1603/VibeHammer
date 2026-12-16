@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d880-9968-2ed9-5a21",
+    "name": "Cruel Hunter",
+    "hash": "fnv1a64:253bdf42705774bd"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "pile_in": {
+            "set": 6
+          }
+        },
+        {
+          "consolidation": {
+            "set": 6
+          }
+        }
+      ]
+    }
+  ]
+}

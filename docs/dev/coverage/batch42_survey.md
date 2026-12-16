@@ -1,6 +1,6 @@
 # Batch 4.2 survey (M157, D-163)
 
-Every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (399 the factions' own, 150 more from the allied units the Chaos Space Marines catalogue offers: 549 texts, 594 source keys), read by hand. **Cases** are the new block cases the rule needs (legend below; none: today's blocks express it, only its record is left). **Record** is the milestone that writes its record (none: not a record, D-163 section 5). **Keys** is how many source keys share the text. **Reader** is the sentence-form reader's verdict (D-157), for comparison. The same rows, with each text's hash, are `batch42_survey.json`; `D163_Survey` checks that every rule not applied in the two catalogues has a row. Written once by M157, not regenerated: each record milestone applies its rows.
+Every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (399 the factions' own, 150 more from the allied units the Chaos Space Marines catalogue offers: 549 texts, 594 source keys), read by hand. **Cases** are the new block cases the rule needs (legend below; none: today's blocks express it, only its record is left). **Record** is the milestone that writes its record (none: not a record, D-163 section 5). **Keys** is how many source keys share the text. **Reader** is the sentence-form reader's verdict (D-157), for comparison. The same rows, with each text's hash, are `batch42_survey.json`; `D163_Survey` checks that every rule not applied in the two catalogues has a row. Written once by M157, not regenerated: each record milestone applies its rows. M164 (D-170) added rows 550-556: the hull datasheets' abilities, read once their footprints were sourced (the reader was not run on them: "not measured").
 
 ## Totals
 
@@ -8,13 +8,13 @@ Every rule text not applied in the Chaos Space Marines and Tyranids catalogues a
 |---|---:|---:|---:|
 | M162 | 68 | 68 | 14 |
 | M163 | 85 | 85 | 16 |
-| M164 | 84 | 88 | 16 |
+| M164 | 88 | 92 | 20 |
 | M165 | 82 | 82 | 19 |
 | M166 | 64 | 82 | 16 |
 | M167 | 134 | 157 | 52 |
-| M168 | 22 | 22 | 0 |
+| M168 | 25 | 25 | 0 |
 | none | 10 | 10 | 0 |
-| all | 549 | 594 | 133 |
+| all | 556 | 601 | 137 |
 
 ## The cases
 
@@ -87,6 +87,9 @@ Every rule text not applied in the Chaos Space Marines and Tyranids catalogues a
 | L8 | M168 | long tail | a destroyed model set back up, or swapped in for another (Chirurgeon, Delightful Agonies, Falsehood) | 3 |
 | L9 | M168 | long tail | a test before an enemy unit may target (Formless Horror) | 1 |
 | L10 | M168 | long tail | a running tally across the battle (Tally of Pestilence) | 1 |
+| L11 | M168 | long tail | a ranged weapon targeting a unit within Engagement Range, without the penalty to Hit rolls (Siege Shield; M164, D-170) | 1 |
+| L12 | M168 | long tail | the Benefit of Cover from a model the rule's own model hides (Malign Cover; M164, D-170) | 1 |
+| L13 | M168 | long tail | FORTIFICATION units: an enemy unit engaged only with them (Fortification; M164, D-170) | 1 |
 | X1 | none | not in play | every effect needs another army faction (LEGIONES DAEMONICA, CHAOS KNIGHTS): not in play in a Chaos Space Marines army (22.02) | 9 |
 | X2 | none | out | Crucible (answer 5) | 1 |
 | X3 | faction | inventory | a definition the engine or an existing record already plays (Leader, Sustained Hits, Deep Strike, Shadow in the Warp, Hunter Organism) | 5 |
@@ -340,6 +343,13 @@ Every rule text not applied in the Chaos Space Marines and Tyranids catalogues a
 | 392 | datasheet ability |  | Warpsmith | 1 | in part | G1 C7 | M164 |
 | 393 | wargear ability |  | Choice Samples | 1 | in part | K3 C1 C8 | M164 |
 | 394 | wargear ability |  | Leader | 1 | in part | X3 | M164 |
+| 550 | datasheet ability |  | Assault Ramp | 1 | not measured | none | M164 |
+| 551 | datasheet ability |  | Annihilator | 1 | not measured | none | M164 |
+| 552 | datasheet ability |  | Destructor | 1 | not measured | none | M164 |
+| 553 | datasheet ability |  | Malevolent Locus (Aura) | 1 | not measured | none | M164 |
+| 554 | datasheet ability |  | Malign Cover | 1 | not measured | L12 | M168 |
+| 555 | datasheet ability |  | Siege Shield | 1 | not measured | L11 | M168 |
+| 556 | army rule |  | Fortification | 1 | not measured | L13 | M168 |
 
 ## Tyranids
 

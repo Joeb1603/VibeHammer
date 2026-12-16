@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b9a4-a9c4-5f8d-ed3a",
+    "name": "Marked by the Dark Gods",
+    "hash": "fnv1a64:345743a0b9206002"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "successful": true
+          }
+        }
+      ]
+    }
+  ]
+}

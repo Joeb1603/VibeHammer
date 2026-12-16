@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9bbd-a535-a4ef-9680",
+    "name": "Lord of Chaos",
+    "hash": "fnv1a64:18cfc9e6c4946d22"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "near": {
+          "within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "INFANTRY"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    }
+  ]
+}

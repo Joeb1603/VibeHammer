@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d93f-6d73-1792-cb18",
+    "name": "Herald of the Apocalypse (Aura)",
+    "hash": "fnv1a64:4adc1e0fb18e5c93"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy",
+            "strength": "below_starting"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "371f-09ee-951e-88b3",
+    "name": "Terrifying Crescendo",
+    "hash": "fnv1a64:14248ecfebc8a41f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_shooting_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "tests",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

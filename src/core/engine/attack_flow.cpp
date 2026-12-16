@@ -173,7 +173,7 @@ bool casualty_decision_needed(const GameState& state, const AttackFlow& f) {
     const ModelChooser first = [](const Unit&, std::span<const ModelId> options) { return options.front(); };
     const InflictDamageResult r =
         inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, first, false, damage_stand_in,
-                       feel_no_pain_stand_in);  // D-106: any Feel No Pain rolls give the same answer
+                       feel_no_pain_stand_in, {}, record_damage_adjust(state));  // D-106: any Feel No Pain rolls give the same answer
     return std::any_of(r.steps.begin(), r.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); });
 }
 
@@ -403,7 +403,8 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
     AllocationGate zero;
     if (b.zero_damage) zero = [&b](std::size_t k, const Unit&, ModelId) { return b.zero_damage == k; };
     const InflictDamageResult result = inflict_damage(target, allocation_groups(b), *b.save_rolls, batch.profile,
-                                                      priority_chooser(priority), false, roll, fnp, zero);
+                                                      priority_chooser(priority), false, roll, fnp, zero,
+                                                      record_damage_adjust(state));  // M164 (D-170)
     events.push_back(event::SavesResolved{target.id, result});
     if (std::any_of(result.steps.begin(), result.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); })) {
         report_unreadable_feel_no_pain(before, events);  // D-106
@@ -555,7 +556,8 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
         (void)inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, recording, true, roll, b.precision,
                                          fnp, attack_wound_origin(batch.profile, true).psychic_attack);
     } else {
-        (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp, gate);
+        (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp, gate,
+                             record_damage_adjust(state));  // M164 (D-170)
     }
     if (alloc) return *alloc;
     if (needed) return *needed;

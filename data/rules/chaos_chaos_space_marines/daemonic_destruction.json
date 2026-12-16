@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2a1d-2757-347c-58f2",
+    "name": "Daemonic Destruction",
+    "hash": "fnv1a64:51cdb0d7f5b6ca85"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "wound_remaining",
+            "on": 4,
+            "units": "selected",
+            "max_mortal_wounds": 6
+          }
+        }
+      ]
+    }
+  ]
+}

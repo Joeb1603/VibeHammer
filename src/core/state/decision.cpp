@@ -150,6 +150,7 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::StartOfMoveUnits: return "StartOfMoveUnits";  // D-165
         case WindowTiming::AfterTest: return "AfterTest";  // D-165
         case WindowTiming::AfterTargeted: return "AfterTargeted";  // D-165
+        case WindowTiming::AfterRuleUsed: return "AfterRuleUsed";  // D-170
     }
     return "?";
 }
@@ -167,7 +168,7 @@ std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
                                  WindowTiming::AfterModelDestroyed, WindowTiming::AfterSetUp,
                                  WindowTiming::AfterChargeDeclared, WindowTiming::AfterSelectedToMove,
                                  WindowTiming::StartOfMoveUnits, WindowTiming::AfterTest,
-                                 WindowTiming::AfterTargeted}) {
+                                 WindowTiming::AfterTargeted, WindowTiming::AfterRuleUsed}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -384,6 +385,8 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a rule now that unit " + unit + " has taken a test, or decline";
                     case WindowTiming::AfterTargeted:  // M159 (D-165)
                         return "use a rule now that unit " + unit + " is targeted, or decline";
+                    case WindowTiming::AfterRuleUsed:  // M164 (D-170)
+                        return "use a rule now that unit " + unit + " has used a rule, or decline";
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -531,6 +534,8 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
             case WindowTiming::AfterTest:
             case WindowTiming::AfterTargeted:
                 return "D-165";  // M159: the records' rules and faction stratagems
+            case WindowTiming::AfterRuleUsed:
+                return "D-170";  // M164: an optional rule triggered by another's use
         }
     }
     return decision_rule(d);

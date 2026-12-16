@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "79e5-a673-cca5-91a4",
+    "name": "Airborne Predator",
+    "hash": "fnv1a64:574f0b4bf3dc3540"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "FLY"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

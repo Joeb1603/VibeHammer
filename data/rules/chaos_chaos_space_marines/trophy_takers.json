@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2078-97ce-8793-3382",
+    "name": "Trophy Takers",
+    "hash": "fnv1a64:2f9fe2e4017e6012"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroys_unit"
+      },
+      "who": "unit",
+      "for": "battle",
+      "while": {
+        "battle_shocked": false
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

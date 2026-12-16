@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d2b8-454a-d061-b592",
+    "name": "Demagogue",
+    "hash": "fnv1a64:fbdbb010096f0c6b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ]
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HERETIC ASTARTES"
+              ],
+              "battle_shocked": true,
+              "within_in": 12
+            },
+            "count": 1
+          }
+        },
+        {
+          "end_battle_shock": "selected"
+        }
+      ]
+    }
+  ]
+}

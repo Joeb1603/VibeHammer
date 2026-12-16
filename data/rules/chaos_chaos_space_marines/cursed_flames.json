@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cb66-af7-2cca-1c85",
+    "name": "Cursed Flames",
+    "hash": "fnv1a64:3b72d4be60876a96"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self",
+        "bearer": true
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "INFANTRY"
+              ],
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

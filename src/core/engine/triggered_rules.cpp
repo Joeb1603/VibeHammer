@@ -203,6 +203,7 @@ bool move_ended_near(const GameState& state, const RecordAttachment& a, const Re
                      const Unit* holder) {
     const Unit* moved = t.unit ? state.find_unit(*t.unit) : nullptr;
     if (moved == nullptr || is_destroyed(*moved) || holder == nullptr || !o.units) return false;
+    if (o.self && moved->id != holder->id) return false;  // M164 (D-170): "after this unit ends a Normal move"
     if (!record_unit_matches(state, *o.units, a.side, *moved)) return false;
     if (!o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) return false;
     if (o.units->within_in == 0) return true;
@@ -372,7 +373,22 @@ std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const Re
 // The units a "select" step can select: the units hit by the subject's attacks ("hit"), or the units of the filter's
 // side that are not destroyed (own decision: an army's units in strategic reserves or embarked are in it too), in unit
 // order.
+std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResolution& res, const RecordSelect& sel);
+
 std::vector<UnitId> select_candidates(const GameState& state, const RuleResolution& res, const RecordSelect& sel) {
+    std::vector<UnitId> out = select_candidates_of(state, res, sel);
+    if (sel.once_each) {
+        // M164 (D-170): not a unit an entry of this rule in force (its side's) selected.
+        std::erase_if(out, [&](UnitId u) {
+            return std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+                return x.record == res.rule.record && x.side == res.rule.side && contains(x.selected, u);
+            });
+        });
+    }
+    return out;
+}
+
+std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResolution& res, const RecordSelect& sel) {
     std::vector<UnitId> out;
     const std::optional<UnitId> owner = res.rule.unit;  // M159 (D-165): "own": the rule's own selection
     if (sel.hit) {
@@ -599,6 +615,11 @@ bool step_skipped(const GameState& state, const RuleResolution& res, const Recor
         const RecordTestGate& g = *e.step_gate[res.step];
         if (!res.test_passed || *res.test_passed != g.passed || res.test_result < g.result_at_least) return true;
     }
+    // M164 (D-170): "if_option": the effect's choice chose that option.
+    if (res.step < e.step_option.size() && e.step_option[res.step] != 0 &&
+        (!res.chosen || *res.chosen + 1 != e.step_option[res.step])) {
+        return true;
+    }
     if (res.step >= e.step_if.size() || !e.step_if[res.step]) return false;
     const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
     const bool holds = u != nullptr && record_unit_matches(state, *e.step_if[res.step], res.rule.side, *u);
@@ -682,7 +703,7 @@ WindowTiming trigger_window(RecordTrigger kind) {
         case RecordTrigger::TestTaken: return WindowTiming::AfterTest;  // M159 (D-165)
         case RecordTrigger::Targeted: return WindowTiming::AfterTargeted;  // M159 (D-165)
         case RecordTrigger::EndsChargeMove: return WindowTiming::AfterChargeMove;  // M159 (D-165)
-        case RecordTrigger::RuleUsed: break;  // mandatory only (the record parser's check): no window
+        case RecordTrigger::RuleUsed: return WindowTiming::AfterRuleUsed;  // M164 (D-170): its optional rules' window
         case RecordTrigger::ShootStep:         // M149 (D-151): a stratagem's WHEN at the Shoot decision: no window
         case RecordTrigger::StratagemTargets:  // M149 (D-151): a cost change, read when a stratagem is used
         case RecordTrigger::ConsolidateStep:   // M150 (D-152): a stratagem's WHEN at the Consolidate decision
@@ -829,10 +850,19 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
                 if (u == nullptr || is_engaged(state, *u)) continue;
             }
+            if (o.unit_if) {  // M164 (D-170): "if this unit is being led" and the like
+                const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
+                if (u == nullptr || !record_unit_matches(state, *o.unit_if, a.side, *u)) continue;
+            }
             if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
                 // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.
                 const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
                 if (u == nullptr || record_move_step_problem(state, *u, e)) continue;
+            }
+            if (e.who == RecordWho::Trigger) {  // M164 (D-170): the attacking unit's
+                if (!r.about) continue;
+                r.unit = r.about;
+                r.models.clear();
             }
             if (limit_spent(state, r)) continue;
             // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's).
@@ -880,7 +910,11 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     // M149 (D-151): a side with a faction stratagem it can use at this moment is offered the window too (a side with
     // none is offered nothing more than before).
     // M150 (D-152): a redeploy's trigger (before the battle) opens no window.
-    const bool window = t.kind != RecordTrigger::RuleUsed && t.kind != RecordTrigger::Deployed;
+    // M164 (D-170): a rule's use opens one only for an optional rule it triggers (Unholy Bloodshed).
+    const bool window = t.kind != RecordTrigger::Deployed &&
+                        (t.kind != RecordTrigger::RuleUsed ||
+                         std::any_of(found.begin(), found.end(),
+                                     [&state](const TriggeredRule& r) { return effect_of(state, r).optional; }));
     bool stratagem = false;
     if (window) {
         StratagemMoment moment{trigger_window(t.kind), t.unit, false, t.move, false};
@@ -998,6 +1032,17 @@ void model_destroyed_triggers(GameState& state, const Unit& before, const Model&
 }
 
 void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events) {
+    // M164 (D-170): "this_phase": ["destroyed_unit"], recorded only with a record in play that reads it.
+    if (by && *by != unit && records_in_play(state)) {
+        const ArmyRulesState& ar = *state.army_rules;
+        if (std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) { return r.reads_destroyed_unit; })) {
+            Unit* destroyer = state.find_unit(*by);
+            const Unit* victim = find_unit_anywhere(state, unit);
+            if (destroyer != nullptr && victim != nullptr && destroyer->side != victim->side) {
+                destroyer->phase_flags.destroyed_unit = true;
+            }
+        }
+    }
     if (!by || *by == unit || !trigger_in_play(state, RecordTrigger::DestroysUnit)) return;
     const Unit* destroyer = find_unit_anywhere(state, *by);
     const Unit* victim = find_unit_anywhere(state, unit);
@@ -1610,7 +1655,9 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             const auto has_rider = [&riders](bool RecordRider::*flag) {
                 return std::any_of(riders.begin(), riders.end(), [flag](const RecordRider& x) { return x.*flag; });
             };
-            if (!lr.success && has_rider(&RecordRider::test_reroll)) {
+            // M164 (D-170): or a record's re-roll of the tested unit's Leadership tests.
+            if (!lr.success && (has_rider(&RecordRider::test_reroll) ||
+                                (!test.battle_shock && record_leadership_reroll(state, u)))) {
                 lr.roll = roll_2d6(dice);
                 if (lr.third_die) lr.third_die = dice.roll_d6();
                 lr.success = lr.total() >= lr.target;
@@ -1974,6 +2021,10 @@ void apply_details(GameState& state, Side side, const action::ChooseRuleOption& 
     }
     events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), side, res.rule.unit, a.option,
                                              rule_option_label(state, res.rule.record, res.rule.effect, a.option)});
+    const std::vector<std::uint32_t>& gated = effect_of(state, res.rule).step_option;
+    if (std::any_of(gated.begin(), gated.end(), [](std::uint32_t o) { return o != 0; })) {
+        res.chosen = a.option;  // M164 (D-170): its "if_option" steps
+    }
     next_step(res);
 }
 

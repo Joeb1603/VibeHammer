@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9f33-ff4a-d948-4636",
+    "name": "Warp Strike",
+    "hash": "fnv1a64:cfa7871191d01db4"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "if": {
+          "unengaged": true,
+          "unit": {
+            "this_phase": [
+              "destroyed_unit"
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

@@ -117,7 +117,8 @@ struct RuleKey {
 // and, with "passed", its own test was passed (true) or failed ("if the bearer's unit made a Dark Pact this phase and
 // did not fail the resulting Leadership test").
 enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf };
-enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted };
+// M164 (D-170): "destroyed_unit" (this phase only): the unit's attacks destroyed one or more enemy units this phase.
+enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted, DestroyedUnit };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
 [[nodiscard]] std::string_view to_string(RecordEvent e);
 
@@ -150,6 +151,11 @@ struct RecordUnitFilter {
     // M158 (D-164): a model filter's own parts.
     std::vector<std::string> types;
     bool bodyguard = false;
+    // M164 (D-170): a model filter's "armed": {"weapons": [...], "at_least": N}: the model is equipped with N or more
+    // weapons of those names, each copy counted ("equipped with 2 melee weapons in addition to its close combat weapon":
+    // Devoted to Destruction).
+    std::vector<std::string> armed_with;
+    int armed_at_least = 0;
     // M159 (D-165): "own" (with "selected") and "engaged" (measured filters).
     bool own = false;
     bool engaged = false;
@@ -161,12 +167,18 @@ struct RecordUnitFilter {
     std::vector<RecordUnitFilter> all_of;
     std::vector<RecordUnitFilter> visible_to;
     std::string has_ability;
+    // M164 (D-170): "led": true: a CHARACTER model is leading the unit (19.04: an attached unit with a leader part);
+    // "chosen": {"as": name, "option": N}: the rule's own unit made a choice kept under that name (a "choose" step's
+    // "as") and its option N is in force (The Warmaster's "this model has that ability").
+    bool led = false;
+    std::string chosen_as;
+    std::uint32_t chosen_option = 0;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
                objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
                !has_models.empty() || at_least_models != 0 || !every_other.empty() || !used.empty() ||
-               !visible_to.empty();
+               !visible_to.empty() || led || !chosen_as.empty();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -302,7 +314,9 @@ struct RecordRollChange {
 
 // M147 (D-149): the rolls a record re-rolls or sets a die of: "hit", "wound", "save", "damage", "advance", "charge" and
 // "battle_shock".
-enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock };
+// M164 (D-170): Leadership: a rule's Leadership test (01.06), re-rolled whole when it fails ("you can re-roll
+// Leadership tests taken for that unit").
+enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock, Leadership };
 [[nodiscard]] std::string_view to_string(RecordRoll r);
 
 // M147 (D-149): which dice a re-roll is of (app 01.05.02: a die is re-rolled once, before modifiers; a roll of several
@@ -537,6 +551,10 @@ struct RecordHandWritten {
 inline constexpr std::string_view kHivePredators = "hive_predators";
 inline constexpr std::string_view kBlackCrusade = "black_crusade";
 inline constexpr int kBlackCrusadeWounds = 6;  // "has not already inflicted 6 wounds this turn"
+// - "bodyguard_lists" (M164, D-170: Attached Unit, a wargear Leader): a Muster Armies rule of which leaders can be
+//   attached to the unit, which BSData's bodyguard lists (a datasheet's "bodyguards", 19.01) already carry: nothing in
+//   play (D170_BodyguardLists checks the lists against the rule).
+inline constexpr std::string_view kBodyguardLists = "bodyguard_lists";
 
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
@@ -562,6 +580,9 @@ enum class RecordWho : std::uint8_t {
     // ("until the end of the phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll": W1);
     // a triggered effect's or a stratagem's with a select step.
     Selected,
+    // M164 (D-170): "trigger": a triggered effect's blocks hold for the unit the trigger is about (Reorder Reality: "that
+    // enemy unit's ranged weapons have the [HAZARDOUS] ability"), for its "for".
+    Trigger,
 };
 
 // M148 (D-150): the triggers (D-147 section 2's "on").
@@ -643,6 +664,12 @@ struct RecordOn {
     // the bearer has shot, select one enemy unit hit by one or more of those attacks"), whatever the effect's "who": the
     // trigger needs one of them to have attacked, and only their hits are its candidates.
     bool bearer = false;
+    // M164 (D-170): "if": {"unit": filter}: the rule's unit holds this filter (its state, keywords or models) when the
+    // trigger fires.
+    std::optional<RecordUnitFilter> unit_if;
+    // M164 (D-170): ends_move's "units": "self": the rule's own unit ended its move ("after this unit ends a Normal
+    // move": Plunder).
+    bool self = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -705,6 +732,9 @@ struct RecordSelect {
     bool up_to = false;
     std::string as;
     bool psychic = false;
+    // M164 (D-170): "once_each": a unit an entry of the same rule in force still holds selected can't be selected
+    // ("each model can only be selected for this ability once per Command phase": Master of Mechanisms).
+    bool once_each = false;
     RecordFrom from = RecordFrom::Rule;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
@@ -913,6 +943,9 @@ struct RecordEffect {
     std::vector<bool> step_unless;
     // M159 (D-165): each step's "if_test" (K4).
     std::vector<std::optional<RecordTestGate>> step_gate;
+    // M164 (D-170): each step's "if_option" (1-based; 0: none): made only when the effect's choice chose that option
+    // ("select one of the following: ... or ...": Choice Samples).
+    std::vector<std::uint32_t> step_option;
     // M163 (D-169): the effect has blocks gated by its test ({"if_test": {"passed": true}, block}): each is of option 1
     // (block_option), which its persisting entry takes when the test is passed (the effect has no choice or table).
     bool block_if_passed = false;
@@ -998,6 +1031,9 @@ struct RuleRecord {
     // (the engine then keeps the units' rules used this phase: UnitPhaseFlags::rules_used).
     std::optional<RecordMarks> marks;
     bool reads_used = false;
+    // M164 (D-170): whether a filter of the record reads "this_phase": ["destroyed_unit"] (the engine then records
+    // UnitPhaseFlags::destroyed_unit).
+    bool reads_destroyed_unit = false;
     [[nodiscard]] std::optional<int> value(std::string_view name) const;
     friend bool operator==(const RuleRecord& a, const RuleRecord& b) { return a.json == b.json; }
 };

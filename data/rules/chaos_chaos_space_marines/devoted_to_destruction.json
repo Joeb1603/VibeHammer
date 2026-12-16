@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9ff2-45e0-fe97-65f8",
+    "name": "Devoted to Destruction",
+    "hash": "fnv1a64:29893782f751c4ba"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "models": {
+        "armed": {
+          "weapons": [
+            "Helbrute fist",
+            "Helbrute hammer",
+            "Power scourge"
+          ],
+          "at_least": 2
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 2,
+            "attacks": {
+              "weapons": [
+                "Helbrute fist",
+                "Helbrute hammer",
+                "Power scourge"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

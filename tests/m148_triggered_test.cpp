@@ -351,10 +351,10 @@ TEST(D150_Reader, MalformedTriggersAndStepsAreRefusedWithTheirReason) {
     refused(effect(Json{{"on", "start_of_turn"}, {"player", "everyone"}}, cp), "a player is");
     refused(effect(Json{{"on", Json::array({"selected_to_shoot", "has_shot"})}}, cp), "a list of triggers");
     refused(effect(Json{{"on", "selected_to_shoot"}}, cp, "army"), "the unit's or its models'");
-    // A rule triggered by another's use is resolved just after it: mandatory.
+    // A rule triggered by another's use is resolved just after it (M164, D-170: an optional one in a window just after).
     Json optional = effect(Json{{"on", "rule_used"}, {"rule", "Dark Pacts"}}, cp);
     optional["decision"] = "optional";
-    refused(optional, "a rule triggered by another rule's use is mandatory");
+    EXPECT_EQ(refusal(optional), "");
     // An attack allocated: the bearer's optional D set to 0, and nothing else.
     refused(effect(Json{{"on", "attack_allocated"}}, Json{{"modify", {{"value", "D"}, {"set", 0}, {"attacks", {{"against", true}}}}}},
                    "this_model"),

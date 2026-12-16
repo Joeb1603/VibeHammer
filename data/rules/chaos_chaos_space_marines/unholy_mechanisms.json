@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dcc0-b70c-9779-e6c9",
+    "name": "Unholy Mechanisms (Aura)",
+    "hash": "fnv1a64:9db613a7e6b1c472"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DAEMON",
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

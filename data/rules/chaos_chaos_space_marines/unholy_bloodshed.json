@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cb1-5bcf-9e36-8136",
+    "name": "Unholy Bloodshed",
+    "hash": "fnv1a64:bd72864d3c8c2199"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Dark Pacts"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -108,6 +108,15 @@ bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side
 bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
                   const std::vector<ModelId>& own);
 bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m);
+bool led(const Unit& unit);
+
+// M164 (D-170): the choice its unit made under the name `as` is in force with option `option` (1-based).
+bool chosen_holds(const GameState& s, const std::string& as, std::uint32_t option, Side side, const Unit& unit) {
+    return std::any_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        return x.side == side && x.name == as && x.unit == std::optional<UnitId>(unit.id) && x.option &&
+               *x.option + 1 == option;
+    });
+}
 
 // The models a positional part measures from: `own` where given (a "while" condition: the rule's own models), else all.
 template <typename F>
@@ -129,6 +138,7 @@ bool events_hold(const Unit& unit, const std::vector<RecordEvent>& events) {
             case RecordEvent::Arrived: did = t.set_up_this_turn && !t.disembarked; break;
             case RecordEvent::DeepStrike: did = t.deep_struck; break;  // 24.09
             case RecordEvent::Targeted: did = unit.phase_flags.targeted; break;
+            case RecordEvent::DestroyedUnit: did = unit.phase_flags.destroyed_unit; break;  // M164 (D-170)
         }
         if (!did) return false;
     }
@@ -245,6 +255,8 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
         if (!near_edge) return false;
     }
     if (!f.near.empty() && !near_holds(s, f, side, unit, own)) return false;
+    if (f.led && !led(unit)) return false;  // M164 (D-170): 19.04
+    if (!f.chosen_as.empty() && !chosen_holds(s, f.chosen_as, f.chosen_option, side, unit)) return false;
     if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit)) return false;  // "within Synapse Range"
     if (!makeup_holds(f, unit, own)) return false;
     // M162 (D-168): "if this unit made a Dark Pact this phase" ("and passed its test": `used_passed` true; "and failed
@@ -316,6 +328,12 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
     // M158 (D-164): the model's type, and whether it is a bodyguard model (19.02).
     if (!f.types.empty() && std::find(f.types.begin(), f.types.end(), m.type_name) == f.types.end()) return false;
     if (f.bodyguard && !is_bodyguard_model(unit, m.id)) return false;
+    if (f.armed_at_least > 0) {  // M164 (D-170): equipped with N or more of those weapons
+        const auto n = std::count_if(m.weapons.begin(), m.weapons.end(), [&f](const Weapon& w) {
+            return std::find(f.armed_with.begin(), f.armed_with.end(), w.name) != f.armed_with.end();
+        });
+        if (n < f.armed_at_least) return false;
+    }
     if (!f.has_ability.empty() && !model_has_ability(unit, m, f.has_ability)) return false;  // M163 (D-169)
     for (const std::string& k : f.keywords) {
         if (!model_record_keyword(unit, m, k)) return false;
@@ -454,15 +472,15 @@ const RecordHandWritten* hand_written_block(const RecordBlock& b, std::string_vi
 }
 
 // 19.04: a CHARACTER model is leading the unit (its leader part has a model left).
+// 19.01: leader and support units both lead their bodyguard unit (M164, D-170: a support unit's "while this model is
+// leading a unit", Master of Executions' Warp-sighted Butcher); while one of them has a model left.
 bool led(const Unit& unit) {
-    const AttachedUnit* leader = attached_part(unit, AttachedRole::Leader);
-    return leader != nullptr && models_left(unit, *leader) > 0;
+    return std::any_of(unit.attached.begin(), unit.attached.end(),
+                       [&unit](const AttachedUnit& part) { return models_left(unit, part) > 0; });
 }
 
-bool is_leader_model(const Unit& unit, ModelId id) {
-    const AttachedUnit* part = attached_part_of(unit, id);
-    return part != nullptr && part->role == AttachedRole::Leader;
-}
+// A model of a leader or support unit leading `unit` (19.01; M164, D-170: both lead).
+bool is_leader_model(const Unit& unit, ModelId id) { return attached_part_of(unit, id) != nullptr; }
 
 bool any_source_in(const Unit& unit, const RecordAttachment& a) {
     if (a.models.empty()) return true;
@@ -512,6 +530,7 @@ bool own_effect_holds(const GameState& s, const RecordEffect& e, const RecordAtt
         case RecordWho::Leaders: return model != nullptr && is_leader_model(unit, model->id);
         case RecordWho::Army: return false;  // M148 (D-150): only a triggered effect's (its persisting entries)
         case RecordWho::Selected: return false;  // M158 (D-164): only through its persisting entries
+        case RecordWho::Trigger: return false;   // M164 (D-170): only through its persisting entries
     }
     return false;
 }
@@ -1318,6 +1337,59 @@ bool record_overwatch_forbidden(const GameState& state, const Unit& target) {
     bool out = false;
     for_each_block(state, *ar, target, nullptr, [&](std::uint32_t, const RecordBlock& b) {
         if (const auto* x = std::get_if<RecordOverwatch>(&b)) out = out || x->forbidden;
+    });
+    return out;
+}
+
+namespace {
+bool allocated_damage_block(const RecordEffect& e, const RecordBlock& b) {
+    const auto* m = std::get_if<RecordModify>(&b);
+    return m != nullptr && e.who == RecordWho::Models && !e.trigger && m->value == ModifiedValue::Damage &&
+           m->attacks.against;
+}
+}  // namespace
+
+int record_allocated_damage(const GameState& state, const Unit& unit, ModelId model, int damage) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return damage;
+    const auto it = std::find_if(unit.models.begin(), unit.models.end(), [model](const Model& m) { return m.id == model; });
+    if (it == unit.models.end()) return damage;
+    std::vector<Modifier> mods;
+    for_each_effect(state, *ar, unit, &*it,
+                    [&](std::uint32_t ri, std::uint32_t, const RecordEffect& e, std::optional<std::uint32_t> chosen, Side) {
+                        for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+                            if (!block_holds(e, bi, chosen) || !allocated_damage_block(e, e.blocks[bi])) continue;
+                            Modifier x = std::get<RecordModify>(e.blocks[bi]).modifier;
+                            x.source.record = ri;
+                            mods.push_back(x);
+                        }
+                    });
+    if (mods.empty()) return damage;
+    return apply_modifiers(ModifiedValue::Damage, damage, mods).value;
+}
+
+std::function<int(const Unit&, ModelId, int)> record_damage_adjust(const GameState& state) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return {};
+    const bool any = std::any_of(ar->attachments.begin(), ar->attachments.end(), [ar](const RecordAttachment& a) {
+        for (const RecordEffect& e : ar->records[a.record].effects) {
+            for (const RecordBlock& b : e.blocks) {
+                if (allocated_damage_block(e, b)) return true;
+            }
+        }
+        return false;
+    });
+    if (!any) return {};
+    return [&state](const Unit& u, ModelId m, int d) { return record_allocated_damage(state, u, m, d); };
+}
+
+bool record_leadership_reroll(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    bool out = false;
+    for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t, const RecordBlock& b) {
+        const auto* r = std::get_if<RecordReroll>(&b);
+        out = out || (r != nullptr && r->roll == RecordRoll::Leadership);
     });
     return out;
 }

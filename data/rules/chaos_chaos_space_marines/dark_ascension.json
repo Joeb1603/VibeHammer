@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9ff2-45e0-fe97-65f8",
+    "name": "Dark Ascension (Aura)",
+    "hash": "fnv1a64:4df792b8b6fe71d7"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "rider": {
+            "rule": "Dark Pacts",
+            "both_options": true
+          }
+        }
+      ]
+    }
+  ]
+}

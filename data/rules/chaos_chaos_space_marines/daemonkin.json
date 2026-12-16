@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "287f-7d48-59cf-dc1e",
+    "name": "Daemonkin (Psychic)",
+    "hash": "fnv1a64:a025329b8a71e6cf"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "advance",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

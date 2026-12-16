@@ -2,13 +2,13 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 10476,
+    "rules": 10509,
     "engine": 731,
-    "record": 193,
-    "hand_written": 3,
-    "not_applied": 9549,
+    "record": 312,
+    "hand_written": 6,
+    "not_applied": 9460,
     "stale": 0,
-    "not_selectable": 4845,
+    "not_selectable": 4865,
     "empty_links": 74
   },
   "catalogues": [
@@ -6513,9 +6513,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 4,
+          "record": 28,
           "hand_written": 0,
-          "not_applied": 190
+          "not_applied": 166
         },
         "wargear_ability": {
           "engine": 0,
@@ -7696,8 +7696,8 @@
             "name": "Bestial Raiders"
           },
           "name": "Bestial Raiders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fellgor Beastmen"
           ]
@@ -7710,8 +7710,8 @@
             "name": "Cruel Hunter"
           },
           "name": "Cruel Hunter",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord with Jump Pack"
           ]
@@ -7813,8 +7813,8 @@
             "name": "Chosen Marauders"
           },
           "name": "Chosen Marauders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chosen"
           ]
@@ -7841,8 +7841,8 @@
             "name": "Dark Zealotry"
           },
           "name": "Dark Zealotry",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Apostle"
           ]
@@ -7855,8 +7855,8 @@
             "name": "Demagogue"
           },
           "name": "Demagogue",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Apostle"
           ]
@@ -7883,8 +7883,8 @@
             "name": "Faithful Flock"
           },
           "name": "Faithful Flock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune"
           ]
@@ -7897,8 +7897,8 @@
             "name": "Dark Ritual"
           },
           "name": "Dark Ritual",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune"
           ]
@@ -7925,8 +7925,8 @@
             "name": "Daemonkin (Psychic)"
           },
           "name": "Daemonkin (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Master of Possession"
           ]
@@ -7939,8 +7939,8 @@
             "name": "Sacrificial Dagger"
           },
           "name": "Sacrificial Dagger",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Master of Possession"
           ]
@@ -7953,8 +7953,8 @@
             "name": "Unholy Bloodshed"
           },
           "name": "Unholy Bloodshed",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Possessed"
           ]
@@ -7967,8 +7967,8 @@
             "name": "Fearsome (Aura)"
           },
           "name": "Fearsome (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Raptors"
           ]
@@ -7981,8 +7981,8 @@
             "name": "Terrifying Assault"
           },
           "name": "Terrifying Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Raptors"
           ]
@@ -7995,8 +7995,8 @@
             "name": "Prescience (Psychic)"
           },
           "name": "Prescience (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer"
           ]
@@ -8009,8 +8009,8 @@
             "name": "Gift of Chaos (Psychic)"
           },
           "name": "Gift of Chaos (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer"
           ]
@@ -8023,8 +8023,8 @@
             "name": "Warptime (Psychic)"
           },
           "name": "Warptime (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer in Terminator Armour"
           ]
@@ -8037,8 +8037,8 @@
             "name": "Death Hex (Psychic)"
           },
           "name": "Death Hex (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer in Terminator Armour"
           ]
@@ -8051,8 +8051,8 @@
             "name": "Warp Strike"
           },
           "name": "Warp Strike",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Warp Talons"
           ]
@@ -8065,8 +8065,8 @@
             "name": "Twisted Defence Force"
           },
           "name": "Twisted Defence Force",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Guardsmen Squad"
           ]
@@ -8079,8 +8079,8 @@
             "name": "For the Dark Gods"
           },
           "name": "For the Dark Gods",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Mob"
           ]
@@ -8093,8 +8093,8 @@
             "name": "Formidably Resilient"
           },
           "name": "Formidably Resilient",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord in Terminator Armour"
           ]
@@ -8107,8 +8107,8 @@
             "name": "Fiery Faith"
           },
           "name": "Fiery Faith",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Firebrand"
           ]
@@ -8121,8 +8121,8 @@
             "name": "Cursed Flames"
           },
           "name": "Cursed Flames",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Firebrand"
           ]
@@ -8163,8 +8163,8 @@
             "name": "Howling Horde"
           },
           "name": "Howling Horde",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Accursed Cultists"
           ]
@@ -9704,8 +9704,8 @@
             "name": "Pack Leader"
           },
           "name": "Pack Leader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Karanak"
           ]
@@ -11075,9 +11075,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 9,
           "hand_written": 0,
-          "not_applied": 174
+          "not_applied": 165
         },
         "wargear_ability": {
           "engine": 0,
@@ -12109,8 +12109,8 @@
             "name": "Faithful Flock"
           },
           "name": "Faithful Flock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune"
           ]
@@ -12123,8 +12123,8 @@
             "name": "Dark Ritual"
           },
           "name": "Dark Ritual",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune"
           ]
@@ -12165,8 +12165,8 @@
             "name": "Twisted Defence Force"
           },
           "name": "Twisted Defence Force",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Guardsmen Squad"
           ]
@@ -12179,8 +12179,8 @@
             "name": "Bestial Raiders"
           },
           "name": "Bestial Raiders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fellgor Beastmen"
           ]
@@ -12193,8 +12193,8 @@
             "name": "Fiery Faith"
           },
           "name": "Fiery Faith",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Firebrand"
           ]
@@ -12207,8 +12207,8 @@
             "name": "Cursed Flames"
           },
           "name": "Cursed Flames",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Firebrand"
           ]
@@ -12221,8 +12221,8 @@
             "name": "For the Dark Gods"
           },
           "name": "For the Dark Gods",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Mob"
           ]
@@ -12235,8 +12235,8 @@
             "name": "Howling Horde"
           },
           "name": "Howling Horde",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Accursed Cultists"
           ]
@@ -13845,8 +13845,8 @@
             "name": "Pack Leader"
           },
           "name": "Pack Leader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Karanak"
           ]
@@ -15201,19 +15201,19 @@
           "engine": 0,
           "record": 2,
           "hand_written": 0,
-          "not_applied": 17
+          "not_applied": 18
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 4,
-          "hand_written": 0,
-          "not_applied": 252
+          "record": 88,
+          "hand_written": 2,
+          "not_applied": 176
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 0,
-          "hand_written": 0,
-          "not_applied": 2
+          "record": 1,
+          "hand_written": 1,
+          "not_applied": 0
         },
         "detachment_rule": {
           "engine": 0,
@@ -15240,7 +15240,7 @@
           "not_applied": 0
         }
       },
-      "not_selectable": 255,
+      "not_selectable": 275,
       "empty_links": 4,
       "rules": [
         {
@@ -15282,10 +15282,15 @@
             "Warp Talons",
             "Havocs",
             "Obliterators",
+            "Noctilith Crown",
             "Vashtorr the Arkifane",
             "Traitor Guardsmen Squad",
             "Fellgor Beastmen",
             "Traitor Enforcer",
+            "Chaos Land Raider",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
+            "Chaos Vindicator",
             "Defiler",
             "Forgefiend",
             "Helbrute",
@@ -15319,6 +15324,19 @@
             "Chaos Lord",
             "Chaos Lord in Terminator Armour",
             "Chaos Lord with Jump Pack"
+          ]
+        },
+        {
+          "hash": "fnv1a64:e89073b72822b484",
+          "key": {
+            "kind": "army_rule",
+            "name": "Fortification"
+          },
+          "name": "Fortification",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Noctilith Crown"
           ]
         },
         {
@@ -16978,8 +16996,8 @@
             "name": "The Warmaster"
           },
           "name": "The Warmaster",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Abaddon the Despoiler"
           ]
@@ -16992,8 +17010,8 @@
             "name": "Dark Destiny"
           },
           "name": "Dark Destiny",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Abaddon the Despoiler"
           ]
@@ -17140,8 +17158,8 @@
             "name": "Head Taker"
           },
           "name": "Head Taker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Haarken Worldclaimer"
           ]
@@ -17154,8 +17172,8 @@
             "name": "Herald of the Apocalypse (Aura)"
           },
           "name": "Herald of the Apocalypse (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Haarken Worldclaimer"
           ]
@@ -17168,8 +17186,8 @@
             "name": "Lord of Badab (Aura)"
           },
           "name": "Lord of Badab (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Huron Blackheart"
           ]
@@ -17182,8 +17200,8 @@
             "name": "Hamadrya’s Knowledge (Psychic)"
           },
           "name": "Hamadrya’s Knowledge (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Huron Blackheart"
           ]
@@ -17212,8 +17230,8 @@
             "name": "Dark Blessing (Aura)"
           },
           "name": "Dark Blessing (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heretic Astartes Daemon Prince"
           ]
@@ -17226,8 +17244,8 @@
             "name": "Ascended Daemon"
           },
           "name": "Ascended Daemon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heretic Astartes Daemon Prince"
           ]
@@ -17240,8 +17258,8 @@
             "name": "Lord of Chaos"
           },
           "name": "Lord of Chaos",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heretic Astartes Daemon Prince"
           ]
@@ -17260,6 +17278,9 @@
             "Heretic Astartes Daemon Prince with wings",
             "Venomcrawler",
             "Vashtorr the Arkifane",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
+            "Chaos Vindicator",
             "Forgefiend",
             "Maulerfiend",
             "Chaos Rhino",
@@ -17301,8 +17322,8 @@
             "name": "Daemonic Destruction"
           },
           "name": "Daemonic Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heretic Astartes Daemon Prince with wings"
           ]
@@ -17315,8 +17336,8 @@
             "name": "Enhanced Warriors"
           },
           "name": "Enhanced Warriors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fabius Bile"
           ]
@@ -17329,8 +17350,8 @@
             "name": "Surgeon Acolyte"
           },
           "name": "Surgeon Acolyte",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fabius Bile"
           ]
@@ -17357,8 +17378,8 @@
             "name": "Leader"
           },
           "name": "Leader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Fabius Bile"
           ]
@@ -17371,8 +17392,8 @@
             "name": "Agent of Discord (Aura)"
           },
           "name": "Agent of Discord (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cypher"
           ]
@@ -17415,8 +17436,8 @@
             "name": "Daemonkin (Psychic)"
           },
           "name": "Daemonkin (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Master of Possession"
           ]
@@ -17429,8 +17450,8 @@
             "name": "Sacrificial Dagger"
           },
           "name": "Sacrificial Dagger",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Master of Possession"
           ]
@@ -17457,8 +17478,8 @@
             "name": "Formidably Resilient"
           },
           "name": "Formidably Resilient",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord in Terminator Armour"
           ]
@@ -17471,8 +17492,8 @@
             "name": "Prescience (Psychic)"
           },
           "name": "Prescience (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer"
           ]
@@ -17485,8 +17506,8 @@
             "name": "Gift of Chaos (Psychic)"
           },
           "name": "Gift of Chaos (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer"
           ]
@@ -17499,8 +17520,8 @@
             "name": "Warptime (Psychic)"
           },
           "name": "Warptime (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer in Terminator Armour"
           ]
@@ -17513,8 +17534,8 @@
             "name": "Death Hex (Psychic)"
           },
           "name": "Death Hex (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerer in Terminator Armour"
           ]
@@ -17527,8 +17548,8 @@
             "name": "Corrupt Machine Spirits"
           },
           "name": "Corrupt Machine Spirits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Discordant on Helstalker"
           ]
@@ -17541,8 +17562,8 @@
             "name": "Spirit Thief"
           },
           "name": "Spirit Thief",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Discordant on Helstalker"
           ]
@@ -17555,8 +17576,8 @@
             "name": "Warpsmith"
           },
           "name": "Warpsmith",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Warpsmith"
           ]
@@ -17569,8 +17590,8 @@
             "name": "Master of Mechanisms"
           },
           "name": "Master of Mechanisms",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Warpsmith"
           ]
@@ -17583,8 +17604,8 @@
             "name": "Enrage Machine Spirits"
           },
           "name": "Enrage Machine Spirits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Warpsmith"
           ]
@@ -17597,8 +17618,8 @@
             "name": "Dark Zealotry"
           },
           "name": "Dark Zealotry",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Apostle"
           ]
@@ -17611,8 +17632,8 @@
             "name": "Demagogue"
           },
           "name": "Demagogue",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Apostle"
           ]
@@ -17639,8 +17660,8 @@
             "name": "Faithful Flock"
           },
           "name": "Faithful Flock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune"
           ]
@@ -17653,8 +17674,8 @@
             "name": "Dark Ritual"
           },
           "name": "Dark Ritual",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Commune"
           ]
@@ -17681,8 +17702,8 @@
             "name": "For the Dark Gods"
           },
           "name": "For the Dark Gods",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Mob"
           ]
@@ -17695,8 +17716,8 @@
             "name": "Howling Horde"
           },
           "name": "Howling Horde",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Accursed Cultists"
           ]
@@ -17767,8 +17788,8 @@
             "name": "Warp-sighted Butcher"
           },
           "name": "Warp-sighted Butcher",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Master of Executions"
           ]
@@ -17781,8 +17802,8 @@
             "name": "Trophy Taker"
           },
           "name": "Trophy Taker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Master of Executions"
           ]
@@ -17795,8 +17816,8 @@
             "name": "Unholy Bloodshed"
           },
           "name": "Unholy Bloodshed",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Possessed"
           ]
@@ -17809,8 +17830,8 @@
             "name": "Chosen Marauders"
           },
           "name": "Chosen Marauders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chosen"
           ]
@@ -17823,8 +17844,8 @@
             "name": "Terrifying Crescendo"
           },
           "name": "Terrifying Crescendo",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Noise Marines"
           ]
@@ -17837,8 +17858,8 @@
             "name": "Soul Eater"
           },
           "name": "Soul Eater",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Venomcrawler"
           ]
@@ -17851,8 +17872,8 @@
             "name": "Rapid Assault"
           },
           "name": "Rapid Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Bikers"
           ]
@@ -17865,8 +17886,8 @@
             "name": "Fearsome (Aura)"
           },
           "name": "Fearsome (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Raptors"
           ]
@@ -17879,8 +17900,8 @@
             "name": "Terrifying Assault"
           },
           "name": "Terrifying Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Raptors"
           ]
@@ -17893,8 +17914,8 @@
             "name": "Warp Strike"
           },
           "name": "Warp Strike",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Warp Talons"
           ]
@@ -17921,10 +17942,69 @@
             "name": "Warp Rift Firepower"
           },
           "name": "Warp Rift Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Obliterators"
+          ]
+        },
+        {
+          "hash": "fnv1a64:1be82e7bac6f976a",
+          "key": {
+            "id": "a3ab-ed12-fa70-2042",
+            "kind": "datasheet_ability",
+            "name": "Malevolent Locus (Aura)"
+          },
+          "name": "Malevolent Locus (Aura)",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Noctilith Crown"
+          ]
+        },
+        {
+          "hash": "fnv1a64:756545ec6417ba2e",
+          "key": {
+            "id": "a3ab-ed12-fa70-2042",
+            "kind": "datasheet_ability",
+            "name": "Malign Cover"
+          },
+          "name": "Malign Cover",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
-            "Obliterators"
+            "Noctilith Crown"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Noctilith Crown",
+            "Chaos Land Raider",
+            "Defiler",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Ruinator",
+            "Be'lakor",
+            "Bloodthirster",
+            "Great Unclean One",
+            "Kairos Fateweaver",
+            "Keeper of Secrets",
+            "Lord of Change",
+            "Rotigus",
+            "Shalaxi Helbane",
+            "Skarbrand"
           ]
         },
         {
@@ -17935,8 +18015,8 @@
             "name": "Unholy Mechanisms (Aura)"
           },
           "name": "Unholy Mechanisms (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vashtorr the Arkifane"
           ]
@@ -17949,8 +18029,8 @@
             "name": "Reorder Reality"
           },
           "name": "Reorder Reality",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vashtorr the Arkifane"
           ]
@@ -17963,8 +18043,8 @@
             "name": "Indentured Daemon Engines"
           },
           "name": "Indentured Daemon Engines",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vashtorr the Arkifane"
           ]
@@ -17977,8 +18057,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vashtorr the Arkifane"
           ]
@@ -17991,8 +18071,8 @@
             "name": "Twisted Defence Force"
           },
           "name": "Twisted Defence Force",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Guardsmen Squad"
           ]
@@ -18005,8 +18085,8 @@
             "name": "Bestial Raiders"
           },
           "name": "Bestial Raiders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fellgor Beastmen"
           ]
@@ -18040,6 +18120,118 @@
           ]
         },
         {
+          "hash": "fnv1a64:bafe22265bf0ecea",
+          "key": {
+            "id": "6de7-36d5-6015-7a51",
+            "kind": "datasheet_ability",
+            "name": "Assault Ramp"
+          },
+          "name": "Assault Ramp",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bf58137c98eff88d",
+          "key": {
+            "id": "6de7-36d5-6015-7a51",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-5 wounds remaining"
+          },
+          "name": "Damaged: 1-5 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:01651c81a77d1eaa",
+          "key": {
+            "id": "279e-62d4-bff1-141",
+            "kind": "datasheet_ability",
+            "name": "Annihilator"
+          },
+          "name": "Annihilator",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "279e-62d4-bff1-141",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:b12271f8eb60d787",
+          "key": {
+            "id": "3dfb-3b2a-94b-2fbe",
+            "kind": "datasheet_ability",
+            "name": "Destructor"
+          },
+          "name": "Destructor",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "3dfb-3b2a-94b-2fbe",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8ac6e7ec6ab90ee1",
+          "key": {
+            "id": "e687-6d7a-bb28-dcaa",
+            "kind": "datasheet_ability",
+            "name": "Siege Shield"
+          },
+          "name": "Siege Shield",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Vindicator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "e687-6d7a-bb28-dcaa",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Vindicator"
+          ]
+        },
+        {
           "hash": "fnv1a64:89e967cf816ae61e",
           "key": {
             "id": "29f9-fc47-787e-d9d3",
@@ -18047,8 +18239,8 @@
             "name": "Scuttling Walker"
           },
           "name": "Scuttling Walker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Defiler"
           ]
@@ -18061,39 +18253,10 @@
             "name": "Daemonforge"
           },
           "name": "Daemonforge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Defiler"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
-          },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Defiler",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Ruinator",
-            "Be'lakor",
-            "Bloodthirster",
-            "Great Unclean One",
-            "Kairos Fateweaver",
-            "Keeper of Secrets",
-            "Lord of Change",
-            "Rotigus",
-            "Shalaxi Helbane",
-            "Skarbrand"
           ]
         },
         {
@@ -18104,8 +18267,8 @@
             "name": "Damaged: 1-6 wounds remaining"
           },
           "name": "Damaged: 1-6 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Defiler"
           ]
@@ -18118,8 +18281,8 @@
             "name": "Daemonic Ordnance"
           },
           "name": "Daemonic Ordnance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Forgefiend"
           ]
@@ -18132,8 +18295,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Forgefiend"
           ]
@@ -18146,8 +18309,8 @@
             "name": "Dark Ascension (Aura)"
           },
           "name": "Dark Ascension (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Helbrute"
           ]
@@ -18160,8 +18323,8 @@
             "name": "Devoted to Destruction"
           },
           "name": "Devoted to Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Helbrute"
           ]
@@ -18188,8 +18351,8 @@
             "name": "Siege Crawler"
           },
           "name": "Siege Crawler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Maulerfiend"
           ]
@@ -18202,8 +18365,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Maulerfiend"
           ]
@@ -18216,8 +18379,8 @@
             "name": "Self-repair"
           },
           "name": "Self-repair",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Rhino"
           ]
@@ -18243,8 +18406,8 @@
             "name": "Mind-breaking Mutations (Aura)"
           },
           "name": "Mind-breaking Mutations (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Spawn"
           ]
@@ -18257,8 +18420,8 @@
             "name": "Blood Surge"
           },
           "name": "Blood Surge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Khorne Berzerkers"
           ]
@@ -18271,8 +18434,8 @@
             "name": "Murderous Charge"
           },
           "name": "Murderous Charge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Khorne Berzerkers"
           ]
@@ -18285,8 +18448,8 @@
             "name": "Bringers of Change"
           },
           "name": "Bringers of Change",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Rubric Marines"
           ]
@@ -18299,8 +18462,8 @@
             "name": "Infused with the Blessings of Nurgle"
           },
           "name": "Infused with the Blessings of Nurgle",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Plague Marines"
           ]
@@ -18313,8 +18476,8 @@
             "name": "Airborne Predator"
           },
           "name": "Airborne Predator",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heldrake"
           ]
@@ -18340,8 +18503,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heldrake"
           ]
@@ -18354,8 +18517,8 @@
             "name": "Crushing Charge"
           },
           "name": "Crushing Charge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Mutilators"
           ]
@@ -18368,8 +18531,8 @@
             "name": "Cruel Hunter"
           },
           "name": "Cruel Hunter",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Lord with Jump Pack"
           ]
@@ -18382,8 +18545,8 @@
             "name": "Fiery Faith"
           },
           "name": "Fiery Faith",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Firebrand"
           ]
@@ -18396,8 +18559,8 @@
             "name": "Cursed Flames"
           },
           "name": "Cursed Flames",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cultist Firebrand"
           ]
@@ -18410,8 +18573,8 @@
             "name": "Visions of Suffering (Psychic)"
           },
           "name": "Visions of Suffering (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nemesis Claw"
           ]
@@ -18424,8 +18587,8 @@
             "name": "Attached Unit"
           },
           "name": "Attached Unit",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Nemesis Claw"
           ]
@@ -18464,8 +18627,8 @@
             "name": "Fleet Command"
           },
           "name": "Fleet Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Masters of the Maelstrom"
           ]
@@ -18478,8 +18641,8 @@
             "name": "Plunder"
           },
           "name": "Plunder",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Masters of the Maelstrom"
           ]
@@ -18492,8 +18655,8 @@
             "name": "Choice Samples"
           },
           "name": "Choice Samples",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Masters of the Maelstrom"
           ]
@@ -18506,8 +18669,8 @@
             "name": "Trophy Takers"
           },
           "name": "Trophy Takers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Red Corsairs Raiders"
           ]
@@ -18520,8 +18683,8 @@
             "name": "Attached Unit"
           },
           "name": "Attached Unit",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Red Corsairs Raiders"
           ]
@@ -18550,8 +18713,8 @@
             "name": "Brutal Raider"
           },
           "name": "Brutal Raider",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Red Corsairs Reave-captain"
           ]
@@ -18578,8 +18741,8 @@
             "name": "Marked by the Dark Gods"
           },
           "name": "Marked by the Dark Gods",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Exalted Champion [Crucible]"
           ]
@@ -18592,8 +18755,8 @@
             "name": "Gift of Chaos (Psychic)"
           },
           "name": "Gift of Chaos (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sorcerous Champion [Crucible]"
           ]
@@ -18606,8 +18769,8 @@
             "name": "Skulking Nightmare"
           },
           "name": "Skulking Nightmare",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Soul Forge Tyrant [Crucible]"
           ]
@@ -18620,8 +18783,8 @@
             "name": "Headlong Destruction"
           },
           "name": "Headlong Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kravek Morne"
           ]
@@ -18634,8 +18797,8 @@
             "name": "Architect of Ruin"
           },
           "name": "Architect of Ruin",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kravek Morne"
           ]
@@ -20040,8 +20203,8 @@
             "name": "Pack Leader"
           },
           "name": "Pack Leader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Karanak"
           ]
@@ -21748,7 +21911,7 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 120
+          "not_applied": 126
         },
         "wargear_ability": {
           "engine": 0,
@@ -21813,6 +21976,9 @@
             "Chaos Spawn",
             "Myphitic Blight-hauler",
             "Foetid Bloat-drone",
+            "Chaos Land Raider",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
             "Defiler",
             "Chaos Rhino",
             "Mortarion",
@@ -22585,6 +22751,8 @@
             "Daemon Prince of Nurgle with wings",
             "Myphitic Blight-hauler",
             "Foetid Bloat-drone",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
             "Chaos Rhino",
             "Foetid Bloat-drone with heavy blight launcher",
             "Immortal Champion [Crucible]",
@@ -23133,6 +23301,114 @@
           ]
         },
         {
+          "hash": "fnv1a64:bafe22265bf0ecea",
+          "key": {
+            "id": "89d-b0c0-6e19-f017",
+            "kind": "datasheet_ability",
+            "name": "Assault Ramp"
+          },
+          "name": "Assault Ramp",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Land Raider",
+            "Defiler",
+            "Mortarion",
+            "Great Unclean One",
+            "Rotigus",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Ruinator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bf58137c98eff88d",
+          "key": {
+            "id": "89d-b0c0-6e19-f017",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-5 wounds remaining"
+          },
+          "name": "Damaged: 1-5 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f175abbae5edc9b6",
+          "key": {
+            "id": "9b58-210d-c12f-4d46",
+            "kind": "datasheet_ability",
+            "name": "Metalophagic Infection"
+          },
+          "name": "Metalophagic Infection",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "9b58-210d-c12f-4d46",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:83e84d84bb32ca6b",
+          "key": {
+            "id": "ab4e-466d-e9e8-89d5",
+            "kind": "datasheet_ability",
+            "name": "Hail of Corrosive Disease"
+          },
+          "name": "Hail of Corrosive Disease",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "ab4e-466d-e9e8-89d5",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
           "hash": "fnv1a64:89e967cf816ae61e",
           "key": {
             "id": "bc88-0833-743e-0146",
@@ -23158,29 +23434,6 @@
           "status": "not_applied",
           "units": [
             "Defiler"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
-          },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Defiler",
-            "Mortarion",
-            "Great Unclean One",
-            "Rotigus",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Ruinator"
           ]
         },
         {
@@ -24808,7 +25061,7 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 108
+          "not_applied": 110
         },
         "wargear_ability": {
           "engine": 0,
@@ -24866,6 +25119,7 @@
             "Flawless Blades",
             "Chaos Terminators",
             "Chaos Spawn",
+            "Chaos Land Raider",
             "Noise Marines",
             "Heldrake",
             "Maulerfiend",
@@ -25864,6 +26118,7 @@
           "status": "engine",
           "units": [
             "Fulgrim",
+            "Chaos Land Raider",
             "Shalaxi Helbane",
             "Keeper of Secrets",
             "Defiler",
@@ -26163,6 +26418,34 @@
           "status": "not_applied",
           "units": [
             "Chaos Spawn"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bafe22265bf0ecea",
+          "key": {
+            "id": "f10c-5f3e-c09d-0b12",
+            "kind": "datasheet_ability",
+            "name": "Assault Ramp"
+          },
+          "name": "Assault Ramp",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bf58137c98eff88d",
+          "key": {
+            "id": "f10c-5f3e-c09d-0b12",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-5 wounds remaining"
+          },
+          "name": "Damaged: 1-5 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
           ]
         },
         {
@@ -27867,7 +28150,7 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 121
+          "not_applied": 129
         },
         "wargear_ability": {
           "engine": 0,
@@ -27914,8 +28197,12 @@
           "status": "not_applied",
           "units": [
             "Ahriman",
+            "Chaos Land Raider",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
             "Chaos Rhino",
             "Chaos Spawn",
+            "Chaos Vindicator",
             "Defiler",
             "Exalted Sorcerer",
             "Exalted Sorcerer on Disc of Tzeentch",
@@ -28771,17 +29058,70 @@
           ]
         },
         {
-          "hash": "fnv1a64:9decc4a96fa80b6b",
+          "hash": "fnv1a64:abb6b54ca97c1dea",
           "key": {
-            "id": "8d9b-b949-2557-dcc4",
+            "id": "dfde-eaff-e63e-3aae",
             "kind": "datasheet_ability",
-            "name": "Sorcerous Support"
+            "name": "Assault Ramp"
           },
-          "name": "Sorcerous Support",
+          "name": "Assault Ramp",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
-            "Chaos Rhino"
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Land Raider",
+            "Defiler",
+            "Magnus the Red",
+            "Mutalith Vortex Beast",
+            "Lord of Change",
+            "Kairos Fateweaver",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Ruinator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bf58137c98eff88d",
+          "key": {
+            "id": "dfde-eaff-e63e-3aae",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-5 wounds remaining"
+          },
+          "name": "Damaged: 1-5 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f9431e5a9915a4f8",
+          "key": {
+            "id": "a619-beee-4bde-d049",
+            "kind": "datasheet_ability",
+            "name": "Ensorcelled Annihilation"
+          },
+          "name": "Ensorcelled Annihilation",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
           ]
         },
         {
@@ -28794,7 +29134,10 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
             "Chaos Rhino",
+            "Chaos Vindicator",
             "Forgefiend",
             "Heldrake",
             "Maulerfiend",
@@ -28807,6 +29150,62 @@
             "War Dog Karnivore",
             "War Dog Moirax",
             "War Dog Stalker"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "a619-beee-4bde-d049",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a0b2b0e86b7e6f86",
+          "key": {
+            "id": "4819-dbbe-8547-4e23",
+            "kind": "datasheet_ability",
+            "name": "Ensorcelled Destruction"
+          },
+          "name": "Ensorcelled Destruction",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "4819-dbbe-8547-4e23",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9decc4a96fa80b6b",
+          "key": {
+            "id": "8d9b-b949-2557-dcc4",
+            "kind": "datasheet_ability",
+            "name": "Sorcerous Support"
+          },
+          "name": "Sorcerous Support",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Rhino"
           ]
         },
         {
@@ -28852,6 +29251,34 @@
           ]
         },
         {
+          "hash": "fnv1a64:8ac6e7ec6ab90ee1",
+          "key": {
+            "id": "3413-b8fd-e22c-da4f",
+            "kind": "datasheet_ability",
+            "name": "Siege Shield"
+          },
+          "name": "Siege Shield",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Vindicator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "3413-b8fd-e22c-da4f",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Vindicator"
+          ]
+        },
+        {
           "hash": "fnv1a64:89e967cf816ae61e",
           "key": {
             "id": "f158-2979-c38b-65b5",
@@ -28877,30 +29304,6 @@
           "status": "not_applied",
           "units": [
             "Defiler"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
-          },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Defiler",
-            "Magnus the Red",
-            "Mutalith Vortex Beast",
-            "Lord of Change",
-            "Kairos Fateweaver",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Ruinator"
           ]
         },
         {
@@ -31076,9 +31479,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 1,
           "hand_written": 0,
-          "not_applied": 164
+          "not_applied": 163
         },
         "wargear_ability": {
           "engine": 0,
@@ -32698,8 +33101,8 @@
             "name": "Pack Leader"
           },
           "name": "Pack Leader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Karanak"
           ]
@@ -34219,7 +34622,7 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 116
+          "not_applied": 122
         },
         "wargear_ability": {
           "engine": 0,
@@ -34277,6 +34680,9 @@
             "Jakhals",
             "Eightbound",
             "Exalted Eightbound",
+            "Chaos Land Raider",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
             "Defiler",
             "Forgefiend",
             "Helbrute",
@@ -35003,6 +35409,7 @@
           "status": "engine",
           "units": [
             "Angron",
+            "Chaos Land Raider",
             "Defiler",
             "Skarbrand",
             "Bloodthirster",
@@ -35201,6 +35608,8 @@
           "units": [
             "Daemon Prince of Khorne",
             "Daemon Prince of Khorne with wings",
+            "Chaos Predator Annihilator",
+            "Chaos Predator Destructor",
             "Forgefiend",
             "Heldrake",
             "Maulerfiend",
@@ -35381,6 +35790,90 @@
           "status": "not_applied",
           "units": [
             "Exalted Eightbound"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bafe22265bf0ecea",
+          "key": {
+            "id": "4251-bd4f-f7ac-9487",
+            "kind": "datasheet_ability",
+            "name": "Assault Ramp"
+          },
+          "name": "Assault Ramp",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bf58137c98eff88d",
+          "key": {
+            "id": "4251-bd4f-f7ac-9487",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-5 wounds remaining"
+          },
+          "name": "Damaged: 1-5 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Land Raider"
+          ]
+        },
+        {
+          "hash": "fnv1a64:b49e66f932f664e0",
+          "key": {
+            "id": "497c-f787-5a7e-1020",
+            "kind": "datasheet_ability",
+            "name": "Blood-hungry Annihilator"
+          },
+          "name": "Blood-hungry Annihilator",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "497c-f787-5a7e-1020",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Annihilator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:3d49e181d9a43028",
+          "key": {
+            "id": "04a0-269e-3bab-2c61",
+            "kind": "datasheet_ability",
+            "name": "Punishing Suppression"
+          },
+          "name": "Punishing Suppression",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
+          ]
+        },
+        {
+          "hash": "fnv1a64:9b45631f0f37422a",
+          "key": {
+            "id": "04a0-269e-3bab-2c61",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 wounds remaining"
+          },
+          "name": "Damaged: 1-4 wounds remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chaos Predator Destructor"
           ]
         },
         {

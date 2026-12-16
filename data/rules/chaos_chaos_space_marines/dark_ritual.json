@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1780-25b8-ce0b-898d",
+    "name": "Dark Ritual",
+    "hash": "fnv1a64:d33d4cdc57c16b03"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Cult Demagogue"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

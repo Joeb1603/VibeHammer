@@ -1,5 +1,5 @@
 {
-  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found).",
+  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found).",
   "kits": [
     {
       "kit": "Rhino (the plastic Rhino hull: Rhino, Chaos Rhino, Sororitas Rhino, Imperial Rhino, Anathema Psykana Rhino)",
@@ -7,7 +7,13 @@
       "width_mm": 75,
       "source": "https://www.danireon.com/en-us/blogs/news/what-scale-is-warhammer-40k (\"about 11.5cm long and 7.5cm wide\"; read through a web search summary on 2026-12-06, the page itself could not be fetched)",
       "spot_check": true,
-      "profiles": ["Rhino", "Chaos Rhino", "Sororitas Rhino", "Imperial Rhino", "Anathema Psykana Rhino"]
+      "profiles": [
+        "Rhino",
+        "Chaos Rhino",
+        "Sororitas Rhino",
+        "Imperial Rhino",
+        "Anathema Psykana Rhino"
+      ]
     },
     {
       "kit": "Warhound Titan (Forge World)",
@@ -15,7 +21,9 @@
       "width_mm": 178,
       "source": "Warhammer Warband (open-source game tool): 8.5 x 7 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144's earlier lead, read through a web search summary: 280 x 200 mm, March of War's \"Urban Rubble\" scenic base (spikeybits.com: a base, not the feet; a Dakka Dakka owner, thread 660559, gives the feet as about 8\" across).",
       "spot_check": true,
-      "profiles": ["Warhound Titan"]
+      "profiles": [
+        "Warhound Titan"
+      ]
     },
     {
       "kit": "Reaver Titan (Forge World)",
@@ -23,7 +31,9 @@
       "width_mm": 254,
       "source": "Warhammer Warband (open-source game tool): 12 x 10 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144's earlier lead, read through a web search summary: 305 x 305 mm (tabletopbattles.com: \"about a 12\"x12\" footprint\").",
       "spot_check": true,
-      "profiles": ["Reaver Titan"]
+      "profiles": [
+        "Reaver Titan"
+      ]
     },
     {
       "kit": "Warbringer Nemesis Titan (Forge World)",
@@ -31,7 +41,9 @@
       "width_mm": 279,
       "source": "Warhammer Warband (open-source game tool): 13.5 x 11 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144 found no size (Chaosbunker: \"no proper 'official' information on the size\").",
       "spot_check": true,
-      "profiles": ["Warbringer Nemesis Titan"]
+      "profiles": [
+        "Warbringer Nemesis Titan"
+      ]
     },
     {
       "kit": "Warlord Titan (Forge World)",
@@ -39,7 +51,50 @@
       "width_mm": 356,
       "source": "Warhammer Warband (open-source game tool): 16 x 14 in, one of its oval footprints (length x width), with no measurement source given; found by the user on 2026-12-07 and cited by name (no URL). The 11th edition Event Companion lists the Titans as Hull, with no dimensions. M144 follow-up (D-146): the user chose Warband's values for all four Titans, for a spot-check against a model. M144's earlier lead, read through a web search summary: 457 x 229 mm (a comment on weemen.blogspot.com: \"the base is 18in wide and 9in deep\").",
       "spot_check": true,
-      "profiles": ["Warlord Titan"]
+      "profiles": [
+        "Warlord Titan"
+      ]
+    },
+    {
+      "kit": "Chaos Land Raider (the plastic Land Raider hull with its sponsons)",
+      "length_mm": 165,
+      "width_mm": 152,
+      "source": "40K Online forum, topic 171240 (\"approximately - 6.5\\\"L X 3\\\"H x 4\\\"W\" for the hull) and the same forum's \"15cm (6inch) wide including the side lascannon housings\": 6.5 x 6 in with the sponsons; read through a web search summary on 2026-12-16 (M164, D-170), the pages themselves not fetched. Other fan figures from the same search: 6.25-7 in long, 4 in wide without sponsons (Heresy Online, Da Waaagh).",
+      "spot_check": true,
+      "profiles": [
+        "Chaos Land Raider"
+      ]
+    },
+    {
+      "kit": "Chaos Predator (the plastic Rhino hull with a turret and sponsons: Annihilator and Destructor)",
+      "length_mm": 116,
+      "width_mm": 97,
+      "source": "Bolter & Chainsword forum, topic 361187 (\"Predator size\"): a 1:1 3D model of the Rhino/Predator chassis, \"L-115.8mm W-97.4mm H-59.5mm\" with sponsons and turret, tracks not included; read through a web search summary on 2026-12-16 (M164, D-170), the page itself not fetched.",
+      "spot_check": true,
+      "profiles": [
+        "Chaos Predator Annihilator",
+        "Chaos Predator Destructor"
+      ]
+    },
+    {
+      "kit": "Chaos Vindicator (the plastic Rhino hull with a dozer blade and a demolisher cannon)",
+      "length_mm": 115,
+      "width_mm": 75,
+      "source": "The Rhino kit's footprint (its hull: see the Rhino entry's source), own decision (M164, D-170): the Vindicator is that hull; the dozer blade's extra length has no source. A web search on 2026-12-16 found only a retailer's 4.02 x 3 in for the Horus Heresy Vindicator Siege Tank (toytooth.com), shorter than the Rhino hull it is built on, so not used.",
+      "spot_check": true,
+      "profiles": [
+        "Chaos Vindicator"
+      ]
+    },
+    {
+      "kit": "Noctilith Crown (a fortification: a ring of noctilith on legs)",
+      "length_mm": 190,
+      "width_mm": 190,
+      "source": "DakkaDakka forum, thread 780576 (\"Noctilith Crown dimensions?\"): the ring's \"Outer diameter: 190mm\" (spikes not included), read as a round footprint; read through a web search summary on 2026-12-16 (M164, D-170), the page itself not fetched. The same search found a 3D-print proxy file of 102 x 42 mm (not the kit), not used.",
+      "spot_check": true,
+      "profiles": [
+        "Noctilith Crown"
+      ]
     }
   ],
   "footprints": {}

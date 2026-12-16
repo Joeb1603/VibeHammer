@@ -6,6 +6,7 @@
 #include "core/model/keywords.hpp"
 #include "core/engine/internal.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
 #include "core/state/transports.hpp"
@@ -75,7 +76,8 @@ std::optional<CasualtyPreview> preview_attack(const GameState& state, std::span<
     // 24.28 (M101, D-103): the group selected for a [PRECISION] attack is the current one first.
     const InflictDamageResult r =
         inflict_damage(copy, with_precision_group_first(order_groups(b.groups, *b.order), b.precision), *b.save_rolls,
-                       batch.profile, chooser, true, damage_stand_in, feel_no_pain_stand_in);  // D-106: every wound lost
+                       batch.profile, chooser, true, damage_stand_in, feel_no_pain_stand_in, {},
+                       record_damage_adjust(state));  // D-106: every wound lost; M164 (D-170)
     if (!replay.valid()) return std::nullopt;
 
     CasualtyPreview out;

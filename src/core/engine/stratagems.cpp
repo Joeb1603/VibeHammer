@@ -923,6 +923,7 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::StartOfMoveUnits:  // M159 (D-165)
         case WindowTiming::AfterTest:  // M159 (D-165)
         case WindowTiming::AfterTargeted:  // M159 (D-165)
+        case WindowTiming::AfterRuleUsed:  // M164 (D-170)
             return;
     }
 }

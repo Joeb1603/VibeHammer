@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "440-a22a-eac1-b107",
+    "name": "Master of Mechanisms",
+    "hash": "fnv1a64:17e164572ecb2313"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HERETIC ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1,
+            "once_each": true
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected"
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

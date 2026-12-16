@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8dc5-4dcb-d77f-7d23",
+    "name": "Twisted Defence Force",
+    "hash": "fnv1a64:4cc462c472847f37"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "objective": "any"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

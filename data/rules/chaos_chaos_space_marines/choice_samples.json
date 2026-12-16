@@ -1,0 +1,70 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "a998-9dce-fbab-8d32",
+    "name": "Choice Samples",
+    "hash": "fnv1a64:078588e398e40a53"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Garreon the Corpsemaster"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              []
+            ],
+            "names": [
+              "Return one destroyed model",
+              "Gain 1CP"
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        },
+        {
+          "if_option": 2,
+          "if": {
+            "near": {
+              "within_in": 3,
+              "units": {
+                "side": "friendly",
+                "keywords": [
+                  "HERETIC ASTARTES",
+                  "INFANTRY"
+                ],
+                "strength": "below_starting"
+              }
+            }
+          },
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

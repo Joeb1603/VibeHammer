@@ -114,6 +114,7 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
                     }
                     case RecordWho::Army: break;      // D-150: only on a triggered effect
                     case RecordWho::Selected: break;  // M158 (D-164): only on a triggered effect or a stratagem
+                    case RecordWho::Trigger: break;   // M164 (D-170): only on a triggered effect
                 }
             }
         }

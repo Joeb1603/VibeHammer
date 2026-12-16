@@ -239,12 +239,16 @@ struct InflictDamageResult {
 // attack's D to 0 (a record's "attack allocated" rule, Resilient Organism; app 02.02.01: a value set to 0 is final, so
 // no damage roll is made for it).
 using AllocationGate = std::function<bool(std::size_t step, const Unit& target, ModelId model)>;
+// M164 (D-170): `adjust` changes an attack's D once its model is selected (after its damage roll): a record's D halved
+// "each time an attack is allocated to this model" (Formidably Resilient).
+using DamageAdjust = std::function<int(const Unit& target, ModelId model, int damage)>;
 [[nodiscard]] InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup> ordered_groups,
                                                  std::span<const int> save_rolls,
                                                  const AttackProfile& profile, const ModelChooser& choose_model,
                                                  bool ask_when_forced = false, const DamageRoller& roll_damage = {},
                                                  const FeelNoPainRoller& fnp = {},
-                                                 const AllocationGate& zero_damage = {});
+                                                 const AllocationGate& zero_damage = {},
+                                                 const DamageAdjust& adjust = {});
 
 // ---- One batch, 05.01 to 05.04 ----
 
