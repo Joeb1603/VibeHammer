@@ -299,7 +299,8 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
                                                          [&](const RecordAttachment& a) {
                                                              return a.record == *copy && a.side == side && a.unit == p.unit;
                                                          });
-                        if (!already) rules.attachments.push_back(RecordAttachment{*copy, side, p.unit, p.models});
+                        // 22.04: the bearers' (the ability applies until the bearer is destroyed).
+                        if (!already) rules.attachments.push_back(RecordAttachment{*copy, side, p.unit, std::move(b)});
                     }
                     break;
                 }
