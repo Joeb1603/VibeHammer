@@ -17,7 +17,7 @@ namespace {
 
 using Json = nlohmann::json;
 
-constexpr std::array<std::string_view, 4> kStatuses{"engine", "record", "hand_written", "not_applied"};
+constexpr std::array<std::string_view, 5> kStatuses{"engine", "record", "hand_written", "not_applied", "not_in_play"};
 
 constexpr std::string_view kNoRecord = "D-147: no record yet";
 constexpr std::string_view kStale = "D-146/D-147: stale record (its source text changed)";
@@ -166,9 +166,10 @@ void add_detachment(Builder& b, const Detachment& d) {
 }
 
 // M146 (D-148): a rule with a fresh record is applied by it; a stale one is not (D-146). `army_faction` nullopt: the
-// catalogue's view (judged as if the army faction were the record's). An army rule already refused by 22.02 stays so.
+// catalogue's view (judged as if the army faction were the record's; a rule not in play judged by the army factions
+// the catalogue offers, `offered`). An army rule already refused by 22.02 stays so.
 void apply_records(std::vector<InventoryRule>& rules, const RuleRecords* records,
-                   const std::optional<std::string>& army_faction) {
+                   const std::optional<std::string>& army_faction, const std::vector<std::string>& offered = {}) {
     if (records == nullptr) return;
     for (InventoryRule& r : rules) {
         if (r.status != RuleStatus::NotApplied || r.key.kind == RuleKind::CoreAbility) continue;
@@ -178,7 +179,20 @@ void apply_records(std::vector<InventoryRule>& rules, const RuleRecords* records
             r.reason = std::string(kStale);
             continue;
         }
-        if (r.reason.rfind("22.02", 0) == 0) continue;
+        if (!rec->not_in_play.empty()) {
+            // M167 (D-173): a rule that acts only in an army of another faction (D-163 section 4). In an army of that
+            // faction it is a rule still to be written (its faction's batch).
+            if (army_faction && iequals(rec->not_in_play, *army_faction)) continue;
+            if (!army_faction && std::any_of(offered.begin(), offered.end(),
+                                             [&](const std::string& f) { return iequals(rec->not_in_play, f); })) {
+                continue;
+            }
+            r.status = RuleStatus::NotInPlay;
+            r.reason = "D-173: not in play: needs the army faction " + rec->not_in_play;
+            continue;
+        }
+        // M167 (D-173): a shared rule that is each datasheet's own ability holds whatever the army faction.
+        if (r.reason.rfind("22.02", 0) == 0 && !rec->any_army_faction) continue;
         if (!rec->army_faction.empty() && army_faction && !iequals(rec->army_faction, *army_faction)) {
             r.reason = "22.02 (D-148): the rule needs the army faction " + rec->army_faction;
             continue;
@@ -227,11 +241,19 @@ std::optional<RuleStatus> rule_status_from_string(std::string_view s) {
 }
 
 int SideInventory::applied() const {
-    return static_cast<int>(std::count_if(rules.begin(), rules.end(),
-                                          [](const InventoryRule& r) { return r.status != RuleStatus::NotApplied; }));
+    return static_cast<int>(
+        std::count_if(rules.begin(), rules.end(), [](const InventoryRule& r) { return is_applied(r.status); }));
 }
 
-int SideInventory::not_applied() const { return static_cast<int>(rules.size()) - applied(); }
+int SideInventory::not_applied() const {
+    return static_cast<int>(std::count_if(rules.begin(), rules.end(),
+                                          [](const InventoryRule& r) { return r.status == RuleStatus::NotApplied; }));
+}
+
+int SideInventory::not_in_play() const {
+    return static_cast<int>(std::count_if(rules.begin(), rules.end(),
+                                          [](const InventoryRule& r) { return r.status == RuleStatus::NotInPlay; }));
+}
 
 SideInventory side_inventory(const InventorySide& side, const DatasheetResolver& resolve) {
     if (side.list == nullptr) throw DataError("D-147: the inventory needs a list");
@@ -285,7 +307,7 @@ CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const Datashe
               std::string(kNoRecord), {});
     }
     order_rules(b.rules);
-    apply_records(b.rules, records, std::nullopt);
+    apply_records(b.rules, records, std::nullopt, army_faction_keywords(catalogue));
     out.rules = std::move(b.rules);
     return out;
 }

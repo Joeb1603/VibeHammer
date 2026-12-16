@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "caf1-8818-9e65-7154",
+    "name": "P’tarix’s Sorcerous Syphon (Aura)",
+    "hash": "fnv1a64:79f91825a58e8cb0"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 12,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "psychic": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

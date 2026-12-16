@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2d0e-5b83-b678-56dc",
+    "name": "Repair Auto-simulacra",
+    "hash": "fnv1a64:2b4c4e2d1b6e824f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3"
+          }
+        }
+      ]
+    }
+  ]
+}

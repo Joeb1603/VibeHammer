@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fd31-64a2-b20f-f0bc",
+    "name": "Hunters from the Warp",
+    "hash": "fnv1a64:374c6c1f29d41db6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_turn",
+        "player": "opponent",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

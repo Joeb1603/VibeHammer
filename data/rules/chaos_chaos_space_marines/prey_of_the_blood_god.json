@@ -1,0 +1,72 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8436-cec1-e65a-d1a7",
+    "name": "Prey of the Blood God",
+    "hash": "fnv1a64:2fbd1793319abbdd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "this_model",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "prey"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "selected": "prey",
+          "own": true
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "prey"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "selected": "prey",
+                "own": true
+              },
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

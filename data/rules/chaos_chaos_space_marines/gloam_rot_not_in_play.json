@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Gloam Rot",
+    "hash": "fnv1a64:ac926ceafcbecbbc"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

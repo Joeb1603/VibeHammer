@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8b1d-9029-f9e1-42d9",
+    "name": "Macro-extinction Protocols",
+    "hash": "fnv1a64:8a6f42c598063c98"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "TITANIC",
+                  "TOWERING"
+                ],
+                "any_of": [
+                  {
+                    "keywords": [
+                      "MONSTER"
+                    ]
+                  },
+                  {
+                    "keywords": [
+                      "VEHICLE"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

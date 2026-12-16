@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2de0-5897-f724-a592",
+    "name": "Grotesque Regeneration",
+    "hash": "fnv1a64:efa174380ccdf68b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "all"
+          }
+        }
+      ]
+    }
+  ]
+}

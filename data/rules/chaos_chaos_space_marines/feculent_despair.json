@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7b06-189d-b11e-c189",
+    "name": "Feculent Despair (Aura, Psychic)",
+    "hash": "fnv1a64:a33c19602b89abaf"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "battle_shock_test",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

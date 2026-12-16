@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Shadow's Caress",
+    "hash": "fnv1a64:e10ff5914cc22441"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

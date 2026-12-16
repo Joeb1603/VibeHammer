@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7998-d0a-baa4-e8b3",
+    "name": "Damaged: 1-7 wounds remaining",
+    "hash": "fnv1a64:f2c0103bf072c57c"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "wounds_remaining": {
+            "from": 1,
+            "to": 7
+          }
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 2,
+            "attacks": {
+              "weapons": [
+                "Slaughter and Carnage"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

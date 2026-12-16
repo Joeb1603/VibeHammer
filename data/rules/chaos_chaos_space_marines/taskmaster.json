@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7a51-8f1f-7290-d9d2",
+    "name": "Taskmaster (Aura)",
+    "hash": "fnv1a64:3509d079ee377d34"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "friendly"
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

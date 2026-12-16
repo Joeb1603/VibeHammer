@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dd30-ba4c-34a4-e788",
+    "name": "Devastating Charge",
+    "hash": "fnv1a64:8e0371b3bf753512"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

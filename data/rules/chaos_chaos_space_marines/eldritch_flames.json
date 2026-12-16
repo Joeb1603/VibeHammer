@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f6eb-b62f-5baf-d96d",
+    "name": "Eldritch Flames (Psychic)",
+    "hash": "fnv1a64:5da00b0420365762"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "no_cover": {}
+        }
+      ]
+    }
+  ]
+}

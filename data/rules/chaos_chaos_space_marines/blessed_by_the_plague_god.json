@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5851-dc90-9afe-76a7",
+    "name": "Blessed by the Plague God",
+    "hash": "fnv1a64:18ccfa4bcd8055ca"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    }
+  ]
+}

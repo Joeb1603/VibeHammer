@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8e6f-4e09-12d5-fafd",
+    "name": "Titanic Fire Support",
+    "hash": "fnv1a64:1940f88e87681b3c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1,
+            "as": "titanic_fire_support",
+            "once_each": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "CHAOS"
+                ]
+              },
+              "target": {
+                "selected": "titanic_fire_support"
+              },
+              "critical_wound": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

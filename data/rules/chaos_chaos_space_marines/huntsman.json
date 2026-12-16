@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6e6d-7950-ce6d-4cd4",
+    "name": "Huntsman",
+    "hash": "fnv1a64:8933eeadf2121afc"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

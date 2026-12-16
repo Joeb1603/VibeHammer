@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8872-785a-1efa-7ca1",
+    "name": "Lord of Decapitations",
+    "hash": "fnv1a64:07c272375a494a1e"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

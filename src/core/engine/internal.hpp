@@ -741,6 +741,7 @@ struct Trigger {
     int result = 0;
     std::vector<AttackVictim> destroyed;
     std::vector<std::pair<ModelId, UnitId>> psychic_hits;  // has_shot / has_fought: the hits of [PSYCHIC] attacks
+    std::vector<std::string> hit_profiles;  // M167 (D-173): the profile's name of each of `hits`, in its order
     // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.
     std::optional<std::uint32_t> option;
 };

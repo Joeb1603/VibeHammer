@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7151-238f-a6eb-2f94",
+    "name": "Beast Handler",
+    "hash": "fnv1a64:25ec49dca4d3f561"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

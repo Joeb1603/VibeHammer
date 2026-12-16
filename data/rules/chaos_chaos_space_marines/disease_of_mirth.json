@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3da0-5db0-7531-33b6",
+    "name": "Disease of Mirth (Aura)",
+    "hash": "fnv1a64:a0f769adce495a1f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ],
+              "within_in": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

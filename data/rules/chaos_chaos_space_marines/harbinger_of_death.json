@@ -1,0 +1,67 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5800-3978-370d-b573",
+    "name": "Harbinger of Death",
+    "hash": "fnv1a64:39a20630ebe35244"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight"
+      },
+      "who": "this_model",
+      "for": "phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Lethal Hits",
+                    "attacks": {
+                      "weapons": [
+                        "Hellforged weapons"
+                      ]
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Precision",
+                    "attacks": {
+                      "weapons": [
+                        "Hellforged weapons"
+                      ]
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Sustained Hits 1",
+                    "attacks": {
+                      "weapons": [
+                        "Hellforged weapons"
+                      ]
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "[LETHAL HITS]",
+              "[PRECISION]",
+              "[SUSTAINED HITS 1]"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

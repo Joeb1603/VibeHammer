@@ -449,8 +449,17 @@ always within an aura (`always_in_aura`, Neuroloids), a rule triggered when sele
 hand-written `"warlord_listed"` and `"army_rule_copy"` (the Hyperadapted Raveners' Shadow in the Warp), and an aura's
 invulnerable save keeping a better one; three hull footprints (awaiting the user's spot-check) and a fetch-tool pass
 that gives 61 datasheets list building (17 Tyranid ones); a replay with a harpooned charge
-(`tests/replays/m166_harpooned.json`); saves and replays keep format 8. The finished milestones are in
-`docs/plan_archive.md`.
+(`tests/replays/m166_harpooned.json`); saves and replays keep format 8. M167 wrote the allied units' rules in the
+Chaos Space Marines catalogue (D-173): 140 records in `data/rules/chaos_chaos_space_marines/` for the Chaos Daemons,
+Chaos Knights, Titans and Unaligned Forces datasheets a Chaos Space Marines army can take (each tested as `AR_<Rule>`;
+Executioner, Exploding Horrors, Shadow Form and Unrestrained Terror wait for M168), three gap records (the Soul
+Grinders' Damaged, Murderlust, Xirat'p's Sorcerous Barrages), with the forms they needed: a rule not in play
+(`"not_in_play"`, the inventory's status `not_in_play`: the nine rules of D-163 section 4 and six Chaos Daemons
+detachment rules BSData links as shared rules), a shared rule that is each datasheet's own (`"any_army_faction"`), a
+stated cost multiplied (Striding Colossus, `stated_cost`), the units hit by attacks made with named weapons
+(`"select"`'s `"weapons"`), an enemy unit engaged with friendly units and the enemy unit selected to fight as the
+subject, and a core ability granted to the unit while led; saves and replays keep format 8. The finished milestones are
+in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -998,6 +1007,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   reading, never code keyed on a weapon's name. A roll window's offer (`window_info`) counts the opponent's increases, as
   `legal_for` lists the use without a cost change; the bot's policy turns a use it doesn't take into its cost-change
   twin or the decline (`normal_policy`, D-172 section 7).
+- M167's forms (D-173): `RuleRecord::not_in_play` (`RuleStatus::NotInPlay`, `is_applied`, `SideInventory::not_in_play`;
+  set by `apply_records` in `core/data/rules_inventory.cpp`), `RuleRecord::any_army_faction` (22.02 not checked, in
+  `apply_records` and `attach_records`), `RecordEffect::cost_multiply` (`stated_cost_multiplier` / `stated_cost` in
+  `core/rules/record_stratagems.hpp`, read by every cost check in `engine/stratagems.cpp` and
+  `faction_stratagem_problem`), `RecordSelect::weapons` (`Trigger::hit_profiles`, filled in `engine/attack_flow.cpp`'s
+  has_shot trigger, read by `triggered_rules`), and a selected_to_fight trigger of enemy units (`triggered_rules`: the
+  enemy unit is the trigger's `about`). Read a stratagem's cost for a use through `stated_cost`, never its
+  stated CP alone; a rule of another faction's army is `"not_in_play"`, never a record with effects.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

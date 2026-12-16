@@ -18,7 +18,14 @@
 
 namespace wh40k::core {
 
-enum class RuleStatus : std::uint8_t { Engine, Record, HandWritten, NotApplied };
+// M167 (D-173): NotInPlay ("not_in_play"): a rule that acts only in an army of another faction (D-163 section 4), so it
+// is neither applied nor missing; its reason names the army faction it needs.
+enum class RuleStatus : std::uint8_t { Engine, Record, HandWritten, NotApplied, NotInPlay };
+
+// Whether the rule is applied (by the engine, a record or a hand-written rule).
+[[nodiscard]] constexpr bool is_applied(RuleStatus s) {
+    return s == RuleStatus::Engine || s == RuleStatus::Record || s == RuleStatus::HandWritten;
+}
 
 [[nodiscard]] std::string_view to_string(RuleStatus s);
 [[nodiscard]] std::optional<RuleStatus> rule_status_from_string(std::string_view s);
@@ -39,7 +46,8 @@ struct SideInventory {
     // keywords are checked against when the record attaches. JSON "army_faction", omitted when empty.
     std::string army_faction;
     [[nodiscard]] int applied() const;
-    [[nodiscard]] int not_applied() const;
+    [[nodiscard]] int not_applied() const;  // status NotApplied (M167, D-173: not the rules not in play)
+    [[nodiscard]] int not_in_play() const;
     friend bool operator==(const SideInventory&, const SideInventory&) = default;
 };
 

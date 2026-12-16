@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d1cc-e17a-f1a1-4349",
+    "name": "Champion Slayer",
+    "hash": "fnv1a64:65d35be984bb232a"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "any_keywords": [
+                  "CHARACTER",
+                  "MONSTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroys_unit",
+        "victim": {
+          "any_keywords": [
+            "CHARACTER",
+            "MONSTER"
+          ]
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "heal": {
+            "dice": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

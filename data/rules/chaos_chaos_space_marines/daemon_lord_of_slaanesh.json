@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a903-dd97-339d-6899",
+    "name": "Daemon Lord of Slaanesh (Aura)",
+    "hash": "fnv1a64:b2d9e507c79b3e4b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "SLAANESH",
+              "LEGIONES DAEMONICA"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

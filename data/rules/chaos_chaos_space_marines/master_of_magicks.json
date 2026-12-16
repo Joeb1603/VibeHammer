@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3600-9f92-933-bf54",
+    "name": "Master of Magicks (Psychic)",
+    "hash": "fnv1a64:e4c5af3c2ce56cec"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "this_model",
+      "for": "phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Ignores Cover",
+                    "attacks": {
+                      "weapons": [
+                        "Bolt of Change"
+                      ]
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Lethal Hits",
+                    "attacks": {
+                      "weapons": [
+                        "Bolt of Change"
+                      ]
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Sustained Hits D3",
+                    "attacks": {
+                      "weapons": [
+                        "Bolt of Change"
+                      ]
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "[IGNORES COVER]",
+              "[LETHAL HITS]",
+              "[SUSTAINED HITS D3]"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

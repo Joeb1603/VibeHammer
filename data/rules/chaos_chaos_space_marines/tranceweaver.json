@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dba-34e3-46f2-56e0",
+    "name": "Tranceweaver",
+    "hash": "fnv1a64:4670f29865a06e65"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "objective": "none"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "objective": "any"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

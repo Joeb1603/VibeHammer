@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "caf1-8818-9e65-7154",
+    "name": "Xirat’p’s Sorcerous Barrages (Psychic)",
+    "hash": "fnv1a64:89292aadbd030e51"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": []
+              },
+              {
+                "from": 2,
+                "to": 3,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 4,
+                "to": 5,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D6"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

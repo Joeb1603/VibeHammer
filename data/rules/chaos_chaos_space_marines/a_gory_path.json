@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ccae-b5f1-8787-4c7d",
+    "name": "A Gory Path",
+    "hash": "fnv1a64:11dc820f73094eea"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "consolidation": {
+            "set": 6
+          }
+        }
+      ]
+    }
+  ]
+}

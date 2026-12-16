@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3594-bf68-4a46-fbf8",
+    "name": "Infernal Attendants",
+    "hash": "fnv1a64:6e10f479d5f2608c"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "near": {
+          "within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DAEMON",
+              "INFANTRY"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    }
+  ]
+}

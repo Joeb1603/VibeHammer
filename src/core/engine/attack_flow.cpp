@@ -590,6 +590,18 @@ static bool psychic_profile(const AttackProfile& profile) {
                        [](const WeaponAbility& a) { return std::holds_alternative<ability::Psychic>(a); });
 }
 
+// M167 (D-173): the name of the profile a selection made its attacks with (empty if its model is gone).
+static std::string selected_profile_name(const GameState& state, UnitId attacker, const WeaponSelection& sel) {
+    const Unit* u = find_unit_anywhere(state, attacker);
+    if (u == nullptr) return {};
+    for (const Model& m : u->models) {
+        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
+        const Weapon& w = m.weapons[sel.weapon_index];
+        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].name;
+    }
+    return {};
+}
+
 void finish_attacks(GameState& state, Events& events) {
     // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
     // rules), offered once the attacks' own rules (emergency disembarks, deadly demises) are resolved.
@@ -619,6 +631,7 @@ void finish_attacks(GameState& state, Events& events) {
         for (const std::size_t b : f.hit_batches) {
             for (const std::size_t si : f.batches[b].selections) {
                 t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
+                t.hit_profiles.push_back(selected_profile_name(state, f.attacker, f.selections[si]));  // M167 (D-173)
             }
         }
         shot = std::move(t);

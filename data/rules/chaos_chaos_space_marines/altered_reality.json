@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "eba5-8a7a-fc5b-d7ec",
+    "name": "Altered Reality (Psychic)",
+    "hash": "fnv1a64:8bc210b5551636d2"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "roll_change": {
+            "roll": "hit",
+            "set": 6
+          }
+        },
+        {
+          "roll_change": {
+            "roll": "wound",
+            "set": 6
+          }
+        },
+        {
+          "roll_change": {
+            "roll": "save",
+            "set": 6
+          }
+        }
+      ]
+    }
+  ]
+}

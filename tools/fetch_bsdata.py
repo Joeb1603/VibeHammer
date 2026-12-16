@@ -5345,7 +5345,7 @@ def regenerate(root: Path, checker: Path | None, log=print) -> dict:
     (coverage / "army_rules.md").write_text(rules_md, encoding="utf-8", newline="\n")
     t = rules_json["totals"]
     log(f"army rules: {t['rules']} rules, {t['engine']} by the engine, {t['record']} by records, "
-        f"{t['not_applied']} not applied")
+        f"{t['not_applied']} not applied, {t.get('not_in_play', 0)} not in play")
     return run
 
 
@@ -5353,7 +5353,7 @@ def regenerate(root: Path, checker: Path | None, log=print) -> dict:
 # catalogue_inventory (wh40k_datasheet_check --rules), with its status. D147_ArmyRulesReport checks it.
 ARMY_RULE_KINDS = ["army_rule", "datasheet_ability", "wargear_ability", "detachment_rule", "enhancement", "stratagem",
                    "core_ability"]
-ARMY_RULE_STATUSES = ["engine", "record", "hand_written", "not_applied"]
+ARMY_RULE_STATUSES = ["engine", "record", "hand_written", "not_applied", "not_in_play"]  # M167 (D-173): not in play
 
 
 def army_rules_report(checker: Path, sha: str, root: Path = ROOT) -> tuple[dict, str]:
@@ -5387,18 +5387,21 @@ def army_rules_report(checker: Path, sha: str, root: Path = ROOT) -> tuple[dict,
           "hand-edit. Every rule each faction catalogue offers beyond the core rules: its army rules, its datasheets' and",
           "wargear's abilities, its detachments' rules, its enhancements and its detachments' stratagems (Wahapedia's,",
           "as stubs), and whether it is applied: by the engine (a core ability, a detachment entry that repeats a core",
-          "weapon ability), by a record (M146 onwards), by hand-written code, or not. The full list with each rule's key",
-          "and hash is `army_rules.json`.", "",
+          "weapon ability), by a record (M146 onwards), by hand-written code, or not; or not in play, a rule that acts",
+          "only in an army of another faction (M167, D-173). The full list with each rule's key and hash is",
+          "`army_rules.json`.", "",
           f"BSData commit: `{sha}`.", "",
           "## Totals", "",
-          "| Rules | By the engine | By records | Hand-written | Not applied | Stale | Entry abilities not selectable | Empty rule links |",
-          "|---|---|---|---|---|---|---|---|",
+          "| Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not "
+          "selectable | Empty rule links |",
+          "|---|---|---|---|---|---|---|---|---|",
           f"| {totals['rules']} | {totals['engine']} | {totals['record']} | {totals['hand_written']} | "
-          f"{totals['not_applied']} | {totals['stale']} | {totals['not_selectable']} | {totals['empty_links']} |", "",
+          f"{totals['not_applied']} | {totals['not_in_play']} | {totals['stale']} | {totals['not_selectable']} | "
+          f"{totals['empty_links']} |", "",
           "Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,",
           "upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.", "",
           "## By faction", "",
-          "Applied / rules, by kind.", "",
+          "Applied / rules, by kind (the rules not in play counted in neither).", "",
           "| Catalogue | Army rules | Datasheet abilities | Wargear abilities | Detachment rules | Enhancements | "
           "Stratagems | Core abilities |",
           "|---|---|---|---|---|---|---|---|"]
@@ -5408,7 +5411,7 @@ def army_rules_report(checker: Path, sha: str, root: Path = ROOT) -> tuple[dict,
             continue
         cells = []
         for k in ARMY_RULE_KINDS:
-            n = sum(c["by_kind"][k].values())
+            n = sum(c["by_kind"][k].values()) - c["by_kind"][k]["not_in_play"]
             cells.append(f"{n - c['by_kind'][k]['not_applied']} / {n}")
         md.append(f"| `{c['catalogue']}` | " + " | ".join(cells) + " |")
     return data, "\n".join(md) + "\n"

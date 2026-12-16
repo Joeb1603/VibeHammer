@@ -457,8 +457,8 @@ int lowest_cost(const GameState& state, Side side, Stratagem s, std::optional<St
 // M149 (D-151): the cheapest a use of `s` costing `base` on `targets` can be (15.01.01: each rule that can change it
 // there). M161 (D-167, S1): the opponent's increases first.
 int cheapest_cost(const GameState& state, Side side, Stratagem s, int base, const std::vector<UnitId>& targets) {
-    const int own = base;
-    base += stratagem_increase(state, side, targets);
+    const int own = stated_cost(state, side, base, targets);  // M167 (D-173): Striding Colossus
+    base = own + stratagem_increase(state, side, targets);
     int out = base;
     for (const RuleBlockRef& d : stratagem_discounts(state, side, base, targets, s)) {
         out = std::min(out, discounted_cost(state, base, d));
@@ -472,11 +472,12 @@ bool reaction_usable(const GameState& state, Side side, Stratagem s, const Strat
                      std::optional<StratagemMode> mode, int base) {
     if (!reaction_problem(state, side, s, w, target, mode, cheapest_cost(state, side, s, base, {target}))) return true;
     if (!records_in_play(state)) return false;
-    const int increased = base + stratagem_increase(state, side, {target});
+    const int own = stated_cost(state, side, base, {target});  // M167 (D-173): Striding Colossus
+    const int increased = own + stratagem_increase(state, side, {target});
     for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {target}, s)) {
         if (discount_regardless(state, d) &&
             !reaction_problem(state, side, s, w, target, mode,
-                              capped_stratagem_cost(base, discounted_cost(state, increased, d)), true)) {
+                              capped_stratagem_cost(own, discounted_cost(state, increased, d)), true)) {
             return true;
         }
     }
@@ -721,7 +722,7 @@ void add_core_uses(const GameState& state, Side side, const StratagemWindow& w, 
         return;
     }
     // M161 (D-167, S1): the opponent's increases first.
-    const int own = stratagem_use_cost(a.stratagem, a.mode);
+    const int own = stated_cost(state, side, stratagem_use_cost(a.stratagem, a.mode), {a.unit});  // M167 (D-173)
     const int base = own + stratagem_increase(state, side, {a.unit});
     const std::optional<UnitId> target = is_roll_stratagem(a.stratagem) ? std::optional<UnitId>{} : a.unit;
     if (!problem(state, side, a.stratagem, w, target, a.mode, capped_stratagem_cost(own, base))) out.push_back(a);
@@ -1035,10 +1036,11 @@ void append_shoot_step_stratagems(const GameState& state, Side side, std::vector
             out.push_back(a);
             continue;
         }
-        const int increased = base + stratagem_increase(state, side, {u});  // M161 (D-167, S1)
-        if (!explosives_problem(state, side, u, capped_stratagem_cost(base, increased))) out.push_back(a);
+        const int own = stated_cost(state, side, base, {u});  // M167 (D-173): Striding Colossus
+        const int increased = own + stratagem_increase(state, side, {u});  // M161 (D-167, S1)
+        if (!explosives_problem(state, side, u, capped_stratagem_cost(own, increased))) out.push_back(a);
         for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {u}, Stratagem::Explosives)) {
-            if (explosives_problem(state, side, u, capped_stratagem_cost(base, discounted_cost(state, increased, d)))) {
+            if (explosives_problem(state, side, u, capped_stratagem_cost(own, discounted_cost(state, increased, d)))) {
                 continue;
             }
             action::UseStratagem x = a;
@@ -1292,8 +1294,8 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     std::optional<int> cost;
     const bool regardless = discount_regardless(state, a.discount);  // M161 (D-167, S2)
     if (records_in_play(state)) {
-        // M161 (D-167, S1): the opponent's increases first.
-        const int own = stratagem_use_cost(a.stratagem, a.mode);
+        // M161 (D-167, S1): the opponent's increases first. M167 (D-173): the stated cost multiplied first.
+        const int own = stated_cost(state, side, stratagem_use_cost(a.stratagem, a.mode), {a.unit});
         const int base = own + stratagem_increase(state, side, {a.unit});
         if (a.discount) {
             if (auto p = discount_problem(state, side, base, {a.unit}, *a.discount, a.stratagem)) {
@@ -1386,7 +1388,7 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     std::vector<UnitId> all_targets{a.unit};
     all_targets.insert(all_targets.end(), a.also.begin(), a.also.end());
     const std::vector<RuleBlockRef> increases = stratagem_increases(state, side, all_targets);
-    const int own = stratagem_base_cost(state, a.stratagem, a.mode);
+    const int own = stated_cost(state, side, stratagem_base_cost(state, a.stratagem, a.mode), all_targets);  // M167 (D-173)
     int base = own;
     for (const RuleBlockRef& r : increases) base += *record_effect(state, r).stratagem_cost;
     const int cost = capped_stratagem_cost(own, discounted_cost(state, base, a.discount));
@@ -1644,7 +1646,7 @@ std::optional<WindowInfo> window_info(const GameState& state) {
         // a 15.01.01 change (one with a change is an answer of its own, StratagemPicks::discounted).
         std::optional<int> cost;
         if (records_in_play(state)) {
-            const int own = stratagem_cost(s);
+            const int own = stated_cost(state, info.side, stratagem_cost(s), {detail::unit_of(w)});  // M167 (D-173)
             cost = capped_stratagem_cost(own, own + stratagem_increase(state, info.side, {detail::unit_of(w)}));
         }
         if (!detail::roll_problem(state, info.side, s, w, cost)) {

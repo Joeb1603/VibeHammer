@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8eb5-a990-6eb0-9b41",
+    "name": "Flank Speed",
+    "hash": "fnv1a64:55bb9381b265d933"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "advance": {
+            "instead": 8
+          }
+        }
+      ]
+    }
+  ]
+}

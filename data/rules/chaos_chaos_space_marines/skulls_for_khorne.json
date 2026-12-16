@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8872-785a-1efa-7ca1",
+    "name": "Skulls for Khorne",
+    "hash": "fnv1a64:0947ac689a26c630"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroys_unit",
+        "victim": {
+          "keywords": [
+            "CHARACTER"
+          ]
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

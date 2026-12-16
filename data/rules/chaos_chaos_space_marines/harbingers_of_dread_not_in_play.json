@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Harbingers of Dread",
+    "hash": "fnv1a64:065d6558b1177226"
+  },
+  "not_in_play": {
+    "army_faction": "Chaos Knights"
+  }
+}

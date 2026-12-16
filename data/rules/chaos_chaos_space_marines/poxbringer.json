@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7b06-189d-b11e-c189",
+    "name": "Poxbringer",
+    "hash": "fnv1a64:91ca6e2182987968"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "successful": true
+          }
+        }
+      ]
+    }
+  ]
+}

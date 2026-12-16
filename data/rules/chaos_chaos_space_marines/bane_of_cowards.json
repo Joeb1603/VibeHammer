@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4ecc-6aa5-da28-2c57",
+    "name": "Bane of Cowards",
+    "hash": "fnv1a64:ca76a3a0302e6d49"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "units": {
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

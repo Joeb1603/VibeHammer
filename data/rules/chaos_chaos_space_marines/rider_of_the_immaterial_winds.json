@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c199-b27c-7cc2-7935",
+    "name": "Rider of the Immaterial Winds",
+    "hash": "fnv1a64:1afadeae565f25c7"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_turn",
+        "player": "opponent",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

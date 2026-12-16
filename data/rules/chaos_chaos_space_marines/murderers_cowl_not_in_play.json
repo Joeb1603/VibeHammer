@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Murderer's Cowl",
+    "hash": "fnv1a64:9a4a0058432349b2"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

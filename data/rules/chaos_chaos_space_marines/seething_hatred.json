@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "0119-8c04-435e-c782",
+    "name": "Seething Hatred",
+    "hash": "fnv1a64:36f76b8edbc310bc"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

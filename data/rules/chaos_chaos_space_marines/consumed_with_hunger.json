@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8b1d-9029-f9e1-42d9",
+    "name": "Consumed with Hunger (Aura)",
+    "hash": "fnv1a64:6ce02b2e9989a1d7"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly"
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "TITANIC",
+                  "TOWERING"
+                ]
+              }
+            },
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

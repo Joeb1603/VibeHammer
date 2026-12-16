@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Seductive Gambit",
+    "hash": "fnv1a64:20cd6ec9855c664a"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

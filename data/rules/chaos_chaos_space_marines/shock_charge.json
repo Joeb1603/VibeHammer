@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4175-82c6-8e96-bef8",
+    "name": "Shock Charge",
+    "hash": "fnv1a64:b6f9ec72152b026d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "CrushingImpact"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

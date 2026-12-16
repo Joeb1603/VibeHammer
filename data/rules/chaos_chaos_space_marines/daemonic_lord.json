@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "497d-e065-f5a5-5e80",
+    "name": "Daemonic Lord",
+    "hash": "fnv1a64:3731993361add4df"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "near": {
+          "within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "LEGIONES DAEMONICA",
+              "INFANTRY"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    }
+  ]
+}

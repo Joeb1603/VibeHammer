@@ -200,8 +200,12 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
         if (r.key.kind != core::RuleKind::ArmyRule && r.key.kind != core::RuleKind::DatasheetAbility) continue;
         if (r.key.name != a.name) continue;
         if (std::find(r.units.begin(), r.units.end(), datasheet) == r.units.end()) continue;
-        row.applied = r.status != core::RuleStatus::NotApplied;
-        row.label = std::string(row.applied ? "Applied: " : "Not applied: ") + r.reason;
+        row.applied = core::is_applied(r.status);
+        // M167 (D-173): a rule not in play is neither applied nor missing.
+        row.label = std::string(row.applied                                  ? "Applied: "
+                                : r.status == core::RuleStatus::NotInPlay ? "Not in play: "
+                                                                          : "Not applied: ") +
+                    r.reason;
         return;
     }
     row.label = "Not applied: D-147: not in the army's rules";

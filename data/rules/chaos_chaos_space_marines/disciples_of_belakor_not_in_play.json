@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Disciples of Be'lakor",
+    "hash": "fnv1a64:b7c7142d1376be3f"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

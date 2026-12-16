@@ -174,9 +174,6 @@ void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where) {
         if (!n.contains("units")) fail(at, "D-164: near names its units");
         f.near.push_back(unit_filter(n.at("units"), at + " units"));
         if (!f.near.front().friendly) fail(at, "D-164: near's units name their side");
-        if (f.near_engaged && f.near.front().friendly == std::optional<bool>(true)) {
-            fail(at, "D-164: Engagement Range is of enemy units (03.04)");
-        }
     }
     if (j.contains("in_aura")) f.in_aura = text(j, "in_aura", where);
     if (j.contains("used")) {
@@ -315,6 +312,11 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relat
     }
     f.keywords = keywords(j, "keywords", where);
     f.not_keywords = keywords(j, "not_keywords", where);
+    // D-164: Engagement Range is of enemy units (03.04). M167 (D-173): an enemy unit's are friendly units (Mischief
+    // Makers: "an enemy unit within Engagement Range of one or more units with this ability").
+    if (f.near_engaged && f.near.front().friendly == std::optional<bool>(f.friendly != std::optional<bool>(false))) {
+        fail(where + " near", "D-164: Engagement Range is of enemy units (03.04)");
+    }
     return f;
 }
 
@@ -1754,6 +1756,12 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
             x.psychic = true;
             units.erase("psychic");
         }
+        if (units.is_object() && units.contains("weapons")) {
+            // M167 (D-173, G5): "hit by one or more of those attacks made with <weapon>".
+            if (!x.hit || x.psychic) fail(at, "D-173: \"weapons\" goes with \"hit\" (not with \"psychic\")");
+            x.weapons = names_of(units, "weapons", at);
+            units.erase("weapons");
+        }
         if (units.is_object() && units.contains("targets")) {
             if (x.hit || units.at("targets") != true) fail(at, "D-171: \"targets\" is true or omitted (not with \"hit\")");
             x.targets = true;
@@ -2233,12 +2241,17 @@ void check_triggered(RecordEffect& e, const std::string& where) {
         return;
     }
     if (e.who == RecordWho::Leaders) fail(where, "D-150 (own decision): a trigger's who is the unit, its models or the army");
+    // M167 (D-173): or the enemy unit selected to fight that a selected_to_fight trigger names (Mischief Makers: "each
+    // time an enemy unit ... is selected to fight, until the end of the phase, ... that enemy unit").
+    const bool enemy_selected = o.on == std::vector<RecordTrigger>{RecordTrigger::SelectedToFight} && o.units &&
+                                o.units->friendly == std::optional<bool>(false);
     if (e.who == RecordWho::Trigger &&
-        (o.on != std::vector<RecordTrigger>{RecordTrigger::Targeted} || !e.steps.empty() || e.blocks.empty() || e.optional ||
-         e.limit != RuleLimit::None || e.models || e.while_unit || e.while_on_battlefield)) {
+        ((o.on != std::vector<RecordTrigger>{RecordTrigger::Targeted} && !enemy_selected) || !e.steps.empty() ||
+         e.blocks.empty() || e.optional || e.limit != RuleLimit::None || e.models || e.while_unit ||
+         e.while_on_battlefield)) {
         // M164 (D-170, own decision): the attacking unit of a targeted trigger (Reorder Reality), blocks only.
-        fail(where, "D-170 (own decision): \"who\": \"trigger\" is a targeted trigger's attacking unit, of blocks only "
-                    "(mandatory, no limit, \"while\" or \"models\")");
+        fail(where, "D-170 (own decision): \"who\": \"trigger\" is a targeted trigger's attacking unit (D-173: or an "
+                    "enemy unit selected to fight), of blocks only (mandatory, no limit, \"while\" or \"models\")");
     }
     const bool unit_trigger = std::any_of(o.on.begin(), o.on.end(), [](RecordTrigger t) {
         return t == RecordTrigger::SelectedToShoot || t == RecordTrigger::SelectedToFight || t == RecordTrigger::HasShot ||
@@ -2784,13 +2797,24 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
         if (kind == "cp" && b.at(kind).is_object()) {
             // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
-            only_keys(b.at(kind), {"stratagem_cost", "free", "stratagems", "regardless", "opponent"}, where + " cp");
+            only_keys(b.at(kind), {"stratagem_cost", "free", "stratagems", "regardless", "opponent", "multiply"},
+                      where + " cp");
             // M158 (D-164, own decision): offered where no step's condition is read.
             if (step_if || gate) fail(where, "D-164 (own decision): a cost change (15.01.01) has no \"if\" or \"unless\"");
             if (!e.trigger || e.trigger->on != std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
                 fail(where, "D-151: a stratagem's cost is changed by a stratagem_targets rule");
             }
             const Json& c = b.at(kind);
+            if (c.contains("multiply")) {
+                // M167 (D-173): "Each time you target this model with a Stratagem, you must spend three times that
+                // Stratagem's stated CP cost" (Striding Colossus): its own player's uses on the rule's unit, every
+                // stratagem, mandatory, a block of its own.
+                if (c.size() != 1) fail(where, "D-173: \"multiply\" is a cost change of its own");
+                e.cost_multiply = integer(c.at("multiply"), "multiply", where);
+                if (e.cost_multiply < 2) fail(where, "D-173: a stated cost is multiplied by 2 or more");
+                if (e.trigger->units) fail(where, "D-173: a multiplied cost is the rule's own unit's (no \"units\")");
+                continue;
+            }
             for (const char* k : {"free", "regardless", "opponent"}) {
                 if (c.contains(k) && c.at(k) != true) fail(where, "D-167: '" + std::string(k) + "' is true or omitted");
             }
@@ -3057,6 +3081,15 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
         e.cumulative = true;
     }
+    if (e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::StratagemTargets} && e.cost_multiply != 0) {
+        // M167 (D-173): a multiplied stated cost is the effect's only part, mandatory, without a limit.
+        if (e.stratagem_cost || !e.blocks.empty() || !e.steps.empty() || e.optional || e.limit != RuleLimit::None ||
+            (e.who != RecordWho::Unit && e.who != RecordWho::Models)) {
+            fail(where, "D-173 (own decision): a multiplied stated cost is its unit's (or its models') mandatory "
+                        "{\"cp\": {\"multiply\": N}}, alone, without a limit");
+        }
+        return e;
+    }
     if (e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
         // M149 (D-151): 15.01.01: the cost change is the effect's only part, its player's optional use.
         if (!e.stratagem_cost || !e.blocks.empty() || !e.steps.empty() || !e.optional || e.who == RecordWho::Leaders ||
@@ -3158,8 +3191,11 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                 fail(where, "D-148 (own decision): a core ability or keyword is granted to the rule's own unit, not by "
                             "an aura (written into the models, 19.04)");
             }
-            if (g->core_ability && e.when == RecordWhen::Led && e.who != RecordWho::Leaders) {
-                fail(where, "D-148 (own decision): a core ability granted while led goes to the \"leaders\"");
+            // M167 (D-173): or to the unit ("while this model is leading a unit, models in that unit have the Feel No
+            // Pain 4+ ability": Swallow Energy), held while the rule's own models are in it (19.04).
+            if (g->core_ability && e.when == RecordWhen::Led && e.who != RecordWho::Leaders && e.who != RecordWho::Unit) {
+                fail(where, "D-148 (own decision): a core ability granted while led goes to the \"leaders\" (D-173: or "
+                            "the \"unit\")");
             }
             // M163 (D-169): or to the rule's unit (Cybinfernal Font: "models in the bearer's unit"), and a stratagem's for
             // the battle (above).
@@ -3412,7 +3448,8 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     if (is_stratagem) {
         only_keys(j, {"kind", "source", "army_faction", "values", "cp", "when", "target", "effects"}, where);
     } else {
-        only_keys(j, {"kind", "source", "army_faction", "values", "muster", "effects"}, where);
+        only_keys(j, {"kind", "source", "army_faction", "values", "muster", "effects", "not_in_play", "any_army_faction"},
+                  where);
     }
     if (!j.contains("kind") || j.at("kind") != "vibehammer-army-rule") {
         fail(where, "D-147: a record's kind is \"vibehammer-army-rule\"");
@@ -3523,6 +3560,32 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     if (j.contains("muster")) r.marks = marks_of(j.at("muster"), r.key.kind, where + " muster");  // M162 (D-168)
     r.reads_used = reads_used(j);
     r.reads_destroyed_unit = reads_destroyed_unit(j);  // M164 (D-170)
+    // M167 (D-173): a rule not in play: it acts only in an army of another faction (D-163 section 4), so its record has
+    // no effects, only the army faction it needs.
+    if (j.contains("not_in_play")) {
+        const Json& n = j.at("not_in_play");
+        only_keys(n, {"army_faction"}, where + " not_in_play");
+        if (!n.contains("army_faction")) fail(where, "D-173: \"not_in_play\" names the army faction it needs");
+        r.not_in_play = text(n, "army_faction", where + " not_in_play");
+        if (r.not_in_play.empty()) fail(where, "D-173: \"not_in_play\" names the army faction it needs");
+        if (j.contains("effects") || j.contains("army_faction") || j.contains("values") || j.contains("muster") ||
+            j.contains("any_army_faction")) {
+            fail(where, "D-173: a rule not in play has no effects (\"not_in_play\" alone)");
+        }
+        if (r.key.kind != RuleKind::ArmyRule && r.key.kind != RuleKind::DatasheetAbility) {
+            fail(where, "D-173: a rule not in play is a datasheet's (an army rule or a datasheet ability)");
+        }
+        return r;
+    }
+    // M167 (D-173): a datasheet's own ability that BSData links as a shared rule (Wahapedia's "Datasheet" type): 22.02
+    // doesn't hold it to the army faction.
+    if (j.contains("any_army_faction")) {
+        if (j.at("any_army_faction") != true) fail(where, "D-173: \"any_army_faction\" is true or omitted");
+        if (r.key.kind != RuleKind::ArmyRule || j.contains("army_faction")) {
+            fail(where, "D-173: \"any_army_faction\" is a shared rule's (source kind army_rule, no \"army_faction\")");
+        }
+        r.any_army_faction = true;
+    }
     if (!j.contains("effects") || !j.at("effects").is_array() || j.at("effects").empty()) {
         fail(where, "D-148: \"effects\" is a non-empty list");
     }

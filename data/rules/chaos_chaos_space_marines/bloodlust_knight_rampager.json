@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "61e0-e55b-1926-44df",
+    "name": "Bloodlust",
+    "hash": "fnv1a64:8eddb1a6828c6a96"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "this_model",
+      "for": "turn",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

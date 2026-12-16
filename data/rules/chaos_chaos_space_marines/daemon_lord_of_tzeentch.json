@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3600-9f92-933-bf54",
+    "name": "Daemon Lord of Tzeentch (Aura)",
+    "hash": "fnv1a64:6ae6974a09738e0c"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TZEENTCH",
+              "LEGIONES DAEMONICA"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

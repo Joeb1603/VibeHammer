@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6df5-f246-6bd-55b8",
+    "name": "One Head Looks Forward",
+    "hash": "fnv1a64:f86b5ade0dc6a124"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership"
+          }
+        },
+        {
+          "if_test": {
+            "passed": true
+          },
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

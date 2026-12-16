@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7a51-8f1f-7290-d9d2",
+    "name": "Obsessive Ruthlessness",
+    "hash": "fnv1a64:7c5f84d518ecd0e4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit",
+              "wound"
+            ],
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

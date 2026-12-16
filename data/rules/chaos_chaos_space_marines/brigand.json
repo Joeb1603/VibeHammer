@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "753d-4e02-eda3-4809",
+    "name": "Brigand",
+    "hash": "fnv1a64:070815f4cbdd6293"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_objective_range": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

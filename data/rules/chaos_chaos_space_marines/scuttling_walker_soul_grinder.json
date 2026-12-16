@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Scuttling Walker",
+    "hash": "fnv1a64:5265cdd1d070474e"
+  },
+  "any_army_faction": true,
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance"
+            ],
+            "terrain": {
+              "height_at_most": 4
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

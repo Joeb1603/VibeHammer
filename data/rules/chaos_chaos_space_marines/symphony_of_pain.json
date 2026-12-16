@@ -1,0 +1,81 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dba-34e3-46f2-56e0",
+    "name": "Symphony of Pain (Psychic)",
+    "hash": "fnv1a64:ccddb6dfb03d4e8d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "battle_shocked": true,
+              "within_in": 12
+            },
+            "count": 1,
+            "as": "symphony_of_pain"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "turn",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "SLAANESH",
+                  "LEGIONES DAEMONICA"
+                ]
+              },
+              "target": {
+                "selected": "symphony_of_pain"
+              }
+            },
+            "decision": "optional"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "SLAANESH",
+                  "LEGIONES DAEMONICA"
+                ]
+              },
+              "target": {
+                "selected": "symphony_of_pain"
+              }
+            },
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

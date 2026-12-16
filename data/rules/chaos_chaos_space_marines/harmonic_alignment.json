@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2cc5-ef65-c4b9-28c6",
+    "name": "Harmonic Alignment",
+    "hash": "fnv1a64:bc33d7638f9d3f22"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "led": true
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "bodyguard": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

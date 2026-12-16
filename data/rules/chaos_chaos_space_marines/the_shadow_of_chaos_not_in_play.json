@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "The Shadow of Chaos",
+    "hash": "fnv1a64:7426fb13f1a01ee4"
+  },
+  "not_in_play": {
+    "army_faction": "Legiones Daemonica"
+  }
+}

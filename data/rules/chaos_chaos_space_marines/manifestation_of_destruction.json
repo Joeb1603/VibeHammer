@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "de54-5b38-8ca1-c39c",
+    "name": "Manifestation of Destruction",
+    "hash": "fnv1a64:593e2c8cf2be5c01"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "hand_written": "warlord_listed"
+        }
+      ]
+    }
+  ]
+}

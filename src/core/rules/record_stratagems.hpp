@@ -97,6 +97,11 @@ struct StratagemMoment {
 // M161 (D-167, S1): app 02_datasheets: "A Stratagem cannot have its CP increased by more than 1 ... after all modifiers
 // have been applied": the cost `cost` of a use whose own cost is `own`, at most `own` + 1.
 [[nodiscard]] int capped_stratagem_cost(int own, int cost);
+// M167 (D-173): Striding Colossus: the multiplier of a stratagem's stated CP cost when `side` targets `targets` with it
+// (the largest of its rules' "multiply" on one of them; 1 without one, or without records in play), and that cost.
+// Applied before the opponent's increases and the use's own change; 15.01.01's cap is the multiplied cost + 1.
+[[nodiscard]] int stated_cost_multiplier(const GameState& state, Side side, const std::vector<UnitId>& targets);
+[[nodiscard]] int stated_cost(const GameState& state, Side side, int stated, const std::vector<UnitId>& targets);
 // The use's CP: `base` changed by `discount` (15.01.01: never below 0).
 [[nodiscard]] int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef> discount);
 // The most a 15.01.01 rule of `side` unspent now can take off a cost (0 without one): the CP a use can reach.

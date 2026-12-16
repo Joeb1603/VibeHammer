@@ -166,7 +166,10 @@ std::string unit_words(const Json& f, const std::string& noun) {
         return f.get<std::string>() == "selected" ? "the selected " + noun : f.get<std::string>();
     }
     if (f.contains("selected")) return "your " + f.at("selected").get<std::string>() + " " + noun;
-    if (f.value("hit", false)) return "enemy " + noun + " hit by those attacks";  // M153 (D-155): Death Scream
+    if (f.value("hit", false)) {  // M153 (D-155): Death Scream; M167 (D-173): made with named weapons
+        return "enemy " + noun + " hit by those attacks" +
+               (f.contains("weapons") ? " made with " + joined(f.at("weapons"), " or ") : std::string());
+    }
     // M165 (D-171): Surprise Assault's "selected as the target of one or more of your unit's attacks".
     if (f.value("targets", false)) return "enemy " + noun + " selected as a target of its attacks";
     std::string s;
@@ -697,6 +700,10 @@ std::optional<std::string> rule_block_words(const Json& b) {
             }
             if (c.value("opponent", false)) s = "when your opponent targets a unit with a Stratagem: " + s;
             return s + " (15.01.01)";
+        }
+        if (c.is_object() && c.contains("multiply")) {  // M167 (D-173): Striding Colossus
+            return "each time you target this model with a Stratagem, you must spend " + text_of(c.at("multiply")) +
+                   " times that Stratagem's stated CP cost (15.01.01)";
         }
         return "you gain " + text_of(c) + "CP";
     }
@@ -1253,6 +1260,10 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
         card.when = card.when == "Always" ? capitalised(m) : card.when + ", " + m;
     }
     card.who = who_words(e.value("who", std::string("unit")));
+    // M167 (D-173): a selected_to_fight trigger's enemy unit (Mischief Makers), not an attacking unit's target.
+    if (e.value("who", std::string()) == "trigger" && e.contains("when") && e.at("when").value("on", Json()) == "selected_to_fight") {
+        card.who = "that enemy unit";
+    }
     card.effect = effect_words(Json::array({e}));
     std::string limit = e.value("limit", std::string());
     std::replace(limit.begin(), limit.end(), '_', ' ');
