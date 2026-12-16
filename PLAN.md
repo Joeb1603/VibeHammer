@@ -759,7 +759,33 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      a Helbrute, Chaos Spawn, a Master of Executions, a Dark Apostle and a Sorcerer against the stock Tyranid Strike
      Force list, 3 games with each side first): won 3 of 6 (all three as the second player); every game finished clean
      (no rejected, reverted or fallback action), decision p95 0.46-0.50 s, max 3.5 s.
-9. **M165: the Tyranids' detachments** (high). The 9 left.
+9. **M165: the Tyranids' detachments** (high). ✅ Done: D-171. The 9 left.
+   - Acceptance: a record per text in `data/rules/tyranids/` (and the two Chaos Space Marines texts that waited for it,
+     Screaming Descent and To the Favoured the Spoils) with the vocabulary of D-164-D-170 (a text no block fits waits
+     for M168 or becomes a named hand-written block), each tested (`AR_<Rule>`) and worded by the client without raw
+     JSON (`M165_Cards`); the coverage report regenerated; with army rules off every game byte for byte as before (the
+     identity set); the bot measured with army rules on (the stock Tyranid Strike Force list against the stock CSM
+     list); a replay; the full `ctest`.
+   - Results: 65 records (65 of the survey's 82 M165 rows), each tested (`AR_<Rule>`, `D171_*`) and worded by the
+     client (`M165_Cards`); 17 texts wait for M168 (D-171 section 1: Biophagic Flow, Regenerating Monstrosity, Null
+     Nodules, Psychostatic Disruption, Hunting Grounds, Ablative Carapace, eight more stratagems and the three Muster
+     Armies rules), and Screaming Descent and To the Favoured the Spoils wait too (a set-up anywhere, a TARGET by wounds
+     lost). The forms they needed are D-171 section 2 (a Command phase rule for each unit of a filter, a TARGET in
+     Strategic Reserves, up to N units of a kind or one other, the attacks' targets selected, a stratagem's "hit"
+     selection, a block gated by a failed test, a stratagem's choice for one unit, another rule's aura range and a
+     keyword for any lifetime from a stratagem, cover from a triggered effect, the inert hand-written
+     `core_definition` and `rule_listed`). The client words a rule of the first battle round, [PSYCHIC] weapons, a
+     critical hit of melee attacks and a trigger's unit. The coverage report: 375 rules by records (312 before), 8
+     hand-written (6). A replay with Swarming Masses (`m165_swarming_masses.json`). The full `ctest`: 3,731 tests, 1
+     failing on the first run (the count of shipped records), fixed and re-run green. The identity set: the thirteen
+     runs at 40 games and the matrix at 75 (army rules off) identical to the M164 binary line for line
+     (595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix` still
+     `d15d3a672a7290bd`).
+     The bot with army rules on (Release arena, the stock CSM Strike Force list against the stock Tyranid Strike Force
+     list in three of the new detachments, Crusher Stampede with Ominous Presence, Unending Swarm with Relentless Hunger
+     and Synaptic Nexus with Synaptic Control, one game with each side first): the Tyranids won 4 of 6 (both games in
+     Unending Swarm and in Synaptic Nexus, neither in Crusher Stampede); every game finished clean (no rejected,
+     reverted or fallback action), decision p95 0.28-0.33 s, max 8.8 s.
 10. **M166: the Tyranids' datasheet abilities and shared rules** (high), the 3 hulls, and [HARPOONED]; Crucible out
     (answer 5); a fetch-tool pass so its 18 datasheets without list building get it (D-163 section 3).
 11. **M167: the allied units in the Chaos Space Marines catalogue** (high). The Chaos Daemons, Chaos Knights, Titans

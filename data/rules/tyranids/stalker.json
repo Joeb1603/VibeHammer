@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "c38c-8aa3-738b-382c",
+    "hash": "fnv1a64:5299d6d154dc8028"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "bearer",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "stalked"
+          }
+        }
+      ]
+    },
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "stalked"
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "stalked"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "fe2d-b32d-6e15-8523",
+    "hash": "fnv1a64:9821d9bca7ce3c75"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ENDLESS MULTITUDE"
+        ]
+      },
+      "do": [
+        {
+          "surge": {
+            "distance": "D6",
+            "if": "model_destroyed"
+          }
+        }
+      ]
+    }
+  ]
+}

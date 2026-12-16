@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "131b-ff57-84bb-e87a",
+    "hash": "fnv1a64:30b4470427d11d80"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

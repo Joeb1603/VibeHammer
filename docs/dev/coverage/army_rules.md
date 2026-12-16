@@ -14,7 +14,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|
-| 10509 | 731 | 312 | 6 | 9460 | 0 | 4865 | 74 |
+| 10509 | 731 | 375 | 8 | 9395 | 0 | 4865 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -60,4 +60,4 @@ Applied / rules, by kind.
 | `data/catalogues/necrons.json` | 0 / 5 | 0 / 83 | 0 / 2 | 0 / 12 | 0 / 38 | 0 / 63 | 16 / 16 |
 | `data/catalogues/orks.json` | 0 / 11 | 0 / 75 | 0 / 0 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 17 |
 | `data/catalogues/tau_empire.json` | 0 / 13 | 0 / 69 | 0 / 0 | 3 / 13 | 0 / 23 | 0 / 31 | 14 / 16 |
-| `data/catalogues/tyranids.json` | 3 / 11 | 7 / 76 | 0 / 1 | 4 / 17 | 4 / 34 | 6 / 51 | 11 / 11 |
+| `data/catalogues/tyranids.json` | 3 / 11 | 7 / 76 | 0 / 1 | 12 / 17 | 29 / 34 | 38 / 51 | 11 / 11 |

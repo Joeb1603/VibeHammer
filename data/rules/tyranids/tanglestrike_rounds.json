@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010941004",
+    "hash": "fnv1a64:6a7fcc7db39955cb"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NORN ASSIMILATOR"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NORN ASSIMILATOR"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "subtract": 2
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10509,
     "engine": 731,
-    "record": 312,
-    "hand_written": 6,
-    "not_applied": 9460,
+    "record": 375,
+    "hand_written": 8,
+    "not_applied": 9395,
     "stale": 0,
     "not_selectable": 4865,
     "empty_links": 74
@@ -143517,21 +143517,21 @@
         },
         "detachment_rule": {
           "engine": 3,
-          "record": 0,
-          "hand_written": 1,
-          "not_applied": 13
+          "record": 6,
+          "hand_written": 3,
+          "not_applied": 5
         },
         "enhancement": {
           "engine": 0,
-          "record": 4,
+          "record": 29,
           "hand_written": 0,
-          "not_applied": 30
+          "not_applied": 5
         },
         "stratagem": {
           "engine": 0,
-          "record": 5,
+          "record": 37,
           "hand_written": 1,
-          "not_applied": 45
+          "not_applied": 13
         },
         "core_ability": {
           "engine": 11,
@@ -143822,8 +143822,8 @@
             "name": "Feed the Swarm"
           },
           "name": "Feed the Swarm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:708eaac88d8427d1",
@@ -143833,8 +143833,8 @@
             "name": "Enraged Behemoths"
           },
           "name": "Enraged Behemoths",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:59d81fdd267d7ae2",
@@ -143844,8 +143844,8 @@
             "name": "Synaptic Imperitives"
           },
           "name": "Synaptic Imperitives",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9821d9bca7ce3c75",
@@ -143855,8 +143855,8 @@
             "name": "Insurmountable Odds"
           },
           "name": "Insurmountable Odds",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3adfb9d35c4e42aa",
@@ -143877,8 +143877,8 @@
             "name": "Questing Tendrils"
           },
           "name": "Questing Tendrils",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:12b17182f5720a3d",
@@ -143921,8 +143921,8 @@
             "name": "Mindhunger"
           },
           "name": "Mindhunger",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ed55a5745dd4127e",
@@ -143932,8 +143932,8 @@
             "name": "Deep Strike"
           },
           "name": "Deep Strike",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:3404d83ef2075d5b",
@@ -143943,8 +143943,8 @@
             "name": "Higher Imperatives"
           },
           "name": "Higher Imperatives",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:ea61f52803959201",
@@ -144031,8 +144031,8 @@
             "name": "RAPACIOUS HUNGER"
           },
           "name": "RAPACIOUS HUNGER",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e0b4acea83047f5c",
@@ -144064,8 +144064,8 @@
             "name": "TYRANNOFORMED"
           },
           "name": "TYRANNOFORMED",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d9fd2391d419e876",
@@ -144086,8 +144086,8 @@
             "name": "SECURE BIOMASS"
           },
           "name": "SECURE BIOMASS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9bc197d8747f102e",
@@ -144097,8 +144097,8 @@
             "name": "RAMPAGING MONSTROSITIES"
           },
           "name": "RAMPAGING MONSTROSITIES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e10753cb322d86a2",
@@ -144108,8 +144108,8 @@
             "name": "SAVAGE ROAR"
           },
           "name": "SAVAGE ROAR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1050d002aff24efb",
@@ -144119,8 +144119,8 @@
             "name": "SWARM-GUIDED SALVOES"
           },
           "name": "SWARM-GUIDED SALVOES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ecfbb1ab4940f643",
@@ -144130,8 +144130,8 @@
             "name": "MASSIVE IMPACT"
           },
           "name": "MASSIVE IMPACT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:51d308acd669118b",
@@ -144152,8 +144152,8 @@
             "name": "UNTRAMMELLED FEROCITY"
           },
           "name": "UNTRAMMELLED FEROCITY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9711c7ba549a451f",
@@ -144174,8 +144174,8 @@
             "name": "SYNAPTIC CHANNELLING"
           },
           "name": "SYNAPTIC CHANNELLING",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9f18a5c7f32bacb9",
@@ -144185,8 +144185,8 @@
             "name": "REINFORCED HIVE NODE"
           },
           "name": "REINFORCED HIVE NODE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:43509d2e3670c335",
@@ -144207,8 +144207,8 @@
             "name": "OVERRIDE INSTINCTS"
           },
           "name": "OVERRIDE INSTINCTS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f7fc1905b2174a0d",
@@ -144218,8 +144218,8 @@
             "name": "THE SMOTHERING SHADOW"
           },
           "name": "THE SMOTHERING SHADOW",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0720d88963128cac",
@@ -144229,8 +144229,8 @@
             "name": "TEEMING MASSES"
           },
           "name": "TEEMING MASSES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0020662673248872",
@@ -144240,8 +144240,8 @@
             "name": "SWARMING MASSES"
           },
           "name": "SWARMING MASSES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9c73aab76c384506",
@@ -144251,8 +144251,8 @@
             "name": "BOUNDING ADVANCE"
           },
           "name": "BOUNDING ADVANCE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:542bbb577427170e",
@@ -144295,8 +144295,8 @@
             "name": "ASSASSIN BEASTS"
           },
           "name": "ASSASSIN BEASTS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ff2d49eeae805b39",
@@ -144306,8 +144306,8 @@
             "name": "SURPRISE ASSAULT"
           },
           "name": "SURPRISE ASSAULT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3d58a14cfa86e9e0",
@@ -144317,8 +144317,8 @@
             "name": "UNSEEN LURKERS"
           },
           "name": "UNSEEN LURKERS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:74f5e67cac620b08",
@@ -144328,8 +144328,8 @@
             "name": "INVISIBLE HUNTER"
           },
           "name": "INVISIBLE HUNTER",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:70a6ba908ff6ab3d",
@@ -144339,8 +144339,8 @@
             "name": "SEEDED BROODS"
           },
           "name": "SEEDED BROODS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3e3e7bc0596c907f",
@@ -144350,8 +144350,8 @@
             "name": "HYPERSENSORY SCILLIA"
           },
           "name": "HYPERSENSORY SCILLIA",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:8a424e32572bb29b",
@@ -144361,8 +144361,8 @@
             "name": "PARASITIC PAYLOAD"
           },
           "name": "PARASITIC PAYLOAD",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:35abd23f5ec634b5",
@@ -144372,8 +144372,8 @@
             "name": "SYNAPTIC MICRONODES"
           },
           "name": "SYNAPTIC MICRONODES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3f7d53b4ead462f5",
@@ -144383,8 +144383,8 @@
             "name": "ALIEN PHYSIOLOGY"
           },
           "name": "ALIEN PHYSIOLOGY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d2831d39e5a68b68",
@@ -144394,8 +144394,8 @@
             "name": "RETREAT BELOW"
           },
           "name": "RETREAT BELOW",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:21661619cd5ab073",
@@ -144405,8 +144405,8 @@
             "name": "ENFILADING EMERGENCE"
           },
           "name": "ENFILADING EMERGENCE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:24a40ff9969c5bbc",
@@ -144438,8 +144438,8 @@
             "name": "ADAPTIVE OPTIMISATION"
           },
           "name": "ADAPTIVE OPTIMISATION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c4819b16b72ca6fc",
@@ -144460,8 +144460,8 @@
             "name": "SCANNER GHEIST"
           },
           "name": "SCANNER GHEIST",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:72824bf6637770cb",
@@ -144471,8 +144471,8 @@
             "name": "HYPERSENSORY ADAPTATIONS"
           },
           "name": "HYPERSENSORY ADAPTATIONS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:382ecf85582daf3c",
@@ -144482,8 +144482,8 @@
             "name": "COUNTERPREDATION"
           },
           "name": "COUNTERPREDATION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6a7fcc7db39955cb",
@@ -144493,8 +144493,8 @@
             "name": "TANGLESTRIKE ROUNDS"
           },
           "name": "TANGLESTRIKE ROUNDS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ee46dc85b32df888",
@@ -144515,8 +144515,8 @@
             "name": "LESSER PREY"
           },
           "name": "LESSER PREY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1013e1d81bb06421",
@@ -145860,8 +145860,8 @@
             "name": "Instinctive Defense"
           },
           "name": "Instinctive Defense",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6f2908486aedf79c",
@@ -145871,8 +145871,8 @@
             "name": "Parasitic Biomorphology"
           },
           "name": "Parasitic Biomorphology",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f1c6f2d75ac528c6",
@@ -145893,8 +145893,8 @@
             "name": "Enraged Reserves"
           },
           "name": "Enraged Reserves",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:30b4470427d11d80",
@@ -145904,8 +145904,8 @@
             "name": "Monstrous Nemesis"
           },
           "name": "Monstrous Nemesis",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:827f746842ca356e",
@@ -145926,8 +145926,8 @@
             "name": "Ominous Presence"
           },
           "name": "Ominous Presence",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:636f42633d22c58f",
@@ -145937,8 +145937,8 @@
             "name": "Power of the Hive Mind"
           },
           "name": "Power of the Hive Mind",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1b32af68401427e3",
@@ -145959,8 +145959,8 @@
             "name": "Synaptic Control"
           },
           "name": "Synaptic Control",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f7df7c186f31fd11",
@@ -145970,8 +145970,8 @@
             "name": "The Dirgeheart of Kharis (Aura)"
           },
           "name": "The Dirgeheart of Kharis (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c2df194f11d51463",
@@ -145981,8 +145981,8 @@
             "name": "Adrenalised Onslaught"
           },
           "name": "Adrenalised Onslaught",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0c8a72520db25c0b",
@@ -145992,8 +145992,8 @@
             "name": "Naturalised Camoflage"
           },
           "name": "Naturalised Camoflage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6da46289a2e8d678",
@@ -146003,8 +146003,8 @@
             "name": "Piercing Talons"
           },
           "name": "Piercing Talons",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c5c856737f8b418f",
@@ -146014,8 +146014,8 @@
             "name": "Relentless Hunger"
           },
           "name": "Relentless Hunger",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:75bc6440c3aa9f54",
@@ -146025,8 +146025,8 @@
             "name": "Chameleonic"
           },
           "name": "Chameleonic",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d96bc89d38952a05",
@@ -146047,8 +146047,8 @@
             "name": "Neuronode"
           },
           "name": "Neuronode",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5299d6d154dc8028",
@@ -146058,8 +146058,8 @@
             "name": "Stalker"
           },
           "name": "Stalker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:33e7ef7c4b171936",
@@ -146069,8 +146069,8 @@
             "name": "Elevated Might"
           },
           "name": "Elevated Might",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e871d12203eaccee",
@@ -146080,8 +146080,8 @@
             "name": "Ocular Adaptation"
           },
           "name": "Ocular Adaptation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:7f969f3ecc8ea842",
@@ -146091,8 +146091,8 @@
             "name": "Synaptic Strategy"
           },
           "name": "Synaptic Strategy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d99f8f73121953c3",
@@ -146102,8 +146102,8 @@
             "name": "Tremor Senses"
           },
           "name": "Tremor Senses",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0621113117353476",
@@ -146113,8 +146113,8 @@
             "name": "Trygon Prime"
           },
           "name": "Trygon Prime",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1d5ebf566b6f7050",
@@ -146124,8 +146124,8 @@
             "name": "Vanguard Intellect"
           },
           "name": "Vanguard Intellect",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b2e99afc45a6940e",
@@ -146135,8 +146135,8 @@
             "name": "Cryptophotaic Camouflage"
           },
           "name": "Cryptophotaic Camouflage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:20f7b427b11a53dc",
@@ -146146,8 +146146,8 @@
             "name": "Encircling Horrors"
           },
           "name": "Encircling Horrors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:7e2c5f69a598010d",
@@ -146157,8 +146157,8 @@
             "name": "Destabilising Predation"
           },
           "name": "Destabilising Predation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:37ec834a58705d49",
@@ -146168,8 +146168,8 @@
             "name": "Synaptoprescience"
           },
           "name": "Synaptoprescience",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         }
       ]
     }

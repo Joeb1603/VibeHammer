@@ -341,7 +341,8 @@ TEST(D169_Reader, MalformedFormsAreRefusedWithTheirReason) {
         EXPECT_TRUE(has(why, needle)) << why;
     };
     Json j = record_json("chosen_for_glory");
-    j["effects"][0]["do"][2]["if_test"]["passed"] = false;
+    // M165 (D-171): a block gated by a failed test reads too, but one kind of gate for the effect.
+    j["effects"][0]["do"].push_back(Json{{"if_test", {{"passed", false}}}, {"modify", {{"value", "hit"}, {"add", 1}}}});
     refused(j, "a block's \"if_test\" is {\"passed\": true}");
     j = record_json("chosen_for_glory");
     j["effects"][0]["do"].push_back(Json{{"choose", Json::array({Json::array({Json{{"modify", {{"value", "AP"}, {"improve", 1}}}}}),
@@ -368,9 +369,13 @@ TEST(D169_Reader, MalformedFormsAreRefusedWithTheirReason) {
     j = record_json("warp_portals");
     j["effects"][0]["do"][0]["select"]["count"] = Json{{"incursion", 1}, {"onslaught", 3}};
     refused(j, "'onslaught' is not a key here");
+    // M165 (D-171): a stratagem's keyword lasts any lifetime now (Adaptive Optimisation's, until the next Command
+    // phase), and is still its target unit's own: no steps or "models".
     j = record_json("daemonic_possession");
     j["effects"][0]["for"] = "turn";
-    refused(j, "a stratagem grants no keyword");
+    EXPECT_EQ(record_refusal(j), "accepted");
+    j["effects"][0]["models"] = Json{{"keywords", {"INFANTRY"}}};
+    refused(j, "a stratagem's keyword is its target unit's");
     j = record_json("soul_forge_boons");
     j["effects"][0]["while"] = Json{{"strength", "below_half"}};
     refused(j, "a keyword granted while a condition holds waits");

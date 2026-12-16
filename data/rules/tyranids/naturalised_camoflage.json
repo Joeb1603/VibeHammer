@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "ab34-ffd7-199d-5b79",
+    "hash": "fnv1a64:0c8a72520db25c0b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "selected",
+      "for": "battle_round",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ENDLESS MULTITUDE"
+              ],
+              "within_in": 9
+            },
+            "count": 3,
+            "up_to": true
+          }
+        },
+        {
+          "cover": {}
+        }
+      ]
+    }
+  ]
+}

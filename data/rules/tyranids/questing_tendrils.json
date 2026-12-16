@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "8b66-9cf9-abae-c14c",
+    "hash": "fnv1a64:fc9fb0d009fc4d20"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TYRANIDS"
+        ]
+      },
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "VANGUARD INVADER"
+        ]
+      },
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

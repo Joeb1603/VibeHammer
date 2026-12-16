@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008413004",
+    "hash": "fnv1a64:082437446f63f7da"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HARVESTER"
+      ],
+      "objective": "controlled"
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "a994-e5b4-fca3-88dc",
+    "hash": "fnv1a64:3404d83ef2075d5b"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "rule_listed"
+        }
+      ]
+    }
+  ]
+}

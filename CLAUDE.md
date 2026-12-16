@@ -429,7 +429,17 @@ destroyed a unit this phase (`UnitPhaseFlags::destroyed_unit`), a trigger's `"if
 re-roll, a step's `"if_option"`, D halved as an attack is allocated (`record_damage_adjust`), an optional rule just
 after another rule (`WindowTiming::AfterRuleUsed`) and `"armed"` models, and a support unit leads too (19.01); four
 sourced hull footprints (awaiting the user's spot-check) and list building for Chaos Spawn, Obliterators and Chosen; a
-replay with Unholy Bloodshed (`tests/replays/m164_unholy_bloodshed.json`); saves and replays keep format 8. The finished milestones are in
+replay with Unholy Bloodshed (`tests/replays/m164_unholy_bloodshed.json`); saves and replays keep format 8.
+M165 wrote the Tyranids' detachments (D-171): Ambush Predators, Assimilation Swarm, Crusher Stampede, Subterranean
+Assault, Synaptic Nexus, Talons of the Norn Queen, Unending Swarm, Vanguard Onslaught and Warrior Bioform Onslaught (65
+records in `data/rules/tyranids/`, each tested as `AR_<Rule>`; 17 texts wait for M168, with the Chaos Space Marines'
+Screaming Descent and To the Favoured the Spoils), with the forms they needed: a Command phase rule made for each unit
+of a filter (`"when": {"on": "command_phase", "units": ...}`), a TARGET in Strategic Reserves (`"in_reserves"`), up to N
+units of a kind or one other (`"count": {"up_to": N, "units": ...}`), a selection of the attacks' targets (`"targets"`),
+a stratagem's `"hit"` selection on its has_shot WHEN, a block gated by a failed test (`"if_test": {"passed": false}`), a
+stratagem's choice for one unit, another rule's aura range and a keyword for any lifetime from a stratagem, the benefit
+of cover from a triggered effect, Ignore Modifiers and a set-up permission in a stratagem, and the inert hand-written
+`"core_definition"` and `"rule_listed"`; saves and replays keep format 8. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -959,6 +969,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `limit_army` (`use_of`, `begin_effect`), an allocated attack's D modifier (`record_allocated_damage`,
   `record_damage_adjust`, passed to `inflict_damage` as its `DamageAdjust`), `WindowTiming::AfterRuleUsed`, and the
   hand-written `kBodyguardLists`. A new condition, subject or trigger key is one of these parts, never code keyed on a
+  rule's name.
+- M165's forms (D-171): `RecordOn::units` on a command_phase rule (made for each unit of its side that matches, in
+  `triggered_rules`), `RecordTarget::in_reserves` and `up_to_units` (read by `faction_stratagem_problem` and
+  `faction_target_sets`; a target in reserves found by `find_in_reserves`), `RecordSelect::targets`
+  (`selected_attack_targets`), `RecordEffect::block_if_failed`, a stratagem's AuraRange modify (read by the aura's range
+  for the TARGET's models), a stratagem's keyword grant ended with its entry (`strip_ended_grants`), and the inert
+  hand-written names (`inert_hand_written`). A new target or selection is one of these parts, never code keyed on a
   rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot

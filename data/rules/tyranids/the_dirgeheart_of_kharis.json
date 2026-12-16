@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "d30d-70a1-48b0-7d7d",
+    "hash": "fnv1a64:f7df7c186f31fd11"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "worsen": 1
+          }
+        }
+      ]
+    }
+  ]
+}

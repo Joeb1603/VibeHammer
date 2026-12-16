@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008422005",
+    "hash": "fnv1a64:fcda963eeb17943e"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS",
+        "MONSTER"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance",
+              "fall_back"
+            ],
+            "models": {
+              "not_keywords": [
+                "TITANIC"
+              ]
+            },
+            "terrain": {
+              "height_at_most": 4
+            },
+            "taller": "roll"
+          }
+        }
+      ]
+    }
+  ]
+}

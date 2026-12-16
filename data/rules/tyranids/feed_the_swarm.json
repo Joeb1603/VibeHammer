@@ -1,0 +1,91 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "0442-1dce-2f22-5bbc",
+    "hash": "fnv1a64:d06f2bf71d134fa1"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "HARVESTER"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "TYRANIDS"
+              ],
+              "within_in": 6
+            },
+            "count": 1,
+            "as": "regenerated",
+            "once_each": true
+          }
+        },
+        {
+          "choose": {
+            "options": [
+              [],
+              []
+            ],
+            "names": [
+              "Regain wounds",
+              "Return models"
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "heal": {
+            "dice": "D3+1",
+            "one_model": true,
+            "units": "selected"
+          }
+        },
+        {
+          "if_option": 2,
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "keywords": [
+                "INFANTRY"
+              ],
+              "not_keywords": [
+                "ENDLESS MULTITUDE"
+              ]
+            },
+            "units": "selected"
+          }
+        },
+        {
+          "if_option": 2,
+          "heal": {
+            "dice": 3,
+            "return_models": true,
+            "models": {
+              "keywords": [
+                "INFANTRY",
+                "ENDLESS MULTITUDE"
+              ]
+            },
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

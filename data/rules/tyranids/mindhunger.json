@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "0ff3-f29e-1e9b-5ad1",
+    "hash": "fnv1a64:741333e968881e1d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "DEATHLEAPER",
+          "LICTOR",
+          "NEUROLICTOR"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Deep Strike"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "attacker": {
+                "any_keywords": [
+                  "LICTOR",
+                  "NEUROLICTOR"
+                ]
+              },
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

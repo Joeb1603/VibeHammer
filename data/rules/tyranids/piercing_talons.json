@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "566a-5414-3e51-8d1d",
+    "hash": "fnv1a64:6da46289a2e8d678"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "critical_wound": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

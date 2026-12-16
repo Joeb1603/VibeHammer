@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008409005",
+    "hash": "fnv1a64:0020662673248872"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "while": {
+        "models": {
+          "at_least": 15
+        }
+      },
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5
+          }
+        }
+      ]
+    }
+  ]
+}

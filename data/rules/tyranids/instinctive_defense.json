@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "1173-a18c-18fb-fac9",
+    "hash": "fnv1a64:a874d1e249a7b233"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "near": {
+            "within_in": 6,
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HARVESTER"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "near": {
+          "within_in": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HARVESTER"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Fights First"
+          }
+        }
+      ]
+    }
+  ]
+}

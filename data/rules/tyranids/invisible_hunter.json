@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008418007",
+    "hash": "fnv1a64:74f5e67cac620b08"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ],
+      "any_of": [
+        {
+          "keywords": [
+            "VANGUARD INVADER"
+          ]
+        },
+        {
+          "keywords": [
+            "INFANTRY"
+          ]
+        }
+      ]
+    },
+    "away_in": 3,
+    "count": {
+      "up_to": 2,
+      "units": {
+        "keywords": [
+          "VANGUARD INVADER"
+        ]
+      }
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}
