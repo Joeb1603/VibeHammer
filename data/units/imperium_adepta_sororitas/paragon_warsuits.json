@@ -236,5 +236,164 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 165
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Paragon Warsuit",
+        "fixed": [
+          "Bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Paragon Carapace Weapon",
+            "default": "Paragon Storm Bolters",
+            "options": [
+              {
+                "name": "Paragon Storm Bolters",
+                "weapons": [
+                  "Paragon Storm Bolters"
+                ]
+              },
+              {
+                "name": "Paragon Grenade Launchers",
+                "weapons": [
+                  "Paragon Grenade Launchers"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Paragon Melee Weapon",
+            "default": "Paragon War Blade",
+            "options": [
+              {
+                "name": "Paragon War Blade",
+                "weapons": [
+                  "Paragon War Blade"
+                ]
+              },
+              {
+                "name": "Paragon War Mace",
+                "weapons": [
+                  "Paragon War Mace"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Paragon Ranged Weapon",
+            "default": "Heavy Bolter",
+            "options": [
+              {
+                "name": "Heavy Bolter",
+                "weapons": [
+                  "Heavy Bolter"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Ministorum heavy flamer",
+                "weapons": [
+                  "Ministorum heavy flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Paragon Superior",
+        "fixed": [
+          "Bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Paragon Carapace Weapon",
+            "default": "Paragon Storm Bolters",
+            "options": [
+              {
+                "name": "Paragon Storm Bolters",
+                "weapons": [
+                  "Paragon Storm Bolters"
+                ]
+              },
+              {
+                "name": "Paragon Grenade Launchers",
+                "weapons": [
+                  "Paragon Grenade Launchers"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Paragon Melee Weapon",
+            "default": "Paragon War Blade",
+            "options": [
+              {
+                "name": "Paragon War Blade",
+                "weapons": [
+                  "Paragon War Blade"
+                ]
+              },
+              {
+                "name": "Paragon War Mace",
+                "weapons": [
+                  "Paragon War Mace"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Paragon Ranged Weapon",
+            "default": "Heavy Bolter",
+            "options": [
+              {
+                "name": "Heavy Bolter",
+                "weapons": [
+                  "Heavy Bolter"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Ministorum heavy flamer",
+                "weapons": [
+                  "Ministorum heavy flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

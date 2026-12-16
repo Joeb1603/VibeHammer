@@ -94,5 +94,33 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 45
+      },
+      {
+        "min_models": 11,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Gretchin",
+        "fixed": [
+          "Scavenged Shivs",
+          "Grot Blasta"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

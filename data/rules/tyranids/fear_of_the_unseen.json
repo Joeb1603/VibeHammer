@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bc36-92fe-ecc6-58b3",
+    "name": "Fear of the Unseen (Aura)",
+    "hash": "fnv1a64:bb20d7739a192de3"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "worsen": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy",
+            "strength": "below_starting"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {}
+        }
+      ]
+    }
+  ]
+}

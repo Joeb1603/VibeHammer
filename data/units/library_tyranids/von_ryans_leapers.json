@@ -87,5 +87,32 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 55
+      },
+      {
+        "min_models": 4,
+        "points": 105
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Von Ryan's Leaper",
+        "fixed": [
+          "Leaper's talons"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

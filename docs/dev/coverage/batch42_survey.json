@@ -1,6 +1,6 @@
 {
  "kind": "vibehammer-batch42-survey",
- "note": "M157 (D-163): every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (their own and the allied units' the Chaos Space Marines catalogue offers), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`) and the milestone that writes its record (`record`; \"none\": not a record, D-163 section 5). `hash` is the text's hash in docs/dev/coverage/army_rules.json, `keys` how many source keys share it, `reader` the sentence-form reader's verdict (D-157). Structure only: no rule text. D163_Survey checks that every rule not applied in the two catalogues has a row. M164 (D-170) added rows 550-556: the hull datasheets' abilities, read once their footprints were sourced (four records in M164; Siege Shield, Malign Cover and Fortification wait for M168, cases L11-L13); the reader was not run on them (\"not_measured\").",
+ "note": "M157 (D-163): every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (their own and the allied units' the Chaos Space Marines catalogue offers), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`) and the milestone that writes its record (`record`; \"none\": not a record, D-163 section 5). `hash` is the text's hash in docs/dev/coverage/army_rules.json, `keys` how many source keys share it, `reader` the sentence-form reader's verdict (D-157). Structure only: no rule text. D163_Survey checks that every rule not applied in the two catalogues has a row. M164 (D-170) added rows 550-556: the hull datasheets' abilities, read once their footprints were sourced (four records in M164; Siege Shield, Malign Cover and Fortification wait for M168, cases L11-L13); the reader was not run on them (\"not_measured\"). M166 (D-172) added rows 557-563: the Tyranid hull datasheets' abilities (the Harridan, the Hierophant and the Sporocyst), read once their footprints were sourced (six records in M166; Seed Mucolids waits for M168, case L1).",
  "catalogues": [
   "data/catalogues/chaos_chaos_space_marines.json",
   "data/catalogues/tyranids.json"
@@ -294,7 +294,7 @@
   "L1": {
    "milestone": "M168",
    "kind": "long tail",
-   "what": "new units added to the army (Spore Mines, Ripper Swarms, Unending Waves)"
+   "what": "new units added to the army (Spore Mines, Ripper Swarms, Unending Waves, Seed Mucolids; M166, D-172)"
   },
   "L2": {
    "milestone": "M168",
@@ -9486,6 +9486,99 @@
    "reader": "not_measured",
    "cases": [
     "L13"
+   ],
+   "engine": [],
+   "record": "M168"
+  },
+  {
+   "n": 557,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-10 wounds remaining",
+   "hash": "fnv1a64:a632a76d8a50954f",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 558,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Frenzied Metabolism",
+   "hash": "fnv1a64:705ed38cb34310d8",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 559,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-10 wounds remaining",
+   "hash": "fnv1a64:c298005ec5a0f0d6",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 560,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Apex-beast",
+   "hash": "fnv1a64:d6ff9dc763b54d6b",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 561,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Stalking Forward",
+   "hash": "fnv1a64:08e2c1a55b30cbbc",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 562,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hive Defences",
+   "hash": "fnv1a64:5d7ed72e23d93d40",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [],
+   "engine": [],
+   "record": "M166"
+  },
+  {
+   "n": 563,
+   "faction": "tyranids",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Seed Mucolids",
+   "hash": "fnv1a64:a17c108cd8a31d48",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "L1"
    ],
    "engine": [],
    "record": "M168"

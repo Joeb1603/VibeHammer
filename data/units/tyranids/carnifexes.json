@@ -234,5 +234,137 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      },
+      {
+        "min_models": 2,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Carnifex",
+        "fixed": [
+          "Chitinous claws and teeth"
+        ],
+        "slots": [
+          {
+            "name": "Bio-plasma",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Bio-plasma",
+                "weapons": [
+                  "Bio-plasma"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Spine banks",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Spine banks",
+                "weapons": [
+                  "Spine banks"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Carnifex Scything Talon",
+            "default": "Carnifex scything talons",
+            "options": [
+              {
+                "name": "Carnifex scything talons",
+                "weapons": [
+                  "Carnifex scything talons"
+                ]
+              },
+              {
+                "name": "Deathspitters with slimer maggots",
+                "weapons": [
+                  "Deathspitters with slimer maggots"
+                ]
+              },
+              {
+                "name": "Devourers with brainleech worms",
+                "weapons": [
+                  "Devourers with brainleech worms"
+                ]
+              },
+              {
+                "name": "Carnifex crushing claws",
+                "weapons": [
+                  "Carnifex crushing claws"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Carnifex Extra Scything Talons",
+            "default": "Carnifex extra scything talons",
+            "options": [
+              {
+                "name": "Heavy venom cannon",
+                "weapons": [
+                  "Heavy venom cannon"
+                ]
+              },
+              {
+                "name": "Stranglethorn cannon",
+                "weapons": [
+                  "Stranglethorn cannon"
+                ]
+              },
+              {
+                "name": "Carnifex extra scything talons",
+                "weapons": [
+                  "Carnifex extra scything talons"
+                ]
+              },
+              {
+                "name": "Deathspitters with slimer maggots",
+                "weapons": [
+                  "Deathspitters with slimer maggots"
+                ]
+              },
+              {
+                "name": "Devourers with brainleech worms",
+                "weapons": [
+                  "Devourers with brainleech worms"
+                ]
+              },
+              {
+                "name": "Carnifex crushing claws",
+                "weapons": [
+                  "Carnifex crushing claws"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b86a-b38a-380c-483d",
+    "name": "Vicious Insight",
+    "hash": "fnv1a64:8a95a7e528cb5fda"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

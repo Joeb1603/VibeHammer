@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fbc0-3a2b-1d7d-23d9",
+    "name": "Stalking Forward",
+    "hash": "fnv1a64:08e2c1a55b30cbbc"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance",
+              "fall_back"
+            ],
+            "models": {
+              "not_keywords": [
+                "TITANIC"
+              ]
+            },
+            "terrain": {
+              "height_at_most": 4
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Batch 4.2 survey (M157, D-163)
 
-Every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (399 the factions' own, 150 more from the allied units the Chaos Space Marines catalogue offers: 549 texts, 594 source keys), read by hand. **Cases** are the new block cases the rule needs (legend below; none: today's blocks express it, only its record is left). **Record** is the milestone that writes its record (none: not a record, D-163 section 5). **Keys** is how many source keys share the text. **Reader** is the sentence-form reader's verdict (D-157), for comparison. The same rows, with each text's hash, are `batch42_survey.json`; `D163_Survey` checks that every rule not applied in the two catalogues has a row. Written once by M157, not regenerated: each record milestone applies its rows. M164 (D-170) added rows 550-556: the hull datasheets' abilities, read once their footprints were sourced (the reader was not run on them: "not measured").
+Every rule text not applied in the Chaos Space Marines and Tyranids catalogues at M157 (399 the factions' own, 150 more from the allied units the Chaos Space Marines catalogue offers: 549 texts, 594 source keys), read by hand. **Cases** are the new block cases the rule needs (legend below; none: today's blocks express it, only its record is left). **Record** is the milestone that writes its record (none: not a record, D-163 section 5). **Keys** is how many source keys share the text. **Reader** is the sentence-form reader's verdict (D-157), for comparison. The same rows, with each text's hash, are `batch42_survey.json`; `D163_Survey` checks that every rule not applied in the two catalogues has a row. Written once by M157, not regenerated: each record milestone applies its rows. M164 (D-170) added rows 550-556: the hull datasheets' abilities, read once their footprints were sourced (the reader was not run on them: "not measured"). M166 (D-172) added rows 557-563 the same way: the Tyranid hull datasheets' abilities.
 
 ## Totals
 
@@ -10,11 +10,11 @@ Every rule text not applied in the Chaos Space Marines and Tyranids catalogues a
 | M163 | 85 | 85 | 16 |
 | M164 | 88 | 92 | 20 |
 | M165 | 82 | 82 | 19 |
-| M166 | 64 | 82 | 16 |
+| M166 | 70 | 88 | 22 |
 | M167 | 134 | 157 | 52 |
-| M168 | 25 | 25 | 0 |
+| M168 | 26 | 26 | 0 |
 | none | 10 | 10 | 0 |
-| all | 556 | 601 | 137 |
+| all | 563 | 608 | 143 |
 
 ## The cases
 
@@ -77,7 +77,7 @@ Every rule text not applied in the Chaos Space Marines and Tyranids catalogues a
 | O1 | M161 | objective | an objective stays under your control until the opponent's level of control is greater (14.03 secured, by a rule) | 6 |
 | U1 | M162 | muster | the Marks of Chaos as list building, their keywords | 2 |
 | U2 | faction | muster | attachment, Warlord and keyword rules of the Muster Armies step | 7 |
-| L1 | M168 | long tail | new units added to the army (Spore Mines, Ripper Swarms, Unending Waves) | 4 |
+| L1 | M168 | long tail | new units added to the army (Spore Mines, Ripper Swarms, Unending Waves, Seed Mucolids; M166, D-172) | 5 |
 | L2 | M168 | long tail | a charge or shooting out of phase (Merciless Pursuit, Guns Blazing) | 2 |
 | L3 | M168 | long tail | enemy units moved over during a move (Flying Horror, Slashing Dive) | 2 |
 | L4 | M168 | long tail | treated as fewer models for [BLAST] (Preservation Imperative) | 1 |
@@ -510,6 +510,13 @@ Every rule text not applied in the Chaos Space Marines and Tyranids catalogues a
 | 547 | datasheet ability |  | Vicious Insight | 1 | whole | none | M166 |
 | 548 | datasheet ability |  | Warp Field (Aura, Psychic) | 1 | in part | none | M166 |
 | 549 | datasheet ability |  | Winged Swarm | 1 | read block missing | G4 | M166 |
+| 557 | datasheet ability |  | Damaged: 1-10 wounds remaining | 1 | not measured | none | M166 |
+| 558 | datasheet ability |  | Frenzied Metabolism | 1 | not measured | none | M166 |
+| 559 | datasheet ability |  | Damaged: 1-10 wounds remaining | 1 | not measured | none | M166 |
+| 560 | datasheet ability |  | Apex-beast | 1 | not measured | none | M166 |
+| 561 | datasheet ability |  | Stalking Forward | 1 | not measured | none | M166 |
+| 562 | datasheet ability |  | Hive Defences | 1 | not measured | none | M166 |
+| 563 | datasheet ability |  | Seed Mucolids | 1 | not measured | L1 | M168 |
 
 ## The allied units in the Chaos Space Marines catalogue
 

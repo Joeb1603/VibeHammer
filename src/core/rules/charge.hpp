@@ -24,6 +24,13 @@ inline constexpr float kChargeRangeInches = 12.0f;
 // Rule-cited.
 [[nodiscard]] std::optional<std::string> declare_charge_problem(const GameState& state, const Unit& unit);
 
+// M166 (D-172): the enemy MONSTER and VEHICLE units `unit` can use [HARPOONED] on as it declares a charge: hit by an
+// attack made by one of its [HARPOONED] weapons this turn (UnitTurnFlags::harpooned), on the battlefield, within 12" of
+// it and selectable as its charge target (23.04), in the order first hit.
+[[nodiscard]] std::vector<UnitId> harpoon_targets(const GameState& state, const Unit& unit);
+// M166 (D-172): why `unit` can't use [HARPOONED] on `target` as it declares a charge, or nullopt.
+[[nodiscard]] std::optional<std::string> harpoon_problem(const GameState& state, const Unit& unit, UnitId target);
+
 // 11.04 Before Moving: the enemy units within 12" of `unit` and within `charge_roll` inches (the
 // maximum distance), edge to edge (D-009), in GameState order.
 [[nodiscard]] std::vector<UnitId> eligible_charge_targets(const GameState& state, const Unit& unit, int charge_roll,

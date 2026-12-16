@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "da44-72c9-7a27-48aa",
+    "name": "Pheromone Trail",
+    "hash": "fnv1a64:fde5a8e86cacc5a6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "RapidIngress"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

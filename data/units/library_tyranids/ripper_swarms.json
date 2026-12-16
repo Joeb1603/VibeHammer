@@ -99,5 +99,53 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 30
+      },
+      {
+        "min_models": 2,
+        "points": 40
+      },
+      {
+        "min_models": 3,
+        "points": 50
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ripper Swarm",
+        "fixed": [
+          "Chitinous claws and teeth"
+        ],
+        "slots": [
+          {
+            "name": "Spinemaw",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Spinemaw",
+                "weapons": [
+                  "Spinemaw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "13f7-1a3-eff-7393",
+    "name": "Malign Presence (Aura)",
+    "hash": "fnv1a64:0bec050324a80fc1"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "enemy",
+          "within_in": 12
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": 1,
+            "opponent": true
+          }
+        }
+      ]
+    }
+  ]
+}

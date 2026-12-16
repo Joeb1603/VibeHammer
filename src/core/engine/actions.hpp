@@ -92,6 +92,9 @@ struct EndShootStep {
 // 11.02 Declare Charge: the unit declares a charge; the engine makes its charge roll (2D6).
 struct DeclareCharge {
     UnitId unit;
+    // M166 (D-172): the enemy MONSTER or VEHICLE unit the unit uses [HARPOONED] on (+2 to its charge rolls this phase;
+    // its charge move must end engaged with that unit). JSON omitted when absent.
+    std::optional<UnitId> harpooned{};
     friend bool operator==(const DeclareCharge&, const DeclareCharge&) = default;
 };
 // 11.04 Before Moving: select the charge targets (one or more enemy units within 12" and within the

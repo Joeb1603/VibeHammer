@@ -196,5 +196,44 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      },
+      {
+        "min_models": 2,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Warbuggies w/ Rivet Kannon",
+        "fixed": [
+          "Rivet Kannon",
+          "Extra Dakka",
+          "Spiked Ram"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Warbuggies w/ Mek Speshul",
+        "fixed": [
+          "Mek Speshul",
+          "Spiked Ram",
+          "Extra Dakka"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

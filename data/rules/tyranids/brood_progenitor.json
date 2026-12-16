@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cd6d-87b3-125a-f372",
+    "name": "Brood Progenitor (Aura, Psychic)",
+    "hash": "fnv1a64:fb157c65d57759c8"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TERMAGANTS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

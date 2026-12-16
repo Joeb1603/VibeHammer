@@ -111,5 +111,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      },
+      {
+        "min_models": 2,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Firestrike Servo-Turret",
+        "fixed": [
+          "Hovering Bulk"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Twin Firestrike Las-talon",
+            "options": [
+              {
+                "name": "Twin Firestrike Las-talon",
+                "weapons": [
+                  "Twin Firestrike Las-talon"
+                ]
+              },
+              {
+                "name": "Twin Firestrike Autocannon",
+                "weapons": [
+                  "Twin Firestrike Autocannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

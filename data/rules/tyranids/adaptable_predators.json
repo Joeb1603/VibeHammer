@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a125-b6fb-2945-56a",
+    "name": "Adaptable Predators",
+    "hash": "fnv1a64:1e8601fdabe1dae0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ],
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

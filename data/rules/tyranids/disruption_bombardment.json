@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6de-ccee-11b4-be3e",
+    "name": "Disruption Bombardment",
+    "hash": "fnv1a64:58292e89692a8618"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_end_of_opponents_next_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "INFANTRY"
+              ],
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "advance",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "subtract": 2
+          }
+        }
+      ]
+    }
+  ]
+}

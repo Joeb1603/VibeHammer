@@ -191,5 +191,79 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 150
+      },
+      {
+        "min_models": 3,
+        "points": 300
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kastelan Robot",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Arm weapons",
+            "default": "Twin Kastelan fist",
+            "options": [
+              {
+                "name": "Twin Kastelan phosphor blaster and CCW",
+                "weapons": [
+                  "Close combat weapon",
+                  "Twin Kastelan phosphor blaster"
+                ]
+              },
+              {
+                "name": "Twin Kastelan fist",
+                "weapons": [
+                  "Twin Kastelan fist"
+                ]
+              },
+              {
+                "name": "Kastelan phosphor blaster & Kastelan fist",
+                "weapons": [
+                  "Kastelan fist",
+                  "Kastelan phosphor blaster"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Shoulder mount",
+            "default": "Incendine combustor",
+            "options": [
+              {
+                "name": "Incendine combustor",
+                "weapons": [
+                  "Incendine combustor"
+                ]
+              },
+              {
+                "name": "Heavy phosphor blaster",
+                "weapons": [
+                  "Heavy phosphor blaster"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

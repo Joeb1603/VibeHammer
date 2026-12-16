@@ -220,5 +220,33 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Big Mek with Shokk Attack Gun",
+        "fixed": [
+          "Shokk Attack Gun",
+          "Big Mek's Toolz"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

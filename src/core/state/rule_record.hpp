@@ -482,6 +482,14 @@ struct RecordEnemyFallBack {
 
 // ---- M161 (D-167): grants, stratagems and objectives ----
 
+// M166 (D-172): "always_in_aura": the effect's unit is always within that rule's aura of its army ("the selected units
+// are always considered to be within Synapse Range of your army", Neuroloids): read by every reader of the aura (its
+// effects and a filter's "in_aura"), on the battlefield, for the aura's units.
+struct RecordAlwaysInAura {
+    std::string rule;
+    friend bool operator==(const RecordAlwaysInAura&, const RecordAlwaysInAura&) = default;
+};
+
 // G4: "no_cover": the effect's unit cannot have the benefit of cover (13.08) against attacks, whatever would give it
 // (terrain, Stealth, a record, Smokescreen, [INDIRECT FIRE]): "until the end of the phase, that unit cannot have the
 // Benefit of Cover".
@@ -518,6 +526,11 @@ struct RecordRider {
     bool test_reroll = false;
     bool test_passed = false;
     int mortal_wounds_add = 0;
+    // M166 (D-172): "army": true: a rider on the rule each time its army uses it (Psychic Terror: "if one or more
+    // Neurotyrants from your army are on the battlefield when you unleash the Shadow in the Warp, subtract 1 from the
+    // Battle-shock test each enemy unit must take as a result"): held by a unit of the rule's side on the battlefield,
+    // applied to the tests that use makes (each record once, however many units hold it). Only "test_add".
+    bool army = false;
     friend bool operator==(const RecordRider&, const RecordRider&) = default;
 };
 
@@ -561,9 +574,18 @@ inline constexpr std::string_view kBodyguardLists = "bodyguard_lists";
 //   datasheets (Protean Purpose on both Norn datasheets): nothing in play; the linked rule's own record applies it.
 inline constexpr std::string_view kCoreDefinition = "core_definition";
 inline constexpr std::string_view kRuleListed = "rule_listed";
+// - "warlord_listed" (M166, D-172: Hunter Organism, "This model cannot be your Warlord"): a Muster Armies rule the
+//   catalogue's Warlord rules already carry (D-139: its Warlord entry is hidden; army_problems refuses it): nothing in
+//   play.
+// - "army_rule_copy" (M166, D-172: the Hyperadapted Raveners' wargear Shadow in the Warp): a wargear ability whose text is
+//   the army rule of that name: its bearers' unit has the army rule (22.02 read as for the datasheet's own), attached
+//   when the game is built (attach_records); nothing else in play.
+inline constexpr std::string_view kWarlordListed = "warlord_listed";
+inline constexpr std::string_view kArmyRuleCopy = "army_rule_copy";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
-    return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed;
+    return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
+           name == kArmyRuleCopy;
 }
 
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
@@ -571,7 +593,7 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
                                  RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
                                  RecordEnemyFallBack, RecordNoCover, RecordIneligible, RecordTargetableWithin,
-                                 RecordRider, RecordLoseRule, RecordOverwatch>;
+                                 RecordRider, RecordLoseRule, RecordOverwatch, RecordAlwaysInAura>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)

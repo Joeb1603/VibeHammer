@@ -127,5 +127,34 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 60
+      },
+      {
+        "min_models": 6,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ranger",
+        "fixed": [
+          "Long rifle",
+          "Close Combat Weapon",
+          "Shuriken Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

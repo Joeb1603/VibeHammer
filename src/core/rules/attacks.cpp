@@ -606,6 +606,9 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
             e.active = selection.hit_fails_to > 1;  // 10.07: fired in indirect shooting (M101, D-103)
         } else if (std::holds_alternative<ability::Precision>(a)) {
             e.active = true;  // 24.28: a visible CHARACTER's group can be selected
+        } else if (std::holds_alternative<ability::Harpooned>(a)) {
+            // M166 (D-172): a hit on a MONSTER or VEHICLE unit counts for this unit's charge this turn.
+            e.active = target != nullptr && (has_keyword(*target, "MONSTER") || has_keyword(*target, "VEHICLE"));
         } else if (std::holds_alternative<ability::Lance>(a)) {
             if (context.charged) e.wound_modifier = 1;  // 24.21
         } else if (const auto* melta = std::get_if<ability::Melta>(&a)) {

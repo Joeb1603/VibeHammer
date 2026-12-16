@@ -355,6 +355,16 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     // 24.23 (M100, D-102): no wound roll for the hits that wound automatically.
     const std::vector<int> faces = roll_d6s(dice, r.hits->hits() - f.automatic_wounds);
     if (r.hits->hits() > 0) mark_surge_hit(f, batch.target);  // M113 (D-115): 21.01 "this unit was hit" (the hits stand)
+    // M166 (D-172): [HARPOONED]: "was hit by an attack made by this weapon this turn" (an enemy MONSTER or VEHICLE unit).
+    if (r.hits->hits() > 0 &&
+        std::any_of(batch.profile.attack_time_abilities.begin(), batch.profile.attack_time_abilities.end(),
+                    [](const WeaponAbility& a) { return std::holds_alternative<ability::Harpooned>(a); }) &&
+        (has_keyword(target, "MONSTER") || has_keyword(target, "VEHICLE"))) {
+        if (Unit* attacker = state.find_unit(f.attacker); attacker != nullptr && attacker->side != target.side) {
+            std::vector<UnitId>& hit = attacker->turn_flags.harpooned;
+            if (std::find(hit.begin(), hit.end(), batch.target) == hit.end()) hit.push_back(batch.target);
+        }
+    }
     // M148 (D-150): a has_shot trigger's units hit (own decision: a batch's hits are each of its models', its dice
     // being rolled together, 05.01). Kept only with the records in play.
     if (r.hits->hits() > 0 && records_in_play(state) &&

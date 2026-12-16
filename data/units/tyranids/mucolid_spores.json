@@ -63,5 +63,30 @@
       "weapon_options": []
     }
   ],
-  "weapons": {}
+  "weapons": {},
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 30
+      },
+      {
+        "min_models": 2,
+        "points": 60
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 3
+    },
+    "wargear": [
+      {
+        "model_type": "Mucolid Spore",
+        "fixed": [],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
+  }
 }

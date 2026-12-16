@@ -94,6 +94,9 @@ struct UnitTurnFlags {
     // M158 (D-164): the unit was set up using 24.09 Deep Strike this turn (an ingress move anywhere). Recorded only with
     // records in play (the only reader: a record's "this_turn": ["deep_strike"]). JSON omitted when false.
     bool deep_struck = false;
+    // M166 (D-172): the enemy MONSTER and VEHICLE units hit by an attack made by one of this unit's [HARPOONED] weapons
+    // this turn, in the order first hit. Recorded only for such a weapon. JSON "harpooned", omitted when empty.
+    std::vector<UnitId> harpooned;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 

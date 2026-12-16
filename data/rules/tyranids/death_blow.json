@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "507d-5ea4-6ef1-bf66",
+    "name": "Death Blow",
+    "hash": "fnv1a64:3c851bff1b5416c3"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "melee": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -238,5 +238,114 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      },
+      {
+        "min_models": 2,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Talos",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Arm 1",
+            "default": "Macro-Scalpel",
+            "options": [
+              {
+                "name": "Macro-Scalpel",
+                "weapons": [
+                  "Macro-Scalpel"
+                ]
+              },
+              {
+                "name": "Talos Ichor Injector",
+                "weapons": [
+                  "Talos Ichor Injector"
+                ]
+              },
+              {
+                "name": "Twin Liquifier Gun",
+                "weapons": [
+                  "Twin Liquifier Gun"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Arm 2",
+            "default": "Macro-Scalpel",
+            "options": [
+              {
+                "name": "Chain-flails",
+                "weapons": [
+                  "Chain-flails"
+                ]
+              },
+              {
+                "name": "Talos Gauntlet",
+                "weapons": [
+                  "Talos Gauntlet"
+                ]
+              },
+              {
+                "name": "Macro-Scalpel",
+                "weapons": [
+                  "Macro-Scalpel"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Tail Weapon",
+            "default": "Twin Splinter Cannon",
+            "options": [
+              {
+                "name": "Twin Splinter Cannon",
+                "weapons": [
+                  "Twin Splinter Cannon"
+                ]
+              },
+              {
+                "name": "Twin Haywire Blasters",
+                "weapons": [
+                  "Twin Haywire Blasters"
+                ],
+                "points": 5
+              },
+              {
+                "name": "Twin Heat Lance",
+                "weapons": [
+                  "Twin Heat Lance"
+                ]
+              },
+              {
+                "name": "Stinger Pod",
+                "weapons": [
+                  "Stinger Pod"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

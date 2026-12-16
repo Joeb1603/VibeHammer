@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9184-9ab6-9238-f558",
+    "name": "Alpha Leader",
+    "hash": "fnv1a64:6647c5155d1e18d9"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

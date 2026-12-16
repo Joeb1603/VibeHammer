@@ -209,5 +209,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 85
+      },
+      {
+        "min_models": 3,
+        "points": 175
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sekhetar Robot w/ pyreflux meltagun",
+        "fixed": [
+          "Pyreflux meltagun",
+          "Close combat weapon",
+          "Heavy warpflamer",
+          "Hellfyre missile rack"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sekhetar Robot w/ warpflame projector and claw",
+        "fixed": [
+          "Power claw",
+          "Warpflame projector",
+          "Close combat weapon",
+          "Heavy warpflamer",
+          "Hellfyre missile rack"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

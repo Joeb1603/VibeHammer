@@ -161,5 +161,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 45
+      },
+      {
+        "min_models": 2,
+        "points": 60
+      },
+      {
+        "min_models": 3,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Krootox Rider w/ repeater cannon",
+        "fixed": [
+          "Krootox fists",
+          "Repeater cannon",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Krootox Rider w/ tanglecannon",
+        "fixed": [
+          "Krootox fists",
+          "Tanglecannon",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

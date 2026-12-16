@@ -1,5 +1,5 @@
 {
-  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found).",
+  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found). M166 (D-172): the Harridan, Hierophant and Sporocyst from the bases other editions gave them (Wahapedia's 10th and 9th edition pages, fetched on 2026-12-16) and a retailer's lead, for a spot-check.",
   "kits": [
     {
       "kit": "Rhino (the plastic Rhino hull: Rhino, Chaos Rhino, Sororitas Rhino, Imperial Rhino, Anathema Psykana Rhino)",
@@ -94,6 +94,36 @@
       "spot_check": true,
       "profiles": [
         "Noctilith Crown"
+      ]
+    },
+    {
+      "kit": "Harridan (Forge World)",
+      "length_mm": 120,
+      "width_mm": 92,
+      "source": "https://wahapedia.ru/wh40k10ed/factions/tyranids/Harridan (10th edition: \"120 x 92mm flying base\"; fetched on 2026-12-16). BSData's 11th edition entry is Hull, with no dimensions; the 10th edition's flying base stands in (own decision, D-172).",
+      "spot_check": true,
+      "profiles": [
+        "Harridan"
+      ]
+    },
+    {
+      "kit": "Hierophant (Forge World)",
+      "length_mm": 170,
+      "width_mm": 109,
+      "source": "The Magnet Baron's Hierophant magnetization guide (themagnetbaron.com: the model on a \"170mm oval\" base; read through a web search summary on 2026-12-16, the page could not be fetched); the width is Citadel's 170 x 109 mm oval (own decision, D-172). Wahapedia's 10th edition page gives \"Use model\".",
+      "spot_check": true,
+      "profiles": [
+        "Hierophant"
+      ]
+    },
+    {
+      "kit": "Sporocyst",
+      "length_mm": 100,
+      "width_mm": 100,
+      "source": "https://wahapedia.ru/wh40k9ed/factions/tyranids/Sporocyst (9th edition: \"base: 100mm\"; fetched on 2026-12-16). BSData's 11th edition entry gives no base; the 100 mm round base stands in (D-172).",
+      "spot_check": true,
+      "profiles": [
+        "Sporocyst"
       ]
     }
   ],

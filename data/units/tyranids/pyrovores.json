@@ -98,5 +98,41 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 40
+      },
+      {
+        "min_models": 2,
+        "points": 70
+      },
+      {
+        "min_models": 3,
+        "points": 100
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Pyrovore",
+        "fixed": [
+          "Flamespurt",
+          "Chitin-barbed limbs"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

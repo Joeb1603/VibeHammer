@@ -105,5 +105,40 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 75
+      },
+      {
+        "min_models": 4,
+        "points": 150
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tyranid Prime",
+        "fixed": [
+          "Tyranid Warrior claws and talons"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tyranid Warrior",
+        "fixed": [
+          "Tyranid Warrior claws and talons"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

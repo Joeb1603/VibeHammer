@@ -73,7 +73,8 @@ void open_window(GameState& state, WindowTiming timing, std::optional<UnitId> un
 // its side can use one of them (never once the battle is over); otherwise nothing.
 void open_offer_window(GameState& state, StratagemWindow w);
 // charge.cpp: 11.02 Declare Charge for `unit` (D-097: also by 15.11 Heroic Intervention, in its mode).
-void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events);
+void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events,
+                    std::optional<UnitId> harpooned = std::nullopt);  // M166 (D-172): [HARPOONED]'s unit
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Shoot& a);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::EndShootStep& a);
 void apply_details(GameState& state, Side side, const action::Shoot& a, DiceSource& dice, Events& events);

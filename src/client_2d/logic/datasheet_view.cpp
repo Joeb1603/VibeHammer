@@ -131,6 +131,7 @@ std::string weapon_ability_label(const core::WeaponAbility& ability) {
             else if constexpr (std::is_same_v<T, ab::OneShot>) return "[ONE SHOT]";
             else if constexpr (std::is_same_v<T, ab::IndirectFire>) return "[INDIRECT FIRE]";  // 24.19 (M101)
             else if constexpr (std::is_same_v<T, ab::Precision>) return "[PRECISION]";         // 24.28 (M101)
+            else if constexpr (std::is_same_v<T, ab::Harpooned>) return "[HARPOONED]";         // M166 (D-172)
             else if constexpr (std::is_same_v<T, ab::ExtraAttacks>) return "[EXTRA ATTACKS]";
             else if constexpr (std::is_same_v<T, ab::IgnoresCover>) return "[IGNORES COVER]";
             else if constexpr (std::is_same_v<T, ab::Anti>) {

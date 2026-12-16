@@ -2,11 +2,11 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 10509,
-    "engine": 731,
-    "record": 375,
-    "hand_written": 8,
-    "not_applied": 9395,
+    "rules": 10518,
+    "engine": 733,
+    "record": 462,
+    "hand_written": 44,
+    "not_applied": 9279,
     "stale": 0,
     "not_selectable": 4865,
     "empty_links": 74
@@ -18,8 +18,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 8
+          "hand_written": 1,
+          "not_applied": 7
         },
         "datasheet_ability": {
           "engine": 0,
@@ -255,8 +255,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Clanblade"
           ]
@@ -6508,8 +6508,8 @@
         "army_rule": {
           "engine": 0,
           "record": 2,
-          "hand_written": 0,
-          "not_applied": 17
+          "hand_written": 1,
+          "not_applied": 16
         },
         "datasheet_ability": {
           "engine": 0,
@@ -6675,8 +6675,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -11070,8 +11070,8 @@
         "army_rule": {
           "engine": 0,
           "record": 1,
-          "hand_written": 0,
-          "not_applied": 17
+          "hand_written": 1,
+          "not_applied": 16
         },
         "datasheet_ability": {
           "engine": 0,
@@ -11208,8 +11208,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -15200,8 +15200,8 @@
         "army_rule": {
           "engine": 0,
           "record": 2,
-          "hand_written": 0,
-          "not_applied": 18
+          "hand_written": 1,
+          "not_applied": 17
         },
         "datasheet_ability": {
           "engine": 0,
@@ -15415,8 +15415,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -21904,8 +21904,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 7
+          "hand_written": 1,
+          "not_applied": 6
         },
         "datasheet_ability": {
           "engine": 0,
@@ -22095,8 +22095,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -25054,8 +25054,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 8
+          "hand_written": 1,
+          "not_applied": 7
         },
         "datasheet_ability": {
           "engine": 0,
@@ -25249,8 +25249,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -28143,8 +28143,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 11
+          "hand_written": 1,
+          "not_applied": 10
         },
         "datasheet_ability": {
           "engine": 0,
@@ -28405,8 +28405,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -31474,8 +31474,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 17
+          "hand_written": 1,
+          "not_applied": 16
         },
         "datasheet_ability": {
           "engine": 0,
@@ -31928,8 +31928,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -34615,8 +34615,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 9
+          "hand_written": 1,
+          "not_applied": 8
         },
         "datasheet_ability": {
           "engine": 0,
@@ -34833,8 +34833,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Rampager"
           ]
@@ -37634,21 +37634,21 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 3,
-          "hand_written": 0,
-          "not_applied": 11
+          "record": 5,
+          "hand_written": 1,
+          "not_applied": 8
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
-          "hand_written": 0,
-          "not_applied": 96
+          "record": 17,
+          "hand_written": 1,
+          "not_applied": 78
         },
         "wargear_ability": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 4
+          "hand_written": 1,
+          "not_applied": 3
         },
         "detachment_rule": {
           "engine": 2,
@@ -37752,8 +37752,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Field Ordnance Battery",
             "Hyperadapted Raveners",
@@ -37824,8 +37824,8 @@
             "name": "Feeder Tendrils"
           },
           "name": "Feeder Tendrils",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lictor",
             "Deathleaper"
@@ -37900,8 +37900,8 @@
             "name": "Chitinous Horrors (Aura)"
           },
           "name": "Chitinous Horrors (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ripper Swarms (Parasite of Mortrex)"
           ]
@@ -39611,8 +39611,8 @@
             "name": "Pouncing Leap"
           },
           "name": "Pouncing Leap",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Von Ryan's Leapers"
           ]
@@ -39625,8 +39625,8 @@
             "name": "Pheromone Trail"
           },
           "name": "Pheromone Trail",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lictor"
           ]
@@ -39639,8 +39639,8 @@
             "name": "Alpha Warrior"
           },
           "name": "Alpha Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Tyranid Prime"
           ]
@@ -39653,8 +39653,8 @@
             "name": "Death Blow"
           },
           "name": "Death Blow",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Tyranid Prime"
           ]
@@ -39667,8 +39667,8 @@
             "name": "Winged Swarm"
           },
           "name": "Winged Swarm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gargoyles"
           ]
@@ -39681,8 +39681,8 @@
             "name": "Fear of the Unseen (Aura)"
           },
           "name": "Fear of the Unseen (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Deathleaper"
           ]
@@ -39695,8 +39695,8 @@
             "name": "Hunter Organism"
           },
           "name": "Hunter Organism",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Deathleaper"
           ]
@@ -39723,8 +39723,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Mawloc"
           ]
@@ -39751,8 +39751,8 @@
             "name": "It Itches!"
           },
           "name": "It Itches!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Parasite of Mortrex"
           ]
@@ -39793,8 +39793,8 @@
             "name": "Subterranean Tunnels"
           },
           "name": "Subterranean Tunnels",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Trygon"
           ]
@@ -39807,8 +39807,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Trygon"
           ]
@@ -39821,8 +39821,8 @@
             "name": "Death From Below"
           },
           "name": "Death From Below",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Raveners"
           ]
@@ -39835,8 +39835,8 @@
             "name": "Feeder Tendrils"
           },
           "name": "Feeder Tendrils",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurolictor"
           ]
@@ -39849,8 +39849,8 @@
             "name": "Neural Disruption"
           },
           "name": "Neural Disruption",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurolictor"
           ]
@@ -39863,8 +39863,8 @@
             "name": "Psychological Saboteur (Aura)"
           },
           "name": "Psychological Saboteur (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurolictor"
           ]
@@ -40017,8 +40017,8 @@
             "name": "Alpha Invader"
           },
           "name": "Alpha Invader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hyperadapted Raveners"
           ]
@@ -40031,8 +40031,8 @@
             "name": "Hypersensory Array"
           },
           "name": "Hypersensory Array",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hyperadapted Raveners"
           ]
@@ -40045,8 +40045,8 @@
             "name": "Shadow in the Warp"
           },
           "name": "Shadow in the Warp",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Hyperadapted Raveners"
           ]
@@ -40143,8 +40143,8 @@
             "name": "Subterranean Hunter"
           },
           "name": "Subterranean Hunter",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Red Terror"
           ]
@@ -40596,8 +40596,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 14
+          "hand_written": 1,
+          "not_applied": 13
         },
         "datasheet_ability": {
           "engine": 0,
@@ -40835,8 +40835,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -44565,8 +44565,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 19
+          "hand_written": 1,
+          "not_applied": 18
         },
         "datasheet_ability": {
           "engine": 0,
@@ -44856,8 +44856,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -48451,8 +48451,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 13
+          "hand_written": 1,
+          "not_applied": 12
         },
         "datasheet_ability": {
           "engine": 0,
@@ -48568,8 +48568,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Hastarii Exterminators",
             "Knight Crusader"
@@ -52691,8 +52691,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 10
+          "hand_written": 1,
+          "not_applied": 9
         },
         "datasheet_ability": {
           "engine": 0,
@@ -52811,8 +52811,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -54873,8 +54873,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 10
+          "hand_written": 1,
+          "not_applied": 9
         },
         "datasheet_ability": {
           "engine": 0,
@@ -55069,8 +55069,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -57616,8 +57616,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 17
+          "hand_written": 1,
+          "not_applied": 16
         },
         "datasheet_ability": {
           "engine": 0,
@@ -57710,8 +57710,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Field Ordnance Battery",
             "Militarum Tempestus Command Squad",
@@ -62208,8 +62208,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 27
+          "hand_written": 1,
+          "not_applied": 26
         },
         "datasheet_ability": {
           "engine": 0,
@@ -62782,8 +62782,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -67860,8 +67860,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 28
+          "hand_written": 1,
+          "not_applied": 27
         },
         "datasheet_ability": {
           "engine": 0,
@@ -68459,8 +68459,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -73497,8 +73497,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -74070,8 +74070,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -79337,8 +79337,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -79888,8 +79888,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -84437,8 +84437,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 14
+          "hand_written": 1,
+          "not_applied": 13
         },
         "datasheet_ability": {
           "engine": 0,
@@ -84631,8 +84631,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -88160,8 +88160,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -88463,8 +88463,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -93389,8 +93389,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 12
+          "hand_written": 1,
+          "not_applied": 11
         },
         "datasheet_ability": {
           "engine": 0,
@@ -93540,8 +93540,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -96635,8 +96635,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -97190,8 +97190,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -101880,8 +101880,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -102435,8 +102435,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -107112,8 +107112,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -107667,8 +107667,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -112341,8 +112341,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -112892,8 +112892,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -117386,8 +117386,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 28
+          "hand_written": 1,
+          "not_applied": 27
         },
         "datasheet_ability": {
           "engine": 0,
@@ -117990,8 +117990,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -123260,8 +123260,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 27
+          "hand_written": 1,
+          "not_applied": 26
         },
         "datasheet_ability": {
           "engine": 0,
@@ -123837,8 +123837,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -128711,8 +128711,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 26
+          "hand_written": 1,
+          "not_applied": 25
         },
         "datasheet_ability": {
           "engine": 0,
@@ -129266,8 +129266,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Crusader"
           ]
@@ -141262,8 +141262,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 13
+          "hand_written": 1,
+          "not_applied": 12
         },
         "datasheet_ability": {
           "engine": 0,
@@ -141499,8 +141499,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Kroot Flesh Shaper",
             "The Twin Lance"
@@ -143499,21 +143499,21 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 3,
-          "hand_written": 0,
-          "not_applied": 8
+          "record": 6,
+          "hand_written": 1,
+          "not_applied": 4
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 7,
-          "hand_written": 0,
-          "not_applied": 69
+          "record": 72,
+          "hand_written": 1,
+          "not_applied": 10
         },
         "wargear_ability": {
           "engine": 0,
           "record": 0,
-          "hand_written": 0,
-          "not_applied": 1
+          "hand_written": 1,
+          "not_applied": 0
         },
         "detachment_rule": {
           "engine": 3,
@@ -143534,7 +143534,7 @@
           "not_applied": 13
         },
         "core_ability": {
-          "engine": 11,
+          "engine": 13,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0
@@ -143621,8 +143621,11 @@
             "Tyrannocyte",
             "Harpy",
             "Hive Crone",
+            "Sporocyst",
             "Psychophage",
             "Barbgaunts",
+            "Harridan",
+            "Hierophant",
             "Genestealers",
             "Raveners",
             "Neurolictor",
@@ -143659,8 +143662,8 @@
             "name": "Feeder Tendrils"
           },
           "name": "Feeder Tendrils",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lictor",
             "Deathleaper"
@@ -143673,8 +143676,8 @@
             "name": "Chitinous Horrors (Aura)"
           },
           "name": "Chitinous Horrors (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ripper Swarms",
             "Ripper Swarms (Parasite of Mortrex)"
@@ -143687,8 +143690,8 @@
             "name": "Bio-minefield"
           },
           "name": "Bio-minefield",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Spore Mines",
             "Mucolid Spores",
@@ -143749,8 +143752,8 @@
             "name": "Sustained Hits"
           },
           "name": "Sustained Hits",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Hyperadapted Raveners",
             "Node Organism [Crucible]",
@@ -144551,7 +144554,8 @@
             "Exocrine",
             "Tyrannocyte",
             "Harpy",
-            "Hive Crone"
+            "Hive Crone",
+            "Sporocyst"
           ]
         },
         {
@@ -144629,8 +144633,8 @@
             "name": "Spawn Termagants"
           },
           "name": "Spawn Termagants",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tervigon"
           ]
@@ -144643,8 +144647,8 @@
             "name": "Brood Progenitor (Aura, Psychic)"
           },
           "name": "Brood Progenitor (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tervigon"
           ]
@@ -144673,8 +144677,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tervigon"
           ]
@@ -144687,8 +144691,8 @@
             "name": "Hive Commander"
           },
           "name": "Hive Commander",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Swarmlord"
           ]
@@ -144701,8 +144705,8 @@
             "name": "Malign Presence (Aura)"
           },
           "name": "Malign Presence (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Swarmlord"
           ]
@@ -144715,8 +144719,8 @@
             "name": "Domination of the Hive Mind (Aura)"
           },
           "name": "Domination of the Hive Mind (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Swarmlord"
           ]
@@ -144729,8 +144733,8 @@
             "name": "Vicious Insight"
           },
           "name": "Vicious Insight",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Broodlord"
           ]
@@ -144743,8 +144747,8 @@
             "name": "Hypnotic Gaze (Psychic)"
           },
           "name": "Hypnotic Gaze (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Broodlord"
           ]
@@ -144771,8 +144775,8 @@
             "name": "Alpha Leader"
           },
           "name": "Alpha Leader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Old One Eye"
           ]
@@ -144785,8 +144789,8 @@
             "name": "Unstoppable Monster"
           },
           "name": "Unstoppable Monster",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Old One Eye"
           ]
@@ -144813,8 +144817,8 @@
             "name": "Adaptable Predators"
           },
           "name": "Adaptable Predators",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyranid Warriors with Ranged Bio-Weapons"
           ]
@@ -144827,8 +144831,8 @@
             "name": "Adaptive Instincts (Once per turn, per unit)"
           },
           "name": "Adaptive Instincts (Once per turn, per unit)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyranid Warriors with Melee Bio-Weapons"
           ]
@@ -144855,8 +144859,8 @@
             "name": "Bounding Leap"
           },
           "name": "Bounding Leap",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hormagaunts"
           ]
@@ -144869,8 +144873,8 @@
             "name": "Winged Swarm"
           },
           "name": "Winged Swarm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gargoyles"
           ]
@@ -144883,8 +144887,8 @@
             "name": "Grasping Tendrils"
           },
           "name": "Grasping Tendrils",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Toxicrene"
           ]
@@ -144897,8 +144901,8 @@
             "name": "Hypertoxic Miasma (Aura)"
           },
           "name": "Hypertoxic Miasma (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Toxicrene"
           ]
@@ -144911,8 +144915,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Toxicrene"
           ]
@@ -144939,8 +144943,8 @@
             "name": "Alpha Warrior"
           },
           "name": "Alpha Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Tyranid Prime"
           ]
@@ -144953,8 +144957,8 @@
             "name": "Death Blow"
           },
           "name": "Death Blow",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Tyranid Prime"
           ]
@@ -144967,8 +144971,8 @@
             "name": "Pheromone Trail"
           },
           "name": "Pheromone Trail",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lictor"
           ]
@@ -145046,8 +145050,8 @@
             "name": "Fear of the Unseen (Aura)"
           },
           "name": "Fear of the Unseen (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Deathleaper"
           ]
@@ -145060,8 +145064,8 @@
             "name": "Hunter Organism"
           },
           "name": "Hunter Organism",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Deathleaper"
           ]
@@ -145074,8 +145078,8 @@
             "name": "Encephalic Diffusion (Aura, Psychic)"
           },
           "name": "Encephalic Diffusion (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Maleceptor"
           ]
@@ -145088,8 +145092,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Maleceptor"
           ]
@@ -145102,8 +145106,8 @@
             "name": "Node Lash (Psychic)"
           },
           "name": "Node Lash (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurotyrant"
           ]
@@ -145116,8 +145120,8 @@
             "name": "Psychic Terror (Psychic)"
           },
           "name": "Psychic Terror (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurotyrant"
           ]
@@ -145130,8 +145134,8 @@
             "name": "Neuroloids"
           },
           "name": "Neuroloids",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurotyrant"
           ]
@@ -145144,8 +145148,8 @@
             "name": "Burning Spray"
           },
           "name": "Burning Spray",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pyrovores"
           ]
@@ -145175,8 +145179,8 @@
             "name": "Grisly Spectacle"
           },
           "name": "Grisly Spectacle",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Haruspex"
           ]
@@ -145189,8 +145193,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Haruspex"
           ]
@@ -145203,8 +145207,8 @@
             "name": "Foul Spores (Aura)"
           },
           "name": "Foul Spores (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Venomthropes"
           ]
@@ -145217,8 +145221,8 @@
             "name": "Pouncing Leap"
           },
           "name": "Pouncing Leap",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Von Ryan's Leapers"
           ]
@@ -145245,8 +145249,8 @@
             "name": "Spirit Leech (Aura, Psychic)"
           },
           "name": "Spirit Leech (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Zoanthropes"
           ]
@@ -145259,8 +145263,8 @@
             "name": "Warp Field (Aura, Psychic)"
           },
           "name": "Warp Field (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Zoanthropes"
           ]
@@ -145287,8 +145291,8 @@
             "name": "It Itches!"
           },
           "name": "It Itches!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Parasite of Mortrex"
           ]
@@ -145315,8 +145319,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Mawloc"
           ]
@@ -145329,8 +145333,8 @@
             "name": "Subterranean Tunnels"
           },
           "name": "Subterranean Tunnels",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Trygon"
           ]
@@ -145343,8 +145347,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Trygon"
           ]
@@ -145357,8 +145361,8 @@
             "name": "Symbiotic Targeting"
           },
           "name": "Symbiotic Targeting",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Exocrine"
           ]
@@ -145371,8 +145375,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Exocrine"
           ]
@@ -145399,8 +145403,8 @@
             "name": "Blistering Assault"
           },
           "name": "Blistering Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Carnifexes"
           ]
@@ -145427,8 +145431,8 @@
             "name": "Defensive Stance"
           },
           "name": "Defensive Stance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hive Guard"
           ]
@@ -145497,8 +145501,8 @@
             "name": "Damaged: 1-4 Wounds Remaining"
           },
           "name": "Damaged: 1-4 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Harpy"
           ]
@@ -145511,8 +145515,8 @@
             "name": "Airborne Predator"
           },
           "name": "Airborne Predator",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hive Crone"
           ]
@@ -145525,10 +145529,38 @@
             "name": "Damaged: 1-4 Wounds Remaining"
           },
           "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Hive Crone"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a17c108cd8a31d48",
+          "key": {
+            "id": "2cdd-3bf1-55e0-7641",
+            "kind": "datasheet_ability",
+            "name": "Seed Mucolids"
+          },
+          "name": "Seed Mucolids",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
-            "Hive Crone"
+            "Sporocyst"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5d7ed72e23d93d40",
+          "key": {
+            "id": "2cdd-3bf1-55e0-7641",
+            "kind": "datasheet_ability",
+            "name": "Hive Defences"
+          },
+          "name": "Hive Defences",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Sporocyst"
           ]
         },
         {
@@ -145539,8 +145571,8 @@
             "name": "Bio-stimulus"
           },
           "name": "Bio-stimulus",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Psychophage"
           ]
@@ -145553,8 +145585,8 @@
             "name": "Feeding Frenzy"
           },
           "name": "Feeding Frenzy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Psychophage"
           ]
@@ -145567,10 +145599,107 @@
             "name": "Disruption Bombardment"
           },
           "name": "Disruption Bombardment",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Barbgaunts"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a632a76d8a50954f",
+          "key": {
+            "id": "9b5c-3b5a-1f80-9a74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Harridan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:705ed38cb34310d8",
+          "key": {
+            "id": "9b5c-3b5a-1f80-9a74",
+            "kind": "datasheet_ability",
+            "name": "Frenzied Metabolism"
+          },
+          "name": "Frenzied Metabolism",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Harridan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Harridan",
+            "Hierophant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8ada8d63672d11e1",
+          "key": {
+            "kind": "core_ability",
+            "name": "Hover"
+          },
+          "name": "Hover",
+          "reason": "core ability (24.17)",
+          "status": "engine",
+          "units": [
+            "Harridan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c298005ec5a0f0d6",
+          "key": {
+            "id": "fbc0-3a2b-1d7d-23d9",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Hierophant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d6ff9dc763b54d6b",
+          "key": {
+            "id": "fbc0-3a2b-1d7d-23d9",
+            "kind": "datasheet_ability",
+            "name": "Apex-beast"
+          },
+          "name": "Apex-beast",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Hierophant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:08e2c1a55b30cbbc",
+          "key": {
+            "id": "fbc0-3a2b-1d7d-23d9",
+            "kind": "datasheet_ability",
+            "name": "Stalking Forward"
+          },
+          "name": "Stalking Forward",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Hierophant"
           ]
         },
         {
@@ -145595,8 +145724,8 @@
             "name": "Death From Below"
           },
           "name": "Death From Below",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Raveners"
           ]
@@ -145609,8 +145738,8 @@
             "name": "Feeder Tendrils"
           },
           "name": "Feeder Tendrils",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurolictor"
           ]
@@ -145623,8 +145752,8 @@
             "name": "Neural Disruption"
           },
           "name": "Neural Disruption",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurolictor"
           ]
@@ -145637,8 +145766,8 @@
             "name": "Psychological Saboteur (Aura)"
           },
           "name": "Psychological Saboteur (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurolictor"
           ]
@@ -145651,8 +145780,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Norn Emissary"
           ]
@@ -145665,8 +145794,8 @@
             "name": "Harpoon Barbs"
           },
           "name": "Harpoon Barbs",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Norn Assimilator"
           ]
@@ -145679,8 +145808,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Norn Assimilator"
           ]
@@ -145693,8 +145822,8 @@
             "name": "Alpha Invader"
           },
           "name": "Alpha Invader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hyperadapted Raveners"
           ]
@@ -145707,8 +145836,8 @@
             "name": "Hypersensory Array"
           },
           "name": "Hypersensory Array",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hyperadapted Raveners"
           ]
@@ -145721,8 +145850,8 @@
             "name": "Shadow in the Warp"
           },
           "name": "Shadow in the Warp",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Hyperadapted Raveners"
           ]
@@ -145749,8 +145878,8 @@
             "name": "Alpha Warrior"
           },
           "name": "Alpha Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyranid Prime with Lash Whip"
           ]
@@ -145763,8 +145892,8 @@
             "name": "Aggressive Leader‑beast"
           },
           "name": "Aggressive Leader‑beast",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyranid Prime with Lash Whip"
           ]
@@ -145791,8 +145920,8 @@
             "name": "Subterranean Hunter"
           },
           "name": "Subterranean Hunter",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Red Terror"
           ]

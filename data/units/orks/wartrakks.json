@@ -113,5 +113,34 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      },
+      {
+        "min_models": 2,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wartrakk",
+        "fixed": [
+          "Multi-busta Launcha",
+          "Kustom Choppa",
+          "Kustom Shoota"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

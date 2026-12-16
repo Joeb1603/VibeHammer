@@ -601,6 +601,12 @@ std::optional<std::string> m161_block_words(const Json& b) {
         const std::string rule = x.at("rule").get<std::string>();
         if (x.value("both_options", false)) return "each time it uses " + rule + ", it selects every option";
         if (x.contains("test_add")) return "each time it uses " + rule + ", add " + text_of(x.at("test_add")) + " to its test";
+        if (x.value("army", false)) {  // M166 (D-172): on the rule its army uses (Psychic Terror)
+            const bool add = x.contains("test_add");
+            return "each time your army uses " + rule + ", " + (add ? "add " : "subtract ") +
+                   text_of(x.at(add ? "test_add" : "test_subtract")) + (add ? " to" : " from") +
+                   " each test it makes";
+        }
         if (x.contains("test_subtract")) {
             return "each time it uses " + rule + ", subtract " + text_of(x.at("test_subtract")) + " from its test";
         }
@@ -610,6 +616,9 @@ std::optional<std::string> m161_block_words(const Json& b) {
             return "if it suffers one or more mortal wounds as a result of " + rule + ", add " +
                    text_of(x.at("mortal_wounds_add")) + " to the number of mortal wounds it suffers";
         }
+    }
+    if (b.contains("always_in_aura")) {  // M166 (D-172): Neuroloids
+        return "it is always within " + b.at("always_in_aura").at("rule").get<std::string>() + " Range of your army";
     }
     if (b.contains("lose_rule")) return "it loses the " + b.at("lose_rule").at("rule").get<std::string>() + " ability";  // G6
     if (b.contains("overwatch")) {  // S2
@@ -962,6 +971,12 @@ std::string block_words(const Json& b) {
         }
         if (name == "rule_listed") {  // M165 (D-171): an ability already on its datasheets
             return "the ability its datasheets already list (applied with them)";
+        }
+        if (name == "warlord_listed") {  // M166 (D-172): a Warlord restriction the muster checks already make
+            return "this model cannot be your Warlord (checked when the army is mustered)";
+        }
+        if (name == "army_rule_copy") {  // M166 (D-172): a wargear ability that is the army rule of its name
+            return "its unit has the army rule of the same name (applied with that rule)";
         }
         if (name == "hive_predators") {
             return "its TYRANIDS models' attacks that score a critical hit against a CHARACTER unit have [PRECISION] "

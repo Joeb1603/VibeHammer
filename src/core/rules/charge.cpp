@@ -66,6 +66,35 @@ std::optional<std::string> declare_charge_problem(const GameState& state, const 
     return "11.02: " + who + " is not within 12\" of any enemy unit";
 }
 
+std::optional<std::string> harpoon_problem(const GameState& state, const Unit& unit, UnitId target) {
+    const std::string who = unit_label(unit.id);
+    const Unit* t = state.find_unit(target);
+    if (t == nullptr || t->side == unit.side || is_destroyed(*t)) {
+        return "D-172: [HARPOONED]: " + unit_label(target) + " is not an enemy unit on the battlefield";
+    }
+    if (std::find(unit.turn_flags.harpooned.begin(), unit.turn_flags.harpooned.end(), target) ==
+        unit.turn_flags.harpooned.end()) {
+        return "D-172: [HARPOONED]: " + unit_label(target) + " is not an enemy MONSTER or VEHICLE unit hit by an attack "
+               "made by a [HARPOONED] weapon of " + who + " this turn";
+    }
+    if (const auto d = unit_distance(unit, *t); !d || !within(*d, inches_to_mm(kChargeRangeInches))) {
+        return "D-172: [HARPOONED]: " + unit_label(target) + " is not within 12\" of " + who;
+    }
+    if (!may_select_as_charge_target(unit, *t)) {
+        return "D-172: [HARPOONED]: " + who + " can't select " + unit_label(target) + " as a charge target (23.04), so "
+               "it can't end its charge move engaged with it";
+    }
+    return std::nullopt;
+}
+
+std::vector<UnitId> harpoon_targets(const GameState& state, const Unit& unit) {
+    std::vector<UnitId> out;
+    for (const UnitId t : unit.turn_flags.harpooned) {
+        if (!harpoon_problem(state, unit, t)) out.push_back(t);
+    }
+    return out;
+}
+
 std::vector<UnitId> eligible_charge_targets(const GameState& state, const Unit& unit, int charge_roll,
                                             std::optional<StratagemMode> heroic) {
     std::vector<UnitId> out;

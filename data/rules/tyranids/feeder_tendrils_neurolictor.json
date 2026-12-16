@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "642f-9302-4fdc-ab68",
+    "name": "Feeder Tendrils",
+    "hash": "fnv1a64:acbea7f97f10b74c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroys_model",
+        "victim": {
+          "keywords": [
+            "CHARACTER"
+          ]
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

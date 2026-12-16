@@ -185,5 +185,81 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      },
+      {
+        "min_models": 2,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hippogriff AFV",
+        "fixed": [
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "Heavy Stubber",
+            "default": "Heavy stubber",
+            "options": [
+              {
+                "name": "Heavy stubber",
+                "weapons": [
+                  "Heavy stubber"
+                ]
+              },
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Vigilator Cannon",
+            "default": "Vigilator cannon",
+            "options": [
+              {
+                "name": "Vigilator cannon",
+                "weapons": [
+                  "Vigilator cannon"
+                ]
+              },
+              {
+                "name": "Melta cannon",
+                "weapons": [
+                  "Melta cannon"
+                ]
+              },
+              {
+                "name": "Chiron gatling cannon",
+                "weapons": [
+                  "Chiron gatling cannon"
+                ]
+              },
+              {
+                "name": "Lascannon",
+                "weapons": [
+                  "Lascannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

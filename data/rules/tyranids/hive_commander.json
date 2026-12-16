@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "13f7-1a3-eff-7393",
+    "name": "Hive Commander",
+    "hash": "fnv1a64:8af2baf1cda08c9d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

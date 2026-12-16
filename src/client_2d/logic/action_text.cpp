@@ -154,6 +154,11 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
             } else if constexpr (std::is_same_v<T, a::EndShootStep>) {
                 return "End Shooting phase";
             } else if constexpr (std::is_same_v<T, a::DeclareCharge>) {
+                // M166 (D-172): using [HARPOONED] on a unit it hit.
+                if (x.harpooned) {
+                    return "Declare charge: " + unit_name(state, x.unit) + " ([HARPOONED] " + unit_name(state, *x.harpooned) +
+                           ": +2 to its charge roll, must end engaged with it)";
+                }
                 return "Declare charge: " + unit_name(state, x.unit);
             } else if constexpr (std::is_same_v<T, a::StartChargeMove>) {
                 return "Charge " + units(state, x.targets);

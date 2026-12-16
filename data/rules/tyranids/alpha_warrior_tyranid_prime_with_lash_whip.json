@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "31f9-9730-853c-6f13",
+    "name": "Alpha Warrior",
+    "hash": "fnv1a64:b2733afb6f779608"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6249-358f-27d7-ef60",
+    "name": "Grisly Spectacle",
+    "hash": "fnv1a64:b6319e7763351995"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought",
+        "if": {
+          "destroyed": {
+            "units": {}
+          }
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

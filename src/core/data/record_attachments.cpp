@@ -270,13 +270,39 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
                         attach(p.unit, p.models);
                     }
                     break;
-                case RuleKind::WargearAbility:
+                case RuleKind::WargearAbility: {
+                    // M166 (D-172): a wargear copy of an army rule attaches the army rule's record to the bearers' unit
+                    // (22.02 read as for the datasheet's own: the army faction on the datasheet and the record's).
+                    std::string hand;
+                    std::optional<std::uint32_t> copy;
+                    if (has_hand_written(rec, &hand) && hand == kArmyRuleCopy) {
+                        for (std::uint32_t i = 0; i < rules.records.size(); ++i) {
+                            const RuleRecord& x = rules.records[i];
+                            if (x.key.kind == RuleKind::ArmyRule && x.key.name == rec.key.name) copy = i;
+                        }
+                        if (!copy) throw DataError("scenario: D-172: '" + r.name + "' copies an army rule the game doesn't carry");
+                    }
                     for (const BuiltPart& p : parts) {
                         if (p.side != side || !listed(r.units, p.datasheet)) continue;
                         std::vector<ModelId> b = bearers(state, p, r);
-                        if (!b.empty()) attach(p.unit, std::move(b));
+                        if (b.empty()) continue;
+                        if (!copy) {
+                            attach(p.unit, std::move(b));
+                            continue;
+                        }
+                        const RuleRecord& army = rules.records[*copy];
+                        const bool on_sheet = !inv.army_faction.empty() &&
+                                              std::any_of(p.faction_keywords.begin(), p.faction_keywords.end(),
+                                                          [&inv](const std::string& k) { return iequals(k, inv.army_faction); });
+                        if (!on_sheet || (!army.army_faction.empty() && !iequals(army.army_faction, inv.army_faction))) continue;
+                        const bool already = std::any_of(rules.attachments.begin(), rules.attachments.end(),
+                                                         [&](const RecordAttachment& a) {
+                                                             return a.record == *copy && a.side == side && a.unit == p.unit;
+                                                         });
+                        if (!already) rules.attachments.push_back(RecordAttachment{*copy, side, p.unit, p.models});
                     }
                     break;
+                }
                 case RuleKind::Enhancement:
                     for_each_unit(state, [&](Unit& u) {
                         if (u.side != side) return;

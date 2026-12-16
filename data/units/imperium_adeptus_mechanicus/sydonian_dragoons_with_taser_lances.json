@@ -115,5 +115,37 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 60
+      },
+      {
+        "min_models": 2,
+        "points": 120
+      },
+      {
+        "min_models": 3,
+        "points": 170
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sydonian Dragoon with taser lance",
+        "fixed": [
+          "Phosphor serpenta",
+          "Taser lance"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

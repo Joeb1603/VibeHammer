@@ -130,18 +130,19 @@ TEST(D163_Survey, TheTotalsOfTheDecision) {
     }
     // M164 (D-170) added 7 rows (550-556): the hull datasheets' abilities, read once their footprints were sourced; four
     // records in M164, three for M168. The M157 totals were 549 rows, 594 keys, 133 without a case, 244 Chaos Space
-    // Marines rows, M164 84 and M168 22.
-    EXPECT_EQ(survey().at("rows").size(), 556u);
-    EXPECT_EQ(keys, 601);
-    EXPECT_EQ(no_case, 137);
-    EXPECT_EQ(by_faction, (std::map<std::string, int>{{"allied", 150}, {"chaos_space_marines", 251}, {"tyranids", 155}}));
+    // Marines rows, M164 84 and M168 22. M166 (D-172) added 7 more (557-563): the Tyranid hull datasheets' abilities;
+    // six records in M166, Seed Mucolids for M168.
+    EXPECT_EQ(survey().at("rows").size(), 563u);
+    EXPECT_EQ(keys, 608);
+    EXPECT_EQ(no_case, 143);
+    EXPECT_EQ(by_faction, (std::map<std::string, int>{{"allied", 150}, {"chaos_space_marines", 251}, {"tyranids", 162}}));
     EXPECT_EQ(by_record, (std::map<std::string, int>{{"M162", 68},
                                                      {"M163", 85},
                                                      {"M164", 88},
                                                      {"M165", 82},
-                                                     {"M166", 64},
+                                                     {"M166", 70},
                                                      {"M167", 134},
-                                                     {"M168", 25},
+                                                     {"M168", 26},
                                                      {"none", 10}}));
 }
 

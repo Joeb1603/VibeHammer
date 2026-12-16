@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1ae1-ed96-5100-eda5",
+    "name": "Neuroloids",
+    "hash": "fnv1a64:aec3a745a5ad604b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "TYRANIDS"
+              ],
+              "within_in": 18
+            },
+            "count": 2,
+            "up_to": true
+          }
+        },
+        {
+          "always_in_aura": {
+            "rule": "Synapse"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -304,7 +304,10 @@ void to_json(Json& j, const GameAction& v) {
                 j["type"] = a.type;
                 j["shots"] = a.shots;
                 if (!a.firing_deck.empty()) j["firing_deck"] = a.firing_deck;  // D-113 (24.14): omitted when empty
-            } else if constexpr (std::is_same_v<T, DeclareCharge> || std::is_same_v<T, SkipChargeMove>) {
+            } else if constexpr (std::is_same_v<T, DeclareCharge>) {
+                j["unit"] = a.unit;
+                if (a.harpooned) j["harpooned"] = *a.harpooned;  // D-172: omitted when absent
+            } else if constexpr (std::is_same_v<T, SkipChargeMove>) {
                 j["unit"] = a.unit;
             } else if constexpr (std::is_same_v<T, StartChargeMove>) {
                 j["unit"] = a.unit;
@@ -459,7 +462,9 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "EndShootStep") {
         v = EndShootStep{};
     } else if (kind == "DeclareCharge") {
-        v = DeclareCharge{j.at("unit").get<UnitId>()};
+        DeclareCharge a{j.at("unit").get<UnitId>()};
+        if (const auto it = j.find("harpooned"); it != j.end() && !it->is_null()) a.harpooned = it->get<UnitId>();  // D-172
+        v = a;
     } else if (kind == "StartChargeMove") {
         v = StartChargeMove{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
     } else if (kind == "SkipChargeMove") {

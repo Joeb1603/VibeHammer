@@ -363,5 +363,101 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 125
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kommandos w/ Slugga and choppa",
+        "fixed": [
+          "Slugga",
+          "Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kommandos w/ Kustom shoota",
+        "fixed": [
+          "Kustom Shoota",
+          "Choppa",
+          "Slugga"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kommandos w/ Breacha ram",
+        "fixed": [
+          "Breacha Ram",
+          "Slugga"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kommandos w/ Burna",
+        "fixed": [
+          "Burna",
+          "Choppa",
+          "Slugga"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kommandos w/ Rokkit launcha",
+        "fixed": [
+          "Rokkit Launcha",
+          "Choppa",
+          "Slugga"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob",
+        "fixed": [
+          "Slugga"
+        ],
+        "slots": [
+          {
+            "name": "Choppa",
+            "default": "Choppa",
+            "options": [
+              {
+                "name": "Choppa",
+                "weapons": [
+                  "Choppa"
+                ]
+              },
+              {
+                "name": "Power Klaw",
+                "weapons": [
+                  "Power Klaw"
+                ]
+              },
+              {
+                "name": "Big Choppa",
+                "weapons": [
+                  "Big Choppa"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

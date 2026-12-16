@@ -249,6 +249,9 @@ struct RecordInEffect {
 [[nodiscard]] const RecordMarks* record_marks(const GameState& state, Side side);
 // M161 (D-167, G6): the riders on the rule of record `record` that hold for `unit` (a "rider" block naming its rule).
 [[nodiscard]] std::vector<RecordRider> record_riders(const GameState& state, const Unit& unit, std::uint32_t record);
+// M166 (D-172): the "army" riders on `record` used by side `side`: held by its units on the battlefield, each rider's
+// record once (Psychic Terror's "one or more Neurotyrants").
+[[nodiscard]] std::vector<RecordRider> army_riders(const GameState& state, Side side, std::uint32_t record);
 // M164 (D-170): a record lets `unit`'s failed Leadership tests (a rule's, 01.06) be re-rolled (its "reroll" of
 // "leadership": own decision, always used on a failed test, whole, as a rider's "test_reroll"). With `battle_shock`, a
 // rule's Battle-shock test and the records' "battle_shock" re-rolls (Codex on PR 121: Lord of the Traitor Legions'
