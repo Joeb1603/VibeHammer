@@ -1383,13 +1383,14 @@ std::function<int(const Unit&, ModelId, int)> record_damage_adjust(const GameSta
     return [&state](const Unit& u, ModelId m, int d) { return record_allocated_damage(state, u, m, d); };
 }
 
-bool record_leadership_reroll(const GameState& state, const Unit& unit) {
+bool record_leadership_reroll(const GameState& state, const Unit& unit, bool battle_shock) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return false;
+    const RecordRoll roll = battle_shock ? RecordRoll::BattleShock : RecordRoll::Leadership;
     bool out = false;
-    for_each_block(state, *ar, unit, nullptr, [&out](std::uint32_t, const RecordBlock& b) {
+    for_each_block(state, *ar, unit, nullptr, [&out, roll](std::uint32_t, const RecordBlock& b) {
         const auto* r = std::get_if<RecordReroll>(&b);
-        out = out || (r != nullptr && r->roll == RecordRoll::Leadership);
+        out = out || (r != nullptr && r->roll == roll);
     });
     return out;
 }

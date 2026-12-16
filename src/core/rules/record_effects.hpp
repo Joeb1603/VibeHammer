@@ -246,8 +246,10 @@ struct RecordInEffect {
 // M161 (D-167, G6): the riders on the rule of record `record` that hold for `unit` (a "rider" block naming its rule).
 [[nodiscard]] std::vector<RecordRider> record_riders(const GameState& state, const Unit& unit, std::uint32_t record);
 // M164 (D-170): a record lets `unit`'s failed Leadership tests (a rule's, 01.06) be re-rolled (its "reroll" of
-// "leadership": own decision, always used on a failed test, whole, as a rider's "test_reroll").
-[[nodiscard]] bool record_leadership_reroll(const GameState& state, const Unit& unit);
+// "leadership": own decision, always used on a failed test, whole, as a rider's "test_reroll"). With `battle_shock`, a
+// rule's Battle-shock test and the records' "battle_shock" re-rolls (Codex on PR 121: Lord of the Traitor Legions'
+// aura re-rolls a Battle-shock test that Shadow in the Warp causes, not only the Battle-shock step's).
+[[nodiscard]] bool record_leadership_reroll(const GameState& state, const Unit& unit, bool battle_shock = false);
 // M164 (D-170): an attack's D as allocated to `model` of `unit`: the "this_model" records' D modifiers of attacks
 // against it ("each time an attack is allocated to this model, halve the Damage characteristic of that attack"), through
 // 02.02.01's pipeline (own decision: after the attack's own D and its roll). `damage` unchanged without one.

@@ -102,7 +102,7 @@ TEST(M164_Cards, EveryRecordOfM164IsWordedWithoutRawJson) {
             EXPECT_FALSE(has(card.when, "{")) << name << ": " << card.when;
             EXPECT_FALSE(card.when.empty()) << name;
             EXPECT_FALSE(card.effect.empty()) << name;
-            all += name + " | " + card.when + " | " + card.effect + "\n";
+            all += name + " | " + card.when + " | " + card.effect + " | " + card.limit + "\n";
         }
     }
     EXPECT_EQ(worded, names.size());
@@ -111,7 +111,9 @@ TEST(M164_Cards, EveryRecordOfM164IsWordedWithoutRawJson) {
          {"is being led by a CHARACTER model", "if the rule's choice was option", "destroyed an enemy unit this phase",
           "targets this unit", "this unit ends", "not already selected", "leadership roll", "by 2, rounding up",
           "Just after", "equipped with 2 or more of", "can also lead", "has selected Paragon of Hatred",
-          "bodyguard models", "contains a Dark Apostle model", "if it is a unit that is within 3\""}) {
+          "bodyguard models", "contains a Dark Apostle model", "if it is a unit that is within 3\"",
+          // Codex on PR 121: Death Hex's limit for the army, Soul Eater's cumulative +1 A, Fleet Command's condition.
+          "once per phase for the army", "cumulative", "or a TRANSPORT it is embarked within is"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
 }

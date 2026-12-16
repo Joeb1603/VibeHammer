@@ -15,6 +15,8 @@
       },
       "who": "selected",
       "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_for": "army",
       "for": "until_your_next_movement_phase",
       "do": [
         {

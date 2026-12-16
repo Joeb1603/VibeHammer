@@ -9,7 +9,10 @@
   "effects": [
     {
       "when": {
-        "on": "deployed"
+        "on": "deployed",
+        "if": {
+          "on_battlefield": true
+        }
       },
       "who": "army",
       "do": [

@@ -1472,6 +1472,10 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
             o.wounded = true;
         } else if (c == Json{{"unengaged", true}}) {
             o.unengaged = true;  // M150 (D-152): "if this unit is not within Engagement Range of one or more enemy units"
+        } else if (c == Json{{"on_battlefield", true}}) {
+            // Codex on PR 121 (D-170): "if this unit is on the battlefield (or any TRANSPORT it is embarked within is)".
+            if (!has_trigger(o, RecordTrigger::Deployed)) fail(where, "D-170: \"on_battlefield\" is a deployed trigger's");
+            o.on_battlefield = true;
         } else if (c.is_object() && c.size() == 1 && c.contains("destroyed")) {
             // M159 (D-165): "if those attacks destroyed one or more enemy units (CHARACTER models)".
             if (!has_trigger(o, RecordTrigger::HasShot) && !has_trigger(o, RecordTrigger::HasFought)) {
@@ -1508,7 +1512,7 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
             }
         } else {
             fail(where, "D-150: the condition read is {\"wounded\": true} (M150: or {\"unengaged\": true}; M159: "
-                        "{\"destroyed\": ...} or {\"passed\": ...})");
+                        "{\"destroyed\": ...} or {\"passed\": ...}; D-170: {\"on_battlefield\": true})");
         }
     }
     if (w.contains("moves")) {
@@ -2531,7 +2535,8 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         // they last, and an "if" read as it is used.
         only_keys(j, {"do", "for", "if", "while", "models", "who"}, where);
     } else {
-        only_keys(j, {"when", "who", "do", "decision", "limit", "for", "while", "models"}, where);
+        only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "for", "while", "models", "cumulative"},
+                  where);
     }
     RecordEffect e;
     if (j.contains("while")) {
@@ -2965,6 +2970,21 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         e.limit = *limit;
         if (!e.optional) fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
         if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
+    }
+    if (j.contains("limit_for")) {
+        // Codex on PR 121 (D-170): a limit shared by every unit with the rule.
+        if (j.at("limit_for") != "army" || e.limit == RuleLimit::None || !e.trigger) {
+            fail(where, "D-170: \"limit_for\": \"army\" goes with a triggered effect's \"limit\"");
+        }
+        e.limit_army = true;
+    }
+    if (j.contains("cumulative")) {
+        // Codex on PR 121 (D-170): each use of a battle-long effect of blocks adds to those in force.
+        if (j.at("cumulative") != true || !e.trigger || e.lifetime != RuleLifetime::Battle || e.blocks.empty() ||
+            !e.steps.empty()) {
+            fail(where, "D-170: \"cumulative\": true goes with a triggered effect of blocks only, \"for\": \"battle\"");
+        }
+        e.cumulative = true;
     }
     if (e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
         // M149 (D-151): 15.01.01: the cost change is the effect's only part, its player's optional use.

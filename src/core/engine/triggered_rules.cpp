@@ -216,9 +216,11 @@ bool move_ended_near(const GameState& state, const RecordAttachment& a, const Re
 }
 
 RuleUse use_of(const GameState& state, const TriggeredRule& r) {
+    const RecordEffect& e = effect_of(state, r);
+    // Codex on PR 121 (D-170): a limit "for the army" counts every unit's use as one (the army's).
     return RuleUse{r.record, r.effect, r.side,
-                   r.unit ? record_use_unit(state, r.record, r.side, *r.unit) : std::optional<UnitId>{},
-                   effect_of(state, r).limit};
+                   r.unit && !e.limit_army ? record_use_unit(state, r.record, r.side, *r.unit) : std::optional<UnitId>{},
+                   e.limit};
 }
 
 bool limit_spent(const GameState& state, const TriggeredRule& r) {
@@ -516,9 +518,12 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         const auto replaced = [&](const ActiveRuleEffect& x) {
             return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == unit;
         };
+        // Codex on PR 121 (D-170): a cumulative effect's use adds its entry beside those in force.
         std::vector<ActiveRuleEffect> ended;
-        std::copy_if(state.rule_effects.begin(), state.rule_effects.end(), std::back_inserter(ended), replaced);
-        std::erase_if(state.rule_effects, replaced);
+        if (!e.cumulative) {
+            std::copy_if(state.rule_effects.begin(), state.rule_effects.end(), std::back_inserter(ended), replaced);
+            std::erase_if(state.rule_effects, replaced);
+        }
         state.rule_effects.push_back(
             ActiveRuleEffect{r.record, r.effect, r.side, unit, r.models, std::nullopt, name, {}, e.lifetime});
         strip_ended_grants(state, ended);
@@ -745,6 +750,13 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // up in strategic reserves or embarked too (Alien Cunning).
                 holder = t.kind == RecordTrigger::Deployed ? find_unit_anywhere(state, *a.unit) : state.find_unit(*a.unit);
                 if (holder == nullptr || is_destroyed(*holder) || sources_in(*holder, a.models).empty()) continue;
+                // Codex on PR 121 (D-170): unless the rule asks for its unit on the battlefield (or its TRANSPORT).
+                if (o.on_battlefield && state.find_unit(*a.unit) == nullptr) {
+                    const EmbarkedUnit* in = find_embarked(state, *a.unit);
+                    if (in == nullptr || state.find_unit(in->transport) == nullptr) continue;
+                }
+            } else if (o.on_battlefield) {
+                continue;  // no unit to be on the battlefield (own decision: a unit's rule only)
             }
             TriggeredRule r{a.record, ei, a.side, std::nullopt, {}, {}};
             // M159 (D-165): an army's rule (its subject the army, once) reads its trigger's unit and conditions as a
@@ -865,8 +877,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 r.models.clear();
             }
             if (limit_spent(state, r)) continue;
-            // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's).
-            if (e.lifetime == RuleLifetime::Battle && e.steps.empty() && in_force(state, r)) continue;
+            // Own decision: an effect for the battle already in force is not made again (Adaptive Biology's), unless it
+            // is cumulative (Codex on PR 121, D-170: Soul Eater's +1 A for each Fight phase).
+            if (e.lifetime == RuleLifetime::Battle && e.steps.empty() && !e.cumulative && in_force(state, r)) continue;
             add(std::move(r));
         }
     }
@@ -1655,9 +1668,10 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             const auto has_rider = [&riders](bool RecordRider::*flag) {
                 return std::any_of(riders.begin(), riders.end(), [flag](const RecordRider& x) { return x.*flag; });
             };
-            // M164 (D-170): or a record's re-roll of the tested unit's Leadership tests.
-            if (!lr.success && (has_rider(&RecordRider::test_reroll) ||
-                                (!test.battle_shock && record_leadership_reroll(state, u)))) {
+            // M164 (D-170): or a record's re-roll of the tested unit's Leadership tests (Codex on PR 121: or of its
+            // Battle-shock tests, for a rule's Battle-shock test).
+            if (!lr.success &&
+                (has_rider(&RecordRider::test_reroll) || record_leadership_reroll(state, u, test.battle_shock))) {
                 lr.roll = roll_2d6(dice);
                 if (lr.third_die) lr.third_die = dice.roll_d6();
                 lr.success = lr.total() >= lr.target;
