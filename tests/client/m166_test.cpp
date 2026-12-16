@@ -103,9 +103,9 @@ TEST(M166_Cards, EveryRecordOfM166IsWordedWithoutRawJson) {
     EXPECT_EQ(worded, names.size());
     if (std::getenv("M166_PRINT") != nullptr) std::printf("%s", all.c_str());
     for (const std::string& words :
-         {"each time your army uses Shadow in the Warp, subtract 1 from each test it makes",
-          "it is always within Synapse Range of your army", "its unit has the army rule of the same name",
-          "this model cannot be your Warlord"}) {
+         {"Each time your army uses Shadow in the Warp, subtract 1 from each test it makes",
+          "it is always within Synapse Range of your army", "Its unit has the army rule of the same name",
+          "This model cannot be your Warlord"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
 }

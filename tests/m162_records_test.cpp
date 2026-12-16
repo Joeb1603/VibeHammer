@@ -591,7 +591,13 @@ TEST(AR_ShadowcowlTalisman, TheUnitHasA5PlusInvulnerableSave) {
                           {enhanced(jump_lord(), "Shadowcowl Talisman", "Chaos Lord with Jump Pack")}, {termagants()},
                           "Shadowcowl Talisman");
     const Unit& u = unit_with(gs, Side::A, "Chaos Lord with Jump Pack");
-    EXPECT_EQ(model_invuln_save(gs, u, u.models.front()).number(), std::optional<int>(5));
+    // M166 (D-172 section 2): a set InSv never worsens a better one the model has: the Lord keeps its own 4+.
+    EXPECT_EQ(model_invuln_save(gs, u, u.models.front()).number(), std::optional<int>(4));
+    bool set5 = false;  // the record's 5+ is in force all the same
+    for (const Modifier& x : record_characteristic_effects(gs, u, u.models.front(), ModifiedValue::InvulnSave).modifiers) {
+        set5 = set5 || (x.op == ModifierOp::Set && x.amount.fixed_value() == 5);
+    }
+    EXPECT_TRUE(set5);
 }
 
 TEST(AR_PlungingTalons, AChargingFlyUnitsMeleeWeaponsHaveLance) {
