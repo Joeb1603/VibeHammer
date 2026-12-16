@@ -734,8 +734,12 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
     if (!records_in_play(state)) return out;
     const ArmyRulesState& ar = *state.army_rules;
     const Side turn = turn_side(state);
-    const auto add = [&out](TriggeredRule r) {
+    const auto add = [&out, &ar](TriggeredRule r) {
+        // M166 (D-172): a rule about "one or more units ... with this ability" is one use for its side, its first unit's.
+        const RecordEffect& re = ar.records[r.record].effects[r.effect];
+        const bool one = re.trigger && re.trigger->one_or_more;
         for (TriggeredRule& x : out) {
+            if (x.record == r.record && x.effect == r.effect && x.side == r.side && one) return;
             if (x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == r.unit) {
                 for (const ModelId m : r.models) {
                     if (!contains(x.models, m)) x.models.push_back(m);

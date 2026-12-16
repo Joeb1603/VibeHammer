@@ -414,11 +414,14 @@ struct RecordBattleShockStep {
 // the battle round treated as `round_plus` higher ("treat the current battle round number as being one higher than it
 // actually is"), and Deep Strike's set-up more than `more_than_in` inches from every enemy unit instead of 8" ("anywhere
 // on the battlefield that is more than 6\" horizontally away from all enemy units").
+// M166 (D-172): `your_movement_phase` holds it only for a set-up in its player's own Movement phase (Subterranean
+// Tunnels' "In your Movement phase": not 15.07 Rapid Ingress at the end of the opponent's).
 struct RecordSetUpPermission {
     bool deep_strike = false;
     int from_round = 0;
     int round_plus = 0;
     int more_than_in = 0;
+    bool your_movement_phase = false;
     friend bool operator==(const RecordSetUpPermission&, const RecordSetUpPermission&) = default;
 };
 
@@ -706,6 +709,11 @@ struct RecordOn {
     // embarked within a TRANSPORT that is ("if this unit is on the battlefield (or any TRANSPORT it is embarked within is
     // on the battlefield)": Fleet Command), where another deployed rule's holds in reserves too (Alien Cunning's).
     bool on_battlefield = false;
+    // M166 (D-172, Codex on PR 123): "one_or_more": true: the trigger is about "one or more units from your army with
+    // this ability" (Grasping Tendrils: "an enemy unit within Engagement Range of one or more units ... with this
+    // ability is selected to Fall Back, you can roll one D6"): one use for its side each time, however many of its
+    // units hold it (the first attached).
+    bool one_or_more = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 

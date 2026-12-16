@@ -533,7 +533,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
                           M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*,
-                          M161 d167_*; M162's and M163's records are the catalogue's own)
+                          M161 d167_*, M166 d172_*; M162's and M163's records are the catalogue's own)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 
@@ -992,7 +992,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `ChargeInProgress::harpooned` in `engine/charge.cpp`), `RecordRider::army` (`army_riders`, read by the test step),
   `RecordAlwaysInAura` (`always_in_aura`, read by `aura_holds`), the hand-written `kWarlordListed` (inert) and
   `kArmyRuleCopy` (`attach_records` attaches the army rule's record to the unit), and the triggers
-  `selected_to_fight` with `targeted` on one rule. A new weapon ability is a `WeaponAbility` with its attack-time
+  `selected_to_fight` with `targeted` on one rule, `RecordOn::one_or_more` (one use however many units hold the rule,
+  in `triggered_rules`'s `add`), `RecordSetUpPermission::your_movement_phase` (read by `arrival_rules`), and every
+  InSv set weighed on its own (`with_records` in `core/rules/characteristics.cpp`). A new weapon ability is a `WeaponAbility` with its attack-time
   reading, never code keyed on a weapon's name. A roll window's offer (`window_info`) counts the opponent's increases, as
   `legal_for` lists the use without a cost change; the bot's policy turns a use it doesn't take into its cost-change
   twin or the decline (`normal_policy`, D-172 section 7).

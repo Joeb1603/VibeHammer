@@ -489,6 +489,36 @@ TEST(D172_Invulnerable, WarpFieldsSixPlusNeverWorsensABetterSave) {
     EXPECT_EQ(model_invuln_save(gs, zoan, zoan.models.front()).value, std::min(own, 6));  // its own 4+ kept
 }
 
+TEST(D172_Invulnerable, WarpFieldNeverWorsensAnInvulnerableSaveAnotherRuleGives) {
+    // Codex on PR 123: a Norn Assimilator (no invulnerable save of its own) with Synaptoprescience's 4+ inside Warp
+    // Field's aura keeps the 4+, whichever rule the roster lists first.
+    for (const bool norn_first : {true, false}) {
+        SCOPED_TRACE(norn_first);
+        Json norn = norn_assimilator(38.0f);
+        norn["enhancement"] = Json{{"name", "Synaptoprescience"}, {"model", "Norn Assimilator"}};
+        const std::vector<Json> a = norn_first ? std::vector<Json>{norn, zoanthropes(30.0f)}
+                                               : std::vector<Json>{zoanthropes(30.0f), norn};
+        ArmyList list = tyranids_with(a);
+        list.roster->detachments = {"Talons of the Norn Queen"};
+        bool taken = false;
+        for (ArmyUnit& u : list.units) {
+            if (u.unit_file == "data/units/tyranids/norn_assimilator.json") {
+                u.enhancement = ArmyEnhancement{"Synaptoprescience", "Talons of the Norn Queen", std::string("Norn Assimilator")};
+                taken = true;
+            }
+        }
+        ASSERT_TRUE(taken);
+        Json scenario = small_battle(a, {legionaries()});
+        scenario["points_limit"] = 2000;
+        GameState gs = build(with_stock_rules(std::move(scenario), list, csm_strike_force()));
+        const Unit& n = unit_with(gs, Side::A, "Norn Assimilator");
+        ASSERT_FALSE(n.models.front().characteristics.invuln_save.has_value());
+        EXPECT_EQ(model_invuln_save(gs, n, n.models.front()).value, 4);
+        const Unit& zoan = unit_with(gs, Side::A, "Neurothrope");
+        ASSERT_LE(unit_distance(zoan, n).value(), in(6.0f));  // in the aura
+    }
+}
+
 // ==== The army rules ====
 
 TEST(AR_BioMinefield, EnemyUnitsWithin6InchesCannotAdvance) {
@@ -923,6 +953,10 @@ TEST(AR_SubterraneanTunnels, DeepStrikeMoreThan6InchesAwayAndNoChargeNearAnEnemy
     const RuleRecord r = parsed("subterranean_tunnels");
     EXPECT_TRUE(block<RecordSetUpPermission>(r.effects.at(0)).deep_strike);
     EXPECT_EQ(block<RecordSetUpPermission>(r.effects.at(0)).more_than_in, 6);
+    // "In your Movement phase" (D-172): the permission and the charge ban hold only in the player's own.
+    EXPECT_TRUE(block<RecordSetUpPermission>(r.effects.at(0)).your_movement_phase);
+    EXPECT_EQ(r.effects.at(1).trigger->phase, RecordPhase::Movement);
+    EXPECT_EQ(r.effects.at(1).trigger->player, RecordPlayer::Self);
     EXPECT_TRUE(block<RecordIneligible>(r.effects.at(1)).charge);
     EXPECT_EQ(r.effects.at(1).lifetime, RuleLifetime::Turn);
 }

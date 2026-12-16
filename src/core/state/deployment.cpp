@@ -1325,9 +1325,12 @@ ArrivalRules arrival_rules(const GameState& state, const Unit& unit) {
     std::optional<std::uint32_t> from_first;
     std::optional<std::uint32_t> deep_strike_from_first;
     const bool deep_strike = has_deep_strike(unit);
+    const Side turn = state.flow.turn_in_round == 0 ? state.first_turn : opponent(state.first_turn);  // 07.02
+    const bool in_own_movement_phase = turn == unit.side && phase_of(state.flow.stage) == Phase::Movement;
     if (records_in_play(state)) {
         for (const RecordSetUpRule& p : record_set_up_permissions(state, unit)) {
             if (p.permission.deep_strike && !deep_strike) continue;  // D-166: read only for a unit with Deep Strike
+            if (p.permission.your_movement_phase && !in_own_movement_phase) continue;  // D-172: "In your Movement phase"
             int& bonus = p.permission.deep_strike ? deep_strike_plus : plus;
             std::optional<std::uint32_t>& bonus_record = p.permission.deep_strike ? deep_strike_plus_record : plus_record;
             if (p.permission.round_plus > bonus) {

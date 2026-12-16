@@ -13,7 +13,8 @@
         {
           "set_up": {
             "deep_strike": true,
-            "more_than_in": 6
+            "more_than_in": 6,
+            "your_movement_phase": true
           }
         }
       ]
@@ -21,6 +22,8 @@
     {
       "when": {
         "on": "set_up",
+        "phase": "movement",
+        "player": "self",
         "how": [
           "deep_strike"
         ],
