@@ -808,8 +808,9 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      fixed. The bot measurement met three fallbacks in one random-roster game (a stratagem payable only with a 15.01.01
      change after the opponent's increase): a roll window's Command Re-roll offer now counts the increase, and the bot's
      policy takes the change where its key is on or declines (D-172 section 7, `D172_Window`, `D172_Bot`, each failing
-     without its fix). The full `ctest`: 3,809 tests green (6 failures on the first run, all from the new ability and
-     record count, fixed; then one client test of M149's offer semantics, which the final form keeps). The identity set
+     without its fix). The full `ctest`: 3,809 tests green (6 failures on the first run, from the new ability, the
+     record count and BSData's Mucolid Spores limit, fixed; then one client test of M149's offer semantics, which the
+     final form keeps). The identity set
      on the final binary: all 21 runs identical to the M165 binary line for line (1,040 games: the thirteen runs at 40
      and the matrix at 75 with army rules off, the seven army-rules runs too, `ar_matrix` still `d15d3a672a7290bd`).
      The bot with army rules on (Release arena, Strike Force): the stock CSM list against the stock Tyranid list, two
