@@ -794,7 +794,27 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      datasheets without it; the coverage report regenerated; with army rules off every game byte for byte as before (the
      identity set); the bot measured with army rules on (the stock Tyranid Strike Force list against the stock CSM
      list); a replay; the full `ctest`.
-   - Results: RESULTS_TBD
+   - Results: 62 records in `data/rules/tyranids/` for the datasheets' and their wargear's abilities and the shared
+     rules they name, each tested as `AR_<Rule>` (`tests/m166_records_test.cpp`) and worded by the client
+     (`M166_Cards`); eight texts wait for M168 (Paroxysm, Floating Death, Aerial Seeding, Singular Purpose, Neurocytes,
+     Protean Purpose, Swallow Whole, Terror from the Deep), the Crucible stays out. New forms: [HARPOONED], an army's
+     rider, always within an aura, the triggers selected to fight and targeted on one rule, the hand-written
+     `warlord_listed` and `army_rule_copy`, an aura's invulnerable save keeping a better one (D-172 sections 1-3). Three
+     hull footprints (Harridan, Hierophant, Sporocyst; awaiting the user's spot-check), and the fetch-tool pass: 61
+     datasheets gain list building (17 Tyranid ones; `D172_ListBuilding` in `tools/test_fetch_bsdata.py`). The coverage
+     report: 991 of 1,086 datasheets load, 600 with list building, 462 rules by records. A replay with a harpooned charge
+     (`tests/replays/m166_harpooned.json`); every older replay byte for byte the same. The self-review
+     (`/code-review high --fix`) found one bug (the copied Shadow in the Warp attached to every model, not its bearers),
+     fixed. The bot measurement met three fallbacks in one random-roster game (a stratagem payable only with a 15.01.01
+     change after the opponent's increase): a roll window's Command Re-roll offer now counts the increase, and the bot's
+     policy takes the change where its key is on or declines (D-172 section 7, `D172_Window`, `D172_Bot`, each failing
+     without its fix). The full `ctest`: 3,809 tests green (6 failures on the first run, all from the new ability and
+     record count, fixed; then one client test of M149's offer semantics, which the final form keeps). The identity set
+     on the final binary: all 21 runs identical to the M165 binary line for line (1,040 games: the thirteen runs at 40
+     and the matrix at 75 with army rules off, the seven army-rules runs too, `ar_matrix` still `d15d3a672a7290bd`).
+     The bot with army rules on (Release arena, Strike Force): the stock CSM list against the stock Tyranid list, two
+     games with each side first, the Tyranids won all 4; random rosters of the two factions, 6 games, the Tyranids won
+     4; every game finished clean (no rejected, reverted or fallback action), decision p95 0.22-0.31 s, max 5.7 s.
 11. **M167: the allied units in the Chaos Space Marines catalogue** (high). The Chaos Daemons, Chaos Knights, Titans
     and Unaligned Forces units' rules a Chaos Space Marines army can take (answer 2), on the blocks of M158-M161; the
     9 rules that act only with another army faction get the status "not in play" (D-163 section 4). Split by faction if
