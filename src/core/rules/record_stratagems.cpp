@@ -91,17 +91,28 @@ bool cost_rule_spent(const GameState& state, const RuleBlockRef& ref, Side side)
 bool cost_rule_reaches(const GameState& state, const ArmyRulesState& ar, std::uint32_t record, const RecordEffect& e,
                        Side side, const Unit& target) {
     const RecordUnitFilter* f = e.trigger && e.trigger->units ? &*e.trigger->units : nullptr;
-    if (f != nullptr && !record_unit_matches(state, *f, side, target)) return false;
+    const bool its_unit = f == nullptr || f->within_in == 0;
+    if (f != nullptr && !its_unit && !record_unit_matches(state, *f, side, target)) return false;
+    const bool enhancement = ar.records[record].key.kind == RuleKind::Enhancement;
     for (const RecordAttachment& a : ar.attachments) {
         if (a.record != record || a.side != side || !a.unit) continue;
-        const bool its_unit = f == nullptr || f->within_in == 0;
         const Unit* holder = on_field(state, *a.unit);
         // Codex on PR 122 (D-171): "its unit" in Strategic Reserves too (Synaptic Strategy's and Infernal Fulgurite's
         // Rapid Ingress targets a unit in reserves, 15.07); a range is measured on the battlefield only.
         if (holder == nullptr && its_unit) holder = find_in_reserves(state, *a.unit);
         if (holder == nullptr || !any_source_in(*holder, a)) continue;
         if (its_unit) {
-            if (holder->id == target.id) return true;  // "its unit is targeted"
+            if (holder->id != target.id) continue;  // "its unit is targeted"
+            if (f == nullptr) return true;
+            // Codex on PR 122 (D-171): an enhancement's condition is its bearer's ("while the bearer is within 6\" of
+            // ...": Instinctive Defense), measured from the bearer, not its whole unit.
+            std::vector<ModelId> own;
+            if (enhancement && !a.models.empty()) {
+                for (const Model& m : holder->models) {
+                    if (contains(a.models, m.id)) own.push_back(m.id);
+                }
+            }
+            if (record_unit_matches_from(state, *f, side, target, own)) return true;
             continue;
         }
         if (on_field(state, target.id) == nullptr) continue;

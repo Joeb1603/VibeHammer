@@ -582,6 +582,28 @@ TEST(AR_InstinctiveDefense, FightsFirstAndHeroicInterventionCheaperNearAHarveste
     EXPECT_FALSE(ours(gs));
 }
 
+// Codex on PR 122: "while the bearer is within 6\" of one or more HARVESTER units" is measured from the bearer for the
+// Heroic Intervention discount too (as for Fights First), not from the rest of its unit.
+TEST(AR_InstinctiveDefense, TheDiscountIsMeasuredFromTheBearer) {
+    Json w = enhanced(warriors(30.0f), "Instinctive Defense", "Tyranid Prime");
+    GameState gs = battle("Assimilation Swarm", {w, haruspex(10.0f)}, {legionaries()}, "Instinctive Defense");
+    const std::uint32_t idx = record_index(gs, "Instinctive Defense");
+    const auto offered = [&](bool bearer_near) {
+        GameState g = gs;
+        Unit& u = unit_with(g, Side::A, "Tyranid Prime");
+        const Position at_h = unit_with(g, Side::A, "Haruspex").models.front().position;
+        for (std::size_t i = 0; i < u.models.size(); ++i) {
+            const bool is_bearer = u.models[i].type_name == "Tyranid Prime";
+            const float dy = wh40k::test::in(is_bearer && !bearer_near ? 20.0f : 4.0f);
+            u.models[i].position = Position{at_h.x + wh40k::test::in(2.0f * static_cast<float>(i)), at_h.y + dy, 0.0f};
+        }
+        const std::vector<RuleBlockRef> d = stratagem_discounts(g, Side::A, 1, {u.id}, Stratagem::HeroicIntervention);
+        return std::any_of(d.begin(), d.end(), [idx](const RuleBlockRef& r) { return r.record == idx; });
+    };
+    EXPECT_TRUE(offered(true));
+    EXPECT_FALSE(offered(false));
+}
+
 TEST(AR_ParasiticBiomorphology, PlusOneMeleeSThenPlusOneAOnceAUnitIsDestroyedNearAHarvester) {
     Json tyrant = enhanced(hive_tyrant(), "Parasitic Biomorphology", "Hive Tyrant");
     GameState gs = battle("Assimilation Swarm", {tyrant}, {legionaries()}, "Parasitic Biomorphology");
