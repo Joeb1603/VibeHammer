@@ -1,5 +1,6 @@
 #include "normal/normal_bot.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -218,6 +219,30 @@ PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vect
                            std::uint64_t seed, const normal::MoveWeights& weights) {
     std::optional<PolicyResult> r = normal_answer(gs, side, legal, seed, weights);
     if (!r) r = normal::default_answer(gs, side, legal, seed);
+    // M166 (D-172): the policy reads a window's offers (window_info); a use of one that isn't among the bot's answers
+    // (`legal`, without the uses Bot::decide keeps from it) is taken with a 15.01.01 cost change where that key is on
+    // and the use is listed with one (the same effect for the CP the side has: an opponent's increase, M161), and is
+    // otherwise declined (the window's first answer). The chooser then weighs the records' answers against that.
+    if (const auto* u = std::get_if<core::action::UseStratagem>(&r->action);
+        u != nullptr && std::holds_alternative<core::decision::UseStratagems>(gs.pending->kind) &&
+        std::find(legal.begin(), legal.end(), r->action) == legal.end() && !legal.empty()) {
+        std::optional<GameAction> twin;
+        for (const GameAction& a : legal) {
+            const auto* d = std::get_if<core::action::UseStratagem>(&a);
+            if (u->discount || d == nullptr || !d->discount) continue;
+            core::action::UseStratagem plain = *d;
+            plain.discount.reset();
+            if (plain == *u) {
+                twin = a;
+                break;
+            }
+        }
+        if (twin) {
+            r = PolicyResult{std::move(*twin), r->reason + " (with a cost change, 15.01.01; D-172)", {}};
+        } else {
+            r = PolicyResult{legal.front(), r->reason + ": declined, not an answer of the bot's (D-172)", {}};
+        }
+    }
     // M154 (D-156): the chooser weighs the army rules' answers the decision offers (none without records in play, so a
     // game without army rules never gets here) against the policy's own, by simulating each.
     if (normal::chooser_applies(gs, legal, weights)) {

@@ -71,6 +71,7 @@ add_executable(wh40k_ai_tests
     m151_test.cpp
     m154_test.cpp
     m163_test.cpp
+    m166_test.cpp
     d160_test.cpp
     m156_test.cpp
     m157_test.cpp)

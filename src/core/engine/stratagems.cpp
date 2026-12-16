@@ -1639,7 +1639,10 @@ std::optional<WindowInfo> window_info(const GameState& state) {
         return info;
     }
     for (const Stratagem s : detail::kStratagems) {
-        if (detail::is_roll_stratagem(s) && !detail::roll_problem(state, info.side, s, w)) {
+        // M166 (D-172): offered as legal_for lists it, at its cheapest cost (M161's increases, 15.01.01's changes).
+        if (detail::is_roll_stratagem(s) &&
+            !detail::roll_problem(state, info.side, s, w,
+                                  detail::cheapest_cost(state, info.side, s, stratagem_cost(s), {detail::unit_of(w)}))) {
             info.options.push_back(StratagemOption{s, std::string(stratagem_name(s)), std::string(stratagem_rule(s)),
                                                    stratagem_cost(s)});
         }
