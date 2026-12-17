@@ -1709,7 +1709,10 @@ std::optional<std::string> forecast_stratagem_problem(const GameState& state, Si
     if (state.result || !detail::side_has_models(state, Side::A) || !detail::side_has_models(state, Side::B)) {
         return std::string("D-007: the battle is over, so no window opens");
     }
-    return detail::reaction_problem(state, side, stratagem, w, target, mode);
+    // M167 (D-173): the stated cost multiplied (Striding Colossus), as every cost check of the window reads it.
+    std::optional<int> cost;
+    if (records_in_play(state)) cost = stated_cost(state, side, stratagem_use_cost(stratagem, mode), {target});
+    return detail::reaction_problem(state, side, stratagem, w, target, mode, cost);
 }
 
 }  // namespace wh40k::core

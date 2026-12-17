@@ -264,16 +264,17 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // M149 (D-151): the cost after a 15.01.01 change, with the rule's name: "Explosives (0 CP, Lord of
                 // Chaos): ..."; a faction stratagem by its name and its targets: "ENDLESS SWARM (1 CP): Termagants (5)
                 // + Termagants 2 (6)".
-                const int cost =
-                    core::discounted_cost(state, core::stratagem_base_cost(state, x.stratagem, x.mode), x.discount);
+                std::vector<core::UnitId> targets{x.unit};
+                targets.insert(targets.end(), x.also.begin(), x.also.end());
+                // M167 (D-173): the stated cost multiplied first (Striding Colossus), by the target's player.
+                const int stated = core::stratagem_base_cost(state, x.stratagem, x.mode);
+                const core::Unit* target = core::find_unit_anywhere(state, x.unit);
+                const int own = target != nullptr ? core::stated_cost(state, target->side, stated, targets) : stated;
+                const int cost = core::discounted_cost(state, own, x.discount);
                 const std::string changed = x.discount ? ", " + core::record_name(state, x.discount->record) : "";
                 const std::string head =
                     core::stratagem_label(state, x.stratagem) + " (" + std::to_string(cost) + " CP" + changed + ")";
-                if (!core::is_core_stratagem(x.stratagem)) {
-                    std::vector<core::UnitId> targets{x.unit};
-                    targets.insert(targets.end(), x.also.begin(), x.also.end());
-                    return head + ": " + units(state, targets);
-                }
+                if (!core::is_core_stratagem(x.stratagem)) return head + ": " + units(state, targets);
                 // D-097 (M96): "Fire Overwatch (1 CP): Termagants snap shoot", "Heroic Intervention, Into the Fray (2 CP):
                 // Termagants charge", "Counteroffensive (2 CP): Termagants fight next".
                 switch (x.stratagem) {

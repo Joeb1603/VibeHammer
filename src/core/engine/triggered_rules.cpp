@@ -855,8 +855,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     // M167 (D-173): an enemy unit selected to fight, where the trigger names enemy units ("each time an
                     // enemy unit within Engagement Range of this unit is selected to fight": Mischief Makers), is the
                     // rule's trigger unit.
+                    // Only a rule about that enemy unit ("who": "trigger", as the reader allows) hears it.
                     const bool enemy_fights = t.kind == RecordTrigger::SelectedToFight && holder != nullptr &&
-                                              u->side != a.side && o.units &&
+                                              e.who == RecordWho::Trigger && u->side != a.side && o.units &&
                                               o.units->friendly == std::optional<bool>(false);
                     if (!enemy_fights) continue;
                     r.about = u->id;
