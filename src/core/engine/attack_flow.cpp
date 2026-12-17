@@ -188,8 +188,6 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     const WeaponKind kind = f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
     BatchInProgress b{index, split.saves, create_allocation_groups(state, target, kind), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
-    // M168 (D-174): each attack that wounds is allocated to the target (05.03): a retaliation's dice (Brutal Attrition).
-    note_retaliation(state, f.attacker, target, RetaliatePer::AttackAllocated, kind, split.saves + split.devastating);
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
     f.current = std::move(b);
 }
@@ -408,6 +406,11 @@ ModelChooser priority_chooser(const std::vector<ModelId>& priority) {
 namespace {
 // M168 (D-174): `target` lost one or more wounds to these attacks (its wounds remaining, or its models, fewer than
 // `before`'s), kept only for a stratagem that reads it.
+// The kind of the attacks (melee in the Fight phase's attacks, ranged otherwise), as the batch's 05.03 reads it.
+WeaponKind attack_kind(const AttackFlow& f) {
+    return f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
+}
+
 void note_wounded(const GameState& state, AttackFlow& f, const Unit& before, const Unit& target) {
     if (std::find(f.wounded.begin(), f.wounded.end(), target.id) != f.wounded.end()) return;
     if (remaining_wounds(target) >= remaining_wounds(before) || !stratagem_reads_wounded(state)) return;
@@ -431,6 +434,10 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
                                                       feel_no_pain_of(state));      // M168 (D-174)
     events.push_back(event::SavesResolved{target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
+    // M168 (D-174, Codex on PR 125): a retaliation's dice (Brutal Attrition) count the attacks allocated (05.03), one
+    // per save roll resolved: those left once the unit was destroyed are lost (05.04), never allocated.
+    note_retaliation(state, f.attacker, before, RetaliatePer::AttackAllocated, attack_kind(f),
+                     static_cast<int>(result.steps.size()));
     if (std::any_of(result.steps.begin(), result.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); })) {
         report_unreadable_feel_no_pain(before, events);  // D-106
     }
@@ -480,6 +487,9 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
         attack_wound_origin(batch.profile, true).psychic_attack, feel_no_pain_of(state));  // D-144 follow-up; M168
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
+    // M168 (D-174, Codex on PR 125): and each critical wound whose mortal wounds reach a model (none once lost).
+    note_retaliation(state, f.attacker, before, RetaliatePer::AttackAllocated, attack_kind(f),
+                     static_cast<int>(result.steps.size()));
     if (const std::optional<RuleBlockRef>& ref = batch.profile.devastating_count) {
         // M151 (D-153): Black Crusade: the wounds its unit has inflicted using that ability this turn (the mortal
         // wounds of each critical wound that reached a model).

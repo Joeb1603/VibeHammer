@@ -261,8 +261,8 @@
                 "name": "PRESERVATION IMPERATIVE"
               },
               "name": "PRESERVATION IMPERATIVE",
-              "reason": "D-148: by its record",
-              "status": "record"
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
             },
             {
               "hash": "fnv1a64:91747d4bf471c355",
@@ -717,10 +717,6 @@
             "side": "A"
           },
           {
-            "record": 7,
-            "side": "A"
-          },
-          {
             "models": [
               1,
               2,
@@ -738,7 +734,7 @@
               14,
               15
             ],
-            "record": 8,
+            "record": 7,
             "side": "A",
             "unit": 1
           },
@@ -750,9 +746,13 @@
               19,
               20
             ],
-            "record": 15,
+            "record": 14,
             "side": "B",
             "unit": 2
+          },
+          {
+            "record": 16,
+            "side": "B"
           },
           {
             "record": 17,
@@ -795,10 +795,6 @@
             "side": "B"
           },
           {
-            "record": 27,
-            "side": "B"
-          },
-          {
             "models": [
               16,
               17,
@@ -806,7 +802,7 @@
               19,
               20
             ],
-            "record": 28,
+            "record": 27,
             "side": "B",
             "unit": 2
           }
@@ -1101,41 +1097,6 @@
               "on": "start_of_phase",
               "phase": "movement",
               "player": "self"
-            }
-          },
-          {
-            "cp": 1,
-            "effects": [
-              {
-                "do": [
-                  {
-                    "blast": {
-                      "fewer_than_five": true
-                    }
-                  }
-                ],
-                "for": "phase"
-              }
-            ],
-            "kind": "vibehammer-army-rule",
-            "source": {
-              "hash": "fnv1a64:eb542c0294d65607",
-              "kind": "stratagem",
-              "wahapedia": "000008409007"
-            },
-            "target": {
-              "targeted": true,
-              "units": {
-                "keywords": [
-                  "ENDLESS MULTITUDE"
-                ],
-                "side": "friendly"
-              }
-            },
-            "when": {
-              "on": "targets_selected",
-              "phase": "shooting",
-              "player": "opponent"
             }
           },
           {

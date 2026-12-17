@@ -168,8 +168,8 @@
                 "name": "EYE OF THE GODS"
               },
               "name": "EYE OF THE GODS",
-              "reason": "D-148: by its record",
-              "status": "record"
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
             },
             {
               "hash": "fnv1a64:bddab05db99b01d1",
@@ -648,10 +648,6 @@
             "side": "A"
           },
           {
-            "record": 8,
-            "side": "A"
-          },
-          {
             "models": [
               1,
               2,
@@ -659,7 +655,7 @@
               4,
               5
             ],
-            "record": 9,
+            "record": 8,
             "side": "A",
             "unit": 1
           },
@@ -676,9 +672,13 @@
               14,
               15
             ],
-            "record": 13,
+            "record": 12,
             "side": "B",
             "unit": 2
+          },
+          {
+            "record": 15,
+            "side": "B"
           },
           {
             "record": 16,
@@ -705,10 +705,6 @@
             "side": "B"
           },
           {
-            "record": 22,
-            "side": "B"
-          },
-          {
             "models": [
               6,
               7,
@@ -721,7 +717,7 @@
               14,
               15
             ],
-            "record": 23,
+            "record": 22,
             "side": "B",
             "unit": 2
           }
@@ -1083,103 +1079,6 @@
             "when": {
               "on": "command_phase",
               "player": "self"
-            }
-          },
-          {
-            "cp": 1,
-            "effects": [
-              {
-                "do": [
-                  {
-                    "modify": {
-                      "add": 1,
-                      "value": "M"
-                    }
-                  },
-                  {
-                    "modify": {
-                      "add": 1,
-                      "value": "T"
-                    }
-                  },
-                  {
-                    "modify": {
-                      "add": 1,
-                      "value": "W"
-                    }
-                  },
-                  {
-                    "modify": {
-                      "add": 1,
-                      "attacks": {
-                        "type": "melee"
-                      },
-                      "value": "A"
-                    }
-                  },
-                  {
-                    "modify": {
-                      "add": 1,
-                      "attacks": {
-                        "type": "melee"
-                      },
-                      "value": "S"
-                    }
-                  },
-                  {
-                    "modify": {
-                      "add": 1,
-                      "attacks": {
-                        "type": "melee"
-                      },
-                      "value": "D"
-                    }
-                  }
-                ],
-                "for": "battle",
-                "models": {
-                  "keywords": [
-                    "CHARACTER"
-                  ]
-                }
-              }
-            ],
-            "kind": "vibehammer-army-rule",
-            "source": {
-              "hash": "fnv1a64:59b4da112f0b957f",
-              "kind": "stratagem",
-              "wahapedia": "000008358002"
-            },
-            "target": {
-              "the_trigger_unit": true,
-              "units": {
-                "keywords": [
-                  "HERETIC ASTARTES",
-                  "CHARACTER"
-                ],
-                "not_keywords": [
-                  "DAMNED",
-                  "DAEMON",
-                  "EPIC HERO"
-                ],
-                "side": "friendly"
-              }
-            },
-            "when": {
-              "on": "destroys_unit",
-              "phase": "fight",
-              "units": {
-                "keywords": [
-                  "HERETIC ASTARTES",
-                  "CHARACTER"
-                ],
-                "not_keywords": [
-                  "DAMNED",
-                  "DAEMON",
-                  "EPIC HERO"
-                ],
-                "side": "friendly"
-              }
             }
           },
           {

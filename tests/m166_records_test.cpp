@@ -50,6 +50,8 @@
 
 using namespace wh40k::core;
 using wh40k::test::build;
+using wh40k::test::m168_rule_names;
+using wh40k::test::without_records;
 using wh40k::test::csm_strike_force;
 using wh40k::test::in;
 using wh40k::test::repo_root;
@@ -137,11 +139,13 @@ ArmyList tyranids_with(const std::vector<Json>& units) {
 }
 
 // Side A the Tyranids (the stock list and `a`), side B the stock Chaos Space Marines.
-GameState battle(const std::vector<Json>& a, const std::vector<Json>& b = {legionaries()}) {
+Json battle_json(const std::vector<Json>& a, const std::vector<Json>& b = {legionaries()}) {
     Json scenario = small_battle(a, b);
     scenario["points_limit"] = 2000;
-    return build(with_stock_rules(std::move(scenario), tyranids_with(a), csm_strike_force()));
+    return with_stock_rules(std::move(scenario), tyranids_with(a), csm_strike_force());
 }
+
+GameState battle(const std::vector<Json>& a, const std::vector<Json>& b = {legionaries()}) { return build(battle_json(a, b)); }
 
 std::optional<std::uint32_t> find_record(const GameState& gs, const std::string& name) {
     for (std::uint32_t i = 0; i < gs.army_rules->records.size(); ++i) {
@@ -1037,7 +1041,9 @@ action::Shoot harpoon_at(const GameState& gs, UnitId shooter, UnitId target) {
 
 // The Norn Assimilator 8" from a Helbrute, five Legionaries far off, seed 166.
 GameState m166_initial() {
-    GameState gs = battle({norn_assimilator()}, {legionaries(10.0f), helbrute(30.0f)});
+    // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
+    GameState gs = build(without_records(battle_json({norn_assimilator()}, {legionaries(10.0f), helbrute(30.0f)}),
+                                         m168_rule_names()));
     row_at(unit_with(gs, Side::A, "Norn Assimilator"), 30, 18);
     row_at(unit_with(gs, Side::B, "Helbrute"), 30, 30);
     row_at(unit_with(gs, Side::B, "Aspiring Champion"), 2, 42, -1);

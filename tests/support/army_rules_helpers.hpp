@@ -114,6 +114,25 @@ inline const std::vector<std::string>& m151_rule_names() {
     return names;
 }
 
+// M168 (D-174, Codex on PR 125): the rules M168 applies by its 40 new records (the long tail, part 1). The replays of
+// M162-M167 build their games from the stock lists' rules, among them some of these (Eye of the Gods in Pactbound
+// Zealots, the Norn Assimilator's Singular Purpose, ...): their generators leave these out (without_records), so each
+// file stays byte for byte the game it recorded.
+inline const std::vector<std::string>& m168_rule_names() {
+    static const std::vector<std::string> names{
+        // Chaos Space Marines (19)
+        "BRUTAL ATTRITION", "Brutal Example", "Creations of Bile", "Crown of Worms", "DETONATOR", "Executioner",
+        "Exploding Horrors", "EYE OF THE GODS", "GLUT OF SOULS", "Horrible Fascination (Psychic)", "Malign Sacrifice",
+        "Masters of Misdirection", "Mutated Bodyguard", "Raider's Due", "SELFLESS DEMISE", "SPECIMENS FOR THE SPIDER",
+        "Tally of Pestilence", "TO THE FAVOURED THE SPOILS", "Unrestrained Terror (Aura)",
+        // Tyranids (21 files; Protean Purpose's army rule and its detachment's share the name)
+        "ABLATIVE CARAPACE", "Biophagic Flow (Aura)", "BROODGUARD IMPULSE", "CORROSIVE VISCERA", "Hunting Grounds",
+        "IRRESISTIBLE WILL", "Keywords", "Leader-beasts", "Neurocytes", "Null Nodules", "Paroxysm (Psychic)",
+        "PRESERVATION IMPERATIVE", "Protean Purpose", "RECLAIM BIOMASS", "Regenerating Monstrosity", "Singular Purpose",
+        "Swallow Whole", "SWARMING ASSAULT", "Terror from the Deep", "Vanguard Prime"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {

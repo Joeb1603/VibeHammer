@@ -56,6 +56,8 @@
 
 using namespace wh40k::core;
 using wh40k::test::attack_profile;
+using wh40k::test::m168_rule_names;
+using wh40k::test::without_records;
 using wh40k::test::build;
 using wh40k::test::csm_strike_force;
 using wh40k::test::model_of;
@@ -143,11 +145,16 @@ ArmyList tyranids_with(const std::string& detachment, const std::string& enhance
 }
 
 // Side A the Tyranids (the detachment's), side B the stock Chaos Space Marines.
-GameState battle(const std::string& detachment, const std::vector<Json>& a, const std::vector<Json>& b = {legionaries()},
+Json battle_json(const std::string& detachment, const std::vector<Json>& a, const std::vector<Json>& b = {legionaries()},
                  const std::string& enhancement = {}) {
     Json scenario = small_battle(a, b);
     scenario["points_limit"] = 2000;
-    return build(with_stock_rules(std::move(scenario), tyranids_with(detachment, enhancement), csm_strike_force()));
+    return with_stock_rules(std::move(scenario), tyranids_with(detachment, enhancement), csm_strike_force());
+}
+
+GameState battle(const std::string& detachment, const std::vector<Json>& a, const std::vector<Json>& b = {legionaries()},
+                 const std::string& enhancement = {}) {
+    return build(battle_json(detachment, a, b, enhancement));
 }
 
 std::uint32_t record_index(const GameState& gs, const std::string& name) {
@@ -1248,7 +1255,8 @@ action::Shoot fire(const GameState& gs, UnitId shooter, const std::string& weapo
 // Unending Swarm with the stock Tyranid list's records: fifteen Termagants 12" from five Legionaries, seed 165.
 GameState m165_initial() {
     Json gants = tyr("termagants", {{"Termagants", 15, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f);
-    GameState gs = battle("Unending Swarm", {gants});
+    // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
+    GameState gs = build(without_records(battle_json("Unending Swarm", {gants}), m168_rule_names()));
     row_at(unit_with(gs, Side::A, "Termagants"), 20, 14, -1);
     row_at(unit_with(gs, Side::B, "Aspiring Champion"), 20, 26, +1);
     gs.dice.seed = 165;
