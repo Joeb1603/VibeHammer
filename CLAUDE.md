@@ -1040,7 +1040,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `option_dice` (`kOptionSet`, `option_set_holds`), `RecordSurgeStep`, `RecordDestroyModel` (`destroy_candidates`,
   `destroy_model_progress`), `RecordTally` / `RecordTallyCp`, `RecordEffect::replaces`, the targets `just_destroyed`,
   `not_selected_to_fight` and `wounded` (`note_wounded`), a listed phase's own player (`RecordOn::phase_players`, read by
-  `phase_and_player_match`), one name per effect for its choice and selection (an entry keeps one), and the hand-written
+  `phase_and_player_match`), one name per effect for its choice and selection (an entry keeps one), a TARGET model
+(`RecordTarget::model`, `UseStratagem::model`, `stratagem_target_models`), an allocation-time grant from its save step on
+(`BatchInProgress::allocated_grants`, `batch_feel_no_pain`), and the hand-written
   `kDetachmentListed` (inert). A detachment
   rule's other muster parts are `RecordMuster` (`RuleRecord::muster`: `"name"`, `"keywords"`, `"warlord"`, `"select"`),
   read by `roster_muster`, `muster_gains`, `muster_sheet`, `muster_warlord_allowed`, `selection_options` and

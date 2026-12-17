@@ -106,6 +106,14 @@ struct Activation {
     friend bool operator==(const Activation&, const Activation&) = default;
 };
 
+// M168 (D-174, Codex on PR 125): an allocation-time grant made during a batch (Null Nodules' Feel No Pain): the record
+// whose grant it is, and the save step (05.04's order, AllocationGate's index) it was made at.
+struct AllocatedGrant {
+    std::uint32_t record = 0;
+    std::size_t step = 0;
+    friend bool operator==(const AllocatedGrant&, const AllocatedGrant&) = default;
+};
+
 // The attack batch currently being resolved (05.01-05.04), after its hit and wound rolls.
 struct BatchInProgress {
     std::size_t batch = 0;                // index into AttackFlow::batches
@@ -139,6 +147,10 @@ struct BatchInProgress {
     // to 0 is final). Kept only while such a rule can be used; omitted from JSON when 0 / absent.
     std::size_t allocations_answered = 0;
     std::optional<std::size_t> zero_damage{};
+    // M168 (D-174, Codex on PR 125): the allocation-time grants made during this batch: each holds from its save step
+    // on, never for the attacks allocated before it (the batch's damage is replayed from its start). Omitted from JSON
+    // when empty.
+    std::vector<AllocatedGrant> allocated_grants{};
     friend bool operator==(const BatchInProgress&, const BatchInProgress&) = default;
 };
 

@@ -411,6 +411,26 @@ WeaponKind attack_kind(const AttackFlow& f) {
     return f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
 }
 
+// M168 (D-174, Codex on PR 125): Feel No Pain for the save step `step` names (set by the batch's AllocationGate just
+// before each damaging step's damage): an allocation-time grant made in this batch (Null Nodules) holds from its own
+// save step on, never for the attacks allocated before it, as the batch's damage is replayed from its start.
+FeelNoPainOf batch_feel_no_pain(const GameState& state, const BatchInProgress& b, const std::size_t& step) {
+    FeelNoPainOf all = feel_no_pain_of(state);
+    if (!all || b.allocated_grants.empty()) return all;
+    return [&state, &b, &step](const Unit& unit, const Model& model, WoundOrigin origin) {
+        const auto later = [&b, &step](const GrantedRule& g) {
+            return std::any_of(b.allocated_grants.begin(), b.allocated_grants.end(),
+                               [&](const AllocatedGrant& a) { return a.record == g.record && step < a.step; });
+        };
+        if (std::none_of(model.granted.begin(), model.granted.end(), later)) {
+            return model_feel_no_pain(state, unit, model, origin);
+        }
+        Model before = model;
+        std::erase_if(before.granted, later);
+        return model_feel_no_pain(state, unit, before, origin);
+    };
+}
+
 void note_wounded(const GameState& state, AttackFlow& f, const Unit& before, const Unit& target) {
     if (std::find(f.wounded.begin(), f.wounded.end(), target.id) != f.wounded.end()) return;
     if (remaining_wounds(target) >= remaining_wounds(before) || !stratagem_reads_wounded(state)) return;
@@ -425,13 +445,20 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
     const AttackBatch& batch = f.batches[b.batch];
     Unit& target = unit_ref(state, batch.target);
     const Unit before = target;
-    // M148 (D-150): the attack a rule set to D 0 (Resilient Organism).
+    // M148 (D-150): the attack a rule set to D 0 (Resilient Organism). M168 (D-174, Codex on PR 125): and the save
+    // step each damaging attack is, for an allocation-time grant's Feel No Pain.
+    std::size_t damaging_step = 0;
     AllocationGate zero;
-    if (b.zero_damage) zero = [&b](std::size_t k, const Unit&, ModelId) { return b.zero_damage == k; };
+    if (b.zero_damage || !b.allocated_grants.empty()) {
+        zero = [&b, &damaging_step](std::size_t k, const Unit&, ModelId) {
+            damaging_step = k;
+            return b.zero_damage == k;
+        };
+    }
     const InflictDamageResult result = inflict_damage(target, allocation_groups(b), *b.save_rolls, batch.profile,
                                                       priority_chooser(priority), false, roll, fnp, zero,
                                                       record_damage_adjust(state),  // M164 (D-170)
-                                                      feel_no_pain_of(state));      // M168 (D-174)
+                                                      batch_feel_no_pain(state, b, damaging_step));  // M168 (D-174)
     events.push_back(event::SavesResolved{target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
     // M168 (D-174, Codex on PR 125): a retaliation's dice (Brutal Attrition) count the attacks allocated (05.03), one
@@ -575,8 +602,10 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
     // step once: allocations_answered); the step it was used for has D 0.
     std::optional<DamagePlan> alloc;
     AllocationGate gate;
+    std::size_t damaging_step = 0;  // M168 (D-174, Codex on PR 125): the damaging attack's save step
     if (records_in_play(state)) {
         gate = [&](std::size_t k, const Unit& t, ModelId m) {
+            damaging_step = k;
             if (b.zero_damage == k) return true;
             if (!needed && !alloc && k >= b.allocations_answered && allocation_rule(state, t, m)) {
                 alloc = DamagePlan{false, m, RollKind::Damage, 0, k};
@@ -594,7 +623,7 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
                                          feel_no_pain_of(state));  // M168 (D-174)
     } else {
         (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp, gate,
-                             record_damage_adjust(state), feel_no_pain_of(state));  // M164 (D-170), M168 (D-174)
+                             record_damage_adjust(state), batch_feel_no_pain(state, b, damaging_step));  // M164, M168
     }
     if (alloc) return *alloc;
     if (needed) return *needed;

@@ -64,6 +64,10 @@ struct StratagemMoment {
                                                                    const StratagemMoment& moment,
                                                                    const std::vector<UnitId>& targets,
                                                                    std::optional<RuleBlockRef> discount);
+// M168 (D-174, Codex on PR 125): the models of `unit` the stratagem's TARGET can be (its "model" filter; Eye of the
+// Gods' CHARACTER model), each selected with the stratagem (UseStratagem::model); empty without one.
+[[nodiscard]] bool stratagem_targets_model(const GameState& state, Stratagem s);
+[[nodiscard]] std::vector<ModelId> stratagem_target_models(const GameState& state, Stratagem s, const Unit& unit);
 // Its WHEN alone (cheap): nullopt when `moment` is one of its moments for `side`.
 [[nodiscard]] std::optional<std::string> faction_when_problem(const GameState& state, Side side, Stratagem s,
                                                               const StratagemMoment& moment);

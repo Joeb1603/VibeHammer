@@ -827,9 +827,11 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
 // M149 (D-151): a faction stratagem's EFFECT once its CP are paid (15.01 step 3): for each target, each effect (an
 // "if" in its aura only where it holds): its blocks persist (GameState::rule_effects, with its core abilities granted
 // to the models), its steps are resolved as a triggered rule's (queued at the front, before `set_aside`, the window it
-// was used in, which opens again after them). Returns whether steps were queued.
+// was used in, which opens again after them). Returns whether steps were queued. M168 (D-174, Codex on PR 125): with
+// `model` (a TARGET model, UseStratagem::model), the effect is that model's.
 bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std::vector<UnitId>& targets,
-                             std::optional<StratagemWindow> set_aside, Events& events);
+                             std::optional<StratagemWindow> set_aside, Events& events,
+                             std::optional<ModelId> model = std::nullopt);
 
 // ---- healing.cpp: M149 (D-151) app 02.02.04 healing, app 01.02.03 returned models ----
 // Whether `side` has a record that heals or returns models (its destroyed models are then kept).

@@ -765,14 +765,26 @@ void add_faction_uses(const GameState& state, Side side, Stratagem s, const Stra
                       std::vector<GameAction>& out) {
     const int base = stratagem_base_cost(state, s, std::nullopt);
     for (const std::vector<UnitId>& t : faction_target_sets(state, side, s, moment)) {
-        action::UseStratagem a{s, t.front(), std::nullopt};
-        a.also.assign(t.begin() + 1, t.end());
-        if (!faction_stratagem_problem(state, side, s, moment, t, std::nullopt)) out.push_back(a);
-        for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t)) {
-            if (faction_stratagem_problem(state, side, s, moment, t, d)) continue;
-            action::UseStratagem x = a;
-            x.discount = d;
-            out.push_back(std::move(x));
+        // M168 (D-174, Codex on PR 125): a TARGET model of the unit: one answer per model (Eye of the Gods).
+        std::vector<std::optional<ModelId>> models{std::nullopt};
+        if (stratagem_targets_model(state, s)) {
+            models.clear();
+            const Unit* u = state.find_unit(t.front());
+            if (u != nullptr) {
+                for (const ModelId m : stratagem_target_models(state, s, *u)) models.emplace_back(m);
+            }
+        }
+        for (const std::optional<ModelId>& model : models) {
+            action::UseStratagem a{s, t.front(), std::nullopt};
+            a.model = model;
+            a.also.assign(t.begin() + 1, t.end());
+            if (!faction_stratagem_problem(state, side, s, moment, t, std::nullopt)) out.push_back(a);
+            for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t)) {
+                if (faction_stratagem_problem(state, side, s, moment, t, d)) continue;
+                action::UseStratagem x = a;
+                x.discount = d;
+                out.push_back(std::move(x));
+            }
         }
     }
 }
@@ -1277,8 +1289,20 @@ ValidationResult validate_faction(const GameState& state, Side side, const actio
     if (faction_stratagem_record(state, a.stratagem) == nullptr) {
         return ValidationResult::failure("15.01: no stratagem " + name + " in this game (D-151)");
     }
-    if (a.die || a.mode || a.model) {
-        return ValidationResult::failure("15.01: " + name + " picks no die, mode or model (D-151)");
+    if (a.die || a.mode) return ValidationResult::failure("15.01: " + name + " picks no die or mode (D-151)");
+    // M168 (D-174, Codex on PR 125): a TARGET model of the unit is selected with the stratagem (Eye of the Gods).
+    if (stratagem_targets_model(state, a.stratagem)) {
+        if (!a.model) return ValidationResult::failure("15.01 (D-174): select the model of " + unit_label(a.unit) + " " +
+                                                       name + " targets");
+        const Unit* u = state.find_unit(a.unit);
+        const std::vector<ModelId> models = u != nullptr ? stratagem_target_models(state, a.stratagem, *u)
+                                                         : std::vector<ModelId>{};
+        if (std::find(models.begin(), models.end(), *a.model) == models.end()) {
+            return ValidationResult::failure("15.01 (D-174): model " + std::to_string(a.model->v) + " of " +
+                                             unit_label(a.unit) + " is no model " + name + " can target");
+        }
+    } else if (a.model) {
+        return ValidationResult::failure("15.01: " + name + " picks no model (D-151)");
     }
     StratagemMoment moment;
     if (!state.flow.window) {
@@ -1446,12 +1470,12 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         std::vector<UnitId> targets{a.unit};
         targets.insert(targets.end(), a.also.begin(), a.also.end());
         if (!state.flow.window) {
-            (void)start_faction_stratagem(state, side, a.stratagem, targets, std::nullopt, events);
+            (void)start_faction_stratagem(state, side, a.stratagem, targets, std::nullopt, events, a.model);
             return;
         }
         StratagemWindow w = *state.flow.window;
         state.flow.window.reset();
-        if (start_faction_stratagem(state, side, a.stratagem, targets, w, events)) return;
+        if (start_faction_stratagem(state, side, a.stratagem, targets, w, events, a.model)) return;
         state.flow.window = std::move(w);
         continue_window(state, false, events);
         return;

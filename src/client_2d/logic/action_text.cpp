@@ -274,7 +274,17 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 const std::string changed = x.discount ? ", " + core::record_name(state, x.discount->record) : "";
                 const std::string head =
                     core::stratagem_label(state, x.stratagem) + " (" + std::to_string(cost) + " CP" + changed + ")";
-                if (!core::is_core_stratagem(x.stratagem)) return head + ": " + units(state, targets);
+                if (!core::is_core_stratagem(x.stratagem)) {
+                    // M168 (D-174, Codex on PR 125): a TARGET model: "EYE OF THE GODS (1 CP): Legionaries (3), its
+                    // Chaos Lord (model 12)".
+                    std::string model;
+                    if (x.model && target != nullptr) {
+                        for (const core::Model& m : target->models) {
+                            if (m.id == *x.model) model = ", its " + m.type_name + " (model " + std::to_string(m.id.v) + ")";
+                        }
+                    }
+                    return head + ": " + units(state, targets) + model;
+                }
                 // D-097 (M96): "Fire Overwatch (1 CP): Termagants snap shoot", "Heroic Intervention, Into the Fray (2 CP):
                 // Termagants charge", "Counteroffensive (2 CP): Termagants fight next".
                 switch (x.stratagem) {

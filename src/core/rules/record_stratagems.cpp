@@ -356,6 +356,21 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
 
 }  // namespace
 
+bool stratagem_targets_model(const GameState& state, Stratagem s) {
+    const RuleRecord* r = faction_stratagem_record(state, s);
+    return r != nullptr && r->stratagem->target.model.has_value();
+}
+
+std::vector<ModelId> stratagem_target_models(const GameState& state, Stratagem s, const Unit& unit) {
+    std::vector<ModelId> out;
+    const RuleRecord* r = faction_stratagem_record(state, s);
+    if (r == nullptr || !r->stratagem->target.model) return out;
+    for (const Model& m : unit.models) {
+        if (record_model_matches(*r->stratagem->target.model, unit, m)) out.push_back(m.id);
+    }
+    return out;
+}
+
 std::optional<std::string> faction_stratagem_problem(const GameState& state, Side side, Stratagem s,
                                                      const StratagemMoment& moment, const std::vector<UnitId>& targets,
                                                      std::optional<RuleBlockRef> discount) {
@@ -385,6 +400,13 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
             return "15.01: " + unit_label(targets[k]) + " is listed twice";
         }
         if (auto p = target_problem(state, side, r, s, moment, targets[k])) return p;
+        // M168 (D-174, Codex on PR 125): a TARGET model of the unit.
+        if (r.stratagem->target.model) {
+            const Unit* u = state.find_unit(targets[k]);
+            if (u == nullptr || stratagem_target_models(state, s, *u).empty()) {
+                return "15.01 (D-174): " + unit_label(targets[k]) + " has no model " + name + " can target";
+            }
+        }
     }
     const RecordTarget& t = r.stratagem->target;
     if (targets.size() > 1) {
