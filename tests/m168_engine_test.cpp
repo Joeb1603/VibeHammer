@@ -1110,3 +1110,20 @@ TEST(D174_FeelNoPain, AllocatedGrantsRoundTripAndAreOmittedWhenEmpty) {
     EXPECT_EQ(Json(b).get<BatchInProgress>(), b);
     EXPECT_EQ(Json(b).at("allocated_grants").size(), 2u);
 }
+
+TEST(D174_RaidersDue, TheChargesTargetRuleRoundTripsAndIsOmittedWhenAbsent) {
+    // Codex on PR 125: the re-roll a Charge roll was used on that restricts its targets (Raider's Due's "that targets
+    // one or more units" of its block's filter; JSON "target_rule", omitted when absent), saved mid-charge.
+    ChargeInProgress c{UnitId{4}, std::nullopt};
+    EXPECT_FALSE(Json(c).contains("target_rule"));
+    EXPECT_EQ(Json(c).get<ChargeInProgress>(), c);
+    c.target_rule = RuleBlockRef{12, 1, 0};
+    EXPECT_EQ(Json(c).at("target_rule"), Json(RuleBlockRef{12, 1, 0}));
+    EXPECT_EQ(Json(c).get<ChargeInProgress>(), c);
+    GameState gs = csm_battle("Renegade Raiders", {legionaries()}, {termagants()});
+    gs.flow.charge = c;
+    const GameState back = Json(gs).get<GameState>();
+    EXPECT_EQ(back, gs);
+    ASSERT_TRUE(back.flow.charge.has_value());
+    EXPECT_EQ(back.flow.charge->target_rule, (RuleBlockRef{12, 1, 0}));
+}
