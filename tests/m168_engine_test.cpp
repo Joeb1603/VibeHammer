@@ -1127,3 +1127,83 @@ TEST(D174_RaidersDue, TheChargesTargetRuleRoundTripsAndIsOmittedWhenAbsent) {
     ASSERT_TRUE(back.flow.charge.has_value());
     EXPECT_EQ(back.flow.charge->target_rule, (RuleBlockRef{12, 1, 0}));
 }
+
+TEST(D174_State, EveryNewFlowFieldRoundTripsAndIsOmittedWhenUnset) {
+    // Codex on PR 125 (AGENTS.md: a new state field has a populated round-trip test): each of M168's flow fields is
+    // omitted from JSON when unset, and set, round-trips in a saved game.
+    const AttackFlow attack_plain{};
+    EXPECT_FALSE(Json(attack_plain).contains("wounded"));
+    const StratagemWindow window_plain{};
+    EXPECT_FALSE(Json(window_plain).contains("last_model"));
+    EXPECT_FALSE(Json(window_plain).contains("wounded"));
+    const SurgeOffer surge_plain{};
+    EXPECT_FALSE(Json(surge_plain).contains("step"));
+    const TriggeredRule rule_plain{};
+    EXPECT_FALSE(Json(rule_plain).contains("about_model"));
+    EXPECT_FALSE(Json(rule_plain).contains("count"));
+    const RuleResolution running_plain{};
+    EXPECT_FALSE(Json(running_plain).contains("faces"));
+    EXPECT_FALSE(Json(running_plain).contains("reroll"));
+    EXPECT_FALSE(Json(running_plain).contains("doomed"));
+    FlowState flow_plain{};
+    flow_plain.feel_no_pain = PendingFeelNoPain{UnitId{1}, 2, {ModelId{3}}};
+    flow_plain.deadly_demises.push_back(DeadlyDemiseInProgress{UnitId{1}, Model{}});
+    const Json fp = Json(flow_plain);
+    EXPECT_FALSE(fp.contains("retaliations"));
+    EXPECT_FALSE(fp.at("feel_no_pain").contains("only"));
+    EXPECT_FALSE(fp.at("deadly_demises").at(0).contains("offered"));
+    EXPECT_FALSE(fp.at("deadly_demises").at(0).contains("automatic"));
+    EXPECT_EQ(fp.get<FlowState>(), flow_plain);
+
+    GameState gs = csm_battle("Pactbound Zealots", {legionaries()}, {termagants()});
+    const Unit& a = unit_with(gs, Side::A, "Aspiring Champion");
+    const Unit& b = unit_with(gs, Side::B, "Termagants");
+    const Model last = b.models.front();
+    gs.flow.attack = AttackFlow{};
+    gs.flow.attack->wounded = {b.id};
+    StratagemWindow w;
+    w.timing = WindowTiming::BeforeDeadlyDemise;
+    w.unit = b.id;
+    w.last_model = last;
+    w.wounded = {b.id, a.id};
+    gs.flow.window = w;
+    gs.flow.feel_no_pain = PendingFeelNoPain{b.id, 2, {last.id}, true, last.id};
+    DeadlyDemiseInProgress dd{b.id, last};
+    dd.offered = true;
+    dd.automatic = true;
+    gs.flow.deadly_demises.push_back(dd);
+    SurgeOffer surge{b.id, 0, std::nullopt, std::nullopt, RuleBlockRef{5, 0, 1}};
+    surge.step = true;
+    gs.flow.surges.push_back(surge);
+    RuleResolution running;
+    running.rule.record = 5;
+    running.rule.side = Side::B;
+    running.rule.unit = b.id;
+    running.rule.about_model = last;
+    running.rule.count = 3;
+    running.faces = {2, 5};
+    running.reroll = 2u;
+    running.doomed = {last.id};
+    gs.flow.rule_running = running;
+    gs.flow.retaliations.push_back(RetaliationCount{5, Side::B, b.id, a.id, 4, "character"});
+    gs.flow.retaliations.push_back(RetaliationCount{6, Side::B, b.id, a.id, 1, ""});
+    const Json j = Json(gs);
+    const Json& f = j.at("flow");
+    EXPECT_TRUE(f.at("attack").contains("wounded"));
+    EXPECT_EQ(f.at("window").at("timing"), "BeforeDeadlyDemise");
+    EXPECT_TRUE(f.at("window").contains("last_model"));
+    EXPECT_EQ(f.at("window").at("wounded").size(), 2u);
+    EXPECT_TRUE(f.at("feel_no_pain").contains("only"));
+    EXPECT_TRUE(f.at("deadly_demises").at(0).at("offered").get<bool>());
+    EXPECT_TRUE(f.at("deadly_demises").at(0).at("automatic").get<bool>());
+    EXPECT_TRUE(f.at("surges").at(0).at("step").get<bool>());
+    EXPECT_EQ(f.at("rule_running").at("rule").at("count"), 3);
+    EXPECT_TRUE(f.at("rule_running").at("rule").contains("about_model"));
+    EXPECT_EQ(f.at("rule_running").at("faces").size(), 2u);
+    EXPECT_EQ(f.at("rule_running").at("reroll"), 2);
+    EXPECT_EQ(f.at("rule_running").at("doomed").size(), 1u);
+    EXPECT_EQ(f.at("retaliations").size(), 2u);
+    EXPECT_EQ(f.at("retaliations").at(0).at("as"), "character");
+    EXPECT_FALSE(f.at("retaliations").at(1).contains("as"));
+    EXPECT_EQ(j.get<GameState>(), gs);
+}
