@@ -874,6 +874,58 @@ TEST(AR_DevastatingCharge, EveryEnemyUnitEngagedWithTheSkullmastersWholeUnitTake
     EXPECT_EQ(first_tested(gs, unit->id), std::nullopt);
 }
 
+// The units a Brass Stampede rule fired for `charger` offers to select: the SelectRuleTargets owed once its queue has run
+// as far as it can without a decision (none: no unit to select). The game keeps that record's attachments alone.
+std::vector<UnitId> stampede_candidates(GameState gs, UnitId charger) {
+    const Json j = record_json("brass_stampede");
+    const std::optional<std::uint32_t> rec = record_with_hash(gs, j.at("source").at("name").get<std::string>(),
+                                                              j.at("source").at("hash").get<std::string>());
+    if (!rec) throw std::logic_error("no Brass Stampede record");
+    ArmyRulesState rules = *gs.army_rules;
+    std::erase_if(rules.attachments, [&](const RecordAttachment& a) { return a.record != *rec; });
+    gs.army_rules = std::move(rules);
+    detail::Trigger t;
+    t.kind = RecordTrigger::EndsChargeMove;
+    t.unit = charger;
+    std::vector<GameEvent> events;
+    if (!detail::fire_trigger(gs, t, events)) return {};
+    for (int guard = 0; guard < 50 && detail::triggered_rules_pending(gs); ++guard) {
+        if (const auto d = detail::triggered_rule_decision(gs)) {
+            const auto* sel = std::get_if<decision::SelectRuleTargets>(&d->kind);
+            return sel != nullptr && sel->record == *rec ? sel->candidates : std::vector<UnitId>{};
+        }
+        detail::triggered_rule_progress(gs, events);
+    }
+    return {};
+}
+
+TEST(AR_BrassStampede, AnEnemyUnitEngagedOnlyWithTheSkullmasterIsACandidate) {
+    // "select one enemy unit within Engagement Range of this unit" (the attached unit whole, 19.01).
+    Json skullmaster = sheet_unit("chaos_chaos_daemons_library/skullmaster.json", 30.0f);
+    skullmaster["attached_to"] = 0;
+    skullmaster.erase("formation");
+    GameState gs = battle({sheet_unit("chaos_chaos_daemons_library/bloodcrushers.json", 30.0f), skullmaster});
+    gs = at(gs, Stage::Charge, Side::A);
+    Unit* unit = nullptr;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.name == "Bloodcrushers") unit = &u;
+    }
+    ASSERT_NE(unit, nullptr);
+    ASSERT_FALSE(unit->attached.empty());
+    Unit& gaunts = unit_with(gs, Side::B, "Termagants");
+    // The Skullmaster engaged with the gaunts; the Bloodcrushers' rank 8" behind it, engaged with nothing.
+    float x = 26.0f;  // oval bases: placed by hand, 4" apart
+    for (Model& m : unit->models) {
+        const bool leader = attached_part_of(*unit, m.id) != nullptr;
+        m.position = Position{wh40k::test::in(leader ? 30.0f : x), wh40k::test::in(leader ? 20.0f : 12.0f), 0.0f};
+        if (!leader) x += 4.0f;
+    }
+    wh40k::test::monsters::place_rank(gaunts, 30.0f, 22.5f);
+    EXPECT_EQ(stampede_candidates(gs, unit->id), std::vector<UnitId>{gaunts.id});
+    wh40k::test::monsters::place_rank(gaunts, 30.0f, 32.0f);  // engaged with no model of the unit
+    EXPECT_TRUE(stampede_candidates(gs, unit->id).empty());
+}
+
 TEST(AR_FlamesOfChange, OnlyAUnitTheExaltedFlamerItselfHitIsACandidateNotTheFlamersHits) {
     // "after this model has shot, select one enemy unit ... hit by one or more of those attacks" (19.04: this model).
     Json exalted = sheet_unit("chaos_chaos_daemons_library/exalted_flamer.json", 30.0f);
