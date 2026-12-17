@@ -364,6 +364,114 @@ TEST(D174_Selection, RegeneratingMonstrosityLetsItsUnitBeRegeneratedTwice) {
     EXPECT_EQ(record_selection_times(gs, unit_with(gs, Side::A, "Haruspex"), "other"), 1);
 }
 
+TEST(D174_BrutalExample, TheBodyguardModelIsDestroyedOnceTheOverwatchAttacksAreResolved) {
+    // Codex on PR 125 (D-174 section 5): a Traitor Enforcer leading Traitor Guardsmen uses Fire Overwatch for 0CP at the
+    // end of side B's Movement phase. Its unit's Dark Pact (selected to shoot) is offered first and declined; its snap
+    // shots are made with every model; only then is one Bodyguard model destroyed.
+    const Json guard = unit_json("chaos_chaos_space_marines/traitor_guardsmen_squad.json",
+                                 {{"Traitor Sergeant", 1, {"Close combat weapon", "Corrupted pistol"}},
+                                  {"Guardsman w/ lasgun", 9, {"Lasgun", "Close combat weapon"}}},
+                                 20.0f);
+    Json enforcer = unit_json("chaos_chaos_space_marines/traitor_enforcer.json",
+                              {{"Traitor Enforcer", 1, {"Power fist", "Bolt pistol"}}, {"Traitor Ogryn", 1, {"Ogryn weapons"}}},
+                              40.0f);
+    enforcer["attached_to"] = 0;
+    enforcer.erase("formation");
+    GameState gs = csm_battle("Pactbound Zealots", {guard, enforcer}, {termagants(20.0f)}, Side::B);
+    Unit& unit = unit_with(gs, Side::A, "Traitor Enforcer");
+    ASSERT_EQ(unit.attached.size(), 1u);
+    row_at(unit, 14, 16);
+    const UnitId id = unit.id;
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(t, 14, 30, +1);
+    const UnitId gants = t.id;
+    const std::size_t models = unit.models.size();
+    start_game_paced(gs);
+    gs.command_points = {3, 3};
+    const auto free_overwatch = [](const GameState& g) -> std::optional<action::UseStratagem> {
+        if (!g.pending || g.pending->side != Side::A || !window_pending(g)) return std::nullopt;
+        for (const GameAction& a : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseStratagem>(&a);
+            if (u != nullptr && u->stratagem == Stratagem::FireOverwatch && u->discount) return *u;
+        }
+        return std::nullopt;
+    };
+    drive(gs, [&](const GameState& g) { return free_overwatch(g).has_value(); });
+    const int cp = gs.command_points[0];
+    (void)step(gs, *free_overwatch(gs));
+    EXPECT_EQ(gs.command_points[0], cp);
+    ASSERT_TRUE(deciding<decision::SnapShoot>(gs, Side::A)) << pending_text(gs);
+    EXPECT_EQ(gs.find_unit(id)->models.size(), models);
+    action::Shoot a{id, ShootingType::Snap, {}};
+    for (const Model& m : gs.find_unit(id)->models) {
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == "Lasgun") a.shots.push_back(ShotDeclaration{m.id, i, 0, gants});
+        }
+    }
+    ASSERT_EQ(a.shots.size(), 9u);
+    (void)step(gs, a);
+    const auto hit_roll = [](const GameState& g) {
+        const auto* r = g.pending ? std::get_if<decision::RollDice>(&g.pending->kind) : nullptr;
+        return r != nullptr && r->roll == RollKind::Hit && g.pending->side == Side::A;
+    };
+    drive(gs, hit_roll);  // the Dark Pact's window declined first
+    EXPECT_EQ(gs.find_unit(id)->models.size(), models);
+    EXPECT_EQ(gs.flow.attack.value().selections.size(), 9u);
+    drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Movement; });
+    EXPECT_EQ(gs.find_unit(id)->models.size(), models - 1);
+}
+
+TEST(D174_Selection, AUnitRegeneratedIsNotRegeneratedAgainThatPhase) {
+    // Codex on PR 125: "A unit can only be regenerated once per phase" (Feed the Swarm and Reclaim Biomass: the
+    // selection "regenerated", D-174 section 3). Two Haruspexes (Assimilation Swarm) in side A's Command phase, Termagants
+    // within 6" of both: the first Haruspex's Feed the Swarm regenerates the Termagants; the second's selection leaves
+    // them out. The effect's choice is unnamed, so its entry keeps the selection's name.
+    GameState gs = tyranid_battle("Assimilation Swarm", {termagants(10.0f), haruspex(30.0f), haruspex(50.0f)}, {legionaries()});
+    std::vector<UnitId> harvesters;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.models.front().type_name == "Haruspex") harvesters.push_back(u.id);
+    }
+    ASSERT_EQ(harvesters.size(), 2u);
+    Unit& t = unit_with(gs, Side::A, "Termagants");
+    const UnitId gants = t.id;
+    row_at(t, 26, 20, +1);
+    row_at(*gs.find_unit(harvesters[0]), 18, 21);
+    row_at(*gs.find_unit(harvesters[1]), 37, 21);
+    const std::uint32_t feed = record_index(gs, "Feed the Swarm");
+    const auto use_by = [feed](const GameState& g, UnitId h) -> std::optional<action::UseRule> {
+        if (!g.pending || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& a : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseRule>(&a);
+            if (u != nullptr && u->record == feed && u->unit == h) return *u;
+        }
+        return std::nullopt;
+    };
+    const auto candidates = [](const GameState& g) {
+        const auto* d = g.pending ? std::get_if<decision::SelectRuleTargets>(&g.pending->kind) : nullptr;
+        return d != nullptr ? d->candidates : std::vector<UnitId>{};
+    };
+    start_game_paced(gs);
+    drive(gs, [&](const GameState& g) { return use_by(g, harvesters[0]).has_value(); });
+    (void)step(gs, *use_by(gs, harvesters[0]));
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(gs, Side::A)) << pending_text(gs);
+    const std::vector<UnitId> first = candidates(gs);
+    ASSERT_NE(std::find(first.begin(), first.end(), gants), first.end());
+    (void)step(gs, action::SelectRuleTargets{{gants}});
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << pending_text(gs);
+    (void)step(gs, action::ChooseRuleOption{0});  // Regain wounds
+    const bool kept = std::any_of(gs.rule_effects.begin(), gs.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        return x.record == feed && x.name == "regenerated" && std::find(x.selected.begin(), x.selected.end(), gants) !=
+                                                                    x.selected.end();
+    });
+    EXPECT_TRUE(kept);
+    drive(gs, [&](const GameState& g) { return use_by(g, harvesters[1]).has_value(); });
+    (void)step(gs, *use_by(gs, harvesters[1]));
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(gs, Side::A)) << pending_text(gs);
+    const std::vector<UnitId> second = candidates(gs);
+    EXPECT_FALSE(second.empty());
+    EXPECT_EQ(std::find(second.begin(), second.end(), gants), second.end());
+}
+
 // ==== A keyword granted while within another unit's aura (Neurocytes) ====
 
 TEST(D174_Neurocytes, NeurogauntsAreASourceOfSynapseOnlyWithinAnotherUnitsSynapseRange) {
@@ -1145,6 +1253,8 @@ TEST(D174_State, EveryNewFlowFieldRoundTripsAndIsOmittedWhenUnset) {
     EXPECT_FALSE(Json(running_plain).contains("faces"));
     EXPECT_FALSE(Json(running_plain).contains("reroll"));
     EXPECT_FALSE(Json(running_plain).contains("doomed"));
+    const QueuedRule queued_plain{std::nullopt, TriggeredRule{}};
+    EXPECT_FALSE(Json(queued_plain).contains("after_shooting"));
     FlowState flow_plain{};
     flow_plain.feel_no_pain = PendingFeelNoPain{UnitId{1}, 2, {ModelId{3}}};
     flow_plain.deadly_demises.push_back(DeadlyDemiseInProgress{UnitId{1}, Model{}});
@@ -1187,6 +1297,11 @@ TEST(D174_State, EveryNewFlowFieldRoundTripsAndIsOmittedWhenUnset) {
     gs.flow.rule_running = running;
     gs.flow.retaliations.push_back(RetaliationCount{5, Side::B, b.id, a.id, 4, "character"});
     gs.flow.retaliations.push_back(RetaliationCount{6, Side::B, b.id, a.id, 1, ""});
+    QueuedRule price{std::nullopt, TriggeredRule{}};
+    price.rule.record = 7;
+    price.rule.unit = a.id;
+    price.after_shooting = true;
+    gs.flow.rule_queue.push_back(price);
     const Json j = Json(gs);
     const Json& f = j.at("flow");
     EXPECT_TRUE(f.at("attack").contains("wounded"));
@@ -1205,5 +1320,6 @@ TEST(D174_State, EveryNewFlowFieldRoundTripsAndIsOmittedWhenUnset) {
     EXPECT_EQ(f.at("retaliations").size(), 2u);
     EXPECT_EQ(f.at("retaliations").at(0).at("as"), "character");
     EXPECT_FALSE(f.at("retaliations").at(1).contains("as"));
+    EXPECT_TRUE(f.at("rule_queue").at(0).at("after_shooting").get<bool>());
     EXPECT_EQ(j.get<GameState>(), gs);
 }

@@ -27,6 +27,10 @@ namespace wh40k::core {
 struct QueuedRule {
     std::optional<StratagemWindow> offer;
     TriggeredRule rule;
+    // M168 (D-174, Codex on PR 125): a stratagem's price (a cost change's steps: Brutal Example), kept aside while the
+    // shooting the stratagem allows waits (a snap shooter, or a shooting deferred for the rules its selection
+    // triggered). JSON "after_shooting", omitted when false.
+    bool after_shooting = false;
     friend bool operator==(const QueuedRule&, const QueuedRule&) = default;
 };
 
