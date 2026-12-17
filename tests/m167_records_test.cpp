@@ -244,8 +244,9 @@ TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168) {
                 r.at("status").get<std::string>());
         }
     }
-    // D-173's own decisions: four texts no block of ours fits yet.
-    const std::set<std::string> waiting{"Executioner", "Exploding Horrors", "Shadow Form", "Unrestrained Terror (Aura)"};
+    // D-173's own decisions: five texts no block of ours fits yet (Horrible Fascination: Codex's round 2, section 8).
+    const std::set<std::string> waiting{"Executioner", "Exploding Horrors", "Shadow Form", "Unrestrained Terror (Aura)",
+                                        "Horrible Fascination (Psychic)"};
     // D-163 section 4's nine and the six Chaos Daemons detachment rules BSData links as shared rules (D-173).
     const std::set<std::string> not_in_play{"Disciples of Be'lakor", "Gloam Rot", "Murderer's Cowl", "Penumbral Puppetry",
                                             "Seductive Gambit", "Shadow's Caress", "Greater Daemon of Khorne (Aura)",
@@ -279,7 +280,7 @@ TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168) {
     }
     EXPECT_EQ(rows, 143);
     EXPECT_EQ(out_of_play, 15);
-    EXPECT_EQ(applied, 124);
+    EXPECT_EQ(applied, 123);
 }
 
 TEST(D173_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -293,8 +294,8 @@ TEST(D173_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
         SCOPED_TRACE(entry.path().filename().string());
         EXPECT_EQ(Json(parse_rule_record(j, entry.path().string())), j);
     }
-    // 139 rows' records, and the second of No Prey Can Evade's two (the War Dog Karnivore's own Karnivore).
-    EXPECT_EQ(records, 140);
+    // 138 rows' records, and the second of No Prey Can Evade's two (the War Dog Karnivore's own Karnivore).
+    EXPECT_EQ(records, 139);
     for (const std::string& file : gap_files()) {
         SCOPED_TRACE(file);
         const Json j = record_json(file);
@@ -485,7 +486,7 @@ void psychic_mortal_wounds(const Json& j, int& found, std::vector<std::string>& 
 TEST(AR_XiratpsSorcerousBarrages, EveryPsychicAbilitysMortalWoundsArePsychicAttacks) {
     // 22.03: "If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted
     // by a psychic attack" (the PSYKER's own on a 1 too).
-    for (const char* file : {"xiratps_sorcerous_barrages", "warp_storms", "horrible_fascination", "death_hex"}) {
+    for (const char* file : {"xiratps_sorcerous_barrages", "warp_storms", "death_hex"}) {
         int found = 0;
         std::vector<std::string> not_psychic;
         psychic_mortal_wounds(record_json(file).at("effects"), found, not_psychic);
@@ -812,6 +813,31 @@ TEST(AR_GravPinned, AttachesToTheChaosQuestorisKnightStyrix) {
     expect_attaches("grav_pinned", "chaos_chaos_knights_library/chaos_questoris_knight_styrix.json");
 }
 
+TEST(AR_GrotesqueRegeneration, OnlyTheBeastsOfNurgleModelsRegainTheirWoundsNotAnAttachedSlimux) {
+    // "if a Beasts of Nurgle model in this unit has lost any wounds ..., that model regains all of its lost wounds".
+    Json slimux = sheet_unit("chaos_chaos_daemons_library/horticulous_slimux.json", 30.0f);
+    slimux["attached_to"] = 0;
+    slimux.erase("formation");
+    const GameState gs = battle({sheet_unit("chaos_chaos_daemons_library/beasts_of_nurgle.json", 30.0f), slimux});
+    const std::uint32_t rec =
+        attached_to(gs, "grotesque_regeneration", "chaos_chaos_daemons_library/beasts_of_nurgle.json");
+    const auto& heal = std::get<RecordHeal>(gs.army_rules->records[rec].effects.front().steps.front());
+    ASSERT_TRUE(heal.models.has_value());
+    const Unit* unit = nullptr;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::A && u.name == "Beasts of Nurgle") unit = &u;
+    }
+    ASSERT_NE(unit, nullptr);
+    ASSERT_FALSE(unit->attached.empty());
+    int beasts = 0;
+    int others = 0;
+    for (const Model& m : unit->models) {
+        (record_model_matches(*heal.models, *unit, m) ? beasts : others) += 1;
+    }
+    EXPECT_GE(beasts, 1);
+    EXPECT_EQ(others, 1);  // Horticulous Slimux
+}
+
 TEST(AR_GrotesqueRegeneration, AttachesToTheBeastsOfNurgle) {
     expect_attaches("grotesque_regeneration", "chaos_chaos_daemons_library/beasts_of_nurgle.json");
 }
@@ -822,10 +848,6 @@ TEST(AR_HarbingerOfDeath, AttachesToTheDaemonPrinceOfChaosWithWings) {
 
 TEST(AR_HarmonicAlignment, AttachesToTheInfernalEnrapturess) {
     expect_attaches("harmonic_alignment", "chaos_chaos_daemons_library/infernal_enrapturess.json");
-}
-
-TEST(AR_HorribleFascination, AttachesToTheContortedEpitome) {
-    expect_attaches("horrible_fascination", "chaos_chaos_daemons_library/contorted_epitome.json");
 }
 
 TEST(AR_HorrifyingBeauty, AttachesToTheDaemonettes) {

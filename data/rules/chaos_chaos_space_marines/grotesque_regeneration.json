@@ -23,7 +23,12 @@
       "do": [
         {
           "heal": {
-            "dice": "all"
+            "dice": "all",
+            "models": {
+              "types": [
+                "Beast of Nurgle"
+              ]
+            }
           }
         }
       ]

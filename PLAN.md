@@ -825,9 +825,9 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      client without raw JSON (`M167_Cards`); the rules not in play with their own status; the coverage report
      regenerated; with army rules off every game byte for byte as before (the identity set); the bot measured with army
      rules on (the stock CSM Strike Force list against the stock Tyranid list); a replay; the full `ctest`.
-   - Results: 140 records for the survey's 134 M167 rows and the nine allied rows of D-163 section 4 (124 applied, 15
+   - Results: 139 records for the survey's 134 M167 rows and the nine allied rows of D-163 section 4 (123 applied, 15
      not in play: the nine and six Chaos Daemons detachment rules BSData links as shared rules; Executioner, Exploding
-     Horrors, Shadow Form and Unrestrained Terror wait for M168), each tested as `AR_<Rule>`
+     Horrors, Horrible Fascination, Shadow Form and Unrestrained Terror wait for M168), each tested as `AR_<Rule>`
      (`tests/m167_records_test.cpp`: it reads, attaches to its datasheet's unit in a CSM army and is listed as applied
      or not in play) and worded by the client (`M167_Cards`); three gap records (the Soul Grinders' and the Chaos Land
      Raider's Damaged, Murderlust, Xirat'p's Sorcerous Barrages) and the Predators' and Vindicator's ids on M164's
