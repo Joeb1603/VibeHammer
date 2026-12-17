@@ -869,9 +869,9 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      WHEN and 01.07, Brutal Attrition's dice, Singular Purpose's objective, the older replays; D-174 section 10), its
      second three (Protean Purpose keeping Singular Purpose's Feel No Pain, the builder's CHARACTER from the roster,
      Broodguard Impulse after its TARGET's destruction; D-174 section 11) and its third two (Eye of the Gods' one
-     CHARACTER model, Null Nodules from the attack it is used on; D-174 section 12); its fourth asked for a round-trip
-     test (added) and Null Nodules against 24.10's mortal wounds (not allocated: kept, D-174 section 13). The full
-     `ctest`: 4,054 tests green
+     CHARACTER model, Null Nodules from the attack it is used on; D-174 section 12); its fourth and fifth asked for
+     round-trip tests (added, one for every new flow field) and Null Nodules against 24.10's mortal wounds (not
+     allocated: kept, D-174 section 13). The full `ctest`: 4,055 tests green
      (Linux, GCC Debug). The identity set: all 21 runs (the 14 with army rules off, and
      the 7 with army rules on: the stock lists, random armies and the matrix) line for line as the base binary's,
      decision times apart. The bot with army rules on (Release arena, Strike Force): the stock CSM list against the
