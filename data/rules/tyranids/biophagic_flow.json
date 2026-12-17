@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "a223-8758-335-7c21",
+    "hash": "fnv1a64:614d605838f4b7a5"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 12,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HARVESTER"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "range_in",
+            "rule": "Feed the Swarm",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

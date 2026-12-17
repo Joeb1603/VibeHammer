@@ -134,6 +134,50 @@ void read_roster_fields(const Json& uj, Datasheet& ds, Unit& unit, const std::st
             unit.keywords.push_back(mark);
         }
     }
+    if (uj.contains("gains")) {
+        // M168 (D-174): the keywords and core abilities the roster's detachment rules gave it (Leader-beasts'
+        // BATTLELINE, a selected Trygon's CHARACTER, Masters of Misdirection's Infiltrators), on its datasheet's (an
+        // attached part's own, 19.03).
+        const Json& g = uj.at("gains");
+        const auto names = [&](const char* key) {
+            std::vector<std::string> out;
+            if (!g.contains(key)) return out;
+            const Json& v = g.at(key);
+            if (!v.is_array() || v.empty() ||
+                std::any_of(v.begin(), v.end(), [](const Json& x) { return !x.is_string() || x.get<std::string>().empty(); })) {
+                fail(where + ": 25.04 (D-174): 'gains' lists keywords, core abilities and the rules they are from");
+            }
+            return v.get<std::vector<std::string>>();
+        };
+        if (!g.is_object() || std::any_of(g.items().begin(), g.items().end(), [](const auto& kv) {
+                return kv.key() != "keywords" && kv.key() != "abilities" && kv.key() != "rules";
+            })) {
+            fail(where + ": 25.04 (D-174): 'gains' is {\"rules\", \"keywords\"?, \"abilities\"?}");
+        }
+        const std::vector<std::string> rules = names("rules");
+        if (rules.empty()) fail(where + ": 25.04 (D-174): 'gains' names the rules they are from");
+        const auto same = [](const std::string& a, const std::string& b) {
+            return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](char x, char y) {
+                return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+            });
+        };
+        for (const std::string& k : names("keywords")) {
+            if (std::none_of(ds.keywords.begin(), ds.keywords.end(), [&](const std::string& x) { return same(x, k); })) {
+                ds.keywords.push_back(k);
+                unit.keywords.push_back(k);
+            }
+        }
+        for (const std::string& a : names("abilities")) {
+            AbilityText t = make_ability_text(a, "Gained from " + rules.front() + " (D-174).");
+            if (!t.ability || std::holds_alternative<unit_ability::Unknown>(*t.ability)) {
+                fail(where + ": 25.04 (D-174): '" + a + "' is not a core ability");
+            }
+            if (std::none_of(ds.abilities.begin(), ds.abilities.end(), [&](const AbilityText& x) { return same(x.name, a); })) {
+                ds.abilities.push_back(t);
+                unit.abilities.push_back(std::move(t));
+            }
+        }
+    }
     if (uj.contains("bodyguards")) {
         const Json& b = uj.at("bodyguards");
         if (!b.is_array() || std::any_of(b.begin(), b.end(), [](const Json& n) { return !n.is_string(); })) {

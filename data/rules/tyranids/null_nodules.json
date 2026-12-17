@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "a871-eedb-51f1-d830",
+    "hash": "fnv1a64:827f746842ca356e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "attack_allocated",
+        "if": {
+          "psychic": true
+        }
+      },
+      "who": "bearer",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+ against psychic attacks"
+          }
+        }
+      ]
+    }
+  ]
+}

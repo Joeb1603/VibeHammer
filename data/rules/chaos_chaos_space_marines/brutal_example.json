@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f69d-2171-5f95-9c88",
+    "name": "Brutal Example",
+    "hash": "fnv1a64:d68e53f34e414a75"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "if": {
+          "unit": {
+            "led": true,
+            "models": {
+              "contains": [
+                "Traitor Enforcer"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "FireOverwatch"
+            ],
+            "regardless": true
+          }
+        },
+        {
+          "destroy_model": {
+            "models": {
+              "bodyguard": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

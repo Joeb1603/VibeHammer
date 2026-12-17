@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b795-b936-ad61-e407",
+    "name": "Exploding Horrors",
+    "hash": "fnv1a64:d6bf56cf8ee3e8b9"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "destroy_model": {
+            "models": {
+              "types": [
+                "Brimstone Horror"
+              ]
+            },
+            "up_to": "all",
+            "on": 4,
+            "mortal_wounds": 1
+          }
+        }
+      ]
+    }
+  ]
+}

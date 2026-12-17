@@ -661,7 +661,14 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
                 modified->attacks = *modified_a;
             }
         }
-        const SelectionDice dice = selection_dice(modified ? *modified : wp, sel, context);
+        // M168 (D-174): a target treated as containing fewer than five models for [BLAST] (Preservation Imperative).
+        WeaponSelection counted = sel;
+        if (records_in_play(state) && counted.target_models_at_selection >= 5) {
+            if (const Unit* t = state.find_unit(sel.target); t != nullptr && record_blast_fewer(state, *t)) {
+                counted.target_models_at_selection = 4;
+            }
+        }
+        const SelectionDice dice = selection_dice(modified ? *modified : wp, counted, context);
 
         if (std::find(target_order.begin(), target_order.end(), sel.target) == target_order.end()) {
             target_order.push_back(sel.target);

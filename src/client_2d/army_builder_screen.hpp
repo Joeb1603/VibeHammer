@@ -52,6 +52,7 @@ private:
     void draw_add_unit(ArmyBuilder& b, core::Side side);       // M140 (D-142)
     void draw_enhancement(ArmyBuilder& b, core::Side side, std::size_t unit);  // M140 (D-142)
     void draw_mark(ArmyBuilder& b, core::Side side, std::size_t unit);  // M162 (D-168)
+    void draw_selections(ArmyBuilder& b, core::Side side, std::size_t unit);  // M168 (D-174)
     void draw_import(ArmyBuilder& b, core::Side side);         // M141 (D-143)
     void draw_import_report(ArmyBuilder& b, core::Side side);  // M141 (D-143)
     void note(const std::optional<std::string>& refusal);

@@ -76,6 +76,8 @@ struct SurgeOffer {
     std::optional<int> distance_in{};
     std::optional<UnitId> target{};
     std::optional<RuleBlockRef> record{};
+    // M168 (D-174): `record`'s `block` is a step of its effect (a stratagem's "surge_move"), not a block.
+    bool step = false;
     friend bool operator==(const SurgeOffer&, const SurgeOffer&) = default;
 };
 

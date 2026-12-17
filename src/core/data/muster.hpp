@@ -54,14 +54,47 @@ namespace wh40k::core {
 [[nodiscard]] std::vector<ArmyProblem> mark_problems(const ArmyList& list, const RecordMarks* marks,
                                                      std::span<const Datasheet* const> sheets);
 
+// M168 (D-174): the roster's detachment rules' other muster parts (a record's "muster": "keywords", "warlord",
+// "select"), in the roster's order; empty for a format-1 list or without records.
+[[nodiscard]] std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRecords* records,
+                                                             const ArmyList& list);
+[[nodiscard]] std::vector<const RecordMuster*> roster_muster(const Faction& faction, const ArmyList& list);
+// What the list's unit `i` gains from them: the keywords of the parts its datasheet matches, and the keywords and core
+// abilities of the selections it is in (ArmyUnit::selected); with "attached", a CHARACTER unit that is no EPIC HERO
+// attached to a selected unit (19.01) gains the selection's core abilities too. `rules` names the rules it gains from.
+struct MusterGains {
+    std::vector<std::string> keywords;
+    std::vector<std::string> abilities;
+    std::vector<std::string> rules;
+    [[nodiscard]] bool empty() const { return keywords.empty() && abilities.empty(); }
+};
+[[nodiscard]] MusterGains muster_gains(std::span<const RecordMuster* const> muster, const ArmyList& list, std::size_t i,
+                                       std::span<const Datasheet* const> sheets);
+// The datasheet with the keywords the unit gains (marked_sheet's mark and muster_gains'): 25.03's BATTLELINE limit,
+// a selected CHARACTER as the Warlord or an enhancement's bearer.
+[[nodiscard]] Datasheet muster_sheet(const Datasheet& sheet, const ArmyUnit& unit, const MusterGains& gains);
+// Whether a rule lets a unit of the datasheet be the WARLORD although its own rule says it cannot (Vanguard Prime).
+[[nodiscard]] bool muster_warlord_allowed(std::span<const RecordMuster* const> muster, const Datasheet& sheet);
+// The rules whose selection a unit of the datasheet can be in (the builder's choice), by name.
+[[nodiscard]] std::vector<std::string> selection_options(std::span<const RecordMuster* const> muster,
+                                                         const Datasheet& sheet);
+// The list's problems with its selections, rule-cited "25.04 (D-174): ": a unit is selected only by a rule of the
+// roster's detachments whose selection its datasheet matches, and each selection takes at most its number for the
+// battle size (units, or models with "models").
+[[nodiscard]] std::vector<ArmyProblem> selection_problems(const ArmyList& list,
+                                                          std::span<const RecordMuster* const> muster,
+                                                          std::span<const Datasheet* const> sheets);
+
 // The roster's own checks of a format-2 list against the catalogue: 25.01 (what the roster must record), 25.02 (the
 // army faction), 25.03 (DP, the enhancement limit, unit limits), 25.04 (detachments and their restrictions, units
 // available and category limits, the Warlord, enhancements) and the Companion's step 1 (a recorded disposition is one
 // the detachments give). `sheets[i]` is unit i's datasheet (nullptr when it can't be resolved; army_problems reports
 // it). Points, attachments, reserves, transports and the layout are army_problems' own. Unit-level problems name the
 // unit. Empty for a format-1 list.
+// M168 (D-174): `muster` (roster_muster) lets a datasheet be the WARLORD (muster_warlord_allowed).
 [[nodiscard]] std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c,
-                                                       std::span<const Datasheet* const> sheets);
+                                                       std::span<const Datasheet* const> sheets,
+                                                       std::span<const RecordMuster* const> muster = {});
 
 // M152 (D-154): an allies rule (Titanic Support, Freeblades, Dreadblades): does a unit of the datasheet at `unit_file`
 // come under it in an army of this catalogue with this army faction (the rule's faction keyword, not the army's);

@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10518,
     "engine": 733,
-    "record": 1562,
-    "hand_written": 48,
-    "not_applied": 8118,
+    "record": 1632,
+    "hand_written": 49,
+    "not_applied": 8047,
     "not_in_play": 57,
     "stale": 0,
     "not_selectable": 4865,
@@ -6529,9 +6529,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 176,
+          "record": 184,
           "hand_written": 1,
-          "not_applied": 17,
+          "not_applied": 9,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -7891,8 +7891,8 @@
             "name": "Malign Sacrifice"
           },
           "name": "Malign Sacrifice",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Apostle"
           ]
@@ -8157,8 +8157,8 @@
             "name": "Brutal Example"
           },
           "name": "Brutal Example",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Enforcer"
           ]
@@ -8171,8 +8171,8 @@
             "name": "Mutated Bodyguard"
           },
           "name": "Mutated Bodyguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Enforcer"
           ]
@@ -8243,8 +8243,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -8803,8 +8803,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -9205,8 +9205,8 @@
             "name": "Exploding Horrors"
           },
           "name": "Exploding Horrors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -9289,8 +9289,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Contorted Epitome"
           ]
@@ -9418,8 +9418,8 @@
             "name": "Tally of Pestilence"
           },
           "name": "Tally of Pestilence",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Epidemius"
           ]
@@ -11098,9 +11098,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 157,
+          "record": 164,
           "hand_written": 1,
-          "not_applied": 14,
+          "not_applied": 7,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -12166,8 +12166,8 @@
             "name": "Brutal Example"
           },
           "name": "Brutal Example",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Enforcer"
           ]
@@ -12180,8 +12180,8 @@
             "name": "Mutated Bodyguard"
           },
           "name": "Mutated Bodyguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Enforcer"
           ]
@@ -12322,8 +12322,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -12882,8 +12882,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -13353,8 +13353,8 @@
             "name": "Exploding Horrors"
           },
           "name": "Exploding Horrors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -13437,8 +13437,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Contorted Epitome"
           ]
@@ -13566,8 +13566,8 @@
             "name": "Tally of Pestilence"
           },
           "name": "Tally of Pestilence",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Epidemius"
           ]
@@ -15235,9 +15235,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 240,
+          "record": 249,
           "hand_written": 3,
-          "not_applied": 21,
+          "not_applied": 12,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -15249,23 +15249,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 19,
           "hand_written": 0,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 59,
+          "record": 60,
           "hand_written": 0,
-          "not_applied": 3,
+          "not_applied": 2,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 82,
+          "record": 89,
           "hand_written": 1,
-          "not_applied": 10,
+          "not_applied": 3,
           "not_in_play": 0
         },
         "core_ability": {
@@ -15822,8 +15822,8 @@
             "name": "Masters of Misdirection"
           },
           "name": "Masters of Misdirection",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c54144e1f21da254",
@@ -15888,8 +15888,8 @@
             "name": "Creations of Bile"
           },
           "name": "Creations of Bile",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:16b6a47f2a2757f2",
@@ -16031,8 +16031,8 @@
             "name": "EYE OF THE GODS"
           },
           "name": "EYE OF THE GODS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:bddab05db99b01d1",
@@ -16196,8 +16196,8 @@
             "name": "DETONATOR"
           },
           "name": "DETONATOR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:542fd9d6b268e997",
@@ -16372,8 +16372,8 @@
             "name": "BRUTAL ATTRITION"
           },
           "name": "BRUTAL ATTRITION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e7ee8bfa7202ba81",
@@ -16438,8 +16438,8 @@
             "name": "SELFLESS DEMISE"
           },
           "name": "SELFLESS DEMISE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0ce6719bc131f05e",
@@ -16493,8 +16493,8 @@
             "name": "GLUT OF SOULS"
           },
           "name": "GLUT OF SOULS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:390c590c5782945b",
@@ -16537,8 +16537,8 @@
             "name": "SPECIMENS FOR THE SPIDER"
           },
           "name": "SPECIMENS FOR THE SPIDER",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:7cc94b6801a1875a",
@@ -16746,8 +16746,8 @@
             "name": "TO THE FAVOURED THE SPOILS"
           },
           "name": "TO THE FAVOURED THE SPOILS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4301a03fa3c55811",
@@ -17682,8 +17682,8 @@
             "name": "Malign Sacrifice"
           },
           "name": "Malign Sacrifice",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Dark Apostle"
           ]
@@ -18135,8 +18135,8 @@
             "name": "Brutal Example"
           },
           "name": "Brutal Example",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Enforcer"
           ]
@@ -18149,8 +18149,8 @@
             "name": "Mutated Bodyguard"
           },
           "name": "Mutated Bodyguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Traitor Enforcer"
           ]
@@ -18763,8 +18763,8 @@
             "name": "Raider's Due"
           },
           "name": "Raider's Due",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Red Corsairs Reave-captain"
           ]
@@ -18861,8 +18861,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -19368,8 +19368,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -19732,8 +19732,8 @@
             "name": "Exploding Horrors"
           },
           "name": "Exploding Horrors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -19802,8 +19802,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Contorted Epitome"
           ]
@@ -19931,8 +19931,8 @@
             "name": "Tally of Pestilence"
           },
           "name": "Tally of Pestilence",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Epidemius"
           ]
@@ -21852,8 +21852,8 @@
             "name": "Crown of Worms"
           },
           "name": "Crown of Worms",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e596cff34dd45740",
@@ -21946,9 +21946,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 61,
+          "record": 63,
           "hand_written": 0,
-          "not_applied": 65,
+          "not_applied": 63,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -23892,8 +23892,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -24399,8 +24399,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -25103,9 +25103,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 61,
+          "record": 63,
           "hand_written": 0,
-          "not_applied": 49,
+          "not_applied": 47,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -26922,8 +26922,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -27429,8 +27429,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -28199,9 +28199,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 61,
+          "record": 63,
           "hand_written": 0,
-          "not_applied": 68,
+          "not_applied": 66,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -30304,8 +30304,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -30811,8 +30811,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -31537,9 +31537,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 149,
+          "record": 154,
           "hand_written": 1,
-          "not_applied": 12,
+          "not_applied": 7,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -32605,8 +32605,8 @@
             "name": "Exploding Horrors"
           },
           "name": "Exploding Horrors",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -32689,8 +32689,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Contorted Epitome"
           ]
@@ -32843,8 +32843,8 @@
             "name": "Tally of Pestilence"
           },
           "name": "Tally of Pestilence",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Epidemius"
           ]
@@ -34018,8 +34018,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -34497,8 +34497,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -34685,9 +34685,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 61,
+          "record": 63,
           "hand_written": 0,
-          "not_applied": 61,
+          "not_applied": 59,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -36523,8 +36523,8 @@
             "name": "Unrestrained Terror (Aura)"
           },
           "name": "Unrestrained Terror (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
           ]
@@ -37030,8 +37030,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "War Dog Executioner"
           ]
@@ -37712,9 +37712,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 20,
           "hand_written": 1,
-          "not_applied": 78,
+          "not_applied": 75,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -39787,8 +39787,8 @@
             "name": "Terror from the Deep"
           },
           "name": "Terror from the Deep",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Mawloc"
           ]
@@ -40081,8 +40081,8 @@
             "name": "Paroxysm (Psychic)"
           },
           "name": "Paroxysm (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Hive Tyrant"
           ]
@@ -40207,8 +40207,8 @@
             "name": "Swallow Whole"
           },
           "name": "Swallow Whole",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Red Terror"
           ]
@@ -143745,16 +143745,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 6,
-          "hand_written": 1,
-          "not_applied": 4,
+          "record": 7,
+          "hand_written": 2,
+          "not_applied": 2,
           "not_in_play": 0
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 72,
+          "record": 76,
           "hand_written": 1,
-          "not_applied": 10,
+          "not_applied": 6,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -143766,23 +143766,23 @@
         },
         "detachment_rule": {
           "engine": 3,
-          "record": 6,
+          "record": 10,
           "hand_written": 3,
-          "not_applied": 5,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 29,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 5,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 37,
+          "record": 44,
           "hand_written": 1,
-          "not_applied": 13,
+          "not_applied": 6,
           "not_in_play": 0
         },
         "core_ability": {
@@ -143977,8 +143977,8 @@
             "name": "Singular Purpose"
           },
           "name": "Singular Purpose",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Norn Emissary",
             "Norn Assimilator"
@@ -143991,8 +143991,8 @@
             "name": "Protean Purpose"
           },
           "name": "Protean Purpose",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Norn Emissary",
             "Norn Assimilator"
@@ -144122,8 +144122,8 @@
             "name": "Vanguard Prime"
           },
           "name": "Vanguard Prime",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fc9fb0d009fc4d20",
@@ -144144,8 +144144,8 @@
             "name": "Leader-beasts"
           },
           "name": "Leader-beasts",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1b301bd7713dadc0",
@@ -144155,8 +144155,8 @@
             "name": "Keywords"
           },
           "name": "Keywords",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d55db78d161a1add",
@@ -144210,8 +144210,8 @@
             "name": "Protean Purpose"
           },
           "name": "Protean Purpose",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:978ecab3ecb84a6a",
@@ -144298,8 +144298,8 @@
             "name": "BROODGUARD IMPULSE"
           },
           "name": "BROODGUARD IMPULSE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b6201c17eba9e4b8",
@@ -144309,8 +144309,8 @@
             "name": "ABLATIVE CARAPACE"
           },
           "name": "ABLATIVE CARAPACE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:082437446f63f7da",
@@ -144331,8 +144331,8 @@
             "name": "RECLAIM BIOMASS"
           },
           "name": "RECLAIM BIOMASS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ed61b2159af980e6",
@@ -144397,8 +144397,8 @@
             "name": "CORROSIVE VISCERA"
           },
           "name": "CORROSIVE VISCERA",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fcda963eeb17943e",
@@ -144419,8 +144419,8 @@
             "name": "IRRESISTIBLE WILL"
           },
           "name": "IRRESISTIBLE WILL",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ed981ba1349612f9",
@@ -144529,8 +144529,8 @@
             "name": "PRESERVATION IMPERATIVE"
           },
           "name": "PRESERVATION IMPERATIVE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:91747d4bf471c355",
@@ -144683,8 +144683,8 @@
             "name": "SWARMING ASSAULT"
           },
           "name": "SWARMING ASSAULT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3e170d530dc809e5",
@@ -144782,8 +144782,8 @@
             "name": "Paroxysm (Psychic)"
           },
           "name": "Paroxysm (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Winged Hive Tyrant"
           ]
@@ -145488,8 +145488,8 @@
             "name": "Neurocytes"
           },
           "name": "Neurocytes",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Neurogaunts"
           ]
@@ -145558,8 +145558,8 @@
             "name": "Terror from the Deep"
           },
           "name": "Terror from the Deep",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Mawloc"
           ]
@@ -146159,8 +146159,8 @@
             "name": "Swallow Whole"
           },
           "name": "Swallow Whole",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Red Terror"
           ]
@@ -146231,8 +146231,8 @@
             "name": "Biophagic Flow (Aura)"
           },
           "name": "Biophagic Flow (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a874d1e249a7b233",
@@ -146264,8 +146264,8 @@
             "name": "Regenerating Monstrosity"
           },
           "name": "Regenerating Monstrosity",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:76fa4dc6ab32020b",
@@ -146297,8 +146297,8 @@
             "name": "Null Nodules"
           },
           "name": "Null Nodules",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6e305df1021137e1",
@@ -146418,8 +146418,8 @@
             "name": "Hunting Grounds"
           },
           "name": "Hunting Grounds",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:81af2619eb417934",

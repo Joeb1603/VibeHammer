@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "beed-356b-2fec-2c2a",
+    "name": "Raider's Due",
+    "hash": "fnv1a64:31a57ee18dfb0193"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one",
+            "charge_target": {
+              "objective": "any"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

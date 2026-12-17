@@ -1,0 +1,63 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fa68-fcb9-38c-cd0f",
+    "name": "Paroxysm (Psychic)",
+    "hash": "fnv1a64:1013e1d81bb06421"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "psychic": true,
+                      "model": true
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 2,
+                "to": 6,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "A",
+                      "subtract": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

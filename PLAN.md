@@ -846,7 +846,26 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      s, max 5.5 s.
 12. **M168: the long tail of both** (xhigh). The 22 rules M157 names (D-163 section 2: new units added to the army,
     Tunnel Markers, a charge or shooting out of phase, enemy units moved over, swaps and Split, models set back up,
-    and four of a kind).
+    and four of a kind), and every text D-168 to D-173 left waiting for M168. Split by the coordinator's ruling of
+    2026-12-17 (D-174 section 2): M168 closes with the texts that fit the record format and the muster rules, M168b
+    takes the heavy ones. ✅ Done: D-174.
+   - Acceptance: a record per text in `data/rules/<catalogue>/` with the vocabulary of D-164-D-173 (a text no block fits
+     gets a new block case or a named hand-written block, never code keyed on a rule's name), each tested
+     (`AR_<Rule>`) and worded by the client without raw JSON (`M168_Cards`); Head Taker and Terrifying Assault re-read
+     for D-173 section 12's measuring; the coverage report regenerated; with army rules off every game byte for byte
+     as before (the identity set); the bot measured with army rules on (the stock CSM Strike Force list against the
+     stock Tyranid list); a replay; the full `ctest`.
+   - Results: (written at the end of the milestone).
+12b. **M168b: the long tail of both, part 2** (xhigh; the coordinator's ruling of 2026-12-17, D-174 section 2; batch
+    mode, no plan mode). The 32 heavy texts M168 left (D-174 section 2: new units added to the army, Tunnel markers, a
+    charge or shooting out of phase, enemy units moved over, swaps and Split, models set back up, close quarters and
+    terrain, and the rest), and the fetch-tool correction for the Pink Horrors' Blue and Brimstone Horror profiles
+    (BSData has none; Wahapedia's datasheet 000002584 lists them) through `tools/bsdata_corrections.json`.
+   - Acceptance: a record per text (a new block case or a named hand-written block where none fits, never code keyed on
+     a rule's name), each tested (`AR_<Rule>`) and worded by the client without raw JSON; the Horror profiles with the
+     fetch tool's tests and the data regenerated; the coverage report regenerated with nothing "not applied" in the two
+     catalogues but the Crucible; with army rules off every game byte for byte as before (the identity set); the bot
+     measured with army rules on; a replay where play changes; the full `ctest`.
 13. **M169: the client and the bot** (xhigh). Words for every new block case, the new positional decisions, the
     chooser's turn horizon and re-measuring the off keys (answer 7), and the two wording slips (answer 9).
 14. **M170: the review** (high). Coverage, soaks, the reader re-measured, and batch 4.3 (Space Marines, the next faction

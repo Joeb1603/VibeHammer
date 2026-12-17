@@ -118,6 +118,11 @@ template <typename T>
 // feel_no_pain(unit.abilities). D-144 follow-up: for a wound of `origin`.
 [[nodiscard]] std::optional<int> model_feel_no_pain(const Unit& unit, const Model& model, WoundOrigin origin = {});
 [[nodiscard]] std::optional<int> unit_feel_no_pain(const Unit& unit, WoundOrigin origin = {});
+// M168 (D-174): the same with the records' conditional grants read now (grant_holds_now: a grant under a "while", from a
+// passive effect or a stratagem's: Mutated Bodyguard, Ablative Carapace's 4+); exactly the forms above without one.
+[[nodiscard]] std::optional<int> model_feel_no_pain(const GameState& state, const Unit& unit, const Model& model,
+                                                    WoundOrigin origin = {});
+[[nodiscard]] std::optional<int> unit_feel_no_pain(const GameState& state, const Unit& unit, WoundOrigin origin = {});
 // D-144 follow-up: whether any part of the unit has a readable Feel No Pain at all, whatever it applies to (for the
 // unreadable checks).
 [[nodiscard]] bool has_feel_no_pain(const Unit& unit);

@@ -148,6 +148,7 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::HasFought: return WindowTiming::AfterFighting;  // M159 (D-165)
         case RecordTrigger::DestroysUnit: return WindowTiming::AfterDestroys;  // M159 (D-165)
         case RecordTrigger::DestroysModel: return WindowTiming::AfterDestroysModel;  // M159 (D-165)
+        case RecordTrigger::DeadlyDemise: return WindowTiming::BeforeDeadlyDemise;  // M168 (D-174)
         case RecordTrigger::ModelDestroyed: return WindowTiming::AfterModelDestroyed;  // M159 (D-165)
         case RecordTrigger::SetUp: return WindowTiming::AfterSetUp;  // M159 (D-165)
         case RecordTrigger::DeclaresCharge: return WindowTiming::AfterChargeDeclared;  // M159 (D-165)
@@ -262,7 +263,11 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     const RecordTarget& t = r.stratagem->target;
     const std::string name = label_of(state, s);
     // M165 (D-171): or one of its units in Strategic Reserves (Seeded Broods).
-    const Unit* u = t.in_reserves ? find_in_reserves(state, target) : on_field(state, target);
+    // M168 (D-174): or the destroyed unit its WHEN is about ("even though it was just destroyed").
+    const Unit* u = t.in_reserves      ? find_in_reserves(state, target)
+                    : t.just_destroyed ? state.find_unit(target)
+                                       : on_field(state, target);
+    if (t.just_destroyed && u != nullptr && !is_destroyed(*u)) u = nullptr;
     if (u == nullptr || u->side != side) {
         return "15.01: " + name + " targets one of " + side_label(side) + "'s units " +
                (t.in_reserves ? "in Strategic Reserves" : "on the battlefield") + " (" + unit_label(target) + " is not)";
@@ -271,7 +276,7 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
                " this phase";
     }
-    if (u->battle_shocked) {
+    if (u->battle_shocked && !t.just_destroyed) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
     const std::string not_target = "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET";
@@ -282,12 +287,17 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     }
     // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
     if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";
+    // M168 (D-174): "that lost one or more wounds as a result of those attacks".
+    if (t.wounded && !contains(moment.wounded, target)) return not_target + " (it lost no wounds to those attacks)";
     // M162 (D-168): "that was eligible to fight this phase" (12.01's Fight phase: eligible when its steps started).
     if (t.was_eligible_to_fight && !u->phase_flags.eligible_to_fight_this_phase) {
         return not_target + " (it was not eligible to fight this phase)";
     }
     if (t.not_selected_to_shoot && u->phase_flags.selected_to_shoot) {
         return not_target + " (it has been selected to shoot this phase)";
+    }
+    if (t.not_selected_to_fight && u->phase_flags.selected_to_fight) {  // M168 (D-174)
+        return not_target + " (it has been selected to fight this phase)";
     }
     if (t.eligible_to_fight && !eligible_to_fight(state, *u)) return not_target + " (it is not eligible to fight, 12.04)";
     // M150 (D-152): "not within Engagement Range of one or more enemy units".
@@ -304,7 +314,12 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     }
     if (t.near_trigger_unit > 0) {  // "within 8\" of that enemy unit"
         const Unit* other = moment.unit ? on_field(state, *moment.unit) : nullptr;
-        const std::optional<float> d = other != nullptr ? unit_distance(*u, *other) : std::nullopt;
+        std::optional<float> d = other != nullptr ? unit_distance(*u, *other) : std::nullopt;
+        // M168 (D-174): a destroyed unit's last model as it was (05.04.06: Reclaim Biomass), or the model whose Deadly
+        // Demise is about to be rolled (Detonator: "within 18\" of that enemy model when it was destroyed").
+        if (moment.last_model && (other == nullptr || moment.timing == WindowTiming::BeforeDeadlyDemise)) {
+            d = model_distance_to_unit(pose_of(*moment.last_model), *u);
+        }
         if (!d || !within(*d, inches_to_mm(static_cast<float>(t.near_trigger_unit)))) {
             return not_target + " (it is not within " + std::to_string(t.near_trigger_unit) + "\" of " +
                    (moment.unit ? unit_label(*moment.unit) : std::string("the unit its WHEN is about")) + ")";

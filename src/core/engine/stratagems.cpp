@@ -553,6 +553,25 @@ std::vector<RuleBlockRef> window_roll_rules(const GameState& state, const Strata
     }
     const Unit* u = find_unit_anywhere(state, *w.unit);
     if (u == nullptr) return out;
+    if (*roll == RecordRoll::Charge) {
+        // M168 (D-174): a re-roll for a charge "that targets" units of a filter: while such an enemy unit is an eligible
+        // charge target at the widest roll (12", 11.02).
+        for (const RuleBlockRef& ref : record_roll_rules(state, *u, nullptr, *roll)) {
+            const auto* x = std::get_if<RecordReroll>(&record_block(state, ref));
+            if (x != nullptr && x->charge_target) {
+                const std::vector<UnitId> near = eligible_charge_targets(
+                    state, *u, 12, state.flow.charge ? state.flow.charge->heroic : std::nullopt);
+                if (std::none_of(near.begin(), near.end(), [&](UnitId t) {
+                        const Unit* e = state.find_unit(t);
+                        return e != nullptr && record_unit_matches(state, *x->charge_target, u->side, *e);
+                    })) {
+                    continue;
+                }
+            }
+            out.push_back(ref);
+        }
+        return out;
+    }
     const Model* model = nullptr;
     if (*roll == RecordRoll::Save) {
         const std::optional<ModelId> lone = save_roll_model(state);
@@ -710,6 +729,8 @@ StratagemMoment moment_of(const StratagemWindow& w) {
     m.passed = w.passed;
     m.victim = w.victim;  // M162 (D-168)
     m.hit = w.hit;
+    m.last_model = w.last_model;  // M168 (D-174)
+    m.wounded = w.wounded;
     return m;
 }
 
@@ -925,6 +946,7 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::AfterTest:  // M159 (D-165)
         case WindowTiming::AfterTargeted:  // M159 (D-165)
         case WindowTiming::AfterRuleUsed:  // M164 (D-170)
+        case WindowTiming::BeforeDeadlyDemise:  // M168 (D-174)
             return;
     }
 }
@@ -1411,6 +1433,12 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         const RecordEffect& e = record_effect(state, *a.discount);
         state.rule_uses.push_back(RuleUse{a.discount->record, a.discount->effect, side, std::nullopt, e.limit});
         used.discount = record_name(state, a.discount->record);
+        if (!e.steps.empty()) {
+            // M168 (D-174): the price of its use, its unit's (Brutal Example's Bodyguard model), resolved once the
+            // stratagem's effect is (own decision: queued after it).
+            TriggeredRule r{a.discount->record, a.discount->effect, side, a.unit, {}, {}};
+            state.flow.rule_queue.push_back(QueuedRule{std::nullopt, r});
+        }
     }
     events.push_back(std::move(used));
     if (!is_core_stratagem(a.stratagem)) {
@@ -1577,6 +1605,10 @@ void apply_details(GameState& state, Side side, const action::UseRule& a, DiceSo
     }
     events.push_back(event::RollChangedByRule{roll_of(w), unit_of(w), {record_name(state, ref.record)},
                                               std::move(changed), before, w.faces, set_to, rerolled_result(state, w)});
+    // M168 (D-174): a Charge roll re-rolled "that targets" units of a filter: the targets include one.
+    if (const auto* x = std::get_if<RecordReroll>(&b); x != nullptr && x->charge_target && state.flow.charge) {
+        state.flow.charge->target_rule = ref;
+    }
     continue_window(state, false, events);
 }
 

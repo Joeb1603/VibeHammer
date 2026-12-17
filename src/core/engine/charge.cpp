@@ -125,6 +125,16 @@ std::vector<std::vector<UnitId>> charge_target_sets(const GameState& state, cons
     // that select its unit, checked below).
     const int widest = modified ? std::max(roll, charge_roll_for(state, u, enemies, true)) : roll;
     std::vector<std::vector<UnitId>> out = nonempty_subsets(eligible_charge_targets(state, u, widest, heroic));
+    if (const std::optional<RuleBlockRef> ref = charge_of(state).target_rule) {
+        // M168 (D-174): a Charge roll re-rolled "that targets" units of a filter: each set includes one (Raider's Due).
+        const auto& x = std::get<RecordReroll>(record_block(state, *ref));
+        std::erase_if(out, [&](const std::vector<UnitId>& set) {
+            return std::none_of(set.begin(), set.end(), [&](UnitId t) {
+                const Unit* e = state.find_unit(t);
+                return e != nullptr && record_unit_matches(state, *x.charge_target, u.side, *e);
+            });
+        });
+    }
     if (!modified) return out;
     // M166 (D-172): [HARPOONED]: the charge move must end engaged with that unit, so it is in every set (11.04 After
     // Moving then requires it).
@@ -171,8 +181,8 @@ void apply_charge_roll(GameState& state, const std::vector<int>& faces, Events& 
             if (e.side != u.side && !is_destroyed(e)) enemies.push_back(e.id);
         }
     }
-    const bool modified =
-        harpooned_unit(state) || (!enemies.empty() && !record_charge_modifiers(state, u, enemies).empty());
+    const bool modified = harpooned_unit(state) || charge_of(state).target_rule ||  // M168 (D-174)
+                          (!enemies.empty() && !record_charge_modifiers(state, u, enemies).empty());
     if (!modified && !eligible_charge_targets(state, u, total, heroic).empty()) return;
     if (!charge_target_sets(state, u).empty()) return;  // M150 (D-152): within reach with a record's modifier
     // 11.02 Attempt Charge: no charge move is possible without a charge target (11.04 Before Moving). D-097: a heroic
@@ -286,6 +296,17 @@ ValidationResult validate_details(const GameState& state, Side, const action::St
         h && std::find(a.targets.begin(), a.targets.end(), *h) == a.targets.end()) {
         r.reasons.push_back("D-172: [HARPOONED]: " + unit_label(d.unit) + " must end this charge move engaged with " +
                             unit_label(*h) + ", so it is a charge target (11.04)");
+    }
+    if (const std::optional<RuleBlockRef> ref = charge_of(state).target_rule) {
+        // M168 (D-174): the Charge roll was re-rolled for a charge "that targets" units of the block's filter.
+        const auto& x = std::get<RecordReroll>(record_block(state, *ref));
+        if (std::none_of(a.targets.begin(), a.targets.end(), [&](UnitId t) {
+                const Unit* e = state.find_unit(t);
+                return e != nullptr && record_unit_matches(state, *x.charge_target, u.side, *e);
+            })) {
+            r.reasons.push_back("D-174: " + record_name(state, ref->record) + " re-rolled this Charge roll, so a charge "
+                                "target is one of the units it names");
+        }
     }
     for (std::size_t i = 0; i < a.targets.size(); ++i) {
         const UnitId t = a.targets[i];

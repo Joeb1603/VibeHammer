@@ -222,6 +222,9 @@ struct AttackFlow {
     // M159 (D-165): the enemy models these attacks destroyed, kept only while a record reads them (a has_shot or
     // has_fought trigger's "destroyed"); JSON omitted when empty.
     std::vector<AttackVictim> destroyed{};
+    // M168 (D-174): the units that lost one or more wounds to these attacks, in that order, kept only while a stratagem
+    // in play reads them (a has_shot TARGET's "wounded"); JSON omitted when empty.
+    std::vector<UnitId> wounded{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 
@@ -302,6 +305,9 @@ struct ChargeInProgress {
     std::optional<bool> take_to_the_skies{};
     // M166 (D-172): the unit [HARPOONED] was used on when the charge was declared. JSON omitted when absent.
     std::optional<UnitId> harpooned{};
+    // M168 (D-174): a re-roll used on the Charge roll "that targets one or more units" of its block's filter (Raider's
+    // Due): every target set includes one. JSON omitted when absent.
+    std::optional<RuleBlockRef> target_rule{};
     friend bool operator==(const ChargeInProgress&, const ChargeInProgress&) = default;
 };
 
@@ -342,7 +348,19 @@ struct PendingFeelNoPain {
     int mortal_wounds = 0;
     std::vector<ModelId> priority;  // the casualty order (D-013)
     bool psychic = false;  // M148 (D-150): a psychic ability's mortal wounds (22.03): JSON omitted when false
+    std::optional<ModelId> only{};  // M168 (D-174): on that model alone (JSON omitted when absent)
     friend bool operator==(const PendingFeelNoPain&, const PendingFeelNoPain&) = default;
+};
+
+// M168 (D-174): a "retaliate" block's dice counted for an attacking unit while its attacks are made (Brutal Attrition).
+struct RetaliationCount {
+    std::uint32_t record = 0;
+    Side side = Side::A;
+    UnitId unit;      // the unit the block holds for
+    UnitId attacker;  // the attacking unit
+    int dice = 0;
+    std::string as{};  // the block's name ("as"), none for an unnamed one
+    friend bool operator==(const RetaliationCount&, const RetaliationCount&) = default;
 };
 
 // M104 (D-106): 24.08 Deadly Demise X for a model just destroyed, until it is resolved: its D6, and on a 6 the mortal
@@ -355,6 +373,10 @@ struct DeadlyDemiseInProgress {
     std::vector<UnitId> units{};     // on a 6: each unit within 6" of the model, in unit order
     std::vector<int> mortal_wounds{};  // each unit's mortal wounds, once X is known (rolled per unit when random)
     std::size_t next = 0;            // the next unit to suffer its mortal wounds (06.02)
+    // M168 (D-174): the stratagems of a deadly_demise moment have been offered (only with one in play), and one made it
+    // automatic (no D6: as on a 6). JSON "offered" / "automatic", omitted when false.
+    bool offered = false;
+    bool automatic = false;
     friend bool operator==(const DeadlyDemiseInProgress&, const DeadlyDemiseInProgress&) = default;
 };
 
@@ -436,6 +458,8 @@ struct FlowState {
     // destroyed by an attack wait until the attacking unit's attacks are resolved (app 05.04.04). Omitted from JSON when
     // empty.
     std::vector<DeadlyDemiseInProgress> deadly_demises{};
+    // M168 (D-174): the retaliations counted during the attacks in progress. Omitted from JSON when empty.
+    std::vector<RetaliationCount> retaliations{};
     // M151 (D-153): app 05.04.05: the destroyed models waiting for their fight-on-death D6 (after the attacks, as 24.08),
     // and those that stay to fight (back in their units). Omitted from JSON when empty.
     std::vector<FightOnDeathEntry> fights_on_death{};

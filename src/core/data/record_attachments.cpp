@@ -62,6 +62,13 @@ std::vector<ModelId> bearers(GameState& state, const BuiltPart& p, const Invento
     return out;
 }
 
+// M168 (D-174): the units an "in_aura"'s "not_from" names (any of its keywords).
+RecordUnitFilter not_from_filter(const RecordUnitFilter& w) {
+    RecordUnitFilter f;
+    f.any_keywords = w.in_aura_not_from;
+    return f;
+}
+
 // The grants of core abilities and keywords, written into the models (D-148).
 void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAttachment& a) {
     const RuleRecord& rec = rules.records[a.record];
@@ -83,6 +90,14 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
             const auto give = [&](Unit& u, const Model& m, std::vector<ModelId> sources) {
                 if (e.models && !record_model_matches(*e.models, u, m)) return;  // M158 (D-164, W3)
                 if (!conditional && e.while_unit && !record_unit_matches(state, *e.while_unit, a.side, u)) return;
+                // M168 (D-174): a keyword granted within an aura (Neurocytes) is never from the unit itself, or reading
+                // it would read itself: "not_from" names one of its keywords (the datasheet name's, app 02.01.01).
+                if (!g->keyword.empty() && e.while_unit && !e.while_unit->in_aura.empty() &&
+                    !record_unit_matches(state, not_from_filter(*e.while_unit), a.side, u)) {
+                    throw DataError("D-174: '" + rec.key.name + "' grants " + g->keyword + " within " +
+                                    e.while_unit->in_aura + " to '" + u.name +
+                                    "', which its \"not_from\" doesn't name (the unit would be a source of its own aura)");
+                }
                 Model& target = *std::find_if(u.models.begin(), u.models.end(), [&m](const Model& x) { return x.id == m.id; });
                 GrantedRule r = grant;
                 r.sources = std::move(sources);

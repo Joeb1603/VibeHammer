@@ -1,0 +1,67 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008986003",
+    "hash": "fnv1a64:4cb473410a3488b5"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "DAEMON",
+        "VEHICLE"
+      ],
+      "not_keywords": [
+        "TITANIC"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "DAEMON",
+        "VEHICLE"
+      ],
+      "not_keywords": [
+        "TITANIC"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "retaliate": {
+            "per": "destroys_model"
+          }
+        }
+      ]
+    },
+    {
+      "retaliation": true,
+      "do": [
+        {
+          "if": {
+            "used": {
+              "rule": "Debt to the Soulforge"
+            }
+          },
+          "heal": {
+            "dice": "counted",
+            "on": 5,
+            "max": 6
+          }
+        }
+      ]
+    }
+  ]
+}

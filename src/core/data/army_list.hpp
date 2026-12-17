@@ -98,6 +98,9 @@ struct ArmyUnit {
     // for that unit to gain and note it on your Army Roster"), in capitals (format 2 only; JSON "mark", after
     // "enhancement", omitted when nullopt).
     std::optional<std::string> mark;
+    // M168 (D-174): the detachment rules whose muster selection selected it ("you can select up to 2 TRYGON models",
+    // RecordMuster::rule), by name (format 2 only; JSON "selected", after "mark", omitted when empty).
+    std::vector<std::string> selected;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
 };
 

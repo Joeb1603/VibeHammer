@@ -16,6 +16,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/model/unit.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -84,6 +85,12 @@ enum class RuleLifetime : std::uint8_t {
 // lifetime, and a selected unit stays selected wherever it is (in reserves, embarked or destroyed).
 // M161 (D-167, G6): an entry's option when a rider makes the choice "select both abilities": every option's blocks hold.
 inline constexpr std::uint32_t kEveryOption = 0xFFFFFFFFu;
+// M168 (D-174): an option that is a set of a choice's options (a roll step's "options": each die's face): this bit and
+// one bit per option (bit k: option k, 0-based).
+inline constexpr std::uint32_t kOptionSet = 0x80000000u;
+inline constexpr bool option_set_holds(std::uint32_t set, std::uint32_t option) {
+    return set != kEveryOption && (set & kOptionSet) != 0 && option < 31 && (set & (1u << option)) != 0;
+}
 
 struct ActiveRuleEffect {
     std::uint32_t record = 0;
@@ -122,6 +129,11 @@ struct TriggeredRule {
     // M159 (D-165): the other unit its trigger is about (the destroyed unit, the victim's, the destroyer's, the
     // attacker's, an enemy unit set up, moved, charging or tested): its steps' "trigger". Omitted from JSON when absent.
     std::optional<UnitId> about{};
+    // M168 (D-174): a destroys_unit trigger's victim's last model as it was (05.04.06), for a step's "from": "victim"
+    // ("each other unit ... within 3\" of it ... before removing the last model": Executioner). Omitted when absent.
+    std::optional<Model> about_model{};
+    // M168 (D-174): a retaliation's dice (a pool "per": "counted"). Omitted from JSON when 0.
+    int count = 0;
     friend bool operator==(const TriggeredRule&, const TriggeredRule&) = default;
 };
 

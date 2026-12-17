@@ -459,7 +459,18 @@ detachment rules BSData links as shared rules), a shared rule that is each datas
 stated cost multiplied (Striding Colossus, `stated_cost`), the units hit by attacks made with named weapons
 (`"select"`'s `"weapons"`), an enemy unit engaged with friendly units and the enemy unit selected to fight as the
 subject, a core ability granted to the unit while led, and a step measured from the whole attached unit (`"from": "unit"`); saves
-and replays keep format 8. The finished milestones are
+and replays keep format 8. M168 wrote the long tail, part 1 (D-174): 43 records (19 new Chaos Space Marines texts, 22
+Tyranid ones, Head Taker, Terrifying Assault and Feed the Swarm re-read) for the texts M157 and D-168 to D-173 left
+waiting that fit the record format, each tested as `AR_<Rule>`, with the forms they needed: Feel No Pain read through
+the state (`unit_feel_no_pain(state, ...)`; granted, or as a Psychic Attack is allocated), [BLAST]'s fewer than five, a
+selection shared by name (`"once_each": "named"`, `"selected_up_to"`), a stratagem's aura, `"in_aura"` not from some
+sources, the chosen objective, the destroyer, the `deadly_demise` trigger with an automatic Deadly Demise, retaliation
+(`"retaliate"` counting dice, an effect run once the attacking unit's attacks are resolved), mortal wounds on the rule's
+own model, option dice, a surge move step, destroying one's own models, a tally, and a detachment rule's muster parts
+(keywords, a Warlord allowed, selections noted on format 2's unit `"selected"` and written into the game as the unit's
+`"gains"`; the builder's "Selected by" checkboxes); by the coordinator's ruling the 32 heavy texts (new units, Tunnel
+markers, out-of-phase charges and shooting, moving over, Split and swaps, models set back up, ...) and the Pink
+Horrors' profile correction are M168b's; saves and replays keep format 8. The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1017,6 +1028,22 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   enemy unit is the trigger's `about`), and a step's `RecordFrom::Unit` (`measured_unit`, every model of the rule's
   unit). Read a stratagem's cost for a use through `stated_cost`, never its
   stated CP alone; a rule of another faction's army is `"not_in_play"`, never a record with effects.
+- M168's forms (D-174): `model_feel_no_pain` / `unit_feel_no_pain(state, ...)` (`core/rules/core_abilities.hpp`: a
+  granted Feel No Pain, "against psychic attacks" too; read them, never the unit's own abilities alone) and
+  `feel_no_pain_of` (`engine/internal.hpp`, passed to the damage steps), `allocation_rules` (an attack_allocated grant before the damage), `RecordBlast`
+  (`record_blast_fewer`), `RecordSelectedUpTo` and `RecordSelect::once_each_named` (`record_selection_times`),
+  `RecordUnitFilter::in_aura_not_from` / `objective_chosen` / `destroyer` (`in_rule_aura`, `selects_destroyer`), a
+  conditional keyword grant (`conditional_keyword`), `RecordTrigger::DeadlyDemise` with `RecordDeadlyDemise`
+  (`offer_deadly_demise`, `WindowTiming::BeforeDeadlyDemise`), `RecordRetaliate` and `RecordEffect::retaliation`
+  (`FlowState::retaliations`, `queue_retaliations` once the attacking unit's attacks are resolved, `RecordPoolPer::Counted`,
+  a heal's `counted_on`), `RecordFrom::Victim` (`window_last_model`), `RecordMortalWounds::model`, a roll step's
+  `option_dice` (`kOptionSet`, `option_set_holds`), `RecordSurgeStep`, `RecordDestroyModel` (`destroy_candidates`,
+  `destroy_model_progress`), `RecordTally` / `RecordTallyCp`, `RecordEffect::replaces`, the targets `just_destroyed`,
+  `not_selected_to_fight` and `wounded` (`note_wounded`), and the hand-written `kDetachmentListed` (inert). A detachment
+  rule's other muster parts are `RecordMuster` (`RuleRecord::muster`: `"name"`, `"keywords"`, `"warlord"`, `"select"`),
+  read by `roster_muster`, `muster_gains`, `muster_sheet`, `muster_warlord_allowed`, `selection_options` and
+  `selection_problems` (`core/data/muster.hpp`), `ArmyUnit::selected` (format 2's `"selected"`) and the scenario's unit
+  `"gains"` (`scenario_loader.cpp`). A new muster rule is one of these parts, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -152,8 +152,9 @@ void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, boo
         destroyed.kind = RecordTrigger::Destroyed;
         destroyed.unit = unit;
         if (last != nullptr) destroyed.victim = *last;  // M159 (D-165): measured to its last model (05.04.06)
+        destroyed.other = by;  // M168 (D-174): the unit that destroyed it (a stratagem's "destroyer")
         fire_trigger(state, destroyed, events);
-        unit_destroyed_triggers(state, unit, by, events);  // M159 (D-165): "each time this unit destroys ..."
+        unit_destroyed_triggers(state, unit, by, events, last);  // M159 (D-165): "each time this unit destroys ..."
     }
     MissionState* ms = recording(state);
     if (ms == nullptr) return;

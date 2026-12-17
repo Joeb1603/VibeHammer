@@ -143,6 +143,9 @@ struct RecordUnitFilter {
     bool near_none = false;
     std::vector<RecordUnitFilter> near;  // the units near it (one filter; a vector: the type is incomplete here)
     std::string in_aura;
+    // M168 (D-174): "in_aura": {"rule": name, "not_from": [keywords]}: within that aura of a source unit with none of
+    // those keywords ("within Synapse Range of your friendly TYRANIDS unit (excluding NEUROGAUNT units)": Neurocytes).
+    std::vector<std::string> in_aura_not_from;
     std::vector<std::string> has_models;
     int at_least_models = 0;
     std::vector<RecordUnitFilter> every_other;  // one filter
@@ -173,12 +176,15 @@ struct RecordUnitFilter {
     bool led = false;
     std::string chosen_as;
     std::uint32_t chosen_option = 0;
+    // M168 (D-174): "objective": {"chosen": as}: within range of the objective marker its unit's choice named `as` chose
+    // (a choice with "objectives": Singular Purpose's "while this model is within range of that objective marker").
+    std::string objective_chosen;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
                objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
                !has_models.empty() || at_least_models != 0 || !every_other.empty() || !used.empty() ||
-               !visible_to.empty() || led || !chosen_as.empty();
+               !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -336,6 +342,10 @@ struct RecordReroll {
     RecordDice dice = RecordDice::Ones;
     RecordAttackFilter attacks;
     bool optional = false;
+    // M168 (D-174): a Charge roll's re-roll "each time this unit declares a Charge that targets one or more units" of a
+    // filter (Raider's Due: within range of an objective marker). 11.02 selects the targets after the roll (own
+    // decision): it is offered while such an enemy unit is within 12", and once used the targets include one.
+    std::optional<RecordUnitFilter> charge_target;
     friend bool operator==(const RecordReroll&, const RecordReroll&) = default;
 };
 
@@ -564,6 +574,46 @@ struct RecordHandWritten {
     std::string name;
     friend bool operator==(const RecordHandWritten&, const RecordHandWritten&) = default;
 };
+// M168 (D-174): "blast": {"fewer_than_five": true}: the unit is treated as containing fewer than five models for the
+// purpose of [BLAST] (24.05: Preservation Imperative), read when the attacks at it are gathered.
+struct RecordBlast {
+    friend bool operator==(const RecordBlast&, const RecordBlast&) = default;
+};
+// M168 (D-174): "selected_up_to": {"as": name, "times": N}: the unit can be selected by a "once_each" selection named
+// `as` up to N times while their entries are in force ("The bearer's unit can be regenerated up to twice per phase,
+// instead of once": Regenerating Monstrosity, Feed the Swarm's "regenerated").
+struct RecordSelectedUpTo {
+    std::string as;
+    int times = 2;
+    friend bool operator==(const RecordSelectedUpTo&, const RecordSelectedUpTo&) = default;
+};
+
+// M168 (D-174): "deadly_demise": {"automatic": true}: a stratagem's effect at a deadly_demise WHEN: no D6 is rolled for
+// that model's Deadly Demise; its mortal wounds are inflicted as on a 6 (24.08; a random number still rolled).
+struct RecordDeadlyDemise {
+    friend bool operator==(const RecordDeadlyDemise&, const RecordDeadlyDemise&) = default;
+};
+
+// M168 (D-174): "retaliate": {"per": "attack_allocated" | "model_destroyed", "type": "melee" | "ranged", "max_dice": N}:
+// while its entry holds for the unit, each attack of that type allocated to it (an attack that wounds, 05.03), or each of
+// its models destroyed by an attack, adds a die for the attacking unit (at most N per attacking unit); once that unit's
+// attacks are resolved, the record's "retaliation" effect runs with those dice ("per": "counted") on it ("units":
+// "trigger"): Brutal Attrition, Selfless Demise.
+// "destroys_model": each enemy model the unit's own attacks destroy, its dice the unit's once its attacks are resolved
+// (Glut of Souls: "each time it makes an attack that destroys an enemy model, roll one D6 ... after all of its attacks
+// have been resolved"; the retaliation effect's subject is then the unit).
+enum class RetaliatePer : std::uint8_t { AttackAllocated, ModelDestroyed, DestroysModel };
+// "victim": only the models of this filter destroyed count ("if one or more enemy CHARACTER models were destroyed as a
+// result of those attacks"); "as": the count's name, read by a retaliation effect that names it.
+struct RecordRetaliate {
+    RetaliatePer per = RetaliatePer::AttackAllocated;
+    std::optional<WeaponKind> type;
+    int max_dice = 0;
+    std::optional<RecordUnitFilter> victim;
+    std::string as;
+    friend bool operator==(const RecordRetaliate&, const RecordRetaliate&) = default;
+};
+
 inline constexpr std::string_view kHivePredators = "hive_predators";
 inline constexpr std::string_view kBlackCrusade = "black_crusade";
 inline constexpr int kBlackCrusadeWounds = 6;  // "has not already inflicted 6 wounds this turn"
@@ -585,18 +635,31 @@ inline constexpr std::string_view kRuleListed = "rule_listed";
 //   when the game is built (attach_records); nothing else in play.
 inline constexpr std::string_view kWarlordListed = "warlord_listed";
 inline constexpr std::string_view kArmyRuleCopy = "army_rule_copy";
+// - "detachment_listed" (M168, D-174: Protean Purpose): an army rule BSData links on datasheets that a detachment gives
+//   them (Talons of the Norn Queen's Higher Imperatives): nothing in play; the detachment's rule of that name applies it,
+//   only in that detachment.
+inline constexpr std::string_view kDetachmentListed = "detachment_listed";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
-           name == kArmyRuleCopy;
+           name == kArmyRuleCopy || name == kDetachmentListed;
 }
+
+// M168 (D-174): "tally": {"destroyed_by": filter}: while its entry holds, each enemy model destroyed by a unit of its side
+// of the filter adds one to the entry's tally (ActiveRuleEffect::wounds): "Keep a tally of how many enemy models are
+// destroyed by NURGLE LEGIONES DAEMONICA models from your army during the battle" (Tally of Pestilence).
+struct RecordTally {
+    RecordUnitFilter destroyed_by;
+    friend bool operator==(const RecordTally&, const RecordTally&) = default;
+};
 
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
                                  RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
                                  RecordEnemyFallBack, RecordNoCover, RecordIneligible, RecordTargetableWithin,
-                                 RecordRider, RecordLoseRule, RecordOverwatch, RecordAlwaysInAura>;
+                                 RecordRider, RecordLoseRule, RecordOverwatch, RecordAlwaysInAura, RecordBlast,
+                                 RecordSelectedUpTo, RecordDeadlyDemise, RecordRetaliate, RecordTally>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -660,6 +723,9 @@ enum class RecordTrigger : std::uint8_t {
     ReinforcementsStep,  // "reinforcements_step": the start of the Move Units step (app 09.02.03) (T9)
     TestTaken,           // "test_taken": a unit takes a Battle-shock or Leadership test ("tests", "if") (T10)
     Targeted,            // "targeted": a unit ("by") selects the rule's unit as a target of its attacks (T12)
+    // M168 (D-174): "deadly_demise": a stratagem's WHEN only: a model with Deadly Demise was just destroyed, before its
+    // D6 (24.08; "units": its unit), offered once the attacks are resolved (Detonator, Corrosive Viscera).
+    DeadlyDemise,
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -668,6 +734,9 @@ enum class RecordPlayer : std::uint8_t { Any, Self, Opponent };  // whose turn: 
 
 struct RecordOn {
     std::vector<RecordTrigger> on;  // one or more
+    // M168 (D-174): "weapons": destroys_model: the destroying attack's weapon is one of these (Swallow Whole: "as a result
+    // of an attack made by this model's gaping maw").
+    std::vector<std::string> weapons;
     RecordPhase phase = RecordPhase::Any;
     std::vector<RecordPhase> phases;  // M149 (D-151): "phase" as a list (any of them); empty: `phase`
     RecordPlayer player = RecordPlayer::Any;
@@ -714,6 +783,9 @@ struct RecordOn {
     // ability is selected to Fall Back, you can roll one D6"): one use for its side each time, however many of its
     // units hold it (the first attached).
     bool one_or_more = false;
+    // M168 (D-174): attack_allocated's "if": {"psychic": true}: the allocated attack is a Psychic Attack (22.03: Null
+    // Nodules' "when a Psychic Attack is allocated to the bearer").
+    bool psychic_attack = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -727,7 +799,9 @@ enum class RecordUnits : std::uint8_t { Subject, Selected, Filter, Trigger, Each
 // models where the effect is the bearer's), or the trigger's unit ("from": "trigger"; never a destroyed unit, own
 // decision). M167 (D-173 section 11): or every model of the rule's unit ("from": "unit": "this model's unit", an attached
 // unit whole, 19.01), where the rule's own models are one part of it.
-enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit };
+// M168 (D-174): or a destroys_unit trigger's victim's last model ("from": "victim": "each other unit from your opponent's
+// army that is within 3\" of it ... before removing the last model in that unit": Executioner).
+enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit, Victim };
 
 // "test": a Leadership test (01.06.01) or a battle-shock test (01.07.02) for each of `units`, each modifier added to it
 // (an amount, or only for a unit within "within" of a unit of "of"); on a failed Leadership test, the "fail" mortal
@@ -749,6 +823,9 @@ struct RecordMortalWounds {
     bool psychic = false;  // 22.03: a psychic ability's mortal wounds are a psychic attack
     RecordUnitFilter filter;
     RecordFrom from = RecordFrom::Rule;
+    // M168 (D-174): "model": true: on the rule's own model alone ("that PSYKER model suffers D3 mortal wounds"): the
+    // excess is lost once it is destroyed (06.02 on that model; Feel No Pain per wound until then).
+    bool model = false;
     friend bool operator==(const RecordMortalWounds&, const RecordMortalWounds&) = default;
 };
 // M159 (D-165, K2): a test's filter is measured `from` the rule's unit or the trigger's ("each enemy unit within 6\" of
@@ -780,6 +857,9 @@ struct RecordSelect {
     // M164 (D-170): "once_each": a unit an entry of the same rule in force still holds selected can't be selected
     // ("each model can only be selected for this ability once per Command phase": Master of Mechanisms).
     bool once_each = false;
+    // M168 (D-174): "once_each": "named": an entry of any rule of its side whose selection has the same "as" counts too
+    // ("A unit can only be regenerated once per phase": Feed the Swarm's and Reclaim Biomass's "regenerated").
+    bool once_each_named = false;
     RecordFrom from = RecordFrom::Rule;
     // M165 (D-171): "targets": true: one of the units the subject unit's attacks target (10.02 / 12.04: its selected
     // targets; "Select one enemy unit that was selected as the target of one or more of your unit's attacks").
@@ -787,6 +867,9 @@ struct RecordSelect {
     // M167 (D-173, G5): with "hit": the units hit by attacks made with these weapons ("hit by one or more of those
     // attacks made with an Acheron flame cannon"; a profile's name or its stem before " - ", as `weapons` elsewhere).
     std::vector<std::string> weapons;
+    // M168 (D-174): "destroyer": true: the unit that destroyed the trigger's unit (a destroyed WHEN's: "the enemy unit
+    // that just destroyed your HARVESTER unit"), read from the trigger like "hit".
+    bool destroyer = false;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -800,6 +883,9 @@ struct RecordChoose {
     std::string unlike;
     // M158 (D-164): "once_each": each option can be chosen once per battle by its side (Synaptic Imperatives: F2).
     bool once_each = false;
+    // M168 (D-174): "objectives": true: the options after the named ones are the battlefield's objective markers, in the
+    // mission's order (Singular Purpose: "Select one objective marker"), read by "objective": {"chosen": as}.
+    bool objectives = false;
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
 // M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
@@ -811,6 +897,9 @@ struct RecordTableRow {
     int to = 6;
     std::optional<RecordMortalWounds> mortal_wounds;
     std::uint32_t option = 0;
+    // M168 (D-174): "select": true: in a roll for each unit, the unit rolled for is added to the effect's selection
+    // (its later steps' "selected": "on a 5+, that unit suffers 3 mortal wounds and must take a Battle-shock test").
+    bool select = false;
     friend bool operator==(const RecordTableRow&, const RecordTableRow&) = default;
 };
 // M158 (D-164): a modifier of a roll step's D6 (C10): "add" N if the rule's unit (its own models: the bearer) is of the
@@ -838,6 +927,15 @@ struct RecordRollStep {
     // M160 (D-166, M6): a success makes the trigger's unit, selected to Fall Back, Remain Stationary instead ("do":
     // [{"remain_stationary": "trigger"}]: "on a 3+, that enemy unit must Remain Stationary instead").
     bool success_stationary = false;
+    // M168 (D-174): a success selects the unit rolled for ("do": [{"select": "rolled"}]: "roll one D6: on a 2+ that unit
+    // must make a Battle-shock test", the test a later step on the "selected" units).
+    bool success_select = false;
+    // M168 (D-174): "options": N: N D6s, each face f making the effect's choice option f hold too (the effect's option
+    // becomes the set: kOptionSet; Creations of Bile's "randomly determine two by rolling two D6", duplicates no more);
+    // "reroll_if_warlord": the player can re-roll one or more of the dice if their WARLORD has one of these keywords
+    // (a datasheet's name is one, app 02.01.01: "If FABIUS BILE is your WARLORD ... you can re-roll one or both").
+    int option_dice = 0;
+    std::vector<std::string> reroll_if_warlord;
     friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
 };
 // M149 (D-151): "heal": the subject unit heals `amount` wounds (app 02.02.04: each wound to a model that has lost
@@ -856,6 +954,10 @@ struct RecordHeal {
     bool one_model = false;
     std::optional<RecordUnitFilter> models;
     RecordUnits units = RecordUnits::Subject;
+    // M168 (D-174): "dice": "counted" with "on": N: a retaliation's dice (the triggered rule's count), one wound for each
+    // N+, at most "max" ("roll one D6: on 5+, your unit regains 1 lost wound ... (to a maximum of 6 wounds)").
+    int counted_on = 0;
+    int max = 0;
     friend bool operator==(const RecordHeal&, const RecordHeal&) = default;
 };
 // "cp": the player gains that many CP.
@@ -889,7 +991,8 @@ struct RecordRedeploy {
 // Engagement Range of the units suffering them, or per wound remaining of the rule's models: "per"), each "on"+ a
 // success inflicting `mortal_wounds` on the units (the selected units, the trigger's or the subject), at most
 // `max_dice` dice and `max_mortal_wounds` in all ("to a maximum of six D6", "to a maximum of 6 mortal wounds").
-enum class RecordPoolPer : std::uint8_t { Fixed, Model, ModelEngaged, WoundRemaining };
+// M168 (D-174): Counted: "per": "counted": a retaliation's dice (RecordRetaliate, the triggered rule's count).
+enum class RecordPoolPer : std::uint8_t { Fixed, Model, ModelEngaged, WoundRemaining, Counted };
 struct RecordPool {
     int dice = 0;
     RecordPoolPer per = RecordPoolPer::Fixed;
@@ -918,9 +1021,34 @@ struct RecordToReserves {
 struct RecordSecure {
     friend bool operator==(const RecordSecure&, const RecordSecure&) = default;
 };
+// M168 (D-174): "surge_move": the subject unit (a stratagem's TARGET) can make a surge move of up to `distance` (21.01,
+// 21.02: "Your unit can make a surge move of up to D6\""), offered as the step is resolved.
+struct RecordSurgeStep {
+    DiceExpr distance{1, 6, 0};
+    friend bool operator==(const RecordSurgeStep&, const RecordSurgeStep&) = default;
+};
+// M168 (D-174): "destroy_model": the subject unit's player picks up to `up_to` of its models of `models` (0: all of
+// them; one: which, several: how many) and they are destroyed ("That Dark Disciple model is then destroyed", "one
+// Bodyguard model in that unit is destroyed"); with `on`, a D6 for each and only those on `on`+ ("for each BRIMSTONE
+// HORROR model you select, roll one D6: on a 4+, that model is destroyed"), and `mortal_wounds` for each destroyed on
+// the effect's selected unit ("... and that enemy unit suffers 1 mortal wound").
+struct RecordDestroyModel {
+    RecordUnitFilter models;
+    int up_to = 1;
+    int on = 0;
+    int mortal_wounds = 0;
+    friend bool operator==(const RecordDestroyModel&, const RecordDestroyModel&) = default;
+};
+// M168 (D-174): "tally_cp": {"at_least": N, "cp": M}: if its record's tally (a "tally" entry of its side) is N or more,
+// the player gains M CP and the tally is reset to 0.
+struct RecordTallyCp {
+    int at_least = 1;
+    int cp = 1;
+    friend bool operator==(const RecordTallyCp&, const RecordTallyCp&) = default;
+};
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
-                                RecordToReserves, RecordSecure>;
+                                RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -962,6 +1090,9 @@ struct RecordEffect {
     std::vector<std::uint32_t> block_option;
     RuleLifetime lifetime = RuleLifetime::Phase;
     bool zero_damage = false;
+    // M168 (D-174): an attack_allocated effect's other form: a core ability granted to the bearer for its "for" (Null
+    // Nodules' Feel No Pain 5+ against Psychic Attacks), begun as the attack is allocated, before its damage.
+    bool allocated_grant = false;
     // M149 (D-151): a stratagem_targets effect's change to the stratagem's CP cost (15.01.01: "cp": {"stratagem_cost":
     // -1}); and a stratagem's effect that holds only for a target within that rule's aura when used ("if": {"in_aura":
     // "Synapse"}: Rapid Regeneration's 5+).
@@ -1009,6 +1140,17 @@ struct RecordEffect {
     // Codex on PR 121 (D-170): "cumulative": true: a battle-long effect made again adds an entry of its own beside the
     // one in force (Soul Eater's +1 A for each Fight phase), where another is not made again (Adaptive Biology's).
     bool cumulative = false;
+    // M168 (D-174): "replaces": a rule's name: as this effect begins, the entries of that rule (and this effect's) in force
+    // for the same unit end ("this replaces the previous selection": Protean Purpose).
+    std::string replaces;
+    // M168 (D-174): "retaliation": true: a stratagem's effect not run when it is used: run for each attacking unit its
+    // "retaliate" block counted dice for, once that unit's attacks are resolved (its "trigger": that unit).
+    bool retaliation = false;
+    // M168 (D-174): "retaliation": {"count": name, "unless": name}: run only when the named count has dice, and not when
+    // the "unless" count has some ("... select one enemy unit ... If the enemy WARLORD was destroyed ..., each enemy unit
+    // ... instead": Specimens for the Spider); its steps need no counted dice.
+    std::string retaliation_count;
+    std::string retaliation_unless;
     // Codex on PR 121 (D-170): "limit_for": "army": the once-per limit is shared by every unit with the rule ("one
     // PSYKER with this ability can use it": Death Hex), where another's is each unit's own.
     bool limit_army = false;
@@ -1044,10 +1186,17 @@ struct RecordTarget {
     bool about_to_consolidate = false;
     // M161 (D-167, S3): "more than N\" away from all enemy units" (Ignore it, Strike Hard).
     int away_in = 0;
+    // M168 (D-174): "just_destroyed": the destroyed unit its WHEN is about ("One HARVESTER unit from your army that was
+    // just destroyed. You can use this Stratagem on that unit even though it was just destroyed").
+    bool just_destroyed = false;
+    // M168 (D-174): "not_selected_to_fight": not selected to fight this phase (12.04: Glut of Souls).
+    bool not_selected_to_fight = false;
     // M162 (D-168): "that was eligible to fight this phase" (12.04's eligible units, UnitPhaseFlags::
     // eligible_to_fight_this_phase); "hit by one or more of those attacks" (a has_shot WHEN's attacking unit's).
     bool was_eligible_to_fight = false;
     bool hit = false;
+    // M168 (D-174): "wounded": "that lost one or more wounds as a result of those attacks" (a has_shot WHEN's).
+    bool wounded = false;
     // M165 (D-171): "count": {"up_to": N, "units": filter}: two to N units only of this filter, or one of the TARGET's
     // ("up to two VANGUARD INVADER units from your army, or one other TYRANIDS INFANTRY unit"; one filter).
     std::vector<RecordUnitFilter> up_to_units;
@@ -1084,6 +1233,36 @@ struct RecordMarks {
     friend bool operator==(const RecordMarks&, const RecordMarks&) = default;
 };
 
+// M168 (D-174, own decision): a detachment rule's other muster parts, read by the muster checks and written into the
+// game when it is built (the scenario's unit "gains"): keywords its units have ("keywords": Leader-beasts' BATTLELINE,
+// Keywords' BURROWER), datasheets that can be the WARLORD although their own rule says they cannot ("warlord": Vanguard
+// Prime), and units the player selects when mustering ("select", ArmyUnit::selected: Keywords' Trygon CHARACTER, Masters
+// of Misdirection's Infiltrators), up to a number by battle size, each gaining keywords or core abilities, and with
+// "attached" the CHARACTER units attached to it (19.01; no EPIC HERO) too.
+struct RecordMusterKeywords {
+    RecordUnitFilter units;
+    std::vector<std::string> keywords;
+    friend bool operator==(const RecordMusterKeywords&, const RecordMusterKeywords&) = default;
+};
+struct RecordMusterSelect {
+    RecordUnitFilter units;
+    int up_to_incursion = 0;
+    int up_to_strike_force = 0;
+    int up_to_onslaught = 0;  // read as written (no Onslaught battle size yet)
+    bool models = false;      // "select up to 2 TRYGON models": the cap counts models
+    std::vector<std::string> keywords;
+    std::vector<std::string> abilities;  // core abilities, by name ("Infiltrators")
+    bool attached = false;
+    friend bool operator==(const RecordMusterSelect&, const RecordMusterSelect&) = default;
+};
+struct RecordMuster {
+    std::string rule;  // the detachment rule's name ("name"): what ArmyUnit::selected and a unit's "gains" name
+    std::vector<RecordMusterKeywords> keywords;
+    std::optional<RecordUnitFilter> warlord;
+    std::vector<RecordMusterSelect> select;
+    friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
+};
+
 struct RuleRecord {
     nlohmann::json json;  // as read; to_json writes it back exactly
     // Derived from `json` by parse_rule_record:
@@ -1099,6 +1278,7 @@ struct RuleRecord {
     // M162 (D-168): a detachment rule's Marks of Chaos (list building); and whether a filter of the record reads "used"
     // (the engine then keeps the units' rules used this phase: UnitPhaseFlags::rules_used).
     std::optional<RecordMarks> marks;
+    std::optional<RecordMuster> muster;  // M168 (D-174): its other muster parts
     bool reads_used = false;
     // M164 (D-170): whether a filter of the record reads "this_phase": ["destroyed_unit"] (the engine then records
     // UnitPhaseFlags::destroyed_unit).

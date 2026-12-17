@@ -350,8 +350,8 @@
                 "name": "Unrestrained Terror (Aura)"
               },
               "name": "Unrestrained Terror (Aura)",
-              "reason": "D-147: no record yet",
-              "status": "not_applied",
+              "reason": "D-148: by its record",
+              "status": "record",
               "units": [
                 "Chaos Cerastus Knight Acheron"
               ]
@@ -791,6 +791,14 @@
           },
           {
             "models": [
+              1
+            ],
+            "record": 20,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
               2,
               3,
               4,
@@ -802,13 +810,9 @@
               10,
               11
             ],
-            "record": 20,
+            "record": 21,
             "side": "B",
             "unit": 2
-          },
-          {
-            "record": 23,
-            "side": "B"
           },
           {
             "record": 24,
@@ -835,6 +839,10 @@
             "side": "B"
           },
           {
+            "record": 30,
+            "side": "B"
+          },
+          {
             "models": [
               2,
               3,
@@ -847,7 +855,7 @@
               10,
               11
             ],
-            "record": 30,
+            "record": 31,
             "side": "B",
             "unit": 2
           }
@@ -1736,6 +1744,64 @@
               "hash": "fnv1a64:066e2db3e7e12846",
               "kind": "datasheet_ability",
               "name": "Searing Flames"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [],
+                "when": {
+                  "aura": {
+                    "models": {
+                      "keywords": [
+                        "WAR DOG"
+                      ]
+                    },
+                    "range": 6,
+                    "units": {
+                      "keywords": [
+                        "WAR DOG"
+                      ],
+                      "side": "friendly"
+                    }
+                  }
+                }
+              },
+              {
+                "do": [
+                  {
+                    "test": {
+                      "kind": "battle_shock",
+                      "units": {
+                        "near": {
+                          "engaged": true,
+                          "units": {
+                            "in_aura": "Unrestrained Terror (Aura)",
+                            "keywords": [
+                              "WAR DOG"
+                            ],
+                            "side": "friendly"
+                          }
+                        },
+                        "side": "enemy"
+                      }
+                    }
+                  }
+                ],
+                "when": {
+                  "on": "start_of_phase",
+                  "one_or_more": true,
+                  "phase": "fight"
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "ec6e-d1d6-f7c6-d008",
+              "hash": "fnv1a64:3c4b10b72dcb8178",
+              "kind": "datasheet_ability",
+              "name": "Unrestrained Terror (Aura)"
             }
           },
           {

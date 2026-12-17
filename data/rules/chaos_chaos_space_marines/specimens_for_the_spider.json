@@ -1,0 +1,119 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009774004",
+    "hash": "fnv1a64:83d2634346d94356"
+  },
+  "cp": 2,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "do": [
+        {
+          "retaliate": {
+            "per": "destroys_model",
+            "type": "melee",
+            "victim": {
+              "keywords": [
+                "CHARACTER"
+              ]
+            },
+            "as": "character"
+          }
+        },
+        {
+          "retaliate": {
+            "per": "destroys_model",
+            "type": "melee",
+            "victim": {
+              "keywords": [
+                "WARLORD"
+              ]
+            },
+            "as": "warlord"
+          }
+        }
+      ]
+    },
+    {
+      "retaliation": {
+        "count": "character",
+        "unless": "warlord"
+      },
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    },
+    {
+      "retaliation": {
+        "count": "warlord"
+      },
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

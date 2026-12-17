@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7173-1bd9-b60b-6555",
+    "name": "Swallow Whole",
+    "hash": "fnv1a64:be316f5337ddc88e"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "critical": {
+            "roll": "wound",
+            "on": 2,
+            "successful": true,
+            "attacks": {
+              "weapons": [
+                "Gaping maw"
+              ],
+              "target": {
+                "any_keywords": [
+                  "INFANTRY",
+                  "MOUNTED",
+                  "BEASTS"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroys_model",
+        "victim": {
+          "any_keywords": [
+            "INFANTRY",
+            "MOUNTED",
+            "BEASTS"
+          ]
+        },
+        "weapons": [
+          "Gaping maw"
+        ]
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3+2",
+            "one_model": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008965002",
+    "hash": "fnv1a64:387c9e33c9e197f3"
+  },
+  "cp": 1,
+  "when": {
+    "on": "deadly_demise",
+    "player": "any",
+    "units": {
+      "side": "enemy",
+      "not_keywords": [
+        "TITANIC"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "CHARACTER"
+      ]
+    },
+    "near_trigger_unit": 18
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "deadly_demise": {
+            "automatic": true
+          }
+        }
+      ]
+    }
+  ]
+}

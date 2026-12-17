@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "2c8c-811f-f25f-40ab",
+    "hash": "fnv1a64:811979564deef360"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "has_ability": "Warpsmith",
+        "near": {
+          "within_in": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES",
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    },
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "range_in",
+            "rule": "Master of Mechanisms",
+            "add": 3
+          }
+        },
+        {
+          "modify": {
+            "value": "range_in",
+            "rule": "Enrage Machine Spirits",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

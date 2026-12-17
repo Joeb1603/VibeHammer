@@ -37,6 +37,9 @@ struct GameState;
 // M149 (D-151): `unit` is within the aura of side `side`'s army rule named `rule` (its record's name: "Synapse"; the
 // unit is then "within Synapse Range of your army").
 [[nodiscard]] bool in_rule_aura(const GameState& state, Side side, std::string_view rule, const Unit& unit);
+// M168 (D-174): the same from source units with none of `not_from` (Neurocytes' "excluding NEUROGAUNT units").
+[[nodiscard]] bool in_rule_aura(const GameState& state, Side side, std::string_view rule, const Unit& unit,
+                                const std::vector<std::string>& not_from);
 // M148 (D-150): `unit` matches the filter `f` read for side `side` (friendly or enemy to it, its selections by name,
 // keywords).
 [[nodiscard]] bool record_unit_matches(const GameState& state, const RecordUnitFilter& f, Side side, const Unit& unit);
@@ -245,6 +248,21 @@ struct RecordInEffect {
 
 // The record's name as the inventory shows it (a datasheet's ability, an enhancement), for events and the client.
 [[nodiscard]] std::string record_name(const GameState& state, std::uint32_t record);
+// M168 (D-174): the inches other records add to the range `rule` (a rule's name) measures from `models` of `su` (every
+// model of it when empty): the most any of them gets (Crown of Worms' "add 3\" to the range of the bearer's Warpsmith,
+// Master of Mechanisms and Enrage Machine Spirits abilities", a modify of that rule's "range_in"). 0 without records.
+// M168 (D-174): a "blast" block holds for `unit` (fewer than five models for [BLAST], 24.05).
+[[nodiscard]] bool record_blast_fewer(const GameState& state, const Unit& unit);
+// M168 (D-174): `side`'s WARLORD model has one of these keywords (a datasheet's name is one, app 02.01.01), wherever its
+// unit is (a roll of options' "reroll_if_warlord").
+[[nodiscard]] bool warlord_has_keyword(const GameState& state, Side side, const std::vector<std::string>& keywords);
+// M168 (D-174): the models of `unit` a destroy_model step can destroy (of its filter), in model order.
+[[nodiscard]] std::vector<ModelId> destroy_candidates(const RecordDestroyModel& step, const Unit& unit);
+// M168 (D-174): how many times `unit` can be selected by a "once_each" selection named `as` (1 without a
+// "selected_up_to" block for it).
+[[nodiscard]] int record_selection_times(const GameState& state, const Unit& unit, const std::string& as);
+[[nodiscard]] int rule_range_bonus_in(const GameState& state, Side side, const std::string& rule, const Unit& su,
+                                      const std::vector<ModelId>& models);
 // M162 (D-168): the muster rule of marks a record attached to `side` carries (the Marks of Chaos), nullptr without one.
 [[nodiscard]] const RecordMarks* record_marks(const GameState& state, Side side);
 // M161 (D-167, G6): the riders on the rule of record `record` that hold for `unit` (a "rider" block naming its rule).

@@ -286,7 +286,7 @@ const std::vector<std::string>& m165_files() {
 
 // ==== The survey: every M165 row is applied but the seventeen that wait ====
 
-TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheSeventeenThatWait) {
+TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheFourThatWait) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::pair<std::string, std::string>, std::string> status;  // (hash, kind)
@@ -297,12 +297,9 @@ TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheSeventeenThatWait) {
                 r.at("status").get<std::string>();
         }
     }
-    const std::set<std::string> waiting{"Biophagic Flow (Aura)", "Regenerating Monstrosity", "Null Nodules",
-                                        "Psychostatic Disruption (Aura)", "Hunting Grounds", "BROODGUARD IMPULSE",
-                                        "RECLAIM BIOMASS", "CORROSIVE VISCERA", "CATALYTIC BIOFORTIFICATION",
-                                        "IMPERATIVE DOMINANCE", "IRRESISTIBLE WILL", "SWARMING ASSAULT",
-                                        "SYNAPTIC GOADING", "ABLATIVE CARAPACE", "Keywords", "Vanguard Prime",
-                                        "Leader-beasts"};
+    // M168 (D-174) applied thirteen of the seventeen that waited; four wait for M168b (the coordinator's ruling).
+    const std::set<std::string> waiting{"Psychostatic Disruption (Aura)", "CATALYTIC BIOFORTIFICATION",
+                                        "IMPERATIVE DOMINANCE", "SYNAPTIC GOADING"};
     int rows = 0;
     int applied = 0;
     for (const Json& row : survey.at("rows")) {
@@ -318,7 +315,7 @@ TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheSeventeenThatWait) {
         if (!waits) ++applied;
     }
     EXPECT_EQ(rows, 82);
-    EXPECT_EQ(applied, 65);
+    EXPECT_EQ(applied, 78);
 }
 
 TEST(D171_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {

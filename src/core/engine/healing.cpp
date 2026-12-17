@@ -155,7 +155,8 @@ std::optional<PendingDecision> heal_decision(const GameState& state) {
     if (h == nullptr || u == nullptr) return std::nullopt;
     const RuleResolution& res = *state.flow.rule_running;
     if (!res.started) {
-        if (h->all || h->amount.is_fixed()) return std::nullopt;  // progress sets the amount (M159: or heals them all)
+        // progress sets the amount (M159: or heals them all); M168 (D-174): a retaliation's counted dice are rolled
+        if (h->all || (h->amount.is_fixed() && h->counted_on == 0)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, u->id}};  // its player's (D-095)
     }
     if (res.heal_left <= 0) return std::nullopt;
@@ -217,7 +218,17 @@ bool heal_progress(GameState& state, Events& events) {
 void roll_heal_amount(GameState& state, DiceSource& dice, Events& events) {
     const RecordHeal& h = *running_heal(state);
     RuleResolution& res = *state.flow.rule_running;
-    const CharacteristicRoll r = roll_characteristic(dice, h.amount);
+    CharacteristicRoll r = roll_characteristic(dice, h.amount);
+    if (h.counted_on != 0) {
+        // M168 (D-174): a retaliation's dice: a wound for each success, at most "max".
+        r.dice.clear();
+        r.value = 0;
+        for (int k = 0; k < res.rule.count; ++k) {
+            r.dice.push_back(dice.roll_d6());
+            if (r.dice.back() >= h.counted_on) ++r.value;
+        }
+        if (h.max > 0) r.value = std::min(r.value, h.max);
+    }
     res.heal_left = r.value;
     res.started = true;
     event::RuleDiceRolled rolled{record_name(state, res.rule.record), res.rule.side, res.rule.unit, r.dice, 0, 0, false};
@@ -231,6 +242,11 @@ void describe_heal_roll(const GameState& state, RollDiceInfo& info) {
     if (h == nullptr) return;
     info.dice = h->amount.num_dice;
     info.expression = to_string(h->amount);
+    if (h->counted_on != 0) {  // M168 (D-174)
+        info.dice = state.flow.rule_running->rule.count;
+        info.expression = std::to_string(info.dice) + "D6";
+        info.need = h->counted_on;
+    }
 }
 
 bool heal_roll_running(const GameState& state) { return running_heal(state) != nullptr; }

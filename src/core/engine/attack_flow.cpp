@@ -17,6 +17,7 @@
 #include "core/rules/random_characteristics.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/rules/surging.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -187,6 +188,8 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     const WeaponKind kind = f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
     BatchInProgress b{index, split.saves, create_allocation_groups(state, target, kind), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
+    // M168 (D-174): each attack that wounds is allocated to the target (05.03): a retaliation's dice (Brutal Attrition).
+    note_retaliation(state, f.attacker, target, RetaliatePer::AttackAllocated, kind, split.saves + split.devastating);
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
     f.current = std::move(b);
 }
@@ -402,6 +405,16 @@ ModelChooser priority_chooser(const std::vector<ModelId>& priority) {
 // 05.04 with the casualty priority (D-013), then the batch is done. D-069: a random D is rolled by `roll` for each
 // attack that inflicts damage, after the priority has selected its model (the order still answers every step).
 // M104 (D-106): 24.12's rolls come from `fnp` (the stored rolls), for each attack once its damage is known.
+namespace {
+// M168 (D-174): `target` lost one or more wounds to these attacks (its wounds remaining, or its models, fewer than
+// `before`'s), kept only for a stratagem that reads it.
+void note_wounded(const GameState& state, AttackFlow& f, const Unit& before, const Unit& target) {
+    if (std::find(f.wounded.begin(), f.wounded.end(), target.id) != f.wounded.end()) return;
+    if (remaining_wounds(target) >= remaining_wounds(before) || !stratagem_reads_wounded(state)) return;
+    f.wounded.push_back(target.id);
+}
+}  // namespace
+
 void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, const DamageRoller& roll,
                         const FeelNoPainRoller& fnp, Events& events) {
     AttackFlow& f = flow_of(state);
@@ -414,8 +427,10 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
     if (b.zero_damage) zero = [&b](std::size_t k, const Unit&, ModelId) { return b.zero_damage == k; };
     const InflictDamageResult result = inflict_damage(target, allocation_groups(b), *b.save_rolls, batch.profile,
                                                       priority_chooser(priority), false, roll, fnp, zero,
-                                                      record_damage_adjust(state));  // M164 (D-170)
+                                                      record_damage_adjust(state),  // M164 (D-170)
+                                                      feel_no_pain_of(state));      // M168 (D-174)
     events.push_back(event::SavesResolved{target.id, result});
+    note_wounded(state, f, before, target);  // M168 (D-174)
     if (std::any_of(result.steps.begin(), result.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); })) {
         report_unreadable_feel_no_pain(before, events);  // D-106
     }
@@ -462,8 +477,9 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
     // App 24.28.01 (D-103): first to the CHARACTER group selected for the [PRECISION] attack.
     const DevastatingWoundsResult result = inflict_devastating_wounds(
         target, b.devastating, batch.profile.damage, priority_chooser(priority), false, roll, b.precision, fnp,
-        attack_wound_origin(batch.profile, true).psychic_attack);  // D-144 follow-up
+        attack_wound_origin(batch.profile, true).psychic_attack, feel_no_pain_of(state));  // D-144 follow-up; M168
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
+    note_wounded(state, f, before, target);  // M168 (D-174)
     if (const std::optional<RuleBlockRef>& ref = batch.profile.devastating_count) {
         // M151 (D-153): Black Crusade: the wounds its unit has inflicted using that ability this turn (the mortal
         // wounds of each critical wound that reached a model).
@@ -564,10 +580,11 @@ DamagePlan plan_damage(const GameState& state, const AttackFlow& f) {
     if (b.mortal) {
         // D-101: 24.10's mortal wounds, one damage roll per critical wound that reaches a model.
         (void)inflict_devastating_wounds(copy, b.devastating, batch.profile.damage, recording, true, roll, b.precision,
-                                         fnp, attack_wound_origin(batch.profile, true).psychic_attack);
+                                         fnp, attack_wound_origin(batch.profile, true).psychic_attack,
+                                         feel_no_pain_of(state));  // M168 (D-174)
     } else {
         (void)inflict_damage(copy, allocation_groups(b), *b.save_rolls, batch.profile, recording, true, roll, fnp, gate,
-                             record_damage_adjust(state));  // M164 (D-170)
+                             record_damage_adjust(state), feel_no_pain_of(state));  // M164 (D-170), M168 (D-174)
     }
     if (alloc) return *alloc;
     if (needed) return *needed;
@@ -617,6 +634,7 @@ void finish_attacks(GameState& state, Events& events) {
         t.kind = fought ? RecordTrigger::HasFought : RecordTrigger::HasShot;
         t.unit = f.attacker;
         t.destroyed = f.destroyed;  // M159 (D-165): "if those attacks destroyed ..."
+        t.wounded = f.wounded;      // M168 (D-174): the units that lost wounds to them
         for (const std::size_t b : f.hit_batches) {  // M159 (D-165, C9): the units hit by [PSYCHIC] attacks
             if (!psychic_profile(f.batches[b].profile)) continue;
             for (const std::size_t si : f.batches[b].selections) {
@@ -640,10 +658,12 @@ void finish_attacks(GameState& state, Events& events) {
     end_rule_effects(state, RuleLifetime::Attacks, Side::A);
     // M158 (D-164): "until this unit has shot" (Eye of Oblivion's detection range).
     if (shot && shot->kind == RecordTrigger::HasShot) end_unit_rule_effects(state, RuleLifetime::UntilHasShot, *shot->unit);
+    const UnitId attacker = state.flow.attack->attacker;
     state.flow.attack.reset();
     state.flow.activation.reset();
     end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"
     if (shot) fire_trigger(state, *shot, events);
+    queue_retaliations(state, attacker);  // M168 (D-174)
 }
 
 bool side_has_models(const GameState& state, Side side) {
@@ -986,7 +1006,8 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
             const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);  // D-144 follow-up
             events.push_back(event::FeelNoPainRolled{
                 target.id, plan.model,
-                (model != nullptr ? model_feel_no_pain(target, *model, origin) : unit_feel_no_pain(target, origin)).value(),
+                (model != nullptr ? model_feel_no_pain(state, target, *model, origin)
+                                  : unit_feel_no_pain(state, target, origin)).value(),
                 faces});
             b.feel_no_pain.insert(b.feel_no_pain.end(), faces.begin(), faces.end());
             return;
@@ -1197,8 +1218,8 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
             info.model = plan.model;
             const Model* model = find_model(target, plan.model);
             const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);  // D-144 follow-up
-            info.need = model != nullptr ? model_feel_no_pain(target, *model, origin)  // D-109
-                                         : unit_feel_no_pain(target, origin);
+            info.need = model != nullptr ? model_feel_no_pain(state, target, *model, origin)  // D-109
+                                         : unit_feel_no_pain(state, target, origin);
             return;
         }
         case RollKind::SustainedHits: {
@@ -1664,7 +1685,7 @@ void apply_details(GameState& state, Side, const action::OrderCasualties& a, Dic
         // a Feel No Pain that applies to these wounds (a normal attack's, or 24.10's mortal wounds).
         const WoundOrigin origin = attack_wound_origin(f.batches[b.batch].profile, b.mortal);
         // M148 (D-150): an attack allocation a rule can answer (Resilient Organism) also waits, attack by attack.
-        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(unit_ref(state, a.target), origin) &&
+        if (f.batches[b.batch].profile.damage.is_fixed() && !unit_feel_no_pain(state, unit_ref(state, a.target), origin) &&
             (b.mortal || !allocation_rule_possible(state, unit_ref(state, a.target)))) {
             if (b.mortal) {
                 resolve_devastating(state, a.priority, dice_roller(dice), {}, events);  // 24.10 / 06.02 (D-101)

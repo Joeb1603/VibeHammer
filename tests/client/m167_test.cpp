@@ -72,7 +72,9 @@ Json legionaries() {
 TEST(M167_Cards, EveryRecordOfM167IsWordedWithoutRawJson) {
     Json scenario = with_stock_rules(small_battle({legionaries()}, {termagants()}));
     const std::vector<std::filesystem::path> files = m167_files();
-    ASSERT_EQ(files.size(), 142u);
+    // M168 (D-174): with four of the rows that waited (Executioner, Exploding Horrors, Horrible Fascination,
+    // Unrestrained Terror).
+    ASSERT_EQ(files.size(), 146u);
     std::vector<std::string> names;
     for (const std::filesystem::path& f : files) {
         const RuleRecord r = parse_rule_record(read_json_file(f), f.string());
@@ -83,7 +85,7 @@ TEST(M167_Cards, EveryRecordOfM167IsWordedWithoutRawJson) {
         scenario["army_rules"]["A"]["rules"].push_back(Json(rule));
         scenario["army_rules"]["records"].push_back(r.json);
     }
-    EXPECT_EQ(names.size(), 127u);
+    EXPECT_EQ(names.size(), 131u);  // M168 (D-174): 127 and the four
     const GameState gs = build(scenario);
     std::size_t worded = 0;
     std::string all;

@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "ea79-5d28-1dc3-b123",
+    "hash": "fnv1a64:4a3fbbb603c54715"
+  },
+  "muster": {
+    "name": "Masters of Misdirection",
+    "select": [
+      {
+        "units": {
+          "keywords": [
+            "LEGIONARIES"
+          ]
+        },
+        "up_to": {
+          "incursion": 2,
+          "strike_force": 3,
+          "onslaught": 4
+        },
+        "abilities": [
+          "Infiltrators"
+        ],
+        "attached": true
+      },
+      {
+        "units": {
+          "keywords": [
+            "CULTIST MOB"
+          ]
+        },
+        "up_to": {
+          "incursion": 2,
+          "strike_force": 3,
+          "onslaught": 4
+        },
+        "abilities": [
+          "Infiltrators"
+        ],
+        "attached": true
+      }
+    ]
+  }
+}

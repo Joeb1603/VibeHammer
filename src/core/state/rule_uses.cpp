@@ -73,6 +73,8 @@ void to_json(nlohmann::json& j, const TriggeredRule& v) {
     if (!v.models.empty()) j["models"] = v.models;
     if (!v.candidates.empty()) j["candidates"] = v.candidates;
     if (v.about) j["about"] = *v.about;  // M159 (D-165)
+    if (v.about_model) j["about_model"] = *v.about_model;  // M168 (D-174)
+    if (v.count != 0) j["count"] = v.count;                 // M168 (D-174)
 }
 void from_json(const nlohmann::json& j, TriggeredRule& v) {
     v = TriggeredRule{};
@@ -83,6 +85,8 @@ void from_json(const nlohmann::json& j, TriggeredRule& v) {
     if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);
     if (const auto it = j.find("candidates"); it != j.end()) it->get_to(v.candidates);
     if (const auto it = j.find("about"); it != j.end()) v.about = it->get<UnitId>();
+    if (const auto it = j.find("about_model"); it != j.end()) v.about_model = it->get<Model>();  // M168 (D-174)
+    v.count = j.value("count", 0);
 }
 
 void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
