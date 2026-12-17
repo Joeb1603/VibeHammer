@@ -328,6 +328,23 @@ TEST(D174_Reader, AListedPhaseHasItsOwnPlayer) {
     EXPECT_NE(record_refusal(j), "accepted");
 }
 
+TEST(D174_Reader, ATargetModelIsOfModelKeywordsOfOneUnit) {
+    // Codex on PR 125: Eye of the Gods: "One HERETIC ASTARTES CHARACTER model in that unit".
+    const RuleRecord r = csm_rule("eye_of_the_gods");
+    ASSERT_TRUE(r.stratagem->target.model.has_value());
+    EXPECT_EQ(r.stratagem->target.model->keywords, (std::vector<std::string>{"HERETIC ASTARTES", "CHARACTER"}));
+    Json j = record_json(kCsm, "eye_of_the_gods");
+    j["target"]["model"] = Json{{"side", "friendly"}};
+    EXPECT_NE(record_refusal(j), "accepted");
+    j = record_json(kCsm, "eye_of_the_gods");
+    j["target"]["model"]["strength"] = "below_half";
+    EXPECT_NE(record_refusal(j), "accepted");
+    j = record_json(kCsm, "eye_of_the_gods");
+    j["target"]["count"] = Json{{"up_to", 2}};
+    j["target"].erase("the_trigger_unit");
+    EXPECT_TRUE(has(record_refusal(j), "D-174: a TARGET's \"model\" is a model of one unit")) << record_refusal(j);
+}
+
 // ==== D174_Muster: the muster parts in the muster checks and in the game ====
 
 TEST(D174_Muster, LeaderBeastsMakeTheWarriorsBattlelineSoSixCanBeTaken) {

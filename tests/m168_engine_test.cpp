@@ -26,6 +26,8 @@
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
+#include "core/serialization/engine_json.hpp"
+#include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/rule_record.hpp"
@@ -263,6 +265,71 @@ TEST(D174_FeelNoPain, AblativeCarapaceGivesTheHarvesterFeelNoPain5PlusForThePhas
     EXPECT_EQ(wounds_left(*gs.find_unit(harvester)), before);
     // The phase over, the grant ended with its entry.
     EXPECT_EQ(unit_feel_no_pain(gs, *gs.find_unit(harvester)), std::nullopt);
+}
+
+TEST(D174_FeelNoPain, NullNodulesHoldsFromTheAttackItIsUsedOnNotForThoseBefore) {
+    // Codex on PR 125: a Carnifex with Null Nodules (Crusher Stampede) is shot by a balefire tome ([PSYCHIC], A2, D1):
+    // its player declines the first attack's allocation and uses it on the second. Every hit and wound a 6, every save
+    // a 1, every Feel No Pain roll a 5: the first attack's wound is lost, the second's is not (the batch's damage is
+    // replayed from its start, and the grant holds only from the attack it was used on).
+    Json carnifex_json = carnifex(30.0f);
+    carnifex_json["enhancement"] = Json{{"name", "Null Nodules"}, {"model", "Carnifex"}};
+    ArmyList list = with_units(tyranids_strike_force(), {carnifex_json}, {"Crusher Stampede"});
+    bool taken = false;
+    for (ArmyUnit& u : list.units) {
+        if (u.unit_file == "data/units/tyranids/carnifexes.json") {
+            u.enhancement = ArmyEnhancement{"Null Nodules", "Crusher Stampede", std::string("Carnifex")};
+            taken = true;
+        }
+    }
+    ASSERT_TRUE(taken);
+    const Json tome = unit_json("chaos_chaos_space_marines/legionaries.json",
+                                {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                                 {"Legionary w/ boltgun", 3, {"Boltgun", "Bolt pistol", "Close combat weapon"}},
+                                 {"Legionary w/ balefire tome", 1, {"Balefire tome", "Bolt pistol", "Close combat weapon"}}},
+                                30.0f);
+    Json scenario = small_battle({carnifex_json, termagants(50.0f)}, {tome});
+    scenario["points_limit"] = 2000;
+    scenario["first_turn"] = "B";
+    GameState gs = build(with_stock_rules(std::move(scenario), list, csm_strike_force()));
+    Unit& c = unit_with(gs, Side::A, "Carnifex");
+    row_at(c, 20, 20);
+    row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
+    const UnitId carnifex_id = c.id;
+    Unit& l = unit_with(gs, Side::B, "Aspiring Champion");
+    row_at(l, 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId shooter = l.id;
+    const std::uint32_t nodules = record_index(gs, "Null Nodules");
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    action::Shoot a{shooter, ShootingType::Normal, {}};
+    for (const Model& m : gs.find_unit(shooter)->models) {
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == "Balefire tome") a.shots.push_back(ShotDeclaration{m.id, i, 0, carnifex_id});
+        }
+    }
+    ASSERT_EQ(a.shots.size(), 1u);
+    (void)step(gs, a);
+    const Faces faces = [](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save) return 1;
+        if (k == RollKind::FeelNoPain) return 5;
+        return std::nullopt;
+    };
+    const int before = wounds_left(*gs.find_unit(carnifex_id));
+    const auto allocated = [](const GameState& g) { return window_at(g, WindowTiming::AttackAllocated, Side::A); };
+    drive(gs, allocated, faces);
+    (void)step(gs, action::DeclineStratagems{}, faces);  // the first attack
+    drive(gs, allocated, faces);
+    action::UseRule use;
+    for (const GameAction& x : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseRule>(&x);
+        if (u != nullptr && u->record == nodules) use = *u;
+    }
+    ASSERT_EQ(use.record, nodules);
+    (void)step(gs, use, faces);  // the second attack
+    drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Shooting; }, faces);
+    EXPECT_EQ(wounds_left(*gs.find_unit(carnifex_id)), before - 1);
 }
 
 // ==== [BLAST]'s fewer than five (24.04) and a selection taken up to N times ====
@@ -757,6 +824,88 @@ TEST(D174_EyeOfTheGods, ASecondUseOnTheSameCharacterAddsItsWoundOnce) {
     }
 }
 
+TEST(D174_EyeOfTheGods, ItsTargetIsOneCharacterModelOfTheUnit) {
+    // Codex on PR 125: Legionaries led by a Chaos Lord with a Master of Executions (19.01: a leader and a support
+    // unit) destroy a one-model Termagants unit: the stratagem is offered once per CHARACTER model, and its effect is
+    // the selected model's alone (19.04).
+    Json lord = chaos_lord();
+    lord["attached_to"] = 0;
+    lord.erase("formation");
+    Json moe = unit_json("chaos_chaos_space_marines/master_of_executions.json",
+                         {{"Master of Executions", 1, {"Axe of dismemberment", "Bolt pistol"}}}, 30.0f);
+    moe["attached_to"] = 0;
+    moe.erase("formation");
+    GameState gs = csm_battle("Pactbound Zealots", {legionaries(), lord, moe}, {termagants(10.0f), termagants(45.0f)});
+    Unit& unit = unit_with(gs, Side::A, "Chaos Lord");
+    ASSERT_EQ(unit.attached.size(), 2u);
+    row_at(unit, 20, 20, +1);
+    std::vector<UnitId> gants;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::B) gants.push_back(u.id);
+    }
+    ASSERT_EQ(gants.size(), 2u);
+    Unit& t = *gs.find_unit(gants[0]);
+    t.models.resize(1);
+    const Model& first = unit.models.front();
+    const float gap = first.base.diameter_mm / 2.0f + t.models.front().base.diameter_mm / 2.0f + in(0.3f);
+    t.models.front().position = Position{first.position.x, first.position.y - gap, 0.0f};
+    row_at(*gs.find_unit(gants[1]), 45, 40, +1);
+    const UnitId id = unit.id;
+    const auto model_of = [&gs, id](const std::string& type) -> const Model& {
+        for (const Model& m : gs.find_unit(id)->models) {
+            if (m.type_name == type) return m;
+        }
+        throw std::logic_error("no " + type);
+    };
+    const ModelId lord_id = model_of("Chaos Lord").id;
+    const ModelId moe_id = model_of("Master of Executions").id;
+    const Faces a_wins = [](RollKind k, Side s) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return s == Side::A ? 6 : 1;
+        if (k == RollKind::Save) return 1;
+        return std::nullopt;
+    };
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return eye_offered(g); }, a_wins, 3000);
+    ASSERT_TRUE(eye_offered(gs)) << pending_text(gs);
+    gs.command_points = {3, 3};
+    const Stratagem eye = stratagem_named(gs, Side::A, "EYE OF THE GODS");
+    const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, eye);
+    std::vector<ModelId> offered;
+    for (const action::UseStratagem& u : uses) {
+        ASSERT_TRUE(u.model.has_value());
+        offered.push_back(*u.model);
+    }
+    std::sort(offered.begin(), offered.end(), [](ModelId a, ModelId b) { return a.v < b.v; });
+    std::vector<ModelId> expected{lord_id, moe_id};
+    std::sort(expected.begin(), expected.end(), [](ModelId a, ModelId b) { return a.v < b.v; });
+    EXPECT_EQ(offered, expected);
+    // Without a model, or with a model that is no CHARACTER, the use is refused.
+    action::UseStratagem bare = uses.front();
+    bare.model.reset();
+    EXPECT_FALSE(validate_action(gs, Side::A, bare).ok());
+    action::UseStratagem legionary = uses.front();
+    legionary.model = model_of("Aspiring Champion").id;
+    EXPECT_FALSE(validate_action(gs, Side::A, legionary).ok());
+    const auto toughness = [&gs, id](ModelId m) {
+        const Unit& u = *gs.find_unit(id);
+        for (const Model& x : u.models) {
+            if (x.id == m) return model_toughness(gs, u, x).value;
+        }
+        return -1;
+    };
+    const int lord_t = toughness(lord_id);
+    const int moe_t = toughness(moe_id);
+    const int lord_w = model_of("Chaos Lord").characteristics.wounds;
+    const int moe_w = model_of("Master of Executions").characteristics.wounds;
+    const auto use = std::find_if(uses.begin(), uses.end(), [moe_id](const action::UseStratagem& u) { return u.model == moe_id; });
+    ASSERT_NE(use, uses.end());
+    (void)step(gs, *use);
+    EXPECT_EQ(toughness(moe_id), moe_t + 1);
+    EXPECT_EQ(toughness(lord_id), lord_t);
+    EXPECT_EQ(model_of("Master of Executions").characteristics.wounds, moe_w + 1);
+    EXPECT_EQ(model_of("Chaos Lord").characteristics.wounds, lord_w);
+}
+
 // ==== D174_Replay: tests/replays/m168_malign_sacrifice.json (army rules on, a rule that destroys its own model) ====
 
 namespace {
@@ -951,4 +1100,13 @@ TEST(D174_SingularPurpose, ProteanPurposeReplacesTheChoiceAndKeepsThePassiveFeel
             return x.unit == std::optional<UnitId>(norn) && x.name == "singular_purpose";
         }));
     EXPECT_EQ(entries, 1u);  // the replaced entry is gone
+}
+
+TEST(D174_FeelNoPain, AllocatedGrantsRoundTripAndAreOmittedWhenEmpty) {
+    // Codex on PR 125: the batch's allocation-time grants (JSON "allocated_grants", omitted when empty).
+    BatchInProgress b{1, 2, {}, std::nullopt, std::nullopt};
+    EXPECT_FALSE(Json(b).contains("allocated_grants"));
+    b.allocated_grants = {AllocatedGrant{7, 1}, AllocatedGrant{9, 3}};
+    EXPECT_EQ(Json(b).get<BatchInProgress>(), b);
+    EXPECT_EQ(Json(b).at("allocated_grants").size(), 2u);
 }

@@ -416,6 +416,11 @@ std::string target_words(const Json& t) {
     }
     // M150 (D-152): Overrun's "That TYRANIDS unit" (the unit about to consolidate).
     const bool that_unit = t.value("the_trigger_unit", false) || t.value("about_to_consolidate", false);
+    // M168 (D-174, Codex on PR 125): "one HERETIC ASTARTES CHARACTER model in that ... unit" (Eye of the Gods).
+    if (t.contains("model")) {
+        return "one " + unit_words(t.at("model"), "model") + " in " + (that_unit ? "that " : "one ") + unit_words(f) +
+               reserves + conditions;
+    }
     return (that_unit ? "that " : "one ") + unit_words(f) + reserves + conditions;
 }
 

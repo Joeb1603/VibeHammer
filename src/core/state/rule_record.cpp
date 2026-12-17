@@ -3610,7 +3610,7 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     only_keys(j, {"units", "the_trigger_unit", "targeted", "not_selected_to_shoot", "eligible_to_fight", "count",
                   "unengaged", "near_trigger_unit", "engaged_with", "about_to_consolidate", "away_in",
                   "was_eligible_to_fight", "hit", "in_reserves", "just_destroyed", "not_selected_to_fight",
-                  "wounded"},
+                  "wounded", "model"},
               where);
     RecordTarget t;
     if (!j.contains("units")) fail(where, "D-151: a TARGET names its units");
@@ -3636,6 +3636,12 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     flag("not_selected_to_fight", t.not_selected_to_fight);  // M168 (D-174)
     flag("wounded", t.wounded);                              // M168 (D-174)
     if (t.just_destroyed && !t.trigger_unit) fail(where, "D-174: \"just_destroyed\" is the trigger's unit (\"the_trigger_unit\")");
+    if (j.contains("model")) {  // M168 (D-174, Codex on PR 125): one model of the unit, selected with the stratagem
+        t.model = unit_filter(j.at("model"), where + " model", false, true);
+        if (t.model->friendly || t.model->reads_state() || !t.model->selected.empty()) {
+            fail(where, "D-174: a TARGET's \"model\" is of model keywords, types or \"bodyguard\"");
+        }
+    }
     if (j.contains("near_trigger_unit")) {
         t.near_trigger_unit = integer(j.at("near_trigger_unit"), "near_trigger_unit", where);  // M150 (D-152)
         if (t.near_trigger_unit < 1) fail(where, "D-152: a range is at least 1\"");
@@ -3671,6 +3677,10 @@ RecordTarget target_of(const Json& j, const std::string& where) {
                           t.not_selected_to_shoot || t.eligible_to_fight || t.was_eligible_to_fight ||
                           t.units.reads_state())) {
         fail(where, "D-171: a TARGET in Strategic Reserves is of keywords alone");
+    }
+    // M168 (D-174, Codex on PR 125): a model of one unit on the battlefield.
+    if (t.model && (t.up_to > 1 || t.in_reserves || t.just_destroyed)) {
+        fail(where, "D-174: a TARGET's \"model\" is a model of one unit on the battlefield");
     }
     return t;
 }

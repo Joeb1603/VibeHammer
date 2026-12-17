@@ -1207,6 +1207,10 @@ struct RecordTarget {
     // M165 (D-171): "in_reserves": true: units in Strategic Reserves (20.01), not on the battlefield ("One TYRANIDS unit
     // from your army that is in Reserves").
     bool in_reserves = false;
+    // M168 (D-174, Codex on PR 125): "model": a models filter (as an effect's "models"): one model of the unit of it is
+    // the TARGET, selected with the stratagem (UseStratagem::model; "One HERETIC ASTARTES CHARACTER model in that unit":
+    // Eye of the Gods), and the effect is that model's (19.04).
+    std::optional<RecordUnitFilter> model;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit

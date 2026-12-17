@@ -551,6 +551,10 @@ void to_json(Json& j, const BatchInProgress& v) {
     if (!v.feel_no_pain.empty()) j["feel_no_pain"] = v.feel_no_pain;  // D-106 (24.12): omitted when empty
     if (v.allocations_answered != 0) j["allocations_answered"] = v.allocations_answered;  // D-150: omitted when 0
     if (v.zero_damage) j["zero_damage"] = *v.zero_damage;  // D-150: omitted when absent
+    if (!v.allocated_grants.empty()) {  // D-174: omitted when empty
+        Json& a = j["allocated_grants"] = Json::array();
+        for (const AllocatedGrant& g : v.allocated_grants) a.push_back(Json{{"record", g.record}, {"step", g.step}});
+    }
 }
 void from_json(const Json& j, BatchInProgress& v) {
     j.at("batch").get_to(v.batch);
@@ -574,6 +578,12 @@ void from_json(const Json& j, BatchInProgress& v) {
     v.allocations_answered = j.value("allocations_answered", std::size_t{0});  // D-150
     v.zero_damage.reset();
     if (const auto it = j.find("zero_damage"); it != j.end() && !it->is_null()) v.zero_damage = it->get<std::size_t>();
+    v.allocated_grants.clear();
+    if (const auto it = j.find("allocated_grants"); it != j.end()) {  // D-174
+        for (const Json& g : *it) {
+            v.allocated_grants.push_back(AllocatedGrant{g.at("record").get<std::uint32_t>(), g.at("step").get<std::size_t>()});
+        }
+    }
 }
 
 void to_json(Json& j, const BatchRolls& v) {

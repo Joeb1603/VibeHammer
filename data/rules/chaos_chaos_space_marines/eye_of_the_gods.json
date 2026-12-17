@@ -35,7 +35,13 @@
         "EPIC HERO"
       ]
     },
-    "the_trigger_unit": true
+    "the_trigger_unit": true,
+    "model": {
+      "keywords": [
+        "HERETIC ASTARTES",
+        "CHARACTER"
+      ]
+    }
   },
   "effects": [
     {

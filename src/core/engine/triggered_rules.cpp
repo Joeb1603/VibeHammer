@@ -598,8 +598,12 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         // A new use replaces the entry still in force for the same subject (own decision); the core abilities the
         // replaced entry granted end with it (M158, D-164: a "selected" effect's selected units' too).
         const std::optional<UnitId> unit = entry_unit(state, r);
+        // M168 (D-174, Codex on PR 125): a stratagem's use on a TARGET model replaces only that model's entry.
+        const std::optional<RecordStratagem>& st = state.army_rules->records.at(r.record).stratagem;
+        const bool per_model = st && st->target.model;
         const auto replaced = [&](const ActiveRuleEffect& x) {
             if (x.side != r.side || x.unit != unit) return false;
+            if (per_model && x.record == r.record && x.models != r.models) return false;
             // M168 (D-174): and the entries of the rule it replaces (Protean Purpose's Singular Purpose), and its own.
             if (!e.replaces.empty() && (x.record == r.record || record_name(state, x.record) == e.replaces)) return true;
             return x.record == r.record && x.effect == r.effect;
@@ -2040,6 +2044,8 @@ void use_triggered_rule(GameState& state, Side side, const action::UseRule& a, E
         if (e.limit != RuleLimit::None) state.rule_uses.push_back(use_of(state, r));
         events.push_back(event::RuleUsed{record_name(state, r.record), side, r.unit});
         if (e.allocated_grant) {
+            // M168 (D-174, Codex on PR 125): from this attack on, not for those allocated before it in the batch.
+            state.flow.attack.value().current.value().allocated_grants.push_back(AllocatedGrant{r.record, w.batch});
             begin_effect(state, r, e);  // M168 (D-174): Null Nodules' Feel No Pain, for this attack's damage on
             return;
         }
@@ -2087,7 +2093,7 @@ bool reads_about(const RecordEffect& e) {
 }  // namespace
 
 bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std::vector<UnitId>& targets,
-                             std::optional<StratagemWindow> set_aside, Events&) {
+                             std::optional<StratagemWindow> set_aside, Events&, std::optional<ModelId> model) {
     const std::uint32_t ri = stratagem_record(s).value();
     const RuleRecord& rec = state.army_rules->records.at(ri);
     // M168 (D-174): the Deadly Demise whose moment it is is resolved without its D6 (Detonator, Corrosive Viscera).
@@ -2108,6 +2114,7 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
             // App 02.03.01: the improved effect holds only where its condition does (read as the stratagem is used).
             if (!e.if_in_aura.empty() && (u == nullptr || !in_rule_aura(state, side, e.if_in_aura, *u))) continue;
             TriggeredRule r{ri, ei, side, t, {}, {}};
+            if (model) r.models = {*model};  // M168 (D-174, Codex on PR 125): the TARGET model's (19.04)
             // M159 (D-165): its steps' "trigger" is the enemy unit its WHEN names (the window's unit).
             if (set_aside && set_aside->unit && reads_about(e)) r.about = set_aside->unit;
             if (set_aside) r.candidates = set_aside->hit;  // M165 (D-171): a has_shot WHEN's units hit, for a "hit" select

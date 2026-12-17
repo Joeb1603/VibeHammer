@@ -127,7 +127,9 @@ TEST(M168_Cards, EveryRecordOfM168IsWordedWithoutRawJson) {
           "that model's Deadly Demise needs no roll", "lost one or more wounds as a result of those attacks",
           "(instead of Singular Purpose)", "or one objective marker", "add 3\" to its Feed the Swarm range",
           // Codex on PR 125: Corrosive Viscera's WHEN, a listed phase with its own player.
-          "your opponent's Shooting phase or the Fight phase"}) {
+          "your opponent's Shooting phase or the Fight phase",
+          // Codex on PR 125: Eye of the Gods' TARGET model.
+          "one HERETIC ASTARTES CHARACTER model in that"}) {
         EXPECT_TRUE(has(lower(all), lower(words))) << words << "\n" << all;  // a sentence's first word capitalised
     }
 }
