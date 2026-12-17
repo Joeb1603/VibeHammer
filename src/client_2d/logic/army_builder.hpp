@@ -509,6 +509,10 @@ private:
     [[nodiscard]] const core::Datasheet* sheet_ptr(const std::string& unit_file) const;  // nullptr: doesn't load
     [[nodiscard]] const core::Catalogue* catalogue(core::Side side) const;  // the faction's (nullptr: none)
     [[nodiscard]] const std::vector<core::FactionIndexEntry>& index() const;
+    // M162/M168 (D-168, D-174): each unit's datasheet with the mark and the keywords its roster gives it (muster_sheet),
+    // as army_problems reads them (nullopt: doesn't load).
+    [[nodiscard]] std::vector<std::optional<core::Datasheet>> mustered_sheets(core::Side side,
+                                                                             const core::ArmyList& l) const;
     // The new problems a trial list has against the side's list (muster_problems of each): unit `unit`'s and the army's.
     [[nodiscard]] std::optional<std::string> trial_refusal(core::Side side, const core::ArmyList& trial,
                                                            std::size_t unit) const;

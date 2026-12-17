@@ -151,3 +151,35 @@ TEST(M168_Builder, MastersOfMisdirectionSelectsLegionariesAndGoesWithItsDetachme
     ASSERT_EQ(b.set_detachment(Side::A, "Deceptors", false), std::nullopt);
     for (const ArmyUnit& u : b.list(Side::A).units) EXPECT_TRUE(u.selected.empty());
 }
+
+TEST(M168_Builder, ATrygonSelectedAsACharacterIsOfferedAsTheWarlordAndAnEnhancementsBearer) {
+    // Codex on PR 125 (D-174): the Warlord and enhancement options read CHARACTER with the keywords the roster gives
+    // (Subterranean Assault's Keywords), as their refusals do; an unselected Trygon is offered neither.
+    ArmyBuilder b(repo_root());
+    b.set_battle_size(BattleSize::StrikeForce);
+    ASSERT_EQ(b.start_roster(Side::B), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::B, "Subterranean Assault", true), std::nullopt);
+    ASSERT_EQ(b.add_unit(Side::B, "data/units/library_tyranids/trygon.json"), std::nullopt);
+    ASSERT_EQ(b.add_unit(Side::B, "data/units/library_tyranids/trygon.json"), std::nullopt);
+    const std::size_t selected = b.list(Side::B).units.size() - 2;
+    const std::size_t other = selected + 1;
+    ASSERT_EQ(b.set_selected(Side::B, selected, "Keywords", true), std::nullopt);
+    const auto warlord_option = [&](std::size_t unit) -> std::optional<WarlordOptionView> {
+        for (const WarlordOptionView& o : b.warlord_options(Side::B)) {
+            if (o.unit == std::optional<std::size_t>(unit)) return o;
+        }
+        return std::nullopt;
+    };
+    const std::optional<WarlordOptionView> option = warlord_option(selected);
+    ASSERT_TRUE(option.has_value());
+    EXPECT_EQ(option->refusal, std::nullopt);
+    EXPECT_FALSE(warlord_option(other).has_value());
+    const auto bearer_options = [&](std::size_t unit) {
+        const std::vector<EnhancementOptionView> options = b.enhancement_options(Side::B, unit);
+        return std::count_if(options.begin(), options.end(), [](const EnhancementOptionView& o) {
+            return o.record && o.record->model == std::optional<std::string>("Trygon");
+        });
+    };
+    EXPECT_GT(bearer_options(selected), 0);
+    EXPECT_EQ(bearer_options(other), 0);
+}

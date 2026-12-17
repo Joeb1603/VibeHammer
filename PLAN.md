@@ -866,8 +866,10 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      (the generators of five that build their games from the stock lists' rules leave M168's rules out, D-174 section
      10). The behaviour tests found Neurocytes reading itself (fixed: the datasheet name, and a load check); the
      self-review found two bugs, fixed with tests (D-174 section 8), and Codex's first review five (Corrosive Viscera's
-     WHEN and 01.07, Brutal Attrition's dice, Singular Purpose's objective, the older replays; D-174 section 10). The
-     full `ctest`: 4,046 tests green (Linux, GCC Debug). The identity set: all 21 runs (the 14 with army rules off, and
+     WHEN and 01.07, Brutal Attrition's dice, Singular Purpose's objective, the older replays; D-174 section 10), its
+     second three (Protean Purpose keeping Singular Purpose's Feel No Pain, the builder's CHARACTER from the roster,
+     Broodguard Impulse after its TARGET's destruction; D-174 section 11). The full `ctest`: 4,049 tests green (Linux,
+     GCC Debug). The identity set: all 21 runs (the 14 with army rules off, and
      the 7 with army rules on: the stock lists, random armies and the matrix) line for line as the base binary's,
      decision times apart. The bot with army rules on (Release arena, Strike Force): the stock CSM list against the
      stock Tyranid list, two games with each side first, the Tyranids won all 4; random rosters of the two factions, 10

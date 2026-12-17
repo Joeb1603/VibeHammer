@@ -273,7 +273,11 @@ bool in_force(const GameState& state, const TriggeredRule& r) {
 
 // Whether triggered rule `r` can still be used (its subject on the battlefield, its limit not spent).
 bool usable(const GameState& state, const TriggeredRule& r) {
-    if (r.unit && !on_battlefield(state, *r.unit)) return false;
+    // Codex on PR 125 (D-174): a stratagem used on a unit just destroyed (Broodguard Impulse: "even though it was just
+    // destroyed") is resolved although its TARGET is no longer on the battlefield.
+    const std::optional<RecordStratagem>& st = state.army_rules->records.at(r.record).stratagem;
+    const bool just_destroyed = st && st->target.just_destroyed;
+    if (r.unit && !just_destroyed && !on_battlefield(state, *r.unit)) return false;
     // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
     // Soulforge's contract is invoked as the Dark Pact is made, not after it).
     const RecordEffect& e = effect_of(state, r);
@@ -1966,9 +1970,19 @@ void strip_ended_grants(GameState& state, const std::vector<ActiveRuleEffect>& e
                     });
                 });
             };
+            // Codex on PR 125 (D-174): only a grant the ended entry's effect writes ends with it; another effect's of the
+            // same record stays (Singular Purpose's passive Feel No Pain, when Protean Purpose replaces its choice).
+            const auto from_ended_effect = [&](const GrantedRule& g) {
+                if (g.effect && *g.effect != x.effect) return false;
+                return std::any_of(e->blocks.begin(), e->blocks.end(), [&g](const RecordBlock& b) {
+                    const auto* gr = std::get_if<RecordGrant>(&b);
+                    if (gr == nullptr) return false;
+                    return g.ability ? gr->core_ability == g.ability : !g.keyword.empty() && gr->keyword == g.keyword;
+                });
+            };
             const auto strip = [&](Model& m) {
                 std::erase_if(m.granted, [&](const GrantedRule& g) {
-                    if (g.record != x.record) return false;
+                    if (g.record != x.record || !from_ended_effect(g)) return false;
                     if (g.ability) return !still_granted(x.record, *u, m, *g.ability);
                     return keywords && !g.keyword.empty() && !keyword_still(*u, g.keyword);
                 });

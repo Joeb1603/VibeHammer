@@ -1581,24 +1581,32 @@ std::vector<SelectionOptionView> ArmyBuilder::selection_options(Side side, std::
     return out;
 }
 
+std::vector<std::optional<core::Datasheet>> ArmyBuilder::mustered_sheets(Side side, const core::ArmyList& l) const {
+    // M162 (D-168): each datasheet with the mark its unit gained (as army_problems reads it); M168 (D-174): and the
+    // keywords a detachment rule gives it.
+    std::vector<const core::Datasheet*> own;
+    for (const core::ArmyUnit& u : l.units) own.push_back(sheet_ptr(u.unit_file));
+    const std::vector<const core::RecordMuster*> parts = core::roster_muster(faction(side), l);
+    std::vector<std::optional<core::Datasheet>> out;
+    out.reserve(l.units.size());
+    for (std::size_t i = 0; i < l.units.size(); ++i) {
+        if (own[i] == nullptr) {
+            out.emplace_back(std::nullopt);
+        } else {
+            out.emplace_back(core::muster_sheet(*own[i], l.units[i], core::muster_gains(parts, l, i, own)));
+        }
+    }
+    return out;
+}
+
 std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::ArmyList& trial, std::size_t unit) const {
     const core::Catalogue* c = catalogue(side);
     if (c == nullptr) return std::nullopt;
     const auto muster = [&](const core::ArmyList& l) {
-        // M162 (D-168): each datasheet with the mark its unit gained (as army_problems reads it); M168 (D-174): and the
-        // keywords a detachment rule gives it.
-        std::vector<const core::Datasheet*> own;
-        for (const core::ArmyUnit& u : l.units) own.push_back(sheet_ptr(u.unit_file));
-        const std::vector<const core::RecordMuster*> parts = core::roster_muster(faction(side), l);
-        std::vector<core::Datasheet> marked;
-        marked.reserve(l.units.size());
-        for (std::size_t i = 0; i < l.units.size(); ++i) {
-            marked.push_back(own[i] != nullptr ? core::muster_sheet(*own[i], l.units[i], core::muster_gains(parts, l, i, own))
-                                               : core::Datasheet{});
-        }
+        const std::vector<std::optional<core::Datasheet>> marked = mustered_sheets(side, l);
         std::vector<const core::Datasheet*> sheets;
-        for (std::size_t i = 0; i < l.units.size(); ++i) sheets.push_back(own[i] != nullptr ? &marked[i] : nullptr);
-        return core::muster_problems(l, *c, sheets, parts);
+        for (const std::optional<core::Datasheet>& m : marked) sheets.push_back(m ? &*m : nullptr);
+        return core::muster_problems(l, *c, sheets, core::roster_muster(faction(side), l));
     };
     const std::vector<core::ArmyProblem> before = muster(list(side));
     const std::vector<core::ArmyProblem> after = muster(trial);
@@ -1668,8 +1676,11 @@ std::vector<WarlordOptionView> ArmyBuilder::warlord_options(Side side) const {
     const core::Catalogue* c = catalogue(side);
     const core::MusterRule* rule = c != nullptr ? core::muster_rule(*c, l.roster->army_faction) : nullptr;
     const bool any_model = rule != nullptr && rule->warlord_without_character;
+    // Codex on PR 125 (D-174): CHARACTER read with the keywords the roster gives (a selected CHARACTER, Subterranean
+    // Assault's Keywords), as the refusal reads it.
+    const std::vector<std::optional<core::Datasheet>> mustered = mustered_sheets(side, l);
     for (std::size_t i = 0; i < l.units.size(); ++i) {
-        const core::Datasheet* sheet = sheet_ptr(l.units[i].unit_file);
+        const core::Datasheet* sheet = mustered[i] ? &*mustered[i] : nullptr;
         if (sheet == nullptr) continue;
         if (any_model) {
             if (!has_keyword(core::offered_faction_keywords(*c, l.units[i].unit_file, *sheet), rule->army_faction)) {
@@ -1703,8 +1714,10 @@ std::vector<EnhancementOptionView> ArmyBuilder::enhancement_options(Side side, s
     const core::ArmyList& l = list(side);
     const core::Catalogue* c = catalogue(side);
     if (!l.roster || c == nullptr || unit >= l.units.size()) return out;
-    const core::Datasheet* sheet = sheet_ptr(l.units[unit].unit_file);
-    if (sheet == nullptr) return out;
+    // Codex on PR 125 (D-174): CHARACTER read with the keywords the roster gives (a selected CHARACTER), as the
+    // refusal reads it.
+    const std::optional<core::Datasheet> sheet = mustered_sheets(side, l)[unit];
+    if (!sheet) return out;
     const bool character = has_keyword(sheet->keywords, "Character");
     out.push_back(EnhancementOptionView{std::nullopt, "No enhancement", 0, false, {}, std::nullopt,
                                         !l.units[unit].enhancement});
