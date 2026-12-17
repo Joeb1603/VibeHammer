@@ -11,7 +11,8 @@
       "when": {
         "on": "has_shot",
         "phase": "shooting",
-        "player": "self"
+        "player": "self",
+        "bearer": true
       },
       "who": "selected",
       "for": "until_end_of_opponents_next_turn",
