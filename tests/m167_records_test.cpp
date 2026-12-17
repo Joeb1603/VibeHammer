@@ -467,6 +467,89 @@ TEST(AR_MischiefMakers, AnEnemyUnitEngagedWithTheNurglingsHitsMinusOneInMelee) {
     EXPECT_EQ(rules.front().side, Side::A);
 }
 
+// ==== Codex round 1 (D-173 section 8): psychic mortal wounds, one roll or test per enemy unit ====
+
+// Every mortal wounds step of a record whose source is a Psychic ability, anywhere in its effects.
+void psychic_mortal_wounds(const Json& j, int& found, std::vector<std::string>& not_psychic) {
+    if (j.is_object()) {
+        if (j.contains("mortal_wounds") && j.at("mortal_wounds").is_object()) {
+            ++found;
+            if (j.at("mortal_wounds").value("psychic", false) != true) not_psychic.push_back(j.at("mortal_wounds").dump());
+        }
+        for (const auto& [k, v] : j.items()) psychic_mortal_wounds(v, found, not_psychic);
+    } else if (j.is_array()) {
+        for (const Json& v : j) psychic_mortal_wounds(v, found, not_psychic);
+    }
+}
+
+TEST(AR_XiratpsSorcerousBarrages, EveryPsychicAbilitysMortalWoundsArePsychicAttacks) {
+    // 22.03: "If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted
+    // by a psychic attack" (the PSYKER's own on a 1 too).
+    for (const char* file : {"xiratps_sorcerous_barrages", "warp_storms", "horrible_fascination", "death_hex"}) {
+        int found = 0;
+        std::vector<std::string> not_psychic;
+        psychic_mortal_wounds(record_json(file).at("effects"), found, not_psychic);
+        EXPECT_GT(found, 0) << file;
+        EXPECT_TRUE(not_psychic.empty()) << file << ": " << not_psychic.size();
+    }
+    const RuleRecord r = parsed("xiratps_sorcerous_barrages");
+    const auto& roll = std::get<RecordRollStep>(r.effects.front().steps.front());
+    for (const RecordTableRow& row : roll.table) {
+        if (row.mortal_wounds) EXPECT_TRUE(row.mortal_wounds->psychic);
+    }
+}
+
+std::vector<Unit*> units_named(GameState& gs, Side side, const std::string& name) {
+    std::vector<Unit*> out;
+    for (Unit& u : gs.units) {
+        if (u.side == side && u.name == name) out.push_back(&u);
+    }
+    return out;
+}
+
+TEST(AR_HorrifyingBeauty, OneTestForEachEnemyUnitHoweverManyDaemonetteUnitsAreEngagedWithIt) {
+    const Json d = sheet_unit("chaos_chaos_daemons_library/daemonettes.json", 12.0f);
+    GameState gs = at(battle({d, sheet_unit("chaos_chaos_daemons_library/daemonettes.json", 34.0f)}), Stage::Fight, Side::B);
+    const std::uint32_t rec = attached_to(gs, "horrifying_beauty", "chaos_chaos_daemons_library/daemonettes.json");
+    const std::vector<Unit*> daemonettes = units_named(gs, Side::A, "Daemonettes");
+    ASSERT_EQ(daemonettes.size(), 2u);
+    Unit& gaunts = unit_with(gs, Side::B, "Termagants");
+    wh40k::test::monsters::place_rank(*daemonettes[0], 14.0f, 10.0f);
+    wh40k::test::monsters::place_rank(*daemonettes[1], 34.0f, 10.0f);
+    wh40k::test::monsters::place_rank(gaunts, 34.0f, 11.5f);  // engaged with the second unit only
+    detail::Trigger t;
+    t.kind = RecordTrigger::StartOfPhase;
+    // "one or more units from your army with this ability": one rule for the army, not one per Daemonettes unit.
+    EXPECT_EQ(fired(gs, t, rec).size(), 1u);
+    const auto& test = std::get<RecordTest>(gs.army_rules->records[rec].effects.front().steps.front());
+    ASSERT_EQ(test.units, RecordUnits::Filter);
+    EXPECT_TRUE(record_unit_matches(gs, test.filter, Side::A, gaunts));  // engaged with either unit with the ability
+    wh40k::test::monsters::place_rank(gaunts, 34.0f, 20.0f);
+    EXPECT_FALSE(record_unit_matches(gs, test.filter, Side::A, gaunts));
+}
+
+TEST(AR_WarpStorms, OneRollForEachEnemyUnitHoweverManyAbominantsAreWithin9Inches) {
+    const Json k = sheet_unit("chaos_chaos_knights_library/knight_abominant.json", 12.0f);
+    GameState gs = at(battle({k, sheet_unit("chaos_chaos_knights_library/knight_abominant.json", 36.0f)}), Stage::EndOfMovementPhase, Side::A);
+    const std::uint32_t rec = attached_to(gs, "warp_storms", "chaos_chaos_knights_library/knight_abominant.json");
+    const std::vector<Unit*> knights = units_named(gs, Side::A, "Knight Abominant");
+    ASSERT_EQ(knights.size(), 2u);
+    Unit& gaunts = unit_with(gs, Side::B, "Termagants");
+    knights[0]->models.front().position = Position{wh40k::test::in(10.0f), wh40k::test::in(10.0f), 0.0f};
+    knights[1]->models.front().position = Position{wh40k::test::in(34.0f), wh40k::test::in(10.0f), 0.0f};
+    wh40k::test::monsters::place_rank(gaunts, 34.0f, 20.0f);  // within 9" of the second knight only
+    detail::Trigger t;
+    t.kind = RecordTrigger::EndOfPhase;
+    EXPECT_EQ(fired(gs, t, rec).size(), 1u);
+    const auto& roll = std::get<RecordRollStep>(gs.army_rules->records[rec].effects.front().steps.front());
+    ASSERT_EQ(roll.units, RecordUnits::Filter);
+    EXPECT_TRUE(record_unit_matches(gs, roll.filter, Side::A, gaunts));
+    ASSERT_TRUE(roll.success.has_value());
+    EXPECT_TRUE(roll.success->psychic);
+    wh40k::test::monsters::place_rank(gaunts, 34.0f, 30.0f);
+    EXPECT_FALSE(record_unit_matches(gs, roll.filter, Side::A, gaunts));
+}
+
 // ==== Each record attaches to its datasheet's unit in a Chaos Space Marines army (AR_<Rule>) ====
 
 TEST(AR_DisciplesOfBelakor, IsNotInPlayInAChaosSpaceMarinesArmy) {

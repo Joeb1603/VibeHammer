@@ -11,7 +11,8 @@
       "when": {
         "on": "end_of_phase",
         "phase": "movement",
-        "player": "self"
+        "player": "self",
+        "one_or_more": true
       },
       "who": "this_model",
       "do": [
@@ -20,12 +21,19 @@
             "on": 3,
             "units": {
               "side": "enemy",
-              "within_in": 9
+              "near": {
+                "within_in": 9,
+                "units": {
+                  "side": "friendly",
+                  "has_ability": "Warp Storms (Psychic)"
+                }
+              }
             },
             "do": [
               {
                 "mortal_wounds": {
-                  "dice": "D3"
+                  "dice": "D3",
+                  "psychic": true
                 }
               }
             ]
