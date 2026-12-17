@@ -1653,15 +1653,20 @@ RecordUnits units_of(const Json& j, RecordUnitFilter& filter, const std::string&
 // M159 (D-165): a step's "from": "trigger" (its filter measured from the trigger's unit).
 RecordFrom from_of(const Json& b, const std::string& at) {
     if (!b.is_object() || !b.contains("from")) return RecordFrom::Rule;
-    if (b.at("from") != "trigger") fail(at, "D-165: \"from\" is \"trigger\" (absent: the rule's unit)");
+    if (b.at("from") == "unit") return RecordFrom::Unit;  // M167 (D-173 section 11)
+    if (b.at("from") != "trigger") {
+        fail(at, "D-165: \"from\" is \"trigger\" or \"unit\" (D-173; absent: the rule's own models)");
+    }
     return RecordFrom::Trigger;
 }
 
 // M159 (D-165): a filter measured from a unit needs a measure ("from" goes with one).
 void check_from(RecordFrom from, RecordUnits units, const RecordUnitFilter& f, const std::string& at) {
-    if (from != RecordFrom::Trigger) return;
+    if (from == RecordFrom::Rule) return;
     if (units != RecordUnits::Filter || (f.within_in == 0 && !f.visible && !f.engaged)) {
-        fail(at, "D-165: \"from\": \"trigger\" measures a filter's \"within_in\", \"visible\" or \"engaged\"");
+        fail(at, from == RecordFrom::Trigger
+                     ? "D-165: \"from\": \"trigger\" measures a filter's \"within_in\", \"visible\" or \"engaged\""
+                     : "D-173: \"from\": \"unit\" measures a filter's \"within_in\", \"visible\" or \"engaged\"");
     }
 }
 
@@ -1769,8 +1774,9 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         }
         x.units = owned_filter(units, at + " units", true, true);  // M159 (D-165): "engaged" and "own" too
         x.from = from_of(b, at);
-        if (x.from == RecordFrom::Trigger && (x.hit || (x.units.within_in == 0 && !x.units.visible && !x.units.engaged))) {
-            fail(at, "D-165: \"from\": \"trigger\" measures a selection's \"within_in\", \"visible\" or \"engaged\"");
+        if (x.from != RecordFrom::Rule && (x.hit || (x.units.within_in == 0 && !x.units.visible && !x.units.engaged))) {
+            fail(at, std::string(x.from == RecordFrom::Trigger ? "D-165: \"from\": \"trigger\"" : "D-173: \"from\": \"unit\"") +
+                         " measures a selection's \"within_in\", \"visible\" or \"engaged\"");
         }
         if (!x.hit && x.units.friendly == std::nullopt) fail(at, "D-150: a selection names the side of its units");
         if (x.targets && x.units.friendly != std::optional<bool>(false)) {

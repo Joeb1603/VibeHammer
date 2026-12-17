@@ -458,7 +458,8 @@ Grinders' Damaged, Murderlust, Xirat'p's Sorcerous Barrages), with the forms the
 detachment rules BSData links as shared rules), a shared rule that is each datasheet's own (`"any_army_faction"`), a
 stated cost multiplied (Striding Colossus, `stated_cost`), the units hit by attacks made with named weapons
 (`"select"`'s `"weapons"`), an enemy unit engaged with friendly units and the enemy unit selected to fight as the
-subject, and a core ability granted to the unit while led; saves and replays keep format 8. The finished milestones are
+subject, a core ability granted to the unit while led, and a step measured from the whole attached unit (`"from": "unit"`); saves
+and replays keep format 8. The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1013,7 +1014,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `core/rules/record_stratagems.hpp`, read by every cost check in `engine/stratagems.cpp` and
   `faction_stratagem_problem`), `RecordSelect::weapons` (`Trigger::hit_profiles`, filled in `engine/attack_flow.cpp`'s
   has_shot trigger, read by `triggered_rules`), and a selected_to_fight trigger of enemy units (`triggered_rules`: the
-  enemy unit is the trigger's `about`). Read a stratagem's cost for a use through `stated_cost`, never its
+  enemy unit is the trigger's `about`), and a step's `RecordFrom::Unit` (`measured_unit`, every model of the rule's
+  unit). Read a stratagem's cost for a use through `stated_cost`, never its
   stated CP alone; a rule of another faction's army is `"not_in_play"`, never a record with effects.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
