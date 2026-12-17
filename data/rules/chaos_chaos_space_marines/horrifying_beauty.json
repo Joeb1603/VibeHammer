@@ -11,7 +11,8 @@
       "when": {
         "on": "start_of_phase",
         "phase": "fight",
-        "player": "any"
+        "player": "any",
+        "one_or_more": true
       },
       "who": "unit",
       "do": [
@@ -20,7 +21,13 @@
             "kind": "battle_shock",
             "units": {
               "side": "enemy",
-              "engaged": true
+              "near": {
+                "engaged": true,
+                "units": {
+                  "side": "friendly",
+                  "has_ability": "Horrifying Beauty "
+                }
+              }
             },
             "modifiers": [
               {
