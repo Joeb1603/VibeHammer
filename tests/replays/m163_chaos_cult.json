@@ -235,8 +235,8 @@
                 "name": "SELFLESS DEMISE"
               },
               "name": "SELFLESS DEMISE",
-              "reason": "D-148: by its record",
-              "status": "record"
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
             },
             {
               "hash": "fnv1a64:0ce6719bc131f05e",
@@ -688,10 +688,6 @@
             "side": "A"
           },
           {
-            "record": 7,
-            "side": "A"
-          },
-          {
             "models": [
               11,
               12,
@@ -704,9 +700,13 @@
               19,
               20
             ],
-            "record": 12,
+            "record": 11,
             "side": "B",
             "unit": 2
+          },
+          {
+            "record": 14,
+            "side": "B"
           },
           {
             "record": 15,
@@ -733,10 +733,6 @@
             "side": "B"
           },
           {
-            "record": 21,
-            "side": "B"
-          },
-          {
             "models": [
               11,
               12,
@@ -749,7 +745,7 @@
               19,
               20
             ],
-            "record": 22,
+            "record": 21,
             "side": "B",
             "unit": 2
           }
@@ -1132,55 +1128,6 @@
               "on": "shoot_step",
               "phase": "shooting",
               "player": "self"
-            }
-          },
-          {
-            "cp": 1,
-            "effects": [
-              {
-                "do": [
-                  {
-                    "retaliate": {
-                      "per": "model_destroyed"
-                    }
-                  }
-                ],
-                "for": "attacks"
-              },
-              {
-                "do": [
-                  {
-                    "pool": {
-                      "on": 6,
-                      "per": "counted",
-                      "units": "trigger"
-                    }
-                  }
-                ],
-                "retaliation": true
-              }
-            ],
-            "kind": "vibehammer-army-rule",
-            "source": {
-              "hash": "fnv1a64:3e88270520c21dbe",
-              "kind": "stratagem",
-              "wahapedia": "000008982003"
-            },
-            "target": {
-              "targeted": true,
-              "units": {
-                "keywords": [
-                  "DAMNED"
-                ],
-                "side": "friendly"
-              }
-            },
-            "when": {
-              "on": "targets_selected",
-              "phase": "fight",
-              "units": {
-                "side": "enemy"
-              }
             }
           },
           {

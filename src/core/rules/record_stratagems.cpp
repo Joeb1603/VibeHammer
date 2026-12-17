@@ -48,16 +48,23 @@ bool phase_is(RecordPhase p, Stage stage) {
     return false;
 }
 
-bool phases_match(const RecordOn& o, Stage stage) {
-    if (o.phases.empty()) return phase_is(o.phase, stage);
-    return std::any_of(o.phases.begin(), o.phases.end(), [stage](RecordPhase p) { return phase_is(p, stage); });
-}
-
 bool player_is(RecordPlayer p, Side side, Side turn) {
     switch (p) {
         case RecordPlayer::Any: return true;
         case RecordPlayer::Self: return side == turn;
         case RecordPlayer::Opponent: return side != turn;
+    }
+    return false;
+}
+
+// The WHEN's phase and player: one of its listed phases with that phase's player (M168, D-174: a listed phase's own,
+// else the WHEN's).
+bool phase_and_player_match(const RecordOn& o, Stage stage, Side side, Side turn) {
+    if (o.phases.empty()) return phase_is(o.phase, stage) && player_is(o.player, side, turn);
+    for (std::size_t i = 0; i < o.phases.size(); ++i) {
+        const RecordPlayer p = i < o.phase_players.size() && o.phase_players[i] != RecordPlayer::Any ? o.phase_players[i]
+                                                                                                      : o.player;
+        if (phase_is(o.phases[i], stage) && player_is(p, side, turn)) return true;
     }
     return false;
 }
@@ -227,7 +234,7 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
                             [&](RecordTrigger t) { return moment.timing == trigger_timing(t); })) {
         return when;
     }
-    if (!phases_match(o, state.flow.stage) || !player_is(o.player, side, turn_of(state))) return when;
+    if (!phase_and_player_match(o, state.flow.stage, side, turn_of(state))) return when;
     if (o.units) {
         const Unit* u = moment.unit ? find_unit_anywhere(state, *moment.unit) : nullptr;
         if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
@@ -280,7 +287,8 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
                " this phase";
     }
-    if (u->battle_shocked && !t.just_destroyed) {
+    // M168 (D-174, Codex on PR 125): "even though it was just destroyed" waives only the destruction: 01.07 holds.
+    if (u->battle_shocked) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
     const std::string not_target = "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET";

@@ -1039,7 +1039,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   a heal's `counted_on`), `RecordFrom::Victim` (`window_last_model`), `RecordMortalWounds::model`, a roll step's
   `option_dice` (`kOptionSet`, `option_set_holds`), `RecordSurgeStep`, `RecordDestroyModel` (`destroy_candidates`,
   `destroy_model_progress`), `RecordTally` / `RecordTallyCp`, `RecordEffect::replaces`, the targets `just_destroyed`,
-  `not_selected_to_fight` and `wounded` (`note_wounded`), and the hand-written `kDetachmentListed` (inert). A detachment
+  `not_selected_to_fight` and `wounded` (`note_wounded`), a listed phase's own player (`RecordOn::phase_players`, read by
+  `phase_and_player_match`), one name per effect for its choice and selection (an entry keeps one), and the hand-written
+  `kDetachmentListed` (inert). A detachment
   rule's other muster parts are `RecordMuster` (`RuleRecord::muster`: `"name"`, `"keywords"`, `"warlord"`, `"select"`),
   read by `roster_muster`, `muster_gains`, `muster_sheet`, `muster_warlord_allowed`, `selection_options` and
   `selection_problems` (`core/data/muster.hpp`), `ArmyUnit::selected` (format 2's `"selected"`) and the scenario's unit

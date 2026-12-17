@@ -739,6 +739,9 @@ struct RecordOn {
     std::vector<std::string> weapons;
     RecordPhase phase = RecordPhase::Any;
     std::vector<RecordPhase> phases;  // M149 (D-151): "phase" as a list (any of them); empty: `phase`
+    // M168 (D-174, Codex on PR 125): each listed phase's player (Any: `player`'s), an element {"phase", "player"}
+    // ("Your opponent's Shooting phase or the Fight phase": Corrosive Viscera's trigger is no enemy unit's).
+    std::vector<RecordPlayer> phase_players;
     RecordPlayer player = RecordPlayer::Any;
     int round = 0;                           // start_of_battle_round: 0 each
     std::string rule;                        // rule_used: the rule's name

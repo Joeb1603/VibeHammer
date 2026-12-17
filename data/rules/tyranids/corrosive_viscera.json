@@ -9,7 +9,10 @@
   "when": {
     "on": "deadly_demise",
     "phase": [
-      "shooting",
+      {
+        "phase": "shooting",
+        "player": "opponent"
+      },
       "fight"
     ],
     "units": {

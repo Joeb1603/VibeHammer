@@ -48,6 +48,8 @@
 
 using namespace wh40k::core;
 using wh40k::test::attack_profile;
+using wh40k::test::m168_rule_names;
+using wh40k::test::without_records;
 using wh40k::test::build;
 using wh40k::test::csm_strike_force;
 using wh40k::test::in;
@@ -1259,7 +1261,9 @@ action::Shoot fire(const GameState& gs, UnitId shooter, const std::string& weapo
 
 // Pactbound Zealots with the stock CSM list's records: CHAOS UNDIVIDED Legionaries 15" from ten Termagants, seed 162.
 GameState m162_initial() {
-    GameState gs = battle("Pactbound Zealots", {with(legionaries(), "mark", "CHAOS UNDIVIDED")});
+    // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
+    GameState gs = build(without_records(battle_json("Pactbound Zealots", {with(legionaries(), "mark", "CHAOS UNDIVIDED")}),
+                                         m168_rule_names()));
     row_at(unit_with(gs, Side::B, "Termagants"), 20, 30, +1);
     row_at(unit_with(gs, Side::A, "Aspiring Champion"), 20, 14, -1);
     gs.dice.seed = 162;

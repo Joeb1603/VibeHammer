@@ -356,13 +356,19 @@ namespace {
 
 // Side B's Fight phase (its turn, battle round 1): five Termagants 0.5" from five Legionaries (Fellhammer Siege-host),
 // a second Termagants unit far away; side B selects the first Termagants to fight.
-GameState termagants_fight(bool use) {
-    GameState gs = csm_battle("Fellhammer Siege-host", {legionaries()}, {termagants(10.0f), termagants(40.0f)}, Side::B);
+// With `legion_models` fewer than five, the Legionaries keep that many (the Aspiring Champion first) and a Chaos Lord of
+// side A stands far away, so that their destruction doesn't end the battle.
+GameState termagants_fight(bool use, std::size_t legion_models = 5) {
+    std::vector<Json> a{legionaries()};
+    if (legion_models < 5) a.push_back(chaos_lord(50.0f));
+    GameState gs = csm_battle("Fellhammer Siege-host", a, {termagants(10.0f), termagants(40.0f)}, Side::B);
     Unit& t = unit_with(gs, Side::B, "Termagants");
     t.models.resize(5);
     row_at(t, 20, 30, +1);
     Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    l.models.resize(legion_models);
     row_below(l, t.models.front(), 0.5f);
+    if (legion_models < 5) row_at(unit_with(gs, Side::A, "Chaos Lord"), 50, 4);
     for (Unit& u : gs.units) {
         if (u.side == Side::B && u.id != t.id) row_at(u, 45, 40, +1);
     }
@@ -418,6 +424,22 @@ TEST(D174_Retaliation, BrutalAttritionsDiceAreMortalWoundsOnTheAttackingUnit) {
     EXPECT_TRUE(gs.flow.retaliations.empty());
 }
 
+TEST(D174_Retaliation, OnlyTheAttacksAllocatedCountNotThoseLostOnceTheUnitIsDestroyed) {
+    // Codex on PR 125 (05.04): the Aspiring Champion alone (2 W): the first two of the five Termagants' attacks
+    // destroy it and the other three are lost, never allocated: two dice (both 6s), two mortal wounds.
+    GameState gs = termagants_fight(true, 1);
+    const UnitId gants = unit_with(gs, Side::B, "Termagants").id;
+    const UnitId legion = unit_with(gs, Side::A, "Aspiring Champion").id;
+    const std::vector<GameEvent> events = drive(gs, [](const GameState& g) {
+        return phase_of(g.flow.stage) != Phase::Fight || deciding<decision::SelectUnitToFight>(g, Side::A);
+    }, termagants_wound(6));
+    const Unit* l = find_unit_anywhere(gs, legion);
+    EXPECT_TRUE(l == nullptr || is_destroyed(*l));
+    EXPECT_FALSE(events_of<event::MortalWoundsInflicted>(events).empty());
+    EXPECT_EQ(gs.find_unit(gants)->models.size(), 3u);  // five dice before the fix: all five destroyed
+    EXPECT_TRUE(gs.flow.retaliations.empty());
+}
+
 TEST(D174_Retaliation, ItsDiceFailingOrTheStratagemDeclinedNoMortalWounds) {
     for (const bool use : {true, false}) {
         SCOPED_TRACE(use);
@@ -439,8 +461,9 @@ namespace {
 // Legionaries shoot their boltguns at it, every hit and wound a 6 and the save a 1, until the Carnifex is destroyed and
 // side A's window before its Deadly Demise opens (or the D6 is due).
 // With `carnifexes` 2 the first is left with 1 wound and only one Legionary shoots (two boltgun shots): the first
-// Carnifex is destroyed, the second loses 1 wound and its unit stays on the battlefield.
-GameState carnifex_destroyed(int carnifexes = 1) {
+// Carnifex is destroyed, the second loses 1 wound and its unit stays on the battlefield. With `shocked` the Carnifex
+// unit is battle-shocked (01.07).
+GameState carnifex_destroyed(int carnifexes = 1, bool shocked = false) {
     // A second unit of side A far away, so that the Carnifex's destruction doesn't end the battle.
     GameState gs = tyranid_battle("Crusher Stampede", {carnifex(30.0f, carnifexes), termagants(50.0f)}, {legionaries()},
                                   Side::B);
@@ -453,6 +476,7 @@ GameState carnifex_destroyed(int carnifexes = 1) {
     start_game_paced(gs);
     drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
     gs.command_points = {3, 3};
+    unit_with(gs, Side::A, "Carnifex").battle_shocked = shocked;
     const Unit& shooter = unit_with(gs, Side::B, "Aspiring Champion");
     action::Shoot a{shooter.id, ShootingType::Normal, {}};
     for (const Model& m : shooter.models) {
@@ -518,6 +542,36 @@ TEST(D174_DeadlyDemise, CorrosiveVisceraTargetsAModelWhoseUnitIsStillOnTheBattle
         events.insert(events.end(), e.begin(), e.end());
     }
     EXPECT_EQ(wounds_left(*gs.find_unit(legion)), before - 1);
+}
+
+TEST(D174_DeadlyDemise, ABattleShockedUnitIsNoTargetEvenForAModelJustDestroyed) {
+    // Codex on PR 125 (01.07): "even though it was just destroyed" waives only the destruction: no window, the D6.
+    for (const int carnifexes : {1, 2}) {
+        SCOPED_TRACE(carnifexes);
+        GameState gs = carnifex_destroyed(carnifexes, true);
+        EXPECT_FALSE(window_at(gs, WindowTiming::BeforeDeadlyDemise, Side::A)) << pending_text(gs);
+        EXPECT_TRUE(roll_pending(gs) && roll_dice_info(gs)->roll == RollKind::DeadlyDemise) << pending_text(gs);
+    }
+}
+
+TEST(D174_DeadlyDemise, CorrosiveVisceraIsYourOpponentsShootingPhaseOrTheFightPhase) {
+    // Codex on PR 125: its WHEN's Shooting phase is the opponent's (a listed phase's own player); the Fight phase either.
+    GameState gs = tyranid_battle("Crusher Stampede", {carnifex(30.0f), termagants(50.0f)}, {legionaries()});
+    const Stratagem viscera = stratagem_named(gs, Side::A, "CORROSIVE VISCERA");
+    StratagemMoment m;
+    m.timing = WindowTiming::BeforeDeadlyDemise;
+    m.unit = unit_with(gs, Side::A, "Carnifex").id;
+    const auto when_in = [&](Stage stage, Side turn) {
+        gs.flow.stage = stage;
+        gs.flow.battle_round = 1;
+        gs.flow.turn_in_round = turn == gs.first_turn ? 0 : 1;
+        return faction_when_problem(gs, Side::A, viscera, m);
+    };
+    EXPECT_TRUE(when_in(Stage::Shoot, Side::A).has_value());  // its own Shooting phase: not
+    EXPECT_EQ(when_in(Stage::Shoot, Side::B), std::nullopt);
+    EXPECT_EQ(when_in(Stage::Fight, Side::A), std::nullopt);
+    EXPECT_EQ(when_in(Stage::Fight, Side::B), std::nullopt);
+    EXPECT_TRUE(when_in(Stage::Charge, Side::B).has_value());
 }
 
 TEST(D174_DeadlyDemise, DeclinedTheD6IsRolledAsBefore) {
@@ -740,4 +794,66 @@ TEST(D174_Replay, DISABLED_RegenerateM168Replay) {
     replay.expect = replay_expectation(r.final_state);
     std::printf("steps %zu\n", replay.steps.size());
     save_replay(replay, m168_path());
+}
+
+// ==== Singular Purpose's objective marker (Codex on PR 125) ====
+
+namespace {
+
+// The Norn Assimilator on an objective marker ("Under the Norn"), another marker far away ("Far"), five Legionaries
+// far off; started and driven to Singular Purpose's choice at the start of the first battle round (every other choice
+// its first listed answer).
+GameState singular_purpose_choice() {
+    const Json norn = unit_json("tyranids/norn_assimilator.json",
+                                {{"Norn Assimilator", 1, {"Monstrous scything talons", "Toxinjecter harpoon"}}}, 30.0f);
+    GameState gs = tyranid_battle("", {norn, termagants(50.0f)}, {legionaries(10.0f)});
+    Unit& n = unit_with(gs, Side::A, "Norn Assimilator");
+    row_at(n, 30, 6);
+    Mission mission;
+    mission.objectives.push_back(objective_area("Under the Norn", n.models.front().position, 3.0f));
+    mission.objectives.push_back(objective_area("Far", Position{in(50.0f), in(22.0f), 0.0f}, 3.0f));
+    gs.mission = mission;
+    const std::uint32_t purpose = record_index(gs, "Singular Purpose");
+    start_game_paced(gs);
+    drive(gs, [purpose](const GameState& g) {
+        const auto* c = g.pending ? std::get_if<decision::ChooseRuleOption>(&g.pending->kind) : nullptr;
+        return c != nullptr && c->record == purpose;
+    });
+    return gs;
+}
+
+}  // namespace
+
+TEST(D174_SingularPurpose, TheObjectiveMarkerChosenGivesFeelNoPainAndOc15WithinItsRange) {
+    // The choice's options: an enemy unit, then each objective marker (D-174). The entry keeps the choice's name, read
+    // by the passive effect's "objective": {"chosen": "singular_purpose"} (before the fix the selection's name, so never).
+    for (const std::uint32_t option : {1u, 2u}) {
+        SCOPED_TRACE(option);
+        GameState gs = singular_purpose_choice();
+        ASSERT_TRUE(gs.pending.has_value());
+        (void)step(gs, action::ChooseRuleOption{option});
+        const Unit& n = unit_with(gs, Side::A, "Norn Assimilator");
+        const Model& m = n.models.front();
+        const bool here = option == 1;  // "Under the Norn"
+        EXPECT_EQ(unit_feel_no_pain(gs, n), here ? std::optional<int>(5) : std::nullopt);
+        const std::optional<int> oc = objective_control_characteristic(gs, n, m);
+        ASSERT_TRUE(oc.has_value());
+        EXPECT_EQ(*oc == 15, here) << *oc;
+    }
+}
+
+TEST(D174_SingularPurpose, AnEnemyUnitChosenIsTheSelectionItsReRollsRead) {
+    GameState gs = singular_purpose_choice();
+    ASSERT_TRUE(gs.pending.has_value());
+    (void)step(gs, action::ChooseRuleOption{0});
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(gs, Side::A)) << pending_text(gs);
+    const UnitId legion = unit_with(gs, Side::B, "Aspiring Champion").id;
+    (void)step(gs, action::SelectRuleTargets{{legion}});
+    const Unit& n = unit_with(gs, Side::A, "Norn Assimilator");
+    const auto entry = std::find_if(gs.rule_effects.begin(), gs.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        return x.unit == std::optional<UnitId>(n.id) && x.name == "singular_purpose";
+    });
+    ASSERT_NE(entry, gs.rule_effects.end());
+    EXPECT_EQ(entry->selected, std::vector<UnitId>{legion});
+    EXPECT_EQ(unit_feel_no_pain(gs, n), std::nullopt);  // no objective marker chosen
 }

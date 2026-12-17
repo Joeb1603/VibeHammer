@@ -125,7 +125,9 @@ TEST(M168_Cards, EveryRecordOfM168IsWordedWithoutRawJson) {
           "if FABIUS BILE is your WARLORD, you can re-roll one or more of them",
           "it is treated as containing fewer than five models for [BLAST] (24.04)",
           "that model's Deadly Demise needs no roll", "lost one or more wounds as a result of those attacks",
-          "(instead of Singular Purpose)", "or one objective marker", "add 3\" to its Feed the Swarm range"}) {
+          "(instead of Singular Purpose)", "or one objective marker", "add 3\" to its Feed the Swarm range",
+          // Codex on PR 125: Corrosive Viscera's WHEN, a listed phase with its own player.
+          "your opponent's Shooting phase or the Fight phase"}) {
         EXPECT_TRUE(has(lower(all), lower(words))) << words << "\n" << all;  // a sentence's first word capitalised
     }
 }

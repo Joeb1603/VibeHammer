@@ -1478,7 +1478,29 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         if (w.at("phase").is_array()) {
             // M149 (D-151): a list of phases (any of them: "Your opponent's Shooting phase or the Fight phase").
             if (w.at("phase").size() < 2) fail(where, "D-151: a list of phases has two or more");
-            for (const Json& p : w.at("phase")) o.phases.push_back(phase_of(p, where));
+            for (const Json& p : w.at("phase")) {
+                RecordPlayer player = RecordPlayer::Any;
+                if (p.is_object()) {
+                    // M168 (D-174, Codex on PR 125): {"phase": phase, "player": "self" or "opponent"}.
+                    only_keys(p, {"phase", "player"}, where + " phase");
+                    const Json& who = p.at("player");
+                    if (who == "self") {
+                        player = RecordPlayer::Self;
+                    } else if (who == "opponent") {
+                        player = RecordPlayer::Opponent;
+                    } else {
+                        fail(where, "D-174: a listed phase's player is \"self\" or \"opponent\", not " + who.dump());
+                    }
+                    o.phases.push_back(phase_of(p.at("phase"), where));
+                } else {
+                    o.phases.push_back(phase_of(p, where));
+                }
+                o.phase_players.push_back(player);
+            }
+            if (w.contains("player") && std::any_of(o.phase_players.begin(), o.phase_players.end(),
+                                                    [](RecordPlayer x) { return x != RecordPlayer::Any; })) {
+                fail(where, "D-174: a listed phase's player or the WHEN's, not both");
+            }
         } else {
             o.phase = phase_of(w.at("phase"), where);
         }
@@ -3527,6 +3549,19 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
                 fail(where, "D-148 (own decision): attacks against a unit are modified for the whole unit");
             }
         }
+    }
+    // M168 (D-174, Codex on PR 125): an effect's entry keeps one name (begin_effect), read by its choice and its
+    // selection alike: their steps' "as" are the same.
+    std::string named;
+    for (const RecordStep& st : e.steps) {
+        std::string as;
+        if (const auto* s = std::get_if<RecordSelect>(&st)) as = s->as;
+        if (const auto* c = std::get_if<RecordChoose>(&st)) as = c->as;
+        if (as.empty()) continue;
+        if (!named.empty() && as != named) {
+            fail(where, "D-174: an effect's choice and selection keep one name (\"" + named + "\" and \"" + as + "\")");
+        }
+        named = as;
     }
     return e;
 }

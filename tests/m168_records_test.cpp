@@ -300,6 +300,34 @@ TEST(D174_Reader, MalformedStepsAreRefusedWithTheirReason) {
     EXPECT_NE(record_refusal(j), "accepted");
 }
 
+TEST(D174_Reader, AnEffectsChoiceAndSelectionKeepOneName) {
+    // Codex on PR 125: the entry keeps one name (begin_effect), read by both.
+    EXPECT_EQ(record_refusal(record_json(kTyr, "singular_purpose")), "accepted");
+    Json j = record_json(kTyr, "singular_purpose");
+    j["effects"][0]["do"][1]["select"]["as"] = "purpose";
+    EXPECT_TRUE(has(record_refusal(j), "D-174: an effect's choice and selection keep one name")) << record_refusal(j);
+}
+
+TEST(D174_Reader, AListedPhaseHasItsOwnPlayer) {
+    // Codex on PR 125: Corrosive Viscera: "Your opponent's Shooting phase or the Fight phase".
+    const RuleRecord r = tyr_rule("corrosive_viscera");
+    const RecordOn& o = r.stratagem->when;
+    ASSERT_EQ(o.phases.size(), 2u);
+    ASSERT_EQ(o.phase_players.size(), 2u);
+    EXPECT_EQ(o.phases[0], RecordPhase::Shooting);
+    EXPECT_EQ(o.phase_players[0], RecordPlayer::Opponent);
+    EXPECT_EQ(o.phase_players[1], RecordPlayer::Any);
+    Json j = record_json(kTyr, "corrosive_viscera");
+    j["when"]["phase"][0]["player"] = "any";
+    EXPECT_TRUE(has(record_refusal(j), "D-174: a listed phase's player")) << record_refusal(j);
+    j = record_json(kTyr, "corrosive_viscera");
+    j["when"]["player"] = "self";
+    EXPECT_TRUE(has(record_refusal(j), "D-174: a listed phase's player or the WHEN's")) << record_refusal(j);
+    j = record_json(kTyr, "corrosive_viscera");
+    j["when"]["phase"][0]["turn"] = "opponent";
+    EXPECT_NE(record_refusal(j), "accepted");
+}
+
 // ==== D174_Muster: the muster parts in the muster checks and in the game ====
 
 TEST(D174_Muster, LeaderBeastsMakeTheWarriorsBattlelineSoSixCanBeTaken) {

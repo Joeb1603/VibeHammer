@@ -208,6 +208,17 @@ std::string phase_words(const Json& when) {
     if (!when.contains("phase")) return player == "self" ? "your turn" : "any phase";
     const Json& p = when.at("phase");
     std::string phases;
+    if (p.is_array() && std::any_of(p.begin(), p.end(), [](const Json& x) { return x.is_object(); })) {
+        // M168 (D-174): a listed phase with its own player: "your opponent's Shooting phase or the Fight phase".
+        std::string out;
+        for (const Json& x : p) {
+            const std::string own = x.is_object() ? x.at("player").get<std::string>() : player;
+            const std::string name = x.is_object() ? x.at("phase").get<std::string>() : x.get<std::string>();
+            const std::string by = own == "self" ? "your " : own == "opponent" ? "your opponent's " : "the ";
+            out += (out.empty() ? "" : " or ") + by + capitalised(name) + " phase";
+        }
+        return out;
+    }
     if (p.is_array()) {
         for (const Json& x : p) phases += (phases.empty() ? "" : " or ") + capitalised(x.get<std::string>());
     } else {

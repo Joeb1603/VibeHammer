@@ -51,6 +51,8 @@
 
 using namespace wh40k::core;
 using wh40k::test::build;
+using wh40k::test::m168_rule_names;
+using wh40k::test::without_records;
 using wh40k::test::csm_strike_force;
 using wh40k::test::repo_root;
 using wh40k::test::small_battle;
@@ -110,13 +112,15 @@ ArmyList list_with(const std::vector<Json>& units) {
 }
 
 // Side A the Chaos Space Marines (the stock list and `a`), side B the stock Tyranids.
-GameState battle(const std::vector<Json>& a, const std::vector<Json>& b = {termagants()}) {
+Json battle_json(const std::vector<Json>& a, const std::vector<Json>& b = {termagants()}) {
     Json scenario = small_battle(a, b);
     scenario["points_limit"] = 2000;
     // Side A's zone 20" deep, so the Titans' hulls fit wholly within it.
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
-    return build(with_stock_rules(std::move(scenario), list_with(a)));
+    return with_stock_rules(std::move(scenario), list_with(a));
 }
+
+GameState battle(const std::vector<Json>& a, const std::vector<Json>& b = {termagants()}) { return build(battle_json(a, b)); }
 
 Json record_json(const std::string& file) { return read_json_file(repo_root() / kRules / (file + ".json")); }
 RuleRecord parsed(const std::string& file) { return parse_rule_record(record_json(file), file); }
@@ -1283,7 +1287,8 @@ action::Shoot flame_cannon_at(const GameState& gs, UnitId shooter, UnitId target
 
 // A Chaos Cerastus Knight Acheron 6" from ten Termagants, seed 167.
 GameState m167_initial() {
-    GameState gs = battle({acheron()}, {termagants()});
+    // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
+    GameState gs = build(without_records(battle_json({acheron()}, {termagants()}), m168_rule_names()));
     wh40k::test::row_at(unit_with(gs, Side::A, "Chaos Cerastus Knight Acheron"), 30, 18);
     wh40k::test::row_at(unit_with(gs, Side::B, "Termagants"), 30, 30);
     gs.dice.seed = 167;
