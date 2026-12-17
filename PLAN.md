@@ -819,7 +819,31 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
 11. **M167: the allied units in the Chaos Space Marines catalogue** (high). The Chaos Daemons, Chaos Knights, Titans
     and Unaligned Forces units' rules a Chaos Space Marines army can take (answer 2), on the blocks of M158-M161; the
     9 rules that act only with another army faction get the status "not in play" (D-163 section 4). Split by faction if
-    it runs long (134 texts).
+    it runs long (134 texts). ✅ Done: D-173.
+   - Acceptance: a record per text in `data/rules/chaos_chaos_space_marines/` with the vocabulary of D-164-D-172 (a text
+     no block fits waits for M168 or becomes a named hand-written block), each tested (`AR_<Rule>`) and worded by the
+     client without raw JSON (`M167_Cards`); the rules not in play with their own status; the coverage report
+     regenerated; with army rules off every game byte for byte as before (the identity set); the bot measured with army
+     rules on (the stock CSM Strike Force list against the stock Tyranid list); a replay; the full `ctest`.
+   - Results: 140 records for the survey's 134 M167 rows and the nine allied rows of D-163 section 4 (124 applied, 15
+     not in play: the nine and six Chaos Daemons detachment rules BSData links as shared rules; Executioner, Exploding
+     Horrors, Shadow Form and Unrestrained Terror wait for M168), each tested as `AR_<Rule>`
+     (`tests/m167_records_test.cpp`: it reads, attaches to its datasheet's unit in a CSM army and is listed as applied
+     or not in play) and worded by the client (`M167_Cards`); three gap records (the Soul Grinders' and the Chaos Land
+     Raider's Damaged, Murderlust, Xirat'p's Sorcerous Barrages) and the Predators' and Vindicator's ids on M164's
+     Damaged. New forms: the inventory status `not_in_play`, `"any_army_faction"`, a stated cost multiplied (Striding
+     Colossus, `stated_cost`, read by every cost check, the client's label and the bot's forecast), the units hit by
+     named weapons, the enemy unit selected to fight as the subject, a core ability granted to the led unit (D-173
+     sections 2-3). The coverage report: 1,566 rules by records, 57 not in play (the records apply wherever their
+     datasheets are offered: the Chaos Daemons, Chaos Knights, Titanicus and the legions' catalogues too). A replay of
+     Searing Flames (`tests/replays/m167_searing_flames.json`); every older replay byte for byte the same. The
+     self-review found three bugs, fixed (D-173 section 6). The full `ctest`: 3,962 tests green (one failure on the
+     first run, the shipped-record count, fixed; green again after the review's fixes). The identity set on the final
+     binary: all 21 runs identical to the M166 binary line for line (1,070 games, `ar_matrix` still
+     `d15d3a672a7290bd`). The bot with army rules on (Release arena, Strike Force): the stock CSM list against the stock
+     Tyranid list, two games with each side first, the Tyranids won all 4; random rosters of the two factions, 6 games,
+     the Tyranids won 4; every game finished clean (no rejected, reverted or fallback action), decision p95 0.20-0.29
+     s, max 5.5 s.
 12. **M168: the long tail of both** (xhigh). The 22 rules M157 names (D-163 section 2: new units added to the army,
     Tunnel Markers, a charge or shooting out of phase, enemy units moved over, swaps and Split, models set back up,
     and four of a kind).

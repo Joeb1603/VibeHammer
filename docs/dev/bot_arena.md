@@ -617,3 +617,8 @@ proof: the thirteen runs at 40 games and the matrix at 75 (army rules off) ident
 (595 of 595 games), and the seven army-rules runs (315 games) identical too, the `state` hash included (`ar_matrix`
 still `d15d3a672a7290bd`). Its changes to existing forms (a triggered effect's cover, a stratagem's keyword for any
 lifetime, a TARGET of one unit or up to N of a kind) reach only records the set's lists don't take.
+
+M166 (D-172) and M167 (D-173) write the Tyranids' datasheet abilities and the allied units' rules in the Chaos Space
+Marines catalogue; the set's lists and random armies take none of their datasheets. M167's proof: the thirteen runs at
+40 games and the matrix at 75 (army rules off) identical, line for line, to the M166 binary (595 of 595 games), and the
+seven army-rules runs (315 games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`).
