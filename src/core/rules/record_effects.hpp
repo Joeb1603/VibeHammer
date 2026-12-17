@@ -248,9 +248,6 @@ struct RecordInEffect {
 
 // The record's name as the inventory shows it (a datasheet's ability, an enhancement), for events and the client.
 [[nodiscard]] std::string record_name(const GameState& state, std::uint32_t record);
-// M168 (D-174): the inches other records add to the range `rule` (a rule's name) measures from `models` of `su` (every
-// model of it when empty): the most any of them gets (Crown of Worms' "add 3\" to the range of the bearer's Warpsmith,
-// Master of Mechanisms and Enrage Machine Spirits abilities", a modify of that rule's "range_in"). 0 without records.
 // M168 (D-174): a "blast" block holds for `unit` (fewer than five models for [BLAST], 24.05).
 [[nodiscard]] bool record_blast_fewer(const GameState& state, const Unit& unit);
 // M168 (D-174): `side`'s WARLORD model has one of these keywords (a datasheet's name is one, app 02.01.01), wherever its
@@ -261,6 +258,9 @@ struct RecordInEffect {
 // M168 (D-174): how many times `unit` can be selected by a "once_each" selection named `as` (1 without a
 // "selected_up_to" block for it).
 [[nodiscard]] int record_selection_times(const GameState& state, const Unit& unit, const std::string& as);
+// M168 (D-174): the inches other records add to the range `rule` (a rule's name) measures from `models` of `su` (every
+// model of it when empty): the most any of them gets (Crown of Worms' "add 3\" to the range of the bearer's Warpsmith,
+// Master of Mechanisms and Enrage Machine Spirits abilities", a modify of that rule's "range_in"). 0 without records.
 [[nodiscard]] int rule_range_bonus_in(const GameState& state, Side side, const std::string& rule, const Unit& su,
                                       const std::vector<ModelId>& models);
 // M162 (D-168): the muster rule of marks a record attached to `side` carries (the Marks of Chaos), nullptr without one.

@@ -609,7 +609,12 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         state.rule_effects.push_back(
             ActiveRuleEffect{r.record, r.effect, r.side, unit, r.models, std::nullopt, name, {}, e.lifetime});
         strip_ended_grants(state, ended);
-        add_stratagem_wounds(state, r, e, unit);  // M168 (D-174)
+        // M168 (D-174): a new use that replaces its own entry for the same subject adds no W again (the other
+        // characteristics' modifiers are replaced, not stacked).
+        const bool renewed = std::any_of(ended.begin(), ended.end(), [&](const ActiveRuleEffect& x) {
+            return x.record == r.record && x.effect == r.effect;
+        });
+        if (!renewed) add_stratagem_wounds(state, r, e, unit);  // M168 (D-174)
     }
     // M158 (D-164): a "selected" effect's grants go to the units selected (SelectRuleTargets); a choice's option's once
     // it is chosen (ChooseRuleOption).

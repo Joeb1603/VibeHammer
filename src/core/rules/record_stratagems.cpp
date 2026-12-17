@@ -267,7 +267,11 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     const Unit* u = t.in_reserves      ? find_in_reserves(state, target)
                     : t.just_destroyed ? state.find_unit(target)
                                        : on_field(state, target);
-    if (t.just_destroyed && u != nullptr && !is_destroyed(*u)) u = nullptr;
+    // A deadly_demise WHEN is about a model just destroyed (Corrosive Viscera: "that ... MONSTER model"): its unit may
+    // still be on the battlefield. A destroyed WHEN's unit is the destroyed one.
+    if (t.just_destroyed && u != nullptr && !is_destroyed(*u) && moment.timing != WindowTiming::BeforeDeadlyDemise) {
+        u = nullptr;
+    }
     if (u == nullptr || u->side != side) {
         return "15.01: " + name + " targets one of " + side_label(side) + "'s units " +
                (t.in_reserves ? "in Strategic Reserves" : "on the battlefield") + " (" + unit_label(target) + " is not)";

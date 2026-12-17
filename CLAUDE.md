@@ -459,7 +459,7 @@ detachment rules BSData links as shared rules), a shared rule that is each datas
 stated cost multiplied (Striding Colossus, `stated_cost`), the units hit by attacks made with named weapons
 (`"select"`'s `"weapons"`), an enemy unit engaged with friendly units and the enemy unit selected to fight as the
 subject, a core ability granted to the unit while led, and a step measured from the whole attached unit (`"from": "unit"`); saves
-and replays keep format 8. M168 wrote the long tail, part 1 (D-174): 43 records (19 new Chaos Space Marines texts, 22
+and replays keep format 8. M168 wrote the long tail, part 1 (D-174): 43 records (19 new Chaos Space Marines texts, 21
 Tyranid ones, Head Taker, Terrifying Assault and Feed the Swarm re-read) for the texts M157 and D-168 to D-173 left
 waiting that fit the record format, each tested as `AR_<Rule>`, with the forms they needed: Feel No Pain read through
 the state (`unit_feel_no_pain(state, ...)`; granted, or as a Psychic Attack is allocated), [BLAST]'s fewer than five, a

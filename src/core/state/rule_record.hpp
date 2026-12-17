@@ -1027,11 +1027,12 @@ struct RecordSurgeStep {
     DiceExpr distance{1, 6, 0};
     friend bool operator==(const RecordSurgeStep&, const RecordSurgeStep&) = default;
 };
-// M168 (D-174): "destroy_model": the subject unit's player picks up to `up_to` of its models of `models` (0: all of
-// them; one: which, several: how many) and they are destroyed ("That Dark Disciple model is then destroyed", "one
-// Bodyguard model in that unit is destroyed"); with `on`, a D6 for each and only those on `on`+ ("for each BRIMSTONE
-// HORROR model you select, roll one D6: on a 4+, that model is destroyed"), and `mortal_wounds` for each destroyed on
-// the effect's selected unit ("... and that enemy unit suffers 1 mortal wound").
+// M168 (D-174): "destroy_model": the subject unit's models of `models` are destroyed, the first of them in its model
+// order with `up_to` 1 (own decision: "That Dark Disciple model is then destroyed", "one Bodyguard model in that unit is
+// destroyed"), every one with "all" (0: "select one or more BRIMSTONE HORROR models", own decision: all of them); with
+// `on`, a D6 for each and only those on `on`+ ("for each BRIMSTONE HORROR model you select, roll one D6: on a 4+, that
+// model is destroyed"), and `mortal_wounds` for each destroyed on the effect's selected unit ("... and that enemy unit
+// suffers 1 mortal wound").
 struct RecordDestroyModel {
     RecordUnitFilter models;
     int up_to = 1;
