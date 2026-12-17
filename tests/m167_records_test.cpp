@@ -354,6 +354,12 @@ TEST(D173_Reader, MalformedFormsAreRefusedWithTheirReason) {
     j = record_json("mischief_makers");
     j["effects"][0]["when"]["units"]["side"] = "friendly";
     refused(j, "D-164: Engagement Range is of enemy units (03.04)");
+    j = record_json("devastating_charge");
+    j["effects"][0]["do"][0]["test"]["units"].erase("engaged");
+    refused(j, "D-173: \"from\": \"unit\" measures a filter's");
+    j = record_json("devastating_charge");
+    j["effects"][0]["do"][0]["test"]["from"] = "army";
+    refused(j, "D-165: \"from\" is \"trigger\" or \"unit\"");
 }
 
 // ==== Rules not in play (D-163 section 4, D-173) ====
@@ -812,6 +818,60 @@ TEST(AR_GodMachine, AttachesToTheReaverTitan) {
 
 TEST(AR_GravPinned, AttachesToTheChaosQuestorisKnightStyrix) {
     expect_attaches("grav_pinned", "chaos_chaos_knights_library/chaos_questoris_knight_styrix.json");
+}
+
+// The unit a Devastating Charge rule fired for `charger` would test first: the RuleTest owed once its queue has run as
+// far as it can without a decision (none: no unit to test). The game keeps that record's attachments alone, so no
+// other rule of the units (the Bloodcrushers' own on a charge) asks first.
+std::optional<UnitId> first_tested(GameState gs, UnitId charger) {
+    const Json j = record_json("devastating_charge");
+    const std::optional<std::uint32_t> rec = record_with_hash(gs, j.at("source").at("name").get<std::string>(),
+                                                              j.at("source").at("hash").get<std::string>());
+    if (!rec) throw std::logic_error("no Devastating Charge record");
+    ArmyRulesState rules = *gs.army_rules;
+    std::erase_if(rules.attachments, [&](const RecordAttachment& a) { return a.record != *rec; });
+    gs.army_rules = std::move(rules);
+    detail::Trigger t;
+    t.kind = RecordTrigger::EndsChargeMove;
+    t.unit = charger;
+    std::vector<GameEvent> events;
+    if (!detail::fire_trigger(gs, t, events)) return std::nullopt;
+    for (int guard = 0; guard < 50 && detail::triggered_rules_pending(gs); ++guard) {
+        if (const auto d = detail::triggered_rule_decision(gs)) {
+            const auto* roll = std::get_if<decision::RollDice>(&d->kind);
+            if (roll != nullptr && roll->roll == RollKind::RuleTest) return roll->unit;
+            return std::nullopt;
+        }
+        detail::triggered_rule_progress(gs, events);
+    }
+    return std::nullopt;
+}
+
+TEST(AR_DevastatingCharge, EveryEnemyUnitEngagedWithTheSkullmastersWholeUnitTakesTheTest) {
+    // "each enemy unit within Engagement Range of that unit" (this model's unit: the attached unit whole, 19.01).
+    Json skullmaster = sheet_unit("chaos_chaos_daemons_library/skullmaster.json", 30.0f);
+    skullmaster["attached_to"] = 0;
+    skullmaster.erase("formation");
+    GameState gs = battle({sheet_unit("chaos_chaos_daemons_library/bloodcrushers.json", 30.0f), skullmaster});
+    gs = at(gs, Stage::Charge, Side::A);
+    Unit* unit = nullptr;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.name == "Bloodcrushers") unit = &u;
+    }
+    ASSERT_NE(unit, nullptr);
+    ASSERT_FALSE(unit->attached.empty());
+    Unit& gaunts = unit_with(gs, Side::B, "Termagants");
+    // The Bloodcrushers' rank engaged with the gaunts; the Skullmaster 8" behind it, engaged with nothing.
+    float x = 26.0f;  // oval bases: placed by hand, 4" apart
+    for (Model& m : unit->models) {
+        const bool leader = attached_part_of(*unit, m.id) != nullptr;
+        m.position = Position{wh40k::test::in(leader ? 30.0f : x), wh40k::test::in(leader ? 12.0f : 20.0f), 0.0f};
+        if (!leader) x += 4.0f;
+    }
+    wh40k::test::monsters::place_rank(gaunts, 30.0f, 22.5f);
+    EXPECT_EQ(first_tested(gs, unit->id), std::optional<UnitId>(gaunts.id));
+    wh40k::test::monsters::place_rank(gaunts, 30.0f, 32.0f);  // engaged with no model of the unit
+    EXPECT_EQ(first_tested(gs, unit->id), std::nullopt);
 }
 
 TEST(AR_FlamesOfChange, OnlyAUnitTheExaltedFlamerItselfHitIsACandidateNotTheFlamersHits) {

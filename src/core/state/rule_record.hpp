@@ -725,8 +725,9 @@ enum class RecordUnits : std::uint8_t { Subject, Selected, Filter, Trigger, Each
 
 // M159 (D-165): where a step's filter ("within_in", "visible", "engaged") is measured from: the rule's unit (its own
 // models where the effect is the bearer's), or the trigger's unit ("from": "trigger"; never a destroyed unit, own
-// decision).
-enum class RecordFrom : std::uint8_t { Rule, Trigger };
+// decision). M167 (D-173 section 11): or every model of the rule's unit ("from": "unit": "this model's unit", an attached
+// unit whole, 19.01), where the rule's own models are one part of it.
+enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit };
 
 // "test": a Leadership test (01.06.01) or a battle-shock test (01.07.02) for each of `units`, each modifier added to it
 // (an amount, or only for a unit within "within" of a unit of "of"); on a failed Leadership test, the "fail" mortal

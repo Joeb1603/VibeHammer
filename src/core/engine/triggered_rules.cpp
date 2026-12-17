@@ -318,6 +318,8 @@ bool current_psychic(const RecordEffect& e, const RuleResolution& res) {
 
 // M159 (D-165): the unit a step's filter is measured from: the rule's unit (its own models: `models`), or the unit its
 // trigger is about ("from": "trigger").
+// M167 (D-173 section 11): "from": "unit" is the rule's unit, measured from every model of it (rule_source_models is
+// read only for the rule's own models, "from" absent).
 const Unit* measured_unit(const GameState& state, const RuleResolution& res, RecordFrom from) {
     const std::optional<UnitId> id = from == RecordFrom::Trigger ? res.rule.about : res.rule.unit;
     const Unit* u = id ? state.find_unit(*id) : nullptr;

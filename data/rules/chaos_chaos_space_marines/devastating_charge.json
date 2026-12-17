@@ -19,7 +19,8 @@
             "units": {
               "side": "enemy",
               "engaged": true
-            }
+            },
+            "from": "unit"
           }
         }
       ]
