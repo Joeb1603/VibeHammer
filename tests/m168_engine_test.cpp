@@ -500,6 +500,56 @@ GameState carnifex_destroyed(int carnifexes = 1, bool shocked = false) {
 
 }  // namespace
 
+TEST(D174_Destroyer, BroodguardImpulseOnAUnitJustDestroyedSelectsTheDestroyer) {
+    // Codex on PR 125: the stratagem's effect is resolved although its TARGET was just destroyed: the unit that
+    // destroyed it is selected (its "destroyer"), and TYRANIDS units' attacks against it gain +1 to wound.
+    GameState gs = tyranid_battle("Assimilation Swarm",
+                                  {unit_json("tyranids/pyrovores.json", {{"Pyrovore", 1, {"Flamespurt", "Chitin-barbed limbs"}}},
+                                             30.0f),
+                                   termagants(50.0f)},
+                                  {legionaries()}, Side::B);
+    Unit& p = unit_with(gs, Side::A, "Pyrovore");
+    row_at(p, 20, 20);
+    row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
+    p.models.front().wounds_remaining = 1;
+    const UnitId pyrovores = p.id;
+    Unit& l = unit_with(gs, Side::B, "Aspiring Champion");
+    row_at(l, 18, 20 + 4.0f + 3.5f, +1);
+    const UnitId legion = l.id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    gs.command_points = {3, 3};
+    const Unit& shooter = *gs.find_unit(legion);
+    action::Shoot a{shooter.id, ShootingType::Normal, {}};
+    for (const Model& m : shooter.models) {
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == "Boltgun") a.shots.push_back(ShotDeclaration{m.id, i, 0, pyrovores});
+        }
+    }
+    (void)step(gs, a);
+    const Faces lethal = [](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save) return 1;
+        if (k == RollKind::DeadlyDemise) return 1;
+        return std::nullopt;
+    };
+    const Stratagem impulse = stratagem_named(gs, Side::A, "BROODGUARD IMPULSE");
+    drive(gs, [impulse](const GameState& g) {
+        return window_at(g, WindowTiming::AfterDestroyed, Side::A) && !uses_of(g, Side::A, impulse).empty();
+    }, lethal);
+    ASSERT_TRUE(is_destroyed(*gs.find_unit(pyrovores)));
+    const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, impulse);
+    ASSERT_EQ(uses.size(), 1u);
+    (void)step(gs, uses.front());
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(gs, Side::A)) << pending_text(gs);
+    EXPECT_EQ(std::get<decision::SelectRuleTargets>(gs.pending->kind).candidates, std::vector<UnitId>{legion});
+    (void)step(gs, action::SelectRuleTargets{{legion}});
+    const auto entry = std::find_if(gs.rule_effects.begin(), gs.rule_effects.end(),
+                                    [](const ActiveRuleEffect& x) { return x.name == "brood_prey"; });
+    ASSERT_NE(entry, gs.rule_effects.end());
+    EXPECT_EQ(entry->selected, std::vector<UnitId>{legion});
+}
+
 TEST(D174_DeadlyDemise, CorrosiveViscerasMortalWoundsNeedNoRoll) {
     GameState gs = carnifex_destroyed();
     ASSERT_TRUE(window_at(gs, WindowTiming::BeforeDeadlyDemise, Side::A)) << pending_text(gs);
@@ -803,10 +853,10 @@ namespace {
 // The Norn Assimilator on an objective marker ("Under the Norn"), another marker far away ("Far"), five Legionaries
 // far off; started and driven to Singular Purpose's choice at the start of the first battle round (every other choice
 // its first listed answer).
-GameState singular_purpose_choice() {
+GameState singular_purpose_choice(const std::string& detachment = "") {
     const Json norn = unit_json("tyranids/norn_assimilator.json",
                                 {{"Norn Assimilator", 1, {"Monstrous scything talons", "Toxinjecter harpoon"}}}, 30.0f);
-    GameState gs = tyranid_battle("", {norn, termagants(50.0f)}, {legionaries(10.0f)});
+    GameState gs = tyranid_battle(detachment, {norn, termagants(50.0f)}, {legionaries(10.0f)});
     Unit& n = unit_with(gs, Side::A, "Norn Assimilator");
     row_at(n, 30, 6);
     Mission mission;
@@ -856,4 +906,49 @@ TEST(D174_SingularPurpose, AnEnemyUnitChosenIsTheSelectionItsReRollsRead) {
     ASSERT_NE(entry, gs.rule_effects.end());
     EXPECT_EQ(entry->selected, std::vector<UnitId>{legion});
     EXPECT_EQ(unit_feel_no_pain(gs, n), std::nullopt);  // no objective marker chosen
+}
+
+TEST(D174_SingularPurpose, ProteanPurposeReplacesTheChoiceAndKeepsThePassiveFeelNoPain) {
+    // Codex on PR 125: Protean Purpose replaces Singular Purpose's entry, whose ended grants are stripped; the Feel No
+    // Pain its passive effect grants (written when the game is built) is no grant of the replaced entry's, so it stays.
+    GameState gs = singular_purpose_choice("Talons of the Norn Queen");
+    ASSERT_TRUE(gs.pending.has_value());
+    (void)step(gs, action::ChooseRuleOption{1});  // "Under the Norn"
+    const UnitId norn = unit_with(gs, Side::A, "Norn Assimilator").id;
+    ASSERT_EQ(unit_feel_no_pain(gs, *gs.find_unit(norn)), std::optional<int>(5));
+    std::uint32_t protean = 0;
+    bool found = false;
+    for (std::uint32_t i = 0; i < gs.army_rules->records.size(); ++i) {
+        const auto& effects = gs.army_rules->records[i].effects;
+        if (!effects.empty() && effects.front().replaces == "Singular Purpose") {
+            protean = i;
+            found = true;
+        }
+    }
+    ASSERT_TRUE(found);
+    drive(gs, [protean](const GameState& g) {
+        if (!window_pending(g) || g.pending->side != Side::A) return false;
+        const WindowInfo w = *window_info(g);
+        return std::any_of(w.rule_options.begin(), w.rule_options.end(),
+                           [protean](const RuleOption& o) { return o.ref.record == protean; });
+    });
+    action::UseRule use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseRule>(&a);
+        if (u != nullptr && u->record == protean) use = *u;
+    }
+    ASSERT_EQ(use.record, protean);
+    (void)step(gs, use);
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << pending_text(gs);
+    (void)step(gs, action::ChooseRuleOption{1});  // "Under the Norn" again
+    const Unit& n = *gs.find_unit(norn);
+    EXPECT_EQ(unit_feel_no_pain(gs, n), std::optional<int>(5));
+    const std::optional<int> oc = objective_control_characteristic(gs, n, n.models.front());
+    ASSERT_TRUE(oc.has_value());
+    EXPECT_EQ(*oc, 15);
+    const std::size_t entries = static_cast<std::size_t>(
+        std::count_if(gs.rule_effects.begin(), gs.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+            return x.unit == std::optional<UnitId>(norn) && x.name == "singular_purpose";
+        }));
+    EXPECT_EQ(entries, 1u);  // the replaced entry is gone
 }
