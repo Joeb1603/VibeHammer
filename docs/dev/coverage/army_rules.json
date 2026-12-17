@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10518,
     "engine": 733,
-    "record": 1566,
+    "record": 1562,
     "hand_written": 48,
-    "not_applied": 8114,
+    "not_applied": 8118,
     "not_in_play": 57,
     "stale": 0,
     "not_selectable": 4865,
@@ -6529,9 +6529,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 177,
+          "record": 176,
           "hand_written": 1,
-          "not_applied": 16,
+          "not_applied": 17,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -9289,8 +9289,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-148: by its record",
-          "status": "record",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Contorted Epitome"
           ]
@@ -11098,9 +11098,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 158,
+          "record": 157,
           "hand_written": 1,
-          "not_applied": 13,
+          "not_applied": 14,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -13437,8 +13437,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-148: by its record",
-          "status": "record",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Contorted Epitome"
           ]
@@ -15235,9 +15235,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 241,
+          "record": 240,
           "hand_written": 3,
-          "not_applied": 20,
+          "not_applied": 21,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -19802,8 +19802,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-148: by its record",
-          "status": "record",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Contorted Epitome"
           ]
@@ -31537,9 +31537,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 150,
+          "record": 149,
           "hand_written": 1,
-          "not_applied": 11,
+          "not_applied": 12,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -32689,8 +32689,8 @@
             "name": "Horrible Fascination (Psychic)"
           },
           "name": "Horrible Fascination (Psychic)",
-          "reason": "D-148: by its record",
-          "status": "record",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Contorted Epitome"
           ]

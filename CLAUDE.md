@@ -450,9 +450,9 @@ hand-written `"warlord_listed"` and `"army_rule_copy"` (the Hyperadapted Ravener
 invulnerable save keeping a better one; three hull footprints (awaiting the user's spot-check) and a fetch-tool pass
 that gives 61 datasheets list building (17 Tyranid ones); a replay with a harpooned charge
 (`tests/replays/m166_harpooned.json`); saves and replays keep format 8. M167 wrote the allied units' rules in the
-Chaos Space Marines catalogue (D-173): 140 records in `data/rules/chaos_chaos_space_marines/` for the Chaos Daemons,
+Chaos Space Marines catalogue (D-173): 139 records in `data/rules/chaos_chaos_space_marines/` for the Chaos Daemons,
 Chaos Knights, Titans and Unaligned Forces datasheets a Chaos Space Marines army can take (each tested as `AR_<Rule>`;
-Executioner, Exploding Horrors, Shadow Form and Unrestrained Terror wait for M168), three gap records (the Soul
+Executioner, Exploding Horrors, Horrible Fascination, Shadow Form and Unrestrained Terror wait for M168), three gap records (the Soul
 Grinders' Damaged, Murderlust, Xirat'p's Sorcerous Barrages), with the forms they needed: a rule not in play
 (`"not_in_play"`, the inventory's status `not_in_play`: the nine rules of D-163 section 4 and six Chaos Daemons
 detachment rules BSData links as shared rules), a shared rule that is each datasheet's own (`"any_army_faction"`), a
