@@ -75,10 +75,13 @@ Json neurotyrant(float x = 30.0f) {
 Json haruspex(float x = 30.0f) {
     return unit_json("tyranids/haruspex.json", {{"Haruspex", 1, {"Grasping tongue", "Shovelling claws", "Ravenous maw"}}}, x);
 }
-Json carnifex(float x = 30.0f) {
+Json carnifex(float x = 30.0f, int count = 1) {
     return unit_json("tyranids/carnifexes.json",
-                     {{"Carnifex", 1, {"Chitinous claws and teeth", "Carnifex scything talons", "Carnifex extra scything talons"}}},
+                     {{"Carnifex", count, {"Chitinous claws and teeth", "Carnifex scything talons", "Carnifex extra scything talons"}}},
                      x);
+}
+Json chaos_lord(float x = 26.0f) {
+    return unit_json("chaos_chaos_space_marines/chaos_lord.json", {{"Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"}}}, x);
 }
 
 // The stock list with `units` added (its inventory then lists their datasheets' rules) and `detachments`.
@@ -435,9 +438,12 @@ namespace {
 // Side B's Shooting phase (its turn): five Legionaries 4" from a Carnifex left with 1 wound (Crusher Stampede); the
 // Legionaries shoot their boltguns at it, every hit and wound a 6 and the save a 1, until the Carnifex is destroyed and
 // side A's window before its Deadly Demise opens (or the D6 is due).
-GameState carnifex_destroyed() {
+// With `carnifexes` 2 the first is left with 1 wound and only one Legionary shoots (two boltgun shots): the first
+// Carnifex is destroyed, the second loses 1 wound and its unit stays on the battlefield.
+GameState carnifex_destroyed(int carnifexes = 1) {
     // A second unit of side A far away, so that the Carnifex's destruction doesn't end the battle.
-    GameState gs = tyranid_battle("Crusher Stampede", {carnifex(), termagants(50.0f)}, {legionaries()}, Side::B);
+    GameState gs = tyranid_battle("Crusher Stampede", {carnifex(30.0f, carnifexes), termagants(50.0f)}, {legionaries()},
+                                  Side::B);
     Unit& c = unit_with(gs, Side::A, "Carnifex");
     row_at(c, 20, 20);
     row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
@@ -450,6 +456,7 @@ GameState carnifex_destroyed() {
     const Unit& shooter = unit_with(gs, Side::B, "Aspiring Champion");
     action::Shoot a{shooter.id, ShootingType::Normal, {}};
     for (const Model& m : shooter.models) {
+        if (carnifexes > 1 && !a.shots.empty()) break;
         for (std::size_t i = 0; i < m.weapons.size(); ++i) {
             if (m.weapons[i].name == "Boltgun") a.shots.push_back(ShotDeclaration{m.id, i, 0, c.id});
         }
@@ -489,6 +496,28 @@ TEST(D174_DeadlyDemise, CorrosiveViscerasMortalWoundsNeedNoRoll) {
     const auto rolled = events_of<event::DeadlyDemiseRolled>(events);
     ASSERT_EQ(rolled.size(), 1u);
     EXPECT_EQ(rolled.front().roll, 6);
+}
+
+TEST(D174_DeadlyDemise, CorrosiveVisceraTargetsAModelWhoseUnitIsStillOnTheBattlefield) {
+    // The self-review's fix: "that TYRANIDS MONSTER model" is the one destroyed; its unit can still have models.
+    GameState gs = carnifex_destroyed(2);
+    ASSERT_TRUE(window_at(gs, WindowTiming::BeforeDeadlyDemise, Side::A)) << pending_text(gs);
+    const Unit& c = unit_with(gs, Side::A, "Carnifex");
+    ASSERT_EQ(c.models.size(), 1u);
+    ASSERT_FALSE(is_destroyed(c));
+    const Stratagem viscera = stratagem_named(gs, Side::A, "CORROSIVE VISCERA");
+    const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, viscera);
+    ASSERT_EQ(uses.size(), 1u);
+    EXPECT_EQ(uses.front().unit, c.id);
+    const UnitId legion = unit_with(gs, Side::B, "Aspiring Champion").id;
+    const int before = wounds_left(*gs.find_unit(legion));
+    std::vector<GameEvent> events = step(gs, uses.front());
+    for (int i = 0; i < 40 && gs.pending && wounds_left(*gs.find_unit(legion)) == before; ++i) {
+        ASSERT_FALSE(roll_pending(gs) && roll_dice_info(gs)->roll == RollKind::DeadlyDemise) << pending_text(gs);
+        const std::vector<GameEvent> e = step(gs, neutral(gs));
+        events.insert(events.end(), e.begin(), e.end());
+    }
+    EXPECT_EQ(wounds_left(*gs.find_unit(legion)), before - 1);
 }
 
 TEST(D174_DeadlyDemise, DeclinedTheD6IsRolledAsBefore) {
@@ -565,6 +594,63 @@ TEST(D174_OptionDice, CreationsOfBilesTwoD6AreTheAugmentationsThatHold) {
     drive(gs, [](const GameState& g) { return !roll_pending(g) && !deciding<decision::ChooseRuleOption>(g, Side::A); });
     EXPECT_EQ(toughness(gs), t_before + 1);
     EXPECT_FLOAT_EQ(move(gs), m_before + in(2.0f));
+}
+
+// ==== Eye of the Gods used twice on one CHARACTER: its W is added once (the self-review's fix) ====
+
+namespace {
+
+bool eye_offered(const GameState& g) {
+    if (!window_pending(g) || g.pending->side != Side::A) return false;
+    for (const Stratagem s : faction_stratagems(g, Side::A)) {
+        if (stratagem_label(g, s) == "EYE OF THE GODS") return !uses_of(g, Side::A, s).empty();
+    }
+    return false;
+}
+
+}  // namespace
+
+TEST(D174_EyeOfTheGods, ASecondUseOnTheSameCharacterAddsItsWoundOnce) {
+    // A Chaos Lord (Pactbound Zealots) engaged with two one-model Termagants units, a third far away. In side A's
+    // Fight phase it destroys one and uses EYE OF THE GODS; in side B's it destroys the other and uses it again.
+    GameState gs = csm_battle("Pactbound Zealots", {chaos_lord()}, {termagants(10.0f), termagants(25.0f), termagants(45.0f)});
+    Unit& lord = unit_with(gs, Side::A, "Chaos Lord");
+    Model& l = lord.models.front();
+    l.position = Position{in(20.0f), in(20.0f), 0.0f};
+    std::vector<UnitId> gants;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::B) gants.push_back(u.id);
+    }
+    ASSERT_EQ(gants.size(), 3u);
+    for (std::size_t i = 0; i < 2; ++i) {
+        Unit& t = *gs.find_unit(gants[i]);
+        t.models.resize(1);
+        const float gap = l.base.diameter_mm / 2.0f + t.models.front().base.diameter_mm / 2.0f + in(0.3f);
+        t.models.front().position = i == 0 ? Position{l.position.x, l.position.y + gap, 0.0f}
+                                           : Position{l.position.x + gap, l.position.y, 0.0f};
+    }
+    row_at(*gs.find_unit(gants[2]), 45, 40, +1);
+    const UnitId id = lord.id;
+    const int w0 = l.characteristics.wounds;
+    const Faces lord_wins = [](RollKind k, Side s) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return s == Side::A ? 6 : 1;
+        if (k == RollKind::Save) return 1;
+        return std::nullopt;
+    };
+    start_game_paced(gs);
+    for (int use = 1; use <= 2; ++use) {
+        SCOPED_TRACE(use);
+        drive(gs, [](const GameState& g) { return eye_offered(g); }, lord_wins, 3000);
+        ASSERT_TRUE(eye_offered(gs)) << pending_text(gs);
+        gs.command_points = {3, 3};
+        const Stratagem eye = stratagem_named(gs, Side::A, "EYE OF THE GODS");
+        const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, eye);
+        ASSERT_EQ(uses.size(), 1u);
+        (void)step(gs, uses.front());
+        const Model& m = gs.find_unit(id)->models.front();
+        EXPECT_EQ(m.characteristics.wounds, w0 + 1);
+        EXPECT_EQ(m.wounds_remaining, w0 + 1);
+    }
 }
 
 // ==== D174_Replay: tests/replays/m168_malign_sacrifice.json (army rules on, a rule that destroys its own model) ====

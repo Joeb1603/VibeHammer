@@ -855,7 +855,22 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      for D-173 section 12's measuring; the coverage report regenerated; with army rules off every game byte for byte
      as before (the identity set); the bot measured with army rules on (the stock CSM Strike Force list against the
      stock Tyranid list); a replay; the full `ctest`.
-   - Results: (written at the end of the milestone).
+   - Results: 43 records (19 new Chaos Space Marines texts, 21 Tyranid ones, Head Taker, Terrifying Assault and Feed the
+     Swarm re-read; 40 new files), each tested as `AR_<Rule>` (`tests/m168_records_test.cpp`) and worded by the client
+     (`M168_Cards`), the four muster rules in the muster checks, the builder and the game (`D174_Muster`,
+     `M168_Builder`), the new forms played in `tests/m168_engine_test.cpp` (Feel No Pain through the state, [BLAST]'s
+     fewer than five, a selection twice, Neurocytes, retaliation, an automatic Deadly Demise, Malign Sacrifice, option
+     dice, Eye of the Gods twice). The coverage report: 1,632 rules by records (1,562 before), 49 hand-written; the
+     Chaos Space Marines catalogue's detachment rules 19 of 19, its stratagems 90 of 93; the Tyranids' 16 of 17 and 45
+     of 51. A replay of Malign Sacrifice (`tests/replays/m168_malign_sacrifice.json`); five older army-rules replays
+     regenerated on purpose (their fixtures' inventories gained M168's records; `docs/dev/replays.md`). The behaviour
+     tests found Neurocytes reading itself (fixed: the datasheet name, and a load check); the self-review found two
+     bugs, fixed with tests (D-174 section 8). The full `ctest`: 4,039 tests green (Linux, GCC Debug). The identity set:
+     all 21 runs (the 14 with army rules off, and the 7 with army rules on: the stock lists, random armies and the
+     matrix) line for line as the base binary's, decision times apart. The bot with army rules on (Release arena, Strike
+     Force): the stock CSM list against the stock Tyranid list, two games with each side first, the Tyranids won all 4;
+     random rosters of the two factions, 10 games, the Tyranids won 6; every game finished clean (no rejected, reverted
+     or fallback action); decision p95 0.45-0.50 s, max 10.5 s, measured while the full `ctest` ran beside it.
 12b. **M168b: the long tail of both, part 2** (xhigh; the coordinator's ruling of 2026-12-17, D-174 section 2; batch
     mode, no plan mode). The 32 heavy texts M168 left (D-174 section 2: new units added to the army, Tunnel markers, a
     charge or shooting out of phase, enemy units moved over, swaps and Split, models set back up, close quarters and
