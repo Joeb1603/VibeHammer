@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f69d-2171-5f95-9c88",
+    "name": "Mutated Bodyguard",
+    "hash": "fnv1a64:40627ef32c8971e8"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Traitor Ogryn"
+          ]
+        }
+      },
+      "models": {
+        "keywords": [
+          "CHARACTER"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

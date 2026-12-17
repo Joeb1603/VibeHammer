@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "b119-9e54-236-21ef",
+    "hash": "fnv1a64:d96bc89d38952a05"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "set_up",
+        "units": {
+          "side": "enemy"
+        },
+        "how": [
+          "reserves",
+          "deep_strike"
+        ]
+      },
+      "who": "bearer",
+      "do": [
+        {
+          "roll": {
+            "units": "trigger",
+            "on": 2,
+            "do": [
+              {
+                "select": "rolled"
+              }
+            ]
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

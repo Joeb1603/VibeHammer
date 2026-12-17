@@ -110,6 +110,10 @@ std::optional<float> surge_move_distance_mm(const GameState& state, const Unit& 
 }
 
 DiceExpr surge_offer_distance(const GameState& state, const SurgeOffer& offer) {
+    if (offer.record && offer.step) {  // M168 (D-174): a stratagem's surge_move step
+        const RecordEffect& e = state.army_rules->records.at(offer.record->record).effects.at(offer.record->effect);
+        return std::get<RecordSurgeStep>(e.steps.at(offer.record->block)).distance;
+    }
     if (offer.record) {
         const RecordBlock& b = state.army_rules->records.at(offer.record->record).effects.at(offer.record->effect).blocks.at(
             offer.record->block);

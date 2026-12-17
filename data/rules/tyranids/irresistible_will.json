@@ -1,0 +1,85 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008556004",
+    "hash": "fnv1a64:9711c7ba549a451f"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SYNAPSE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SYNAPSE"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TYRANIDS"
+            ]
+          }
+        }
+      },
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 24,
+              "visible": true
+            },
+            "count": 1,
+            "as": "will"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "selected": "will"
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "selected": "will"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

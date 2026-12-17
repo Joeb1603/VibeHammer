@@ -363,6 +363,7 @@ void to_json(Json& j, const ArmyUnit& v) {
     if (v.embarked_in) j["embarked_in"] = *v.embarked_in;  // D-113: omitted when not embarked
     if (v.enhancement) j["enhancement"] = *v.enhancement;  // D-141: omitted when none
     if (v.mark) j["mark"] = *v.mark;                       // D-168: omitted when none
+    if (!v.selected.empty()) j["selected"] = v.selected;   // D-174: omitted when none
 }
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = canonical_unit_file(j.at("unit_file").get<std::string>());  // D-137: an old flat path reads as new
@@ -391,6 +392,15 @@ void from_json(const Json& j, ArmyUnit& v) {
         const Json& m = j.at("mark");
         if (!m.is_string() || m.get<std::string>().empty()) bad_army("25.04 (D-168): 'mark' must be a keyword");
         v.mark = m.get<std::string>();
+    }
+    v.selected.clear();
+    if (j.contains("selected")) {  // D-174 (format 2 only)
+        const Json& sel = j.at("selected");
+        if (!sel.is_array() || sel.empty() ||
+            std::any_of(sel.begin(), sel.end(), [](const Json& x) { return !x.is_string() || x.get<std::string>().empty(); })) {
+            bad_army("25.04 (D-174): 'selected' must list the detachment rules that selected the unit");
+        }
+        v.selected = sel.get<std::vector<std::string>>();
     }
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
@@ -436,7 +446,7 @@ void from_json(const Json& j, ArmyList& v) {
         }
         if (j.contains("units") && j.at("units").is_array()) {
             static constexpr const char* kUnitKeys[] = {"unit_file", "attached_to", "reserves",
-                                                        "embarked_in", "enhancement", "mark", "models"};
+                                                        "embarked_in", "enhancement", "mark", "selected", "models"};
             for (const Json& u : j.at("units")) {
                 if (!u.is_object()) continue;
                 for (const auto& [key, value] : u.items()) {
@@ -463,6 +473,7 @@ void from_json(const Json& j, ArmyList& v) {
         for (const ArmyUnit& u : v.units) {
             if (u.enhancement) bad_army("25.04 (D-141): 'enhancement' is a format-2 field (\"format\": 2)");
             if (u.mark) bad_army("25.04 (D-168): 'mark' is a format-2 field (\"format\": 2)");
+            if (!u.selected.empty()) bad_army("25.04 (D-174): 'selected' is a format-2 field (\"format\": 2)");
         }
         return;
     }
@@ -589,6 +600,7 @@ std::string army_file_text(const ArmyList& list) {
             uj["enhancement"] = std::move(ej);
         }
         if (u.mark) uj["mark"] = *u.mark;  // D-168 (M162)
+        if (!u.selected.empty()) uj["selected"] = u.selected;  // D-174 (M168)
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -1152,19 +1164,21 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
     for (ArmyProblem& p : reserves_problems_of(list, resolve, points_limit, &faction)) out.push_back(std::move(p));
     for (ArmyProblem& p : transport_problems(list, resolve)) out.push_back(std::move(p));  // D-113
     {
-        // M162 (D-168): each unit's datasheet with the mark it gained (an enhancement's bearer "TZEENTCH").
+        // M162 (D-168): each unit's datasheet with the mark it gained (an enhancement's bearer "TZEENTCH"); M168
+        // (D-174): and the keywords a detachment rule gives it (25.03's BATTLELINE, a selected CHARACTER).
+        std::vector<const Datasheet*> own;  // the datasheets as they are: the marks' checks read the mark separately
+        for (std::size_t i = 0; i < list.units.size(); ++i) own.push_back(resolved[i] ? &sheets[i] : nullptr);
+        const std::vector<const RecordMuster*> muster = roster_muster(faction, list);
         std::vector<Datasheet> marked;
         for (std::size_t i = 0; i < list.units.size(); ++i) {
-            marked.push_back(resolved[i] ? marked_sheet(sheets[i], list.units[i]) : Datasheet{});
+            marked.push_back(resolved[i] ? muster_sheet(sheets[i], list.units[i], muster_gains(muster, list, i, own))
+                                         : Datasheet{});
         }
         std::vector<const Datasheet*> ptrs;
-        std::vector<const Datasheet*> own;  // the datasheets as they are: the marks' checks read the mark separately
-        for (std::size_t i = 0; i < list.units.size(); ++i) {
-            ptrs.push_back(resolved[i] ? &marked[i] : nullptr);
-            own.push_back(resolved[i] ? &sheets[i] : nullptr);
-        }
-        for (ArmyProblem& p : muster_problems(list, *catalogue, ptrs)) out.push_back(std::move(p));
+        for (std::size_t i = 0; i < list.units.size(); ++i) ptrs.push_back(resolved[i] ? &marked[i] : nullptr);
+        for (ArmyProblem& p : muster_problems(list, *catalogue, ptrs, muster)) out.push_back(std::move(p));
         for (ArmyProblem& p : mark_problems(list, roster_marks(faction, list), own)) out.push_back(std::move(p));
+        for (ArmyProblem& p : selection_problems(list, muster, own)) out.push_back(std::move(p));
     }
     if (clean_units && !list.units.empty()) {
         const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
@@ -1455,7 +1469,8 @@ namespace {
 // M139 (D-141): a format-2 list's unit in the scenario: its enhancement's points (D-076), the WARLORD model (25.04), the
 // enhancement on its model, and its 19.01 bodyguards where the roster's differ from its datasheet's. A format-1 list's
 // unit is unchanged.
-void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Faction& faction, const Datasheet& sheet) {
+void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Faction& faction, const Datasheet& sheet,
+                       const Datasheet* bodyguard) {
     if (!list.roster) return;
     unit["points"] = unit.at("points").get<int>() + enhancement_points(list, i, faction);
     if (list.roster->warlord && list.roster->warlord->unit == i) unit["warlord"] = list.roster->warlord->model;
@@ -1465,6 +1480,20 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         unit["enhancement"] = std::move(ej);
     }
     if (list.units[i].mark) unit["mark"] = *list.units[i].mark;  // M162 (D-168)
+    // M168 (D-174): the keywords and core abilities the roster's detachment rules give it (muster_gains).
+    const std::vector<const RecordMuster*> muster = roster_muster(faction, list);
+    if (!muster.empty()) {
+        std::vector<const Datasheet*> sheets(list.units.size(), nullptr);
+        sheets[i] = &sheet;
+        if (const std::optional<std::size_t> b = list.units[i].attached_to; b && *b < sheets.size()) sheets[*b] = bodyguard;
+        const MusterGains g = muster_gains(muster, list, i, sheets);
+        if (!g.empty()) {
+            Json gj{{"rules", g.rules}};
+            if (!g.keywords.empty()) gj["keywords"] = g.keywords;
+            if (!g.abilities.empty()) gj["abilities"] = g.abilities;
+            unit["gains"] = std::move(gj);
+        }
+    }
     if (faction.loaded.data != nullptr && leader_role(sheet)) {
         std::vector<std::string> bodyguards =
             roster_bodyguards(*faction.loaded.data, list, i, sheet, roster_marks(faction, list));
@@ -1524,7 +1553,8 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
             Json unit{{"unit_file", u.unit_file},
                       {"points", unit_points(sheets[i], u, copies[u.unit_file]++)},
                       {"models", u.models}};
-            add_roster_fields(unit, list, i, *faction, sheets[i]);  // M139 (D-141)
+            add_roster_fields(unit, list, i, *faction, sheets[i],
+                              u.attached_to && *u.attached_to < sheets.size() ? &sheets[*u.attached_to] : nullptr);  // M139
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109: set up with its bodyguard, no formation of its own
             } else if (u.embarked_in) {
@@ -1616,7 +1646,9 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
             const ArmyUnit& u = list.units[i];
             const Datasheet sheet = resolve(u.unit_file);
             Json unit{{"unit_file", u.unit_file}, {"points", unit_points(sheet, u, copies[u.unit_file]++)}, {"models", u.models}};
-            add_roster_fields(unit, list, i, *faction, sheet);  // M139 (D-141)
+            const Datasheet bodyguard =
+                u.attached_to && *u.attached_to < list.units.size() ? resolve(list.units[*u.attached_to].unit_file) : Datasheet{};
+            add_roster_fields(unit, list, i, *faction, sheet, u.attached_to ? &bodyguard : nullptr);  // M139 (D-141)
             // D-128: set up by hand on the layout's map, so no formation; the rest as custom_battle_scenario's.
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109

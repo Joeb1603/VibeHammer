@@ -32,7 +32,7 @@
             },
             "count": 1,
             "as": "regenerated",
-            "once_each": true
+            "once_each": "named"
           }
         },
         {

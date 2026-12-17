@@ -1,0 +1,97 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008358002",
+    "hash": "fnv1a64:59b4da112f0b957f"
+  },
+  "cp": 1,
+  "when": {
+    "on": "destroys_unit",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "CHARACTER"
+      ],
+      "not_keywords": [
+        "DAMNED",
+        "DAEMON",
+        "EPIC HERO"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "CHARACTER"
+      ],
+      "not_keywords": [
+        "DAMNED",
+        "DAEMON",
+        "EPIC HERO"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "battle",
+      "models": {
+        "keywords": [
+          "CHARACTER"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "W",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -202,6 +202,14 @@ struct MarkOptionView {
     bool chosen = false;
 };
 
+// M168 (D-174): a detachment rule's muster selection the unit can be in (Keywords' Trygon CHARACTER, Masters of
+// Misdirection's Infiltrators): the rule's name, whether the unit is selected, and why selecting it is refused.
+struct SelectionOptionView {
+    std::string rule;
+    std::optional<std::string> refusal;
+    bool chosen = false;
+};
+
 // M140 (D-142): what of a list the engine doesn't play: its datasheets' refused weapons (D-071). M145 (D-147): and the
 // rules its rules inventory lists as not applied, by kind, each name once. `line` sums it up for the side's column.
 struct CoverageView {
@@ -458,6 +466,11 @@ public:
     std::optional<std::string> set_mark(core::Side side, std::size_t unit, std::optional<std::string> mark);
     // "No mark" first, then each mark of the rule; empty without the rule or for a unit that gains none and has none.
     [[nodiscard]] std::vector<MarkOptionView> mark_options(core::Side side, std::size_t unit) const;
+    // M168 (D-174): select the unit (or not) by a detachment rule's muster selection (ArmyUnit::selected). Refused for a
+    // format-1 list or a unit the list doesn't have; whether it may be selected is problems()' (and selection_options').
+    std::optional<std::string> set_selected(core::Side side, std::size_t unit, const std::string& rule, bool selected);
+    // The roster's rules whose selection the unit can be in (and any that selected it); empty without one.
+    [[nodiscard]] std::vector<SelectionOptionView> selection_options(core::Side side, std::size_t unit) const;
     [[nodiscard]] RosterView roster_view(core::Side side) const;
     // "No Warlord" first, then each model type of each CHARACTER unit.
     [[nodiscard]] std::vector<WarlordOptionView> warlord_options(core::Side side) const;

@@ -470,7 +470,9 @@ TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* reco
     // M104 (D-106): 24.12. M107 (D-109): an attached unit's best among its models' own (an approximation for a unit
     // whose models' Feel No Pain differ; none of our datasheets has one). D-144 follow-up: against a normal attack's
     // wounds (one "against mortal wounds" or "against psychic attacks" is not counted: an approximation of the odds).
-    snap.feel_no_pain = core::unit_feel_no_pain(target).value_or(0);
+    // M168 (D-174): with the records in play, the state form (a conditional grant read now).
+    snap.feel_no_pain = (records != nullptr ? core::unit_feel_no_pain(*records, target) : core::unit_feel_no_pain(target))
+                            .value_or(0);
     const std::vector<core::AllocationGroup> groups =
         records != nullptr ? core::create_allocation_groups(*records, target) : core::create_allocation_groups(target);
     const auto orders = core::legal_allocation_orders(target, groups);
@@ -837,7 +839,7 @@ double hazard_model_equivalents(const core::Unit& firer, int rolls, const core::
     double expected = 0.0;
     // M104 (D-106): with Feel No Pain (24.12) each mortal wound is lost with chance (X - 1) / 6.
     // M154 (D-156): with the records in play, the unit's against mortal wounds (every part's and the records' grants).
-    const int fnp = (records != nullptr ? core::unit_feel_no_pain(firer, core::WoundOrigin{true, false})
+    const int fnp = (records != nullptr ? core::unit_feel_no_pain(*records, firer, core::WoundOrigin{true, false})
                                         : core::feel_no_pain(firer.abilities))
                         .value_or(0);
     const double fnp_lost = fnp > 0 ? (fnp - 1) / static_cast<double>(kFaces) : 1.0;
@@ -886,7 +888,7 @@ double mortal_wound_model_equivalents(const core::Unit& unit, std::span<const do
     const double before = left(stripped);
     double expected = 0.0;
     // M104 (D-106): with Feel No Pain (24.12) k mortal wounds lose Binomial(k, (X - 1) / 6) wounds.
-    const int fnp = (records != nullptr ? core::unit_feel_no_pain(unit, core::WoundOrigin{true, false})  // M154 (D-156)
+    const int fnp = (records != nullptr ? core::unit_feel_no_pain(*records, unit, core::WoundOrigin{true, false})  // M154
                                         : core::feel_no_pain(unit.abilities))
                         .value_or(0);
     std::vector<double> lost_pmf(pmf.begin(), pmf.end());

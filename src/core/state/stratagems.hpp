@@ -124,6 +124,12 @@ struct StratagemWindow {
     // "victim", a TARGET's "hit"); each omitted from JSON when absent or empty.
     std::optional<UnitId> victim{};
     std::vector<UnitId> hit{};
+    // M168 (D-174): a Destroyed window's unit's last model as it was (05.04.06: "within 6\" of that destroyed unit"),
+    // kept only for a faction stratagem in play whose TARGET is measured from it; omitted from JSON when absent.
+    std::optional<Model> last_model{};
+    // M168 (D-174): an AfterShooting window's units that lost wounds to the attacks (in unit order), kept only for a
+    // faction stratagem in play whose TARGET reads it ("wounded"); omitted from JSON when empty.
+    std::vector<UnitId> wounded{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

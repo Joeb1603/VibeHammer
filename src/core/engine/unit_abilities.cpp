@@ -125,7 +125,8 @@ ModelChooser priority_chooser(const std::vector<ModelId>& priority) {
 // 06.02 for `count` mortal wounds with the casualty priority; `fnp_dice` are 24.12's D6s, one per mortal wound in order
 // (empty without the ability).
 void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
-                 const std::vector<int>& fnp_dice, Events& events, bool psychic = false) {
+                 const std::vector<int>& fnp_dice, Events& events, bool psychic = false,
+                 std::optional<ModelId> only = {}) {
     const Unit before = u;
     std::size_t next = 0;
     const FeelNoPainRoller roller = [&fnp_dice, &next](const Unit&, ModelId, int wounds) {
@@ -137,8 +138,24 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
         next += static_cast<std::size_t>(wounds);
         return out;
     };
-    const MortalWoundsResult result = inflict_mortal_wounds(u, count, priority_chooser(priority), false,
-                                                            fnp_dice.empty() ? FeelNoPainRoller{} : roller, psychic);
+    MortalWoundsResult result;
+    if (only && find_model(u, *only) != nullptr) {
+        // M168 (D-174): on that model alone, as a unit of it (the excess lost once it is destroyed).
+        Unit alone = u;
+        std::erase_if(alone.models, [&only](const Model& m) { return m.id != *only; });
+        result = inflict_mortal_wounds(alone, count, priority_chooser({*only}), false,
+                                       fnp_dice.empty() ? FeelNoPainRoller{} : roller, psychic, feel_no_pain_of(state));
+        const auto it = std::find_if(u.models.begin(), u.models.end(), [&only](const Model& m) { return m.id == *only; });
+        if (alone.models.empty()) {
+            u.models.erase(it);
+        } else {
+            *it = alone.models.front();
+        }
+    } else {
+        result = inflict_mortal_wounds(u, count, priority_chooser(priority), false,
+                                       fnp_dice.empty() ? FeelNoPainRoller{} : roller, psychic,
+                                       feel_no_pain_of(state));  // M168 (D-174)
+    }
     events.push_back(event::MortalWoundsInflicted{u.id, result});
     if (!result.steps.empty()) report_unreadable_feel_no_pain(u, events);
     for (const DamageResult& d : result.steps) {
@@ -157,6 +174,13 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
 }  // namespace
 
 // ---- 24.12 Feel No Pain ----
+
+FeelNoPainOf feel_no_pain_of(const GameState& state) {
+    if (!records_in_play(state)) return {};
+    return [&state](const Unit& unit, const Model& model, WoundOrigin origin) {
+        return model_feel_no_pain(state, unit, model, origin);
+    };
+}
 
 void report_unreadable_feel_no_pain(const Unit& unit, Events& events) {
     if (auto text = unreadable_only(unit, "Feel No Pain", has_feel_no_pain(unit))) {
@@ -218,15 +242,15 @@ void report_unreadable_fights_first(const GameState& state, Events& events) {
 }
 
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
-                                       Events& events, bool psychic) {
-    if (count > 0 && unit_feel_no_pain(u, WoundOrigin{true, psychic})) {  // D-144 follow-up: one against mortal wounds
+                                       Events& events, bool psychic, std::optional<ModelId> only) {
+    if (count > 0 && unit_feel_no_pain(state, u, WoundOrigin{true, psychic})) {  // D-144 follow-up: one against mortal wounds
         // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision). D-109 (M107): in
         // an attached unit each D6 is read against the X of the model that would lose that wound, and a model without
         // the ability uses none (resolve_damage). M148 (D-150): a psychic ability's are psychic attacks (22.03).
-        state.flow.feel_no_pain = PendingFeelNoPain{u.id, count, priority, psychic};
+        state.flow.feel_no_pain = PendingFeelNoPain{u.id, count, priority, psychic, only};
         return;
     }
-    inflict_now(state, u, count, priority, {}, events, psychic);
+    inflict_now(state, u, count, priority, {}, events, psychic, only);
 }
 
 std::optional<PendingDecision> feel_no_pain_decision(const GameState& state) {
@@ -241,8 +265,8 @@ void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Ev
     if (u == nullptr) throw std::logic_error("D-106: unknown " + unit_label(p.unit));
     const std::vector<int> faces = roll_d6s(dice, p.mortal_wounds);
     events.push_back(event::FeelNoPainRolled{p.unit, std::nullopt,
-                                             unit_feel_no_pain(*u, WoundOrigin{true, p.psychic}).value(), faces});
-    inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events, p.psychic);  // 06.02, each its D6 in order
+                                             unit_feel_no_pain(state, *u, WoundOrigin{true, p.psychic}).value(), faces});
+    inflict_now(state, *u, p.mortal_wounds, p.priority, faces, events, p.psychic, p.only);  // 06.02, each its D6 in order
 }
 
 // ---- 24.08 Deadly Demise ----
@@ -423,6 +447,7 @@ std::optional<PendingDecision> deadly_demise_decision(const GameState& state) {
     if (!both_sides_have_models(state)) return std::nullopt;  // the game ends (deadly_demise_progress)
     const DeadlyDemiseInProgress& e = front_of(state);
     const Side side = unit_of(state, e.unit).side;
+    if (!e.roll && e.automatic) return std::nullopt;  // M168 (D-174): no D6 (deadly_demise_progress)
     if (!e.roll) return PendingDecision{side, decision::RollDice{RollKind::DeadlyDemise, e.unit}};
     if (*e.roll < kDeadlyDemiseSuccess || e.units.empty()) return std::nullopt;
     if (!e.x) return PendingDecision{side, decision::SelectDeadlyDemise{e.unit}};  // 24.02
@@ -435,7 +460,34 @@ std::optional<PendingDecision> deadly_demise_decision(const GameState& state) {
     return std::nullopt;
 }
 
+bool offer_deadly_demise(GameState& state, Events& events) {
+    if (!both_sides_have_models(state) || !trigger_in_play(state, RecordTrigger::DeadlyDemise)) return false;
+    DeadlyDemiseInProgress& e = front_of(state);
+    if (e.offered || e.roll) return false;
+    e.offered = true;
+    Trigger t;
+    t.kind = RecordTrigger::DeadlyDemise;
+    t.unit = e.unit;
+    t.victim = e.model;
+    (void)fire_trigger(state, t, events);
+    return true;
+}
+
+bool deadly_demise_waits_for_rules(const GameState& state) {
+    const DeadlyDemiseInProgress& e = front_of(state);
+    return e.offered && !e.roll && triggered_rules_pending(state);
+}
+
 void deadly_demise_progress(GameState& state, Events& events) {
+    if (both_sides_have_models(state) && front_of(state).automatic && !front_of(state).roll) {
+        // M168 (D-174): no D6 (Detonator, Corrosive Viscera): the mortal wounds are inflicted as on a 6, recorded as one.
+        DeadlyDemiseInProgress& e = front_of(state);
+        e.roll = kDeadlyDemiseSuccess;
+        e.units = units_within_six(state, e.model);
+        fill_fixed_mortal_wounds(e);
+        events.push_back(event::DeadlyDemiseRolled{e.unit, e.model.id, *e.roll, e.units});
+        return;
+    }
     if (!both_sides_have_models(state)) {
         // D-106 (as D-071, D-099 section 6): a side has no models left, so the game ends (D-007); nothing more is resolved.
         for (const DeadlyDemiseInProgress& e : state.flow.deadly_demises) {

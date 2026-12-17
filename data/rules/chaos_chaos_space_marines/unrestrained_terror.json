@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ec6e-d1d6-f7c6-d008",
+    "name": "Unrestrained Terror (Aura)",
+    "hash": "fnv1a64:3c4b10b72dcb8178"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "WAR DOG"
+            ]
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": []
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "one_or_more": true
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "near": {
+                "engaged": true,
+                "units": {
+                  "side": "friendly",
+                  "keywords": [
+                    "WAR DOG"
+                  ],
+                  "in_aura": "Unrestrained Terror (Aura)"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

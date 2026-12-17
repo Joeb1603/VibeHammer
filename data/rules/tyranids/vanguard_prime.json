@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "299e-060b-6c02-ebb2",
+    "hash": "fnv1a64:3adfb9d35c4e42aa"
+  },
+  "muster": {
+    "name": "Vanguard Prime",
+    "warlord": {
+      "keywords": [
+        "DEATHLEAPER"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "DEATHLEAPER"
+        ]
+      },
+      "do": [
+        {
+          "lose_rule": {
+            "rule": "Hunter Organism"
+          }
+        }
+      ]
+    }
+  ]
+}

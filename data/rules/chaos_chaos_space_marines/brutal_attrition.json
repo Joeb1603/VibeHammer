@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008977003",
+    "hash": "fnv1a64:f48834301b5556b6"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ],
+      "not_keywords": [
+        "DAMNED"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "retaliate": {
+            "per": "attack_allocated",
+            "type": "melee",
+            "max_dice": 6
+          }
+        }
+      ]
+    },
+    {
+      "retaliation": true,
+      "do": [
+        {
+          "pool": {
+            "per": "counted",
+            "on": 4,
+            "units": "trigger"
+          }
+        }
+      ]
+    }
+  ]
+}

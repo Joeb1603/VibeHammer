@@ -12,6 +12,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/events.hpp"
 #include "core/engine/validation.hpp"
+#include "core/rules/attack_sequence.hpp"
 #include "core/rules/scoring.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/rule_record.hpp"
@@ -186,8 +187,9 @@ void resolve_move_mortal_wounds(GameState& state, const std::vector<ModelId>& pr
 // (09.07), [HAZARDOUS] (24.15), the stratagems' effects (D-099) and deadly demises (24.08). M104 (D-106): for a unit
 // with Feel No Pain the set waits for its roll first (FlowState::feel_no_pain); unit_abilities.cpp.
 // M148 (D-150): `psychic` when a psychic ability inflicts them (22.03: psychic attacks).
+// M168 (D-174): with `only`, on that model alone (the excess lost once it is destroyed).
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& unit, int count, const std::vector<ModelId>& priority,
-                                       Events& events, bool psychic = false);
+                                       Events& events, bool psychic = false, std::optional<ModelId> only = {});
 
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::MoveModels& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::ProposeModelMove& a);
@@ -417,6 +419,9 @@ void apply_details(GameState& state, Side side, const action::SelectModelAndEnem
 // A model of `before` (the unit as it was before the damage) is destroyed: ModelDestroyed, and its deadly demise queued
 // (FlowState::deadly_demises) if the unit has the ability (an unreadable one is reported: UnreadableAbility).
 void model_destroyed(GameState& state, const Unit& before, ModelId model, Events& events);
+// M168 (D-174): 24.12's X with the records' conditional grants read (model_feel_no_pain's state form), for the damage
+// functions; empty without a record in play (they then read the unit's own form, as before).
+[[nodiscard]] FeelNoPainOf feel_no_pain_of(const GameState& state);
 // UnreadableAbility for a unit whose only Feel No Pain can't be read, once it has had wounds to lose.
 void report_unreadable_feel_no_pain(const Unit& unit, Events& events);
 // M105 (D-107): UnreadableAbility for each target of `selections` whose only Stealth (24.33) or Lone Operative (24.24)
@@ -452,6 +457,18 @@ void remove_all_fighting_dead(GameState& state, Events& events);
 [[nodiscard]] std::optional<PendingDecision> deadly_demise_decision(const GameState& state);
 // Ends the front deadly demise (or every one, once a side has no models: D-007).
 void deadly_demise_progress(GameState& state, Events& events);
+// M168 (D-174): fires the deadly_demise moment for the front deadly demise once (before its D6), with a stratagem of it
+// in play: true if it did. Then its window and rules resolve before the D6 (deadly_demise_waits_for_rules).
+// M168 (D-174): a faction stratagem in play reads the units that lost wounds to an attacking unit's attacks (a has_shot
+// TARGET's "wounded"): the attack flow keeps them (AttackFlow::wounded).
+bool stratagem_reads_wounded(const GameState& state);
+bool offer_deadly_demise(GameState& state, Events& events);
+// M168 (D-174): a "retaliate" block's dice for `attacker` (n attacks allocated to, or models destroyed of, `target`),
+// and the retaliations queued once `attacker`'s attacks are resolved.
+void note_retaliation(GameState& state, UnitId attacker, const Unit& target, RetaliatePer per, WeaponKind kind, int n,
+                      const Unit* victim_unit = nullptr, const Model* victim = nullptr);
+void queue_retaliations(GameState& state, UnitId attacker);
+[[nodiscard]] bool deadly_demise_waits_for_rules(const GameState& state);
 void make_deadly_demise_roll(GameState& state, RollKind roll, DiceSource& dice, Events& events);
 void describe_deadly_demise_roll(const GameState& state, RollKind roll, RollDiceInfo& info);
 // The mortal wounds the front deadly demise owes `target` now (for the casualty preview), 0 if none.
@@ -742,6 +759,8 @@ struct Trigger {
     std::vector<AttackVictim> destroyed;
     std::vector<std::pair<ModelId, UnitId>> psychic_hits;  // has_shot / has_fought: the hits of [PSYCHIC] attacks
     std::vector<std::string> hit_profiles;  // M167 (D-173): the profile's name of each of `hits`, in its order
+    std::vector<UnitId> wounded;            // M168 (D-174): has_shot: the units that lost wounds to the attacks
+    std::string weapon;                     // M168 (D-174) destroys_model: the destroying attack's weapon (profile name)
     // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.
     std::optional<std::uint32_t> option;
 };
@@ -760,7 +779,8 @@ bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSe
 // model_destroyed while the model's unit is on the battlefield.
 void model_destroyed_triggers(GameState& state, const Unit& before, const Model& model, Events& events);
 // M159 (D-165, T2): "each time this unit destroys an enemy unit": a destroys_unit trigger for `by`.
-void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events);
+void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events,
+                             const Model* last = nullptr);
 // M159 (D-165, T10): "each time a unit takes a Battle-shock / Leadership test": a test_taken trigger.
 void test_taken(GameState& state, UnitId unit, bool battle_shock, bool passed, Events& events);
 // As fire_trigger, falling back to open_window(timing, unit) when nothing triggers (the sites D-097/D-114 opened).

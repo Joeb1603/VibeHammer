@@ -235,7 +235,7 @@ const std::vector<std::string>& gap_files() {
 
 // ==== The survey: every M167 row is applied, not in play, or waits ====
 
-TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168) {
+TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168b) {
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::pair<std::string, std::string>, std::vector<std::string>> status;
     for (const Json& entry : report.at("catalogues")) {
@@ -246,8 +246,8 @@ TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168) {
         }
     }
     // D-173's own decisions: five texts no block of ours fits yet (Horrible Fascination: Codex's round 2, section 8).
-    const std::set<std::string> waiting{"Executioner", "Exploding Horrors", "Shadow Form", "Unrestrained Terror (Aura)",
-                                        "Horrible Fascination (Psychic)"};
+    // M168 (D-174) applied four of them; Shadow Form waits for M168b (the coordinator's ruling).
+    const std::set<std::string> waiting{"Shadow Form"};
     // D-163 section 4's nine and the six Chaos Daemons detachment rules BSData links as shared rules (D-173).
     const std::set<std::string> not_in_play{"Disciples of Be'lakor", "Gloam Rot", "Murderer's Cowl", "Penumbral Puppetry",
                                             "Seductive Gambit", "Shadow's Caress", "Greater Daemon of Khorne (Aura)",
@@ -281,7 +281,7 @@ TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168) {
     }
     EXPECT_EQ(rows, 143);
     EXPECT_EQ(out_of_play, 15);
-    EXPECT_EQ(applied, 123);
+    EXPECT_EQ(applied, 127);
 }
 
 TEST(D173_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -295,8 +295,9 @@ TEST(D173_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
         SCOPED_TRACE(entry.path().filename().string());
         EXPECT_EQ(Json(parse_rule_record(j, entry.path().string())), j);
     }
-    // 138 rows' records, and the second of No Prey Can Evade's two (the War Dog Karnivore's own Karnivore).
-    EXPECT_EQ(records, 139);
+    // 138 rows' records, and the second of No Prey Can Evade's two (the War Dog Karnivore's own Karnivore); M168
+    // (D-174): four of the rows that waited (Executioner, Exploding Horrors, Horrible Fascination, Unrestrained Terror).
+    EXPECT_EQ(records, 143);
     for (const std::string& file : gap_files()) {
         SCOPED_TRACE(file);
         const Json j = record_json(file);
@@ -359,7 +360,7 @@ TEST(D173_Reader, MalformedFormsAreRefusedWithTheirReason) {
     refused(j, "D-173: \"from\": \"unit\" measures a filter's");
     j = record_json("devastating_charge");
     j["effects"][0]["do"][0]["test"]["from"] = "army";
-    refused(j, "D-165: \"from\" is \"trigger\" or \"unit\"");
+    refused(j, "D-165: \"from\" is \"trigger\", \"unit\" or \"victim\"");  // M168 (D-174): or "victim"
 }
 
 // ==== Rules not in play (D-163 section 4, D-173) ====

@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "bdb0-bcca-2c70-32f3",
+    "hash": "fnv1a64:1b301bd7713dadc0"
+  },
+  "muster": {
+    "keywords": [
+      {
+        "units": {
+          "any_keywords": [
+            "MAWLOC",
+            "TRYGON"
+          ]
+        },
+        "keywords": [
+          "BURROWER"
+        ]
+      }
+    ],
+    "name": "Keywords",
+    "select": [
+      {
+        "units": {
+          "keywords": [
+            "TRYGON"
+          ]
+        },
+        "up_to": 2,
+        "models": true,
+        "keywords": [
+          "CHARACTER"
+        ]
+      }
+    ]
+  }
+}

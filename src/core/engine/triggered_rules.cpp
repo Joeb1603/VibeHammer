@@ -163,7 +163,9 @@ bool unit_trigger_holds(const GameState& state, const RecordAttachment& a, const
                 return false;
             }
         }
+        if (!o.weapons.empty() && !contains(o.weapons, t.weapon)) return false;  // M168 (D-174)
         r.about = v->id;
+        if (t.kind == RecordTrigger::DestroysUnit) r.about_model = t.victim;  // M168 (D-174): its last model
         if (!r.models.empty() || effect_of(state, r).who == RecordWho::Models) {
             // "each time this model destroys ...": one of the rule's models made the attack (own decision: a rule's or
             // a deadly demise's mortal wounds are its unit's, not a model's)
@@ -313,6 +315,7 @@ const RecordMortalWounds& current_mortal_wounds(const RecordEffect& e, const Rul
 // Whether the mortal wounds being inflicted are psychic attacks (22.03): a pool's, or the step's mortal wounds'.
 bool current_psychic(const RecordEffect& e, const RuleResolution& res) {
     if (const auto* p = std::get_if<RecordPool>(&e.steps.at(res.step))) return p->psychic;  // M159 (D-165)
+    if (std::holds_alternative<RecordDestroyModel>(e.steps.at(res.step))) return false;     // M168 (D-174)
     return current_mortal_wounds(e, res).psychic;
 }
 
@@ -375,6 +378,18 @@ std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const Re
             }
             break;
         case RecordUnits::Filter: {
+            if (from == RecordFrom::Victim) {
+                // M168 (D-174): measured from the destroyed unit's last model as it was (05.04.06).
+                if (!res.rule.about_model) break;
+                const float range = inches_to_mm(static_cast<float>(filter.within_in));
+                for (const Unit& u : state.units) {
+                    if (is_destroyed(u) || !record_unit_matches(state, filter, res.rule.side, u, res.rule.unit)) continue;
+                    const std::optional<float> d = model_distance_to_unit(pose_of(*res.rule.about_model), u);
+                    if (filter.within_in > 0 && !(d && within(*d, range))) continue;
+                    out.push_back(u.id);
+                }
+                break;
+            }
             // M159 (D-165, K2): measured from the rule's models (or the trigger's unit), "own" its own selection.
             const Unit* origin = measures(filter) ? measured_unit(state, res, from) : nullptr;
             if (measures(filter) && origin == nullptr) break;
@@ -399,11 +414,17 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
 std::vector<UnitId> select_candidates(const GameState& state, const RuleResolution& res, const RecordSelect& sel) {
     std::vector<UnitId> out = select_candidates_of(state, res, sel);
     if (sel.once_each) {
-        // M164 (D-170): not a unit an entry of this rule in force (its side's) selected.
+        // M164 (D-170): not a unit an entry of this rule in force (its side's) selected. M168 (D-174): or of any rule of
+        // its side under the same selection name ("named"), and up to the times a "selected_up_to" block gives it
+        // (Regenerating Monstrosity).
         std::erase_if(out, [&](UnitId u) {
-            return std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
-                return x.record == res.rule.record && x.side == res.rule.side && contains(x.selected, u);
+            const auto n = std::count_if(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+                const bool same = x.record == res.rule.record || (sel.once_each_named && x.name == sel.as);
+                return same && x.side == res.rule.side && contains(x.selected, u);
             });
+            if (n == 0) return false;
+            const Unit* unit = find_unit_anywhere(state, u);
+            return unit == nullptr || n >= record_selection_times(state, *unit, sel.as);
         });
     }
     return out;
@@ -412,7 +433,7 @@ std::vector<UnitId> select_candidates(const GameState& state, const RuleResoluti
 std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResolution& res, const RecordSelect& sel) {
     std::vector<UnitId> out;
     const std::optional<UnitId> owner = res.rule.unit;  // M159 (D-165): "own": the rule's own selection
-    if (sel.hit) {
+    if (sel.hit || sel.destroyer) {  // M168 (D-174): the destroyer is the trigger's candidate too
         for (const UnitId u : res.rule.candidates) {
             const Unit* x = state.find_unit(u);
             if (x != nullptr && !is_destroyed(*x) && record_unit_matches(state, sel.units, res.rule.side, *x, owner)) {
@@ -438,9 +459,16 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
         if (from == nullptr) return out;
         const std::vector<ModelId> models =
             sel.from == RecordFrom::Rule ? rule_source_models(state, res, *from) : std::vector<ModelId>{};
+        // M168 (D-174): another record's addition to this rule's range from its models (Crown of Worms: "add 3\" to the
+        // range of the bearer's ... abilities").
+        RecordUnitFilter measured = sel.units;
+        if (measured.within_in > 0 && sel.from == RecordFrom::Rule) {
+            measured.within_in += rule_range_bonus_in(state, res.rule.side, record_name(state, res.rule.record), *from,
+                                                      models);
+        }
         for (const Unit& u : state.units) {
             if (is_destroyed(u) || !record_unit_matches(state, sel.units, res.rule.side, u, owner)) continue;
-            if (!measured_from(state, sel.units, *from, models, u, nullptr)) continue;
+            if (!measured_from(state, measured, *from, models, u, nullptr)) continue;
             out.push_back(u.id);
         }
         return out;
@@ -525,7 +553,10 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
             for (Model& m : u->models) {
                 if (!for_selected && !r.models.empty() && !contains(r.models, m.id)) continue;
                 if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
-                const GrantedRule grant{r.record, g->core_ability, g->keyword, {}, std::nullopt};
+                // M168 (D-174): under a "while" of the unit's state, a conditional grant (read by grant_holds_now).
+                const bool conditional = e.while_on_battlefield || (e.while_unit && !static_filter(*e.while_unit));
+                const GrantedRule grant{r.record, g->core_ability, g->keyword, {},
+                                        conditional ? std::optional<std::uint32_t>(r.effect) : std::nullopt};
                 if (!contains(m.granted, grant)) m.granted.push_back(grant);
             }
         }
@@ -534,6 +565,25 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
 
 // The effect's persisting entry (app 01.02.02) and the core abilities it grants, written into the models (as M146's
 // grants; M149: removed when the entry ends, end_rule_effects).
+// M168 (D-174, own decision): a stratagem's W for the battle (Eye of the Gods) is added as it is used to its models' W and
+// wounds remaining (as M161's W is when the game is built), once: the entry it keeps is for display.
+void add_stratagem_wounds(GameState& state, const TriggeredRule& r, const RecordEffect& e, std::optional<UnitId> unit) {
+    if (!state.army_rules->records.at(r.record).stratagem || e.lifetime != RuleLifetime::Battle || !unit) return;
+    Unit* u = state.find_unit(*unit);
+    if (u == nullptr) return;
+    for (const RecordBlock& b : e.blocks) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        if (m == nullptr || m->value != ModifiedValue::Wounds) continue;
+        const int n = m->modifier.amount.fixed_value();
+        for (Model& model : u->models) {
+            if (!r.models.empty() && !contains(r.models, model.id)) continue;
+            if (e.models && !record_model_matches(*e.models, *u, model)) continue;
+            model.characteristics.wounds += n;
+            model.wounds_remaining += n;
+        }
+    }
+}
+
 void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& e) {
     std::string name;
     for (const RecordStep& st : e.steps) {
@@ -545,7 +595,10 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         // replaced entry granted end with it (M158, D-164: a "selected" effect's selected units' too).
         const std::optional<UnitId> unit = entry_unit(state, r);
         const auto replaced = [&](const ActiveRuleEffect& x) {
-            return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == unit;
+            if (x.side != r.side || x.unit != unit) return false;
+            // M168 (D-174): and the entries of the rule it replaces (Protean Purpose's Singular Purpose), and its own.
+            if (!e.replaces.empty() && (x.record == r.record || record_name(state, x.record) == e.replaces)) return true;
+            return x.record == r.record && x.effect == r.effect;
         };
         // Codex on PR 121 (D-170): a cumulative effect's use adds its entry beside those in force.
         std::vector<ActiveRuleEffect> ended;
@@ -556,6 +609,7 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         state.rule_effects.push_back(
             ActiveRuleEffect{r.record, r.effect, r.side, unit, r.models, std::nullopt, name, {}, e.lifetime});
         strip_ended_grants(state, ended);
+        add_stratagem_wounds(state, r, e, unit);  // M168 (D-174)
     }
     // M158 (D-164): a "selected" effect's grants go to the units selected (SelectRuleTargets); a choice's option's once
     // it is chosen (ChooseRuleOption).
@@ -592,6 +646,75 @@ std::optional<std::uint32_t> excluded_option(const GameState& state, const Trigg
     return std::nullopt;
 }
 
+// M168 (D-174): a destroy_model step once its models are picked (and rolled for): each destroyed (its rules resolved as
+// any destroyed model's, app: Destroyed), then the mortal wounds on the selected unit (06.02); none picked: the first
+// candidates where there is no choice (one model, or all of them without a roll).
+void destroy_model_progress(GameState& state, RuleResolution& res, const RecordDestroyModel& d, Events& events) {
+    Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+    if (u == nullptr || (res.started && res.doomed.empty())) {  // gone, or done (its mortal wounds inflicted)
+        next_step(res);
+        return;
+    }
+    if (!res.started) {
+        const std::vector<ModelId> c = destroy_candidates(d, *u);
+        if (c.empty()) {
+            next_step(res);
+            return;
+        }
+        res.doomed = d.up_to == 0 ? c : std::vector<ModelId>{c.front()};
+        res.started = true;
+        if (d.on != 0) return;  // their D6s first
+    }
+    int destroyed = 0;
+    for (std::size_t k = 0; k < res.doomed.size(); ++k) {
+        if (d.on != 0 && (k >= res.faces.size() || res.faces[k] < d.on)) continue;
+        u = state.find_unit(*res.rule.unit);
+        if (u == nullptr) break;
+        const auto it = std::find_if(u->models.begin(), u->models.end(), [&](const Model& m) { return m.id == res.doomed[k]; });
+        if (it == u->models.end()) continue;
+        const Unit before = *u;
+        u->models.erase(it);
+        ++destroyed;
+        model_destroyed(state, before, res.doomed[k], events);
+        const Unit* now = state.find_unit(before.id);
+        if (now != nullptr && is_destroyed(*now)) {
+            unit_destroyed(state, before.id, std::nullopt, true, events, find_model(before, res.doomed[k]));
+            break;
+        }
+    }
+    res.doomed.clear();
+    res.faces.clear();
+    if (d.mortal_wounds > 0 && destroyed > 0 && !res.selected.empty() && on_battlefield(state, res.selected.front())) {
+        res.wounded = res.selected.front();  // 06.02: its player's casualty order next, then the next step
+        res.mortal_rolled = true;
+        res.mortal_wounds = destroyed * d.mortal_wounds;
+        return;
+    }
+    next_step(res);
+}
+
+// M168 (D-174): an entry of a "tally" effect (its count in `wounds`).
+bool keeps_tally(const GameState& state, const ActiveRuleEffect& x) {
+    if (!state.army_rules || x.record >= state.army_rules->records.size()) return false;
+    const RuleRecord& r = state.army_rules->records[x.record];
+    if (x.effect >= r.effects.size()) return false;
+    const std::vector<RecordBlock>& blocks = r.effects[x.effect].blocks;
+    return std::any_of(blocks.begin(), blocks.end(), [](const RecordBlock& b) { return std::holds_alternative<RecordTally>(b); });
+}
+
+// M168 (D-174): the unit a roll of options' dice are rolled for: the rule's unit, else (an army's rule) its side's first
+// unit on the battlefield (own decision: a RollDice names a unit; none is the roll's subject).
+std::optional<UnitId> option_roll_unit(const GameState& state, const RuleResolution& res) {
+    if (res.rule.unit) {
+        if (on_battlefield(state, *res.rule.unit)) return res.rule.unit;
+        return std::nullopt;
+    }
+    for (const Unit& u : state.units) {
+        if (u.side == res.rule.side && !is_destroyed(u)) return u.id;
+    }
+    return std::nullopt;
+}
+
 std::optional<std::uint32_t> running_excluded_option(const GameState& state) {
     if (!state.flow.rule_running) return std::nullopt;
     const RuleResolution& res = *state.flow.rule_running;
@@ -623,7 +746,9 @@ bool running_option_spent(const GameState& state, std::uint32_t option) {
 // most "max_dice".
 int pool_dice(const GameState& state, const RuleResolution& res, const RecordPool& pool, const Unit* target) {
     int n = pool.dice;
-    if (pool.per != RecordPoolPer::Fixed) {
+    if (pool.per == RecordPoolPer::Counted) {
+        n = res.rule.count;  // M168 (D-174): a retaliation's dice
+    } else if (pool.per != RecordPoolPer::Fixed) {
         n = 0;
         const Unit* own = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
         for (const Model& m : own != nullptr ? own->models : std::vector<Model>{}) {
@@ -738,6 +863,7 @@ WindowTiming trigger_window(RecordTrigger kind) {
         case RecordTrigger::Targeted: return WindowTiming::AfterTargeted;  // M159 (D-165)
         case RecordTrigger::EndsChargeMove: return WindowTiming::AfterChargeMove;  // M159 (D-165)
         case RecordTrigger::RuleUsed: return WindowTiming::AfterRuleUsed;  // M164 (D-170): its optional rules' window
+        case RecordTrigger::DeadlyDemise: return WindowTiming::BeforeDeadlyDemise;  // M168 (D-174)
         case RecordTrigger::ShootStep:         // M149 (D-151): a stratagem's WHEN at the Shoot decision: no window
         case RecordTrigger::StratagemTargets:  // M149 (D-151): a cost change, read when a stratagem is used
         case RecordTrigger::ConsolidateStep:   // M150 (D-152): a stratagem's WHEN at the Consolidate decision
@@ -971,6 +1097,13 @@ bool stratagem_reads(const GameState& state, bool (*reads)(const RecordStratagem
                        [reads](const RuleRecord& r) { return r.stratagem && reads(*r.stratagem); });
 }
 
+std::vector<UnitId> window_wounded(const GameState& state, const Trigger& t) {
+    if (t.kind != RecordTrigger::HasShot || !stratagem_reads_wounded(state)) return {};
+    std::vector<UnitId> out = t.wounded;
+    std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+    return out;
+}
+
 std::optional<UnitId> window_victim(const GameState& state, const Trigger& t) {
     if (t.kind != RecordTrigger::DestroysUnit ||
         !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.victim.has_value(); })) {
@@ -979,8 +1112,39 @@ std::optional<UnitId> window_victim(const GameState& state, const Trigger& t) {
     return t.other;
 }
 
+// M168 (D-174): whether a stratagem in play selects the unit that destroyed its WHEN's unit ("destroyer").
+bool selects_destroyer(const GameState& state) {
+    const ArmyRulesState& ar = *state.army_rules;
+    return std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) {
+        return r.stratagem && std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+                   return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                       const auto* x = std::get_if<RecordSelect>(&st);
+                       return x != nullptr && x->destroyer;
+                   });
+               });
+    });
+}
+
+// M168 (D-174): a Destroyed window's last model, for a TARGET measured from the destroyed unit (Reclaim Biomass).
+std::optional<Model> window_last_model(const GameState& state, const Trigger& t) {
+    if (t.kind == RecordTrigger::DeadlyDemise) return t.victim;  // M168 (D-174): the model whose D6 is next
+    if (t.kind != RecordTrigger::Destroyed || !t.victim ||
+        !stratagem_reads(state, [](const RecordStratagem& s) {
+            return s.target.near_trigger_unit > 0 &&
+                   std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::Destroyed) != s.when.on.end();
+        })) {
+        return std::nullopt;
+    }
+    return t.victim;
+}
+
 std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
     std::vector<UnitId> out;
+    if (t.kind == RecordTrigger::Destroyed) {
+        // M168 (D-174): the unit that destroyed it, for a stratagem's "destroyer" selection (Broodguard Impulse).
+        if (t.other && selects_destroyer(state)) out.push_back(*t.other);
+        return out;
+    }
     if (t.kind != RecordTrigger::HasShot) return out;
     // M165 (D-171): or a stratagem's "hit" selection (Tanglestrike Rounds).
     const ArmyRulesState& ar = *state.army_rules;
@@ -1025,6 +1189,8 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         }
         moment.victim = window_victim(state, t);  // M162 (D-168)
         moment.hit = window_hit(state, t);
+        moment.last_model = window_last_model(state, t);  // M168 (D-174)
+        moment.wounded = window_wounded(state, t);
         stratagem = can_use_faction_stratagem(state, Side::A, moment) || can_use_faction_stratagem(state, Side::B, moment);
     }
     if (found.empty() && !stratagem) return false;
@@ -1041,6 +1207,8 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         }
         w.victim = window_victim(state, t);  // M162 (D-168)
         w.hit = window_hit(state, t);
+        w.last_model = window_last_model(state, t);  // M168 (D-174)
+        w.wounded = window_wounded(state, t);
         for (const TriggeredRule& r : found) {
             if (r.side != side) continue;
             if (effect_of(state, r).optional) {
@@ -1054,6 +1222,74 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     std::vector<QueuedRule>& queue = state.flow.rule_queue;
     queue.insert(front ? queue.begin() : queue.end(), q.begin(), q.end());
     return true;
+}
+
+// ---- M168 (D-174): retaliations (Brutal Attrition, Selfless Demise) ----
+
+void note_retaliation(GameState& state, UnitId attacker, const Unit& target, RetaliatePer per, WeaponKind kind, int n,
+                      const Unit* victim_unit, const Model* victim) {
+    if (n <= 0 || !records_in_play(state)) return;
+    const ArmyRulesState& ar = *state.army_rules;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.side != target.side || x.unit != std::optional<UnitId>(target.id) || x.record >= ar.records.size()) continue;
+        const RuleRecord& rec = ar.records[x.record];
+        if (x.effect >= rec.effects.size()) continue;
+        for (const RecordBlock& b : rec.effects[x.effect].blocks) {
+            const auto* r = std::get_if<RecordRetaliate>(&b);
+            if (r == nullptr || r->per != per || (r->type && *r->type != kind)) continue;
+            // "if one or more enemy CHARACTER models were destroyed": only the victims of its filter count.
+            if (r->victim && (victim_unit == nullptr || victim == nullptr ||
+                              !record_model_matches(*r->victim, *victim_unit, *victim))) {
+                continue;
+            }
+            auto it = std::find_if(state.flow.retaliations.begin(), state.flow.retaliations.end(), [&](const RetaliationCount& c) {
+                return c.record == x.record && c.side == x.side && c.unit == target.id && c.attacker == attacker &&
+                       c.as == r->as;
+            });
+            if (it == state.flow.retaliations.end()) {
+                state.flow.retaliations.push_back(RetaliationCount{x.record, x.side, target.id, attacker, 0, r->as});
+                it = std::prev(state.flow.retaliations.end());
+            }
+            it->dice += n;
+            if (r->max_dice > 0) it->dice = std::min(it->dice, r->max_dice);
+        }
+    }
+}
+
+void queue_retaliations(GameState& state, UnitId attacker) {
+    if (state.flow.retaliations.empty()) return;
+    const ArmyRulesState& ar = *state.army_rules;
+    std::vector<QueuedRule> q;
+    const auto dice_of = [&](const RetaliationCount& c, const std::string& as) {
+        int n = 0;
+        for (const RetaliationCount& o : state.flow.retaliations) {
+            if (o.record == c.record && o.side == c.side && o.unit == c.unit && o.attacker == c.attacker && o.as == as) {
+                n += o.dice;
+            }
+        }
+        return n;
+    };
+    for (const RetaliationCount& c : state.flow.retaliations) {
+        if (c.attacker != attacker || c.dice <= 0) continue;
+        const RuleRecord& rec = ar.records.at(c.record);
+        for (std::uint32_t ei = 0; ei < rec.effects.size(); ++ei) {
+            const RecordEffect& e = rec.effects[ei];
+            if (!e.retaliation || e.retaliation_count != c.as) continue;
+            // M168 (D-174): "instead": not when the named count has dice too.
+            if (!e.retaliation_unless.empty() && dice_of(c, e.retaliation_unless) > 0) continue;
+            // Own decision: the army's (no subject), so a unit the attacks destroyed still retaliates (Selfless Demise:
+            // "each time a model in your unit is destroyed").
+            TriggeredRule r{c.record, ei, c.side, std::nullopt, {}, {}};
+            // M168 (D-174): a count of the unit's own kills (Glut of Souls, Specimens for the Spider) is the unit's: its
+            // subject.
+            if (c.unit == c.attacker) r.unit = c.unit;
+            r.about = attacker;
+            r.count = c.dice;
+            q.push_back(QueuedRule{std::nullopt, r});
+        }
+    }
+    std::erase_if(state.flow.retaliations, [attacker](const RetaliationCount& c) { return c.attacker == attacker; });
+    state.flow.rule_queue.insert(state.flow.rule_queue.end(), q.begin(), q.end());
 }
 
 bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events) {
@@ -1099,10 +1335,47 @@ std::vector<ModelId> destroying_models(const GameState& state, std::optional<Uni
     return out;
 }
 
+// M168 (D-174): the weapon (its profile's name) of the attack destroying a model now (empty: none, or a rule's or a
+// deadly demise's mortal wounds).
+std::string destroying_weapon(const GameState& state, std::optional<UnitId> by) {
+    const std::optional<AttackFlow>& f = state.flow.attack;
+    if (!by || !f || f->attacker != *by || !f->current || deadly_demise_in_progress(state)) return {};
+    const std::vector<std::size_t>& sel = f->batches.at(f->current->batch).selections;
+    if (sel.empty()) return {};
+    const WeaponSelection& w = f->selections[sel.front()];
+    const Unit* u = find_unit_anywhere(state, *by);
+    const Model* m = u != nullptr ? find_model(*u, w.attacker) : nullptr;
+    if (m == nullptr || w.weapon_index >= m->weapons.size()) return {};
+    const Weapon& weapon = m->weapons[w.weapon_index];
+    return w.profile_index < weapon.profiles.size() ? weapon.profiles[w.profile_index].name : std::string{};
+}
+
 }  // namespace
 
 void model_destroyed_triggers(GameState& state, const Unit& before, const Model& model, Events& events) {
     const std::optional<UnitId> by = mortal_wounds_cause(state, before.id);
+    // M168 (D-174): a tally of the enemy models its side's units of a filter destroy (Tally of Pestilence).
+    if (const Unit* killer = by ? find_unit_anywhere(state, *by) : nullptr; killer != nullptr && killer->side != before.side) {
+        for (ActiveRuleEffect& x : state.rule_effects) {
+            if (x.side != killer->side || !keeps_tally(state, x)) continue;
+            const RecordEffect& e = state.army_rules->records.at(x.record).effects.at(x.effect);
+            for (const RecordBlock& b : e.blocks) {
+                const auto* t = std::get_if<RecordTally>(&b);
+                if (t != nullptr && record_unit_matches(state, t->destroyed_by, killer->side, *killer)) ++x.wounds;
+            }
+        }
+    }
+    // M168 (D-174): a model destroyed by an attack: a retaliation's die (Selfless Demise).
+    if (by && state.flow.attack && state.flow.attack->attacker == *by && !deadly_demise_in_progress(state)) {
+        const WeaponKind kind =
+            state.flow.attack->context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
+        note_retaliation(state, *by, before, RetaliatePer::ModelDestroyed, kind, 1);
+        // Glut of Souls: an enemy model the unit's attack destroyed, a die of the attacking unit's own.
+        const Unit* attacker = find_unit_anywhere(state, *by);
+        if (attacker != nullptr && attacker->side != before.side) {
+            note_retaliation(state, *by, *attacker, RetaliatePer::DestroysModel, kind, 1, &before, &model);
+        }
+    }
     const Unit* destroyer = by ? find_unit_anywhere(state, *by) : nullptr;
     const bool enemy = destroyer != nullptr && destroyer->side != before.side;
     if (enemy && state.flow.attack && state.flow.attack->attacker == *by && !deadly_demise_in_progress(state) &&
@@ -1127,11 +1400,12 @@ void model_destroyed_triggers(GameState& state, const Unit& before, const Model&
         t.other = before.id;
         t.victim = model;
         t.shooters = destroying_models(state, by);
+        t.weapon = destroying_weapon(state, by);
         (void)fire_trigger(state, t, events);
     }
 }
 
-void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events) {
+void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId> by, Events& events, const Model* last) {
     // M164 (D-170): "this_phase": ["destroyed_unit"], recorded only with a record in play that reads it.
     if (by && *by != unit && records_in_play(state)) {
         const ArmyRulesState& ar = *state.army_rules;
@@ -1152,6 +1426,7 @@ void unit_destroyed_triggers(GameState& state, UnitId unit, std::optional<UnitId
     t.unit = by;
     t.other = unit;
     t.shooters = destroying_models(state, by);
+    if (last != nullptr) t.victim = *last;  // M168 (D-174): "from": "victim"
     (void)fire_trigger(state, t, events);
 }
 
@@ -1257,8 +1532,11 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
             }
             if (!any) return std::nullopt;
         }
-        return PendingDecision{res.rule.side,
-                               decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, choose->options}};
+        // M168 (D-174): a choice of objective markers adds one option per objective marker (after the named ones).
+        const std::uint32_t markers =
+            choose->objectives && state.mission ? static_cast<std::uint32_t>(state.mission->objectives.size()) : 0U;
+        return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit,
+                                                                         choose->options + markers}};
     }
     if (std::holds_alternative<RecordTest>(st)) {
         if (!res.started || res.owed.empty()) return std::nullopt;
@@ -1277,6 +1555,37 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         }
         if (rule_move_problem(state, *u)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *res.rule.unit}};
+    }
+    if (const auto* d = std::get_if<RecordDestroyModel>(&st)) {
+        // M168 (D-174): its player picks the models (one: which; several: how many), then a D6 for each (`on`).
+        const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        if (u == nullptr) return std::nullopt;
+        if (!res.started) {
+            const std::vector<ModelId> c = destroy_candidates(*d, *u);
+            const std::size_t most = d->up_to == 0 ? c.size() : std::min<std::size_t>(c.size(), static_cast<std::size_t>(d->up_to));
+            if (c.empty() || (d->up_to == 1 && c.size() == 1) || (d->up_to == 0 && d->on == 0)) return std::nullopt;
+            return PendingDecision{u->side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit,
+                                                                       static_cast<std::uint32_t>(d->up_to == 1 ? c.size() : most)}};
+        }
+        if (d->on != 0 && res.faces.empty() && !res.doomed.empty()) {
+            return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, u->id}};
+        }
+        return std::nullopt;
+    }
+    if (const auto* roll = std::get_if<RecordRollStep>(&st); roll != nullptr && roll->option_dice != 0) {
+        // M168 (D-174): a roll of options: its dice (the rule's player's, D-095), the Warlord's re-roll of some of them
+        // (a choice: keep them, or re-roll these), the dice re-rolled; then progress makes the options hold.
+        const std::optional<UnitId> u = option_roll_unit(state, res);
+        if (!u) return std::nullopt;
+        if (res.faces.empty() || res.reroll.value_or(0) != 0) {
+            return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *u}};
+        }
+        if (!res.reroll && !roll->reroll_if_warlord.empty() &&
+            warlord_has_keyword(state, res.rule.side, roll->reroll_if_warlord)) {
+            return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect,
+                                                                             res.rule.unit, 1u << roll->option_dice}};
+        }
+        return std::nullopt;
     }
     if (const auto* roll = std::get_if<RecordRollStep>(&st)) {
         if (res.row || res.success) return std::nullopt;  // M149 (D-151): the row's (or success's) mortal wounds: progress
@@ -1369,6 +1678,32 @@ void triggered_rule_progress(GameState& state, Events& events) {
         res.mortal_wounds = res.mortal_rolled ? mw->amount.fixed_value() : 0;
         return;
     }
+    if (const auto* tc = std::get_if<RecordTallyCp>(&st)) {
+        // M168 (D-174): the tally its record keeps for its side: N or more gains the CP and is reset.
+        for (ActiveRuleEffect& x : state.rule_effects) {
+            if (x.record != res.rule.record || x.side != res.rule.side || !keeps_tally(state, x)) continue;
+            if (x.wounds >= tc->at_least) {
+                x.wounds = 0;
+                gain_cp(state, res.rule.side, tc->cp, events);
+            }
+            break;
+        }
+        next_step(res);
+        return;
+    }
+    if (std::holds_alternative<RecordSurgeStep>(st)) {
+        // M168 (D-174): 21.01: the subject is offered its surge move (21.02's conditions checked as it is offered).
+        if (res.rule.unit && on_battlefield(state, *res.rule.unit)) {
+            SurgeOffer offer{*res.rule.unit, 0, std::nullopt, std::nullopt};
+            offer.record = RuleBlockRef{res.rule.record, res.rule.effect, res.step};
+            offer.step = true;
+            state.flow.surges.push_back(offer);
+            events.push_back(event::SurgeMoveTriggered{*res.rule.unit, 0, record_name(state, res.rule.record),
+                                                       res.rule.about.value_or(*res.rule.unit)});
+        }
+        next_step(res);
+        return;
+    }
     if (std::holds_alternative<RecordSecure>(st)) {
         // M161 (D-167, O1): 14.03: the objectives its player controls that the subject unit is within range of.
         const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
@@ -1390,6 +1725,27 @@ void triggered_rule_progress(GameState& state, Events& events) {
     }
     if (const auto* cp = std::get_if<RecordCp>(&st)) {
         gain_cp(state, res.rule.side, cp->amount, events);
+        next_step(res);
+        return;
+    }
+    if (const auto* d = std::get_if<RecordDestroyModel>(&st)) {
+        destroy_model_progress(state, res, *d, events);
+        return;
+    }
+    if (const auto* roll = std::get_if<RecordRollStep>(&st); roll != nullptr && roll->option_dice != 0) {
+        // M168 (D-174): the dice stand: each face's option holds (a duplicate adds nothing), the effect's option the set.
+        if (!res.faces.empty()) {
+            std::uint32_t set = kOptionSet;
+            for (const int face : res.faces) set |= 1u << static_cast<std::uint32_t>(face - 1);
+            if (ActiveRuleEffect* entry = entry_of(state, res.rule)) {
+                entry->option = set;
+                write_core_grants(state, res.rule, e, entry->selected, set);
+            }
+            res.faces.clear();
+            res.reroll.reset();
+            events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), res.rule.side, res.rule.unit,
+                                                     set, rule_option_label(state, res.rule.record, res.rule.effect, set)});
+        }
         next_step(res);
         return;
     }
@@ -1661,8 +2017,13 @@ void use_triggered_rule(GameState& state, Side side, const action::UseRule& a, E
     w.triggered.erase(it);
     if (w.timing == WindowTiming::AttackAllocated) {
         // Resilient Organism: the attack's D is 0 (app 02.02.01: set to 0, final); the window goes on.
-        if (effect_of(state, r).limit != RuleLimit::None) state.rule_uses.push_back(use_of(state, r));
+        const RecordEffect& e = effect_of(state, r);
+        if (e.limit != RuleLimit::None) state.rule_uses.push_back(use_of(state, r));
         events.push_back(event::RuleUsed{record_name(state, r.record), side, r.unit});
+        if (e.allocated_grant) {
+            begin_effect(state, r, e);  // M168 (D-174): Null Nodules' Feel No Pain, for this attack's damage on
+            return;
+        }
         state.flow.attack.value().current.value().zero_damage = w.batch;
         return;
     }
@@ -1710,6 +2071,14 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
                              std::optional<StratagemWindow> set_aside, Events&) {
     const std::uint32_t ri = stratagem_record(s).value();
     const RuleRecord& rec = state.army_rules->records.at(ri);
+    // M168 (D-174): the Deadly Demise whose moment it is is resolved without its D6 (Detonator, Corrosive Viscera).
+    const bool automatic = std::any_of(rec.effects.begin(), rec.effects.end(), [](const RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(),
+                           [](const RecordBlock& b) { return std::holds_alternative<RecordDeadlyDemise>(b); });
+    });
+    if (automatic && !state.flow.deadly_demises.empty() && !state.flow.deadly_demises.front().roll) {
+        state.flow.deadly_demises.front().automatic = true;
+    }
     std::vector<QueuedRule> q;
     for (const UnitId t : targets) {
         // M165 (D-171): a TARGET in Strategic Reserves (Seeded Broods) is no unit on the battlefield.
@@ -1723,6 +2092,7 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
             // M159 (D-165): its steps' "trigger" is the enemy unit its WHEN names (the window's unit).
             if (set_aside && set_aside->unit && reads_about(e)) r.about = set_aside->unit;
             if (set_aside) r.candidates = set_aside->hit;  // M165 (D-171): a has_shot WHEN's units hit, for a "hit" select
+            if (e.retaliation) continue;  // M168 (D-174): run once an attacking unit's attacks are resolved
             if (e.steps.empty()) {
                 begin_effect(state, r, e);  // its blocks hold from now (app 01.02.02)
                 continue;
@@ -1853,7 +2223,28 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 }
                 return;
             }
+            if (std::holds_alternative<RecordDestroyModel>(e.steps.at(res.step))) {
+                // M168 (D-174): a D6 for each model picked.
+                for (std::size_t k = 0; k < res.doomed.size(); ++k) res.faces.push_back(dice.roll_d6());
+                const int on = std::get<RecordDestroyModel>(e.steps.at(res.step)).on;
+                const bool any = std::any_of(res.faces.begin(), res.faces.end(), [on](int f) { return f >= on; });
+                events.push_back(event::RuleDiceRolled{name, res.rule.side, res.rule.unit, res.faces, 0, on, any});
+                return;
+            }
             const RecordRollStep& x = std::get<RecordRollStep>(e.steps.at(res.step));
+            if (x.option_dice != 0) {
+                // M168 (D-174): a roll of options' dice, or the ones its player re-rolls (each once: app 01.05.02).
+                if (res.faces.empty()) {
+                    for (int k = 0; k < x.option_dice; ++k) res.faces.push_back(dice.roll_d6());
+                } else {
+                    for (std::size_t k = 0; k < res.faces.size(); ++k) {
+                        if ((res.reroll.value_or(0) & (1u << k)) != 0) res.faces[k] = dice.roll_d6();
+                    }
+                    res.reroll = 0;
+                }
+                events.push_back(event::RuleDiceRolled{name, res.rule.side, res.rule.unit, res.faces, 0, 0, false});
+                return;
+            }
             if (x.units != RecordUnits::Subject) {
                 // M159 (D-165, K2): the D6 for the unit owed first; a row's or a success's mortal wounds on it.
                 const UnitId id = res.owed.at(0);
@@ -1867,12 +2258,18 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                     }
                     rolled.row = res.row;
                     if (res.row && x.table[*res.row].mortal_wounds) mw = &*x.table[*res.row].mortal_wounds;
+                    if (res.row && x.table[*res.row].select && !contains(res.selected, id)) {
+                        res.selected.push_back(id);  // M168 (D-174): the row selects the unit rolled for
+                    }
                 } else {
                     const int modifier = roll_step_modifier(state, res, x);
                     rolled.success = face + modifier >= x.on;
                     rolled.modifier = modifier;
                     res.success = rolled.success;
-                    if (rolled.success) mw = &*x.success;
+                    if (rolled.success && x.success) mw = &*x.success;
+                    if (rolled.success && x.success_select && !contains(res.selected, id)) {
+                        res.selected.push_back(id);  // M168 (D-174): a success selects the unit rolled for
+                    }
                 }
                 events.push_back(std::move(rolled));
                 if (mw == nullptr) {
@@ -1969,6 +2366,24 @@ void describe_rule_roll(const GameState& state, RollDiceInfo& info) {
                 info.need = pool->on;
                 return;
             }
+            if (const auto* d = std::get_if<RecordDestroyModel>(&e.steps.at(res.step))) {  // M168 (D-174)
+                info.dice = static_cast<int>(res.doomed.size());
+                info.expression = std::to_string(info.dice) + "D6";
+                info.need = d->on;
+                return;
+            }
+            if (const int n = std::get<RecordRollStep>(e.steps.at(res.step)).option_dice; n != 0) {
+                // M168 (D-174): a roll of options' dice, or those re-rolled.
+                info.dice = n;
+                if (!res.faces.empty()) {
+                    info.dice = 0;
+                    for (std::size_t k = 0; k < res.faces.size(); ++k) {
+                        if ((res.reroll.value_or(0) & (1u << k)) != 0) ++info.dice;
+                    }
+                }
+                info.expression = std::to_string(info.dice) + "D6";
+                return;
+            }
             info.dice = 1;
             info.expression = "D6";
             if (std::get<RecordRollStep>(e.steps.at(res.step)).table.empty()) {
@@ -2003,26 +2418,59 @@ int rule_mortal_wounds_owed(const GameState& state) {
 
 void resolve_rule_casualties(GameState& state, const std::vector<ModelId>& priority, Events& events) {
     RuleResolution& res = running(state);
-    const bool psychic = current_psychic(effect_of(state, res.rule), res);  // M159 (D-165): a pool's too
+    const RecordEffect& e = effect_of(state, res.rule);
+    const bool psychic = current_psychic(e, res);  // M159 (D-165): a pool's too
     const UnitId id = res.wounded.value();
+    // M168 (D-174): mortal wounds on the rule's own model alone (its first: "that PSYKER model").
+    std::optional<ModelId> only;
+    if (!std::holds_alternative<RecordPool>(e.steps.at(res.step)) &&
+        !std::holds_alternative<RecordDestroyModel>(e.steps.at(res.step)) && current_mortal_wounds(e, res).model) {
+        const Unit* u = find_any_unit(state, id);
+        const std::vector<ModelId> own = u != nullptr ? rule_source_models(state, res, *u) : std::vector<ModelId>{};
+        if (!own.empty()) only = own.front();
+    }
     const int count = mortal_wounds_with_riders(state, res);  // M161 (D-167, G6)
     res.wounded.reset();
     res.mortal_wounds = 0;
     res.mortal_rolled = false;
     // 06.02 (D-013's casualty order); 22.03: a psychic ability's are psychic attacks.
-    inflict_mortal_wounds_by_priority(state, *find_any_unit(state, id), count, priority, events, psychic);
+    inflict_mortal_wounds_by_priority(state, *find_any_unit(state, id), count, priority, events, psychic, only);
 }
 
-std::optional<TriggeredRule> allocation_rule(const GameState& state, const Unit& target, ModelId model) {
-    if (!records_in_play(state)) return std::nullopt;
+namespace {
+
+// M168 (D-174): whether the attack being allocated is a Psychic Attack (22.03), for an attack_allocated "if".
+bool allocated_attack_psychic(const GameState& state) {
+    if (!state.flow.attack || !state.flow.attack->current) return false;
+    const AttackFlow& f = *state.flow.attack;
+    const BatchInProgress& b = *f.current;
+    return attack_wound_origin(f.batches[b.batch].profile, b.mortal).psychic_attack;
+}
+
+// The rules a model's player can use as an attack is allocated to it (Resilient Organism's D 0; M168, D-174: Null
+// Nodules' grant, only for a Psychic Attack), in the window's order.
+std::vector<TriggeredRule> allocation_rules(const GameState& state, const Unit& target, ModelId model) {
+    std::vector<TriggeredRule> out;
+    if (!records_in_play(state)) return out;
     Trigger t;
     t.kind = RecordTrigger::AttackAllocated;
     t.unit = target.id;
     t.model = model;
     for (const TriggeredRule& r : triggered_rules(state, t)) {
-        if (r.side == target.side && effect_of(state, r).zero_damage) return r;
+        const RecordEffect& e = effect_of(state, r);
+        if (r.side != target.side || (!e.zero_damage && !e.allocated_grant)) continue;
+        if (e.trigger->psychic_attack && !allocated_attack_psychic(state)) continue;
+        out.push_back(r);
     }
-    return std::nullopt;
+    return out;
+}
+
+}  // namespace
+
+std::optional<TriggeredRule> allocation_rule(const GameState& state, const Unit& target, ModelId model) {
+    std::vector<TriggeredRule> rules = allocation_rules(state, target, model);
+    if (rules.empty()) return std::nullopt;
+    return rules.front();
 }
 
 bool allocation_rule_possible(const GameState& state, const Unit& target) {
@@ -2033,8 +2481,8 @@ bool allocation_rule_possible(const GameState& state, const Unit& target) {
 
 void open_allocation_window(GameState& state, UnitId target, ModelId model, std::size_t step) {
     const Unit& u = *state.find_unit(target);
-    const std::optional<TriggeredRule> r = allocation_rule(state, u, model);
-    if (!r) {
+    std::vector<TriggeredRule> rules = allocation_rules(state, u, model);
+    if (rules.empty()) {
         state.flow.attack.value().current.value().allocations_answered = step + 1;
         return;
     }
@@ -2042,7 +2490,7 @@ void open_allocation_window(GameState& state, UnitId target, ModelId model, std:
     // Model; own decision: only for an attack that inflicts damage, the only one the D of which matters).
     StratagemWindow w{WindowTiming::AttackAllocated, std::nullopt, target, step, {}, {}, {}};
     w.sides = {u.side};
-    w.triggered = {*r};
+    w.triggered = std::move(rules);
     state.flow.window = std::move(w);
 }
 
@@ -2133,6 +2581,28 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 
 void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource&, Events& events) {
     RuleResolution& res = running(state);
+    if (const auto* d = std::get_if<RecordDestroyModel>(&effect_of(state, res.rule).steps.at(res.step))) {
+        // M168 (D-174): the models picked: that one, or the first N (of one filter: alike).
+        events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), side, res.rule.unit, a.option,
+                                                 rule_option_label(state, res.rule.record, res.rule.effect, a.option)});
+        const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        const std::vector<ModelId> c = u != nullptr ? destroy_candidates(*d, *u) : std::vector<ModelId>{};
+        if (d->up_to == 1) {
+            if (a.option < c.size()) res.doomed = {c[a.option]};
+        } else {
+            res.doomed.assign(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(std::min<std::size_t>(c.size(), a.option + 1)));
+        }
+        res.started = true;
+        return;
+    }
+    if (const auto* roll = std::get_if<RecordRollStep>(&effect_of(state, res.rule).steps.at(res.step));
+        roll != nullptr && roll->option_dice != 0) {
+        // M168 (D-174): the Warlord's re-roll of a roll of options: the dice to re-roll (none: keep them).
+        events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), side, res.rule.unit, a.option,
+                                                 rule_option_label(state, res.rule.record, res.rule.effect, a.option)});
+        res.reroll = a.option;
+        return;
+    }
     if (ActiveRuleEffect* x = entry_of(state, res.rule)) {
         x->option = a.option;  // its blocks hold from now
         write_core_grants(state, res.rule, effect_of(state, res.rule), x->selected, a.option);  // M158 (D-164)
@@ -2171,6 +2641,10 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
     }
     events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, a.units});
     next_step(res);
+}
+
+bool stratagem_reads_wounded(const GameState& state) {
+    return records_in_play(state) && stratagem_reads(state, [](const RecordStratagem& s) { return s.target.wounded; });
 }
 
 }  // namespace wh40k::core::detail

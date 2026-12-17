@@ -30,7 +30,7 @@ std::vector<ModelId> mortal_wound_candidates(const Unit& unit) {
 }
 
 MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChooser& choose, bool ask_when_forced,
-                                         const FeelNoPainRoller& fnp, bool psychic) {
+                                         const FeelNoPainRoller& fnp, bool psychic, const FeelNoPainOf& fnp_of) {
     MortalWoundsResult out;
     for (int i = 0; i < count; ++i) {
         const std::vector<ModelId> options = mortal_wound_candidates(unit);
@@ -48,7 +48,7 @@ MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChoos
         }
         // 06.02 Resolve Damage: loses 1 wound (24.12; D-144 follow-up: a mortal wound; M148, D-150: a psychic attack
         // when a psychic ability inflicts it, 22.03)
-        const DamageResult d = resolve_damage(unit, chosen, 1, fnp, WoundOrigin{true, psychic});
+        const DamageResult d = resolve_damage(unit, chosen, 1, fnp, WoundOrigin{true, psychic}, fnp_of);
         out.models_destroyed += d.destroyed ? 1 : 0;
         out.steps.push_back(d);
     }

@@ -116,8 +116,8 @@
                 "name": "Singular Purpose"
               },
               "name": "Singular Purpose",
-              "reason": "D-147: no record yet",
-              "status": "not_applied",
+              "reason": "D-148: by its record",
+              "status": "record",
               "units": [
                 "Norn Assimilator"
               ]
@@ -129,8 +129,8 @@
                 "name": "Protean Purpose"
               },
               "name": "Protean Purpose",
-              "reason": "D-147: no record yet",
-              "status": "not_applied",
+              "reason": "D-153: by its record and a hand-written rule",
+              "status": "hand_written",
               "units": [
                 "Norn Assimilator"
               ]
@@ -694,12 +694,20 @@
             "unit": 1
           },
           {
+            "models": [
+              1
+            ],
             "record": 3,
-            "side": "A"
+            "side": "A",
+            "unit": 1
           },
           {
+            "models": [
+              1
+            ],
             "record": 4,
-            "side": "A"
+            "side": "A",
+            "unit": 1
           },
           {
             "record": 5,
@@ -722,10 +730,18 @@
             "side": "A"
           },
           {
+            "record": 10,
+            "side": "A"
+          },
+          {
+            "record": 11,
+            "side": "A"
+          },
+          {
             "models": [
               1
             ],
-            "record": 17,
+            "record": 19,
             "side": "A",
             "unit": 1
           },
@@ -733,7 +749,7 @@
             "models": [
               1
             ],
-            "record": 18,
+            "record": 20,
             "side": "A",
             "unit": 1
           },
@@ -745,17 +761,9 @@
               5,
               6
             ],
-            "record": 19,
+            "record": 21,
             "side": "B",
             "unit": 2
-          },
-          {
-            "record": 21,
-            "side": "B"
-          },
-          {
-            "record": 22,
-            "side": "B"
           },
           {
             "record": 23,
@@ -794,6 +802,14 @@
             "side": "B"
           },
           {
+            "record": 32,
+            "side": "B"
+          },
+          {
+            "record": 33,
+            "side": "B"
+          },
+          {
             "models": [
               2,
               3,
@@ -801,7 +817,7 @@
               5,
               6
             ],
-            "record": 32,
+            "record": 34,
             "side": "B",
             "unit": 2
           }
@@ -930,6 +946,113 @@
               "hash": "fnv1a64:3c21cc81774eeede",
               "kind": "army_rule",
               "name": "Will of the Hive Mind"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "choose": {
+                      "as": "singular_purpose",
+                      "names": [
+                        "An enemy unit"
+                      ],
+                      "objectives": true,
+                      "options": [
+                        []
+                      ]
+                    }
+                  },
+                  {
+                    "if_option": 1,
+                    "select": {
+                      "as": "purpose",
+                      "count": 1,
+                      "units": {
+                        "side": "enemy"
+                      }
+                    }
+                  },
+                  {
+                    "reroll": {
+                      "attacks": {
+                        "target": {
+                          "own": true,
+                          "selected": "purpose"
+                        }
+                      },
+                      "decision": "optional",
+                      "dice": "any",
+                      "roll": "hit"
+                    }
+                  },
+                  {
+                    "reroll": {
+                      "attacks": {
+                        "target": {
+                          "own": true,
+                          "selected": "purpose"
+                        }
+                      },
+                      "decision": "optional",
+                      "dice": "any",
+                      "roll": "wound"
+                    }
+                  }
+                ],
+                "for": "battle",
+                "when": {
+                  "on": "start_of_battle_round",
+                  "round": 1
+                },
+                "who": "this_model"
+              },
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "core_ability": "Feel No Pain 5+"
+                    }
+                  },
+                  {
+                    "modify": {
+                      "set": 15,
+                      "value": "OC"
+                    }
+                  }
+                ],
+                "while": {
+                  "objective": {
+                    "chosen": "singular_purpose"
+                  }
+                },
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:aa05934379191787",
+              "kind": "army_rule",
+              "name": "Singular Purpose"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "hand_written": "detachment_listed"
+                  }
+                ],
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:ea61f52803959201",
+              "kind": "army_rule",
+              "name": "Protean Purpose"
             }
           },
           {
@@ -2559,6 +2682,13 @@
                 "T": 11,
                 "W": 16
               },
+              "granted": [
+                {
+                  "ability": "Feel No Pain 5+",
+                  "effect": 1,
+                  "record": 3
+                }
+              ],
               "id": 1,
               "position": {
                 "x": 812.0,
@@ -3264,6 +3394,22 @@
     }
   },
   "steps": [
+    {
+      "action": {
+        "kind": "ChooseRuleOption",
+        "option": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectRuleTargets",
+        "units": [
+          2
+        ]
+      },
+      "side": "A"
+    },
     {
       "action": {
         "kind": "ChooseRuleOption",

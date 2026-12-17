@@ -526,6 +526,7 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
 
     draw_enhancement(b, side, unit);  // M140 (D-142): 25.04
     draw_mark(b, side, unit);         // M162 (D-168): the Marks of Chaos
+    draw_selections(b, side, unit);   // M168 (D-174): a detachment rule's muster selection
 
     // M111 (D-113): 18.01: the TRANSPORT the unit starts embarked within (only with a TRANSPORT in the list).
     const std::vector<AttachOptionView> embark = b.embark_options(side, unit);
@@ -1135,6 +1136,26 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
         ImGui::EndCombo();
     }
     ImGui::SetItemTooltip("25.04: an enhancement of a chosen detachment: its points are added to the unit's.");
+}
+
+void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t unit) {
+    const float em = ImGui::GetFontSize();
+    for (const SelectionOptionView& o : b.selection_options(side, unit)) {
+        ImGui::PushID(o.rule.c_str());
+        bool chosen = o.chosen;
+        ImGui::BeginDisabled(o.refusal.has_value());
+        if (ImGui::Checkbox(("Selected by " + o.rule).c_str(), &chosen)) note(b.set_selected(side, unit, o.rule, chosen));
+        ImGui::EndDisabled();
+        if (o.refusal && ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(em * 30.0f);
+            ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        } else {
+            ImGui::SetItemTooltip("25.04 (D-174): a detachment rule's selection when mustering, noted on the roster.");
+        }
+        ImGui::PopID();
+    }
 }
 
 void ArmyBuilderScreen::draw_mark(ArmyBuilder& b, Side side, std::size_t unit) {

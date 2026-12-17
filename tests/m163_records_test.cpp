@@ -271,7 +271,7 @@ int charge_net(const GameState& gs, const Unit& unit, const std::vector<UnitId>&
 
 // ==== The survey: every M163 row is applied but the nine that wait ====
 
-TEST(D169_Survey, EveryM163RowIsAppliedByItsRecordButTheNineThatWait) {
+TEST(D169_Survey, EveryM163RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::string, std::string> status;
@@ -279,9 +279,9 @@ TEST(D169_Survey, EveryM163RowIsAppliedByItsRecordButTheNineThatWait) {
         if (entry.at("catalogue").get<std::string>().find("chaos_space_marines") == std::string::npos) continue;
         for (const Json& r : entry.at("rules")) status[r.at("hash").get<std::string>()] = r.at("status").get<std::string>();
     }
-    const std::vector<std::string> waiting{"Crown of Worms",   "TO THE FAVOURED THE SPOILS", "Creations of Bile",
-                                           "Masters of Misdirection", "DETONATOR", "BRUTAL ATTRITION",
-                                           "SELFLESS DEMISE", "GLUT OF SOULS", "SPECIMENS FOR THE SPIDER"};
+    // M168 (D-174) applied the nine that waited (Crown of Worms, To the Favoured the Spoils, Creations of Bile, Masters
+    // of Misdirection, Detonator, Brutal Attrition, Selfless Demise, Glut of Souls, Specimens for the Spider).
+    const std::vector<std::string> waiting{};
     int rows = 0;
     for (const Json& row : survey.at("rows")) {
         if (row.at("record") != "M163") continue;

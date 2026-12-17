@@ -346,7 +346,7 @@ void ally_checks(const ArmyList& list, const Catalogue& c, std::span<const Datas
 // ---- 25.04: the Warlord ----
 
 void warlord_checks(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
-                    std::vector<ArmyProblem>& out) {
+                    std::span<const RecordMuster* const> muster, std::vector<ArmyProblem>& out) {
     const ArmyRoster& r = *list.roster;
     const Datasheet* w = nullptr;
     if (r.warlord && r.warlord->unit < list.units.size()) {
@@ -368,7 +368,9 @@ void warlord_checks(const ArmyList& list, const Catalogue& c, std::span<const Da
                                       "'; " + w->name + " does not"});
             }
             // "Rules that state that a model cannot be your WARLORD take precedence over ones that require it".
-            if (warlord_rule(c, list.units[i].unit_file) == WarlordRule::Cannot) {
+            // M168 (D-174): unless a detachment rule says it can be (Vanguard Prime: "DEATHLEAPER ... can be your
+            // WARLORD").
+            if (warlord_rule(c, list.units[i].unit_file) == WarlordRule::Cannot && !muster_warlord_allowed(muster, *w)) {
                 out.push_back({i, "25.04 (D-139): " + w->name + " cannot be your WARLORD"});
             }
         }
@@ -618,6 +620,151 @@ std::vector<std::string> unit_marks(const RecordMarks& marks, const Datasheet& s
     return out;
 }
 
+std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRecords* records, const ArmyList& list) {
+    std::vector<const RecordMuster*> out;
+    if (records == nullptr || !list.roster) return out;
+    for (const std::string& name : list.roster->detachments) {
+        const Detachment* d = find_detachment(c, name);
+        if (d == nullptr) continue;
+        for (const NamedText& rule : d->rules) {
+            RuleKey key;
+            key.kind = RuleKind::DetachmentRule;
+            key.id = rule.id;
+            const RuleRecord* r = records->find(key);
+            if (r != nullptr && r->muster) out.push_back(&*r->muster);
+        }
+    }
+    return out;
+}
+
+std::vector<const RecordMuster*> roster_muster(const Faction& faction, const ArmyList& list) {
+    if (faction.loaded.data == nullptr) return {};
+    return roster_muster(*faction.loaded.data, faction.loaded.records.get(), list);
+}
+
+MusterGains muster_gains(std::span<const RecordMuster* const> muster, const ArmyList& list, std::size_t i,
+                         std::span<const Datasheet* const> sheets) {
+    MusterGains out;
+    const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+    if (sheet == nullptr || i >= list.units.size()) return out;
+    const auto add = [](std::vector<std::string>& to, const std::string& k) {
+        if (std::none_of(to.begin(), to.end(), [&k](const std::string& x) { return same_keyword(x, k); })) to.push_back(k);
+    };
+    const auto from = [&](const std::string& rule) {
+        if (!rule.empty()) add(out.rules, rule);
+    };
+    const auto selected_by = [&list](std::size_t u, const std::string& rule) {
+        const std::vector<std::string>& sel = list.units[u].selected;
+        return std::find(sel.begin(), sel.end(), rule) != sel.end();
+    };
+    for (const RecordMuster* m : muster) {
+        for (const RecordMusterKeywords& k : m->keywords) {
+            if (!sheet_matches(k.units, *sheet)) continue;
+            for (const std::string& kw : k.keywords) {
+                if (!sheet_has_keyword(*sheet, kw)) add(out.keywords, kw);
+            }
+            from(m->rule);
+        }
+        for (const RecordMusterSelect& s : m->select) {
+            if (selected_by(i, m->rule) && sheet_matches(s.units, *sheet)) {
+                for (const std::string& kw : s.keywords) {
+                    if (!sheet_has_keyword(*sheet, kw)) add(out.keywords, kw);
+                }
+                for (const std::string& a : s.abilities) add(out.abilities, a);
+                from(m->rule);
+            }
+            // "and any CHARACTER units attached to them (excluding EPIC HEROES)"
+            const std::optional<std::size_t> b = list.units[i].attached_to;
+            if (s.attached && b && *b < list.units.size() && *b < sheets.size() && sheets[*b] != nullptr &&
+                selected_by(*b, m->rule) && sheet_matches(s.units, *sheets[*b]) && sheet_has_keyword(*sheet, "Character") &&
+                !sheet_has_keyword(*sheet, "Epic Hero")) {
+                for (const std::string& a : s.abilities) add(out.abilities, a);
+                from(m->rule);
+            }
+        }
+    }
+    return out;
+}
+
+Datasheet muster_sheet(const Datasheet& sheet, const ArmyUnit& unit, const MusterGains& gains) {
+    Datasheet out = marked_sheet(sheet, unit);
+    for (const std::string& k : gains.keywords) {
+        if (sheet_has_keyword(out, k)) continue;
+        out.keywords.push_back(k);
+        // 25.03: "The unit limit for BATTLELINE ... units is double the relevant amount". Own decision (D-174): BSData's
+        // force limit of a unit that gains BATTLELINE is doubled too (the Tyranid Warriors' 3 and 2 are 6 and 4 in
+        // Warrior Bioform Onslaught, BSData's own values with that detachment, which the fetch tool leaves to this rule).
+        if (same_keyword(k, "Battleline") && out.list_building) {
+            out.list_building->max_copies_default *= 2;
+            out.list_building->max_copies_incursion *= 2;
+        }
+    }
+    return out;
+}
+
+bool muster_warlord_allowed(std::span<const RecordMuster* const> muster, const Datasheet& sheet) {
+    return std::any_of(muster.begin(), muster.end(),
+                       [&sheet](const RecordMuster* m) { return m->warlord && sheet_matches(*m->warlord, sheet); });
+}
+
+std::vector<std::string> selection_options(std::span<const RecordMuster* const> muster, const Datasheet& sheet) {
+    std::vector<std::string> out;
+    for (const RecordMuster* m : muster) {
+        if (std::any_of(m->select.begin(), m->select.end(),
+                        [&sheet](const RecordMusterSelect& s) { return sheet_matches(s.units, sheet); })) {
+            out.push_back(m->rule);
+        }
+    }
+    return out;
+}
+
+std::vector<ArmyProblem> selection_problems(const ArmyList& list, std::span<const RecordMuster* const> muster,
+                                            std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    if (!list.roster) return out;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+        if (sheet == nullptr) continue;
+        for (const std::string& rule : list.units[i].selected) {
+            const auto it = std::find_if(muster.begin(), muster.end(),
+                                         [&rule](const RecordMuster* m) { return m->rule == rule; });
+            if (it == muster.end()) {
+                out.push_back({i, "25.04 (D-174): " + mark_label(list, i, sheet) + " is selected by '" + rule +
+                                      "', which no detachment of the roster has"});
+            } else if (std::none_of((*it)->select.begin(), (*it)->select.end(),
+                                    [sheet](const RecordMusterSelect& s) { return sheet_matches(s.units, *sheet); })) {
+                out.push_back({i, "25.04 (D-174): " + mark_label(list, i, sheet) + " is not a unit '" + rule +
+                                      "' can select"});
+            }
+        }
+    }
+    for (const RecordMuster* m : muster) {
+        for (const RecordMusterSelect& s : m->select) {
+            int taken = 0;
+            for (std::size_t i = 0; i < list.units.size(); ++i) {
+                const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+                const std::vector<std::string>& sel = list.units[i].selected;
+                if (sheet == nullptr || std::find(sel.begin(), sel.end(), m->rule) == sel.end() ||
+                    !sheet_matches(s.units, *sheet)) {
+                    continue;
+                }
+                if (!s.models) {
+                    ++taken;
+                    continue;
+                }
+                for (const ArmyModelGroup& g : list.units[i].models) taken += g.count;
+            }
+            const int cap = list.battle_size == BattleSize::StrikeForce ? s.up_to_strike_force : s.up_to_incursion;
+            if (taken > cap) {
+                out.push_back({std::nullopt, "25.04 (D-174): " + m->rule + " selects up to " + std::to_string(cap) +
+                                                 (s.models ? " models" : " units") + " of its kind at this battle size, not " +
+                                                 std::to_string(taken)});
+            }
+        }
+    }
+    return out;
+}
+
 std::vector<ArmyProblem> mark_problems(const ArmyList& list, const RecordMarks* marks,
                                        std::span<const Datasheet* const> sheets) {
     std::vector<ArmyProblem> out;
@@ -738,7 +885,8 @@ std::vector<ArmyProblem> unverified_limits(const ArmyList& list, const Faction& 
     return unverified_limits(list, *faction.loaded.data, ptrs);
 }
 
-std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets) {
+std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& c, std::span<const Datasheet* const> sheets,
+                                         std::span<const RecordMuster* const> muster) {
     std::vector<ArmyProblem> out;
     if (!list.roster) return out;
     roster_records(list, c, out);  // 25.01, 25.02
@@ -756,7 +904,7 @@ std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& 
     unit_checks(list, c, sheets, points, out);  // 25.03, 25.04
     ally_checks(list, c, sheets, out);          // 25.04 (M152, D-154)
     detachment_errors(list, c, sheets, out);    // 25.04
-    warlord_checks(list, c, sheets, out);       // 25.04
+    warlord_checks(list, c, sheets, muster, out);  // 25.04
     enhancement_checks(list, c, sheets, out);   // 25.03, 25.04
     // The Companion's step 1: "a player selects one Force Disposition card available to them and records that on their
     // roster".

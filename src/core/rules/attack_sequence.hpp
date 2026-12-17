@@ -185,8 +185,11 @@ using FeelNoPainRoller = std::function<std::vector<int>(const Unit& unit, ModelI
 // programmer error (std::logic_error: the ability is never ignored).
 // D-144 follow-up: `origin` is what the wounds come from (a Feel No Pain with a condition applies only to its own: a
 // normal attack's wound by default; 24.10's and 06.02's are mortal wounds, a [PSYCHIC] weapon's a psychic attack's).
+// M168 (D-174): the X of a model's Feel No Pain for a wound of `origin` with the records' conditional grants read
+// (model_feel_no_pain's state form); empty: the unit's own form (as before).
+using FeelNoPainOf = std::function<std::optional<int>(const Unit& unit, const Model& model, WoundOrigin origin)>;
 DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp = {},
-                            WoundOrigin origin = {});
+                            WoundOrigin origin = {}, const FeelNoPainOf& fnp_of = {});
 
 // D-144 follow-up: what an attack's wounds come from: a psychic attack when the profile has [PSYCHIC] (24.29), and with
 // `mortal` the mortal wounds of a critical wound (24.10).
@@ -248,7 +251,7 @@ using DamageAdjust = std::function<int(const Unit& target, ModelId model, int da
                                                  bool ask_when_forced = false, const DamageRoller& roll_damage = {},
                                                  const FeelNoPainRoller& fnp = {},
                                                  const AllocationGate& zero_damage = {},
-                                                 const DamageAdjust& adjust = {});
+                                                 const DamageAdjust& adjust = {}, const FeelNoPainOf& fnp_of = {});
 
 // ---- One batch, 05.01 to 05.04 ----
 
@@ -292,7 +295,8 @@ struct DevastatingWoundsResult {
                                                                  const DamageRoller& roll_damage = {},
                                                                  std::optional<ModelId> first_to = std::nullopt,
                                                                  const FeelNoPainRoller& fnp = {},
-                                                                 bool psychic = false);
+                                                                 bool psychic = false,
+                                                                 const FeelNoPainOf& fnp_of = {});
 
 // ---- 24.28 [PRECISION] (M101, D-103) ----
 

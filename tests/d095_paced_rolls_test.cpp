@@ -682,8 +682,9 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
     // m134_mission_pack_bot_game.json (the bot plays Command Re-roll and Fire Overwatch by default); M151 (D-153):
     // m151_army_rules.json (a faction stratagem, Black Crusade); M162 (D-168): m162_marks_of_chaos.json (Profane Zeal);
     // M163 (D-169): m163_chaos_cult.json (Chosen for Glory); M164 (D-170): m164_unholy_bloodshed.json (a Dark Pact and
-    // Unholy Bloodshed, each a UseRule); M165 (D-171): m165_swarming_masses.json (Swarming Masses).
-    EXPECT_EQ(with_stratagems, 11);
+    // Unholy Bloodshed, each a UseRule); M165 (D-171): m165_swarming_masses.json (Swarming Masses); M168 (D-174):
+    // m168_malign_sacrifice.json (Malign Sacrifice, a UseRule).
+    EXPECT_EQ(with_stratagems, 12);
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 

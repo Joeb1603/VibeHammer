@@ -33,7 +33,7 @@ struct MortalWoundsResult {
 // M148 (D-150): `psychic` when a psychic ability inflicts them (22.03: each wound lost is a psychic attack).
 [[nodiscard]] MortalWoundsResult inflict_mortal_wounds(Unit& unit, int count, const ModelChooser& choose,
                                                        bool ask_when_forced = false, const FeelNoPainRoller& fnp = {},
-                                                       bool psychic = false);
+                                                       bool psychic = false, const FeelNoPainOf& fnp_of = {});
 
 // ---- 06.03 Hazard Rolls ----
 

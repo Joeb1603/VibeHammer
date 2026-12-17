@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008982003",
+    "hash": "fnv1a64:3e88270520c21dbe"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DAMNED"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "attacks",
+      "do": [
+        {
+          "retaliate": {
+            "per": "model_destroyed"
+          }
+        }
+      ]
+    },
+    {
+      "retaliation": true,
+      "do": [
+        {
+          "pool": {
+            "per": "counted",
+            "on": 6,
+            "units": "trigger"
+          }
+        }
+      ]
+    }
+  ]
+}

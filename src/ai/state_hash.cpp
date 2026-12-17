@@ -528,6 +528,7 @@ void add(Fnv1a& h, const core::FlowState& f) {
                 h.u64(s.record->record);
                 h.u64(s.record->effect);
                 h.u64(s.record->block);
+                h.flag(s.step);  // M168 (D-174)
             }
         }
     }

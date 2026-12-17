@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "372a-a870-cbf9-05e4",
+    "hash": "fnv1a64:12b17182f5720a3d"
+  },
+  "muster": {
+    "name": "Leader-beasts",
+    "keywords": [
+      {
+        "units": {
+          "any_keywords": [
+            "TYRANID WARRIORS WITH RANGED BIO-WEAPONS",
+            "TYRANID WARRIORS WITH MELEE BIO-WEAPONS"
+          ]
+        },
+        "keywords": [
+          "TYRANID WARRIORS",
+          "BATTLELINE"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "TYRANID WARRIORS",
+          "TYRANID PRIME WITH LASH WHIP",
+          "WINGED TYRANID PRIME"
+        ]
+      },
+      "models": {
+        "any_keywords": [
+          "TYRANID WARRIORS",
+          "TYRANID PRIME WITH LASH WHIP",
+          "WINGED TYRANID PRIME"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 5
+          }
+        }
+      ]
+    }
+  ]
+}

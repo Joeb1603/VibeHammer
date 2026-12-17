@@ -1,0 +1,83 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d2b8-454a-d061-b592",
+    "name": "Malign Sacrifice",
+    "hash": "fnv1a64:3ae67212716396b0"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Dark Disciple"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": []
+              },
+              {
+                "from": 2,
+                "to": 5,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": 1,
+                      "units": "selected"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "units": "selected"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "destroy_model": {
+            "models": {
+              "types": [
+                "Dark Disciple"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Protean Purpose",
+    "hash": "fnv1a64:ea61f52803959201"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "detachment_listed"
+        }
+      ]
+    }
+  ]
+}

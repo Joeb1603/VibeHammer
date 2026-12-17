@@ -464,7 +464,8 @@ WoundOrigin attack_wound_origin(const AttackProfile& profile, bool mortal) {
     return WoundOrigin{mortal, psychic};
 }
 
-DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp, WoundOrigin origin) {
+DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelNoPainRoller& fnp, WoundOrigin origin,
+                            const FeelNoPainOf& fnp_of) {
     Model* m = find_model(target, model);
     if (m == nullptr) {
         throw std::logic_error("resolve_damage: model " + std::to_string(model.v) + " is not in unit '" +
@@ -478,7 +479,8 @@ DamageResult resolve_damage(Unit& target, ModelId model, int damage, const FeelN
     // is not lost" (D-106: one D6 per wound of the damage, rolled together).
     // D-109 (M107): the model's own datasheet's (19.04: an attached unit's models each have their own).
     // D-144 follow-up: an instance with a condition ("against mortal wounds") only for wounds of that origin.
-    if (const std::optional<int> x = model_feel_no_pain(target, *m, origin); x && damage > 0) {
+    if (const std::optional<int> x = fnp_of ? fnp_of(target, *m, origin) : model_feel_no_pain(target, *m, origin);
+        x && damage > 0) {
         if (!fnp) {
             throw std::logic_error("24.12: model " + std::to_string(model.v) + " of '" + target.name +
                                    "' has Feel No Pain " + std::to_string(*x) + "+ and no roll was given");
@@ -503,7 +505,8 @@ InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup
                                    std::span<const int> save_rolls, const AttackProfile& profile,
                                    const ModelChooser& choose_model, bool ask_when_forced,
                                    const DamageRoller& roll_damage, const FeelNoPainRoller& fnp,
-                                   const AllocationGate& zero_damage, const DamageAdjust& adjust) {
+                                   const AllocationGate& zero_damage, const DamageAdjust& adjust,
+                                   const FeelNoPainOf& fnp_of) {
     InflictDamageResult out;
     std::vector<int> rolls(save_rolls.begin(), save_rolls.end());
     std::sort(rolls.begin(), rolls.end());  // lowest result(s) to highest result(s)
@@ -544,7 +547,7 @@ InflictDamageResult inflict_damage(Unit& target, std::span<const AllocationGroup
             }
             if (adjust && d > 0) d = adjust(target, chosen, d);  // M164 (D-170): as allocated to this model
             step.damage = resolve_damage(target, chosen, d, fnp,  // M104: 24.12 per wound of the attack's D
-                                         attack_wound_origin(profile, false));  // D-144 follow-up
+                                         attack_wound_origin(profile, false), fnp_of);  // D-144 follow-up
             out.models_destroyed += step.damage->destroyed ? 1 : 0;
         }
         out.steps.push_back(step);
@@ -579,7 +582,8 @@ std::vector<AllocationGroup> with_precision_group_first(std::vector<AllocationGr
 DevastatingWoundsResult inflict_devastating_wounds(Unit& target, int critical_wounds, const DiceExpr& damage,
                                                    const ModelChooser& choose, bool ask_when_forced,
                                                    const DamageRoller& roll_damage, std::optional<ModelId> first_to,
-                                                   const FeelNoPainRoller& fnp, bool psychic) {
+                                                   const FeelNoPainRoller& fnp, bool psychic,
+                                                   const FeelNoPainOf& fnp_of) {
     DevastatingWoundsResult out;
     const bool random_damage = !damage.is_fixed();
     if (random_damage && !roll_damage) {
@@ -608,7 +612,7 @@ DevastatingWoundsResult inflict_devastating_wounds(Unit& target, int critical_wo
         }
         // 24.10: the D mortal wounds damage this one model; those it has no wounds left for are lost.
         step.damage = resolve_damage(target, chosen, d, fnp,  // M104: 24.12 per mortal wound
-                                     WoundOrigin{true, psychic});  // D-144 follow-up: mortal wounds (24.10)
+                                     WoundOrigin{true, psychic}, fnp_of);  // D-144 follow-up: mortal wounds (24.10)
         out.models_destroyed += step.damage.destroyed ? 1 : 0;
         out.steps.push_back(step);
     }

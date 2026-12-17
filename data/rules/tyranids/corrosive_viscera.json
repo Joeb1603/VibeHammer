@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008422002",
+    "hash": "fnv1a64:51d308acd669118b"
+  },
+  "cp": 1,
+  "when": {
+    "on": "deadly_demise",
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS",
+        "MONSTER"
+      ],
+      "not_keywords": [
+        "FLY"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS",
+        "MONSTER"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "deadly_demise": {
+            "automatic": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010689006",
+    "hash": "fnv1a64:00436edb88073be6"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    },
+    "wounded": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "surge_move": {
+            "distance": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

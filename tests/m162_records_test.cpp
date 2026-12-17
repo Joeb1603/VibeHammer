@@ -233,7 +233,7 @@ bool rerolls(const GameState& gs, const Unit& unit, RecordRoll roll) {
 
 // ==== The 66 records ====
 
-TEST(D168_Survey, EveryM162RowIsAppliedByItsRecordButTheTwoThatWait) {
+TEST(D168_Survey, EveryM162RowIsAppliedByItsRecordButScreamingDescent) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::string, std::string> status;  // by hash, in the Chaos Space Marines catalogue
@@ -247,7 +247,8 @@ TEST(D168_Survey, EveryM162RowIsAppliedByItsRecordButTheTwoThatWait) {
         ++rows;
         const std::string name = row.at("name").get<std::string>();
         SCOPED_TRACE(name);
-        const bool waits = name == "SCREAMING DESCENT" || name == "EYE OF THE GODS";
+        // M168 (D-174) applied Eye of the Gods; Screaming Descent waits for M168b (the coordinator's ruling).
+        const bool waits = name == "SCREAMING DESCENT";
         ASSERT_EQ(status.count(row.at("hash").get<std::string>()), 1u);
         EXPECT_EQ(status.at(row.at("hash").get<std::string>()), waits ? "not_applied" : "record");
     }

@@ -296,7 +296,10 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             fight_on_death_without_roll(state, events);  // M159 (D-165, T13)
             continue;
         }
-        if (deadly_demise_in_progress(state)) {
+        // M168 (D-174): a deadly_demise moment's stratagems are offered before the D6 (Detonator), and its window and
+        // rules resolve first.
+        if (deadly_demise_in_progress(state) && offer_deadly_demise(state, events)) continue;
+        if (deadly_demise_in_progress(state) && !deadly_demise_waits_for_rules(state)) {
             // D-106: 24.08, once the attacking unit's attacks (if any) are resolved (app 05.04.04); then D-007 (below).
             if (auto d = deadly_demise_decision(state)) {
                 state.pending = std::move(d);

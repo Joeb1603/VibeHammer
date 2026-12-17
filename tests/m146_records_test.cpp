@@ -118,9 +118,9 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // Chaos Space Marines detachments); M163 (D-169): 76 more (eight more Chaos Space Marines detachments); M164 (D-170): 85
     // more (the Chaos Space Marines' datasheet abilities); M165 (D-171): 65 more (the Tyranids' detachments); M166 (D-172): 62 more (the Tyranids' datasheet
     // abilities and shared rules); M167 (D-173): 142 more (the allied units' rules, 15 of them not in play, and three gap
-    // records)
-    ASSERT_EQ(records.records.size(), 540u);
-    ASSERT_EQ(records.files.size(), 540u);
+    // records); M168 (D-174): 40 more (the long tail, part 1: 19 Chaos Space Marines texts, 21 Tyranid ones)
+    ASSERT_EQ(records.records.size(), 580u);
+    ASSERT_EQ(records.files.size(), 580u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
@@ -161,7 +161,9 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     j["effects"][0]["do"][1]["modify"]["value"] = "A";  // M148 (D-150): A is read, added to (or set) by weapon type
     EXPECT_EQ(refusal(j), "");
     j["effects"][0]["do"][1]["modify"].erase("add");
-    j["effects"][0]["do"][1]["modify"]["subtract"] = 1;
+    j["effects"][0]["do"][1]["modify"]["subtract"] = 1;  // M168 (D-174): or subtracted (Paroxysm)
+    EXPECT_EQ(refusal(j), "");
+    j["effects"][0]["do"][1]["modify"]["attacks"] = Json{{"against", true}};  // never of the attacks at a target
     refused(j, "A is added to (or set) for a type of weapon");
     j = good;
     j["effects"][0]["do"][1] = Json{{"grant", {{"weapon_ability", "Blast"}}}};  // M161 (D-167) grants [PRECISION]

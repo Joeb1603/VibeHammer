@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8ccc-3f27-7e4e-da81",
+    "name": "Neurocytes",
+    "hash": "fnv1a64:ffbb15063c5b0599"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "in_aura": {
+          "rule": "Synapse",
+          "not_from": [
+            "NEUROGAUNTS"
+          ]
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "keyword": "SYNAPSE"
+          }
+        }
+      ]
+    }
+  ]
+}

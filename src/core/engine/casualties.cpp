@@ -100,7 +100,7 @@ std::optional<CasualtyPreview> preview_attack(const GameState& state, std::span<
     }
     if (!stopped) out.attacks_lost = r.attacks_lost;
     if (out.random_damage && !out.results.empty()) out.provisional_from = 1;  // after the first random roll
-    if (unit_feel_no_pain(*target, attack_wound_origin(batch.profile, false)) && !out.results.empty()) {
+    if (unit_feel_no_pain(state, *target, attack_wound_origin(batch.profile, false)) && !out.results.empty()) {
         out.provisional_from = 1;  // D-106: likewise 24.12 (D-144 follow-up: one that applies to these wounds)
     }
     return out;
@@ -136,7 +136,7 @@ std::optional<CasualtyPreview> preview_devastating(const GameState& state, std::
     }
     out.attacks_lost = r.critical_wounds_lost;
     if (out.random_damage && !out.results.empty()) out.provisional_from = 1;  // after the first random roll
-    if (unit_feel_no_pain(*target, attack_wound_origin(batch.profile, true)) && !out.results.empty()) {
+    if (unit_feel_no_pain(state, *target, attack_wound_origin(batch.profile, true)) && !out.results.empty()) {
         out.provisional_from = 1;  // D-106 (24.12; D-144 follow-up: one that applies to mortal wounds)
     }
     return out;
@@ -161,13 +161,13 @@ std::optional<CasualtyPreview> preview_mortal_wounds(const GameState& state, Uni
             out.options = replay.options();
             out.next_damage = 1;  // 06.02: each mortal wound is 1 damage
             out.damage_left = static_cast<int>(r.steps.size() - i);
-            if (unit_feel_no_pain(*unit, kMortalWound) && !out.results.empty()) out.provisional_from = 1;  // D-106
+            if (unit_feel_no_pain(state, *unit, kMortalWound) && !out.results.empty()) out.provisional_from = 1;  // D-106
             return out;
         }
         out.results.push_back(r.steps[i]);
     }
     out.attacks_lost = r.not_inflicted;
-    if (unit_feel_no_pain(*unit, kMortalWound) && !out.results.empty()) out.provisional_from = 1;  // D-106
+    if (unit_feel_no_pain(state, *unit, kMortalWound) && !out.results.empty()) out.provisional_from = 1;  // D-106
     return out;
 }
 

@@ -191,7 +191,7 @@ const T& block(const RecordEffect& e, std::size_t i = 0) {
 
 // ==== The survey: every M164 row is applied but the five that wait ====
 
-TEST(D170_Survey, EveryM164RowIsAppliedByItsRecordButTheFiveThatWait) {
+TEST(D170_Survey, EveryM164RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::string, std::string> status;
@@ -199,8 +199,9 @@ TEST(D170_Survey, EveryM164RowIsAppliedByItsRecordButTheFiveThatWait) {
         if (entry.at("catalogue").get<std::string>().find("chaos_space_marines") == std::string::npos) continue;
         for (const Json& r : entry.at("rules")) status[r.at("hash").get<std::string>()] = r.at("status").get<std::string>();
     }
-    const std::set<std::string> waiting{"Brutal Example", "Malign Sacrifice", "Raider's Due", "Mutated Bodyguard",
-                                        "Crown of Worms"};
+    // M168 (D-174) applied the five that waited (Brutal Example, Malign Sacrifice, Raider's Due, Mutated Bodyguard and
+    // Crown of Worms, M163's row).
+    const std::set<std::string> waiting{};
     int rows = 0;
     int applied = 0;
     for (const Json& row : survey.at("rows")) {
@@ -215,7 +216,7 @@ TEST(D170_Survey, EveryM164RowIsAppliedByItsRecordButTheFiveThatWait) {
         if (!waits) ++applied;
     }
     EXPECT_GT(rows, 0);
-    EXPECT_EQ(rows - applied, 4);  // Crown of Worms is M163's row (D-169), waiting for M164 and now for M168 (D-170)
+    EXPECT_EQ(rows - applied, 0);
 }
 
 TEST(D170_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {

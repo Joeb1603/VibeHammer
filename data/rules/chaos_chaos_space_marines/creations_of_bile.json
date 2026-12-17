@@ -1,0 +1,114 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "baec-58bb-7156-3bde",
+    "hash": "fnv1a64:d431ab76d01b3800"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "for": "battle",
+      "models": {
+        "keywords": [
+          "HERETIC ASTARTES",
+          "INFANTRY"
+        ],
+        "not_keywords": [
+          "DAMNED"
+        ]
+      },
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "A",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    },
+                    "not_cumulative": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "M",
+                    "add": 2,
+                    "not_cumulative": 2
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "WS",
+                    "improve": 1,
+                    "not_cumulative": 3
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "T",
+                    "add": 1,
+                    "not_cumulative": 4
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "S",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    },
+                    "not_cumulative": 5
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "BS",
+                    "improve": 1,
+                    "not_cumulative": 6
+                  }
+                }
+              ],
+              []
+            ],
+            "names": [
+              "Cholinergic Accelerants",
+              "Hyperadrenal Infusion",
+              "Paraneural Reactions",
+              "Supracutaneous Chitination",
+              "Macrotensile Sinews",
+              "Ophthalmic Enhancement",
+              "Roll two D6"
+            ]
+          }
+        },
+        {
+          "roll": {
+            "options": 2,
+            "reroll_if_warlord": [
+              "FABIUS BILE"
+            ]
+          },
+          "if_option": 7
+        }
+      ]
+    }
+  ]
+}

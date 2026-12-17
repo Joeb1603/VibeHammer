@@ -87,6 +87,8 @@ enum class WindowTiming : std::uint8_t {
     // M164 (D-170): a unit used a rule (a Dark Pact), for an optional rule triggered by it ("once per battle, when this
     // unit makes a Dark Pact, ...": Unholy Bloodshed).
     AfterRuleUsed,
+    // M168 (D-174): a model with Deadly Demise was just destroyed, before its D6 (24.08: Detonator).
+    BeforeDeadlyDemise,
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name

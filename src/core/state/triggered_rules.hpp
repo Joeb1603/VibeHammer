@@ -62,6 +62,12 @@ struct RuleResolution {
     std::optional<ModelId> healed_model;
     // M164 (D-170): the option its choice step chose (0-based), read by a later step's "if_option".
     std::optional<std::uint32_t> chosen;
+    // M168 (D-174): a roll of options' dice once rolled, and the dice its player re-rolls (a bit per die; 0: none, or
+    // re-rolled). Each omitted from JSON when unset.
+    std::vector<int> faces;
+    std::optional<std::uint32_t> reroll;
+    // M168 (D-174): a destroy_model step's models picked (`started` once picked; `faces` their D6s, in order).
+    std::vector<ModelId> doomed;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

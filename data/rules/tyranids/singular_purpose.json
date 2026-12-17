@@ -1,0 +1,89 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Singular Purpose",
+    "hash": "fnv1a64:aa05934379191787"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "this_model",
+      "for": "battle",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              []
+            ],
+            "names": [
+              "An enemy unit"
+            ],
+            "objectives": true,
+            "as": "singular_purpose"
+          }
+        },
+        {
+          "if_option": 1,
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "purpose"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional",
+            "attacks": {
+              "target": {
+                "selected": "purpose",
+                "own": true
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "decision": "optional",
+            "attacks": {
+              "target": {
+                "selected": "purpose",
+                "own": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "this_model",
+      "while": {
+        "objective": {
+          "chosen": "singular_purpose"
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        },
+        {
+          "modify": {
+            "value": "OC",
+            "set": 15
+          }
+        }
+      ]
+    }
+  ]
+}

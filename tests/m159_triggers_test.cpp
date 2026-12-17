@@ -1005,12 +1005,15 @@ TEST(D165_Reader, ATableOfBlocksIsTheEffectsOneChoiceWhicheverStepComesFirst) {
     EXPECT_EQ(alone, "accepted");
 }
 
-TEST(D165_Reader, AStratagemOnADestroyedMomentIsNotMeasuredToTheDestroyedUnit) {
-    // A stratagem's TARGET is measured to units on the battlefield, and a destroyed unit has left it (own decision: its
-    // last model's place waits for a stratagem that needs it).
+TEST(D165_Reader, AStratagemNearTheTriggerUnitIsReadAtAMomentWithOne) {
+    // A stratagem's TARGET is measured to units on the battlefield. M159 (D-165, own decision): not at a destroyed
+    // moment, whose unit has left it; M168 (D-174): there too, measured to the destroyed unit's last model as it was
+    // (Reclaim Biomass). Never at a has_shot moment.
     Json millennia = read_json_file(repo_root() / "data/rules/chaos_chaos_space_marines/millennia_of_experience.json");
     millennia["when"] = Json{{"on", "destroyed"}, {"player", "opponent"}, {"units", {{"side", "enemy"}}}};
-    EXPECT_NE(refusal(millennia).find("not a destroyed one's"), std::string::npos) << refusal(millennia);
+    EXPECT_EQ(refusal(millennia), "accepted");
+    millennia["when"] = Json{{"on", "has_shot"}, {"phase", "shooting"}, {"player", "opponent"}, {"units", {{"side", "enemy"}}}};
+    EXPECT_NE(refusal(millennia).find("\"near_trigger_unit\""), std::string::npos) << refusal(millennia);
     millennia["target"].erase("near_trigger_unit");
     EXPECT_EQ(refusal(millennia), "accepted");
 }

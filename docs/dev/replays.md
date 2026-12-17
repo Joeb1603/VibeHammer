@@ -107,6 +107,12 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D170_Replay.DISABLED_RegenerateM164Replay
 # and m165_swarming_masses.json (army rules on: Unending Swarm, Swarming Masses before fifteen Termagants shoot, seed 165) (M165):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D171_Replay.DISABLED_RegenerateM165Replay
+# and m166_harpooned.json (army rules on: a Norn Assimilator's harpooned charge) (M166):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D172_Replay.DISABLED_RegenerateM166Replay
+# and m167_searing_flames.json (army rules on: an allied unit's Searing Flames) (M167):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D173_Replay.DISABLED_RegenerateM167Replay
+# and m168_malign_sacrifice.json (army rules on: a Dark Apostle's Malign Sacrifice, seed 168) (M168):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D174_Replay.DISABLED_RegenerateM168Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -463,3 +469,14 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   faction stratagem Swarming Masses just after they are selected to shoot ([SUSTAINED HITS 1], critical hits on 5+ with
   fifteen models), then their fleshborers at the Legionaries; it stops as the Charge phase starts. `D095_Closure` checks
   it paced only.
+- M168 (D-174): no format change. New: `m168_malign_sacrifice.json` (`D174_Replay`), army rules on: a Dark Apostle
+  with two Dark Disciples 0.5" from ten Termagants, with the stock lists' records, seed 168: at the start of side A's
+  Fight phase its unit uses Malign Sacrifice on the Termagants (a `UseRule`, the enemy unit selected, the D6), and one
+  Dark Disciple is destroyed (D-174's first in model order); it stops there. `D095_Closure` checks it paced only.
+  Regenerated on purpose: `m162_marks_of_chaos.json`, `m163_chaos_cult.json`, `m165_swarming_masses.json`,
+  `m166_harpooned.json` and `m167_searing_flames.json`, whose generators build the game from the stock lists' rules
+  with M168's records now among them (Eye of the Gods in Pactbound Zealots, Preservation Imperative in Unending Swarm,
+  the Norn Assimilator's Singular Purpose, ...). A script compared each with `git show HEAD:`: in four only the initial
+  state's `army_rules` differ (the records copied in and their indices); in `m166_harpooned.json` the Norn Assimilator's
+  Singular Purpose now asks its choice at the start of the first battle round (two steps more: the option, the enemy
+  unit) and the harpooned charge plays as before.

@@ -265,7 +265,7 @@ const std::vector<std::string>& m166_files() {
 
 // ==== The survey: every M166 row is applied but the eight that wait ====
 
-TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheEightThatWait) {
+TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheTwoThatWait) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     // (hash, kind) -> each key's status, and whether that key is a Crucible datasheet's (answer 5: out).
@@ -277,9 +277,8 @@ TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheEightThatWait) {
                 r.at("status").get<std::string>());
         }
     }
-    const std::set<std::string> waiting{"Floating Death",      "Singular Purpose",      "Protean Purpose",
-                                        "Aerial Seeding",      "Neurocytes",            "Paroxysm (Psychic)",
-                                        "Swallow Whole",       "Terror from the Deep"};
+    // M168 (D-174) applied six of the eight that waited; Floating Death and Aerial Seeding wait for M168b.
+    const std::set<std::string> waiting{"Floating Death", "Aerial Seeding"};
     int rows = 0;
     int applied = 0;
     for (const Json& row : survey.at("rows")) {
@@ -301,7 +300,7 @@ TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheEightThatWait) {
         EXPECT_TRUE(std::any_of(s.begin(), s.end(), by_record));
     }
     EXPECT_EQ(rows, 70);
-    EXPECT_EQ(applied, 62);
+    EXPECT_EQ(applied, 68);
 }
 
 TEST(D172_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {

@@ -337,8 +337,8 @@ TEST(D164_Reader, MalformedConditionsAreRefusedWithTheirReason) {
         {passive(ld, {{"while", {{"models", {{"except", {"X"}}}}}}}), "\"except\" goes with \"every_other\""},
         {passive(ld, {{"while", {{"side", "friendly"}}}}), "the rule's own unit's (no side)"},
         {passive(ld, {{"models", {{"battle_shocked", true}}}}), "an effect's \"models\" are of model keywords"},
-        {passive(Json::array({{{"grant", {{"core_ability", "Feel No Pain 5+"}}}}}), {{"while", {{"battle_shocked", true}}}}),
-         "Lone Operative, Stealth or Fights First"},  // M161 (D-167): those three while a condition holds
+        {passive(Json::array({{{"grant", {{"core_ability", "Deep Strike"}}}}}), {{"while", {{"battle_shocked", true}}}}),
+         "Lone Operative, Stealth, Fights First"},  // M161 (D-167): those three while a condition holds (M168: and FNP)
         {passive(ld, {{"who", "selected"}}), "\"selected\" is a triggered effect's or a stratagem's who"},
         {one_effect({{"when", {{"on", "start_of_turn"}, {"player", "self"}}}, {"who", "selected"}, {"for", "turn"},
                      {"do", ld}}),
@@ -1227,9 +1227,10 @@ TEST(D164_Reader, ACoreAbilityGrantedWhileAConditionHoldsIsRefusedForEveryEffect
     const Json triggered = {{"when", {{"on", "start_of_phase"}, {"phase", "shooting"}, {"player", "self"}}},
                             {"who", "unit"},
                             {"while", {{"battle_shocked", true}}},
-                            {"do", Json::array({{{"grant", {{"core_ability", "Feel No Pain 6+"}}}}})}};
+                            {"do", Json::array({{{"grant", {{"core_ability", "Stealth"}}}}})}};
     const std::string why = refusal(one_effect(triggered));
-    EXPECT_NE(why.find("D-167"), std::string::npos) << why;  // M161: a triggered effect's grant is whole
+    // M161: a triggered effect's grant is whole (M168, D-174: but Feel No Pain, read through its state forms).
+    EXPECT_NE(why.find("D-167"), std::string::npos) << why;
 }
 
 TEST(D164_Reader, AnAttackAllocatedEffectWithAConditionIsRefused) {

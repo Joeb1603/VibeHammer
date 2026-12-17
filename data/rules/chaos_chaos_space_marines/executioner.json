@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8df0-fc3c-8ced-ffce",
+    "name": "Executioner",
+    "hash": "fnv1a64:ae662ad5a7d2bc73"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroys_unit"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 3
+            },
+            "from": "victim"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -137,6 +137,45 @@ std::optional<int> unit_feel_no_pain(const Unit& unit, WoundOrigin origin) {
     return best;
 }
 
+namespace {
+
+// M168 (D-174): the lowest X of the model's Feel No Pain grants holding now (a conditional one's "while" read).
+std::optional<int> granted_feel_no_pain_now(const GameState& state, const Unit& unit, const Model& model,
+                                            WoundOrigin origin) {
+    std::optional<int> best;
+    for (const GrantedRule& g : model.granted) {
+        if (!g.ability || !g.ability->ability) continue;
+        const auto* f = std::get_if<unit_ability::FeelNoPain>(&*g.ability->ability);
+        if (f == nullptr || !f->applies_to(origin) || (best && f->x >= *best)) continue;
+        if (grant_holds_now(state, unit, g)) best = f->x;
+    }
+    return best;
+}
+
+}  // namespace
+
+std::optional<int> model_feel_no_pain(const GameState& state, const Unit& unit, const Model& model, WoundOrigin origin) {
+    const std::optional<int> own = feel_no_pain(model_abilities(unit, model), origin);
+    if (model.granted.empty()) return own;
+    return lowest_of(own, granted_feel_no_pain_now(state, unit, model, origin));
+}
+
+std::optional<int> unit_feel_no_pain(const GameState& state, const Unit& unit, WoundOrigin origin) {
+    if (unit.attached.empty()) {
+        std::optional<int> best = feel_no_pain(unit.abilities, origin);
+        for (const Model& m : unit.models) {
+            if (!m.granted.empty()) best = lowest_of(best, granted_feel_no_pain_now(state, unit, m, origin));
+        }
+        return best;
+    }
+    std::optional<int> best;
+    for (const Model& m : unit.models) {
+        const std::optional<int> x = model_feel_no_pain(state, unit, m, origin);
+        if (x && (!best || *x < *best)) best = x;
+    }
+    return best;
+}
+
 bool has_feel_no_pain(const Unit& unit) {
     return has_core_ability<unit_ability::FeelNoPain>(all_part_abilities(unit));
 }

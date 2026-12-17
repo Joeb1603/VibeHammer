@@ -189,7 +189,7 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
                 info.dice = state.flow.feel_no_pain->mortal_wounds;
                 if (const Unit* u = find_unit_anywhere(state, d.unit)) {
                     // D-113; D-144 follow-up: 06.02; M148 (D-150): 22.03's psychic attacks
-                    info.need = unit_feel_no_pain(*u, WoundOrigin{true, state.flow.feel_no_pain->psychic});
+                    info.need = unit_feel_no_pain(state, *u, WoundOrigin{true, state.flow.feel_no_pain->psychic});
                 }
             } else {
                 detail::describe_attack_roll(state, d.roll, info);

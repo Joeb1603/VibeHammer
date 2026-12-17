@@ -1444,6 +1444,13 @@ std::optional<std::string> ArmyBuilder::set_detachment(Side side, const std::str
         if (core::roster_marks(faction(side), list(side)) == nullptr) {
             for (core::ArmyUnit& u : list_mut(side).units) u.mark.reset();
         }
+        // M168 (D-174): and a muster selection goes with its rule.
+        const std::vector<const core::RecordMuster*> muster = core::roster_muster(faction(side), list(side));
+        for (core::ArmyUnit& u : list_mut(side).units) {
+            std::erase_if(u.selected, [&muster](const std::string& rule) {
+                return std::none_of(muster.begin(), muster.end(), [&rule](const core::RecordMuster* m) { return m->rule == rule; });
+            });
+        }
     }
     touched(side);
     return std::nullopt;
@@ -1525,22 +1532,73 @@ std::vector<MarkOptionView> ArmyBuilder::mark_options(Side side, std::size_t uni
     return out;
 }
 
+std::optional<std::string> ArmyBuilder::set_selected(Side side, std::size_t unit, const std::string& rule, bool selected) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    if (auto p = check_unit(side, unit)) return p;
+    std::vector<std::string>& sel = list_mut(side).units[unit].selected;
+    const auto it = std::find(sel.begin(), sel.end(), rule);
+    if ((it != sel.end()) == selected) return std::nullopt;
+    if (selected) {
+        sel.push_back(rule);
+    } else {
+        sel.erase(it);
+    }
+    touched(side);
+    return std::nullopt;
+}
+
+std::vector<SelectionOptionView> ArmyBuilder::selection_options(Side side, std::size_t unit) const {
+    std::vector<SelectionOptionView> out;
+    const core::ArmyList& l = list(side);
+    if (!l.roster || unit >= l.units.size()) return out;
+    const core::Datasheet* sheet = sheet_ptr(l.units[unit].unit_file);
+    if (sheet == nullptr) return out;
+    const std::vector<const core::RecordMuster*> muster = core::roster_muster(faction(side), l);
+    std::vector<std::string> rules = core::selection_options(muster, *sheet);
+    for (const std::string& r : l.units[unit].selected) {
+        if (std::find(rules.begin(), rules.end(), r) == rules.end()) rules.push_back(r);
+    }
+    std::vector<const core::Datasheet*> sheets;
+    for (const core::ArmyUnit& u : l.units) sheets.push_back(sheet_ptr(u.unit_file));
+    const std::vector<core::ArmyProblem> before = core::selection_problems(l, muster, sheets);
+    for (const std::string& r : rules) {
+        SelectionOptionView o;
+        o.rule = r;
+        const std::vector<std::string>& sel = l.units[unit].selected;
+        o.chosen = std::find(sel.begin(), sel.end(), r) != sel.end();
+        if (!o.chosen) {
+            core::ArmyList trial = l;
+            trial.units[unit].selected.push_back(r);
+            for (const core::ArmyProblem& p : core::selection_problems(trial, muster, sheets)) {
+                if (std::find(before.begin(), before.end(), p) == before.end()) {
+                    o.refusal = p.reason;
+                    break;
+                }
+            }
+        }
+        out.push_back(std::move(o));
+    }
+    return out;
+}
+
 std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::ArmyList& trial, std::size_t unit) const {
     const core::Catalogue* c = catalogue(side);
     if (c == nullptr) return std::nullopt;
     const auto muster = [&](const core::ArmyList& l) {
-        // M162 (D-168): each datasheet with the mark its unit gained (as army_problems reads it).
+        // M162 (D-168): each datasheet with the mark its unit gained (as army_problems reads it); M168 (D-174): and the
+        // keywords a detachment rule gives it.
+        std::vector<const core::Datasheet*> own;
+        for (const core::ArmyUnit& u : l.units) own.push_back(sheet_ptr(u.unit_file));
+        const std::vector<const core::RecordMuster*> parts = core::roster_muster(faction(side), l);
         std::vector<core::Datasheet> marked;
         marked.reserve(l.units.size());
-        for (const core::ArmyUnit& u : l.units) {
-            const core::Datasheet* s = sheet_ptr(u.unit_file);
-            marked.push_back(s != nullptr ? core::marked_sheet(*s, u) : core::Datasheet{});
+        for (std::size_t i = 0; i < l.units.size(); ++i) {
+            marked.push_back(own[i] != nullptr ? core::muster_sheet(*own[i], l.units[i], core::muster_gains(parts, l, i, own))
+                                               : core::Datasheet{});
         }
         std::vector<const core::Datasheet*> sheets;
-        for (std::size_t i = 0; i < l.units.size(); ++i) {
-            sheets.push_back(sheet_ptr(l.units[i].unit_file) != nullptr ? &marked[i] : nullptr);
-        }
-        return core::muster_problems(l, *c, sheets);
+        for (std::size_t i = 0; i < l.units.size(); ++i) sheets.push_back(own[i] != nullptr ? &marked[i] : nullptr);
+        return core::muster_problems(l, *c, sheets, parts);
     };
     const std::vector<core::ArmyProblem> before = muster(list(side));
     const std::vector<core::ArmyProblem> after = muster(trial);
