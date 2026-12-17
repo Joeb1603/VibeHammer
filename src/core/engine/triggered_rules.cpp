@@ -591,8 +591,10 @@ void add_stratagem_wounds(GameState& state, const TriggeredRule& r, const Record
 void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& e) {
     std::string name;
     for (const RecordStep& st : e.steps) {
-        if (const auto* s = std::get_if<RecordSelect>(&st)) name = s->as;
-        if (const auto* c = std::get_if<RecordChoose>(&st)) name = c->as;  // M151 (D-153): the choice's name
+        // M151 (D-153): the choice's name. M168 (D-174, Codex on PR 125): the name the effect's choice and selection
+        // keep (one, checked at load): an unnamed step leaves it (Feed the Swarm's choice after its "regenerated").
+        if (const auto* s = std::get_if<RecordSelect>(&st); s != nullptr && !s->as.empty()) name = s->as;
+        if (const auto* c = std::get_if<RecordChoose>(&st); c != nullptr && !c->as.empty()) name = c->as;
     }
     if (!e.blocks.empty() || !name.empty()) {
         // A new use replaces the entry still in force for the same subject (own decision); the core abilities the
@@ -1623,9 +1625,14 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
 void triggered_rule_progress(GameState& state, Events& events) {
     FlowState& f = state.flow;
     if (!f.rule_running) {
-        if (!f.rule_queue.empty()) {
-            QueuedRule q = std::move(f.rule_queue.front());
-            f.rule_queue.erase(f.rule_queue.begin());
+        // M168 (D-174, Codex on PR 125): a stratagem's price kept aside until the shooting it allows is done (Brutal
+        // Example's Bodyguard model after Fire Overwatch's snap shots): the rules queued after it, then the shooting.
+        const bool shooting_waits = f.snap_shooter.has_value() || f.deferred_shooting.has_value();
+        const auto next = std::find_if(f.rule_queue.begin(), f.rule_queue.end(),
+                                       [shooting_waits](const QueuedRule& q) { return !(q.after_shooting && shooting_waits); });
+        if (next != f.rule_queue.end()) {
+            QueuedRule q = std::move(*next);
+            f.rule_queue.erase(next);
             if (q.offer) {
                 open_offer_window(state, std::move(*q.offer));
             } else {

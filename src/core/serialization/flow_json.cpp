@@ -1325,6 +1325,7 @@ void to_json(Json& j, const QueuedRule& v) {
         return;
     }
     j = Json{{"rule", v.rule}};
+    if (v.after_shooting) j["after_shooting"] = true;  // M168 (D-174): omitted when false
 }
 void from_json(const Json& j, QueuedRule& v) {
     v = QueuedRule{};
@@ -1333,6 +1334,7 @@ void from_json(const Json& j, QueuedRule& v) {
         return;
     }
     j.at("rule").get_to(v.rule);
+    v.after_shooting = j.value("after_shooting", false);  // M168 (D-174)
 }
 void to_json(Json& j, const RuleResolution& v) {
     j = Json{{"rule", v.rule}, {"step", v.step}};

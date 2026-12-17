@@ -1459,9 +1459,10 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         used.discount = record_name(state, a.discount->record);
         if (!e.steps.empty()) {
             // M168 (D-174): the price of its use, its unit's (Brutal Example's Bodyguard model), resolved once the
-            // stratagem's effect is (own decision: queued after it).
+            // stratagem's effect is (own decision: queued after it; Codex on PR 125: after the shooting it allows, the
+            // rules triggered as its unit is selected to shoot first).
             TriggeredRule r{a.discount->record, a.discount->effect, side, a.unit, {}, {}};
-            state.flow.rule_queue.push_back(QueuedRule{std::nullopt, r});
+            state.flow.rule_queue.push_back(QueuedRule{std::nullopt, r, true});
         }
     }
     events.push_back(std::move(used));
