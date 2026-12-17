@@ -29,6 +29,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/engine/replay.hpp"
+#include "core/model/attached.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
@@ -811,6 +812,43 @@ TEST(AR_GodMachine, AttachesToTheReaverTitan) {
 
 TEST(AR_GravPinned, AttachesToTheChaosQuestorisKnightStyrix) {
     expect_attaches("grav_pinned", "chaos_chaos_knights_library/chaos_questoris_knight_styrix.json");
+}
+
+TEST(AR_FlamesOfChange, OnlyAUnitTheExaltedFlamerItselfHitIsACandidateNotTheFlamersHits) {
+    // "after this model has shot, select one enemy unit ... hit by one or more of those attacks" (19.04: this model).
+    Json exalted = sheet_unit("chaos_chaos_daemons_library/exalted_flamer.json", 30.0f);
+    exalted["attached_to"] = 0;
+    exalted.erase("formation");
+    const GameState gs = battle({sheet_unit("chaos_chaos_daemons_library/flamers.json", 30.0f), exalted});
+    const Json j = record_json("flames_of_change");
+    const std::optional<std::uint32_t> found = record_with_hash(gs, j.at("source").at("name").get<std::string>(),
+                                                                j.at("source").at("hash").get<std::string>());
+    ASSERT_TRUE(found.has_value());
+    const std::uint32_t rec = *found;
+    const Unit* unit = nullptr;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::A && u.name == "Flamers") unit = &u;
+    }
+    ASSERT_NE(unit, nullptr);
+    ASSERT_FALSE(unit->attached.empty());
+    std::optional<ModelId> exalted_model;
+    std::optional<ModelId> flamer;
+    for (const Model& m : unit->models) {
+        (attached_part_of(*unit, m.id) != nullptr ? exalted_model : flamer) = m.id;
+    }
+    ASSERT_TRUE(exalted_model && flamer);
+    const Unit& gaunts = unit_with(const_cast<GameState&>(gs), Side::B, "Termagants");
+    detail::Trigger t;
+    t.kind = RecordTrigger::HasShot;
+    t.unit = unit->id;
+    t.shooters = {*flamer, *exalted_model};
+    t.hits = {{*flamer, gaunts.id}};  // only a Flamer hit the gaunts
+    const GameState shooting = at(gs, Stage::Shoot, Side::A);
+    for (const TriggeredRule& r : fired(shooting, t, rec)) EXPECT_TRUE(r.candidates.empty());  // nothing to select
+    t.hits.push_back({*exalted_model, gaunts.id});
+    const std::vector<TriggeredRule> rules = fired(shooting, t, rec);
+    ASSERT_EQ(rules.size(), 1u);
+    EXPECT_EQ(rules.front().candidates, std::vector<UnitId>{gaunts.id});
 }
 
 TEST(AR_GrotesqueRegeneration, OnlyTheBeastsOfNurgleModelsRegainTheirWoundsNotAnAttachedSlimux) {
