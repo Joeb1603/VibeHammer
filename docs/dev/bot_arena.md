@@ -622,3 +622,17 @@ M166 (D-172) and M167 (D-173) write the Tyranids' datasheet abilities and the al
 Marines catalogue; the set's lists and random armies take none of their datasheets. M167's proof: the thirteen runs at
 40 games and the matrix at 75 (army rules off) identical, line for line, to the M166 binary (595 of 595 games), and the
 seven army-rules runs (315 games) identical too, the `state` hash included (`ar_matrix` still `d15d3a672a7290bd`).
+
+M168 (D-174) and M168b (D-175) write the long tail of both catalogues. M168b's proof: the thirteen runs at 40 games and
+the matrix at 75 (army rules off) identical, line for line, to the M168 binary (595 of 595 games), and the seven
+army-rules runs (315 games) identical too, the `state` hashes included: the set's lists and random armies take none of
+the milestone's records, so no new decision is met. The measurement with army rules on, where they are: the stock Strike
+Force lists (2 games with each side first) and random Chaos Space Marines against Tyranids rosters at Strike Force
+(`--random-armies 1 --faction-a chaos_space_marines --faction-b tyranids --army-rules 1`, seeds 1-10 on the house
+mission and 1-10 on the pack with `--mission-pack roster`) all finish with 0 rejected, 0 reverted and 0 fallbacks
+(random rosters 4-6 and 3-7, against 4-6 and 2-8 for the M168 binary on the same seeds). Before the policy took the
+rule decisions' preferred answer where the engine refuses the defaults' (D-175 section 7), the same games had 4
+fallbacks, Guns Blazing's shooting aimed by the Shooting phase's plan at another unit; with it every game's `state` is
+the same and the fallbacks are gone. Decision time: p95 465 and 365 ms (the M168 binary 494 and 399 ms), max 14.2 s and
+24.2 s (11.5 s and 10.2 s); the slowest decisions in the pack games' traces are the movement planner's (a Normal move of
+a large Tyranid unit, 25 s), not a rule's answer.
