@@ -280,9 +280,12 @@ bool usable(const GameState& state, const TriggeredRule& r) {
     // destroyed") is resolved although its TARGET is no longer on the battlefield.
     const std::optional<RecordStratagem>& st = state.army_rules->records.at(r.record).stratagem;
     const bool just_destroyed = st && st->target.just_destroyed;
-    // M168b (D-175): a rule that sets its own unit up from Reserves is used while the unit is there.
-    const bool from_reserves = r.unit && places_own_unit(effect_of(state, r)) && find_in_reserves(state, *r.unit) != nullptr;
-    if (r.unit && !just_destroyed && !from_reserves && !on_battlefield(state, *r.unit)) return false;
+    // M168b (D-175): a rule that sets its own unit up from Reserves is used only while the unit is there (Codex review:
+    // Falsehood's bearer on the battlefield cannot destroy a model it would not replace).
+    if (r.unit && places_own_unit(effect_of(state, r))) {
+        return find_in_reserves(state, *r.unit) != nullptr && !limit_spent(state, r);
+    }
+    if (r.unit && !just_destroyed && !on_battlefield(state, *r.unit)) return false;
     // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
     // Soulforge's contract is invoked as the Dark Pact is made, not after it).
     const RecordEffect& e = effect_of(state, r);

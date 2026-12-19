@@ -715,7 +715,7 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         }
         // M168b (D-175): Malign Cover, as Smokescreen with the Noctilith Crown's models.
         if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && records_in_play(state) &&
-            malign_cover(state, model, *target)) {
+            malign_cover(state, unit, *target)) {
             sel.benefit_of_cover = true;
         }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.

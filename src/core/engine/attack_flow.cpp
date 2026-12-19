@@ -179,6 +179,16 @@ bool casualty_decision_needed(const GameState& state, const AttackFlow& f) {
     return std::any_of(r.steps.begin(), r.steps.end(), [](const SaveStep& s) { return s.damage.has_value(); });
 }
 
+// M168b (D-175, Codex review): the moment "when ... suffers a mortal wound" before a batch's critical wounds inflict their
+// mortal wounds (24.10), as before any other effect's (mortal_wounds_moment): Catalytic Biofortification's window.
+void mortal_wounds_window(GameState& state, UnitId target) {
+    if (!records_in_play(state) || !trigger_in_play(state, RecordTrigger::SuffersMortalWounds)) return;
+    Trigger t;
+    t.kind = RecordTrigger::SuffersMortalWounds;
+    t.unit = target;
+    (void)open_moment_window(state, t);
+}
+
 // After batch `index`'s wound rolls (05.02), and any re-rolls of them (24.38): the batch is done if nothing wounded,
 // otherwise 05.03 starts.
 // The batch's 05.03 starts with these attacks: its groups created now; the order and the save rolls follow.
@@ -191,6 +201,7 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     b.devastating = split.devastating;
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
     f.current = std::move(b);
+    if (split.saves == 0 && split.devastating > 0) mortal_wounds_window(state, f.batches[index].target);
 }
 
 // An attack pool (app 05.03.02): a profile and the wound rolls of its attacks.
@@ -545,6 +556,7 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
         current.priority.reset();
         current.damage_rolls.clear();
         current.feel_no_pain.clear();  // D-106
+        mortal_wounds_window(state, target.id);
         return;
     }
     if (b.devastating > 0) {

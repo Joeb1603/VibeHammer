@@ -116,6 +116,11 @@ void queue_surges(GameState& state, const AttackFlow& f, Events& events) {
     }
 }
 
+float objective_marker_gap_mm(const BasePose& pose, const ObjectiveArea& area) {
+    if (!area.marker || area.shape) return objective_gap_mm(pose, area);
+    return base_distance(pose, BasePose{area.centre, Base{BaseShape::Round, kObjectiveMarkerDiameterMm, 0.0f}, 0.0f});
+}
+
 namespace {
 
 // M168b (D-175): the objective markers closest to `unit` (its models' least gap to each; ties kept), for a surge_options
@@ -129,7 +134,7 @@ std::vector<std::size_t> closest_objectives(const GameState& state, const Unit& 
         float gap = 0.0f;
         bool any = false;
         for (const Model& m : unit.models) {
-            const float g = objective_gap_mm(pose_of(m), objectives[k]);
+            const float g = objective_marker_gap_mm(pose_of(m), objectives[k]);  // Codex review: the marker itself
             gap = any ? std::min(gap, g) : g;
             any = true;
         }

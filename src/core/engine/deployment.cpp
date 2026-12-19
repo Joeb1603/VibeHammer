@@ -92,9 +92,17 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     return from_problems(cannot_set_up_problems(state, side, a.unit));
 }
 
+// M168b (D-175): the unit a rule's SetUpByRule decision is setting up. Read from the rule being resolved: the pending
+// decision is gone by the time an action is applied (apply_in_place resets it first).
+namespace {
+bool placed_by_rule(const GameState& state, UnitId unit) {
+    return state.flow.rule_running && state.flow.rule_running->placing == std::optional<UnitId>(unit);
+}
+}  // namespace
+
 // 03.02: the unit's models are placed; it is on the battlefield from now on.
 void apply_details(GameState& state, Side side, const action::DeployUnit& a, DiceSource&, Events& events) {
-    if (std::holds_alternative<decision::SetUpByRule>(state.pending->kind)) {
+    if (placed_by_rule(state, a.unit)) {
         rule_set_up(state, side, a, events);  // M168b (D-175)
         return;
     }
@@ -125,7 +133,7 @@ void apply_details(GameState& state, Side side, const action::CannotSetUp& a, Di
         apply_emergency_cannot(state, side, a, events);  // M111 (D-113): 18.05, every model destroyed
         return;
     }
-    if (std::holds_alternative<decision::SetUpByRule>(state.pending->kind)) {
+    if (placed_by_rule(state, a.unit)) {
         rule_not_set_up(state, side, a.unit, events);  // M168b (D-175)
         return;
     }

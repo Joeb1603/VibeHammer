@@ -911,6 +911,9 @@ void any_move_ended(GameState& state, UnitId unit, Events& events);
 bool open_moment_window(GameState& state, const Trigger& t);
 // "just before ... makes a surge move" (Synaptic Goading): the front surge offer's moment, once. True: a window opened.
 bool offer_surge_moment(GameState& state, Events& events);
+// M168b (D-175): the gap from `pose` to objective `area` as an objective marker: a marker's own 40 mm footprint (14.01.01),
+// not its range circle; another objective's area (Synaptic Goading's "closest objective marker"). surging.cpp.
+float objective_marker_gap_mm(const BasePose& pose, const ObjectiveArea& area);
 // "when ... suffers a mortal wound" (Catalytic Biofortification): the pending mortal wounds' moment, once, before their
 // Feel No Pain rolls; then, without Feel No Pain, the wounds at once. True: progress was made (call again).
 bool mortal_wounds_moment(GameState& state, Events& events);

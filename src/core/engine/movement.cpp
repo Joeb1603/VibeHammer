@@ -682,7 +682,8 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
         // M168b (D-175): Synaptic Goading: each model that is moved ends closer to the closest objective marker instead
         // (its hard part, as 21.02's). TODO(if-possible): "as close as possible".
         const ObjectiveArea& area = state.mission->objectives[*mv.toward_objective];
-        if (!(objective_gap_mm(end, area) < objective_gap_mm(start, area) - EPS_MM)) {
+        // Codex review: measured to the marker itself, not its range circle (a model within range can still close in).
+        if (!(objective_marker_gap_mm(end, area) < objective_marker_gap_mm(start, area) - EPS_MM)) {
             r.reasons.push_back("D-175: " + model_label(a.model) + " must end its move closer to objective " +
                                 std::to_string(*mv.toward_objective + 1));
         }

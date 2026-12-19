@@ -1126,6 +1126,49 @@ TEST(R15_02_CommandReroll, ASurgeMovesDistanceRollIsNeverReRolled) {
     EXPECT_EQ(b.gs.flow.surges[0].distance_in, std::optional<int>(4));
 }
 
+TEST(AR_SynapticGoading, ASurgeTowardAnObjectiveMarkerIsMeasuredToTheMarkerItself) {
+    // Codex review (M168b, D-175 section 10): "as close as possible to the closest objective marker": a Termagant
+    // already within the marker's 3" range still moves closer to the 40 mm marker (the range circle measured 0 before
+    // and after, so every move was refused); one moving away is refused.
+    Battle b = battle({B("d166_blood_surge")}, 14.0f);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    action::Shoot fire{b.legion, ShootingType::Normal, {}};
+    const Model& shooter = b.gs.find_unit(b.legion)->models.front();
+    for (std::size_t i = 0; i < shooter.weapons.size(); ++i) {
+        if (shooter.weapons[i].name == "Boltgun") fire.shots.push_back(ShotDeclaration{shooter.id, i, 0, b.gants});
+    }
+    (void)step(b.gs, fire);
+    const Faces lethal = [](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save) return 1;
+        return std::nullopt;
+    };
+    drive(b.gs, [](const GameState& g) { return deciding<decision::SurgeMove>(g, Side::B) || !g.pending; }, lethal, 200);
+    ASSERT_TRUE(deciding<decision::SurgeMove>(b.gs, Side::B));
+    paced(b.gs, action::StartSurgeMove{b.gants, b.legion});
+    roll(b.gs, {4});
+    ASSERT_TRUE(b.gs.flow.move.has_value());
+    // An objective marker 2.5" north of the last Termagant (within its 3" range), the surge made toward it.
+    const Model& m = b.gs.find_unit(b.gants)->models.back();
+    ObjectiveArea marker;
+    marker.name = "test";
+    marker.marker = true;
+    marker.centre = Position{m.position.x, m.position.y + in(2.5f), 0.0f};
+    marker.diameter_mm = kObjectiveMarkerDiameterMm + 2.0f * kObjectiveMarkerRangeMm;
+    b.gs.mission.emplace();
+    b.gs.mission->objectives.push_back(marker);
+    b.gs.flow.move->toward_objective = 0;
+    const auto objective_reason = [&](float dy) {
+        const ValidationResult r = validate_action(
+            b.gs, Side::B, action::ProposeModelMove{m.id, {Position{m.position.x, m.position.y + in(dy), 0.0f}}, {}});
+        return std::any_of(r.reasons.begin(), r.reasons.end(),
+                           [](const std::string& x) { return x.find("closer to objective") != std::string::npos; });
+    };
+    EXPECT_FALSE(objective_reason(0.5f));  // toward the marker
+    EXPECT_TRUE(objective_reason(-0.5f));  // away from it
+}
+
 TEST(R21_01_Surge, NotOfferedWithoutTheBlocksCondition) {
     // Every save made: no model destroyed, no wound lost.
     Battle b = battle({B("d166_blood_surge")}, 14.0f);

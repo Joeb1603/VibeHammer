@@ -115,9 +115,8 @@ bool smokescreen_cover(const GameState& state, const Model& attacker, const Unit
     return false;
 }
 
-bool malign_cover(const GameState& state, const Model& attacker, const Unit& target) {
+bool malign_cover(const GameState& state, const Unit& attacking, const Unit& target) {
     if (!records_in_play(state)) return false;
-    const PosedModel from = posed_of(attacker);
     for (const Unit& fort : state.units) {
         if (fort.side != target.side || fort.id == target.id || is_destroyed(fort) ||
             !has_hand_written_block(state, fort, kMalignCover)) {
@@ -128,8 +127,11 @@ bool malign_cover(const GameState& state, const Model& attacker, const Unit& tar
         std::vector<const TerrainShape*> blockers;
         blockers.reserve(shapes.size());
         for (const TerrainShape& s : shapes) blockers.push_back(&s);
-        for (const Model& m : target.models) {
-            if (!fully_visible_past(from, posed_of(m), blockers)) return true;
+        for (const Model& attacker : attacking.models) {
+            const PosedModel from = posed_of(attacker);
+            for (const Model& m : target.models) {
+                if (!fully_visible_past(from, posed_of(m), blockers)) return true;
+            }
         }
     }
     return false;
