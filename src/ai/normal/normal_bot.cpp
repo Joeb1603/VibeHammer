@@ -210,6 +210,13 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
             }
         }
     }
+    // M168b (D-175): a rule's set-up, marker and shooting (positional, not weighed): the answers the chooser's playouts
+    // take (fallback.hpp's preferred_answer: the engine's proposal; every weapon at the rule's one target), so they are
+    // the policy's own and never the fallback's.
+    if (std::holds_alternative<decision::SetUpByRule>(kind) || std::holds_alternative<decision::PlaceMarker>(kind) ||
+        std::holds_alternative<decision::RuleShoot>(kind)) {
+        if (auto a = preferred_answer(gs, legal)) return single(std::move(*a), "the rule's answer (D-175)");
+    }
     return std::nullopt;
 }
 

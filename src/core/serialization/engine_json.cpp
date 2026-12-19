@@ -1178,206 +1178,12 @@ void to_json(Json& j, const GameEvent& v) {
         v);
 }
 
-void from_json(const Json& j, GameEvent& v) {
-    const auto kind = j.at("kind").get<std::string>();
-    if (kind == "BattleRoundStarted") {
-        v = BattleRoundStarted{j.at("round").get<int>()};
-    } else if (kind == "BattleRoundEnded") {
-        v = BattleRoundEnded{j.at("round").get<int>()};
-    } else if (kind == "TurnStarted") {
-        v = TurnStarted{j.at("round").get<int>(), j.at("side").get<Side>()};
-    } else if (kind == "TurnEnded") {
-        v = TurnEnded{j.at("round").get<int>(), j.at("side").get<Side>()};
-    } else if (kind == "PhaseStarted") {
-        v = PhaseStarted{j.at("phase").get<Phase>(), j.at("side").get<Side>()};
-    } else if (kind == "PhaseEnded") {
-        v = PhaseEnded{j.at("phase").get<Phase>(), j.at("side").get<Side>()};
-    } else if (kind == "UnitRemainedStationary") {
-        v = UnitRemainedStationary{j.at("unit").get<UnitId>(),
-                                   j.contains("in_reserves") && j.at("in_reserves").get<bool>(),  // D-112
-                                   j.contains("embarked") && j.at("embarked").get<bool>()};  // D-113
-    } else if (kind == "MoveStarted") {
-        MoveStarted m{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), std::nullopt};
-        get_opt(j, "mode", m.mode);
-        v = m;
-    } else if (kind == "AdvanceRolled") {
-        v = AdvanceRolled{j.at("unit").get<UnitId>(), j.at("roll").get<int>(), j.at("reused").get<bool>()};
-    } else if (kind == "HazardRollsMade") {
-        v = HazardRollsMade{j.at("unit").get<UnitId>(), j.at("rolls").get<HazardRolls>()};
-    } else if (kind == "MortalWoundsInflicted") {
-        v = MortalWoundsInflicted{j.at("unit").get<UnitId>(), j.at("result").get<MortalWoundsResult>()};
-    } else if (kind == "ModelMoveProposed") {
-        ModelMoveProposed e{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
-                            j.at("path").get<std::vector<Position>>(), j.at("distance_mm").get<float>(), {}};
-        if (j.contains("facings")) j.at("facings").get_to(e.facings);  // D-074
-        v = std::move(e);
-    } else if (kind == "UnitMoveCommitted") {
-        v = UnitMoveCommitted{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};
-    } else if (kind == "UnitMoveReverted") {
-        v = UnitMoveReverted{j.at("unit").get<UnitId>(), j.at("reasons").get<std::vector<std::string>>()};
-    } else if (kind == "BattleShockRolled") {
-        v = BattleShockRolled{j.at("unit").get<UnitId>(), j.at("roll").get<BattleShockRoll>()};
-    } else if (kind == "ShootingStarted") {
-        v = ShootingStarted{j.at("unit").get<UnitId>(), j.at("type").get<ShootingType>(),
-                            j.at("selections").get<std::vector<WeaponSelection>>()};
-    } else if (kind == "ChargeDeclared") {
-        v = ChargeDeclared{j.at("unit").get<UnitId>()};
-    } else if (kind == "ChargeRolled") {
-        ChargeRolled c{j.at("unit").get<UnitId>(), j.at("roll").get<TwoD6>(),
-                       j.at("eligible_targets").get<std::vector<UnitId>>()};
-        if (const auto it = j.find("capped"); it != j.end() && !it->is_null()) c.capped = it->get<int>();  // D-097
-        if (const auto it = j.find("skies_distance"); it != j.end() && !it->is_null()) {
-            c.skies_distance = it->get<int>();  // D-115
-        }
-        v = c;
-    } else if (kind == "ChargeTargetsSelected") {
-        v = ChargeTargetsSelected{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
-    } else if (kind == "ChargeResolved") {
-        v = ChargeResolved{j.at("unit").get<UnitId>(), j.at("charge_move_made").get<bool>(),
-                           j.at("reason").get<std::string>()};
-    } else if (kind == "PileInStarted") {
-        v = PileInStarted{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
-    } else if (kind == "UnitSelectedToFight") {
-        v = UnitSelectedToFight{j.at("unit").get<UnitId>(), j.at("type").get<FightType>(), j.at("forced").get<bool>()};
-    } else if (kind == "FightPassed") {
-        v = FightPassed{j.at("side").get<Side>()};
-    } else if (kind == "MeleeAttacksDeclared") {
-        v = MeleeAttacksDeclared{j.at("unit").get<UnitId>(), j.at("selections").get<std::vector<WeaponSelection>>()};
-    } else if (kind == "FightStepEnded") {
-        v = FightStepEnded{j.at("reason").get<std::string>()};
-    } else if (kind == "ConsolidationStarted") {
-        ConsolidationStarted e{j.at("unit").get<UnitId>(), j.at("mode").get<ConsolidationMode>(),
-                               j.at("targets").get<std::vector<UnitId>>()};
-        if (j.contains("objective")) e.objective = j.at("objective").get<std::size_t>();
-        if (j.contains("objective_name")) e.objective_name = j.at("objective_name").get<std::string>();
-        v = e;
-    } else if (kind == "UnitsForcedToFight") {
-        v = UnitsForcedToFight{j.at("units").get<std::vector<UnitId>>()};
-    } else if (kind == "CommandPointGained") {
-        v = CommandPointGained{j.at("side").get<Side>(), j.at("total").get<int>()};
-    } else if (kind == "BattleShockEnded") {
-        v = BattleShockEnded{j.at("unit").get<UnitId>()};
-    } else if (kind == "ModelRemovedForCoherency") {
-        v = ModelRemovedForCoherency{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
-    } else if (kind == "AttackBatchesGathered") {
-        v = AttackBatchesGathered{j.at("attacker").get<UnitId>(), j.at("batches").get<std::vector<AttackBatch>>(),
-                                  j.contains("context") ? j.at("context").get<AttackContext>() : AttackContext{}};
-    } else if (kind == "AttackBatchSelected") {
-        v = AttackBatchSelected{j.at("attacker").get<UnitId>(), j.at("batch").get<std::size_t>(),
-                                j.at("target").get<UnitId>(), j.at("attack_dice").get<int>()};
-    } else if (kind == "HitRollsMade") {
-        v = HitRollsMade{j.at("batch").get<std::size_t>(), j.at("rolls").get<HitRolls>()};
-    } else if (kind == "WoundRollsMade") {
-        v = WoundRollsMade{j.at("batch").get<std::size_t>(), j.at("rolls").get<WoundRolls>()};
-    } else if (kind == "AllocationOrderDeclared") {
-        v = AllocationOrderDeclared{j.at("target").get<UnitId>(), j.at("groups").get<std::vector<AllocationGroup>>()};
-    } else if (kind == "SaveRollsMade") {
-        v = SaveRollsMade{j.at("target").get<UnitId>(), j.at("rolls").get<std::vector<int>>()};
-    } else if (kind == "SavesResolved") {
-        v = SavesResolved{j.at("target").get<UnitId>(), j.at("result").get<InflictDamageResult>()};
-    } else if (kind == "ModelDestroyed") {
-        v = ModelDestroyed{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
-    } else if (kind == "UnitDestroyed") {
-        v = UnitDestroyed{j.at("unit").get<UnitId>()};
-    } else if (kind == "AttacksLost") {
-        AttacksLost lost{j.at("target").get<UnitId>(), j.at("batch").get<std::size_t>(), j.at("attack_dice").get<int>(), {}};
-        if (j.contains("random_attacks")) j.at("random_attacks").get_to(lost.random_attacks);  // D-069
-        v = lost;
-    } else if (kind == "GameOver") {
-        GameOver g;
-        get_opt(j, "winner", g.winner);
-        j.at("reason").get_to(g.reason);
-        if (j.contains("points")) g.points = j.at("points").get<PointsTally>();  // D-076
-        if (j.contains("vp")) g.vp = j.at("vp").get<VpTally>();                  // D-084
-        v = g;
-    } else if (kind == "WoundRollsRerolled") {
-        v = WoundRollsRerolled{j.at("batch").get<std::size_t>(), j.at("rerolls").get<std::vector<WoundReroll>>(),
-                               j.at("rolls").get<WoundRolls>()};
-    } else if (kind == "AttackDiceRolled") {
-        v = AttackDiceRolled{j.at("batch").get<std::size_t>(), j.at("rolls").get<std::vector<AttackDiceRoll>>(),
-                             j.at("attack_dice").get<int>()};
-    } else if (kind == "DeploymentStarted") {
-        v = DeploymentStarted{j.at("first").get<Side>()};
-    } else if (kind == "UnitSetUp") {
-        v = UnitSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};
-    } else if (kind == "UnitNotSetUp") {
-        v = UnitNotSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};
-    } else if (kind == "ObjectiveControlChanged") {
-        ObjectiveControlChanged c;
-        j.at("objective").get_to(c.objective);
-        j.at("name").get_to(c.name);
-        get_opt(j, "controller", c.controller);
-        j.at("levels").get_to(c.levels);
-        v = c;
-    } else if (kind == "VictoryPointsScored") {
-        v = VictoryPointsScored{j.at("side").get<Side>(), j.at("objective").get<std::size_t>(),
-                                j.at("name").get<std::string>(), j.at("vp").get<int>(), j.at("total").get<int>()};
-    } else if (kind == "AttacksRetargeted") {
-        v = AttacksRetargeted{j.at("attacker").get<UnitId>(), j.at("retargets").get<std::vector<AttackRetarget>>(),
-                              j.at("selections").get<std::vector<WeaponSelection>>(), j.at("first_batch").get<std::size_t>(), j.at("batches").get<std::vector<AttackBatch>>()};
-    } else if (kind == "DamageRolled") {
-        v = DamageRolled{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(), j.at("model").get<ModelId>(),
-                         j.at("damage").get<DiceExpr>(), j.at("roll").get<CharacteristicRoll>()};  // D-096
-    } else if (kind == "StratagemUsed") {
-        StratagemUsed u{j.at("side").get<Side>(), j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
-                        j.at("cost").get<int>(), j.at("cp_left").get<int>()};  // D-096
-        if (const auto it = j.find("mode"); it != j.end() && !it->is_null()) u.mode = it->get<StratagemMode>();  // D-097
-        if (const auto it = j.find("name"); it != j.end()) u.name = it->get<std::string>();  // M149 (D-151)
-        if (const auto it = j.find("also"); it != j.end()) u.also = it->get<std::vector<UnitId>>();
-        if (const auto it = j.find("discount"); it != j.end()) u.discount = it->get<std::string>();
-        v = u;
-    } else if (kind == "DiceRerolled") {
-        DiceRerolled d;  // D-096
-        j.at("roll").get_to(d.roll);
-        j.at("unit").get_to(d.unit);
-        if (const auto it = j.find("die"); it != j.end() && !it->is_null()) d.die = it->get<std::size_t>();
-        j.at("before").get_to(d.before);
-        j.at("after").get_to(d.after);
-        d.result = rerolled_roll_from_json(j, "DiceRerolled result");
-        v = std::move(d);
-    } else if (kind == "BattleShockPassedAutomatically") {
-        v = BattleShockPassedAutomatically{j.at("unit").get<UnitId>()};  // D-096
-    } else if (kind == "ModelAndEnemySelected") {
-        v = ModelAndEnemySelected{j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
-                                  j.at("model").get<ModelId>(), j.at("enemy").get<UnitId>()};  // D-099
-    } else if (kind == "StratagemDiceRolled") {
-        v = StratagemDiceRolled{j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
-                                j.at("model").get<ModelId>(),       j.at("enemy").get<UnitId>(),
-                                j.at("dice").get<std::vector<int>>(), j.at("enemy_mortal_wounds").get<int>(),
-                                j.at("unit_mortal_wounds").get<int>()};  // D-099
-    } else if (kind == "PrecisionGroupSelected") {
-        PrecisionGroupSelected e{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(), std::nullopt};  // D-103
-        if (const auto it = j.find("character"); it != j.end() && !it->is_null()) e.character = it->get<ModelId>();
-        v = e;
-    } else if (kind == "SustainedHitsRolled") {
-        v = SustainedHitsRolled{j.at("batch").get<std::size_t>(), j.at("x").get<DiceExpr>(),
-                                j.at("rolls").get<std::vector<CharacteristicRoll>>(),
-                                j.at("sustained_hits").get<int>()};  // D-104
-    } else if (kind == "AutomaticWoundsChosen") {
-        v = AutomaticWoundsChosen{j.at("attacker").get<UnitId>(), j.at("batch").get<std::size_t>(),
-                                  j.at("automatic").get<int>(), j.at("critical_hits").get<int>()};  // D-104
-    } else if (kind == "MeleeAttacksRolled") {
-        v = MeleeAttacksRolled{j.at("unit").get<UnitId>(),
-                               j.at("rolls").get<std::vector<MeleeRandomAttacks>>()};  // D-104
-    } else if (kind == "DevastatingWoundsInflicted") {
-        v = DevastatingWoundsInflicted{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(),
-                                       j.at("result").get<DevastatingWoundsResult>()};  // D-101
-    } else if (kind == "FeelNoPainRolled") {
-        FeelNoPainRolled e{j.at("unit").get<UnitId>(), std::nullopt, j.at("x").get<int>(),
-                           j.at("dice").get<std::vector<int>>()};  // D-106
-        if (const auto it = j.find("model"); it != j.end() && !it->is_null()) e.model = it->get<ModelId>();
-        v = e;
-    } else if (kind == "DeadlyDemiseRolled") {
-        v = DeadlyDemiseRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("roll").get<int>(),
-                               j.at("units").get<std::vector<UnitId>>()};  // D-106
-    } else if (kind == "DeadlyDemiseSelected") {
-        v = DeadlyDemiseSelected{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
-                                 j.at("x").get<DiceExpr>()};  // D-106
-    } else if (kind == "DeadlyDemiseWoundsRolled") {
-        v = DeadlyDemiseWoundsRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("x").get<DiceExpr>(),
-                                     j.at("units").get<std::vector<UnitId>>(),
-                                     j.at("rolls").get<std::vector<CharacteristicRoll>>()};  // D-106
-    } else if (kind == "DeadlyDemiseNotResolved") {
+namespace {
+
+// The second half of the events (MSVC refuses an if-else chain nested more than 128 deep, C1061): false for a kind
+// it doesn't read.
+bool later_event_from_json(const Json& j, const std::string& kind, GameEvent& v) {
+    if (kind == "DeadlyDemiseNotResolved") {
         v = DeadlyDemiseNotResolved{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
                                     j.at("units").get<std::vector<UnitId>>()};  // D-106
     } else if (kind == "UnreadableAbility") {
@@ -1599,6 +1405,213 @@ void from_json(const Json& j, GameEvent& v) {
                         j.at("faces").get<std::vector<int>>(), j.at("distance_in").get<int>(),
                         j.contains("reused") && j.at("reused").get<bool>()};  // D-115
     } else {
+        return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+void from_json(const Json& j, GameEvent& v) {
+    const auto kind = j.at("kind").get<std::string>();
+    if (kind == "BattleRoundStarted") {
+        v = BattleRoundStarted{j.at("round").get<int>()};
+    } else if (kind == "BattleRoundEnded") {
+        v = BattleRoundEnded{j.at("round").get<int>()};
+    } else if (kind == "TurnStarted") {
+        v = TurnStarted{j.at("round").get<int>(), j.at("side").get<Side>()};
+    } else if (kind == "TurnEnded") {
+        v = TurnEnded{j.at("round").get<int>(), j.at("side").get<Side>()};
+    } else if (kind == "PhaseStarted") {
+        v = PhaseStarted{j.at("phase").get<Phase>(), j.at("side").get<Side>()};
+    } else if (kind == "PhaseEnded") {
+        v = PhaseEnded{j.at("phase").get<Phase>(), j.at("side").get<Side>()};
+    } else if (kind == "UnitRemainedStationary") {
+        v = UnitRemainedStationary{j.at("unit").get<UnitId>(),
+                                   j.contains("in_reserves") && j.at("in_reserves").get<bool>(),  // D-112
+                                   j.contains("embarked") && j.at("embarked").get<bool>()};  // D-113
+    } else if (kind == "MoveStarted") {
+        MoveStarted m{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), std::nullopt};
+        get_opt(j, "mode", m.mode);
+        v = m;
+    } else if (kind == "AdvanceRolled") {
+        v = AdvanceRolled{j.at("unit").get<UnitId>(), j.at("roll").get<int>(), j.at("reused").get<bool>()};
+    } else if (kind == "HazardRollsMade") {
+        v = HazardRollsMade{j.at("unit").get<UnitId>(), j.at("rolls").get<HazardRolls>()};
+    } else if (kind == "MortalWoundsInflicted") {
+        v = MortalWoundsInflicted{j.at("unit").get<UnitId>(), j.at("result").get<MortalWoundsResult>()};
+    } else if (kind == "ModelMoveProposed") {
+        ModelMoveProposed e{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                            j.at("path").get<std::vector<Position>>(), j.at("distance_mm").get<float>(), {}};
+        if (j.contains("facings")) j.at("facings").get_to(e.facings);  // D-074
+        v = std::move(e);
+    } else if (kind == "UnitMoveCommitted") {
+        v = UnitMoveCommitted{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>()};
+    } else if (kind == "UnitMoveReverted") {
+        v = UnitMoveReverted{j.at("unit").get<UnitId>(), j.at("reasons").get<std::vector<std::string>>()};
+    } else if (kind == "BattleShockRolled") {
+        v = BattleShockRolled{j.at("unit").get<UnitId>(), j.at("roll").get<BattleShockRoll>()};
+    } else if (kind == "ShootingStarted") {
+        v = ShootingStarted{j.at("unit").get<UnitId>(), j.at("type").get<ShootingType>(),
+                            j.at("selections").get<std::vector<WeaponSelection>>()};
+    } else if (kind == "ChargeDeclared") {
+        v = ChargeDeclared{j.at("unit").get<UnitId>()};
+    } else if (kind == "ChargeRolled") {
+        ChargeRolled c{j.at("unit").get<UnitId>(), j.at("roll").get<TwoD6>(),
+                       j.at("eligible_targets").get<std::vector<UnitId>>()};
+        if (const auto it = j.find("capped"); it != j.end() && !it->is_null()) c.capped = it->get<int>();  // D-097
+        if (const auto it = j.find("skies_distance"); it != j.end() && !it->is_null()) {
+            c.skies_distance = it->get<int>();  // D-115
+        }
+        v = c;
+    } else if (kind == "ChargeTargetsSelected") {
+        v = ChargeTargetsSelected{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
+    } else if (kind == "ChargeResolved") {
+        v = ChargeResolved{j.at("unit").get<UnitId>(), j.at("charge_move_made").get<bool>(),
+                           j.at("reason").get<std::string>()};
+    } else if (kind == "PileInStarted") {
+        v = PileInStarted{j.at("unit").get<UnitId>(), j.at("targets").get<std::vector<UnitId>>()};
+    } else if (kind == "UnitSelectedToFight") {
+        v = UnitSelectedToFight{j.at("unit").get<UnitId>(), j.at("type").get<FightType>(), j.at("forced").get<bool>()};
+    } else if (kind == "FightPassed") {
+        v = FightPassed{j.at("side").get<Side>()};
+    } else if (kind == "MeleeAttacksDeclared") {
+        v = MeleeAttacksDeclared{j.at("unit").get<UnitId>(), j.at("selections").get<std::vector<WeaponSelection>>()};
+    } else if (kind == "FightStepEnded") {
+        v = FightStepEnded{j.at("reason").get<std::string>()};
+    } else if (kind == "ConsolidationStarted") {
+        ConsolidationStarted e{j.at("unit").get<UnitId>(), j.at("mode").get<ConsolidationMode>(),
+                               j.at("targets").get<std::vector<UnitId>>()};
+        if (j.contains("objective")) e.objective = j.at("objective").get<std::size_t>();
+        if (j.contains("objective_name")) e.objective_name = j.at("objective_name").get<std::string>();
+        v = e;
+    } else if (kind == "UnitsForcedToFight") {
+        v = UnitsForcedToFight{j.at("units").get<std::vector<UnitId>>()};
+    } else if (kind == "CommandPointGained") {
+        v = CommandPointGained{j.at("side").get<Side>(), j.at("total").get<int>()};
+    } else if (kind == "BattleShockEnded") {
+        v = BattleShockEnded{j.at("unit").get<UnitId>()};
+    } else if (kind == "ModelRemovedForCoherency") {
+        v = ModelRemovedForCoherency{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
+    } else if (kind == "AttackBatchesGathered") {
+        v = AttackBatchesGathered{j.at("attacker").get<UnitId>(), j.at("batches").get<std::vector<AttackBatch>>(),
+                                  j.contains("context") ? j.at("context").get<AttackContext>() : AttackContext{}};
+    } else if (kind == "AttackBatchSelected") {
+        v = AttackBatchSelected{j.at("attacker").get<UnitId>(), j.at("batch").get<std::size_t>(),
+                                j.at("target").get<UnitId>(), j.at("attack_dice").get<int>()};
+    } else if (kind == "HitRollsMade") {
+        v = HitRollsMade{j.at("batch").get<std::size_t>(), j.at("rolls").get<HitRolls>()};
+    } else if (kind == "WoundRollsMade") {
+        v = WoundRollsMade{j.at("batch").get<std::size_t>(), j.at("rolls").get<WoundRolls>()};
+    } else if (kind == "AllocationOrderDeclared") {
+        v = AllocationOrderDeclared{j.at("target").get<UnitId>(), j.at("groups").get<std::vector<AllocationGroup>>()};
+    } else if (kind == "SaveRollsMade") {
+        v = SaveRollsMade{j.at("target").get<UnitId>(), j.at("rolls").get<std::vector<int>>()};
+    } else if (kind == "SavesResolved") {
+        v = SavesResolved{j.at("target").get<UnitId>(), j.at("result").get<InflictDamageResult>()};
+    } else if (kind == "ModelDestroyed") {
+        v = ModelDestroyed{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
+    } else if (kind == "UnitDestroyed") {
+        v = UnitDestroyed{j.at("unit").get<UnitId>()};
+    } else if (kind == "AttacksLost") {
+        AttacksLost lost{j.at("target").get<UnitId>(), j.at("batch").get<std::size_t>(), j.at("attack_dice").get<int>(), {}};
+        if (j.contains("random_attacks")) j.at("random_attacks").get_to(lost.random_attacks);  // D-069
+        v = lost;
+    } else if (kind == "GameOver") {
+        GameOver g;
+        get_opt(j, "winner", g.winner);
+        j.at("reason").get_to(g.reason);
+        if (j.contains("points")) g.points = j.at("points").get<PointsTally>();  // D-076
+        if (j.contains("vp")) g.vp = j.at("vp").get<VpTally>();                  // D-084
+        v = g;
+    } else if (kind == "WoundRollsRerolled") {
+        v = WoundRollsRerolled{j.at("batch").get<std::size_t>(), j.at("rerolls").get<std::vector<WoundReroll>>(),
+                               j.at("rolls").get<WoundRolls>()};
+    } else if (kind == "AttackDiceRolled") {
+        v = AttackDiceRolled{j.at("batch").get<std::size_t>(), j.at("rolls").get<std::vector<AttackDiceRoll>>(),
+                             j.at("attack_dice").get<int>()};
+    } else if (kind == "DeploymentStarted") {
+        v = DeploymentStarted{j.at("first").get<Side>()};
+    } else if (kind == "UnitSetUp") {
+        v = UnitSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};
+    } else if (kind == "UnitNotSetUp") {
+        v = UnitNotSetUp{j.at("unit").get<UnitId>(), j.at("side").get<Side>()};
+    } else if (kind == "ObjectiveControlChanged") {
+        ObjectiveControlChanged c;
+        j.at("objective").get_to(c.objective);
+        j.at("name").get_to(c.name);
+        get_opt(j, "controller", c.controller);
+        j.at("levels").get_to(c.levels);
+        v = c;
+    } else if (kind == "VictoryPointsScored") {
+        v = VictoryPointsScored{j.at("side").get<Side>(), j.at("objective").get<std::size_t>(),
+                                j.at("name").get<std::string>(), j.at("vp").get<int>(), j.at("total").get<int>()};
+    } else if (kind == "AttacksRetargeted") {
+        v = AttacksRetargeted{j.at("attacker").get<UnitId>(), j.at("retargets").get<std::vector<AttackRetarget>>(),
+                              j.at("selections").get<std::vector<WeaponSelection>>(), j.at("first_batch").get<std::size_t>(), j.at("batches").get<std::vector<AttackBatch>>()};
+    } else if (kind == "DamageRolled") {
+        v = DamageRolled{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(), j.at("model").get<ModelId>(),
+                         j.at("damage").get<DiceExpr>(), j.at("roll").get<CharacteristicRoll>()};  // D-096
+    } else if (kind == "StratagemUsed") {
+        StratagemUsed u{j.at("side").get<Side>(), j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
+                        j.at("cost").get<int>(), j.at("cp_left").get<int>()};  // D-096
+        if (const auto it = j.find("mode"); it != j.end() && !it->is_null()) u.mode = it->get<StratagemMode>();  // D-097
+        if (const auto it = j.find("name"); it != j.end()) u.name = it->get<std::string>();  // M149 (D-151)
+        if (const auto it = j.find("also"); it != j.end()) u.also = it->get<std::vector<UnitId>>();
+        if (const auto it = j.find("discount"); it != j.end()) u.discount = it->get<std::string>();
+        v = u;
+    } else if (kind == "DiceRerolled") {
+        DiceRerolled d;  // D-096
+        j.at("roll").get_to(d.roll);
+        j.at("unit").get_to(d.unit);
+        if (const auto it = j.find("die"); it != j.end() && !it->is_null()) d.die = it->get<std::size_t>();
+        j.at("before").get_to(d.before);
+        j.at("after").get_to(d.after);
+        d.result = rerolled_roll_from_json(j, "DiceRerolled result");
+        v = std::move(d);
+    } else if (kind == "BattleShockPassedAutomatically") {
+        v = BattleShockPassedAutomatically{j.at("unit").get<UnitId>()};  // D-096
+    } else if (kind == "ModelAndEnemySelected") {
+        v = ModelAndEnemySelected{j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
+                                  j.at("model").get<ModelId>(), j.at("enemy").get<UnitId>()};  // D-099
+    } else if (kind == "StratagemDiceRolled") {
+        v = StratagemDiceRolled{j.at("stratagem").get<Stratagem>(), j.at("unit").get<UnitId>(),
+                                j.at("model").get<ModelId>(),       j.at("enemy").get<UnitId>(),
+                                j.at("dice").get<std::vector<int>>(), j.at("enemy_mortal_wounds").get<int>(),
+                                j.at("unit_mortal_wounds").get<int>()};  // D-099
+    } else if (kind == "PrecisionGroupSelected") {
+        PrecisionGroupSelected e{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(), std::nullopt};  // D-103
+        if (const auto it = j.find("character"); it != j.end() && !it->is_null()) e.character = it->get<ModelId>();
+        v = e;
+    } else if (kind == "SustainedHitsRolled") {
+        v = SustainedHitsRolled{j.at("batch").get<std::size_t>(), j.at("x").get<DiceExpr>(),
+                                j.at("rolls").get<std::vector<CharacteristicRoll>>(),
+                                j.at("sustained_hits").get<int>()};  // D-104
+    } else if (kind == "AutomaticWoundsChosen") {
+        v = AutomaticWoundsChosen{j.at("attacker").get<UnitId>(), j.at("batch").get<std::size_t>(),
+                                  j.at("automatic").get<int>(), j.at("critical_hits").get<int>()};  // D-104
+    } else if (kind == "MeleeAttacksRolled") {
+        v = MeleeAttacksRolled{j.at("unit").get<UnitId>(),
+                               j.at("rolls").get<std::vector<MeleeRandomAttacks>>()};  // D-104
+    } else if (kind == "DevastatingWoundsInflicted") {
+        v = DevastatingWoundsInflicted{j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>(),
+                                       j.at("result").get<DevastatingWoundsResult>()};  // D-101
+    } else if (kind == "FeelNoPainRolled") {
+        FeelNoPainRolled e{j.at("unit").get<UnitId>(), std::nullopt, j.at("x").get<int>(),
+                           j.at("dice").get<std::vector<int>>()};  // D-106
+        if (const auto it = j.find("model"); it != j.end() && !it->is_null()) e.model = it->get<ModelId>();
+        v = e;
+    } else if (kind == "DeadlyDemiseRolled") {
+        v = DeadlyDemiseRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("roll").get<int>(),
+                               j.at("units").get<std::vector<UnitId>>()};  // D-106
+    } else if (kind == "DeadlyDemiseSelected") {
+        v = DeadlyDemiseSelected{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                                 j.at("x").get<DiceExpr>()};  // D-106
+    } else if (kind == "DeadlyDemiseWoundsRolled") {
+        v = DeadlyDemiseWoundsRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("x").get<DiceExpr>(),
+                                     j.at("units").get<std::vector<UnitId>>(),
+                                     j.at("rolls").get<std::vector<CharacteristicRoll>>()};  // D-106
+    } else if (!later_event_from_json(j, kind, v)) {
         bad_enum("GameEvent", j);
     }
 }
