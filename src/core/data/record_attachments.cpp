@@ -256,6 +256,33 @@ void lose_rules(GameState& state, ArmyRulesState& rules) {
 
 }  // namespace
 
+void rewrite_unit_grants(GameState& state, UnitId unit, const std::vector<std::uint32_t>& dropped) {
+    if (!state.army_rules) return;
+    Unit* u = unit_by_id(state, unit);
+    if (u == nullptr) return;
+    for (Model& m : u->models) {
+        std::erase_if(m.granted, [&dropped](const GrantedRule& g) {
+            return std::find(dropped.begin(), dropped.end(), g.record) != dropped.end();
+        });
+    }
+    const ArmyRulesState& rules = *state.army_rules;
+    for (const RecordAttachment& a : rules.attachments) {
+        if (a.unit == unit) write_grants(state, rules, a);
+    }
+    // A grant written again with more sources (a model added to its attachment) replaces the one written before.
+    for (Model& m : u->models) {
+        std::vector<GrantedRule> kept;
+        for (auto it = m.granted.rbegin(); it != m.granted.rend(); ++it) {
+            const bool newer = std::any_of(kept.begin(), kept.end(), [&it](const GrantedRule& g) {
+                return g.record == it->record && g.ability == it->ability && g.keyword == it->keyword && g.effect == it->effect;
+            });
+            if (!newer) kept.push_back(*it);
+        }
+        std::reverse(kept.begin(), kept.end());
+        m.granted = std::move(kept);
+    }
+}
+
 void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<BuiltPart>& parts) {
     if (!rules.attachments.empty()) throw DataError("scenario: D-148: \"attachments\" are computed by the game");
     for (const Side side : {Side::A, Side::B}) {

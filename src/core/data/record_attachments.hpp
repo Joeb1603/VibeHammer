@@ -34,6 +34,12 @@ struct BuiltPart {
 // Fills `rules.attachments` and the models' grants. Throws DataError when a Record rule's record is missing or stale.
 void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<BuiltPart>& parts);
 
+// M168b (D-175): the grants (core abilities, keywords) of `unit`'s models brought in line with the attachments in play
+// after they changed in play (Soul Link's abilities lent and given back, Horrors are Pink's datasheet switched, Split's
+// models added): those of `dropped` records are taken out, then every attachment of the unit writes its own again, as
+// attach_records writes them at the start (D-148).
+void rewrite_unit_grants(GameState& state, UnitId unit, const std::vector<std::uint32_t>& dropped);
+
 // M168b (D-175): the units and models the records attached can add in play, built once the records are attached
 // (`state.army_rules` already `rules`): a UnitTemplate per side for each datasheet a "place_unit" step adds or a
 // "use_datasheet" block switches to (resolved by `resolve`: its model types at their maximum with default wargear, the

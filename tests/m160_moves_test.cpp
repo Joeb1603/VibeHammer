@@ -1100,6 +1100,32 @@ TEST(R21_02_SurgeMoves, AModelDestroyedByAnEnemyUnitsShootingAllowsASurgeMoveOfU
     }
 }
 
+TEST(R15_02_CommandReroll, ASurgeMovesDistanceRollIsNeverReRolled) {
+    // D-115: 15.02 doesn't list a surge move's distance roll. With records in play its window opens only for a record's
+    // re-roll (M168b, D-175: Synaptic Goading), so a player with CP and no such record is offered nothing (code review).
+    Battle b = battle({B("d166_blood_surge")}, 14.0f);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    action::Shoot fire{b.legion, ShootingType::Normal, {}};
+    const Model& first = b.gs.find_unit(b.legion)->models.front();
+    for (std::size_t i = 0; i < first.weapons.size(); ++i) {
+        if (first.weapons[i].name == "Boltgun") fire.shots.push_back(ShotDeclaration{first.id, i, 0, b.gants});
+    }
+    (void)step(b.gs, fire);
+    const Faces lethal = [](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save) return 1;
+        return std::nullopt;
+    };
+    drive(b.gs, [](const GameState& g) { return deciding<decision::SurgeMove>(g, Side::B) || !g.pending; }, lethal, 200);
+    ASSERT_TRUE(deciding<decision::SurgeMove>(b.gs, Side::B));
+    b.gs.command_points = {3, 3};
+    paced(b.gs, action::StartSurgeMove{b.gants, b.legion});
+    roll(b.gs, {4});
+    EXPECT_FALSE(window_pending(b.gs));
+    EXPECT_EQ(b.gs.flow.surges[0].distance_in, std::optional<int>(4));
+}
+
 TEST(R21_01_Surge, NotOfferedWithoutTheBlocksCondition) {
     // Every save made: no model destroyed, no wound lost.
     Battle b = battle({B("d166_blood_surge")}, 14.0f);
