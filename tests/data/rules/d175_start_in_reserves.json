@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d175-test-0002",
+    "name": "Aerial Seeding (start in reserves)",
+    "hash": "fnv1a64:d175000000000002"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "start_in_reserves": {
+            "uncounted": true
+          }
+        }
+      ]
+    }
+  ]
+}

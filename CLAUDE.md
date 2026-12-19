@@ -567,7 +567,7 @@ tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
                           datasheet in data/units/ is any of them)
   data/rules/*.json       test-only army rule records (M146, D-148: stand-in ids, one stale; M147 d149_*, M148 d150_*,
                           M149 d151_mend, M158 d164_*, M159 d165_*, M160 d166_*,
-                          M161 d167_*, M166 d172_*; M162's and M163's records are the catalogue's own)
+                          M161 d167_*, M166 d172_*, M168b d175_*; M162's and M163's records are the catalogue's own)
   data/legacy/            format-1 replays and an M93 save: the fixtures of D-095's migration to format 2
 ```
 

@@ -1401,20 +1401,22 @@ void queue_retaliations(GameState& state, UnitId attacker) {
     state.flow.rule_queue.insert(state.flow.rule_queue.end(), q.begin(), q.end());
 }
 
-bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events) {
+bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events,
+                   bool front) {
     if (!trigger_in_play(state, RecordTrigger::Targeted)) return false;
     std::vector<UnitId> targets;
     for (const WeaponSelection& s : selections) {
         if (std::find(targets.begin(), targets.end(), s.target) == targets.end()) targets.push_back(s.target);
     }
     std::sort(targets.begin(), targets.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+    if (front) std::reverse(targets.begin(), targets.end());  // each queued at the front: in unit order still
     bool fired = false;
     for (const UnitId target : targets) {
         Trigger t;
         t.kind = RecordTrigger::Targeted;
         t.unit = target;
         t.other = attacker;
-        fired = fire_trigger(state, t, events) || fired;
+        fired = fire_trigger(state, t, events, front) || fired;
     }
     return fired;
 }
@@ -1605,12 +1607,25 @@ void fire_move_ended(GameState& state, Events& events) {
     (void)fire_trigger(state, t, events);
 }
 
+namespace {
+// M168b (D-175): the queue's first entry is a rule (or the window) of the targeted trigger.
+bool targeted_rule_first(const GameState& state) {
+    if (state.flow.rule_queue.empty()) return false;
+    const QueuedRule& q = state.flow.rule_queue.front();
+    if (q.offer) return q.offer->timing == WindowTiming::AfterTargeted;
+    const RecordEffect& e = effect_of(state, q.rule);
+    return e.trigger && std::find(e.trigger->on.begin(), e.trigger->on.end(), RecordTrigger::Targeted) != e.trigger->on.end();
+}
+}  // namespace
+
 bool triggered_rules_pending(const GameState& state) {
     // M150 (D-152): a rule's move is made through the movement sub-machine first (its rule then goes on). M160 (D-166,
     // M4): its Fall Back move too.
     if (state.flow.move && state.flow.move->rule_move()) return false;
     if (state.flow.rule_running) return true;
-    if (state.flow.attack) return false;  // 05.04.04: the rules wait for the attacking unit's attacks
+    // 05.04.04: the rules wait for the attacking unit's attacks; M168b (D-175, Codex review): but for those triggered as
+    // its remaining attacks select new targets (04.03.03), queued at the front: they come before those attacks.
+    if (state.flow.attack) return targeted_rule_first(state);
     return !state.flow.rule_queue.empty() || state.flow.deferred_shooting.has_value();
 }
 

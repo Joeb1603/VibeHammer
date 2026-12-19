@@ -21,10 +21,12 @@
 #include "core/engine/replay.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/engagement.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/rules/stratagem_targets.hpp"
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
@@ -1026,6 +1028,90 @@ TEST(AR_MalignCover, OneAttackingModelScreenedByTheFortificationIsEnough) {
     EXPECT_FALSE(malign_cover(gs, clear, c));
 }
 
+TEST(AR_FormlessHorror, TestedWhenAttacksSelectItAsANewTarget) {
+    // Codex review (D-175 section 12): Side B's Termagants shoot their fleshborers and devourers at one Cultist; the
+    // fleshborers destroy it and the devourers select The Changeling as their new target (04.03.03): the Termagants take
+    // Formless Horror's Battle-shock test first, and on a failure those attacks are dropped.
+    Json changeling =
+        unit_json("chaos_chaos_daemons_library/the_changeling.json", {{"The Changeling", 1, {"The Trickster's Staff", "Infernal Flames"}}}, 40.0f);
+    Json gants = unit_json("tyranids/termagants.json",
+                           {{"Termagants", 5, {"Fleshborer", "Chitinous claws and teeth"}},
+                            {"Termagants", 5, {"Termagant devourer", "Chitinous claws and teeth"}}},
+                           20.0f);
+    GameState gs = csm_battle({cultists(20.0f), changeling}, {gants}, Side::B);
+    Unit& c = unit_with(gs, Side::A, "Cultist Champion");
+    c.models.resize(1);
+    c.models.front().position = Position{in(20.0f), in(20.0f), 0.0f};
+    unit_with(gs, Side::A, "The Changeling").models.front().position = Position{in(24.0f), in(20.0f), 0.0f};
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(t, 18.0f, 30.0f, +1);
+    const UnitId cultist = c.id;
+    const UnitId horror = unit_with(gs, Side::A, "The Changeling").id;
+    const UnitId termagants = t.id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    action::Shoot fire = shots(gs, termagants, "Fleshborer", cultist);
+    const action::Shoot devourers = shots(gs, termagants, "Termagant devourer", cultist);
+    fire.shots.insert(fire.shots.end(), devourers.shots.begin(), devourers.shots.end());
+    ASSERT_TRUE(validate_action(gs, Side::B, fire).ok()) << validate_action(gs, Side::B, fire).reasons.front();
+    (void)step(gs, fire);
+    const Faces lethal = [](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save || k == RollKind::FeelNoPain || k == RollKind::RuleTest || k == RollKind::BattleShock) return 1;
+        return std::nullopt;
+    };
+    drive(gs, [](const GameState& g) { return deciding<decision::RetargetAttacks>(g, Side::B); }, lethal);
+    std::optional<action::RetargetAttacks> retarget;
+    for (const GameAction& a : legal_actions(gs, Side::B)) {
+        const auto* r = std::get_if<action::RetargetAttacks>(&a);
+        if (r != nullptr && !r->retargets.empty() && r->retargets.front().target == horror) retarget = *r;
+    }
+    ASSERT_TRUE(retarget.has_value());
+    std::vector<GameEvent> events = step(gs, *retarget);
+    const std::vector<GameEvent> rest = drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Shooting; }, lethal);
+    events.insert(events.end(), rest.begin(), rest.end());
+    const auto dropped = events_of<event::AttacksDropped>(events);
+    ASSERT_EQ(dropped.size(), 1u);
+    EXPECT_EQ(dropped.front().target, horror);
+    EXPECT_EQ(wounds_left(*gs.find_unit(horror)), 5);  // none of the devourers' attacks reached it
+}
+
+TEST(AR_SiegeShield, TheDemolisherCannonTargetsAnEngagedMonsterInCloseQuartersShooting) {
+    // Codex review (D-175 section 12): the Chaos Vindicator is engaged with a Norn Assimilator (an engaged MONSTER):
+    // Siege Shield lets its Demolisher cannon [BLAST] target it in close-quarters shooting (10.06), past 17.03's FAQ too.
+    Json vindicator = unit_json("chaos_chaos_space_marines/chaos_vindicator.json",
+                                {{"Chaos Vindicator", 1, {"Demolisher cannon", "Armoured tracks"}}}, 20.0f);
+    Json assimilator = unit_json("tyranids/norn_assimilator.json",
+                                 {{"Norn Assimilator", 1, {"Monstrous scything talons", "Toxinjecter harpoon"}}}, 30.0f);
+    const auto engaged = [](GameState& gs) {
+        Model& v = unit_with(gs, Side::A, "Chaos Vindicator").models.front();
+        Model& n = unit_with(gs, Side::B, "Norn Assimilator").models.front();
+        v.position = Position{in(20.0f), in(20.0f), 0.0f};
+        for (float x = 30.0f; x > 20.0f; x -= 0.1f) {
+            n.position = Position{in(x), in(20.0f), 0.0f};
+            if (base_distance(pose_of(v), pose_of(n)) <= in(1.0f)) break;
+        }
+        ASSERT_LE(base_distance(pose_of(v), pose_of(n)), in(1.0f));
+        ASSERT_GT(base_distance(pose_of(v), pose_of(n)), 0.0f);
+    };
+    const auto cannon_at_norn = [](GameState& gs) {
+        const Unit& v = unit_with(gs, Side::A, "Chaos Vindicator");
+        const UnitId norn = unit_with(gs, Side::B, "Norn Assimilator").id;
+        const Model& m = v.models.front();
+        for (const ShotDeclaration& d : shot_options(gs, v, ShootingType::CloseQuarters)) {
+            if (d.target == norn && m.weapons.at(d.weapon_index).name == "Demolisher cannon") return true;
+        }
+        return false;
+    };
+    GameState gs = csm_battle({vindicator}, {assimilator});
+    engaged(gs);
+    EXPECT_TRUE(cannon_at_norn(gs));
+    // Without army rules 10.06 and 17.03's FAQ refuse it, as before.
+    GameState off = build(small_battle({vindicator}, {assimilator}));
+    engaged(off);
+    EXPECT_FALSE(cannon_at_norn(off));
+}
+
 // ==== The new state, round-tripped ====
 
 TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
@@ -1078,6 +1164,26 @@ TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
     EXPECT_EQ(j.at("flow").at("set_back_ups").size(), 1u);
     EXPECT_TRUE(j.at("flow").contains("rule_shooter"));
     EXPECT_EQ(j.get<GameState>(), gs);
+    // Codex review (section 12): a rule's charge step (its only target, no Charge bonus) and the unit's flag.
+    ChargeInProgress charge{};
+    charge.unit = h.id;
+    const Json cj = Json(charge);
+    EXPECT_FALSE(cj.contains("only_target"));
+    EXPECT_FALSE(cj.contains("no_bonus"));
+    charge.only_target = t.id;
+    charge.no_bonus = true;
+    const Json cj2 = Json(charge);
+    EXPECT_EQ(cj2.at("only_target").get<UnitId>(), t.id);
+    EXPECT_TRUE(cj2.at("no_bonus").get<bool>());
+    EXPECT_EQ(cj2.get<ChargeInProgress>(), charge);
+    UnitTurnFlags flags{};
+    EXPECT_FALSE(Json(flags).contains("no_charge_bonus"));
+    flags.no_charge_bonus = true;
+    EXPECT_TRUE(Json(flags).at("no_charge_bonus").get<bool>());
+    EXPECT_EQ(Json(flags).get<UnitTurnFlags>(), flags);
+    GameState flagged = gs;
+    flagged.units.front().turn_flags.no_charge_bonus = true;
+    EXPECT_EQ(Json(flagged).get<GameState>(), flagged);
     // The army rules' templates (built with the game: Split's model types) round-trip too.
     EXPECT_FALSE(gs.army_rules->model_templates.empty());
     EXPECT_EQ(Json(*gs.army_rules).get<ArmyRulesState>(), *gs.army_rules);

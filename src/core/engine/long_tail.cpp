@@ -1098,6 +1098,15 @@ void drop_attacks_at(GameState& state, UnitId attacker, UnitId target, const std
     if (state.flow.deferred_shooting && state.flow.deferred_shooting->unit == attacker) {
         std::erase_if(state.flow.deferred_shooting->selections, [target](const WeaponSelection& s) { return s.target == target; });
     }
+    // Codex review: and its attacks in progress at the target (new targets selected as they go on, 04.03.03): their
+    // batches not begun are dropped.
+    if (state.flow.attack && state.flow.attack->attacker == attacker) {
+        AttackFlow& f = *state.flow.attack;
+        for (std::size_t i = 0; i < f.batches.size(); ++i) {
+            const bool begun = (f.current && f.current->batch == i) || (f.rolling && f.rolling->batch == i);
+            if (!f.batch_done[i] && !begun && f.batches[i].target == target) f.batch_done[i] = true;
+        }
+    }
     events.push_back(event::AttacksDropped{rule, attacker, target});
 }
 

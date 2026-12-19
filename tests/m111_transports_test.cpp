@@ -1289,3 +1289,18 @@ TEST(AR_AerialSeeding, ItsPassengersDisembarkAtOnceAfterARapidIngressInTheOppone
         }
     }
 }
+
+TEST(AR_AerialSeeding, StartsInStrategicReservesInAScenarioThatSetsUpItsUnitsToo) {
+    // Codex review (D-175 section 12): with automatic deployment the stand-in TRANSPORT is set up by its formation; the
+    // test copy of Aerial Seeding's start_in_reserves block still places it in Strategic Reserves (with its passengers)
+    // before the battle.
+    Json j = fixture_json();
+    j["army_rules"] = {{"A", {{"rules", Json::array()}}}, {"B", {{"rules", Json::array()}}}};
+    wh40k::test::add_test_record(j, Side::A, "d175_start_in_reserves", {"Stand-in Transport"});
+    const GameState gs = build(j);
+    EXPECT_EQ(gs.find_unit(kTransport), nullptr);
+    EXPECT_NE(find_in_reserves(gs, kTransport), nullptr);
+    EXPECT_NE(find_embarked(gs, kPassengers), nullptr);
+    const GameState plain = build(fixture_json());
+    EXPECT_NE(plain.find_unit(kTransport), nullptr);  // without the record it is set up as before
+}
