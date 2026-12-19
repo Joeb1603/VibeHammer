@@ -216,6 +216,10 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     }
     const bool monster_vehicle = is_monster_or_vehicle(unit, model);
     const bool target_engaged_with_us = facts.engaged_with_us(target.id);
+    // M168b (D-175): a close_quarters block naming the weapon (Siege Shield) lets it target an enemy unit engaged with its
+    // unit: neither [BLAST] check below refuses it (Codex review).
+    const bool rule_allows = close_quarters && target_engaged_with_us && abilities.has<ability::Blast>() &&
+                             record_close_quarters_allows(facts.state(), unit, model, profile, target);
     if (close_quarters && !monster_vehicle) {
         // 10.06 Non-MONSTER/Non-VEHICLE Models: only enemy units engaged with your unit.
         if (!target_engaged_with_us) {
@@ -225,7 +229,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     } else if (close_quarters && target_engaged_with_us) {
         // 10.06 MONSTER/VEHICLE Models: may target units they are engaged with, except with [BLAST] (M168b, D-175:
         // unless a close_quarters block names the weapon: Siege Shield).
-        if (abilities.has<ability::Blast>() && !record_close_quarters_allows(facts.state(), unit, model, profile, target)) {
+        if (abilities.has<ability::Blast>() && !rule_allows) {
             return "10.06: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
                    ", which " + unit_label(unit.id) + " is engaged with";
         }
@@ -235,7 +239,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         // M168b (D-175): so can a unit engaged only with FORTIFICATIONs holding the rule (Fortification).
         return "04.02: " + unit_label(target.id) + " is engaged; targets must be unengaged";
     }
-    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
+    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && !rule_allows) {
         // Rules Appendix FAQ and the 17.03 diagram: [BLAST] weapons cannot target an engaged MONSTER/VEHICLE unit
         // (D-073).
         return "17.03: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
@@ -273,18 +277,20 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     }
     const bool monster_vehicle = is_monster_or_vehicle(unit, model);
     const bool target_engaged_with_us = facts.engaged_with_us(target.id);
+    const bool rule_allows = close_quarters && target_engaged_with_us && abilities.has<ability::Blast>() &&
+                             record_close_quarters_allows(facts.state(), unit, model, profile, target);  // D-175
     if (close_quarters && !monster_vehicle) {
         if (!target_engaged_with_us) return false;  // 10.06
     } else if (close_quarters && target_engaged_with_us) {
-        if (abilities.has<ability::Blast>() && !record_close_quarters_allows(facts.state(), unit, model, profile, target)) {
+        if (abilities.has<ability::Blast>() && !rule_allows) {
             return false;  // 10.06 (D-175: Siege Shield)
         }
     } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target) &&
                !fortification_engaged_only(facts.state(), target)) {
         return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted; D-175: Fortification)
     }
-    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
-        return false;  // 17.03, Rules Appendix FAQ (D-073)
+    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && !rule_allows) {
+        return false;  // 17.03, Rules Appendix FAQ (D-073; D-175: Siege Shield)
     }
     // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
     if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;

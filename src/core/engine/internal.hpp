@@ -786,7 +786,9 @@ struct Trigger {
 bool fire_trigger(GameState& state, const Trigger& t, Events& events, bool front = false);
 // M159 (D-165, T12): "each time an enemy unit targets this unit": a targeted trigger for each unit `attacker`'s
 // `selections` target, in unit order (10.02, 12.04). False when nothing triggers.
-bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events);
+// `front`: queued ahead of the rules already waiting (M168b, D-175: new targets selected while the attacks go on).
+bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events,
+                   bool front = false);
 // M159 (D-165): the triggers of a model destroyed (model_destroyed, destroys_model) and the attacks' victims, called by
 // model_destroyed while the model's unit is on the battlefield.
 void model_destroyed_triggers(GameState& state, const Unit& before, const Model& model, Events& events);

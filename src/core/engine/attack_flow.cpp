@@ -1779,7 +1779,11 @@ void apply_details(GameState& state, Side, const action::RetargetAttacks& a, Dic
     const std::size_t first = f.batches.size();
     f.batches.insert(f.batches.end(), batches.begin(), batches.end());
     f.batch_done.resize(f.batches.size(), false);
+    // M168b (D-175, Codex review): the new targets' targeted rules (Formless Horror) come before these attacks.
+    const std::vector<WeaponSelection> selected = records_in_play(state) ? fresh : std::vector<WeaponSelection>{};
+    const UnitId attacker = f.attacker;
     events.push_back(event::AttacksRetargeted{f.attacker, std::move(retargets), std::move(fresh), first, std::move(batches)});
+    if (!selected.empty()) (void)fire_targeted(state, attacker, selected, events, true);
 }
 
 void apply_details(GameState& state, Side, const action::OrderCasualties& a, DiceSource& dice, Events& events) {

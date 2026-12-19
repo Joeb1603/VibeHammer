@@ -518,18 +518,21 @@ void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::ve
             }
         }
     }
-    // Aerial Seeding: the units that start the battle in Strategic Reserves (20.01).
+    // Aerial Seeding: the units that start the battle in Strategic Reserves (20.01), however the scenario deploys
+    // them: one still to set up by hand, or one a formation already set up (D-175 section 12).
     for (const std::uint32_t r : in_reserves) {
         for (const RecordAttachment& a : attached) {
             if (a.record != r || !a.unit) continue;
-            const auto it = std::find_if(state.undeployed.begin(), state.undeployed.end(),
-                                         [&a](const Unit& u) { return u.id == *a.unit; });
-            if (it == state.undeployed.end()) continue;
-            Unit u = std::move(*it);
-            state.undeployed.erase(it);
-            const auto at = std::lower_bound(state.reserves.begin(), state.reserves.end(), u.id,
-                                             [](const Unit& x, UnitId id) { return x.id.v < id.v; });
-            state.reserves.insert(at, std::move(u));
+            for (std::vector<Unit>* list : {&state.undeployed, &state.units}) {
+                const auto it = std::find_if(list->begin(), list->end(), [&a](const Unit& u) { return u.id == *a.unit; });
+                if (it == list->end()) continue;
+                Unit u = std::move(*it);
+                list->erase(it);
+                const auto at = std::lower_bound(state.reserves.begin(), state.reserves.end(), u.id,
+                                                 [](const Unit& x, UnitId id) { return x.id.v < id.v; });
+                state.reserves.insert(at, std::move(u));
+                break;
+            }
         }
     }
     if (templates.empty() && models.empty()) return;
