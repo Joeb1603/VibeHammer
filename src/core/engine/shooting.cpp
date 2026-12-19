@@ -64,6 +64,11 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         if (a.type != ShootingType::Snap) {
             return ValidationResult::failure("15.08: Fire Overwatch's unit shoots using snap shooting (15.09)");
         }
+    } else if (state.pending && std::holds_alternative<decision::RuleShoot>(state.pending->kind)) {
+        // M168b (D-175): a rule's unit shoots "as if it were your Shooting phase", at the rule's target only.
+        if (auto problem = rule_shot_problem(state, a)) {
+            return ValidationResult::failure(std::move(*problem));
+        }
     } else if (a.type == ShootingType::Snap) {
         return ValidationResult::failure("15.09: snap shooting is made only as a rule allows it (15.08 Fire Overwatch)");
     }
@@ -92,6 +97,8 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     std::vector<WeaponSelection> selections = make_weapon_selections(state, u, a.type, a.shots);
     const AttackContext context = shooting_context(state, u, a.type);
     if (a.type == ShootingType::Snap) state.flow.snap_shooter.reset();  // D-097: Fire Overwatch's unit shoots now
+    // M168b (D-175): a rule's unit keeps its rule's shooting until its attacks begin (start_attacks), so its rules
+    // triggered as it is selected to shoot are resolved first, as any unit's.
     u.phase_flags.selected_to_shoot = true;  // 10.02 Select Unit
     // D-088 (M88): the unit makes ranged attacks this turn (13.09 Hidden reads it; kept only with terrain).
     if (!state.terrain.empty()) u.ranged_attacks.this_turn = true;

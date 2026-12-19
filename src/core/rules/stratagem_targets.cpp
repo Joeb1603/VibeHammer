@@ -10,6 +10,7 @@
 #include "core/geometry/visibility.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 #include "core/rules/weapon_abilities.hpp"
 
@@ -108,6 +109,26 @@ bool smokescreen_cover(const GameState& state, const Model& attacker, const Unit
         for (const TerrainShape& s : shapes) blockers.push_back(&s);
         for (const Model& m : target.models) {
             // 06.01: the unit is fully visible only if every model is; one model screened is enough.
+            if (!fully_visible_past(from, posed_of(m), blockers)) return true;
+        }
+    }
+    return false;
+}
+
+bool malign_cover(const GameState& state, const Model& attacker, const Unit& target) {
+    if (!records_in_play(state)) return false;
+    const PosedModel from = posed_of(attacker);
+    for (const Unit& fort : state.units) {
+        if (fort.side != target.side || fort.id == target.id || is_destroyed(fort) ||
+            !has_hand_written_block(state, fort, kMalignCover)) {
+            continue;
+        }
+        std::vector<TerrainShape> shapes;
+        for (const Model& m : fort.models) shapes.push_back(base_shape(m));
+        std::vector<const TerrainShape*> blockers;
+        blockers.reserve(shapes.size());
+        for (const TerrainShape& s : shapes) blockers.push_back(&s);
+        for (const Model& m : target.models) {
             if (!fully_visible_past(from, posed_of(m), blockers)) return true;
         }
     }

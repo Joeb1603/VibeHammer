@@ -97,6 +97,11 @@ struct UnitTurnFlags {
     // M166 (D-172): the enemy MONSTER and VEHICLE units hit by an attack made by one of this unit's [HARPOONED] weapons
     // this turn, in the order first hit. Recorded only for such a weapon. JSON "harpooned", omitted when empty.
     std::vector<UnitId> harpooned;
+    // M168b (D-175): a rule's deny_arrival sent the unit back into Strategic Reserves: it cannot arrive this turn
+    // (Psychostatic Disruption); a rule's charge step: the unit receives no Charge bonus this turn (11.04's Fights First,
+    // [LANCE]: Merciless Pursuit). JSON "cannot_arrive" / "no_charge_bonus", omitted when false.
+    bool cannot_arrive = false;
+    bool no_charge_bonus = false;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 
@@ -160,6 +165,9 @@ struct UnitPhaseFlags {
     // ["destroyed_unit"]: Warp Strike, Soul Eater). Recorded only with a record in play that reads it; cleared on leaving
     // each End of Phase step. JSON omitted when false.
     bool destroyed_unit = false;
+    // M168b (D-175): the units this unit cannot target this phase (a rule's drop_attacks: Formless Horror). Cleared on
+    // leaving each End of Phase step. JSON "cannot_target", omitted when empty.
+    std::vector<UnitId> cannot_target;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 

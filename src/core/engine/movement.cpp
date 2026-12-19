@@ -348,6 +348,8 @@ void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Event
     mv.unit = u.id;
     mv.type = a.move_type;
     mv.mode = a.fall_back_mode;
+    // M168b (D-175): a battle-shocked unit engaged only with Fortifications takes no tests (decided as it is selected).
+    if (mv.mode == FallBackMode::DesperateEscape && records_in_play(state)) mv.spared = fortification_spares_tests(state, u);
 
     if (a.move_type == MoveType::Advance && u.phase_flags.advance_roll) {
         // 09.06 Before Moving: D-005: an advance roll already made this phase is reused (no roll is made).
@@ -401,6 +403,7 @@ void begin_rule_fall_back(GameState& state, UnitId unit, Events& events) {
     mv.type = MoveType::FallBack;
     mv.mode = mode;
     mv.rule_fall_back = true;
+    if (mode == FallBackMode::DesperateEscape && records_in_play(state)) mv.spared = fortification_spares_tests(state, u);
     for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
@@ -416,10 +419,11 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
     events.push_back(event::UnitRemainedStationary{unit});
 }
 
-void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type) {
+void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type, const MoveInProgress* move) {
     if (!records_in_play(state) || phase_of(state.flow.stage) != Phase::Movement) return;
     if (!trigger_in_play(state, RecordTrigger::EndsMove)) return;
     state.flow.ended_move = EndedMove{unit, type};
+    if (move != nullptr) state.flow.ended_move->moved_over = moved_over_units(state, *move);  // M168b (D-175)
 }
 
 // ---- D-095 (M94): the rolls a move waits for ----
@@ -478,7 +482,7 @@ std::optional<PendingDecision> move_decision(const GameState& state) {
     // M160 (D-166, M6): a record of an engaged enemy unit made its tests forced after its mode was selected: progress
     // switches it to Desperate Escape.
     if (mv.mode == FallBackMode::OrderedRetreat && desperate_escape_forced(state, u)) return std::nullopt;
-    if (mv.mode == FallBackMode::DesperateEscape && !u.phase_flags.desperate_escape_hazards_made &&
+    if (mv.mode == FallBackMode::DesperateEscape && !mv.spared && !u.phase_flags.desperate_escape_hazards_made &&
         desperate_escape_dice(state, u) > 0) {  // M160 (D-166, M2): none when a record passes every model's test
         return PendingDecision{u.side, decision::RollDice{RollKind::Hazard, u.id}};  // 09.07 (06.03)
     }
@@ -625,7 +629,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     const PosedPathContext context{Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm},
                                    friends,
                                    enemies,
-                                   flies || mv.mode == FallBackMode::DesperateEscape,  // 21.03; 09.07 While Moving
+                                   flies || (mv.mode == FallBackMode::DesperateEscape && !mv.spared),  // 21.03; 09.07
                                    passable,
                                    features.uncrossable,
                                    features.no_end};
@@ -644,7 +648,16 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
         // is moved ends closer to it. TODO(if-possible): "as close as possible".
         r.reasons.push_back("D-166: " + model_label(a.model) + " must end its move closer to " + unit_label(*mv.toward));
     }
-    if (mv.type == MoveType::Surge && !ends_closer_to_a_charge_target(state, start, end, mv.targets)) {
+    if (mv.type == MoveType::Surge && mv.toward_objective && state.mission &&
+        *mv.toward_objective < state.mission->objectives.size()) {
+        // M168b (D-175): Synaptic Goading: each model that is moved ends closer to the closest objective marker instead
+        // (its hard part, as 21.02's). TODO(if-possible): "as close as possible".
+        const ObjectiveArea& area = state.mission->objectives[*mv.toward_objective];
+        if (!(objective_gap_mm(end, area) < objective_gap_mm(start, area) - EPS_MM)) {
+            r.reasons.push_back("D-175: " + model_label(a.model) + " must end its move closer to objective " +
+                                std::to_string(*mv.toward_objective + 1));
+        }
+    } else if (mv.type == MoveType::Surge && !ends_closer_to_a_charge_target(state, start, end, mv.targets)) {
         // M113 (D-115): 21.02 While Moving, its hard part (own decision, as D-022 / D-018): each model that is moved ends
         // closer to the surge target. TODO(if-possible): 21.02 "engaged with the surge target if possible", "as close as
         // possible" otherwise.
@@ -746,6 +759,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
         surge_move_committed(state);
         finish_move(state);
+        any_move_ended(state, u.id, events);  // M168b (D-175)
         return;
     }
     for (const ModelPath& p : mv.paths) {
@@ -762,6 +776,9 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
     action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
     card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
+    // M168b (D-175): "each time ... ends a move" (Floating Death) and the markers it removes: queued now, resolved once
+    // the move is finished (finish_move below, on every path of this function).
+    any_move_ended(state, u.id, events);
     if (mv.rule_move()) {
         // M150 (D-152): a rule's move: app 07.02.01, it triggers no other phase-locked rule (ends_move); a Normal move
         // instead of a consolidation counts as the unit's consolidation (12.08: it has consolidated this phase).
@@ -777,14 +794,20 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         return;
     }
     // M150 (D-152): a move that ended in the Movement phase fires ends_move once its After Moving decisions are made.
-    if (is_movement_phase_move(mv.type)) note_move_ended(state, u.id, mv.type);
+    if (is_movement_phase_move(mv.type)) note_move_ended(state, u.id, mv.type, &mv);
     if (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) {
         fight_move_committed(state, mv, events);  // 12.02 / 12.06 / 12.07 / 12.08 After Moving
     }
     if (mv.type == MoveType::Charge) {
         // 11.04 After Moving: every model has Fights First (24.13) until the end of the turn.
         u.turn_flags.made_charge_move = true;
-        u.turn_flags.fights_first = true;
+        // M168b (D-175): unless a rule's charge gives no Charge bonus (Merciless Pursuit: own decision, Fights First
+        // and [LANCE]).
+        if (state.flow.charge && state.flow.charge->unit == u.id && state.flow.charge->no_bonus) {
+            u.turn_flags.no_charge_bonus = true;
+        } else {
+            u.turn_flags.fights_first = true;
+        }
         // M160 (D-166, M2): a record's D6 for a taller feature passed; own decision: rolled once the window just after
         // the charge move (15.06, ends_charge_move rules) is closed.
         note_taller_terrain(state, mv, u);
@@ -1084,7 +1107,7 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
     // 09.07 While Moving: a Desperate Escape may move through enemy models. M113 (D-115): 21.03: so may a FLYING model
     // taking to the skies, and through every terrain feature too.
     const bool flies = flies_through(mv, *u, *m);
-    const bool through_enemies = flies || mv.mode == FallBackMode::DesperateEscape;
+    const bool through_enemies = flies || (mv.mode == FallBackMode::DesperateEscape && !mv.spared);  // D-175
     // 17.01 (D-073): a MONSTER/VEHICLE model's Normal or Advance move passes non-MONSTER/VEHICLE enemy models.
     const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, *u, *m);
     const bool walker = walks_super_heavy(mv, *u);  // M115 (D-117): 24.35
@@ -1181,7 +1204,7 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
             }
         }
     };
-    if (mv.type == MoveType::Charge || mv.type == MoveType::Surge) {
+    if (mv.type == MoveType::Charge || (mv.type == MoveType::Surge && !mv.toward_objective)) {
         // D-046: 11.04 While Moving: end closer to one or more charge targets, each measured from the
         // start (as ends_closer_to_a_charge_target; D-074: a turn does not count). TODO(if-possible): "within 1" /
         // engaged if it can" is left to the player, and "engaged with all charge targets" is checked when the move

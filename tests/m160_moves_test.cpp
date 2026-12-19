@@ -331,9 +331,18 @@ TEST(D166_Reader, TheTestRecordsReadAndWriteBack) {
     EXPECT_EQ(std::get<RecordToReserves>(rec.at("d166_portal").effects[0].steps[0]).units, RecordUnits::Subject);
     EXPECT_EQ(std::get<RecordToReserves>(rec.at("d166_withdraw").effects[0].steps[0]).units, RecordUnits::Subject);
     const auto& raiders = std::get<RecordSetUpPermission>(block("d166_raiders"));
-    EXPECT_EQ(raiders, (RecordSetUpPermission{false, 1, 1, 0}));
-    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_runes")), (RecordSetUpPermission{true, 1, 0, 0}));
-    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_tunnels")), (RecordSetUpPermission{true, 0, 0, 6}));
+    // M168b (D-175): by name (the permission gained its marker fields).
+    const auto permission = [](bool deep_strike, int from_round, int round_plus, int more_than_in) {
+        RecordSetUpPermission p;
+        p.deep_strike = deep_strike;
+        p.from_round = from_round;
+        p.round_plus = round_plus;
+        p.more_than_in = more_than_in;
+        return p;
+    };
+    EXPECT_EQ(raiders, permission(false, 1, 1, 0));
+    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_runes")), permission(true, 1, 0, 0));
+    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_tunnels")), permission(true, 0, 0, 6));
     EXPECT_EQ(std::get<RecordDenySetUp>(block("d166_binding")).within_in, 12);
     EXPECT_EQ(std::get<RecordAdvance>(block("d166_flank_speed")), (RecordAdvance{8, false}));
     EXPECT_EQ(std::get<RecordAdvance>(block("d166_bounding")), (RecordAdvance{0, true}));

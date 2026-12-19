@@ -1,0 +1,78 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Floating Death",
+    "hash": "fnv1a64:1d41647a53612ba1",
+    "also_hashes": [
+      "fnv1a64:c185832e7a06dac2"
+    ]
+  },
+  "any_army_faction": true,
+  "effects": [
+    {
+      "when": {
+        "on": "ends_any_move",
+        "if": {
+          "unit": {
+            "keywords": [
+              "SPORE MINES"
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "detonate": {
+            "within_in": 3,
+            "table": [
+              {
+                "from": 2,
+                "to": 5,
+                "mortal_wounds": 1
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "mortal_wounds": "D3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_any_move",
+        "if": {
+          "unit": {
+            "keywords": [
+              "MUCOLID SPORES"
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "detonate": {
+            "within_in": 3,
+            "table": [
+              {
+                "from": 2,
+                "to": 5,
+                "mortal_wounds": "D3"
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "mortal_wounds": "D6"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

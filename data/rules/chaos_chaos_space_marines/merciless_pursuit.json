@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008973007",
+    "hash": "fnv1a64:1f772d948c14f118"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "movement",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "this_turn": [
+                "fell_back"
+              ],
+              "within_in": 6
+            },
+            "count": 1
+          }
+        },
+        {
+          "charge": "selected"
+        }
+      ]
+    }
+  ]
+}

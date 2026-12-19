@@ -34,7 +34,8 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                                std::is_same_v<T, action::ResetUnitMove>)
                 return std::holds_alternative<decision::MoveModels>(d);
             else if constexpr (std::is_same_v<T, action::Shoot>)
-                return std::holds_alternative<decision::Shoot>(d) || std::holds_alternative<decision::SnapShoot>(d);
+                return std::holds_alternative<decision::Shoot>(d) || std::holds_alternative<decision::SnapShoot>(d) ||
+                       std::holds_alternative<decision::RuleShoot>(d);  // M168b (D-175): a rule's shooting
             else if constexpr (std::is_same_v<T, action::EndShootStep>)
                 return std::holds_alternative<decision::Shoot>(d);
             else if constexpr (std::is_same_v<T, action::DeclareCharge> || std::is_same_v<T, action::EndChargeStep>)
@@ -73,10 +74,12 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                        std::holds_alternative<decision::IngressMove>(d) ||
                        std::holds_alternative<decision::PreBattleAbilities>(d) ||
                        std::holds_alternative<decision::DisembarkSetUp>(d) ||
-                       std::holds_alternative<decision::EmergencyDisembark>(d);
+                       std::holds_alternative<decision::EmergencyDisembark>(d) ||
+                       std::holds_alternative<decision::SetUpByRule>(d);  // M168b (D-175): a rule's set-up
             else if constexpr (std::is_same_v<T, action::CannotSetUp>)
                 return std::holds_alternative<decision::DeployUnits>(d) ||
-                       std::holds_alternative<decision::EmergencyDisembark>(d);  // D-113 (18.05)
+                       std::holds_alternative<decision::EmergencyDisembark>(d) ||  // D-113 (18.05)
+                       std::holds_alternative<decision::SetUpByRule>(d);          // D-175
             else if constexpr (std::is_same_v<T, action::RetargetAttacks>)
                 return std::holds_alternative<decision::RetargetAttacks>(d);
             else if constexpr (std::is_same_v<T, action::RollDice>)
@@ -138,6 +141,10 @@ bool answers(const DecisionKind& d, const GameAction& a) {
                 const auto* r = std::get_if<decision::ReturnModel>(&d);  // D-151: only "up to"
                 return r != nullptr && r->optional;
             }
+            else if constexpr (std::is_same_v<T, action::PlaceMarker>)
+                return std::holds_alternative<decision::PlaceMarker>(d);  // D-175
+            else if constexpr (std::is_same_v<T, action::DeclineRuleShooting>)
+                return std::holds_alternative<decision::RuleShoot>(d);  // D-175
             else static_assert(sizeof(T) == 0, "unhandled action");
         },
         a);
@@ -292,6 +299,9 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     if (state.flow.snap_shooter) {
         return detail::snap_shoot_decision(state);  // D-097: Fire Overwatch's unit shoots next
     }
+    if (state.flow.rule_shooter) {
+        if (auto d = detail::rule_shoot_decision(state)) return d;  // D-175: a rule's unit shoots next (Guns Blazing)
+    }
     if (state.flow.ingress) {
         return detail::ingress_decision(state);  // D-112: Rapid Ingress's unit makes its ingress move next
     }
@@ -315,6 +325,9 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     }
     if (!state.flow.forced_fights.empty()) {
         return detail::forced_fight_decision(state);
+    }
+    if (detail::set_back_up_pending(state)) {
+        if (auto d = detail::set_back_up_decision(state)) return d;  // D-175: a model set back up, at the phase's end
     }
     return detail::stage_decision(state);
 }

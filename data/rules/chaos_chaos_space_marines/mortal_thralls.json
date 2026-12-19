@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008982007",
+    "hash": "fnv1a64:0d9f3ffefaa24886"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "DAMNED"
+              ],
+              "within_in": 3,
+              "visible": true
+            },
+            "count": 1,
+            "as": "thralls"
+          }
+        },
+        {
+          "hand_written": "mortal_thralls"
+        }
+      ]
+    },
+    {
+      "retaliation": {
+        "count": "mortal_thralls"
+      },
+      "do": [
+        {
+          "mortal_wounds": {
+            "dice": "counted"
+          }
+        }
+      ]
+    }
+  ]
+}

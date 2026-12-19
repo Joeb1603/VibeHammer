@@ -1,5 +1,6 @@
 #include "fallback.hpp"
 
+#include <algorithm>
 #include <variant>
 
 #include "casualty_order.hpp"
@@ -155,6 +156,34 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     }
     // M150 (D-152): a redeploy: no unit (listed first; M154, D-156: positional, not weighed).
     if (std::holds_alternative<decision::Redeploy>(kind)) return first_of<action::Redeploy>(legal);
+    // M168b (D-175): a rule's set-up and marker at the engine's proposal (positional, not weighed), else CannotSetUp.
+    if (std::holds_alternative<decision::SetUpByRule>(kind)) {
+        if (auto d = first_of<action::DeployUnit>(legal)) return d;
+        return first_of<action::CannotSetUp>(legal);
+    }
+    if (std::holds_alternative<decision::PlaceMarker>(kind)) return first_of<action::PlaceMarker>(legal);
+    if (const auto* d = std::get_if<decision::RuleShoot>(&kind)) {
+        // M168b (D-175): a rule's shooting (Guns Blazing) at its one target: every weapon that can, else one weapon a
+        // model, else no shooting.
+        const Unit* u = state.find_unit(d->unit);
+        for (const GameAction& l : legal) {
+            const auto* t = std::get_if<action::Shoot>(&l);
+            if (u == nullptr || t == nullptr || t->unit != d->unit) continue;
+            std::vector<ShotDeclaration> options = shot_options(state, *u, t->type);
+            std::erase_if(options, [d](const ShotDeclaration& o) { return o.target != d->target; });
+            for (const bool every : {true, false}) {
+                action::Shoot s{d->unit, t->type, {}};
+                for (const ShotDeclaration& o : options) {
+                    const bool taken = std::any_of(s.shots.begin(), s.shots.end(), [&](const ShotDeclaration& x) {
+                        return x.model == o.model && (!every || x.weapon_index == o.weapon_index);
+                    });
+                    if (!taken) s.shots.push_back(o);
+                }
+                if (!s.shots.empty() && validate_action(state, state.pending->side, s).ok()) return s;
+            }
+        }
+        return first_of<action::DeclineRuleShooting>(legal);
+    }
     return std::nullopt;
 }
 

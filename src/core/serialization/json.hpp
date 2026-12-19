@@ -143,6 +143,12 @@ void from_json(const Json& j, PendingWoundRerolls& v);
 void to_json(Json& j, const AttackPool& v);  // D-153
 void from_json(const Json& j, FightOnDeathEntry& v);
 void to_json(Json& j, const FightOnDeathEntry& v);
+void from_json(const Json& j, SetBackUpEntry& v);  // M168b (D-175)
+void to_json(Json& j, const SetBackUpEntry& v);
+void from_json(const Json& j, RuleShooting& v);
+void to_json(Json& j, const RuleShooting& v);
+void from_json(const Json& j, RuleMarker& v);
+void to_json(Json& j, const RuleMarker& v);
 void from_json(const Json& j, AttackPool& v);
 void to_json(Json& j, const AttackVictim& v);  // D-165
 void from_json(const Json& j, AttackVictim& v);

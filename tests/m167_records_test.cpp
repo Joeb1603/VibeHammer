@@ -51,7 +51,7 @@
 
 using namespace wh40k::core;
 using wh40k::test::build;
-using wh40k::test::m168_rule_names;
+using wh40k::test::later_rule_names;
 using wh40k::test::without_records;
 using wh40k::test::csm_strike_force;
 using wh40k::test::repo_root;
@@ -239,7 +239,7 @@ const std::vector<std::string>& gap_files() {
 
 // ==== The survey: every M167 row is applied, not in play, or waits ====
 
-TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168b) {
+TEST(D173_Survey, EveryM167RowIsAppliedOrNotInPlay) {
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::pair<std::string, std::string>, std::vector<std::string>> status;
     for (const Json& entry : report.at("catalogues")) {
@@ -250,8 +250,8 @@ TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168b) {
         }
     }
     // D-173's own decisions: five texts no block of ours fits yet (Horrible Fascination: Codex's round 2, section 8).
-    // M168 (D-174) applied four of them; Shadow Form waits for M168b (the coordinator's ruling).
-    const std::set<std::string> waiting{"Shadow Form"};
+    // M168 (D-174) applied four of them; M168b (D-175) Shadow Form.
+    const std::set<std::string> waiting{};
     // D-163 section 4's nine and the six Chaos Daemons detachment rules BSData links as shared rules (D-173).
     const std::set<std::string> not_in_play{"Disciples of Be'lakor", "Gloam Rot", "Murderer's Cowl", "Penumbral Puppetry",
                                             "Seductive Gambit", "Shadow's Caress", "Greater Daemon of Khorne (Aura)",
@@ -285,7 +285,7 @@ TEST(D173_Survey, EveryM167RowIsAppliedNotInPlayOrWaitsForM168b) {
     }
     EXPECT_EQ(rows, 143);
     EXPECT_EQ(out_of_play, 15);
-    EXPECT_EQ(applied, 127);
+    EXPECT_EQ(applied, 128);
 }
 
 TEST(D173_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -300,8 +300,9 @@ TEST(D173_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
         EXPECT_EQ(Json(parse_rule_record(j, entry.path().string())), j);
     }
     // 138 rows' records, and the second of No Prey Can Evade's two (the War Dog Karnivore's own Karnivore); M168
-    // (D-174): four of the rows that waited (Executioner, Exploding Horrors, Horrible Fascination, Unrestrained Terror).
-    EXPECT_EQ(records, 143);
+    // (D-174): four of the rows that waited (Executioner, Exploding Horrors, Horrible Fascination, Unrestrained Terror);
+    // M168b (D-175): and the last, Shadow Form.
+    EXPECT_EQ(records, 144);
     for (const std::string& file : gap_files()) {
         SCOPED_TRACE(file);
         const Json j = record_json(file);
@@ -1288,7 +1289,7 @@ action::Shoot flame_cannon_at(const GameState& gs, UnitId shooter, UnitId target
 // A Chaos Cerastus Knight Acheron 6" from ten Termagants, seed 167.
 GameState m167_initial() {
     // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
-    GameState gs = build(without_records(battle_json({acheron()}, {termagants()}), m168_rule_names()));
+    GameState gs = build(without_records(battle_json({acheron()}, {termagants()}), later_rule_names()));
     wh40k::test::row_at(unit_with(gs, Side::A, "Chaos Cerastus Knight Acheron"), 30, 18);
     wh40k::test::row_at(unit_with(gs, Side::B, "Termagants"), 30, 30);
     gs.dice.seed = 167;

@@ -15,7 +15,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|---|
-| 10518 | 733 | 1632 | 49 | 8047 | 57 | 0 | 4865 | 74 |
+| 10518 | 733 | 1684 | 52 | 7992 | 57 | 0 | 4865 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -28,15 +28,15 @@ Applied / rules, by kind (the rules not in play counted in neither).
 |---|---|---|---|---|---|---|---|
 | `data/catalogues/aeldari_craftworlds.json` | 1 / 8 | 0 / 125 | 0 / 4 | 1 / 22 | 0 / 52 | 0 / 78 | 14 / 16 |
 | `data/catalogues/aeldari_drukhari.json` | 0 / 7 | 0 / 80 | 0 / 2 | 0 / 10 | 0 / 30 | 0 / 45 | 12 / 12 |
-| `data/catalogues/chaos_chaos_daemons.json` | 6 / 18 | 185 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
-| `data/catalogues/chaos_chaos_knights.json` | 5 / 6 | 165 / 172 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
-| `data/catalogues/chaos_chaos_space_marines.json` | 6 / 7 | 252 / 264 | 2 / 2 | 19 / 19 | 60 / 62 | 90 / 93 | 21 / 21 |
+| `data/catalogues/chaos_chaos_daemons.json` | 6 / 18 | 192 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
+| `data/catalogues/chaos_chaos_knights.json` | 5 / 6 | 172 / 172 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
+| `data/catalogues/chaos_chaos_space_marines.json` | 7 / 7 | 264 / 264 | 2 / 2 | 19 / 19 | 62 / 62 | 93 / 93 | 21 / 21 |
 | `data/catalogues/chaos_death_guard.json` | 3 / 4 | 63 / 126 | 0 / 0 | 0 / 9 | 0 / 28 | 0 / 45 | 15 / 15 |
 | `data/catalogues/chaos_emperors_children.json` | 3 / 5 | 63 / 110 | 0 / 0 | 0 / 11 | 0 / 34 | 0 / 51 | 17 / 17 |
 | `data/catalogues/chaos_thousand_sons.json` | 3 / 8 | 63 / 129 | 0 / 2 | 0 / 9 | 0 / 30 | 0 / 45 | 17 / 17 |
-| `data/catalogues/chaos_titanicus_traitoris.json` | 4 / 4 | 155 / 162 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
+| `data/catalogues/chaos_titanicus_traitoris.json` | 4 / 4 | 162 / 162 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
 | `data/catalogues/chaos_world_eaters.json` | 3 / 6 | 63 / 122 | 0 / 0 | 0 / 8 | 0 / 26 | 0 / 39 | 16 / 16 |
-| `data/catalogues/genestealer_cults.json` | 6 / 14 | 21 / 96 | 1 / 4 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
+| `data/catalogues/genestealer_cults.json` | 6 / 14 | 23 / 96 | 1 / 4 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
 | `data/catalogues/imperium_adepta_sororitas.json` | 1 / 14 | 12 / 166 | 0 / 13 | 0 / 9 | 0 / 25 | 0 / 36 | 21 / 21 |
 | `data/catalogues/imperium_adeptus_custodes.json` | 1 / 19 | 12 / 135 | 0 / 14 | 0 / 13 | 0 / 29 | 0 / 41 | 27 / 27 |
 | `data/catalogues/imperium_adeptus_mechanicus.json` | 1 / 13 | 12 / 166 | 0 / 11 | 0 / 11 | 0 / 34 | 0 / 51 | 21 / 22 |
@@ -61,4 +61,4 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/necrons.json` | 0 / 5 | 0 / 83 | 0 / 2 | 0 / 12 | 0 / 38 | 0 / 63 | 16 / 16 |
 | `data/catalogues/orks.json` | 0 / 11 | 0 / 75 | 0 / 0 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 17 |
 | `data/catalogues/tau_empire.json` | 1 / 13 | 0 / 69 | 0 / 0 | 3 / 13 | 0 / 23 | 0 / 31 | 14 / 16 |
-| `data/catalogues/tyranids.json` | 9 / 11 | 77 / 83 | 1 / 1 | 16 / 17 | 33 / 34 | 45 / 51 | 13 / 13 |
+| `data/catalogues/tyranids.json` | 10 / 11 | 82 / 83 | 1 / 1 | 17 / 17 | 34 / 34 | 51 / 51 | 13 / 13 |

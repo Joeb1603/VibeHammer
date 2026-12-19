@@ -13,6 +13,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/model/unit.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/types/ids.hpp"
 
@@ -63,6 +64,39 @@ struct RecordAttachment {
     friend bool operator==(const RecordAttachment&, const RecordAttachment&) = default;
 };
 
+// M168b (D-175): a unit a rule can add to the army in play (Seed Spore Mines' SPORE MINES, Unending Waves' copy) or a
+// datasheet a unit can switch to (Horrors are Pink's Blue Horrors), built with the game and never in play itself: its
+// datasheet's models (its maximum of each model type, default wargear) or, for a copy, its unit's bodyguard part as it
+// started; the attachments its records would have (19.04, 22.04). A unit added takes new ids (`next_unit`,
+// `next_model`) and the first models it needs.
+struct UnitTemplate {
+    Side side = Side::A;
+    std::string key;  // a datasheet file (data/units/...), or "copy:<unit id>"
+    Unit unit;
+    std::vector<RecordAttachment> attachments;
+    friend bool operator==(const UnitTemplate&, const UnitTemplate&) = default;
+};
+
+// M168b (D-175): a model a rule can add to a unit (Split's Blue and Brimstone Horrors): of a model type of its unit's
+// datasheet, with its default wargear, built with the game.
+struct ModelTemplate {
+    UnitId unit;
+    Model model;
+    friend bool operator==(const ModelTemplate&, const ModelTemplate&) = default;
+};
+
+// M168b (D-175): a model's datasheet abilities replaced for a while (Soul Link's copy_abilities): the attachments taken
+// away and those lent, restored when the rule's effect ends.
+struct AbilitySwap {
+    std::uint32_t record = 0;
+    Side side = Side::A;
+    UnitId unit;
+    ModelId model;
+    std::vector<RecordAttachment> removed;
+    std::vector<RecordAttachment> added;
+    friend bool operator==(const AbilitySwap&, const AbilitySwap&) = default;
+};
+
 // D-147: a game's army rules: on when its scenario has "army_rules" (each side's inventory, written by
 // add_army_rules); absent otherwise, so every older file reads and writes as before. M146 (D-148): the records of the
 // rules applied by a record (both sides', each once) and their attachments; JSON "records" and "attachments", omitted
@@ -74,6 +108,16 @@ struct ArmyRulesState {
     // M163 (D-169): the battle is a Strike Force one (25.03), kept only when a record reads the battle size (a
     // selection's "count" by it: Warp Portals), so every older file reads and writes as before.
     bool strike_force = false;
+    // M168b (D-175): the units and models rules can add in play, the swaps in effect, and the ids a unit or model added
+    // takes next. The one exception to "fixed for the game": a rule that adds a unit, switches a datasheet, attaches a
+    // leader or swaps abilities in play writes a new value (copy on write: every other copy keeps its own). JSON
+    // "templates", "model_templates", "swaps", "next_unit", "next_model", each omitted when empty or 0, so every older file
+    // reads and writes as before.
+    std::vector<UnitTemplate> templates;
+    std::vector<ModelTemplate> model_templates;
+    std::vector<AbilitySwap> swaps;
+    std::uint32_t next_unit = 0;
+    std::uint32_t next_model = 0;
     friend bool operator==(const ArmyRulesState&, const ArmyRulesState&) = default;
 };
 
@@ -83,6 +127,12 @@ void to_json(nlohmann::json& j, const SideInventory& v);
 void from_json(const nlohmann::json& j, SideInventory& v);
 void to_json(nlohmann::json& j, const RecordAttachment& v);
 void from_json(const nlohmann::json& j, RecordAttachment& v);
+void to_json(nlohmann::json& j, const UnitTemplate& v);
+void from_json(const nlohmann::json& j, UnitTemplate& v);
+void to_json(nlohmann::json& j, const ModelTemplate& v);
+void from_json(const nlohmann::json& j, ModelTemplate& v);
+void to_json(nlohmann::json& j, const AbilitySwap& v);
+void from_json(const nlohmann::json& j, AbilitySwap& v);
 void to_json(nlohmann::json& j, const ArmyRulesState& v);
 void from_json(const nlohmann::json& j, ArmyRulesState& v);
 

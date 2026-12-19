@@ -50,7 +50,7 @@
 
 using namespace wh40k::core;
 using wh40k::test::build;
-using wh40k::test::m168_rule_names;
+using wh40k::test::later_rule_names;
 using wh40k::test::without_records;
 using wh40k::test::csm_strike_force;
 using wh40k::test::in;
@@ -269,7 +269,7 @@ const std::vector<std::string>& m166_files() {
 
 // ==== The survey: every M166 row is applied but the eight that wait ====
 
-TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheTwoThatWait) {
+TEST(D172_Survey, EveryM166RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     // (hash, kind) -> each key's status, and whether that key is a Crucible datasheet's (answer 5: out).
@@ -281,8 +281,8 @@ TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheTwoThatWait) {
                 r.at("status").get<std::string>());
         }
     }
-    // M168 (D-174) applied six of the eight that waited; Floating Death and Aerial Seeding wait for M168b.
-    const std::set<std::string> waiting{"Floating Death", "Aerial Seeding"};
+    // M168 (D-174) applied six of the eight that waited; M168b (D-175) Floating Death and Aerial Seeding.
+    const std::set<std::string> waiting{};
     int rows = 0;
     int applied = 0;
     for (const Json& row : survey.at("rows")) {
@@ -304,7 +304,7 @@ TEST(D172_Survey, EveryM166RowIsAppliedByItsRecordButTheTwoThatWait) {
         EXPECT_TRUE(std::any_of(s.begin(), s.end(), by_record));
     }
     EXPECT_EQ(rows, 70);
-    EXPECT_EQ(applied, 68);
+    EXPECT_EQ(applied, 70);
 }
 
 TEST(D172_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -1043,7 +1043,7 @@ action::Shoot harpoon_at(const GameState& gs, UnitId shooter, UnitId target) {
 GameState m166_initial() {
     // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
     GameState gs = build(without_records(battle_json({norn_assimilator()}, {legionaries(10.0f), helbrute(30.0f)}),
-                                         m168_rule_names()));
+                                         later_rule_names()));
     row_at(unit_with(gs, Side::A, "Norn Assimilator"), 30, 18);
     row_at(unit_with(gs, Side::B, "Helbrute"), 30, 30);
     row_at(unit_with(gs, Side::B, "Aspiring Champion"), 2, 42, -1);

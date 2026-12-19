@@ -4,6 +4,7 @@
 
 #include "core/data/load_error.hpp"
 #include "core/model/attached.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/game_state.hpp"
 
@@ -267,7 +268,7 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
             }
             if (!index) throw DataError("scenario: D-148: '" + r.name + "' is applied by a record the game doesn't carry");
             const RuleRecord& rec = rules.records[*index];
-            if (rec.hash != r.hash) throw DataError("scenario: D-146/D-147: the record of '" + r.name + "' is stale");
+            if (!rec.hash_matches(r.hash)) throw DataError("scenario: D-146/D-147: the record of '" + r.name + "' is stale");
             const auto attach = [&](std::optional<UnitId> unit, std::vector<ModelId> models) {
                 rules.attachments.push_back(RecordAttachment{*index, side, unit, std::move(models)});
             };
@@ -341,6 +342,175 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
     lose_rules(state, rules);  // M161 (D-167, G6)
     for (const RecordAttachment& a : rules.attachments) add_wounds(state, rules, a);  // M161 (D-167, G5)
     for (const RecordAttachment& a : rules.attachments) write_grants(state, rules, a);
+}
+
+namespace {
+
+// D-175: a model of a model type as a rule adds it: its profile, full wounds and default wargear.
+Model template_model(const Datasheet& ds, const ModelTypeSheet& mt, ModelId id) {
+    Model m;
+    m.id = id;
+    m.type_name = mt.name;
+    m.characteristics = mt.characteristics;
+    m.base = mt.base;
+    m.wounds_remaining = mt.characteristics.wounds;
+    for (const std::string& w : mt.default_weapons) {
+        if (const Weapon* x = ds.find_weapon(w)) m.weapons.push_back(*x);
+    }
+    return m;
+}
+
+// The largest unit and model ids in the game, plus one.
+std::pair<std::uint32_t, std::uint32_t> next_ids(GameState& state) {
+    std::uint32_t unit = 0;
+    std::uint32_t model = 0;
+    for_each_unit(state, [&](Unit& u) {
+        unit = std::max(unit, u.id.v + 1);
+        for (const Model& m : u.models) model = std::max(model, m.id.v + 1);
+    });
+    return {unit, model};
+}
+
+// The keyword parts of a stratagem's TARGET filter (a copy is made of the units that could be its target).
+RecordUnitFilter keyword_parts(const RecordUnitFilter& f) {
+    RecordUnitFilter k;
+    k.keywords = f.keywords;
+    k.not_keywords = f.not_keywords;
+    k.any_keywords = f.any_keywords;
+    k.has_ability = f.has_ability;
+    return k;
+}
+
+}  // namespace
+
+void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::vector<BuiltPart>& parts,
+                          const std::function<Datasheet(const std::string&)>& resolve) {
+    std::vector<std::pair<Side, std::string>> sheets;           // (side, datasheet file)
+    std::vector<std::pair<Side, const RecordUnitFilter*>> copies;  // (side, the stratagem's TARGET)
+    std::vector<std::pair<UnitId, const RecordAddModels*>> adds;
+    const auto want = [&sheets](Side side, const std::string& path) {
+        if (std::find(sheets.begin(), sheets.end(), std::make_pair(side, path)) == sheets.end()) sheets.emplace_back(side, path);
+    };
+    std::vector<std::uint32_t> in_reserves;  // records with "start_in_reserves"
+    const std::vector<RecordAttachment> attached = rules.attachments;
+    for (const RecordAttachment& a : attached) {
+        const RuleRecord& rec = rules.records.at(a.record);
+        for (const RecordEffect& e : rec.effects) {
+            for (const RecordStep& st : e.steps) {
+                if (const auto* p = std::get_if<RecordPlaceUnit>(&st)) {
+                    if (p->what == PlaceWhat::Datasheet) want(a.side, p->datasheet);
+                    if (p->what == PlaceWhat::Copy && rec.stratagem) copies.emplace_back(a.side, &rec.stratagem->target.units);
+                }
+                if (const auto* x = std::get_if<RecordAddModels>(&st); x != nullptr && a.unit) adds.emplace_back(*a.unit, x);
+            }
+            for (const RecordBlock& b : e.blocks) {
+                if (const auto* x = std::get_if<RecordUseDatasheet>(&b)) want(a.side, x->datasheet);
+                if (std::holds_alternative<RecordStartInReserves>(b)) in_reserves.push_back(a.record);
+            }
+        }
+    }
+    std::vector<UnitTemplate> templates;
+    for (const auto& [side, path] : sheets) {
+        const Datasheet ds = resolve(path);
+        Unit u;
+        u.id = UnitId{0};
+        u.side = side;
+        u.name = ds.name;
+        u.faction_keywords = ds.faction_keywords;
+        u.keywords = ds.keywords;
+        u.abilities = ds.abilities;
+        u.transport = ds.transport;
+        std::vector<ModelId> ids;
+        for (const ModelTypeSheet& mt : ds.model_types) {
+            for (int i = 0; i < mt.max; ++i) {
+                ids.push_back(ModelId{static_cast<std::uint32_t>(u.models.size())});
+                u.models.push_back(template_model(ds, mt, ids.back()));
+            }
+        }
+        // The attachments its records would have, as attach_records gives a unit of the army (on a scratch game).
+        GameState scratch;
+        scratch.units.push_back(std::move(u));
+        ArmyRulesState sr = rules;
+        sr.attachments.clear();
+        attach_records(scratch, sr, {BuiltPart{UnitId{0}, side, ds.name, ds.faction_keywords, ids, ds.entry_abilities, path}});
+        UnitTemplate t{side, path, scratch.units.front(), {}};
+        for (const RecordAttachment& a : sr.attachments) {
+            if (a.unit == UnitId{0}) t.attachments.push_back(a);
+        }
+        templates.push_back(std::move(t));
+    }
+    for (const auto& [side, target] : copies) {
+        const RecordUnitFilter k = keyword_parts(*target);
+        for_each_unit(state, [&](Unit& u) {
+            if (u.side != side || !record_unit_matches(state, k, side, u)) return;
+            const std::string key = "copy:" + std::to_string(u.id.v);
+            if (std::any_of(templates.begin(), templates.end(), [&](const UnitTemplate& t) { return t.key == key; })) return;
+            // UNENDING WAVES: "identical to your destroyed unit ... at its Starting Strength"; the CHARACTER units attached
+            // to it are not returned (its bodyguard part alone).
+            Unit c = u;
+            c.attached.clear();
+            std::erase_if(c.models, [&u](const Model& m) { return !is_bodyguard_model(u, m.id); });
+            for (Model& m : c.models) m.wounds_remaining = m.characteristics.wounds;
+            c.points = 0;  // own decision (D-175): a unit a rule adds is worth no points
+            c.starting_wounds = 0;
+            UnitTemplate t{side, key, c, {}};
+            for (RecordAttachment a : rules.attachments) {
+                if (a.unit != u.id || rules.records.at(a.record).key.kind == RuleKind::Enhancement) continue;
+                const bool named = !a.models.empty();
+                std::erase_if(a.models, [&u](ModelId m) { return !is_bodyguard_model(u, m); });
+                if (named && a.models.empty()) continue;
+                t.attachments.push_back(std::move(a));
+            }
+            templates.push_back(std::move(t));
+        });
+    }
+    std::vector<ModelTemplate> models;
+    for (const auto& [unit, add] : adds) {
+        for (const RecordAddRow& row : add->rows) {
+            if (std::any_of(models.begin(), models.end(),
+                            [&](const ModelTemplate& m) { return m.unit == unit && m.model.type_name == row.add; })) {
+                continue;
+            }
+            for (const BuiltPart& p : parts) {
+                if (p.unit != unit || p.unit_file.empty()) continue;
+                const Datasheet ds = resolve(p.unit_file);
+                const ModelTypeSheet* mt = ds.find_model_type(row.add);
+                if (mt == nullptr) continue;
+                Model m = template_model(ds, *mt, ModelId{0});
+                // Its part's grants (a model of the same datasheet holds the same; 19.04's sources kept).
+                if (const Unit* u = unit_by_id(state, unit)) {
+                    for (const Model& x : u->models) {
+                        if (std::find(p.models.begin(), p.models.end(), x.id) != p.models.end()) {
+                            m.granted = x.granted;
+                            break;
+                        }
+                    }
+                }
+                models.push_back(ModelTemplate{unit, std::move(m)});
+                break;
+            }
+        }
+    }
+    // Aerial Seeding: the units that start the battle in Strategic Reserves (20.01).
+    for (const std::uint32_t r : in_reserves) {
+        for (const RecordAttachment& a : attached) {
+            if (a.record != r || !a.unit) continue;
+            const auto it = std::find_if(state.undeployed.begin(), state.undeployed.end(),
+                                         [&a](const Unit& u) { return u.id == *a.unit; });
+            if (it == state.undeployed.end()) continue;
+            Unit u = std::move(*it);
+            state.undeployed.erase(it);
+            const auto at = std::lower_bound(state.reserves.begin(), state.reserves.end(), u.id,
+                                             [](const Unit& x, UnitId id) { return x.id.v < id.v; });
+            state.reserves.insert(at, std::move(u));
+        }
+    }
+    if (templates.empty() && models.empty()) return;
+    rules.templates = std::move(templates);
+    rules.model_templates = std::move(models);
+    const auto [unit, model] = next_ids(state);
+    rules.next_unit = unit;
+    rules.next_model = model;
 }
 
 }  // namespace wh40k::core

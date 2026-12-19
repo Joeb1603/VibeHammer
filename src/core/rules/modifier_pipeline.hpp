@@ -82,6 +82,7 @@ enum class CoreSource : std::uint8_t {
     BattleShocked,          // 01.07 / 14.02: a battle-shocked unit's OC is '-'
     PlungingFire,           // 22.05 (M146, D-148): a TOWERING model's ranged attack at a unit within 12": BS +1
     TestOnly,               // a test's own source (tests only)
+    Fortification,          // M168b (D-175): the hand-written Fortification rule: -1 to hit at a unit it holds
 };
 
 [[nodiscard]] std::string rule_number(CoreSource s);  // "24.16", "13.08", ...

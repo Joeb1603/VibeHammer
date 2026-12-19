@@ -748,6 +748,39 @@ std::string body(const core::GameEvent& e) {
                 // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
                 return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +
                        " (" + std::to_string(x.wounds_remaining) + " W)";
+            } else if constexpr (std::is_same_v<T, ev::UnitAddedToArmy>) {
+                // M168b (D-175): "SEED SPORE MINES: Side A adds unit 9 to its army (in strategic reserves)".
+                return x.rule + ": " + side(x.side) + " adds " + unit(x.unit) + " to its army" +
+                       (x.reserves ? " (in strategic reserves)" : "");
+            } else if constexpr (std::is_same_v<T, ev::UnitSetUpByRule>) {
+                return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) + " is set up on the battlefield";
+            } else if constexpr (std::is_same_v<T, ev::MarkerChanged>) {
+                // "SURPRISE ASSAULT: Side B places a Tunnel Marker" / "... Side B's Tunnel Marker is removed (unit 4 ended
+                // a move near it)".
+                if (!x.removed) return x.rule + ": " + side(x.side) + " places a " + x.name;
+                return x.rule + ": " + side(x.side) + "'s " + x.name + " is removed" +
+                       (x.by ? " (" + unit(*x.by) + " ended a move near it)" : std::string());
+            } else if constexpr (std::is_same_v<T, ev::ModelAdded>) {
+                return x.rule + ": a " + x.type + " (" + model(x.model) + ") is added to " + unit(x.unit);
+            } else if constexpr (std::is_same_v<T, ev::ModelSetBackUp>) {
+                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " rolled " + std::to_string(x.roll) +
+                       " (" + std::to_string(x.on) + "+ needed): " +
+                       (x.set_up ? "set back up with its full wounds" : "not set back up");
+            } else if constexpr (std::is_same_v<T, ev::DatasheetChanged>) {
+                return x.rule + ": " + unit(x.unit) + " now uses the " + x.to + " datasheet instead of " + x.from;
+            } else if constexpr (std::is_same_v<T, ev::ArrivalDenied>) {
+                return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) +
+                       " goes back into strategic reserves and cannot arrive this turn";
+            } else if constexpr (std::is_same_v<T, ev::AttacksDropped>) {
+                return x.rule + ": " + unit(x.attacker) + " cannot target " + unit(x.target) +
+                       " this phase; its attacks at it are not made";
+            } else if constexpr (std::is_same_v<T, ev::AbilitiesCopied>) {
+                if (x.restored) return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " has its own abilities again";
+                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " has the datasheet abilities of " +
+                       (x.from ? model(*x.from) : std::string("the selected model")) + " instead of its own";
+            } else if constexpr (std::is_same_v<T, ev::LeaderAttached>) {
+                return x.rule + ": " + unit(x.leader) + " is set up and attaches to " + unit(x.bodyguard) +
+                       " as its Leader (19.01)";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled event");
             }

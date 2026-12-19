@@ -48,7 +48,7 @@
 
 using namespace wh40k::core;
 using wh40k::test::attack_profile;
-using wh40k::test::m168_rule_names;
+using wh40k::test::later_rule_names;
 using wh40k::test::without_records;
 using wh40k::test::build;
 using wh40k::test::csm_strike_force;
@@ -235,7 +235,7 @@ bool rerolls(const GameState& gs, const Unit& unit, RecordRoll roll) {
 
 // ==== The 66 records ====
 
-TEST(D168_Survey, EveryM162RowIsAppliedByItsRecordButScreamingDescent) {
+TEST(D168_Survey, EveryM162RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::string, std::string> status;  // by hash, in the Chaos Space Marines catalogue
@@ -249,10 +249,9 @@ TEST(D168_Survey, EveryM162RowIsAppliedByItsRecordButScreamingDescent) {
         ++rows;
         const std::string name = row.at("name").get<std::string>();
         SCOPED_TRACE(name);
-        // M168 (D-174) applied Eye of the Gods; Screaming Descent waits for M168b (the coordinator's ruling).
-        const bool waits = name == "SCREAMING DESCENT";
+        // M168 (D-174) applied Eye of the Gods; M168b (D-175) Screaming Descent.
         ASSERT_EQ(status.count(row.at("hash").get<std::string>()), 1u);
-        EXPECT_EQ(status.at(row.at("hash").get<std::string>()), waits ? "not_applied" : "record");
+        EXPECT_EQ(status.at(row.at("hash").get<std::string>()), "record");
     }
     EXPECT_EQ(rows, 68);
 }
@@ -1263,7 +1262,7 @@ action::Shoot fire(const GameState& gs, UnitId shooter, const std::string& weapo
 GameState m162_initial() {
     // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
     GameState gs = build(without_records(battle_json("Pactbound Zealots", {with(legionaries(), "mark", "CHAOS UNDIVIDED")}),
-                                         m168_rule_names()));
+                                         later_rule_names()));
     row_at(unit_with(gs, Side::B, "Termagants"), 20, 30, +1);
     row_at(unit_with(gs, Side::A, "Aspiring Champion"), 20, 14, -1);
     gs.dice.seed = 162;

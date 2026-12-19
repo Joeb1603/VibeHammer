@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f399-fe33-375b-d1a2",
+    "name": "Guns Blazing",
+    "hash": "fnv1a64:930bb7cd2654e1ca"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "opponent",
+        "units": {
+          "side": "enemy"
+        },
+        "if": {
+          "targets": {
+            "side": "friendly",
+            "keywords": [
+              "HERETIC ASTARTES"
+            ],
+            "within_in": 3
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "shoot": "trigger"
+        }
+      ]
+    }
+  ]
+}

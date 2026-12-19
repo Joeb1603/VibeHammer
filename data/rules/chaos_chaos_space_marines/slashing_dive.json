@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "550b-c5ab-5e27-f59b",
+    "name": "Slashing Dive",
+    "hash": "fnv1a64:75a79d6170f905cf"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "moves": [
+          "normal"
+        ],
+        "units": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "moved_over": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "model",
+            "on": 4,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

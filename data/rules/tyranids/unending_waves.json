@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008409003",
+    "hash": "fnv1a64:91747d4bf471c355"
+  },
+  "cp": 2,
+  "once_per_battle": true,
+  "when": {
+    "on": "destroyed",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "place_unit": {
+            "copy": "trigger",
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

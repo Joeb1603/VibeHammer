@@ -381,7 +381,8 @@ void begin_rule_fall_back(GameState& state, UnitId unit, Events& events);
 void remain_stationary_instead(GameState& state, UnitId unit, Events& events);
 // M150 (D-152): `unit` ended a move in the Movement phase (`type`: none for a set-up): ends_move fires once the move's
 // After Moving decisions are made (with a record that has the trigger).
-void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type);
+void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type,
+                     const MoveInProgress* move = nullptr);
 // M150 (D-152): a record in play has trigger `t` (an effect's or a stratagem's WHEN).
 [[nodiscard]] bool trigger_in_play(const GameState& state, RecordTrigger t);
 // M162 (D-168): records the unit's use of a rule this phase (UnitPhaseFlags::rules_used), with a record reading it.
@@ -716,6 +717,9 @@ void apply_details(GameState& state, Side side, const action::DeclineSurgeMove& 
 // 21.02 MAXIMUM DISTANCE: the distance roll (RollDice Surge), then the move starts.
 void make_surge_roll(GameState& state, DiceSource& dice, Events& events);
 void describe_surge_roll(const GameState& state, RollDiceInfo& info);
+// M168b (D-175): the surge distance as it stands once its window closes (a record's re-roll), and its event rebuilt.
+void apply_surge_roll(GameState& state, const std::vector<int>& faces, Events& events);
+[[nodiscard]] event::RerolledRoll surge_roll_result(const GameState& state, const std::vector<int>& faces);
 // The surge move ended (the offer is resolved), or was reverted (back to the offer, D-005).
 void surge_move_committed(GameState& state);
 void surge_move_reverted(GameState& state);
@@ -761,6 +765,8 @@ struct Trigger {
     std::vector<std::string> hit_profiles;  // M167 (D-173): the profile's name of each of `hits`, in its order
     std::vector<UnitId> wounded;            // M168 (D-174): has_shot: the units that lost wounds to the attacks
     std::string weapon;                     // M168 (D-174) destroys_model: the destroying attack's weapon (profile name)
+    std::vector<UnitId> moved_over;         // M168b (D-175) ends_move: the enemy units the move passed over
+    std::vector<UnitId> targets;            // M168b (D-175) has_shot: the units the attacks targeted (Select Targets)
     // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.
     std::optional<std::uint32_t> option;
 };
@@ -872,6 +878,76 @@ void return_redeployed_unit(GameState& state, Side side, UnitId unit, Events& ev
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::Redeploy& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Redeploy& a);
 void apply_details(GameState& state, Side side, const action::Redeploy& a, DiceSource& dice, Events& events);
+
+// ---- long_tail.cpp: M168b (D-175) the long tail's forms in play ----
+// place_unit: the dice of a random number of models, then the rule's set-up (SetUpByRule, answered by DeployUnit or
+// CannotSetUp); progress adds the unit (a template's) or takes the subject out of Reserves or off the battlefield.
+[[nodiscard]] std::optional<PendingDecision> place_unit_decision(const GameState& state);
+void roll_place_unit_models(GameState& state, DiceSource& dice, Events& events);
+bool place_unit_progress(GameState& state, Events& events);
+void rule_set_up(GameState& state, Side side, const action::DeployUnit& a, Events& events);
+void rule_not_set_up(GameState& state, Side side, UnitId unit, Events& events);
+[[nodiscard]] bool rule_set_up_running(const GameState& state, UnitId unit);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::SetUpByRule& d);
+// place_marker, and a marker_removal block after any move of an enemy unit.
+[[nodiscard]] std::optional<PendingDecision> place_marker_decision(const GameState& state);
+bool place_marker_progress(GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::PlaceMarker& d);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::PlaceMarker& a);
+void apply_details(GameState& state, Side side, const action::PlaceMarker& a, DiceSource& dice, Events& events);
+void remove_markers_after_move(GameState& state, UnitId mover, Events& events);
+// "each time this unit or an enemy unit ends a move" (EndsAnyMove: Floating Death) and the markers a move removes, after
+// any move of `unit` ends (every move type, an ingress and a disembark). Nothing without records in play.
+void any_move_ended(GameState& state, UnitId unit, Events& events);
+// M168b (D-175): a moment's optional rules and stratagems offered at once in one window for both sides in 01.03.02's
+// order (a moment that can't wait for the queue: "just before ... makes a surge move", "when ... suffers a mortal
+// wound"). False when nobody can use anything there.
+bool open_moment_window(GameState& state, const Trigger& t);
+// "just before ... makes a surge move" (Synaptic Goading): the front surge offer's moment, once. True: a window opened.
+bool offer_surge_moment(GameState& state, Events& events);
+// "when ... suffers a mortal wound" (Catalytic Biofortification): the pending mortal wounds' moment, once, before their
+// Feel No Pain rolls; then, without Feel No Pain, the wounds at once. True: progress was made (call again).
+bool mortal_wounds_moment(GameState& state, Events& events);
+// The enemy units `move`'s paths passed over (a moving model's base across one of their models' bases), in unit order;
+// empty unless a record reads them ("moved_over").
+[[nodiscard]] std::vector<UnitId> moved_over_units(const GameState& state, const MoveInProgress& move);
+// detonate (Floating Death): each model's target (SelectRuleTargets), the model destroyed, its D6 and mortal wounds.
+[[nodiscard]] std::optional<PendingDecision> detonate_decision(const GameState& state);
+[[nodiscard]] bool detonate_running(const GameState& state);
+void detonate_selected(GameState& state, UnitId target);
+void roll_detonation(GameState& state, DiceSource& dice, Events& events);
+bool detonate_progress(GameState& state, Events& events);
+[[nodiscard]] const RecordMortalWounds* detonation_mortal_wounds(const GameState& state);
+// add_models (Split): the destroyed model's D6, then the models added (set up by the engine).
+[[nodiscard]] std::optional<PendingDecision> add_models_decision(const GameState& state);
+[[nodiscard]] bool add_models_running(const GameState& state);
+void roll_add_models(GameState& state, DiceSource& dice, Events& events);
+bool add_models_progress(GameState& state, Events& events);
+// set_back_up (Chirurgeon): a destroyed model queued, its D6 at the end of the phase (RollDice{SetBackUp}).
+void queue_set_back_up(GameState& state, const Unit& before, const Model& model);
+[[nodiscard]] std::optional<PendingDecision> set_back_up_decision(const GameState& state);
+[[nodiscard]] bool set_back_up_pending(const GameState& state);
+void set_back_up_lapses(GameState& state);
+void make_set_back_up_roll(GameState& state, DiceSource& dice, Events& events);
+void describe_set_back_up_roll(const GameState& state, RollDiceInfo& info);
+// A rule's shooting (FlowState::rule_shooter, decision::RuleShoot) and charge out of phase.
+[[nodiscard]] std::optional<PendingDecision> rule_shoot_decision(const GameState& state);
+[[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::RuleShoot& d);
+[[nodiscard]] std::optional<std::string> rule_shot_problem(const GameState& state, const action::Shoot& a);
+[[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::DeclineRuleShooting& a);
+void apply_details(GameState& state, Side side, const action::DeclineRuleShooting& a, DiceSource& dice, Events& events);
+void rule_charge(GameState& state, UnitId unit, UnitId target, Events& events);
+// use_datasheet (Horrors are Pink): checked once a model of `unit` is destroyed.
+void check_datasheet_switch(GameState& state, UnitId unit, Events& events);
+// copy_abilities (Soul Link), restored when its entry ends.
+void copy_abilities(GameState& state, std::uint32_t record, Side side, UnitId unit, ModelId bearer, UnitId from,
+                    Events& events);
+void restore_abilities(GameState& state, std::uint32_t record, std::optional<UnitId> unit, Events* events);
+// cancel_attacks, drop_attacks, deny_arrival.
+void cancel_rule_unit_attacks(GameState& state, UnitId unit);
+void drop_attacks_at(GameState& state, UnitId attacker, UnitId target, const std::string& rule, Events& events);
+void deny_arrival(GameState& state, UnitId unit, const std::string& rule, Events& events);
+[[nodiscard]] std::vector<UnitId> engaged_with_model(const GameState& state, const Model& m, Side side);
 
 // ---- helpers ----
 // Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists

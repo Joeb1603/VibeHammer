@@ -79,6 +79,10 @@ struct HitRuleFacts {
     bool close_quarters_monster_vehicle_model = false;  // close-quarters shooting by a MONSTER/VEHICLE model
     bool target_engaged_monster_vehicle = false;        // the target is an engaged enemy MONSTER/VEHICLE unit
     bool close_quarters_at_engaged = false;             // a [CLOSE-QUARTERS] weapon at a unit its unit is engaged with
+    // M168b (D-175): the target is within Engagement Range only of FORTIFICATIONs holding the hand-written rule (and
+    // the weapon is no [PISTOL]): -1 to hit; a close_quarters block lifts 10.06's -1 (Siege Shield).
+    bool fortification_target = false;
+    bool no_close_quarters_penalty = false;
 };
 [[nodiscard]] std::vector<HitModifierRule> hit_modifier_rules_for(const HitRuleFacts& facts);
 

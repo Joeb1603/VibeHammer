@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3f2c-85ec-d83c-4a2f",
+    "name": "Seed Spore Mines",
+    "hash": "fnv1a64:b61d1cbe7efa60e6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "limit_for": "army",
+      "do": [
+        {
+          "cancel_attacks": true
+        },
+        {
+          "place_unit": {
+            "datasheet": "data/units/tyranids/spore_mines_biovore.json",
+            "models": "per_model",
+            "wholly_within_in": 48,
+            "of": "unit",
+            "more_than_in": 8
+          }
+        }
+      ]
+    }
+  ]
+}

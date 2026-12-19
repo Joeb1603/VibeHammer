@@ -509,6 +509,7 @@ std::optional<RecordRoll> record_roll_of(RollKind k) {
         case RollKind::Advance: return RecordRoll::Advance;
         case RollKind::Charge: return RecordRoll::Charge;
         case RollKind::BattleShock: return RecordRoll::BattleShock;
+        case RollKind::Surge: return RecordRoll::Surge;  // M168b (D-175): Synaptic Goading
         default: return std::nullopt;
     }
 }
@@ -849,13 +850,15 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::BattleShock:  // M147 (D-149): a record can re-roll it (15.02 doesn't)
             apply_battle_shock_faces(state, unit_of(w), w.faces, events);
             return;
+        case RollKind::Surge:  // M168b (D-175): a record can re-roll it (15.02 doesn't)
+            apply_surge_roll(state, w.faces, events);
+            return;
         case RollKind::Explosives:      // D-099: 15.02 lists neither stratagem's roll
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:   // D-104: nor this one
         case RollKind::FeelNoPain:      // D-106: nor these (24.12, 24.08)
         case RollKind::DeadlyDemise:
         case RollKind::DeadlyDemiseWounds:
-        case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
         case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
@@ -864,6 +867,7 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: 15.02 doesn't list it (own decision: no window)
+        case RollKind::SetBackUp:     // D-175: nor this one (own decision: no window)
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -893,13 +897,14 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
             return melee_attacks_roll_result(state, w.faces);
         case RollKind::BattleShock:  // M147 (D-149): a record's re-roll
             return battle_shock_roll_result(state, unit, w.faces);
+        case RollKind::Surge:  // M168b (D-175): a record's re-roll
+            return surge_roll_result(state, w.faces);
         case RollKind::Explosives:  // D-099: never re-rolled (15.02)
         case RollKind::CrushingImpact:
         case RollKind::SustainedHits:  // D-104
         case RollKind::FeelNoPain:     // D-106
         case RollKind::DeadlyDemise:
         case RollKind::DeadlyDemiseWounds:
-        case RollKind::Surge:  // D-115: not an attack, and 15.02 doesn't list it
         case RollKind::Mobile:  // D-117: 15.02 doesn't list it
         case RollKind::RollOff:  // D-128: 15.02 doesn't list it (a roll-off)
         case RollKind::SecondaryDraw:  // D-129: 15.02 doesn't list it (a card drawn)
@@ -908,6 +913,7 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: 15.02 doesn't list it (own decision: no window)
+        case RollKind::SetBackUp:     // D-175: nor this one (own decision: no window)
             break;
     }
     throw std::logic_error("D-096: an Explosives or Crushing Impact roll is not re-rolled");
@@ -952,6 +958,8 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::AfterDestroysModel:  // M159 (D-165)
         case WindowTiming::AfterModelDestroyed:  // M159 (D-165)
         case WindowTiming::AfterSetUp:  // M159 (D-165)
+        case WindowTiming::BeforeMortalWounds:  // M168b (D-175)
+        case WindowTiming::BeforeSurge:         // M168b (D-175)
         case WindowTiming::AfterChargeDeclared:  // M159 (D-165)
         case WindowTiming::AfterSelectedToMove:  // M159 (D-165)
         case WindowTiming::StartOfMoveUnits:  // M159 (D-165)
@@ -1449,7 +1457,12 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     rec.used_this_phase.push_back(a.stratagem);
     rec.targeted_this_phase.push_back(a.unit);
     for (const UnitId u : a.also) rec.targeted_this_phase.push_back(u);
-    if (once_per_battle(a.stratagem)) rec.used_this_battle.push_back(a.stratagem);
+    // M168b (D-175): a faction stratagem's own once-per-battle restriction too.
+    if (once_per_battle(a.stratagem) ||
+        (!is_core_stratagem(a.stratagem) &&
+         state.army_rules->records.at(*stratagem_record(a.stratagem)).stratagem->once_per_battle)) {
+        rec.used_this_battle.push_back(a.stratagem);
+    }
     event::StratagemUsed used{side, a.stratagem, a.unit, cost, state.command_points[i], a.mode};
     if (!is_core_stratagem(a.stratagem)) used.name = stratagem_label(state, a.stratagem);
     used.also = a.also;

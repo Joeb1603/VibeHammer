@@ -8,6 +8,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/transports.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/state/deployment.hpp"
@@ -61,6 +62,14 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         std::holds_alternative<decision::EmergencyDisembark>(state.pending->kind)) {
         return validate_disembark_set_up(state, side, a);
     }
+    if (const auto* d = std::get_if<decision::SetUpByRule>(&state.pending->kind)) {
+        // M168b (D-175): a rule's set-up: that unit, in its step's area.
+        if (a.unit != d->unit) {
+            return ValidationResult::failure("D-175: " + record_name(state, d->record) + " sets up " + unit_label(d->unit) +
+                                             ", not " + unit_label(a.unit));
+        }
+        return from_problems(set_up_problems(state, side, a));
+    }
     if (find_embarked(state, a.unit) != nullptr) {
         return ValidationResult::failure("18.03: " + unit_label(a.unit) + " is embarked within a TRANSPORT: select it to "
                                          "make a disembark move first (StartDisembark)");
@@ -76,11 +85,19 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
     if (std::holds_alternative<decision::EmergencyDisembark>(state.pending->kind)) {
         return validate_emergency_cannot(state, side, a);  // M111 (D-113): 18.05, no model can be set up
     }
+    if (const auto* d = std::get_if<decision::SetUpByRule>(&state.pending->kind); d != nullptr && a.unit != d->unit) {
+        return ValidationResult::failure("D-175: " + record_name(state, d->record) + " sets up " + unit_label(d->unit) +
+                                         ", not " + unit_label(a.unit));
+    }
     return from_problems(cannot_set_up_problems(state, side, a.unit));
 }
 
 // 03.02: the unit's models are placed; it is on the battlefield from now on.
 void apply_details(GameState& state, Side side, const action::DeployUnit& a, DiceSource&, Events& events) {
+    if (std::holds_alternative<decision::SetUpByRule>(state.pending->kind)) {
+        rule_set_up(state, side, a, events);  // M168b (D-175)
+        return;
+    }
     if (find_embarked(state, a.unit) != nullptr) {
         apply_disembark_set_up(state, side, a, events);  // M111 (D-113): 18.04 / 18.05
         return;
@@ -106,6 +123,10 @@ void apply_details(GameState& state, Side side, const action::DeployUnit& a, Dic
 void apply_details(GameState& state, Side side, const action::CannotSetUp& a, DiceSource&, Events& events) {
     if (find_embarked(state, a.unit) != nullptr) {
         apply_emergency_cannot(state, side, a, events);  // M111 (D-113): 18.05, every model destroyed
+        return;
+    }
+    if (std::holds_alternative<decision::SetUpByRule>(state.pending->kind)) {
+        rule_not_set_up(state, side, a.unit, events);  // M168b (D-175)
         return;
     }
     if (redeploying_unit(state) == a.unit) {

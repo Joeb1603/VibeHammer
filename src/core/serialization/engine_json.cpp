@@ -416,6 +416,10 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, Redeploy>) {
                 if (a.unit) j["unit"] = *a.unit;  // D-152: omitted when no more units are redeployed
                 if (a.reserves) j["reserves"] = true;
+            } else if constexpr (std::is_same_v<T, PlaceMarker>) {
+                j["position"] = a.position;  // D-175
+            } else if constexpr (std::is_same_v<T, DeclineRuleShooting>) {
+                j["unit"] = a.unit;  // D-175
             } else if constexpr (std::is_same_v<T, Embark>) {
                 j["unit"] = a.unit;  // D-113 (18.02)
                 j["transport"] = a.transport;
@@ -433,6 +437,7 @@ void to_json(Json& j, const GameAction& v) {
             } else if constexpr (std::is_same_v<T, StartSurgeMove>) {
                 j["unit"] = a.unit;  // D-115 (21.02)
                 j["target"] = a.target;
+                if (a.objective) j["objective"] = *a.objective;  // D-175: omitted when absent
             } else if constexpr (std::is_same_v<T, DeclineSurgeMove>) {
                 j["unit"] = a.unit;  // D-115 (21.01)
             }
@@ -582,6 +587,10 @@ void from_json(const Json& j, GameAction& v) {
         if (const auto it = j.find("unit"); it != j.end()) a.unit = it->get<UnitId>();
         a.reserves = j.value("reserves", false);
         v = a;
+    } else if (kind == "PlaceMarker") {
+        v = PlaceMarker{j.at("position").get<Position>()};  // D-175
+    } else if (kind == "DeclineRuleShooting") {
+        v = DeclineRuleShooting{j.at("unit").get<UnitId>()};  // D-175
     } else if (kind == "Embark") {
         v = Embark{j.at("unit").get<UnitId>(), j.at("transport").get<UnitId>()};  // D-113
     } else if (kind == "DeclineEmbark") {
@@ -593,7 +602,9 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "TakeToTheSkies") {
         v = TakeToTheSkies{j.at("unit").get<UnitId>(), j.at("take").get<bool>()};  // D-115
     } else if (kind == "StartSurgeMove") {
-        v = StartSurgeMove{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
+        StartSurgeMove a{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
+        if (const auto it = j.find("objective"); it != j.end()) a.objective = it->get<std::size_t>();  // D-175
+        v = a;
     } else if (kind == "DeclineSurgeMove") {
         v = DeclineSurgeMove{j.at("unit").get<UnitId>()};  // D-115
     } else if (kind == "GainMobile") {
@@ -947,6 +958,61 @@ void to_json(Json& j, const GameEvent& v) {
                 j["unit"] = e.unit;  // D-166 (20.02)
                 j["side"] = e.side;
                 j["name"] = e.rule;
+            } else if constexpr (std::is_same_v<T, UnitAddedToArmy>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["side"] = e.side;
+                if (e.reserves) j["reserves"] = true;
+            } else if constexpr (std::is_same_v<T, UnitSetUpByRule>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["side"] = e.side;
+            } else if constexpr (std::is_same_v<T, MarkerChanged>) {
+                j["name"] = e.rule;  // D-175
+                j["side"] = e.side;
+                j["marker"] = e.name;
+                j["position"] = e.position;
+                if (e.removed) j["removed"] = true;
+                if (e.by) j["by"] = *e.by;
+            } else if constexpr (std::is_same_v<T, ModelAdded>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["model"] = e.model;
+                j["type"] = e.type;
+                j["position"] = e.position;
+            } else if constexpr (std::is_same_v<T, ModelSetBackUp>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["model"] = e.model;
+                j["roll"] = e.roll;
+                j["on"] = e.on;
+                if (e.set_up) {
+                    j["set_up"] = true;
+                    j["position"] = e.position;
+                }
+            } else if constexpr (std::is_same_v<T, DatasheetChanged>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["from"] = e.from;
+                j["to"] = e.to;
+            } else if constexpr (std::is_same_v<T, ArrivalDenied>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["side"] = e.side;
+            } else if constexpr (std::is_same_v<T, AttacksDropped>) {
+                j["name"] = e.rule;  // D-175
+                j["attacker"] = e.attacker;
+                j["target"] = e.target;
+            } else if constexpr (std::is_same_v<T, AbilitiesCopied>) {
+                j["name"] = e.rule;  // D-175
+                j["unit"] = e.unit;
+                j["model"] = e.model;
+                if (e.from) j["from"] = *e.from;
+                if (e.restored) j["restored"] = true;
+            } else if constexpr (std::is_same_v<T, LeaderAttached>) {
+                j["name"] = e.rule;  // D-175
+                j["leader"] = e.leader;
+                j["bodyguard"] = e.bodyguard;
             } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
                 j["unit"] = e.unit;  // D-152 (app 03.02.03)
                 j["side"] = e.side;
@@ -1477,6 +1543,38 @@ void from_json(const Json& j, GameEvent& v) {
         v = FightingDeadRemoved{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};  // D-153
     } else if (kind == "UnitPlacedInReserves") {
         v = UnitPlacedInReserves{j.at("unit").get<UnitId>(), j.at("side").get<Side>(), j.at("name").get<std::string>()};  // D-166
+    } else if (kind == "UnitAddedToArmy") {  // D-175
+        v = UnitAddedToArmy{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("side").get<Side>(),
+                            j.value("reserves", false)};
+    } else if (kind == "UnitSetUpByRule") {
+        v = UnitSetUpByRule{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("side").get<Side>()};
+    } else if (kind == "MarkerChanged") {
+        MarkerChanged e{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.at("marker").get<std::string>(),
+                        j.at("position").get<Position>(), j.value("removed", false)};
+        if (const auto it = j.find("by"); it != j.end()) e.by = it->get<UnitId>();
+        v = e;
+    } else if (kind == "ModelAdded") {
+        v = ModelAdded{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                       j.at("type").get<std::string>(), j.at("position").get<Position>()};
+    } else if (kind == "ModelSetBackUp") {
+        ModelSetBackUp e{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
+                         j.at("roll").get<int>(), j.at("on").get<int>(), j.value("set_up", false), Position{}};
+        if (e.set_up) e.position = j.at("position").get<Position>();
+        v = e;
+    } else if (kind == "DatasheetChanged") {
+        v = DatasheetChanged{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("from").get<std::string>(),
+                             j.at("to").get<std::string>()};
+    } else if (kind == "ArrivalDenied") {
+        v = ArrivalDenied{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("side").get<Side>()};
+    } else if (kind == "AttacksDropped") {
+        v = AttacksDropped{j.at("name").get<std::string>(), j.at("attacker").get<UnitId>(), j.at("target").get<UnitId>()};
+    } else if (kind == "AbilitiesCopied") {
+        AbilitiesCopied e{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};
+        if (const auto it = j.find("from"); it != j.end()) e.from = it->get<ModelId>();
+        e.restored = j.value("restored", false);
+        v = e;
+    } else if (kind == "LeaderAttached") {
+        v = LeaderAttached{j.at("name").get<std::string>(), j.at("leader").get<UnitId>(), j.at("bodyguard").get<UnitId>()};
     } else if (kind == "UnitRedeployed") {
         v = UnitRedeployed{j.at("unit").get<UnitId>(), j.at("side").get<Side>(), j.value("reserves", false),
                            j.value("returned", false)};  // D-152

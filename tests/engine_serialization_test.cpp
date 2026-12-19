@@ -105,6 +105,9 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::A, decision::HealWound{UnitId{2}, {ModelId{3}, ModelId{4}}}},                       // M149 (D-151)
         {Side::B, decision::ReturnModel{UnitId{2}, {ModelId{9}}, true, false}},                    // M149 (D-151)
         {Side::B, decision::Redeploy{3, {UnitId{1}, UnitId{2}}, 2, true}},                          // M150 (D-152)
+        {Side::A, decision::SetUpByRule{19, UnitId{8}}},                                            // M168b (D-175)
+        {Side::B, decision::PlaceMarker{21, UnitId{4}}},                                            // M168b (D-175)
+        {Side::A, decision::RuleShoot{7, UnitId{6}, UnitId{3}}},                                    // M168b (D-175)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
     for (const auto& d : all) {
@@ -328,6 +331,8 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::ReturnModel{ModelId{9}, Position{120.0f, 80.5f, 0.0f}, 30.0f},                    // M149 (D-151)
         action::StopReturningModels{},                                                            // M149 (D-151)
         action::Redeploy{UnitId{7}, true},                                                        // M150 (D-152)
+        action::PlaceMarker{Position{300.5f, 120.0f, 0.0f}},                                      // M168b (D-175)
+        action::DeclineRuleShooting{UnitId{6}},                                                   // M168b (D-175)
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
     for (const auto& a : all) {
@@ -528,6 +533,17 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::FightOnDeathRolled{"DEATH FRENZY", UnitId{3}, ModelId{12}, 5, 4, true},                         // M151
         event::FightingDeadRemoved{UnitId{3}, ModelId{12}},                                                    // M151
         event::UnitPlacedInReserves{UnitId{4}, Side::A, "WARP PORTALS"},                                       // M160
+        event::UnitAddedToArmy{"Seed Spore Mines", UnitId{9}, Side::A, false},                                 // M168b
+        event::UnitSetUpByRule{"SCREAMING DESCENT", UnitId{4}, Side::B},                                       // M168b
+        event::MarkerChanged{"Surprise Assault", Side::A, "Tunnel Marker", Position{300.5f, 120.0f, 0.0f}, true,
+                             UnitId{3}},                                                                       // M168b
+        event::ModelAdded{"Split", UnitId{5}, ModelId{40}, "Blue Horror", Position{210.0f, 95.5f, 0.0f}},      // M168b
+        event::ModelSetBackUp{"Chirurgeon", UnitId{2}, ModelId{7}, 4, 2, true, Position{90.0f, 60.0f, 0.0f}},  // M168b
+        event::DatasheetChanged{"Horrors are Pink", UnitId{5}, "Pink Horrors", "Blue Horrors"},                // M168b
+        event::ArrivalDenied{"Psychostatic Disruption (Aura)", UnitId{6}, Side::B},                            // M168b
+        event::AttacksDropped{"Formless Horror", UnitId{3}, UnitId{8}},                                        // M168b
+        event::AbilitiesCopied{"Soul Link", UnitId{2}, ModelId{4}, ModelId{11}, false},                        // M168b
+        event::LeaderAttached{"Falsehood", UnitId{12}, UnitId{2}},                                             // M168b
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

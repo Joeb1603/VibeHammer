@@ -62,6 +62,8 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.rule_running.reset();
     state.flow.deferred_shooting.reset();
     state.flow.ended_move.reset();  // D-152
+    state.flow.set_back_ups.clear();  // D-175
+    state.flow.rule_shooter.reset();
     end_firing_deck(state);
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
@@ -273,6 +275,8 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             return;
         }
         if (state.flow.feel_no_pain) {
+            // M168b (D-175): the moment "when ... suffers a mortal wound" first (Catalytic Biofortification).
+            if (mortal_wounds_moment(state, events)) continue;
             // D-106: 24.12 for a set of mortal wounds: its roll comes before anything else moves on.
             state.pending = feel_no_pain_decision(state);
             return;
@@ -340,10 +344,20 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             triggered_rule_progress(state, events);
             continue;
         }
+        if (state.flow.rule_shooter) {
+            // M168b (D-175): a rule's unit shoots now, once its rule is resolved "as if it were your Shooting phase" (Guns Blazing).
+            if (auto d = rule_shoot_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            state.flow.rule_shooter.reset();
+            continue;
+        }
         if (surge_offer_pending(state)) {
             // M113 (D-115): 21.01: once the attacking unit's attacks and their own rules are resolved, each surge move
             // they triggered, in turn (D-007 first: a side wiped out ends the game).
             if (!state.flow.activation && end_game_if_side_wiped_out(state, events)) return;
+            if (offer_surge_moment(state, events)) continue;  // M168b (D-175): "just before ... makes a surge move"
             if (auto d = surge_decision(state)) {
                 state.pending = std::move(d);
                 return;
@@ -445,6 +459,15 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // M150 (D-152): a move ended in the Movement phase: its ends_move rules, once its After Moving decisions are
             // made (24.35's D6, 09.07's battle-shock roll, 18.02's Embark).
             fire_move_ended(state, events);
+            continue;
+        }
+        if (set_back_up_pending(state)) {
+            // M168b (D-175): a model set back up at the end of the phase (Chirurgeon, Delightful Agonies): its D6.
+            if (auto d = set_back_up_decision(state)) {
+                state.pending = std::move(d);
+                return;
+            }
+            set_back_up_lapses(state);
             continue;
         }
         if (auto d = stage_decision(state)) {

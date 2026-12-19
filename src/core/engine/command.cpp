@@ -61,7 +61,14 @@ void battle_shock_step(GameState& state) {
         // the step started with).
         // M159 (D-165, T8): or below Starting Strength, where a record's battle_shock_step block has it take one.
         if (!u.battle_shocked && !at_or_below_half_strength(u)) {
-            if (!records_in_play(state) || !below_starting_strength(u) || !battle_shock_step_rule(state, u).holds) continue;
+            if (!records_in_play(state)) continue;
+            const BattleShockStepRule r = battle_shock_step_rule(state, u);
+            // M168b (D-175): a Starting Strength of 1 counts as below it while wounded, where the block says so.
+            const bool wounded_single = r.wounded_single && u.starting_strength == 1 &&
+                                        std::any_of(u.models.begin(), u.models.end(), [](const Model& m) {
+                                            return m.wounds_remaining < m.characteristics.wounds;
+                                        });
+            if (!r.holds || (!below_starting_strength(u) && !wounded_single)) continue;
         }
         state.flow.battle_shock_tests.push_back(u.id);
         if (records_in_play(state) && battle_shock_step_rule(state, u).no_other_tests) {

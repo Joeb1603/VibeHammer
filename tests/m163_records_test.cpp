@@ -49,7 +49,7 @@
 
 using namespace wh40k::core;
 using wh40k::test::attack_profile;
-using wh40k::test::m168_rule_names;
+using wh40k::test::later_rule_names;
 using wh40k::test::without_records;
 using wh40k::test::build;
 using wh40k::test::csm_strike_force;
@@ -1375,7 +1375,7 @@ action::Shoot fire(const GameState& gs, UnitId shooter, const std::string& weapo
 // Chaos Cult with the stock CSM list's records: a Cultist Mob 10" from ten Termagants, seed 163.
 GameState m163_initial() {
     // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
-    GameState gs = build(without_records(battle_json("Chaos Cult", {cultists()}), m168_rule_names()));
+    GameState gs = build(without_records(battle_json("Chaos Cult", {cultists()}), later_rule_names()));
     row_at(unit_with(gs, Side::B, "Termagants"), 20, 26, +1);
     row_at(unit_with(gs, Side::A, "Cultist Champion"), 20, 15, -1);
     gs.dice.seed = 163;

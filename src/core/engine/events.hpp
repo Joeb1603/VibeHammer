@@ -375,8 +375,20 @@ struct MeleeAttacksRolled {
 };
 // D-096 (M95): what a re-rolled roll is now: the roll's own event, rebuilt from its dice after the re-roll.
 // M147 (D-149): a battle-shock roll too (a record re-rolls it; 15.02 never does). Appended at the end only.
+// M113 (D-115): 21.02 MAXIMUM DISTANCE: the surge move's distance roll (its dice `faces`, `expression` such as "D6+2"),
+// `distance_in` the move's maximum distance; or `reused` (D-005: the roll made for this offer stands, no dice rolled).
+struct SurgeRolled {
+    UnitId unit;
+    std::string expression;
+    std::vector<int> faces;
+    int distance_in = 0;
+    bool reused = false;
+    friend bool operator==(const SurgeRolled&, const SurgeRolled&) = default;
+};
+// M168b (D-175): a surge distance re-rolled by a record (Synaptic Goading) is one too.
 using RerolledRoll = std::variant<AdvanceRolled, ChargeRolled, HazardRollsMade, AttackDiceRolled, HitRollsMade,
-                                  WoundRollsMade, SaveRollsMade, DamageRolled, MeleeAttacksRolled, BattleShockRolled>;
+                                  WoundRollsMade, SaveRollsMade, DamageRolled, MeleeAttacksRolled, BattleShockRolled,
+                                  SurgeRolled>;
 // D-096 (M95): 15.02 Command Re-roll: the roll's dice before and after (01.05.02: a die is re-rolled once, before
 // modifiers), and the roll as it now stands.
 struct DiceRerolled {
@@ -651,16 +663,6 @@ struct SurgeMoveStarted {
     UnitId target;
     friend bool operator==(const SurgeMoveStarted&, const SurgeMoveStarted&) = default;
 };
-// M113 (D-115): 21.02 MAXIMUM DISTANCE: the surge move's distance roll (its dice `faces`, `expression` such as "D6+2"),
-// `distance_in` the move's maximum distance; or `reused` (D-005: the roll made for this offer stands, no dice rolled).
-struct SurgeRolled {
-    UnitId unit;
-    std::string expression;
-    std::vector<int> faces;
-    int distance_in = 0;
-    bool reused = false;
-    friend bool operator==(const SurgeRolled&, const SurgeRolled&) = default;
-};
 // M114 (D-116): 23.02: at the end of its opponent's turn, the AIRCRAFT unit on the battlefield is placed in strategic
 // reserves (a repositioned unit, 20.02).
 struct AircraftPlacedInReserves {
@@ -871,6 +873,93 @@ struct UnitPlacedInReserves {
     std::string rule;
     friend bool operator==(const UnitPlacedInReserves&, const UnitPlacedInReserves&) = default;
 };
+// ---- M168b (D-175): the long tail's events ----
+
+// A rule (`rule`) added `unit` to `side`'s army (a new unit, or an identical copy of a destroyed one), set up next or
+// (`reserves`) in Strategic Reserves.
+struct UnitAddedToArmy {
+    std::string rule;
+    UnitId unit;
+    Side side = Side::A;
+    bool reserves = false;
+    friend bool operator==(const UnitAddedToArmy&, const UnitAddedToArmy&) = default;
+};
+// A rule set `unit` up on the battlefield (from Reserves, again, or a unit it added).
+struct UnitSetUpByRule {
+    std::string rule;
+    UnitId unit;
+    Side side = Side::A;
+    friend bool operator==(const UnitSetUpByRule&, const UnitSetUpByRule&) = default;
+};
+// A rule placed (`removed` false) or removed one of `side`'s markers named `name` at `position`; removed by `by`'s move.
+struct MarkerChanged {
+    std::string rule;
+    Side side = Side::A;
+    std::string name;
+    Position position;
+    bool removed = false;
+    std::optional<UnitId> by{};
+    friend bool operator==(const MarkerChanged&, const MarkerChanged&) = default;
+};
+// A rule (Split) added `model` of `type` to `unit`, set up at `position`.
+struct ModelAdded {
+    std::string rule;
+    UnitId unit;
+    ModelId model;
+    std::string type;
+    Position position;
+    friend bool operator==(const ModelAdded&, const ModelAdded&) = default;
+};
+// A set_back_up rule's D6 for `model` of `unit` (`roll`, on `on`+): set back up at `position` (`set_up`), or not.
+struct ModelSetBackUp {
+    std::string rule;
+    UnitId unit;
+    ModelId model;
+    int roll = 0;
+    int on = 2;
+    bool set_up = false;
+    Position position;
+    friend bool operator==(const ModelSetBackUp&, const ModelSetBackUp&) = default;
+};
+// `unit` now uses the `to` datasheet (Horrors are Pink).
+struct DatasheetChanged {
+    std::string rule;
+    UnitId unit;
+    std::string from;
+    std::string to;
+    friend bool operator==(const DatasheetChanged&, const DatasheetChanged&) = default;
+};
+// A rule sent `unit`, just set up from Strategic Reserves, back into them: it cannot arrive this turn.
+struct ArrivalDenied {
+    std::string rule;
+    UnitId unit;
+    Side side = Side::A;
+    friend bool operator==(const ArrivalDenied&, const ArrivalDenied&) = default;
+};
+// A rule stopped `attacker`'s attacks at `target` (they are not made; it cannot target it this phase).
+struct AttacksDropped {
+    std::string rule;
+    UnitId attacker;
+    UnitId target;
+    friend bool operator==(const AttacksDropped&, const AttacksDropped&) = default;
+};
+// `model` of `unit` has `from`'s datasheet abilities instead of its own (`restored`: its own again).
+struct AbilitiesCopied {
+    std::string rule;
+    UnitId unit;
+    ModelId model;
+    std::optional<ModelId> from{};
+    bool restored = false;
+    friend bool operator==(const AbilitiesCopied&, const AbilitiesCopied&) = default;
+};
+// `leader` (a unit set up by a rule) attached to `bodyguard` as its Leader (19.01: Falsehood).
+struct LeaderAttached {
+    std::string rule;
+    UnitId leader;
+    UnitId bodyguard;
+    friend bool operator==(const LeaderAttached&, const LeaderAttached&) = default;
+};
+
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
 struct ModelReturned {
@@ -953,7 +1042,10 @@ using GameEvent =
                  event::SecondaryMissionAchieved, event::RollChangedByRule, event::RuleUsed,
                  event::RuleOptionChosen, event::RuleUnitsSelected, event::RuleTestTaken, event::RuleDiceRolled,
                  event::ModelHealed, event::ModelReturned, event::UnitRedeployed, event::FightOnDeathRolled,
-                 event::FightingDeadRemoved, event::UnitPlacedInReserves>;
+                 event::FightingDeadRemoved, event::UnitPlacedInReserves, event::UnitAddedToArmy,
+                 event::UnitSetUpByRule, event::MarkerChanged, event::ModelAdded, event::ModelSetBackUp,
+                 event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
+                 event::LeaderAttached>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

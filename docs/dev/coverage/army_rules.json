@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10518,
     "engine": 733,
-    "record": 1632,
-    "hand_written": 49,
-    "not_applied": 8047,
+    "record": 1684,
+    "hand_written": 52,
+    "not_applied": 7992,
     "not_in_play": 57,
     "stale": 0,
     "not_selectable": 4865,
@@ -6529,9 +6529,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 184,
+          "record": 191,
           "hand_written": 1,
-          "not_applied": 9,
+          "not_applied": 2,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -8999,8 +8999,8 @@
             "name": "Shadow Form"
           },
           "name": "Shadow Form",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Be'lakor"
           ]
@@ -9177,8 +9177,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -9880,8 +9880,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -9894,8 +9894,8 @@
             "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two."
           },
           "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -10047,8 +10047,8 @@
             "name": "Slashing Dive"
           },
           "name": "Slashing Dive",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Screamers"
           ]
@@ -10326,8 +10326,8 @@
             "name": "Delightful Agonies"
           },
           "name": "Delightful Agonies",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Syll'esske"
           ]
@@ -10383,8 +10383,8 @@
             "name": "Formless Horror"
           },
           "name": "Formless Horror",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Changeling"
           ]
@@ -11098,9 +11098,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 164,
+          "record": 171,
           "hand_written": 1,
-          "not_applied": 7,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -13078,8 +13078,8 @@
             "name": "Shadow Form"
           },
           "name": "Shadow Form",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Be'lakor"
           ]
@@ -13325,8 +13325,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -14028,8 +14028,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -14042,8 +14042,8 @@
             "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two."
           },
           "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -14195,8 +14195,8 @@
             "name": "Slashing Dive"
           },
           "name": "Slashing Dive",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Screamers"
           ]
@@ -14474,8 +14474,8 @@
             "name": "Delightful Agonies"
           },
           "name": "Delightful Agonies",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Syll'esske"
           ]
@@ -14531,8 +14531,8 @@
             "name": "Formless Horror"
           },
           "name": "Formless Horror",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Changeling"
           ]
@@ -15229,15 +15229,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 1,
-          "not_applied": 1,
+          "hand_written": 2,
+          "not_applied": 0,
           "not_in_play": 13
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 249,
-          "hand_written": 3,
-          "not_applied": 12,
+          "record": 260,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -15256,16 +15256,16 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 60,
+          "record": 62,
           "hand_written": 0,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 89,
-          "hand_written": 1,
-          "not_applied": 3,
+          "record": 91,
+          "hand_written": 2,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -15369,8 +15369,8 @@
             "name": "Fortification"
           },
           "name": "Fortification",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Noctilith Crown"
           ]
@@ -16306,8 +16306,8 @@
             "name": "MERCILESS PURSUIT"
           },
           "name": "MERCILESS PURSUIT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2ad33c3137c66047",
@@ -16328,8 +16328,8 @@
             "name": "SCREAMING DESCENT"
           },
           "name": "SCREAMING DESCENT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:64024a098eb4f87c",
@@ -16460,8 +16460,8 @@
             "name": "MORTAL THRALLS"
           },
           "name": "MORTAL THRALLS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:2a25d15f221003a8",
@@ -17344,8 +17344,8 @@
             "name": "Flying Horror"
           },
           "name": "Flying Horror",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Heretic Astartes Daemon Prince with wings"
           ]
@@ -17400,8 +17400,8 @@
             "name": "Chirurgeon"
           },
           "name": "Chirurgeon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fabius Bile"
           ]
@@ -17442,8 +17442,8 @@
             "name": "Guns Blazing"
           },
           "name": "Guns Blazing",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cypher"
           ]
@@ -18006,8 +18006,8 @@
             "name": "Malign Cover"
           },
           "name": "Malign Cover",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Noctilith Crown"
           ]
@@ -18247,8 +18247,8 @@
             "name": "Siege Shield"
           },
           "name": "Siege Shield",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaos Vindicator"
           ]
@@ -19564,8 +19564,8 @@
             "name": "Shadow Form"
           },
           "name": "Shadow Form",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Be'lakor"
           ]
@@ -19704,8 +19704,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -20393,8 +20393,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -20407,8 +20407,8 @@
             "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two."
           },
           "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -20547,8 +20547,8 @@
             "name": "Slashing Dive"
           },
           "name": "Slashing Dive",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Screamers"
           ]
@@ -20826,8 +20826,8 @@
             "name": "Delightful Agonies"
           },
           "name": "Delightful Agonies",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Syll'esske"
           ]
@@ -20868,8 +20868,8 @@
             "name": "Formless Horror"
           },
           "name": "Formless Horror",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Changeling"
           ]
@@ -21357,8 +21357,8 @@
             "name": "Falsehood"
           },
           "name": "Falsehood",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:80361325490f9d1a",
@@ -21379,8 +21379,8 @@
             "name": "Soul Link"
           },
           "name": "Soul Link",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:abc63024f6eea340",
@@ -31537,9 +31537,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 154,
+          "record": 161,
           "hand_written": 1,
-          "not_applied": 7,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -32256,8 +32256,8 @@
             "name": "Shadow Form"
           },
           "name": "Shadow Form",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Be'lakor"
           ]
@@ -32577,8 +32577,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blue Horrors"
           ]
@@ -33319,8 +33319,8 @@
             "name": "Split"
           },
           "name": "Split",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -33333,8 +33333,8 @@
             "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two."
           },
           "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Pink Horrors"
           ]
@@ -33486,8 +33486,8 @@
             "name": "Slashing Dive"
           },
           "name": "Slashing Dive",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Screamers"
           ]
@@ -33765,8 +33765,8 @@
             "name": "Delightful Agonies"
           },
           "name": "Delightful Agonies",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Syll'esske"
           ]
@@ -33822,8 +33822,8 @@
             "name": "Formless Horror"
           },
           "name": "Formless Horror",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Changeling"
           ]
@@ -37712,9 +37712,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 20,
+          "record": 22,
           "hand_written": 1,
-          "not_applied": 75,
+          "not_applied": 73,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -39815,8 +39815,8 @@
             "name": "Parasitic Infection"
           },
           "name": "Parasitic Infection",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Parasite of Mortrex"
           ]
@@ -39843,8 +39843,8 @@
             "name": "Aerial Seeding"
           },
           "name": "Aerial Seeding",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyrannocyte"
           ]
@@ -143745,16 +143745,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 7,
+          "record": 8,
           "hand_written": 2,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 76,
+          "record": 81,
           "hand_written": 1,
-          "not_applied": 6,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -143766,23 +143766,23 @@
         },
         "detachment_rule": {
           "engine": 3,
-          "record": 10,
+          "record": 11,
           "hand_written": 3,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 33,
+          "record": 34,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 44,
+          "record": 50,
           "hand_written": 1,
-          "not_applied": 6,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -143960,8 +143960,8 @@
             "name": "Floating Death"
           },
           "name": "Floating Death",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Spore Mines",
             "Mucolid Spores",
@@ -144166,8 +144166,8 @@
             "name": "Surprise Assault"
           },
           "name": "Surprise Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:741333e968881e1d",
@@ -144452,8 +144452,8 @@
             "name": "IMPERATIVE DOMINANCE"
           },
           "name": "IMPERATIVE DOMINANCE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6f9fd09e6521c9b6",
@@ -144518,8 +144518,8 @@
             "name": "SYNAPTIC GOADING"
           },
           "name": "SYNAPTIC GOADING",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:eb542c0294d65607",
@@ -144540,8 +144540,8 @@
             "name": "UNENDING WAVES"
           },
           "name": "UNENDING WAVES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fe9a9cdea264a671",
@@ -144672,8 +144672,8 @@
             "name": "TUNNEL NETWORK"
           },
           "name": "TUNNEL NETWORK",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6b19aae380c74523",
@@ -144705,8 +144705,8 @@
             "name": "REPLENISHING SWARMS"
           },
           "name": "REPLENISHING SWARMS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f3d48526969a6a52",
@@ -144760,8 +144760,8 @@
             "name": "CATALYTIC BIOFORTIFICATION"
           },
           "name": "CATALYTIC BIOFORTIFICATION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5f78dd012003930f",
@@ -145530,8 +145530,8 @@
             "name": "Parasitic Infection"
           },
           "name": "Parasitic Infection",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Parasite of Mortrex"
           ]
@@ -145642,8 +145642,8 @@
             "name": "Seed Spore Mines"
           },
           "name": "Seed Spore Mines",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Biovores"
           ]
@@ -145726,8 +145726,8 @@
             "name": "Aerial Seeding"
           },
           "name": "Aerial Seeding",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tyrannocyte"
           ]
@@ -145740,8 +145740,8 @@
             "name": "Spore Mine Cysts"
           },
           "name": "Spore Mine Cysts",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Harpy"
           ]
@@ -145796,8 +145796,8 @@
             "name": "Seed Mucolids"
           },
           "name": "Seed Mucolids",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sporocyst"
           ]
@@ -146330,8 +146330,8 @@
             "name": "Psychostatic Disruption (Aura)"
           },
           "name": "Psychostatic Disruption (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:610d5e8c2351a330",

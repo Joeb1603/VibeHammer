@@ -1440,7 +1440,8 @@ class D146_Corrections(unittest.TestCase):
 
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
-        self.assertEqual(len(shipped.items), 134)   # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more
+        # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more; M168b (D-175): the Horrors' model types
+        self.assertEqual(len(shipped.items), 136)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
@@ -1558,6 +1559,78 @@ TOWERING = ("When mustering your army, if your Army Faction is **^^Adeptus Titan
             "Rules step. In the Select Warlord step, select one **^^Adeptus Titanicus^^** model from your army to be "
             "your **^^Warlord^^**, even though that model does not have the **^^Character^^** keyword. Your army has the "
             "Take and Hold force disposition.")
+
+
+class D175_AddedModelTypes(unittest.TestCase):
+    """M168b (D-175): add_model_types: model types a rule adds in play (Split's Blue and Brimstone Horrors), missing
+    from BSData's datasheet, added to the converted datasheet with their weapons (and wargear where it has list
+    building)."""
+    ADDED = {"name": "Imp", "min": 0, "max": 0, "stats": {"M": 6, "T": 3, "Sv": 7, "InSv": 4, "W": 1, "Ld": 8, "OC": 1},
+             "base": {"shape": "round", "diameter_mm": 25.0}, "default_weapons": ["Flame"], "weapon_options": ["Flame"]}
+    FLAME = {"type": "ranged", "profiles": [{"name": "Flame", "range_in": 18, "A": 2, "skill": 5, "S": 2, "AP": -1,
+                                             "D": 1, "abilities": ["Pistol", "Psychic"]}]}
+
+    def quiet(self):
+        return contextlib.redirect_stderr(io.StringIO())
+
+    def value(self, **kw):
+        return {"model_types": [dict(self.ADDED)], "weapons": {"Flame": self.FLAME}, **kw}
+
+    def test_the_form_is_checked(self):
+        for expect, value in ((["Hero"], {"model_types": []}),
+                              ("Hero", self.value()),
+                              (["Hero"], {"model_types": [{**self.ADDED, "max": 1}]}),   # mustered: not a rule's
+                              (["Hero"], {"model_types": [{**self.ADDED, "stats": None}]}),
+                              (["Hero"], {**self.value(), "points": 5}),
+                              (["Hero"], self.value(wargear=[{"model_type": "Other"}]))):
+            with self.assertRaises(ValueError):
+                fb.Corrections({"corrections": [correction("add_model_types", "hero", expect, value)]})
+        fb.Corrections({"corrections": [correction("add_model_types", "hero", ["Hero"], self.value())]})
+
+    def test_model_types_and_weapons_are_added_after_bsdatas(self):
+        out, _ = convert(hero(weapon_entry("w1", "Sword")))
+        out.pop("list_building", None)   # a datasheet without list building: no wargear needed
+        c = fb.Corrections({"corrections": [correction("add_model_types", "hero", ["Hero"],
+                                                       self.value(weapons={"Flame": self.FLAME, "Sword": {}}))]})
+        fb.correct_datasheet(c, "hero", out)
+        self.assertEqual(c.status["hero"], {"status": "applied"})
+        self.assertEqual([m["name"] for m in out["model_types"]], ["Hero", "Imp"])
+        self.assertEqual(out["model_types"][1], self.ADDED)
+        self.assertEqual(out["weapons"]["Flame"], self.FLAME)
+        self.assertNotEqual(out["weapons"]["Sword"], {})   # BSData's own weapon kept
+        rows = {r["id"]: r for r in c.report("add_model_types")}
+        self.assertEqual(rows["hero"]["status"], "applied")
+        md = "\n".join(fb.corrections_markdown(c.report("add_model_types")))
+        self.assertIn('| ["Hero", "Imp"] |', md)
+        self.assertNotIn("Pistol", md)   # the model types by name, not their data
+
+    def test_wargear_is_added_where_the_datasheet_has_list_building(self):
+        out, _ = convert(hero(weapon_entry("w1", "Sword")))
+        self.assertIn("list_building", out)
+        c = fb.Corrections({"corrections": [correction("add_model_types", "hero", ["Hero"], self.value())]})
+        with self.assertRaises(ValueError):   # no "wargear" for a datasheet with list building
+            fb.correct_datasheet(c, "hero", copy.deepcopy(out))
+        imp = {"model_type": "Imp", "fixed": ["Flame"], "slots": [], "limits": []}
+        c = fb.Corrections({"corrections": [correction("add_model_types", "hero", ["Hero"], self.value(wargear=[imp]))]})
+        fb.correct_datasheet(c, "hero", out)
+        self.assertEqual([w["model_type"] for w in out["list_building"]["wargear"]], ["Hero", "Imp"])
+
+    def test_a_stale_correction_is_not_applied(self):
+        out, _ = convert(hero(weapon_entry("w1", "Sword")))
+        before = copy.deepcopy(out)
+        c = fb.Corrections({"corrections": [correction("add_model_types", "hero", ["Hero", "Imp"], self.value())]})
+        with self.quiet() as err:
+            fb.correct_datasheet(c, "hero", out)
+        self.assertEqual(out, before)
+        self.assertEqual(c.status["hero"], {"status": "stale", "found": ["Hero"]})
+        self.assertIn("stale, not applied", err.getvalue())
+
+    def test_the_horrors_corrections_are_shipped(self):
+        c = fb.shipped_corrections()
+        pink = c.find("add_model_types", "e7b8-aa40-6da7-778e")
+        blue = c.find("add_model_types", "b795-b936-ad61-e407")
+        self.assertEqual([m["name"] for m in pink["value"]["model_types"]], ["Blue Horror", "Brimstone Horror"])
+        self.assertEqual([m["name"] for m in blue["value"]["model_types"]], ["Brimstone Horror"])
 
 
 class D146_ToweringExample(unittest.TestCase):
