@@ -99,6 +99,343 @@ std::string not_lost_text(const std::vector<const core::DamageResult*>& results)
     return "; Feel No Pain rolled for " + std::to_string(damage) + " wound(s), " + std::to_string(lost) + " lost";
 }
 
+std::string body(const core::GameEvent& e);
+
+// The second half of the events (MSVC refuses an if-else chain nested more than 128 deep, C1061).
+template <typename T>
+std::string later_body(const T& x) {
+    if constexpr (std::is_same_v<T, ev::DeadlyDemiseNotResolved>) {
+        return "The deadly demise of " + model(x.model) + " of " + unit(x.unit) +
+               " is not resolved: a side has no models left (the game ends, D-007)";
+    } else if constexpr (std::is_same_v<T, ev::UnreadableAbility>) {
+        return unit(x.unit) + "'s \"" + x.text + "\" can't be read, so it is not applied";
+    } else if constexpr (std::is_same_v<T, ev::PreBattleStarted>) {
+        // M106 (D-108): "Resolve Pre-battle Abilities: Side A resolves first, then the sides alternate".
+        return "Resolve Pre-battle Abilities: " + side(x.first) +
+               " resolves first, then the sides alternate (scout moves)";
+    } else if constexpr (std::is_same_v<T, ev::ScoutMoveSkipped>) {
+        return side(x.side) + " makes no scout move with " + unit(x.unit);  // 24.31 (D-108)
+    } else if constexpr (std::is_same_v<T, ev::AttachedPartDestroyed>) {
+        // M107 (D-109): "The Chaos Lord leading Legionaries 1 is destroyed (19.04)".
+        return x.bodyguard ? "Every " + x.name + " model of " + unit(x.unit) + " is destroyed (19.04)"
+                           : "The " + x.name + " of " + unit(x.unit) + " is destroyed (19.04)";
+    } else if constexpr (std::is_same_v<T, ev::ActionStarted>) {
+        // M108 (D-110): "unit 1 starts the action Test Beacon: it can't shoot or charge this turn".
+        return unit(x.unit) + " starts the action " + x.name +
+               ": until the end of the turn it is not eligible to shoot or declare a charge";
+    } else if constexpr (std::is_same_v<T, ev::ActionCompleted>) {
+        return unit(x.unit) + " completes the action " + x.name;  // 16.01
+    } else if constexpr (std::is_same_v<T, ev::ActionNotCompleted>) {
+        // "unit 1 does not complete the action Test Beacon (16.01: unit 1 made a move (Normal))".
+        return unit(x.unit) + " does not complete the action " + x.name + " (" + x.reason + ")";
+    } else if constexpr (std::is_same_v<T, ev::ObjectiveSecured>) {
+        // M109 (D-111): "Side A secures Centre (Test Hold: unit 1 is controlling it)".
+        return side(x.side) + " secures " + x.name + " (" + x.rule_name + ": " + unit(x.unit) +
+               " is controlling it); it stays under " + side(x.side) +
+               "'s control until the opponent's level of control is greater at the end of a phase";
+    } else if constexpr (std::is_same_v<T, ev::SecuredObjectiveLost>) {
+        // M109 (D-111): "Centre is no longer secured by Side A (Side B's level of control is greater, OC 3 to 1)".
+        const std::size_t w = core::side_index(x.side);
+        return x.name + " is no longer secured by " + side(x.side) + " (" + side(core::opponent(x.side)) +
+               "'s level of control is greater, OC " + std::to_string(x.levels[1 - w]) + " to " +
+               std::to_string(x.levels[w]) + ")";
+    } else if constexpr (std::is_same_v<T, ev::UnitArrived>) {
+        // M110 (D-112): "Side A's unit 3 arrives from strategic reserves (ingress move, Deep Strike)".
+        return side(x.side) + "'s " + unit(x.unit) + " arrives from strategic reserves (ingress move" +
+               (x.deep_strike ? ", by Deep Strike" : "") + ")";
+    } else if constexpr (std::is_same_v<T, ev::ScoutsSetUp>) {
+        return side(x.side) + " sets up " + unit(x.unit) +
+               " from strategic reserves wholly within its deployment zone (Scouts)";  // 24.31 (D-112)
+    } else if constexpr (std::is_same_v<T, ev::ReservesDestroyed>) {
+        if (x.final_turn) {
+            // M114 (D-116): app 20.01.02.
+            return side(x.side) + "'s " + unit(x.unit) +
+                   " is in strategic reserves at the end of the battle's final turn, so it is destroyed";
+        }
+        return side(x.side) + "'s " + unit(x.unit) +
+               " has not arrived from strategic reserves by the end of battle round 3, so it is destroyed";
+    } else if constexpr (std::is_same_v<T, ev::UnitEmbarked>) {
+        // M111 (D-113): "Side A's unit 3 embarks within unit 1 (it is no longer on the battlefield)".
+        return side(x.side) + "'s " + unit(x.unit) + " embarks within " + unit(x.transport) +
+               " (it is no longer on the battlefield)";
+    } else if constexpr (std::is_same_v<T, ev::DisembarkStarted>) {
+        if (x.mode == core::DisembarkMode::Emergency) {
+            return unit(x.transport) + " is destroyed with " + unit(x.unit) +
+                   " embarked within it: it must make an emergency disembark move (hazard rolls, then set up "
+                   "wholly within 6\")";
+        }
+        return unit(x.unit) + " makes a disembark move from " + unit(x.transport) + ": " +
+               std::string(core::disembark_mode_name(x.mode)) + " Disembark" +
+               (x.mode == core::DisembarkMode::Combat ? " (a hazard roll per model, set up within 6\")"
+                                                      : " (set up wholly within 3\")");
+    } else if constexpr (std::is_same_v<T, ev::UnitDisembarked>) {
+        std::string out = side(x.side) + "'s " + unit(x.unit) + " disembarks from " + unit(x.transport) + " (" +
+                          std::string(core::disembark_mode_name(x.mode)) +
+                          (x.mode == core::DisembarkMode::Emergency ? " disembark move)" : " Disembark)");
+        if (!x.destroyed.empty()) {
+            out += "; " + std::to_string(x.destroyed.size()) + " model" + (x.destroyed.size() == 1 ? "" : "s") +
+                   " could not be set up and " + (x.destroyed.size() == 1 ? "is" : "are") + " destroyed";
+        }
+        if (x.battle_shocked) out += "; it is battle-shocked";
+        if (x.mode == core::DisembarkMode::Tactical) return out + "; it now makes a normal or advance move";
+        return out + "; it is not eligible to declare a charge this turn";
+    } else if constexpr (std::is_same_v<T, ev::DisembarkCancelled>) {
+        return unit(x.unit) + " can't be set up, so it stays embarked within " + unit(x.transport) +
+               " (it has not been selected to move)";
+    } else if constexpr (std::is_same_v<T, ev::FiringDeckWeapons>) {
+        // M111 (D-113): "unit 1 fires 2 weapons from its Firing Deck (Bolt Rifle of model 2, ...)".
+        std::string out = unit(x.transport) + " resolves its Firing Deck: ";
+        if (x.weapons.empty()) {
+            out += "no weapon selected";
+        } else {
+            out += "it has ";
+            for (std::size_t i = 0; i < x.weapons.size(); ++i) {
+                if (i > 0) out += ", ";
+                out += x.weapons[i] + " (" + model(x.models[i]) + ")";
+            }
+            out += " for its attacks";
+        }
+        std::string units;
+        for (const core::UnitId u : x.units) units += (units.empty() ? "" : ", ") + unit(u);
+        return out + "; " + units + " can't shoot this turn";
+    } else if constexpr (std::is_same_v<T, ev::EpicChallengeAccepted>) {
+        // M112 (D-114): "Epic Challenge: model 12 of unit 3 has [PRECISION] on its melee weapons this phase".
+        return "Epic Challenge: " + model(x.model) + " of " + unit(x.unit) +
+               " has [PRECISION] on its melee weapons this phase";
+    } else if constexpr (std::is_same_v<T, ev::SmokescreenDeployed>) {
+        // M112 (D-114): "Smokescreen: unit 2, and units not fully visible behind it, have cover this phase".
+        return "Smokescreen: " + unit(x.unit) + ", and any unit of its army an attacking model can't fully see "
+               "because of it, has the benefit of cover this phase";
+    } else if constexpr (std::is_same_v<T, ev::TakeToTheSkiesDeclared>) {
+        // M113 (D-115): "unit 3 takes to the skies for its Normal move (2" less; through models and terrain)".
+        const std::string move = std::string(core::move_type_name(x.move_type)) + " move";
+        if (!x.take) return unit(x.unit) + " stays on the ground for its " + move;
+        return unit(x.unit) + " takes to the skies for its " + move +
+               (x.hover ? " (Hover: no distance lost; through models and terrain)"
+                        : " (2\" less; through models and terrain)");
+    } else if constexpr (std::is_same_v<T, ev::SurgeMoveTriggered>) {
+        // M113 (D-115): "Test Surge: unit 2 can make a surge move (unit 1 has shot)".
+        return x.rule_name + ": " + unit(x.unit) + " can make a surge move (" + unit(x.attacker) + " has shot)";
+    } else if constexpr (std::is_same_v<T, ev::SurgeMoveNotAllowed>) {
+        return unit(x.unit) + " can't make its surge move: " + x.reason;
+    } else if constexpr (std::is_same_v<T, ev::SurgeMoveDeclined>) {
+        return unit(x.unit) + " makes no surge move";
+    } else if constexpr (std::is_same_v<T, ev::SurgeMoveStarted>) {
+        return unit(x.unit) + " makes a surge move; the surge target is " + unit(x.target);
+    } else if constexpr (std::is_same_v<T, ev::SurgeRolled>) {
+        // M113 (D-115): "Surge move distance (D6+2): 4+2 = 6"" / "kept from earlier" (D-005).
+        if (x.reused) return "Surge move distance: " + std::to_string(x.distance_in) + "\" (kept from earlier, D-005)";
+        if (x.faces.empty()) return "Surge move distance: " + std::to_string(x.distance_in) + "\"";
+        return "Surge move distance (" + x.expression + "): " + ints(x.faces) + " -> " +
+               std::to_string(x.distance_in) + "\"";
+    } else if constexpr (std::is_same_v<T, ev::MobileDeclared>) {
+        // M115 (D-117): "unit 1 gains MOBILE for its Normal move (Super-Heavy Walker)".
+        return unit(x.unit) + (x.gain ? " gains" : " doesn't gain") + " MOBILE for its " +
+               std::string(core::move_type_name(x.move_type)) + " move (Super-Heavy Walker)";
+    } else if constexpr (std::is_same_v<T, ev::MobileRolled>) {
+        // M160 (D-166, M2): a record's roll after its move passed a taller terrain feature.
+        return (x.rule.empty() ? std::string("Super-Heavy Walker") : x.rule) + " roll for " + unit(x.unit) +
+               ": " + std::to_string(x.roll) + (x.battle_shocked ? " -> battle-shocked" : " -> not battle-shocked");
+    } else if constexpr (std::is_same_v<T, ev::AircraftPlacedInReserves>) {
+        // M114 (D-116): "Side B's unit 4 (AIRCRAFT) returns to strategic reserves at the end of its opponent's
+        // turn".
+        return side(x.side) + "'s " + unit(x.unit) +
+               " (AIRCRAFT) returns to strategic reserves at the end of its opponent's turn";
+    } else if constexpr (std::is_same_v<T, ev::TagAdded>) {
+        // M119 (D-121): "Side A: objective 2 is consecrated" / "unit 4 is condemned until the start of Side A's
+        // next turn".
+        return side(x.tag.owner) + ": " + subject(x.tag.subject) + " is " + x.tag.name + lifetime(x.tag);
+    } else if constexpr (std::is_same_v<T, ev::TagRemoved>) {
+        return side(x.tag.owner) + ": " + subject(x.tag.subject) + " is no longer " + x.tag.name +
+               (x.expired ? " (its time is up)" : "");
+    } else if constexpr (std::is_same_v<T, ev::OperationMarkerPlaced>) {
+        // M119 (D-121): "Side B places an operation marker within range of objective 3".
+        return side(x.marker.owner) + " places an operation marker " + marker_place(x.marker.place);
+    } else if constexpr (std::is_same_v<T, ev::OperationMarkerRemoved>) {
+        return side(x.marker.owner) + "'s operation marker " + marker_place(x.marker.place) +
+               " is removed from the battlefield";
+    } else if constexpr (std::is_same_v<T, ev::MissionVpScored>) {
+        // M121 (D-123): "Side A scores 3 VP for Battlefield Dominance (block 2, row 1: 1 counted; 15 VP from
+        // cards)", with the VP over a cap.
+        std::string s = side(x.side) + " scores " + std::to_string(x.vp) + " VP for " + x.card_name + " (block " +
+                        std::to_string(x.block + 1) + ", row " + std::to_string(x.row + 1) + ": " +
+                        std::to_string(x.count) + " counted; " + std::to_string(x.total) + " VP from cards)";
+        if (x.ignored > 0) s += "; " + std::to_string(x.ignored) + " VP over a cap are ignored";
+        return s;
+    } else if constexpr (std::is_same_v<T, ev::CardItemsSelected>) {
+        // M122 (D-124): "Side A selects 2 for Punishment (rule 1, for unit 4): 7, 9".
+        std::string s = side(x.side) + " selects " + std::to_string(x.items.size()) + " for " + x.card_name +
+                        " (rule " + std::to_string(x.rule + 1) +
+                        (x.unit ? ", for unit " + std::to_string(x.unit->v) : std::string()) + ")";
+        for (std::size_t i = 0; i < x.items.size(); ++i) s += (i == 0 ? ": " : ", ") + std::to_string(x.items[i]);
+        return s;
+    } else if constexpr (std::is_same_v<T, ev::RollOffRolled>) {
+        // M126 (D-128): "Side A rolls 4 in the roll-off for the first turn".
+        return side(x.side) + " rolls " + std::to_string(x.roll) + " in the roll-off for " +
+               (x.purpose == core::RollOffPurpose::FirstTurn ? "the first turn" : "Attacker and Defender");
+    } else if constexpr (std::is_same_v<T, ev::RollOffResolved>) {
+        // M126 (D-128): "Side B wins the roll-off for the first turn (2 to 5)", or "... is a tie (3 to 3): both
+        // roll again".
+        const std::string what =
+            x.purpose == core::RollOffPurpose::FirstTurn ? "the first turn" : "Attacker and Defender";
+        const std::string score = "(" + std::to_string(x.rolls[0]) + " to " + std::to_string(x.rolls[1]) + ")";
+        if (!x.winner) return "The roll-off for " + what + " is a tie " + score + ": both roll again";
+        return side(*x.winner) + " wins the roll-off for " + what + " " + score +
+               (x.purpose == core::RollOffPurpose::FirstTurn ? " and takes the first turn" : std::string());
+    } else if constexpr (std::is_same_v<T, ev::SecondaryMissionsChosen>) {
+        return side(x.side) + " has chosen their secondary missions";  // M127 (D-129): secretly
+    } else if constexpr (std::is_same_v<T, ev::SecondaryMissionsRevealed>) {
+        std::string s = "Secondary missions revealed:";
+        for (const core::Side sd : {core::Side::A, core::Side::B}) {
+            const std::size_t i = core::side_index(sd);
+            s += " " + side(sd) + " " +
+                 (x.modes[i] == core::SecondaryMode::Fixed ? std::string("Fixed") : std::string("Tactical"));
+            for (std::size_t k = 0; k < x.fixed[i].size(); ++k) s += (k == 0 ? " (" : ", ") + x.fixed[i][k];
+            if (!x.fixed[i].empty()) s += ")";
+            s += sd == core::Side::A ? ";" : "";
+        }
+        return s;
+    } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDrawn>) {
+        return side(x.side) + " draws the secondary mission " + x.card;
+    } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDiscarded>) {
+        switch (x.why) {
+            case core::SecondaryDiscard::WhenDrawn: return side(x.side) + " discards " + x.card + " (WHEN DRAWN)";
+            case core::SecondaryDiscard::ShuffledBack:
+                return side(x.side) + " will shuffle " + x.card + " back into their deck (WHEN DRAWN)";
+            case core::SecondaryDiscard::Swap:
+                return side(x.side) + " spends 1CP to discard " + x.card + " (" + std::to_string(x.cp) + " CP left)";
+            case core::SecondaryDiscard::EndOfTurn:
+                return side(x.side) + " discards " + x.card + " (" + std::to_string(x.cp) + " CP)";
+        }
+        return side(x.side) + " discards " + x.card;
+    } else if constexpr (std::is_same_v<T, ev::SecondaryMissionAchieved>) {
+        return side(x.side) + " achieves " + x.card + ": " + std::to_string(x.vp) + " VP";
+    } else if constexpr (std::is_same_v<T, ev::AttackerChosen>) {
+        // M126 (D-128): "Side A decides: Side B is the Attacker, Side A the Defender".
+        return side(x.chooser) + " decides: " + side(x.attacker) + " is the Attacker, " +
+               side(core::opponent(x.attacker)) + " the Defender";
+    } else if constexpr (std::is_same_v<T, ev::RollChangedByRule>) {
+        // M147 (D-149): "Veterans of the Long War re-rolls (Wound): 1 -> 5, 1 -> 3; Wound rolls ...", or
+        // "Stand-in sets (Hit): 3 -> 6; Hit rolls ...".
+        std::string rules;
+        for (std::size_t i = 0; i < x.rules.size(); ++i) rules += (i == 0 ? "" : ", ") + x.rules[i];
+        std::string changed;
+        for (const std::size_t d : x.dice) {
+            if (d >= x.before.size() || d >= x.after.size()) continue;
+            changed += (changed.empty() ? "" : ", ") + std::to_string(x.before[d]) + " -> " +
+                       std::to_string(x.after[d]);
+        }
+        return (rules.empty() ? std::string("A rule") : rules) + (x.set_to ? " sets (" : " re-rolls (") +
+               std::string(core::roll_kind_name(x.roll)) + "): " + changed + "; " +
+               std::visit([](const auto& r) { return body(core::GameEvent{r}); }, x.result);
+    } else if constexpr (std::is_same_v<T, ev::RuleUsed>) {
+        // M148 (D-150): "Side A uses Dark Pacts (unit 3)".
+        return side(x.side) + " uses " + x.rule + (x.unit ? " (" + unit(*x.unit) + ")" : std::string());
+    } else if constexpr (std::is_same_v<T, ev::RuleOptionChosen>) {
+        return x.rule + (x.unit ? " (" + unit(*x.unit) + ")" : std::string()) + ": " +
+               (x.label.empty() ? "option " + std::to_string(x.option + 1) : x.label);
+    } else if constexpr (std::is_same_v<T, ev::RuleUnitsSelected>) {
+        std::string us;
+        for (const core::UnitId u : x.units) us += (us.empty() ? "" : ", ") + unit(u);
+        return side(x.side) + " selects " + us + " (" + x.rule +
+               (x.as.empty() ? std::string() : ": " + x.as) + ")";
+    } else if constexpr (std::is_same_v<T, ev::RuleTestTaken>) {
+        // M148 (D-150): "Dark Pacts: unit 3's Leadership test: 4+2 = 6 vs 6+, passed".
+        std::string dice = std::to_string(x.roll.roll.dice[0]) + "+" + std::to_string(x.roll.roll.dice[1]);
+        if (x.roll.third_die) dice += "+" + std::to_string(*x.roll.third_die);
+        if (x.roll.modifier != 0) dice += (x.roll.modifier > 0 ? "+" : "") + std::to_string(x.roll.modifier);
+        return x.rule + ": " + unit(x.unit) + "'s " + (x.battle_shock ? "Battle-shock" : "Leadership") +
+               " test: " + dice + " = " + std::to_string(x.roll.total()) + " vs " +
+               std::to_string(x.roll.target) + "+, " + (x.roll.success ? "passed" : "failed") +
+               (x.becomes_battle_shocked ? " (battle-shocked)" : "");
+    } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
+        std::string dice;
+        for (const int d : x.dice) dice += (dice.empty() ? "" : ", ") + std::to_string(d);
+        // M149 (D-151): "FLESHY CURSE: rolled 3 (row 2 of its table)", "ENDLESS SWARM: rolled 2 -> up to 4
+        // models return to unit 5", "INFERNAL VIGOUR: rolled 6 -> 4 wounds healed on unit 2".
+        if (x.row) return x.rule + ": rolled " + dice + " (row " + std::to_string(*x.row + 1) + " of its table)";
+        // M150 (D-152): "SKULKING HORRORS: rolled 4 -> a Normal move of up to 4\"".
+        if (x.move_in > 0) {
+            return x.rule + ": rolled " + dice + " -> a Normal move of up to " + std::to_string(x.move_in) + "\"" +
+                   (x.unit ? " for " + unit(*x.unit) : std::string());
+        }
+        if (x.heal > 0) {
+            return x.rule + ": rolled " + dice + " -> " +
+                   (x.return_models ? "up to " + std::to_string(x.heal) + " model(s) return"
+                                    : std::to_string(x.heal) + " wound(s) healed") +
+                   (x.unit ? std::string(x.return_models ? " to " : " on ") + unit(*x.unit) : std::string());
+        }
+        if (x.on > 0) {
+            return x.rule + ": rolled " + dice + " (" + std::to_string(x.on) + "+ " +
+                   (x.success ? "succeeds)" : "fails)");
+        }
+        return x.rule + ": " + dice + " -> " + std::to_string(x.mortal_wounds) + " mortal wound(s)" +
+               (x.unit ? " on " + unit(*x.unit) : std::string());
+    } else if constexpr (std::is_same_v<T, ev::ModelHealed>) {
+        // M149 (D-151): "INFERNAL VIGOUR: model 4 of unit 2 heals 1 wound (3 W left)" (app 02.02.04).
+        return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " heals 1 wound (" +
+               std::to_string(x.wounds_remaining) + " W left)";
+    } else if constexpr (std::is_same_v<T, ev::UnitRedeployed>) {
+        // M150 (D-152): app 03.02.03.
+        if (x.returned) return unit(x.unit) + " had no legal place and returns where it was (D-152)";
+        return unit(x.unit) + (x.reserves ? " is redeployed into strategic reserves"
+                                          : " is removed from the battlefield to be redeployed");
+    } else if constexpr (std::is_same_v<T, ev::FightOnDeathRolled>) {
+        // M151 (D-153): "DEATH FRENZY: model 4 of unit 2 is destroyed: D6 -> 5 (4+): it fights before it is
+        // removed" (app 05.04.05).
+        return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " is destroyed: D6 -> " +
+               std::to_string(x.roll) + " (" + std::to_string(x.on) + "+): " +
+               (x.stays ? "it fights with its unit before it is removed" : "it is removed");
+    } else if constexpr (std::is_same_v<T, ev::FightingDeadRemoved>) {
+        // M151 (D-153): app 05.04.05.
+        return model(x.model) + " of " + unit(x.unit) + " has fought and is removed from play (05.04.05)";
+    } else if constexpr (std::is_same_v<T, ev::UnitPlacedInReserves>) {
+        // M160 (D-166, R1): "WARP PORTALS: Side A's unit 4 is removed from the battlefield and placed into
+        // strategic reserves".
+        return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) +
+               " is removed from the battlefield and placed into strategic reserves";
+    } else if constexpr (std::is_same_v<T, ev::ModelReturned>) {
+        // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
+        return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +
+               " (" + std::to_string(x.wounds_remaining) + " W)";
+    } else if constexpr (std::is_same_v<T, ev::UnitAddedToArmy>) {
+        // M168b (D-175): "SEED SPORE MINES: Side A adds unit 9 to its army (in strategic reserves)".
+        return x.rule + ": " + side(x.side) + " adds " + unit(x.unit) + " to its army" +
+               (x.reserves ? " (in strategic reserves)" : "");
+    } else if constexpr (std::is_same_v<T, ev::UnitSetUpByRule>) {
+        return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) + " is set up on the battlefield";
+    } else if constexpr (std::is_same_v<T, ev::MarkerChanged>) {
+        // "SURPRISE ASSAULT: Side B places a Tunnel Marker" / "... Side B's Tunnel Marker is removed (unit 4 ended
+        // a move near it)".
+        if (!x.removed) return x.rule + ": " + side(x.side) + " places a " + x.name;
+        return x.rule + ": " + side(x.side) + "'s " + x.name + " is removed" +
+               (x.by ? " (" + unit(*x.by) + " ended a move near it)" : std::string());
+    } else if constexpr (std::is_same_v<T, ev::ModelAdded>) {
+        return x.rule + ": a " + x.type + " (" + model(x.model) + ") is added to " + unit(x.unit);
+    } else if constexpr (std::is_same_v<T, ev::ModelSetBackUp>) {
+        return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " rolled " + std::to_string(x.roll) +
+               " (" + std::to_string(x.on) + "+ needed): " +
+               (x.set_up ? "set back up with its full wounds" : "not set back up");
+    } else if constexpr (std::is_same_v<T, ev::DatasheetChanged>) {
+        return x.rule + ": " + unit(x.unit) + " now uses the " + x.to + " datasheet instead of " + x.from;
+    } else if constexpr (std::is_same_v<T, ev::ArrivalDenied>) {
+        return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) +
+               " goes back into strategic reserves and cannot arrive this turn";
+    } else if constexpr (std::is_same_v<T, ev::AttacksDropped>) {
+        return x.rule + ": " + unit(x.attacker) + " cannot target " + unit(x.target) +
+               " this phase; its attacks at it are not made";
+    } else if constexpr (std::is_same_v<T, ev::AbilitiesCopied>) {
+        if (x.restored) return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " has its own abilities again";
+        return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " has the datasheet abilities of " +
+               (x.from ? model(*x.from) : std::string("the selected model")) + " instead of its own";
+    } else if constexpr (std::is_same_v<T, ev::LeaderAttached>) {
+        return x.rule + ": " + unit(x.leader) + " is set up and attaches to " + unit(x.bodyguard) +
+               " as its Leader (19.01)";
+    } else {
+        static_assert(sizeof(T) == 0, "unhandled event");
+    }
+}
+
 std::string body(const core::GameEvent& e) {
     return std::visit(
         [](const auto& x) -> std::string {
@@ -454,335 +791,8 @@ std::string body(const core::GameEvent& e) {
                              characteristic_roll_text(x.x, x.rolls[i]);
                 }
                 return "Deadly demise mortal wounds (" + core::to_string(x.x) + ", one roll per unit): " + rolls;
-            } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseNotResolved>) {
-                return "The deadly demise of " + model(x.model) + " of " + unit(x.unit) +
-                       " is not resolved: a side has no models left (the game ends, D-007)";
-            } else if constexpr (std::is_same_v<T, ev::UnreadableAbility>) {
-                return unit(x.unit) + "'s \"" + x.text + "\" can't be read, so it is not applied";
-            } else if constexpr (std::is_same_v<T, ev::PreBattleStarted>) {
-                // M106 (D-108): "Resolve Pre-battle Abilities: Side A resolves first, then the sides alternate".
-                return "Resolve Pre-battle Abilities: " + side(x.first) +
-                       " resolves first, then the sides alternate (scout moves)";
-            } else if constexpr (std::is_same_v<T, ev::ScoutMoveSkipped>) {
-                return side(x.side) + " makes no scout move with " + unit(x.unit);  // 24.31 (D-108)
-            } else if constexpr (std::is_same_v<T, ev::AttachedPartDestroyed>) {
-                // M107 (D-109): "The Chaos Lord leading Legionaries 1 is destroyed (19.04)".
-                return x.bodyguard ? "Every " + x.name + " model of " + unit(x.unit) + " is destroyed (19.04)"
-                                   : "The " + x.name + " of " + unit(x.unit) + " is destroyed (19.04)";
-            } else if constexpr (std::is_same_v<T, ev::ActionStarted>) {
-                // M108 (D-110): "unit 1 starts the action Test Beacon: it can't shoot or charge this turn".
-                return unit(x.unit) + " starts the action " + x.name +
-                       ": until the end of the turn it is not eligible to shoot or declare a charge";
-            } else if constexpr (std::is_same_v<T, ev::ActionCompleted>) {
-                return unit(x.unit) + " completes the action " + x.name;  // 16.01
-            } else if constexpr (std::is_same_v<T, ev::ActionNotCompleted>) {
-                // "unit 1 does not complete the action Test Beacon (16.01: unit 1 made a move (Normal))".
-                return unit(x.unit) + " does not complete the action " + x.name + " (" + x.reason + ")";
-            } else if constexpr (std::is_same_v<T, ev::ObjectiveSecured>) {
-                // M109 (D-111): "Side A secures Centre (Test Hold: unit 1 is controlling it)".
-                return side(x.side) + " secures " + x.name + " (" + x.rule_name + ": " + unit(x.unit) +
-                       " is controlling it); it stays under " + side(x.side) +
-                       "'s control until the opponent's level of control is greater at the end of a phase";
-            } else if constexpr (std::is_same_v<T, ev::SecuredObjectiveLost>) {
-                // M109 (D-111): "Centre is no longer secured by Side A (Side B's level of control is greater, OC 3 to 1)".
-                const std::size_t w = core::side_index(x.side);
-                return x.name + " is no longer secured by " + side(x.side) + " (" + side(core::opponent(x.side)) +
-                       "'s level of control is greater, OC " + std::to_string(x.levels[1 - w]) + " to " +
-                       std::to_string(x.levels[w]) + ")";
-            } else if constexpr (std::is_same_v<T, ev::UnitArrived>) {
-                // M110 (D-112): "Side A's unit 3 arrives from strategic reserves (ingress move, Deep Strike)".
-                return side(x.side) + "'s " + unit(x.unit) + " arrives from strategic reserves (ingress move" +
-                       (x.deep_strike ? ", by Deep Strike" : "") + ")";
-            } else if constexpr (std::is_same_v<T, ev::ScoutsSetUp>) {
-                return side(x.side) + " sets up " + unit(x.unit) +
-                       " from strategic reserves wholly within its deployment zone (Scouts)";  // 24.31 (D-112)
-            } else if constexpr (std::is_same_v<T, ev::ReservesDestroyed>) {
-                if (x.final_turn) {
-                    // M114 (D-116): app 20.01.02.
-                    return side(x.side) + "'s " + unit(x.unit) +
-                           " is in strategic reserves at the end of the battle's final turn, so it is destroyed";
-                }
-                return side(x.side) + "'s " + unit(x.unit) +
-                       " has not arrived from strategic reserves by the end of battle round 3, so it is destroyed";
-            } else if constexpr (std::is_same_v<T, ev::UnitEmbarked>) {
-                // M111 (D-113): "Side A's unit 3 embarks within unit 1 (it is no longer on the battlefield)".
-                return side(x.side) + "'s " + unit(x.unit) + " embarks within " + unit(x.transport) +
-                       " (it is no longer on the battlefield)";
-            } else if constexpr (std::is_same_v<T, ev::DisembarkStarted>) {
-                if (x.mode == core::DisembarkMode::Emergency) {
-                    return unit(x.transport) + " is destroyed with " + unit(x.unit) +
-                           " embarked within it: it must make an emergency disembark move (hazard rolls, then set up "
-                           "wholly within 6\")";
-                }
-                return unit(x.unit) + " makes a disembark move from " + unit(x.transport) + ": " +
-                       std::string(core::disembark_mode_name(x.mode)) + " Disembark" +
-                       (x.mode == core::DisembarkMode::Combat ? " (a hazard roll per model, set up within 6\")"
-                                                              : " (set up wholly within 3\")");
-            } else if constexpr (std::is_same_v<T, ev::UnitDisembarked>) {
-                std::string out = side(x.side) + "'s " + unit(x.unit) + " disembarks from " + unit(x.transport) + " (" +
-                                  std::string(core::disembark_mode_name(x.mode)) +
-                                  (x.mode == core::DisembarkMode::Emergency ? " disembark move)" : " Disembark)");
-                if (!x.destroyed.empty()) {
-                    out += "; " + std::to_string(x.destroyed.size()) + " model" + (x.destroyed.size() == 1 ? "" : "s") +
-                           " could not be set up and " + (x.destroyed.size() == 1 ? "is" : "are") + " destroyed";
-                }
-                if (x.battle_shocked) out += "; it is battle-shocked";
-                if (x.mode == core::DisembarkMode::Tactical) return out + "; it now makes a normal or advance move";
-                return out + "; it is not eligible to declare a charge this turn";
-            } else if constexpr (std::is_same_v<T, ev::DisembarkCancelled>) {
-                return unit(x.unit) + " can't be set up, so it stays embarked within " + unit(x.transport) +
-                       " (it has not been selected to move)";
-            } else if constexpr (std::is_same_v<T, ev::FiringDeckWeapons>) {
-                // M111 (D-113): "unit 1 fires 2 weapons from its Firing Deck (Bolt Rifle of model 2, ...)".
-                std::string out = unit(x.transport) + " resolves its Firing Deck: ";
-                if (x.weapons.empty()) {
-                    out += "no weapon selected";
-                } else {
-                    out += "it has ";
-                    for (std::size_t i = 0; i < x.weapons.size(); ++i) {
-                        if (i > 0) out += ", ";
-                        out += x.weapons[i] + " (" + model(x.models[i]) + ")";
-                    }
-                    out += " for its attacks";
-                }
-                std::string units;
-                for (const core::UnitId u : x.units) units += (units.empty() ? "" : ", ") + unit(u);
-                return out + "; " + units + " can't shoot this turn";
-            } else if constexpr (std::is_same_v<T, ev::EpicChallengeAccepted>) {
-                // M112 (D-114): "Epic Challenge: model 12 of unit 3 has [PRECISION] on its melee weapons this phase".
-                return "Epic Challenge: " + model(x.model) + " of " + unit(x.unit) +
-                       " has [PRECISION] on its melee weapons this phase";
-            } else if constexpr (std::is_same_v<T, ev::SmokescreenDeployed>) {
-                // M112 (D-114): "Smokescreen: unit 2, and units not fully visible behind it, have cover this phase".
-                return "Smokescreen: " + unit(x.unit) + ", and any unit of its army an attacking model can't fully see "
-                       "because of it, has the benefit of cover this phase";
-            } else if constexpr (std::is_same_v<T, ev::TakeToTheSkiesDeclared>) {
-                // M113 (D-115): "unit 3 takes to the skies for its Normal move (2" less; through models and terrain)".
-                const std::string move = std::string(core::move_type_name(x.move_type)) + " move";
-                if (!x.take) return unit(x.unit) + " stays on the ground for its " + move;
-                return unit(x.unit) + " takes to the skies for its " + move +
-                       (x.hover ? " (Hover: no distance lost; through models and terrain)"
-                                : " (2\" less; through models and terrain)");
-            } else if constexpr (std::is_same_v<T, ev::SurgeMoveTriggered>) {
-                // M113 (D-115): "Test Surge: unit 2 can make a surge move (unit 1 has shot)".
-                return x.rule_name + ": " + unit(x.unit) + " can make a surge move (" + unit(x.attacker) + " has shot)";
-            } else if constexpr (std::is_same_v<T, ev::SurgeMoveNotAllowed>) {
-                return unit(x.unit) + " can't make its surge move: " + x.reason;
-            } else if constexpr (std::is_same_v<T, ev::SurgeMoveDeclined>) {
-                return unit(x.unit) + " makes no surge move";
-            } else if constexpr (std::is_same_v<T, ev::SurgeMoveStarted>) {
-                return unit(x.unit) + " makes a surge move; the surge target is " + unit(x.target);
-            } else if constexpr (std::is_same_v<T, ev::SurgeRolled>) {
-                // M113 (D-115): "Surge move distance (D6+2): 4+2 = 6"" / "kept from earlier" (D-005).
-                if (x.reused) return "Surge move distance: " + std::to_string(x.distance_in) + "\" (kept from earlier, D-005)";
-                if (x.faces.empty()) return "Surge move distance: " + std::to_string(x.distance_in) + "\"";
-                return "Surge move distance (" + x.expression + "): " + ints(x.faces) + " -> " +
-                       std::to_string(x.distance_in) + "\"";
-            } else if constexpr (std::is_same_v<T, ev::MobileDeclared>) {
-                // M115 (D-117): "unit 1 gains MOBILE for its Normal move (Super-Heavy Walker)".
-                return unit(x.unit) + (x.gain ? " gains" : " doesn't gain") + " MOBILE for its " +
-                       std::string(core::move_type_name(x.move_type)) + " move (Super-Heavy Walker)";
-            } else if constexpr (std::is_same_v<T, ev::MobileRolled>) {
-                // M160 (D-166, M2): a record's roll after its move passed a taller terrain feature.
-                return (x.rule.empty() ? std::string("Super-Heavy Walker") : x.rule) + " roll for " + unit(x.unit) +
-                       ": " + std::to_string(x.roll) + (x.battle_shocked ? " -> battle-shocked" : " -> not battle-shocked");
-            } else if constexpr (std::is_same_v<T, ev::AircraftPlacedInReserves>) {
-                // M114 (D-116): "Side B's unit 4 (AIRCRAFT) returns to strategic reserves at the end of its opponent's
-                // turn".
-                return side(x.side) + "'s " + unit(x.unit) +
-                       " (AIRCRAFT) returns to strategic reserves at the end of its opponent's turn";
-            } else if constexpr (std::is_same_v<T, ev::TagAdded>) {
-                // M119 (D-121): "Side A: objective 2 is consecrated" / "unit 4 is condemned until the start of Side A's
-                // next turn".
-                return side(x.tag.owner) + ": " + subject(x.tag.subject) + " is " + x.tag.name + lifetime(x.tag);
-            } else if constexpr (std::is_same_v<T, ev::TagRemoved>) {
-                return side(x.tag.owner) + ": " + subject(x.tag.subject) + " is no longer " + x.tag.name +
-                       (x.expired ? " (its time is up)" : "");
-            } else if constexpr (std::is_same_v<T, ev::OperationMarkerPlaced>) {
-                // M119 (D-121): "Side B places an operation marker within range of objective 3".
-                return side(x.marker.owner) + " places an operation marker " + marker_place(x.marker.place);
-            } else if constexpr (std::is_same_v<T, ev::OperationMarkerRemoved>) {
-                return side(x.marker.owner) + "'s operation marker " + marker_place(x.marker.place) +
-                       " is removed from the battlefield";
-            } else if constexpr (std::is_same_v<T, ev::MissionVpScored>) {
-                // M121 (D-123): "Side A scores 3 VP for Battlefield Dominance (block 2, row 1: 1 counted; 15 VP from
-                // cards)", with the VP over a cap.
-                std::string s = side(x.side) + " scores " + std::to_string(x.vp) + " VP for " + x.card_name + " (block " +
-                                std::to_string(x.block + 1) + ", row " + std::to_string(x.row + 1) + ": " +
-                                std::to_string(x.count) + " counted; " + std::to_string(x.total) + " VP from cards)";
-                if (x.ignored > 0) s += "; " + std::to_string(x.ignored) + " VP over a cap are ignored";
-                return s;
-            } else if constexpr (std::is_same_v<T, ev::CardItemsSelected>) {
-                // M122 (D-124): "Side A selects 2 for Punishment (rule 1, for unit 4): 7, 9".
-                std::string s = side(x.side) + " selects " + std::to_string(x.items.size()) + " for " + x.card_name +
-                                " (rule " + std::to_string(x.rule + 1) +
-                                (x.unit ? ", for unit " + std::to_string(x.unit->v) : std::string()) + ")";
-                for (std::size_t i = 0; i < x.items.size(); ++i) s += (i == 0 ? ": " : ", ") + std::to_string(x.items[i]);
-                return s;
-            } else if constexpr (std::is_same_v<T, ev::RollOffRolled>) {
-                // M126 (D-128): "Side A rolls 4 in the roll-off for the first turn".
-                return side(x.side) + " rolls " + std::to_string(x.roll) + " in the roll-off for " +
-                       (x.purpose == core::RollOffPurpose::FirstTurn ? "the first turn" : "Attacker and Defender");
-            } else if constexpr (std::is_same_v<T, ev::RollOffResolved>) {
-                // M126 (D-128): "Side B wins the roll-off for the first turn (2 to 5)", or "... is a tie (3 to 3): both
-                // roll again".
-                const std::string what =
-                    x.purpose == core::RollOffPurpose::FirstTurn ? "the first turn" : "Attacker and Defender";
-                const std::string score = "(" + std::to_string(x.rolls[0]) + " to " + std::to_string(x.rolls[1]) + ")";
-                if (!x.winner) return "The roll-off for " + what + " is a tie " + score + ": both roll again";
-                return side(*x.winner) + " wins the roll-off for " + what + " " + score +
-                       (x.purpose == core::RollOffPurpose::FirstTurn ? " and takes the first turn" : std::string());
-            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionsChosen>) {
-                return side(x.side) + " has chosen their secondary missions";  // M127 (D-129): secretly
-            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionsRevealed>) {
-                std::string s = "Secondary missions revealed:";
-                for (const core::Side sd : {core::Side::A, core::Side::B}) {
-                    const std::size_t i = core::side_index(sd);
-                    s += " " + side(sd) + " " +
-                         (x.modes[i] == core::SecondaryMode::Fixed ? std::string("Fixed") : std::string("Tactical"));
-                    for (std::size_t k = 0; k < x.fixed[i].size(); ++k) s += (k == 0 ? " (" : ", ") + x.fixed[i][k];
-                    if (!x.fixed[i].empty()) s += ")";
-                    s += sd == core::Side::A ? ";" : "";
-                }
-                return s;
-            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDrawn>) {
-                return side(x.side) + " draws the secondary mission " + x.card;
-            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDiscarded>) {
-                switch (x.why) {
-                    case core::SecondaryDiscard::WhenDrawn: return side(x.side) + " discards " + x.card + " (WHEN DRAWN)";
-                    case core::SecondaryDiscard::ShuffledBack:
-                        return side(x.side) + " will shuffle " + x.card + " back into their deck (WHEN DRAWN)";
-                    case core::SecondaryDiscard::Swap:
-                        return side(x.side) + " spends 1CP to discard " + x.card + " (" + std::to_string(x.cp) + " CP left)";
-                    case core::SecondaryDiscard::EndOfTurn:
-                        return side(x.side) + " discards " + x.card + " (" + std::to_string(x.cp) + " CP)";
-                }
-                return side(x.side) + " discards " + x.card;
-            } else if constexpr (std::is_same_v<T, ev::SecondaryMissionAchieved>) {
-                return side(x.side) + " achieves " + x.card + ": " + std::to_string(x.vp) + " VP";
-            } else if constexpr (std::is_same_v<T, ev::AttackerChosen>) {
-                // M126 (D-128): "Side A decides: Side B is the Attacker, Side A the Defender".
-                return side(x.chooser) + " decides: " + side(x.attacker) + " is the Attacker, " +
-                       side(core::opponent(x.attacker)) + " the Defender";
-            } else if constexpr (std::is_same_v<T, ev::RollChangedByRule>) {
-                // M147 (D-149): "Veterans of the Long War re-rolls (Wound): 1 -> 5, 1 -> 3; Wound rolls ...", or
-                // "Stand-in sets (Hit): 3 -> 6; Hit rolls ...".
-                std::string rules;
-                for (std::size_t i = 0; i < x.rules.size(); ++i) rules += (i == 0 ? "" : ", ") + x.rules[i];
-                std::string changed;
-                for (const std::size_t d : x.dice) {
-                    if (d >= x.before.size() || d >= x.after.size()) continue;
-                    changed += (changed.empty() ? "" : ", ") + std::to_string(x.before[d]) + " -> " +
-                               std::to_string(x.after[d]);
-                }
-                return (rules.empty() ? std::string("A rule") : rules) + (x.set_to ? " sets (" : " re-rolls (") +
-                       std::string(core::roll_kind_name(x.roll)) + "): " + changed + "; " +
-                       std::visit([](const auto& r) { return body(core::GameEvent{r}); }, x.result);
-            } else if constexpr (std::is_same_v<T, ev::RuleUsed>) {
-                // M148 (D-150): "Side A uses Dark Pacts (unit 3)".
-                return side(x.side) + " uses " + x.rule + (x.unit ? " (" + unit(*x.unit) + ")" : std::string());
-            } else if constexpr (std::is_same_v<T, ev::RuleOptionChosen>) {
-                return x.rule + (x.unit ? " (" + unit(*x.unit) + ")" : std::string()) + ": " +
-                       (x.label.empty() ? "option " + std::to_string(x.option + 1) : x.label);
-            } else if constexpr (std::is_same_v<T, ev::RuleUnitsSelected>) {
-                std::string us;
-                for (const core::UnitId u : x.units) us += (us.empty() ? "" : ", ") + unit(u);
-                return side(x.side) + " selects " + us + " (" + x.rule +
-                       (x.as.empty() ? std::string() : ": " + x.as) + ")";
-            } else if constexpr (std::is_same_v<T, ev::RuleTestTaken>) {
-                // M148 (D-150): "Dark Pacts: unit 3's Leadership test: 4+2 = 6 vs 6+, passed".
-                std::string dice = std::to_string(x.roll.roll.dice[0]) + "+" + std::to_string(x.roll.roll.dice[1]);
-                if (x.roll.third_die) dice += "+" + std::to_string(*x.roll.third_die);
-                if (x.roll.modifier != 0) dice += (x.roll.modifier > 0 ? "+" : "") + std::to_string(x.roll.modifier);
-                return x.rule + ": " + unit(x.unit) + "'s " + (x.battle_shock ? "Battle-shock" : "Leadership") +
-                       " test: " + dice + " = " + std::to_string(x.roll.total()) + " vs " +
-                       std::to_string(x.roll.target) + "+, " + (x.roll.success ? "passed" : "failed") +
-                       (x.becomes_battle_shocked ? " (battle-shocked)" : "");
-            } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
-                std::string dice;
-                for (const int d : x.dice) dice += (dice.empty() ? "" : ", ") + std::to_string(d);
-                // M149 (D-151): "FLESHY CURSE: rolled 3 (row 2 of its table)", "ENDLESS SWARM: rolled 2 -> up to 4
-                // models return to unit 5", "INFERNAL VIGOUR: rolled 6 -> 4 wounds healed on unit 2".
-                if (x.row) return x.rule + ": rolled " + dice + " (row " + std::to_string(*x.row + 1) + " of its table)";
-                // M150 (D-152): "SKULKING HORRORS: rolled 4 -> a Normal move of up to 4\"".
-                if (x.move_in > 0) {
-                    return x.rule + ": rolled " + dice + " -> a Normal move of up to " + std::to_string(x.move_in) + "\"" +
-                           (x.unit ? " for " + unit(*x.unit) : std::string());
-                }
-                if (x.heal > 0) {
-                    return x.rule + ": rolled " + dice + " -> " +
-                           (x.return_models ? "up to " + std::to_string(x.heal) + " model(s) return"
-                                            : std::to_string(x.heal) + " wound(s) healed") +
-                           (x.unit ? std::string(x.return_models ? " to " : " on ") + unit(*x.unit) : std::string());
-                }
-                if (x.on > 0) {
-                    return x.rule + ": rolled " + dice + " (" + std::to_string(x.on) + "+ " +
-                           (x.success ? "succeeds)" : "fails)");
-                }
-                return x.rule + ": " + dice + " -> " + std::to_string(x.mortal_wounds) + " mortal wound(s)" +
-                       (x.unit ? " on " + unit(*x.unit) : std::string());
-            } else if constexpr (std::is_same_v<T, ev::ModelHealed>) {
-                // M149 (D-151): "INFERNAL VIGOUR: model 4 of unit 2 heals 1 wound (3 W left)" (app 02.02.04).
-                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " heals 1 wound (" +
-                       std::to_string(x.wounds_remaining) + " W left)";
-            } else if constexpr (std::is_same_v<T, ev::UnitRedeployed>) {
-                // M150 (D-152): app 03.02.03.
-                if (x.returned) return unit(x.unit) + " had no legal place and returns where it was (D-152)";
-                return unit(x.unit) + (x.reserves ? " is redeployed into strategic reserves"
-                                                  : " is removed from the battlefield to be redeployed");
-            } else if constexpr (std::is_same_v<T, ev::FightOnDeathRolled>) {
-                // M151 (D-153): "DEATH FRENZY: model 4 of unit 2 is destroyed: D6 -> 5 (4+): it fights before it is
-                // removed" (app 05.04.05).
-                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " is destroyed: D6 -> " +
-                       std::to_string(x.roll) + " (" + std::to_string(x.on) + "+): " +
-                       (x.stays ? "it fights with its unit before it is removed" : "it is removed");
-            } else if constexpr (std::is_same_v<T, ev::FightingDeadRemoved>) {
-                // M151 (D-153): app 05.04.05.
-                return model(x.model) + " of " + unit(x.unit) + " has fought and is removed from play (05.04.05)";
-            } else if constexpr (std::is_same_v<T, ev::UnitPlacedInReserves>) {
-                // M160 (D-166, R1): "WARP PORTALS: Side A's unit 4 is removed from the battlefield and placed into
-                // strategic reserves".
-                return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) +
-                       " is removed from the battlefield and placed into strategic reserves";
-            } else if constexpr (std::is_same_v<T, ev::ModelReturned>) {
-                // M149 (D-151): "ENDLESS SWARM: model 9 returns to unit 5 (1 W)" / "... is revived in unit 5 (1 W)".
-                return x.rule + ": " + model(x.model) + (x.revived ? " is revived in " : " returns to ") + unit(x.unit) +
-                       " (" + std::to_string(x.wounds_remaining) + " W)";
-            } else if constexpr (std::is_same_v<T, ev::UnitAddedToArmy>) {
-                // M168b (D-175): "SEED SPORE MINES: Side A adds unit 9 to its army (in strategic reserves)".
-                return x.rule + ": " + side(x.side) + " adds " + unit(x.unit) + " to its army" +
-                       (x.reserves ? " (in strategic reserves)" : "");
-            } else if constexpr (std::is_same_v<T, ev::UnitSetUpByRule>) {
-                return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) + " is set up on the battlefield";
-            } else if constexpr (std::is_same_v<T, ev::MarkerChanged>) {
-                // "SURPRISE ASSAULT: Side B places a Tunnel Marker" / "... Side B's Tunnel Marker is removed (unit 4 ended
-                // a move near it)".
-                if (!x.removed) return x.rule + ": " + side(x.side) + " places a " + x.name;
-                return x.rule + ": " + side(x.side) + "'s " + x.name + " is removed" +
-                       (x.by ? " (" + unit(*x.by) + " ended a move near it)" : std::string());
-            } else if constexpr (std::is_same_v<T, ev::ModelAdded>) {
-                return x.rule + ": a " + x.type + " (" + model(x.model) + ") is added to " + unit(x.unit);
-            } else if constexpr (std::is_same_v<T, ev::ModelSetBackUp>) {
-                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " rolled " + std::to_string(x.roll) +
-                       " (" + std::to_string(x.on) + "+ needed): " +
-                       (x.set_up ? "set back up with its full wounds" : "not set back up");
-            } else if constexpr (std::is_same_v<T, ev::DatasheetChanged>) {
-                return x.rule + ": " + unit(x.unit) + " now uses the " + x.to + " datasheet instead of " + x.from;
-            } else if constexpr (std::is_same_v<T, ev::ArrivalDenied>) {
-                return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) +
-                       " goes back into strategic reserves and cannot arrive this turn";
-            } else if constexpr (std::is_same_v<T, ev::AttacksDropped>) {
-                return x.rule + ": " + unit(x.attacker) + " cannot target " + unit(x.target) +
-                       " this phase; its attacks at it are not made";
-            } else if constexpr (std::is_same_v<T, ev::AbilitiesCopied>) {
-                if (x.restored) return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " has its own abilities again";
-                return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " has the datasheet abilities of " +
-                       (x.from ? model(*x.from) : std::string("the selected model")) + " instead of its own";
-            } else if constexpr (std::is_same_v<T, ev::LeaderAttached>) {
-                return x.rule + ": " + unit(x.leader) + " is set up and attaches to " + unit(x.bodyguard) +
-                       " as its Leader (19.01)";
             } else {
-                static_assert(sizeof(T) == 0, "unhandled event");
+                return later_body(x);
             }
         },
         e);

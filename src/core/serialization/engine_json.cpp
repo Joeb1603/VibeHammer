@@ -643,6 +643,323 @@ RerolledRoll rerolled_roll_from_json(const Json& j, std::string_view what) {
 
 }  // namespace
 
+namespace {
+
+// The second half of the events (MSVC refuses an if-else chain nested more than 128 deep, C1061).
+template <typename T>
+void later_event_to_json(Json& j, const T& e) {
+    if constexpr (std::is_same_v<T, AttackerChosen>) {
+        j["chooser"] = e.chooser;  // D-128
+        j["attacker"] = e.attacker;
+    } else if constexpr (std::is_same_v<T, SecondaryMissionsChosen>) {
+        j["side"] = e.side;  // D-129
+    } else if constexpr (std::is_same_v<T, SecondaryMissionsRevealed>) {
+        Json modes = Json::array();  // D-129
+        for (const SecondaryMode m : e.modes) modes.push_back(std::string(secondary_mode_name(m)));
+        j["modes"] = std::move(modes);
+        j["fixed"] = e.fixed;
+    } else if constexpr (std::is_same_v<T, SecondaryMissionDrawn>) {
+        j["side"] = e.side;  // D-129
+        j["card"] = e.card;
+    } else if constexpr (std::is_same_v<T, SecondaryMissionDiscarded>) {
+        j["side"] = e.side;  // D-129
+        j["card"] = e.card;
+        j["why"] = std::string(secondary_discard_name(e.why));
+        j["cp"] = e.cp;
+    } else if constexpr (std::is_same_v<T, SecondaryMissionAchieved>) {
+        j["side"] = e.side;  // D-129
+        j["card"] = e.card;
+        j["vp"] = e.vp;
+    } else if constexpr (std::is_same_v<T, RollChangedByRule>) {
+        j["roll"] = e.roll;  // D-149 (app 01.05.02, 01.05.08)
+        j["unit"] = e.unit;
+        j["rules"] = e.rules;
+        j["dice"] = e.dice;
+        j["before"] = e.before;
+        j["after"] = e.after;
+        if (e.set_to) j["set_to"] = *e.set_to;  // omitted for a re-roll
+        j["result"] = std::visit([](const auto& r) { return Json(GameEvent{r}); }, e.result);
+    } else if constexpr (std::is_same_v<T, RuleUsed>) {
+        j["name"] = e.rule;  // D-150 ("rule" is the event's rule number)
+        j["side"] = e.side;
+        if (e.unit) j["unit"] = *e.unit;
+    } else if constexpr (std::is_same_v<T, RuleOptionChosen>) {
+        j["name"] = e.rule;  // D-150
+        j["side"] = e.side;
+        if (e.unit) j["unit"] = *e.unit;
+        j["option"] = e.option;
+        if (!e.label.empty()) j["label"] = e.label;
+    } else if constexpr (std::is_same_v<T, RuleUnitsSelected>) {
+        j["name"] = e.rule;  // D-150
+        j["side"] = e.side;
+        if (!e.as.empty()) j["as"] = e.as;
+        j["units"] = e.units;
+    } else if constexpr (std::is_same_v<T, RuleTestTaken>) {
+        j["name"] = e.rule;  // D-150
+        j["unit"] = e.unit;
+        if (e.battle_shock) j["battle_shock"] = true;
+        j["roll"] = e.roll;
+        if (e.becomes_battle_shocked) j["becomes_battle_shocked"] = true;
+    } else if constexpr (std::is_same_v<T, RuleDiceRolled>) {
+        j["name"] = e.rule;  // D-150
+        j["side"] = e.side;
+        if (e.unit) j["unit"] = *e.unit;
+        j["dice"] = e.dice;
+        if (e.mortal_wounds != 0) j["mortal_wounds"] = e.mortal_wounds;
+        if (e.on != 0) j["on"] = e.on;
+        if (e.success) j["success"] = true;
+        if (e.row) j["row"] = *e.row;                          // D-151
+        if (e.heal != 0) j["heal"] = e.heal;                   // D-151
+        if (e.return_models) j["return_models"] = true;        // D-151
+        if (e.move_in != 0) j["move_in"] = e.move_in;          // D-152
+        if (e.modifier != 0) j["modifier"] = e.modifier;       // D-164
+    } else if constexpr (std::is_same_v<T, ModelHealed>) {
+        j["name"] = e.rule;  // D-151
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["wounds_remaining"] = e.wounds_remaining;
+    } else if constexpr (std::is_same_v<T, ModelReturned>) {
+        j["name"] = e.rule;  // D-151
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["position"] = e.position;
+        if (e.facing_deg != 0.0f) j["facing_deg"] = e.facing_deg;
+        j["wounds_remaining"] = e.wounds_remaining;
+        if (e.revived) j["revived"] = true;
+    } else if constexpr (std::is_same_v<T, FightOnDeathRolled>) {
+        j["name"] = e.rule;  // D-153 (app 05.04.05)
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["roll"] = e.roll;
+        j["on"] = e.on;
+        if (e.stays) j["stays"] = true;
+    } else if constexpr (std::is_same_v<T, FightingDeadRemoved>) {
+        j["unit"] = e.unit;  // D-153 (app 05.04.05)
+        j["model"] = e.model;
+    } else if constexpr (std::is_same_v<T, UnitPlacedInReserves>) {
+        j["unit"] = e.unit;  // D-166 (20.02)
+        j["side"] = e.side;
+        j["name"] = e.rule;
+    } else if constexpr (std::is_same_v<T, UnitAddedToArmy>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["side"] = e.side;
+        if (e.reserves) j["reserves"] = true;
+    } else if constexpr (std::is_same_v<T, UnitSetUpByRule>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["side"] = e.side;
+    } else if constexpr (std::is_same_v<T, MarkerChanged>) {
+        j["name"] = e.rule;  // D-175
+        j["side"] = e.side;
+        j["marker"] = e.name;
+        j["position"] = e.position;
+        if (e.removed) j["removed"] = true;
+        if (e.by) j["by"] = *e.by;
+    } else if constexpr (std::is_same_v<T, ModelAdded>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["type"] = e.type;
+        j["position"] = e.position;
+    } else if constexpr (std::is_same_v<T, ModelSetBackUp>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["roll"] = e.roll;
+        j["on"] = e.on;
+        if (e.set_up) {
+            j["set_up"] = true;
+            j["position"] = e.position;
+        }
+    } else if constexpr (std::is_same_v<T, DatasheetChanged>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["from"] = e.from;
+        j["to"] = e.to;
+    } else if constexpr (std::is_same_v<T, ArrivalDenied>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["side"] = e.side;
+    } else if constexpr (std::is_same_v<T, AttacksDropped>) {
+        j["name"] = e.rule;  // D-175
+        j["attacker"] = e.attacker;
+        j["target"] = e.target;
+    } else if constexpr (std::is_same_v<T, AbilitiesCopied>) {
+        j["name"] = e.rule;  // D-175
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        if (e.from) j["from"] = *e.from;
+        if (e.restored) j["restored"] = true;
+    } else if constexpr (std::is_same_v<T, LeaderAttached>) {
+        j["name"] = e.rule;  // D-175
+        j["leader"] = e.leader;
+        j["bodyguard"] = e.bodyguard;
+    } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
+        j["unit"] = e.unit;  // D-152 (app 03.02.03)
+        j["side"] = e.side;
+        if (e.reserves) j["reserves"] = true;
+        if (e.returned) j["returned"] = true;
+    } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
+        j["unit"] = e.unit;  // D-115 (21.03)
+        j["move_type"] = e.move_type;
+        j["take"] = e.take;
+        if (e.hover) j["hover"] = true;  // 24.17: omitted when false
+    } else if constexpr (std::is_same_v<T, SurgeMoveTriggered>) {
+        j["unit"] = e.unit;  // D-115 (21.01)
+        j["surge_rule"] = e.surge_rule;  // "rule" is the event's rule number
+        j["rule_name"] = e.rule_name;
+        j["attacker"] = e.attacker;
+    } else if constexpr (std::is_same_v<T, SurgeMoveNotAllowed>) {
+        j["unit"] = e.unit;  // D-115 (21.02)
+        j["reason"] = e.reason;
+    } else if constexpr (std::is_same_v<T, SurgeMoveDeclined>) {
+        j["unit"] = e.unit;  // D-115 (21.01)
+    } else if constexpr (std::is_same_v<T, SurgeMoveStarted>) {
+        j["unit"] = e.unit;  // D-115 (21.02)
+        j["target"] = e.target;
+    } else if constexpr (std::is_same_v<T, SurgeRolled>) {
+        j["unit"] = e.unit;  // D-115 (21.02)
+        j["expression"] = e.expression;
+        j["faces"] = e.faces;
+        j["distance_in"] = e.distance_in;
+        if (e.reused) j["reused"] = true;  // D-005: omitted when false
+    } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
+        j["objective"] = e.objective;  // 14.02 (D-084)
+        j["name"] = e.name;
+        put_opt(j, "controller", e.controller);
+        j["levels"] = e.levels;
+    } else if constexpr (std::is_same_v<T, VictoryPointsScored>) {
+        j["side"] = e.side;  // D-084
+        j["objective"] = e.objective;
+        j["name"] = e.name;
+        j["vp"] = e.vp;
+        j["total"] = e.total;
+    } else if constexpr (std::is_same_v<T, AttacksRetargeted>) {
+        j["attacker"] = e.attacker;  // 04.03.03 (D-093)
+        j["retargets"] = e.retargets;
+        j["selections"] = e.selections;
+        j["first_batch"] = e.first_batch;
+        j["batches"] = e.batches;
+    } else if constexpr (std::is_same_v<T, DamageRolled>) {
+        j["attacker"] = e.attacker;  // 05.04 (D-069, D-096)
+        j["target"] = e.target;
+        j["model"] = e.model;
+        j["damage"] = e.damage;
+        j["roll"] = e.roll;
+    } else if constexpr (std::is_same_v<T, StratagemUsed>) {
+        j["side"] = e.side;  // 15.01 (D-096)
+        j["stratagem"] = e.stratagem;
+        j["unit"] = e.unit;
+        j["cost"] = e.cost;
+        j["cp_left"] = e.cp_left;
+        if (e.mode) j["mode"] = *e.mode;  // D-097: omitted when absent
+        if (!e.name.empty()) j["name"] = e.name;  // M149 (D-151): each omitted when empty
+        if (!e.also.empty()) j["also"] = e.also;
+        if (!e.discount.empty()) j["discount"] = e.discount;
+    } else if constexpr (std::is_same_v<T, DiceRerolled>) {
+        j["roll"] = e.roll;  // 15.02 (D-096)
+        j["unit"] = e.unit;
+        if (e.die) j["die"] = *e.die;  // omitted for a roll re-rolled in full
+        j["before"] = e.before;
+        j["after"] = e.after;
+        j["result"] = std::visit([](const auto& r) { return Json(GameEvent{r}); }, e.result);
+    } else if constexpr (std::is_same_v<T, BattleShockPassedAutomatically>) {
+        j["unit"] = e.unit;  // 15.04 (D-096)
+    } else if constexpr (std::is_same_v<T, ModelAndEnemySelected>) {
+        j["stratagem"] = e.stratagem;  // 15.05 / 15.06 (D-099)
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["enemy"] = e.enemy;
+    } else if constexpr (std::is_same_v<T, StratagemDiceRolled>) {
+        j["stratagem"] = e.stratagem;  // 15.05 / 15.06 (D-099)
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+        j["enemy"] = e.enemy;
+        j["dice"] = e.dice;
+        j["enemy_mortal_wounds"] = e.enemy_mortal_wounds;
+        j["unit_mortal_wounds"] = e.unit_mortal_wounds;
+    } else if constexpr (std::is_same_v<T, PrecisionGroupSelected>) {
+        j["attacker"] = e.attacker;  // 24.28 (D-103)
+        j["target"] = e.target;
+        if (e.character) j["character"] = *e.character;
+    } else if constexpr (std::is_same_v<T, SustainedHitsRolled>) {
+        j["batch"] = e.batch;  // 24.36 (D-104)
+        j["x"] = e.x;
+        j["rolls"] = e.rolls;
+        j["sustained_hits"] = e.sustained_hits;
+    } else if constexpr (std::is_same_v<T, AutomaticWoundsChosen>) {
+        j["attacker"] = e.attacker;  // 24.23 (D-104)
+        j["batch"] = e.batch;
+        j["automatic"] = e.automatic;
+        j["critical_hits"] = e.critical_hits;
+    } else if constexpr (std::is_same_v<T, MeleeAttacksRolled>) {
+        j["unit"] = e.unit;  // 04.02 (D-104)
+        j["rolls"] = e.rolls;
+    } else if constexpr (std::is_same_v<T, DevastatingWoundsInflicted>) {
+        j["attacker"] = e.attacker;  // 24.10 (D-101)
+        j["target"] = e.target;
+        j["result"] = e.result;
+    } else if constexpr (std::is_same_v<T, FeelNoPainRolled>) {
+        j["unit"] = e.unit;  // 24.12 (D-106)
+        if (e.model) j["model"] = *e.model;
+        j["x"] = e.x;
+        j["dice"] = e.dice;
+    } else if constexpr (std::is_same_v<T, DeadlyDemiseRolled>) {
+        j["unit"] = e.unit;  // 24.08 (D-106)
+        j["model"] = e.model;
+        j["roll"] = e.roll;
+        j["units"] = e.units;
+    } else if constexpr (std::is_same_v<T, DeadlyDemiseSelected>) {
+        j["unit"] = e.unit;  // 24.02 (D-106)
+        j["model"] = e.model;
+        j["x"] = e.x;
+    } else if constexpr (std::is_same_v<T, DeadlyDemiseWoundsRolled>) {
+        j["unit"] = e.unit;  // 24.08 (D-106)
+        j["model"] = e.model;
+        j["x"] = e.x;
+        j["units"] = e.units;
+        j["rolls"] = e.rolls;
+    } else if constexpr (std::is_same_v<T, DeadlyDemiseNotResolved>) {
+        j["unit"] = e.unit;  // D-106
+        j["model"] = e.model;
+        j["units"] = e.units;
+    } else if constexpr (std::is_same_v<T, UnreadableAbility>) {
+        j["unit"] = e.unit;  // D-106
+        j["text"] = e.text;
+        j["rule"] = e.rule;
+    } else if constexpr (std::is_same_v<T, AttachedPartDestroyed>) {
+        j["unit"] = e.unit;  // D-109
+        j["name"] = e.name;
+        j["bodyguard"] = e.bodyguard;
+    } else if constexpr (std::is_same_v<T, ActionStarted> || std::is_same_v<T, ActionCompleted>) {
+        j["unit"] = e.unit;  // D-110 (16.01)
+        j["action"] = e.action;
+        j["name"] = e.name;
+    } else if constexpr (std::is_same_v<T, ActionNotCompleted>) {
+        j["unit"] = e.unit;  // D-110 (16.01, 01.07)
+        j["action"] = e.action;
+        j["name"] = e.name;
+        j["reason"] = e.reason;
+    } else if constexpr (std::is_same_v<T, ObjectiveSecured>) {
+        j["objective"] = e.objective;  // D-111 (14.03)
+        j["name"] = e.name;
+        j["side"] = e.side;
+        j["unit"] = e.unit;
+        j["secure_rule"] = e.rule;  // "rule" is the event's rule number
+        j["rule_name"] = e.rule_name;
+    } else if constexpr (std::is_same_v<T, SecuredObjectiveLost>) {
+        j["objective"] = e.objective;  // D-111 (14.03)
+        j["name"] = e.name;
+        j["side"] = e.side;
+        j["levels"] = e.levels;
+    } else {
+        static_assert(sizeof(T) == 0, "unhandled event");
+    }
+}
+
+}  // namespace
+
 void to_json(Json& j, const GameEvent& v) {
     j = Json{{"kind", std::string(event_name(v))}, {"rule", std::string(event_rule(v))}};
     std::visit(
@@ -866,313 +1183,8 @@ void to_json(Json& j, const GameEvent& v) {
                 j["purpose"] = std::string(roll_off_purpose_name(e.purpose));  // D-128
                 j["rolls"] = e.rolls;
                 if (e.winner) j["winner"] = *e.winner;  // omitted on a tie
-            } else if constexpr (std::is_same_v<T, AttackerChosen>) {
-                j["chooser"] = e.chooser;  // D-128
-                j["attacker"] = e.attacker;
-            } else if constexpr (std::is_same_v<T, SecondaryMissionsChosen>) {
-                j["side"] = e.side;  // D-129
-            } else if constexpr (std::is_same_v<T, SecondaryMissionsRevealed>) {
-                Json modes = Json::array();  // D-129
-                for (const SecondaryMode m : e.modes) modes.push_back(std::string(secondary_mode_name(m)));
-                j["modes"] = std::move(modes);
-                j["fixed"] = e.fixed;
-            } else if constexpr (std::is_same_v<T, SecondaryMissionDrawn>) {
-                j["side"] = e.side;  // D-129
-                j["card"] = e.card;
-            } else if constexpr (std::is_same_v<T, SecondaryMissionDiscarded>) {
-                j["side"] = e.side;  // D-129
-                j["card"] = e.card;
-                j["why"] = std::string(secondary_discard_name(e.why));
-                j["cp"] = e.cp;
-            } else if constexpr (std::is_same_v<T, SecondaryMissionAchieved>) {
-                j["side"] = e.side;  // D-129
-                j["card"] = e.card;
-                j["vp"] = e.vp;
-            } else if constexpr (std::is_same_v<T, RollChangedByRule>) {
-                j["roll"] = e.roll;  // D-149 (app 01.05.02, 01.05.08)
-                j["unit"] = e.unit;
-                j["rules"] = e.rules;
-                j["dice"] = e.dice;
-                j["before"] = e.before;
-                j["after"] = e.after;
-                if (e.set_to) j["set_to"] = *e.set_to;  // omitted for a re-roll
-                j["result"] = std::visit([](const auto& r) { return Json(GameEvent{r}); }, e.result);
-            } else if constexpr (std::is_same_v<T, RuleUsed>) {
-                j["name"] = e.rule;  // D-150 ("rule" is the event's rule number)
-                j["side"] = e.side;
-                if (e.unit) j["unit"] = *e.unit;
-            } else if constexpr (std::is_same_v<T, RuleOptionChosen>) {
-                j["name"] = e.rule;  // D-150
-                j["side"] = e.side;
-                if (e.unit) j["unit"] = *e.unit;
-                j["option"] = e.option;
-                if (!e.label.empty()) j["label"] = e.label;
-            } else if constexpr (std::is_same_v<T, RuleUnitsSelected>) {
-                j["name"] = e.rule;  // D-150
-                j["side"] = e.side;
-                if (!e.as.empty()) j["as"] = e.as;
-                j["units"] = e.units;
-            } else if constexpr (std::is_same_v<T, RuleTestTaken>) {
-                j["name"] = e.rule;  // D-150
-                j["unit"] = e.unit;
-                if (e.battle_shock) j["battle_shock"] = true;
-                j["roll"] = e.roll;
-                if (e.becomes_battle_shocked) j["becomes_battle_shocked"] = true;
-            } else if constexpr (std::is_same_v<T, RuleDiceRolled>) {
-                j["name"] = e.rule;  // D-150
-                j["side"] = e.side;
-                if (e.unit) j["unit"] = *e.unit;
-                j["dice"] = e.dice;
-                if (e.mortal_wounds != 0) j["mortal_wounds"] = e.mortal_wounds;
-                if (e.on != 0) j["on"] = e.on;
-                if (e.success) j["success"] = true;
-                if (e.row) j["row"] = *e.row;                          // D-151
-                if (e.heal != 0) j["heal"] = e.heal;                   // D-151
-                if (e.return_models) j["return_models"] = true;        // D-151
-                if (e.move_in != 0) j["move_in"] = e.move_in;          // D-152
-                if (e.modifier != 0) j["modifier"] = e.modifier;       // D-164
-            } else if constexpr (std::is_same_v<T, ModelHealed>) {
-                j["name"] = e.rule;  // D-151
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["wounds_remaining"] = e.wounds_remaining;
-            } else if constexpr (std::is_same_v<T, ModelReturned>) {
-                j["name"] = e.rule;  // D-151
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["position"] = e.position;
-                if (e.facing_deg != 0.0f) j["facing_deg"] = e.facing_deg;
-                j["wounds_remaining"] = e.wounds_remaining;
-                if (e.revived) j["revived"] = true;
-            } else if constexpr (std::is_same_v<T, FightOnDeathRolled>) {
-                j["name"] = e.rule;  // D-153 (app 05.04.05)
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["roll"] = e.roll;
-                j["on"] = e.on;
-                if (e.stays) j["stays"] = true;
-            } else if constexpr (std::is_same_v<T, FightingDeadRemoved>) {
-                j["unit"] = e.unit;  // D-153 (app 05.04.05)
-                j["model"] = e.model;
-            } else if constexpr (std::is_same_v<T, UnitPlacedInReserves>) {
-                j["unit"] = e.unit;  // D-166 (20.02)
-                j["side"] = e.side;
-                j["name"] = e.rule;
-            } else if constexpr (std::is_same_v<T, UnitAddedToArmy>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["side"] = e.side;
-                if (e.reserves) j["reserves"] = true;
-            } else if constexpr (std::is_same_v<T, UnitSetUpByRule>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["side"] = e.side;
-            } else if constexpr (std::is_same_v<T, MarkerChanged>) {
-                j["name"] = e.rule;  // D-175
-                j["side"] = e.side;
-                j["marker"] = e.name;
-                j["position"] = e.position;
-                if (e.removed) j["removed"] = true;
-                if (e.by) j["by"] = *e.by;
-            } else if constexpr (std::is_same_v<T, ModelAdded>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["type"] = e.type;
-                j["position"] = e.position;
-            } else if constexpr (std::is_same_v<T, ModelSetBackUp>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["roll"] = e.roll;
-                j["on"] = e.on;
-                if (e.set_up) {
-                    j["set_up"] = true;
-                    j["position"] = e.position;
-                }
-            } else if constexpr (std::is_same_v<T, DatasheetChanged>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["from"] = e.from;
-                j["to"] = e.to;
-            } else if constexpr (std::is_same_v<T, ArrivalDenied>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["side"] = e.side;
-            } else if constexpr (std::is_same_v<T, AttacksDropped>) {
-                j["name"] = e.rule;  // D-175
-                j["attacker"] = e.attacker;
-                j["target"] = e.target;
-            } else if constexpr (std::is_same_v<T, AbilitiesCopied>) {
-                j["name"] = e.rule;  // D-175
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                if (e.from) j["from"] = *e.from;
-                if (e.restored) j["restored"] = true;
-            } else if constexpr (std::is_same_v<T, LeaderAttached>) {
-                j["name"] = e.rule;  // D-175
-                j["leader"] = e.leader;
-                j["bodyguard"] = e.bodyguard;
-            } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
-                j["unit"] = e.unit;  // D-152 (app 03.02.03)
-                j["side"] = e.side;
-                if (e.reserves) j["reserves"] = true;
-                if (e.returned) j["returned"] = true;
-            } else if constexpr (std::is_same_v<T, TakeToTheSkiesDeclared>) {
-                j["unit"] = e.unit;  // D-115 (21.03)
-                j["move_type"] = e.move_type;
-                j["take"] = e.take;
-                if (e.hover) j["hover"] = true;  // 24.17: omitted when false
-            } else if constexpr (std::is_same_v<T, SurgeMoveTriggered>) {
-                j["unit"] = e.unit;  // D-115 (21.01)
-                j["surge_rule"] = e.surge_rule;  // "rule" is the event's rule number
-                j["rule_name"] = e.rule_name;
-                j["attacker"] = e.attacker;
-            } else if constexpr (std::is_same_v<T, SurgeMoveNotAllowed>) {
-                j["unit"] = e.unit;  // D-115 (21.02)
-                j["reason"] = e.reason;
-            } else if constexpr (std::is_same_v<T, SurgeMoveDeclined>) {
-                j["unit"] = e.unit;  // D-115 (21.01)
-            } else if constexpr (std::is_same_v<T, SurgeMoveStarted>) {
-                j["unit"] = e.unit;  // D-115 (21.02)
-                j["target"] = e.target;
-            } else if constexpr (std::is_same_v<T, SurgeRolled>) {
-                j["unit"] = e.unit;  // D-115 (21.02)
-                j["expression"] = e.expression;
-                j["faces"] = e.faces;
-                j["distance_in"] = e.distance_in;
-                if (e.reused) j["reused"] = true;  // D-005: omitted when false
-            } else if constexpr (std::is_same_v<T, ObjectiveControlChanged>) {
-                j["objective"] = e.objective;  // 14.02 (D-084)
-                j["name"] = e.name;
-                put_opt(j, "controller", e.controller);
-                j["levels"] = e.levels;
-            } else if constexpr (std::is_same_v<T, VictoryPointsScored>) {
-                j["side"] = e.side;  // D-084
-                j["objective"] = e.objective;
-                j["name"] = e.name;
-                j["vp"] = e.vp;
-                j["total"] = e.total;
-            } else if constexpr (std::is_same_v<T, AttacksRetargeted>) {
-                j["attacker"] = e.attacker;  // 04.03.03 (D-093)
-                j["retargets"] = e.retargets;
-                j["selections"] = e.selections;
-                j["first_batch"] = e.first_batch;
-                j["batches"] = e.batches;
-            } else if constexpr (std::is_same_v<T, DamageRolled>) {
-                j["attacker"] = e.attacker;  // 05.04 (D-069, D-096)
-                j["target"] = e.target;
-                j["model"] = e.model;
-                j["damage"] = e.damage;
-                j["roll"] = e.roll;
-            } else if constexpr (std::is_same_v<T, StratagemUsed>) {
-                j["side"] = e.side;  // 15.01 (D-096)
-                j["stratagem"] = e.stratagem;
-                j["unit"] = e.unit;
-                j["cost"] = e.cost;
-                j["cp_left"] = e.cp_left;
-                if (e.mode) j["mode"] = *e.mode;  // D-097: omitted when absent
-                if (!e.name.empty()) j["name"] = e.name;  // M149 (D-151): each omitted when empty
-                if (!e.also.empty()) j["also"] = e.also;
-                if (!e.discount.empty()) j["discount"] = e.discount;
-            } else if constexpr (std::is_same_v<T, DiceRerolled>) {
-                j["roll"] = e.roll;  // 15.02 (D-096)
-                j["unit"] = e.unit;
-                if (e.die) j["die"] = *e.die;  // omitted for a roll re-rolled in full
-                j["before"] = e.before;
-                j["after"] = e.after;
-                j["result"] = std::visit([](const auto& r) { return Json(GameEvent{r}); }, e.result);
-            } else if constexpr (std::is_same_v<T, BattleShockPassedAutomatically>) {
-                j["unit"] = e.unit;  // 15.04 (D-096)
-            } else if constexpr (std::is_same_v<T, ModelAndEnemySelected>) {
-                j["stratagem"] = e.stratagem;  // 15.05 / 15.06 (D-099)
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["enemy"] = e.enemy;
-            } else if constexpr (std::is_same_v<T, StratagemDiceRolled>) {
-                j["stratagem"] = e.stratagem;  // 15.05 / 15.06 (D-099)
-                j["unit"] = e.unit;
-                j["model"] = e.model;
-                j["enemy"] = e.enemy;
-                j["dice"] = e.dice;
-                j["enemy_mortal_wounds"] = e.enemy_mortal_wounds;
-                j["unit_mortal_wounds"] = e.unit_mortal_wounds;
-            } else if constexpr (std::is_same_v<T, PrecisionGroupSelected>) {
-                j["attacker"] = e.attacker;  // 24.28 (D-103)
-                j["target"] = e.target;
-                if (e.character) j["character"] = *e.character;
-            } else if constexpr (std::is_same_v<T, SustainedHitsRolled>) {
-                j["batch"] = e.batch;  // 24.36 (D-104)
-                j["x"] = e.x;
-                j["rolls"] = e.rolls;
-                j["sustained_hits"] = e.sustained_hits;
-            } else if constexpr (std::is_same_v<T, AutomaticWoundsChosen>) {
-                j["attacker"] = e.attacker;  // 24.23 (D-104)
-                j["batch"] = e.batch;
-                j["automatic"] = e.automatic;
-                j["critical_hits"] = e.critical_hits;
-            } else if constexpr (std::is_same_v<T, MeleeAttacksRolled>) {
-                j["unit"] = e.unit;  // 04.02 (D-104)
-                j["rolls"] = e.rolls;
-            } else if constexpr (std::is_same_v<T, DevastatingWoundsInflicted>) {
-                j["attacker"] = e.attacker;  // 24.10 (D-101)
-                j["target"] = e.target;
-                j["result"] = e.result;
-            } else if constexpr (std::is_same_v<T, FeelNoPainRolled>) {
-                j["unit"] = e.unit;  // 24.12 (D-106)
-                if (e.model) j["model"] = *e.model;
-                j["x"] = e.x;
-                j["dice"] = e.dice;
-            } else if constexpr (std::is_same_v<T, DeadlyDemiseRolled>) {
-                j["unit"] = e.unit;  // 24.08 (D-106)
-                j["model"] = e.model;
-                j["roll"] = e.roll;
-                j["units"] = e.units;
-            } else if constexpr (std::is_same_v<T, DeadlyDemiseSelected>) {
-                j["unit"] = e.unit;  // 24.02 (D-106)
-                j["model"] = e.model;
-                j["x"] = e.x;
-            } else if constexpr (std::is_same_v<T, DeadlyDemiseWoundsRolled>) {
-                j["unit"] = e.unit;  // 24.08 (D-106)
-                j["model"] = e.model;
-                j["x"] = e.x;
-                j["units"] = e.units;
-                j["rolls"] = e.rolls;
-            } else if constexpr (std::is_same_v<T, DeadlyDemiseNotResolved>) {
-                j["unit"] = e.unit;  // D-106
-                j["model"] = e.model;
-                j["units"] = e.units;
-            } else if constexpr (std::is_same_v<T, UnreadableAbility>) {
-                j["unit"] = e.unit;  // D-106
-                j["text"] = e.text;
-                j["rule"] = e.rule;
-            } else if constexpr (std::is_same_v<T, AttachedPartDestroyed>) {
-                j["unit"] = e.unit;  // D-109
-                j["name"] = e.name;
-                j["bodyguard"] = e.bodyguard;
-            } else if constexpr (std::is_same_v<T, ActionStarted> || std::is_same_v<T, ActionCompleted>) {
-                j["unit"] = e.unit;  // D-110 (16.01)
-                j["action"] = e.action;
-                j["name"] = e.name;
-            } else if constexpr (std::is_same_v<T, ActionNotCompleted>) {
-                j["unit"] = e.unit;  // D-110 (16.01, 01.07)
-                j["action"] = e.action;
-                j["name"] = e.name;
-                j["reason"] = e.reason;
-            } else if constexpr (std::is_same_v<T, ObjectiveSecured>) {
-                j["objective"] = e.objective;  // D-111 (14.03)
-                j["name"] = e.name;
-                j["side"] = e.side;
-                j["unit"] = e.unit;
-                j["secure_rule"] = e.rule;  // "rule" is the event's rule number
-                j["rule_name"] = e.rule_name;
-            } else if constexpr (std::is_same_v<T, SecuredObjectiveLost>) {
-                j["objective"] = e.objective;  // D-111 (14.03)
-                j["name"] = e.name;
-                j["side"] = e.side;
-                j["levels"] = e.levels;
             } else {
-                static_assert(sizeof(T) == 0, "unhandled event");
+                later_event_to_json(j, e);
             }
         },
         v);
