@@ -96,6 +96,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::RuleMortalWounds: return "Rule's mortal wounds";  // D-150 (06.02)
         case core::RollKind::RuleRoll: return "Rule's roll";                   // D-150
         case core::RollKind::FightOnDeath: return "Fight on death roll";       // D-153 (app 05.04.05)
+        case core::RollKind::SetBackUp: return "Set back up roll";             // D-175
     }
     return "Roll";
 }
@@ -213,6 +214,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 return "Re-roll " + std::to_string(x.indices.size()) + " wound roll" + (x.indices.size() == 1 ? "" : "s");
             } else if constexpr (std::is_same_v<T, a::DeployUnit>) {
                 // D-081: a filled DeployUnit among the buttons is the engine's proposal (Auto-place's spot).
+                if (const auto* d = state.pending ? std::get_if<core::decision::SetUpByRule>(&state.pending->kind)
+                                                  : nullptr) {
+                    // M168b (D-175): "SEED SPORE MINES: set up Spore Mines (9) (auto-place)".
+                    return core::record_name(state, d->record) + ": set up " + unit_name(state, x.unit) +
+                           (x.models.empty() ? " (by hand)" : " (auto-place)");
+                }
                 if (core::find_embarked(state, x.unit) != nullptr) {
                     // M111 (D-113): a disembark move's set-up (18.04) or an emergency disembark's (18.05).
                     const core::DisembarkInProgress* d = core::current_disembark(state);
@@ -229,6 +236,11 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (x.models.empty()) return "Set up " + unit_name(state, x.unit) + " by hand";
                 return "Set up " + unit_name(state, x.unit) + " (auto-place)";
             } else if constexpr (std::is_same_v<T, a::CannotSetUp>) {
+                if (const auto* d = state.pending ? std::get_if<core::decision::SetUpByRule>(&state.pending->kind)
+                                                  : nullptr) {
+                    return core::record_name(state, d->record) + ": " + unit_name(state, x.unit) +
+                           " can't be set up (no legal place)";  // M168b (D-175)
+                }
                 if (core::find_embarked(state, x.unit) != nullptr) {  // M111 (D-113): 18.05
                     return "No model can be set up: " + unit_name(state, x.unit) + " is destroyed";
                 }
@@ -426,6 +438,8 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     s += offer.distance_in ? " (up to " + std::to_string(*offer.distance_in) + "\", rolled)"
                                            : " (up to " + core::to_string(core::surge_offer_distance(state, offer)) + "\")";
                 }
+                // M168b (D-175): Synaptic Goading's "closer to the closest objective marker" instead.
+                if (x.objective) s += ", ending closer to objective " + std::to_string(*x.objective + 1);
                 return s;
             } else if constexpr (std::is_same_v<T, a::DeclineSurgeMove>) {
                 return "No surge move: " + unit_name(state, x.unit);  // 21.01 "can"
@@ -550,6 +564,16 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 if (!x.unit) return running_rule(state) + "redeploy no more units";
                 return running_rule(state) + "redeploy " + unit_name(state, *x.unit) +
                        (x.reserves ? " into strategic reserves" : std::string());
+            } else if constexpr (std::is_same_v<T, a::PlaceMarker>) {
+                // M168b (D-175): "SURPRISE ASSAULT: place the marker at (21.3", 28.0")".
+                const auto* d = state.pending ? std::get_if<core::decision::PlaceMarker>(&state.pending->kind) : nullptr;
+                return (d != nullptr ? core::record_name(state, d->record) + ": " : running_rule(state)) +
+                       "place the marker at " + at_inches(x.position);
+            } else if constexpr (std::is_same_v<T, a::DeclineRuleShooting>) {
+                // M168b (D-175): the rule's "can": "GUNS BLAZING: don't shoot with Chaos Rhino (4)".
+                const auto* d = state.pending ? std::get_if<core::decision::RuleShoot>(&state.pending->kind) : nullptr;
+                return (d != nullptr ? core::record_name(state, d->record) + ": " : running_rule(state)) +
+                       "don't shoot with " + unit_name(state, x.unit);
             } else {
                 static_assert(sizeof(T) == 0, "unhandled action");
             }
@@ -655,6 +679,21 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                "normal rule (app 03.02.03)" +
                (d->reserves ? ", or set up in strategic reserves however many units are already there" : "") +
                "; or redeploy no more.";
+    }
+    if (const auto* d = std::get_if<core::decision::SetUpByRule>(&state.pending->kind)) {
+        // M168b (D-175): a rule's place_unit step.
+        return core::record_name(state, d->record) + ": set up " + unit_name(state, d->unit) +
+               " where the rule says (the board shows the area), or it can't be set up: a unit the rule added is then "
+               "not added, and a unit from strategic reserves stays there.";
+    }
+    if (const auto* d = std::get_if<core::decision::PlaceMarker>(&state.pending->kind)) {
+        return core::record_name(state, d->record) + ": place a marker for " + unit_name(state, d->unit) +
+               " wholly on the battlefield, near the unit and away from the enemy, as the rule says.";
+    }
+    if (const auto* d = std::get_if<core::decision::RuleShoot>(&state.pending->kind)) {
+        return core::record_name(state, d->record) + ": " + unit_name(state, d->unit) +
+               " can shoot as if it were its Shooting phase, every attack at " + unit_name(state, d->target) +
+               "; or not shoot.";
     }
     if (state.flow.stage == core::Stage::Redeploy &&
         std::holds_alternative<core::decision::DeployUnits>(state.pending->kind)) {

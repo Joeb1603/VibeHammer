@@ -1043,6 +1043,12 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                            unit + " is destroyed";
             card.need = "One D6: on a " + need + " it is not removed yet and fights with its unit after the attacking unit";
             break;
+        case core::RollKind::SetBackUp:  // M168b (D-175): Chirurgeon, Delightful Agonies
+            card.purpose = info->rule + ": " + (info->model ? "model " + std::to_string(info->model->v) + " of " : std::string()) +
+                           unit + " was destroyed";
+            card.need = "One D6: on a " + need + " it is set back up with its full wounds, as close as possible to where " +
+                        "it was destroyed";
+            break;
     }
     return card;
 }

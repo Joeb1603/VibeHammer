@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "56cd-b0f6-199-92c7",
+    "hash": "fnv1a64:ea011dfdb5248854"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HERETIC ASTARTES",
+                "INFANTRY",
+                "CHARACTER"
+              ],
+              "not_keywords": [
+                "EPIC HERO"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "copy_abilities": "selected"
+        },
+        {
+          "grant": {
+            "keyword": "PSYKER"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -164,6 +164,9 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::TestTaken: return WindowTiming::AfterTest;  // M159 (D-165)
         case RecordTrigger::Targeted: return WindowTiming::AfterTargeted;  // M159 (D-165)
         case RecordTrigger::EndsChargeMove: return WindowTiming::AfterChargeMove;  // M159 (D-165)
+        case RecordTrigger::SuffersMortalWounds: return WindowTiming::BeforeMortalWounds;  // M168b (D-175)
+        case RecordTrigger::MakesSurgeMove: return WindowTiming::BeforeSurge;              // M168b (D-175)
+        case RecordTrigger::EndsAnyMove: return WindowTiming::AfterMoveEnded;              // M168b (D-175)
         case RecordTrigger::RuleUsed:
         case RecordTrigger::ShootStep:
         case RecordTrigger::StratagemTargets:
@@ -235,6 +238,11 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
         return when;
     }
     if (!phase_and_player_match(o, state.flow.stage, side, turn_of(state))) return when;
+    // M168b (D-175): "from the second battle round onwards", "during the first or second battle round".
+    if ((o.from_round != 0 && state.flow.battle_round < o.from_round) ||
+        (o.to_round != 0 && state.flow.battle_round > o.to_round)) {
+        return when;
+    }
     if (o.units) {
         const Unit* u = moment.unit ? find_unit_anywhere(state, *moment.unit) : nullptr;
         if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
@@ -393,6 +401,9 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
     }
     if (contains(state.stratagems[i].used_this_phase, s)) {
         return "15.01: " + side_label(side) + " has already used " + name + " this phase";
+    }
+    if (r.stratagem->once_per_battle && contains(state.stratagems[i].used_this_battle, s)) {  // M168b (D-175)
+        return "15.01 (D-175): " + name + " can be used only once per battle, and " + side_label(side) + " has used it";
     }
     for (std::size_t k = 0; k < targets.size(); ++k) {
         if (std::find(targets.begin(), targets.begin() + static_cast<std::ptrdiff_t>(k), targets[k]) !=

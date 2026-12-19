@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "361e-2839-f32e-1873",
+    "hash": "fnv1a64:8a3d707054fd4902"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "reinforcements_step",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "any_keywords": [
+                "LEGIONARIES",
+                "CHOSEN"
+              ],
+              "models": {
+                "at_least": 2
+              },
+              "attached": false
+            },
+            "count": 1
+          }
+        },
+        {
+          "destroy_model": {
+            "units": "selected",
+            "models": {
+              "bodyguard": true
+            },
+            "up_to": 1,
+            "silent": true
+          }
+        },
+        {
+          "place_unit": {
+            "subject": true,
+            "at_destroyed": true,
+            "attach": true
+          }
+        }
+      ]
+    }
+  ]
+}

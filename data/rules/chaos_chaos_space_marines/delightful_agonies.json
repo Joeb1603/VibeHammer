@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "27f6-d907-66f-ca28",
+    "name": "Delightful Agonies",
+    "hash": "fnv1a64:5db184271892230c"
+  },
+  "effects": [
+    {
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -56,7 +56,7 @@
 
 using namespace wh40k::core;
 using wh40k::test::attack_profile;
-using wh40k::test::m168_rule_names;
+using wh40k::test::later_rule_names;
 using wh40k::test::without_records;
 using wh40k::test::build;
 using wh40k::test::csm_strike_force;
@@ -293,7 +293,7 @@ const std::vector<std::string>& m165_files() {
 
 // ==== The survey: every M165 row is applied but the seventeen that wait ====
 
-TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheFourThatWait) {
+TEST(D171_Survey, EveryM165RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch42_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::pair<std::string, std::string>, std::string> status;  // (hash, kind)
@@ -304,9 +304,8 @@ TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheFourThatWait) {
                 r.at("status").get<std::string>();
         }
     }
-    // M168 (D-174) applied thirteen of the seventeen that waited; four wait for M168b (the coordinator's ruling).
-    const std::set<std::string> waiting{"Psychostatic Disruption (Aura)", "CATALYTIC BIOFORTIFICATION",
-                                        "IMPERATIVE DOMINANCE", "SYNAPTIC GOADING"};
+    // M168 (D-174) applied thirteen of the seventeen that waited; M168b (D-175) the last four.
+    const std::set<std::string> waiting{};
     int rows = 0;
     int applied = 0;
     for (const Json& row : survey.at("rows")) {
@@ -322,7 +321,7 @@ TEST(D171_Survey, EveryM165RowIsAppliedByItsRecordButTheFourThatWait) {
         if (!waits) ++applied;
     }
     EXPECT_EQ(rows, 82);
-    EXPECT_EQ(applied, 78);
+    EXPECT_EQ(applied, 82);
 }
 
 TEST(D171_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -389,7 +388,8 @@ TEST(D171_Reader, MalformedFormsAreRefusedWithTheirReason) {
     j["when"]["on"] = "selected_to_shoot";
     refused(j, "M165: a stratagem's has_shot WHEN's");
     j = record_json("rapacious_hunger");
-    j["target"].erase("the_trigger_unit");
+    j["target"].erase("the_trigger_unit");  // M168b (D-175): a TARGET of one unit may choose beside other steps ...
+    j["target"]["count"] = Json{{"up_to", 2}};  // ... but not one of up to two units, who would share the choice
     refused(j, "a stratagem's choice is its effect's only step");
     j = record_json("savage_roar");
     j["effects"][0]["do"].push_back(Json{{"if_test", {{"passed", true}}}, {"modify", {{"value", "S"}, {"add", 1}}}});
@@ -1256,7 +1256,7 @@ action::Shoot fire(const GameState& gs, UnitId shooter, const std::string& weapo
 GameState m165_initial() {
     Json gants = tyr("termagants", {{"Termagants", 15, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f);
     // M168 (D-174, Codex on PR 125): without M168's records, as the file recorded the game.
-    GameState gs = build(without_records(battle_json("Unending Swarm", {gants}), m168_rule_names()));
+    GameState gs = build(without_records(battle_json("Unending Swarm", {gants}), later_rule_names()));
     row_at(unit_with(gs, Side::A, "Termagants"), 20, 14, -1);
     row_at(unit_with(gs, Side::B, "Aspiring Champion"), 20, 26, +1);
     gs.dice.seed = 165;

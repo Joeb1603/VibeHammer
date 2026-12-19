@@ -362,7 +362,8 @@ def hull_footprints() -> dict:
 CORRECTIONS = Path(__file__).resolve().parent / "bsdata_corrections.json"
 CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enhancement_upgrade",
                     "enhancement_bearer",   # M152 (D-154): an enhancement's bearer (the file's expression form)
-                    "datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): keywords, a link's catalogues
+                    "datasheet_keywords", "hidden_for_catalogues",   # M157 (D-163): keywords, a link's catalogues
+                    "add_model_types")   # M168b (D-175): model types a rule adds in play, missing from BSData
 TREE_KINDS = ("weapon_keywords", "drop_model", "datasheet_keywords", "hidden_for_catalogues")
 LIST_KINDS = ("datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): `expect` and `value` are lists of names
 
@@ -385,6 +386,8 @@ class Corrections:
                     isinstance(v, list) and v and all(isinstance(x, str) and x for x in v)
                     for v in (c["expect"], c["value"])):
                 raise ValueError(f"correction {c['id']}: {c['kind']} replaces one list of names with another")
+            if c["kind"] == "add_model_types":
+                check_added_model_types(c)
             if c["id"] in seen:
                 raise ValueError(f"correction {c['id']}: twice")
             seen.add(c["id"])
@@ -410,6 +413,43 @@ class Corrections:
     def report(self, *kinds: str) -> list[dict]:
         return [{"id": c["id"], "entry": c["entry"], "kind": c["kind"], "expect": c["expect"], "value": c["value"],
                  "sources": c["sources"], **self.status[c["id"]]} for c in self.of_kind(*(kinds or CORRECTION_KINDS))]
+
+
+def check_added_model_types(c: dict) -> None:
+    """M168b (D-175): an add_model_types correction's form: `expect` the datasheet's model type names (a list), `value`
+    {"model_types": [...], "weapons": {...}, "wargear": [...]} in data/units/'s own form, each model type one no army
+    musters (min 0, max 0: a rule adds it in play) with a stats line and a base (its weapons the datasheet's or added:
+    the engine's loader checks them); "wargear" (for a datasheet with list building) one entry per added model type,
+    in order."""
+    v = c["value"]
+    if not (isinstance(c["expect"], list) and c["expect"] and all(isinstance(x, str) and x for x in c["expect"])):
+        raise ValueError(f"correction {c['id']}: add_model_types expects a list of model type names")
+    if not isinstance(v, dict) or set(v) - {"model_types", "weapons", "wargear"} or not v.get("model_types"):
+        raise ValueError(f"correction {c['id']}: add_model_types adds \"model_types\" (with \"weapons\", \"wargear\")")
+    for m in v["model_types"]:
+        if m.get("min") != 0 or m.get("max") != 0 or not m.get("stats") or not m.get("base") or not m.get("name"):
+            raise ValueError(f"correction {c['id']}: an added model type has a name, min 0, max 0, stats and a base")
+    if "wargear" in v and [w.get("model_type") for w in v["wargear"]] != [m["name"] for m in v["model_types"]]:
+        raise ValueError(f"correction {c['id']}: \"wargear\" has one entry per added model type, in order")
+
+
+def correct_datasheet(corrections: "Corrections | None", entry_id: str, data: dict | None) -> None:
+    """M168b (D-175): add_model_types, applied to a converted datasheet (`entry_id`: its BSData entry): the model types
+    a rule adds to the unit in play that BSData's datasheet lacks (the Pink Horrors' Blue and Brimstone Horrors), after
+    BSData's own, with the weapons BSData's datasheet doesn't have and, where it has list building, their wargear."""
+    if corrections is None or data is None:
+        return
+    c = corrections.find("add_model_types", entry_id)
+    if c is None or not corrections.check(c, [m["name"] for m in data.get("model_types", [])]):
+        return
+    v = c["value"]
+    data["model_types"] = data["model_types"] + [dict(m) for m in v["model_types"]]
+    for name, w in v.get("weapons", {}).items():
+        data["weapons"].setdefault(name, w)
+    if "list_building" in data:
+        if "wargear" not in v:
+            raise ValueError(f"correction {c['id']}: the datasheet has list building: \"wargear\" is needed")
+        data["list_building"]["wargear"] = data["list_building"]["wargear"] + [dict(w) for w in v["wargear"]]
 
 
 def shipped_corrections() -> Corrections:
@@ -2582,6 +2622,7 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
         out_path = root / rel
         rec = {"id": eid, "name": entry["name"], "catalogue": stem, "path": rel}
         data, error, notes = capture(lambda: extract_entry(entry, cats, idx))
+        correct_datasheet(getattr(cs, "corrections", None), eid, data)   # M168b (D-175)
         rec["notes"] = [n[:MAX_NOTE_CHARS] for n in notes[:MAX_NOTES]]
         if len(notes) > MAX_NOTES:
             rec["notes"].append(f"... and {len(notes) - MAX_NOTES} more")
@@ -2838,7 +2879,8 @@ def coverage_report(cs: CatalogueSet, run: dict, verdicts: dict[str, dict], sha:
               "note": "Generated by tools/fetch_bsdata.py --all (D-137, D-138) - do not hand-edit.",
               "totals": totals, "catalogues": rows, "datasheets": sheets, "excluded": excluded,
               "points_crosscheck": cross,
-              "corrections": cs.corrections.report(*TREE_KINDS) if getattr(cs, "corrections", None) else []}
+              "corrections": cs.corrections.report(*TREE_KINDS, "add_model_types")   # M168b (D-175)
+              if getattr(cs, "corrections", None) else []}
     return report, coverage_markdown(report)
 
 
@@ -2850,8 +2892,11 @@ def corrections_markdown(rows: list[dict]) -> list[str]:
            "| Entry | Kind | BSData | Corrected | Status | Sources |", "|---|---|---|---|---|---|"]
     for c in rows:
         status = c["status"] if c["status"] != "stale" else f"stale (BSData has {c.get('found')!r})"
+        value = c["value"]
+        if c["kind"] == "add_model_types":   # M168b (D-175): the model types added, by name
+            value = c["expect"] + [m["name"] for m in value["model_types"]]
         out.append(f"| {md_cell(c['entry'])} (`{c['id']}`) | {c['kind']} | {md_cell(json.dumps(c['expect']))} | "
-                   f"{md_cell(json.dumps(c['value']))} | {status} | {md_cell('; '.join(c['sources']))} |")
+                   f"{md_cell(json.dumps(value))} | {status} | {md_cell('; '.join(c['sources']))} |")
     if not rows:
         out.append("| (none) | | | | | |")
     return out

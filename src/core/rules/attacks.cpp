@@ -244,6 +244,7 @@ CoreSource hit_modifier_source(HitModifierRule rule) {
         case HitModifierRule::CloseQuartersMonster: return CoreSource::CloseQuartersShooting;
         case HitModifierRule::EngagedMonsterTarget: return CoreSource::EngagedMonsterTarget;
         case HitModifierRule::Damaged: return CoreSource::Damaged;
+        case HitModifierRule::Fortification: return CoreSource::Fortification;  // M168b (D-175)
     }
     return CoreSource::Damaged;
 }
@@ -464,7 +465,7 @@ void apply_target_abilities(AttackProfile& profile, const WeaponProfile& weapon,
 AttackContext fighting_context(const Unit& unit) {
     AttackContext context;
     context.type = AttackType::Fighting;
-    context.charged = unit.turn_flags.made_charge_move;  // 24.21 [LANCE] (11.04)
+    context.charged = unit.turn_flags.made_charge_move && !unit.turn_flags.no_charge_bonus;  // 24.21 [LANCE]; D-175
     return context;
 }
 

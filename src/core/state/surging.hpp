@@ -78,6 +78,11 @@ struct SurgeOffer {
     std::optional<RuleBlockRef> record{};
     // M168 (D-174): `record`'s `block` is a step of its effect (a stratagem's "surge_move"), not a block.
     bool step = false;
+    // M168b (D-175): the stratagems of a makes_surge_move moment have been offered (only with one in play); the
+    // objective marker the move ends closer to instead of the surge target (a surge_options block's, chosen at
+    // StartSurgeMove). JSON "offered" / "objective", omitted when false or absent.
+    bool offered = false;
+    std::optional<std::size_t> objective{};
     friend bool operator==(const SurgeOffer&, const SurgeOffer&) = default;
 };
 

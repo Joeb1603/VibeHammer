@@ -374,6 +374,8 @@ void to_json(Json& j, const UnitTurnFlags& v) {
     if (v.disembarked) j["disembarked"] = true;      // D-113 (FAQ Q18): omitted when false
     if (v.deep_struck) j["deep_struck"] = true;      // D-164: omitted when false
     if (!v.harpooned.empty()) j["harpooned"] = v.harpooned;  // D-172: omitted when empty
+    if (v.cannot_arrive) j["cannot_arrive"] = true;      // D-175: omitted when false
+    if (v.no_charge_bonus) j["no_charge_bonus"] = true;  // D-175: omitted when false
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -390,6 +392,19 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     v.deep_struck = j.contains("deep_struck") && j.at("deep_struck").get<bool>();        // D-164
     v.harpooned.clear();
     if (j.contains("harpooned")) j.at("harpooned").get_to(v.harpooned);  // D-172
+    v.cannot_arrive = j.value("cannot_arrive", false);      // D-175
+    v.no_charge_bonus = j.value("no_charge_bonus", false);  // D-175
+}
+
+// M168b (D-175): a rule's marker.
+void to_json(Json& j, const RuleMarker& v) {
+    j = Json{{"side", v.side}, {"name", v.name}, {"position", v.position}, {"diameter_mm", v.diameter_mm}};
+}
+void from_json(const Json& j, RuleMarker& v) {
+    j.at("side").get_to(v.side);
+    j.at("name").get_to(v.name);
+    j.at("position").get_to(v.position);
+    j.at("diameter_mm").get_to(v.diameter_mm);
 }
 
 // M111 (D-113): 18.01 transport capacity.
@@ -1307,6 +1322,7 @@ void to_json(Json& j, const GameState& v) {
     if (v.army_rules) j["army_rules"] = *v.army_rules;  // M145 (D-147): omitted with army rules off
     if (!v.rule_uses.empty()) j["rule_uses"] = v.rule_uses;  // M147 (D-149): omitted when empty
     if (!v.rule_effects.empty()) j["rule_effects"] = v.rule_effects;  // M148 (D-150): omitted when empty
+    if (!v.markers.empty()) j["markers"] = v.markers;  // M168b (D-175): omitted when empty
 }
 void from_json(const Json& j, GameState& v) {
     j.at("scenario_name").get_to(v.scenario_name);
@@ -1360,6 +1376,8 @@ void from_json(const Json& j, GameState& v) {
     if (const auto it = j.find("rule_uses"); it != j.end()) it->get_to(v.rule_uses);  // M147 (D-149)
     v.rule_effects.clear();
     if (const auto it = j.find("rule_effects"); it != j.end()) it->get_to(v.rule_effects);  // M148 (D-150)
+    v.markers.clear();
+    if (const auto it = j.find("markers"); it != j.end()) it->get_to(v.markers);  // M168b (D-175)
     check_battlefield_roles_data(v, "state JSON");
     check_mission_data(v, "state JSON");  // D-084
     // M90 (D-091): an Objective Consolidation in progress names one of the mission's objectives.

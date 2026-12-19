@@ -43,6 +43,7 @@ enum class RollKind : std::uint8_t {
     RuleMortalWounds,  // M148 (D-150): the dice of a triggered rule's mortal wounds (06.02), the rule's player's
     RuleRoll,       // M148 (D-150): a triggered rule's D6 (Eye of Abaddon's 4+), the rule's player's
     FightOnDeath,   // M151 (D-153): app 05.04.05's D6 for a model destroyed under a fight-on-death rule (Death Frenzy)
+    SetBackUp,      // M168b (D-175): a set_back_up rule's D6 at the end of the phase (Chirurgeon), the model's player's
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name
@@ -89,6 +90,11 @@ enum class WindowTiming : std::uint8_t {
     AfterRuleUsed,
     // M168 (D-174): a model with Deadly Demise was just destroyed, before its D6 (24.08: Detonator).
     BeforeDeadlyDemise,
+    // M168b (D-175): a unit is about to suffer mortal wounds outside an attack, before its Feel No Pain rolls (06.02:
+    // Catalytic Biofortification); a unit is about to make a surge move, before its distance roll (21.02: Synaptic
+    // Goading).
+    BeforeMortalWounds,
+    BeforeSurge,
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name
@@ -384,6 +390,30 @@ struct Redeploy {
     bool reserves = false;
     friend bool operator==(const Redeploy&, const Redeploy&) = default;
 };
+// M168b (D-175): a rule's place_unit step sets `unit` up on the battlefield (a unit it added to the army, or its own unit
+// from Reserves or set up again), in the area its step gives. Answered by action::DeployUnit (the engine's proposal, then
+// the template) or action::CannotSetUp (no legal set-up: a unit added is not added, a unit from Reserves stays there, a
+// unit set up again goes back where it was).
+struct SetUpByRule {
+    std::uint32_t record = 0;
+    UnitId unit;
+    friend bool operator==(const SetUpByRule&, const SetUpByRule&) = default;
+};
+// M168b (D-175): a rule's place_marker step: its player places a marker for `unit` (Surprise Assault's Tunnel Marker).
+// Answered by action::PlaceMarker (the engine's proposal first).
+struct PlaceMarker {
+    std::uint32_t record = 0;
+    UnitId unit;
+    friend bool operator==(const PlaceMarker&, const PlaceMarker&) = default;
+};
+// M168b (D-175): a rule's shoot step: `unit` shoots as if it were its Shooting phase, every attack at `target` (Guns
+// Blazing). Answered by action::Shoot (its selections all at `target`) or action::DeclineRuleShooting (listed first).
+struct RuleShoot {
+    std::uint32_t record = 0;
+    UnitId unit;
+    UnitId target;
+    friend bool operator==(const RuleShoot&, const RuleShoot&) = default;
+};
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
@@ -404,7 +434,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::ChooseAttacker, decision::ChooseSecondaryMissions,
                                   decision::ResolveSecondary, decision::ChooseRuleOption,
                                   decision::SelectRuleTargets, decision::HealWound, decision::ReturnModel,
-                                  decision::Redeploy>;
+                                  decision::Redeploy, decision::SetUpByRule, decision::PlaceMarker,
+                                  decision::RuleShoot>;
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

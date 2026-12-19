@@ -1,0 +1,80 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "e55b-01c2-96c1-8435",
+    "hash": "fnv1a64:d55db78d161a1add"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TYRANIDS"
+        ]
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "set_up",
+        "how": [
+          "reserves",
+          "deep_strike"
+        ],
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "BURROWER"
+          ]
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "place_marker": {
+            "name": "Tunnel Marker",
+            "diameter_mm": 40,
+            "within_in": 1,
+            "more_than_in": 3
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "set_up": {
+            "marker": {
+              "name": "Tunnel Marker",
+              "wholly_within_in": 9,
+              "more_than_in": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "marker_removal": {
+            "name": "Tunnel Marker",
+            "within_in": 3,
+            "not_keywords": [
+              "AIRCRAFT"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

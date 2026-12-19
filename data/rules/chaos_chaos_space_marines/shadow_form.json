@@ -1,0 +1,141 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2c37-2898-8350-ef45",
+    "name": "Shadow Form",
+    "hash": "fnv1a64:ca53c14420049f77"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "who": "this_model",
+      "for": "battle_round",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
+            ],
+            "as": "shadow form",
+            "names": [
+              "Wreathed in Shadows",
+              "Pall of Despair",
+              "Shadow Lord"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "any_keywords": [
+              "LEGIONES DAEMONICA",
+              "SHADOW LEGION"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "shadow form",
+          "option": 1
+        }
+      },
+      "do": [
+        {
+          "targetable_within": {
+            "in": 18
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "shadow form",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {
+            "wounded_single": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "test_taken",
+        "tests": "battle_shock",
+        "units": {
+          "side": "enemy",
+          "within_in": 9
+        },
+        "if": {
+          "passed": false,
+          "unit": {
+            "chosen": {
+              "as": "shadow form",
+              "option": 2
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3",
+            "one_model": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "any_keywords": [
+              "LEGIONES DAEMONICA",
+              "SHADOW LEGION"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "shadow form",
+          "option": 3
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

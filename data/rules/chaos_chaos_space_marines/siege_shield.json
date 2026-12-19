@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e687-6d7a-bb28-dcaa",
+    "name": "Siege Shield",
+    "hash": "fnv1a64:8ac6e7ec6ab90ee1"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "close_quarters": {
+            "weapons": [
+              "Demolisher cannon"
+            ],
+            "no_hit_penalty": true
+          }
+        }
+      ]
+    }
+  ]
+}

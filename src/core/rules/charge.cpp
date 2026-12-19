@@ -111,6 +111,12 @@ std::vector<UnitId> eligible_charge_targets(const GameState& state, const Unit& 
         if (heroic == StratagemMode::IntoTheFray) {
             if (const auto d = unit_distance(unit, other); !d || !within(*d, inches_to_mm(6.0f))) continue;
         }
+        // M168b (D-175): a rule's charge names its only target (Merciless Pursuit: "you can only select that enemy
+        // unit as the target of that charge").
+        if (state.flow.charge && state.flow.charge->unit == unit.id && state.flow.charge->only_target &&
+            *state.flow.charge->only_target != other.id) {
+            continue;
+        }
         // 11.04 Before Moving: within 12" and within the maximum distance (the charge roll).
         if (const auto d = unit_distance(unit, other); d && within(*d, limit)) {
             out.push_back(other.id);

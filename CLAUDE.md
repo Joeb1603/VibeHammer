@@ -470,8 +470,21 @@ own model, option dice, a surge move step, destroying one's own models, a tally,
 (keywords, a Warlord allowed, selections noted on format 2's unit `"selected"` and written into the game as the unit's
 `"gains"`; the builder's "Selected by" checkboxes); by the coordinator's ruling the 32 heavy texts (new units, Tunnel
 markers, out-of-phase charges and shooting, moving over, Split and swaps, models set back up, ...) and the Pink
-Horrors' profile correction are M168b's; saves and replays keep format 8. The finished milestones are
-in `docs/plan_archive.md`.
+Horrors' profile correction are M168b's; saves and replays keep format 8. M168b wrote the long tail, part 2
+(D-175): the 32 heavy texts (18 Chaos Space Marines, 14 Tyranids), each tested as `AR_<Rule>`, with the forms they
+needed: a unit added to the army by a rule (`place_unit`: a datasheet's new unit, a destroyed unit's copy in Strategic
+Reserves, its own unit set up again near another marker, or a subject from Reserves; set up by its player's
+`SetUpByRule` decision from the templates built with the game, `ArmyRulesState::templates`), markers (`place_marker`,
+`GameState::markers`, the `PlaceMarker` decision; a set-up permission near one and a marker's removal), a detonation
+(Floating Death), models added to a unit (Split, `ArmyRulesState::model_templates`), a model set back up at the end of
+the phase (Chirurgeon: `RollDice{SetBackUp}`), a datasheet switched (Horrors are Pink), a Leader attached in play
+(Falsehood), datasheet abilities lent (Soul Link), a rule's shooting and charge out of phase (Guns Blazing's `RuleShoot`
+decision, Merciless Pursuit), attacks cancelled or dropped, an arrival denied, the enemy units a move passed over, close
+quarters (Siege Shield) and the Fortifications' hand-written rules, a stratagem once per battle, a WHEN's battle rounds,
+a source's `"also_hashes"`; the inventory adds the datasheets a record places to the side's list, so their rules are in
+play; the Pink and Blue Horrors' missing model types come from the corrections table (kind `add_model_types`); nothing
+is "not applied" in the two catalogues but the Crucible's two; saves and replays keep format 8. The finished milestones
+are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1048,6 +1061,17 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   read by `roster_muster`, `muster_gains`, `muster_sheet`, `muster_warlord_allowed`, `selection_options` and
   `selection_problems` (`core/data/muster.hpp`), `ArmyUnit::selected` (format 2's `"selected"`) and the scenario's unit
   `"gains"` (`scenario_loader.cpp`). A new muster rule is one of these parts, never code keyed on a rule's name.
+- M168b's forms (D-175): `core/engine/long_tail.cpp` (the steps `RecordPlaceUnit`, `RecordPlaceMarker`,
+  `RecordDetonate`, `RecordAddModels`, `RecordShootStep`, `RecordChargeStep`, `RecordCancelAttacks`,
+  `RecordDropAttacks`, `RecordDenyArrival`, `RecordCopyAbilities`; the blocks `RecordCloseQuarters`,
+  `RecordUseDatasheet`, `RecordSetBackUp`, `RecordSurgeOptions`, `RecordStartInReserves`, `RecordArrivalDisembark`,
+  `RecordMarkerRemoval`; `core/state/rule_record.hpp`), the decisions `SetUpByRule`, `PlaceMarker` and `RuleShoot`, the
+  templates and swaps in `ArmyRulesState` (changed only copy on write, `edit_rules`), `GameState::markers`,
+  `FlowState::set_back_ups` / `rule_shooter`, `EndedMove::moved_over`, `RecordUnitFilter`'s `near_marker`,
+  `moved_over` and `attached`, `RecordOn`'s `from_round` / `to_round` and has_shot's `targets`, the triggers
+  `suffers_mortal_wounds`, `makes_surge_move` and `ends_any_move`, and the inventory's `added_datasheets`
+  (`core/data/rules_inventory.cpp`). A new rule that adds or sets up a unit or a model is one of these steps, never code
+  keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

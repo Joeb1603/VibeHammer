@@ -97,7 +97,8 @@ std::vector<ModelId> returnable(const GameState& state, const Unit& u) {
     std::vector<ModelId> out;
     if (static_cast<int>(u.models.size()) >= u.starting_strength) return out;
     for (const Model& m : u.destroyed_models) {
-        if (!is_character(u, m) && (h == nullptr || !h->models || record_model_matches(*h->models, u, m))) {
+        if (!is_character(u, m) && (h == nullptr || !h->models || record_model_matches(*h->models, u, m)) &&
+            (h == nullptr || h->w_at_most == 0 || m.characteristics.wounds <= h->w_at_most)) {  // M168b (D-175)
             out.push_back(m.id);
         }
     }

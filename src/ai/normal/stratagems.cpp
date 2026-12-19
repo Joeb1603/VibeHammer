@@ -575,6 +575,7 @@ std::optional<RerollPick> best_command_reroll(analysis::OddsCache& cache, const 
         case core::RollKind::RuleMortalWounds:
         case core::RollKind::RuleRoll:
         case core::RollKind::FightOnDeath:    // M151 (D-153): no window follows it
+        case core::RollKind::SetBackUp:       // M168b (D-175): nor this one
             break;
     }
     return std::nullopt;

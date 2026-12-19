@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008409002",
+    "hash": "fnv1a64:542bbb577427170e"
+  },
+  "cp": 1,
+  "when": {
+    "on": "makes_surge_move",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ],
+      "in_aura": "Synapse"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ENDLESS MULTITUDE"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "surge",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "do": [
+        {
+          "surge_options": {
+            "objective": true
+          }
+        }
+      ]
+    }
+  ]
+}

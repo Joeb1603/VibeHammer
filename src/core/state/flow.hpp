@@ -292,6 +292,12 @@ struct MoveInProgress {
     // that move as close as possible to that enemy unit"). Each omitted from JSON when false or absent.
     bool rule_fall_back = false;
     std::optional<UnitId> toward{};
+    // M168b (D-175): a surge move that ends as close as possible to this objective marker instead of the surge target
+    // (Synaptic Goading's surge_options): each moved model ends closer to it. JSON omitted when absent.
+    std::optional<std::size_t> toward_objective{};
+    // M168b (D-175): a Desperate Escape whose tests the Fortification rule spares: its models take none and move over no
+    // enemy model (own decision). JSON "spared", omitted when false.
+    bool spared = false;
     [[nodiscard]] bool rule_move() const { return rule_move_in.has_value() || rule_fall_back; }
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
 };
@@ -302,6 +308,9 @@ struct MoveInProgress {
 struct EndedMove {
     UnitId unit;
     std::optional<MoveType> type;
+    // M168b (D-175): the enemy units the move passed over (a FLY model's path across one of their models' bases: Flying
+    // Horror, Slashing Dive), in unit order; recorded only with a record that reads them. JSON omitted when empty.
+    std::vector<UnitId> moved_over{};
     friend bool operator==(const EndedMove&, const EndedMove&) = default;
 };
 
@@ -320,6 +329,10 @@ struct ChargeInProgress {
     // M168 (D-174): a re-roll used on the Charge roll "that targets one or more units" of its block's filter (Raider's
     // Due): every target set includes one. JSON omitted when absent.
     std::optional<RuleBlockRef> target_rule{};
+    // M168b (D-175): a rule's charge step (Merciless Pursuit): its only possible charge target, and no Charge bonus.
+    // JSON "only_target" / "no_bonus", omitted when absent or false.
+    std::optional<UnitId> only_target{};
+    bool no_bonus = false;
     friend bool operator==(const ChargeInProgress&, const ChargeInProgress&) = default;
 };
 
@@ -361,6 +374,9 @@ struct PendingFeelNoPain {
     std::vector<ModelId> priority;  // the casualty order (D-013)
     bool psychic = false;  // M148 (D-150): a psychic ability's mortal wounds (22.03): JSON omitted when false
     std::optional<ModelId> only{};  // M168 (D-174): on that model alone (JSON omitted when absent)
+    // M168b (D-175): the stratagems of a suffers_mortal_wounds moment have been offered (only with one in play), before
+    // the Feel No Pain rolls (Catalytic Biofortification). JSON omitted when false.
+    bool offered = false;
     friend bool operator==(const PendingFeelNoPain&, const PendingFeelNoPain&) = default;
 };
 
@@ -396,6 +412,26 @@ struct DeadlyDemiseInProgress {
 // Frenzy), not removed from play: its D6 (on `on`+ it stays to fight, otherwise it is removed), and while it stays, the
 // model itself (back in its unit until the unit has fought or the phase ends; then removed, and the rules its
 // destruction triggers resolved: 24.08, 18.03).
+// M168b (D-175): a rule's set_back_up for a model just destroyed (Chirurgeon, Delightful Agonies): at the end of the
+// phase its player rolls a D6 (RollDice{SetBackUp}); on `on`+ the model is set back up, with its full wounds, as close
+// as possible to where it was destroyed and not within Engagement Range of an enemy model.
+struct SetBackUpEntry {
+    std::uint32_t record = 0;
+    UnitId unit;
+    Model model;  // as it was when destroyed
+    int on = 2;
+    friend bool operator==(const SetBackUpEntry&, const SetBackUpEntry&) = default;
+};
+
+// M168b (D-175): a rule's shoot step (Guns Blazing): its unit shoots as if it were its Shooting phase, every attack at
+// `target` (decision::RuleShoot).
+struct RuleShooting {
+    std::uint32_t record = 0;
+    UnitId unit;
+    UnitId target;
+    friend bool operator==(const RuleShooting&, const RuleShooting&) = default;
+};
+
 struct FightOnDeathEntry {
     UnitId unit;
     Model model;               // the model as it was when destroyed
@@ -520,6 +556,10 @@ struct FlowState {
     std::optional<DeferredShooting> deferred_shooting{};
     // M150 (D-152): a move that ended, its ends_move rules not yet found. Omitted from JSON when absent.
     std::optional<EndedMove> ended_move{};
+    // M168b (D-175): the models waiting for the end of the phase to be set back up, in the order destroyed; a rule's
+    // shooting out of phase, until its unit shoots. Each omitted from JSON when empty or absent.
+    std::vector<SetBackUpEntry> set_back_ups{};
+    std::optional<RuleShooting> rule_shooter{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

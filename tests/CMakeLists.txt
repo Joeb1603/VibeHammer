@@ -108,6 +108,8 @@ add_executable(wh40k_tests
     m167_records_test.cpp
     m168_records_test.cpp
     m168_engine_test.cpp
+    m168b_records_test.cpp
+    m168b_engine_test.cpp
     m136_datasheet_gaps_test.cpp
     m137_roster_data_test.cpp
     m138_roster_core_test.cpp

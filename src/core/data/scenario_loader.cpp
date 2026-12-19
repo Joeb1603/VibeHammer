@@ -377,6 +377,8 @@ GameState build_game_state(const Json& scenario, const DatasheetResolver& resolv
         if (scenario.contains("army_rules")) {
             ArmyRulesState rules = scenario.at("army_rules").get<ArmyRulesState>();
             attach_records(state, rules, parts);
+            state.army_rules = rules;
+            build_rule_templates(state, rules, parts, resolve);  // M168b (D-175)
             state.army_rules = std::move(rules);
         }
         return state;
@@ -1166,6 +1168,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             std::string where;
             std::optional<std::size_t> attached_to;
             std::optional<std::size_t> embarked_in;  // M111 (D-113)
+            std::string unit_file;                   // M168b (D-175)
         };
         std::vector<Entry> entries;
         int warlords = 0;  // M139 (D-141): 25.04: one WARLORD model per side
@@ -1175,6 +1178,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             const std::string unit_file = canonical_unit_file(require(uj, "unit_file", where).get<std::string>());
             Entry e;
             e.ds = resolve(unit_file);
+            e.unit_file = unit_file;
             const std::string uwhere = where + " unit '" + e.ds.name + "'";
             Unit& unit = e.unit;
             unit.side = side;
@@ -1310,7 +1314,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
             if (parts != nullptr) {  // M146 (D-148): each datasheet's models, for the records' attachments
                 BuiltPart body{unit.id, unit.side, entries[i].ds.name, entries[i].ds.faction_keywords, {},
-                               entries[i].ds.entry_abilities};
+                               entries[i].ds.entry_abilities, entries[i].unit_file};
                 for (const Model& m : unit.models) {
                     if (is_bodyguard_model(unit, m.id)) body.models.push_back(m.id);
                 }
@@ -1318,7 +1322,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 for (std::size_t p = 0; p < unit.attached.size(); ++p) {
                     const Datasheet& ds = entries[part_entries[p]].ds;
                     parts->push_back(BuiltPart{unit.id, unit.side, ds.name, ds.faction_keywords, unit.attached[p].models,
-                                               ds.entry_abilities});
+                                               ds.entry_abilities, entries[part_entries[p]].unit_file});
                 }
             }
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).

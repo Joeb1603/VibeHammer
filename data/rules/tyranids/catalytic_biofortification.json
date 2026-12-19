@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010941002",
+    "hash": "fnv1a64:ee46dc85b32df888"
+  },
+  "cp": 1,
+  "when": {
+    "on": "suffers_mortal_wounds",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NORN ASSIMILATOR"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NORN ASSIMILATOR"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

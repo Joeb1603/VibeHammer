@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010148005",
+    "hash": "fnv1a64:24a40ff9969c5bbc"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ],
+      "near_marker": {
+        "name": "Tunnel Marker",
+        "wholly_within_in": 9
+      }
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "place_unit": {
+            "subject": true,
+            "again": true,
+            "marker": {
+              "name": "Tunnel Marker",
+              "wholly_within_in": 9,
+              "other": true
+            },
+            "more_than_in": 6
+          }
+        }
+      ]
+    }
+  ]
+}

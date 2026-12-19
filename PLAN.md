@@ -880,7 +880,7 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      games, the Tyranids won 6; every game finished clean (no rejected, reverted or fallback action); decision p95
      0.45-0.50 s, max 10.5 s, measured while the full `ctest` ran beside it.
 12b. **M168b: the long tail of both, part 2** (xhigh; the coordinator's ruling of 2026-12-17, D-174 section 2; batch
-    mode, no plan mode). The 32 heavy texts M168 left (D-174 section 2: new units added to the army, Tunnel markers, a
+    mode, no plan mode). ✅ Done: D-175. The 32 heavy texts M168 left (D-174 section 2: new units added to the army, Tunnel markers, a
     charge or shooting out of phase, enemy units moved over, swaps and Split, models set back up, close quarters and
     terrain, and the rest), and the fetch-tool correction for the Pink Horrors' Blue and Brimstone Horror profiles
     (BSData has none; Wahapedia's datasheet 000002584 lists them) through `tools/bsdata_corrections.json`.

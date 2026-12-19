@@ -66,6 +66,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (!v.rules_used.empty()) j["rules_used"] = v.rules_used;        // D-168: omitted when empty
     if (!v.rules_passed.empty()) j["rules_passed"] = v.rules_passed;  // D-168: omitted when empty
     if (v.destroyed_unit) j["destroyed_unit"] = true;                 // D-170: omitted when false
+    if (!v.cannot_target.empty()) j["cannot_target"] = v.cannot_target;  // D-175: omitted when empty
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -95,6 +96,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     if (const auto it = j.find("rules_used"); it != j.end()) it->get_to(v.rules_used);        // D-168
     if (const auto it = j.find("rules_passed"); it != j.end()) it->get_to(v.rules_passed);  // D-168
     v.destroyed_unit = j.value("destroyed_unit", false);  // D-170
+    v.cannot_target = j.value("cannot_target", std::vector<UnitId>{});  // D-175
 }
 
 // ---- moves ----
@@ -159,6 +161,8 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.instead_of_consolidation) j["instead_of_consolidation"] = true;  // D-152: omitted when false
     if (v.rule_fall_back) j["rule_fall_back"] = true;                      // D-166: omitted when false
     if (v.toward) j["toward"] = *v.toward;                                 // D-166: omitted when absent
+    if (v.toward_objective) j["toward_objective"] = *v.toward_objective;   // D-175: omitted when absent
+    if (v.spared) j["spared"] = true;                                       // D-175: omitted when false
 }
 void from_json(const Json& j, MoveInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -183,6 +187,9 @@ void from_json(const Json& j, MoveInProgress& v) {
     v.rule_fall_back = j.value("rule_fall_back", false);                      // D-166
     v.toward.reset();
     if (const auto it = j.find("toward"); it != j.end() && !it->is_null()) v.toward = it->get<UnitId>();  // D-166
+    v.toward_objective.reset();
+    if (const auto it = j.find("toward_objective"); it != j.end()) v.toward_objective = it->get<std::size_t>();  // D-175
+    v.spared = j.value("spared", false);  // D-175
 }
 void to_json(Json& j, ConsolidationMode v) { j = std::string(consolidation_mode_name(v)); }
 void from_json(const Json& j, ConsolidationMode& v) {
@@ -272,6 +279,8 @@ void to_json(Json& j, const ChargeInProgress& v) {
     if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
     if (v.harpooned) j["harpooned"] = *v.harpooned;  // D-172: omitted when absent
     if (v.target_rule) j["target_rule"] = *v.target_rule;  // D-174: omitted when absent
+    if (v.only_target) j["only_target"] = *v.only_target;  // D-175: omitted when absent
+    if (v.no_bonus) j["no_bonus"] = true;                  // D-175: omitted when false
 }
 void from_json(const Json& j, ChargeInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -285,6 +294,9 @@ void from_json(const Json& j, ChargeInProgress& v) {
     if (const auto it = j.find("harpooned"); it != j.end() && !it->is_null()) v.harpooned = it->get<UnitId>();  // D-172
     v.target_rule.reset();
     if (const auto it = j.find("target_rule"); it != j.end()) v.target_rule = it->get<RuleBlockRef>();  // D-174
+    v.only_target.reset();
+    if (const auto it = j.find("only_target"); it != j.end()) v.only_target = it->get<UnitId>();  // D-175
+    v.no_bonus = j.value("no_bonus", false);                                                       // D-175
 }
 
 // ---- shooting ----
@@ -319,6 +331,7 @@ void to_json(Json& j, HitModifierRule v) {
         case HitModifierRule::CloseQuartersMonster: j = "10.06"; return;
         case HitModifierRule::EngagedMonsterTarget: j = "17.03"; return;
         case HitModifierRule::Damaged: j = "24.39"; return;  // M117 (D-119)
+        case HitModifierRule::Fortification: j = "D-175"; return;  // M168b
     }
     j = "17.03";
 }
@@ -327,6 +340,7 @@ void from_json(const Json& j, HitModifierRule& v) {
     if (s == "10.06") v = HitModifierRule::CloseQuartersMonster;
     else if (s == "17.03") v = HitModifierRule::EngagedMonsterTarget;
     else if (s == "24.39") v = HitModifierRule::Damaged;  // M117 (D-119)
+    else if (s == "D-175") v = HitModifierRule::Fortification;  // M168b
     else bad_enum("HitModifierRule", j);
 }
 
@@ -696,6 +710,8 @@ void to_json(Json& j, const SurgeOffer& v) {
     if (v.target) j["target"] = *v.target;                 // omitted until selected
     if (v.record) j["record"] = *v.record;                 // D-166: a record's surge, omitted otherwise
     if (v.step) j["step"] = true;                          // D-174: a record's step, omitted otherwise
+    if (v.offered) j["offered"] = true;                    // D-175: omitted when false
+    if (v.objective) j["objective"] = *v.objective;        // D-175: omitted when absent
 }
 void from_json(const Json& j, SurgeOffer& v) {
     j.at("unit").get_to(v.unit);
@@ -707,6 +723,9 @@ void from_json(const Json& j, SurgeOffer& v) {
     v.record.reset();
     if (const auto it = j.find("record"); it != j.end() && !it->is_null()) v.record = it->get<RuleBlockRef>();  // D-166
     v.step = j.value("step", false);  // D-174
+    v.offered = j.value("offered", false);  // D-175
+    v.objective.reset();
+    if (const auto it = j.find("objective"); it != j.end()) v.objective = it->get<std::size_t>();
 }
 
 // D-096 (M95): the open reaction window.
@@ -814,6 +833,7 @@ void to_json(Json& j, const PendingFeelNoPain& v) {
     j = Json{{"unit", v.unit}, {"mortal_wounds", v.mortal_wounds}, {"priority", v.priority}};
     if (v.psychic) j["psychic"] = true;  // D-150 (22.03): omitted when false
     if (v.only) j["only"] = *v.only;     // M168 (D-174)
+    if (v.offered) j["offered"] = true;  // M168b (D-175)
 }
 void from_json(const Json& j, PendingFeelNoPain& v) {
     j.at("unit").get_to(v.unit);
@@ -821,7 +841,26 @@ void from_json(const Json& j, PendingFeelNoPain& v) {
     j.at("priority").get_to(v.priority);
     v.psychic = j.value("psychic", false);  // D-150
     if (const auto it = j.find("only"); it != j.end()) v.only = it->get<ModelId>();  // M168 (D-174)
+    v.offered = j.value("offered", false);                                            // M168b (D-175)
     if (v.mortal_wounds <= 0) throw DataError("state JSON: D-106: a Feel No Pain roll needs mortal wounds: " + j.dump());
+}
+// M168b (D-175).
+void to_json(Json& j, const SetBackUpEntry& v) {
+    j = Json{{"record", v.record}, {"unit", v.unit}, {"model", v.model}, {"on", v.on}};
+}
+void from_json(const Json& j, SetBackUpEntry& v) {
+    j.at("record").get_to(v.record);
+    j.at("unit").get_to(v.unit);
+    j.at("model").get_to(v.model);
+    j.at("on").get_to(v.on);
+}
+void to_json(Json& j, const RuleShooting& v) {
+    j = Json{{"record", v.record}, {"unit", v.unit}, {"target", v.target}};
+}
+void from_json(const Json& j, RuleShooting& v) {
+    j.at("record").get_to(v.record);
+    j.at("unit").get_to(v.unit);
+    j.at("target").get_to(v.target);
 }
 // M151 (D-153): app 05.04.05.
 void to_json(Json& j, const FightOnDeathEntry& v) {
@@ -960,8 +999,11 @@ void to_json(Json& j, const FlowState& v) {
     if (v.ended_move) {  // M150 (D-152): omitted when absent
         Json e{{"unit", v.ended_move->unit}};
         if (v.ended_move->type) e["type"] = *v.ended_move->type;
+        if (!v.ended_move->moved_over.empty()) e["moved_over"] = v.ended_move->moved_over;  // M168b (D-175)
         j["ended_move"] = std::move(e);
     }
+    if (!v.set_back_ups.empty()) j["set_back_ups"] = v.set_back_ups;  // M168b (D-175)
+    if (v.rule_shooter) j["rule_shooter"] = *v.rule_shooter;
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -1073,8 +1115,13 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("ended_move"); it != j.end() && !it->is_null()) {  // M150 (D-152)
         EndedMove e{it->at("unit").get<UnitId>(), std::nullopt};
         if (const auto t = it->find("type"); t != it->end()) e.type = t->get<MoveType>();
+        if (const auto o = it->find("moved_over"); o != it->end()) o->get_to(e.moved_over);  // M168b (D-175)
         v.ended_move = e;
     }
+    v.set_back_ups.clear();  // M168b (D-175)
+    if (const auto it = j.find("set_back_ups"); it != j.end()) it->get_to(v.set_back_ups);
+    v.rule_shooter.reset();
+    if (const auto it = j.find("rule_shooter"); it != j.end()) v.rule_shooter = it->get<RuleShooting>();
     v.end_of_turn_rules_done = false;
     if (const auto it = j.find("end_of_turn_rules_done"); it != j.end()) {  // M127 (D-129)
         if (!it->is_boolean()) throw DataError("state JSON: D-129: \"end_of_turn_rules_done\" is true or false");
@@ -1219,6 +1266,13 @@ void to_json(Json& j, const PendingDecision& v) {
                 j["candidates"] = k.candidates;
                 j["left"] = k.left;
                 if (k.reserves) j["reserves"] = true;
+            } else if constexpr (std::is_same_v<T, decision::SetUpByRule> || std::is_same_v<T, decision::PlaceMarker>) {
+                j["record"] = k.record;  // D-175
+                j["unit"] = k.unit;
+            } else if constexpr (std::is_same_v<T, decision::RuleShoot>) {
+                j["record"] = k.record;  // D-175
+                j["unit"] = k.unit;
+                j["target"] = k.target;
             }
         },
         v.kind);
@@ -1284,6 +1338,13 @@ void from_json(const Json& j, PendingDecision& v) {
     } else if (kind == "Redeploy") {
         v.kind = decision::Redeploy{j.at("record").get<std::uint32_t>(), j.at("candidates").get<std::vector<UnitId>>(),
                                     j.at("left").get<int>(), j.value("reserves", false)};  // D-152
+    } else if (kind == "SetUpByRule") {
+        v.kind = decision::SetUpByRule{j.at("record").get<std::uint32_t>(), j.at("unit").get<UnitId>()};  // D-175
+    } else if (kind == "PlaceMarker") {
+        v.kind = decision::PlaceMarker{j.at("record").get<std::uint32_t>(), j.at("unit").get<UnitId>()};  // D-175
+    } else if (kind == "RuleShoot") {
+        v.kind = decision::RuleShoot{j.at("record").get<std::uint32_t>(), j.at("unit").get<UnitId>(),
+                                     j.at("target").get<UnitId>()};  // D-175
     } else if (kind == "ResolveSecondary") {
         const std::optional<SecondaryStep> step = secondary_step_from_name(j.at("step").get<std::string>());
         if (!step || *step == SecondaryStep::Draw) {
@@ -1358,6 +1419,12 @@ void to_json(Json& j, const RuleResolution& v) {
     if (!v.doomed.empty()) j["doomed"] = v.doomed;
     if (v.healed_model) j["healed_model"] = *v.healed_model;
     if (v.chosen) j["chosen"] = *v.chosen;  // M164 (D-170): omitted when unset
+    if (v.placing) j["placing"] = *v.placing;  // M168b (D-175): each omitted when unset
+    if (v.destroyed_at) j["destroyed_at"] = *v.destroyed_at;
+    if (!v.engage.empty()) j["engage"] = v.engage;
+    if (!v.markers_before.empty()) j["markers_before"] = v.markers_before;
+    if (!v.detonating.empty()) j["detonating"] = v.detonating;
+    if (!v.adding.empty()) j["adding"] = v.adding;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1383,6 +1450,12 @@ void from_json(const Json& j, RuleResolution& v) {
     v.doomed = j.value("doomed", std::vector<ModelId>{});
     if (const auto it = j.find("healed_model"); it != j.end()) v.healed_model = it->get<ModelId>();
     if (const auto it = j.find("chosen"); it != j.end()) v.chosen = it->get<std::uint32_t>();  // M164 (D-170)
+    if (const auto it = j.find("placing"); it != j.end()) v.placing = it->get<UnitId>();  // M168b (D-175)
+    if (const auto it = j.find("destroyed_at"); it != j.end()) v.destroyed_at = it->get<Model>();
+    v.engage = j.value("engage", std::vector<UnitId>{});
+    v.markers_before = j.value("markers_before", std::vector<std::uint32_t>{});
+    v.detonating = j.value("detonating", std::vector<ModelId>{});
+    v.adding = j.value("adding", std::vector<std::string>{});
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c679-b06a-750b-e7f7",
+    "name": "Spore Mine Cysts",
+    "hash": "fnv1a64:0cf508bb35199739"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "player": "opponent"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "limit_for": "army",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              []
+            ],
+            "names": [
+              "Mortal wounds",
+              "Spore Mines"
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true,
+              "within_in": 24,
+              "none_of": [
+                {
+                  "has_ability": "Lone Operative"
+                }
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "if_option": 1,
+          "pool": {
+            "dice": 6,
+            "on": 3,
+            "units": "selected"
+          }
+        },
+        {
+          "if_option": 2,
+          "place_unit": {
+            "datasheet": "data/units/tyranids/spore_mines_harpy.json",
+            "models": "D3",
+            "within_in": 6,
+            "more_than_in": 8
+          }
+        }
+      ]
+    }
+  ]
+}
