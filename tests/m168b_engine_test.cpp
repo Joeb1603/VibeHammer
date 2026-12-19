@@ -73,6 +73,19 @@ Json biovores(float x = 30.0f) {
 Json spore_mines(float x = 30.0f) {
     return unit_json("tyranids/spore_mines_biovore.json", {{"Spore Mine", 3, {}}}, x);
 }
+Json cultists(float x = 20.0f) {
+    return unit_json("chaos_chaos_space_marines/cultist_mob.json",
+                     {{"Cultist Champion", 1, {"Brutal assault weapon", "Autopistol"}},
+                      {"Cultist w/ autopistol and brutal assault weapon", 9, {"Autopistol", "Brutal assault weapon"}}},
+                     x);
+}
+Json chaos_lord(float x = 20.0f) {
+    return unit_json("chaos_chaos_space_marines/chaos_lord.json", {{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}, x);
+}
+Json warpsmith(float x = 30.0f) {
+    return unit_json("chaos_chaos_space_marines/warpsmith.json",
+                     {{"Warpsmith", 1, {"Flamer tendril", "Forge weapon", "Melta tendril", "Plasma pistol"}}}, x);
+}
 Json cypher(float x = 26.0f) {
     return unit_json("chaos_chaos_space_marines/cypher.json",
                      {{"Cypher", 1, {"Cypher's bolt pistol", "Cypher's plasma pistol"}}}, x);
@@ -92,11 +105,14 @@ ArmyList with_units(ArmyList list, const std::vector<Json>& units) {
 }
 
 // Side A Chaos Space Marines (the stock list's rules), side B the stock Tyranids; or side A Tyranids.
-GameState csm_battle(const std::vector<Json>& a, const std::vector<Json>& b, Side first = Side::A) {
+GameState csm_battle(const std::vector<Json>& a, const std::vector<Json>& b, Side first = Side::A,
+                     const std::string& detachment = "") {
     Json scenario = small_battle(a, b);
     scenario["points_limit"] = 2000;
     scenario["first_turn"] = first == Side::A ? "A" : "B";
-    return build(with_stock_rules(std::move(scenario), with_units(csm_strike_force(), a), with_units(tyranids_strike_force(), b)));
+    ArmyList list = with_units(csm_strike_force(), a);
+    if (!detachment.empty()) list.roster->detachments = {detachment};
+    return build(with_stock_rules(std::move(scenario), list, with_units(tyranids_strike_force(), b)));
 }
 GameState tyranid_battle(const std::vector<Json>& a, const std::vector<Json>& b, Side first = Side::A,
                          const std::string& detachment = "") {
@@ -478,6 +494,186 @@ TEST(AR_GunsBlazing, CypherShootsTheEnemyUnitThatShotAtLegionariesWithin3Inches)
     EXPECT_LT(gs.find_unit(gants)->models.size(), before);
     // Once per turn.
     EXPECT_FALSE(gs.rule_uses.empty());
+}
+
+// ==== Mortal Thralls: an attack's wound roll replaced by the DAMNED unit's mortal wounds ====
+
+namespace {
+
+// Side B's Termagants shoot their fleshborers at the Legionaries; side A uses Mortal Thralls, selecting the Cultists
+// 2.5" behind the Legionaries. `one_shot`: the fleshborers are [ONE SHOT] (24.26), spent as the attacks begin.
+struct Thralls {
+    int legion_wounds = 0;
+    std::size_t cultists_left = 0;
+    std::size_t redirected = 0;
+};
+
+Thralls mortal_thralls_volley(bool one_shot) {
+    GameState gs = csm_battle({legionaries(), cultists()}, {termagants()}, Side::B, "Chaos Cult");
+    Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    row_at(l, 20, 20);
+    row_at(unit_with(gs, Side::A, "Cultist Champion"), 20, 17.5f);
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(t, 18, 20 + 10.0f + 3.5f, +1);
+    if (one_shot) {
+        for (Model& m : t.models) {
+            for (Weapon& w : m.weapons) {
+                if (w.name == "Fleshborer") w.profiles.front().abilities.push_back(ability::OneShot{});
+            }
+        }
+    }
+    const UnitId legion = l.id;
+    const UnitId cult = unit_with(gs, Side::A, "Cultist Champion").id;
+    const UnitId gants = t.id;
+    const Stratagem thralls = stratagem_named(gs, Side::A, "MORTAL THRALLS");
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    gs.command_points = {3, 3};
+    const int before = wounds_left(*gs.find_unit(legion));
+    (void)step(gs, shots(gs, gants, "Fleshborer", legion, 3));
+    drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::AfterTargetsSelected, Side::A); }, deadly(4));
+    std::optional<action::UseStratagem> use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && u->stratagem == thralls && u->unit == std::optional<UnitId>(legion) && !u->discount) use = *u;
+    }
+    EXPECT_TRUE(use.has_value());
+    if (!use) return {};
+    (void)step(gs, *use);
+    drive(gs, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
+    (void)step(gs, action::SelectRuleTargets{{cult}});
+    const std::vector<GameEvent> events =
+        drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Shooting; }, deadly(4));
+    Thralls out;
+    out.legion_wounds = before - wounds_left(*gs.find_unit(legion));
+    out.cultists_left = gs.find_unit(cult)->models.size();
+    out.redirected = events_of<event::MortalWoundsInflicted>(events).size();
+    return out;
+}
+
+}  // namespace
+
+TEST(AR_MortalThralls, TheDamnedUnitSuffersTheAttacksDamageAsMortalWounds) {
+    // Each of the hits makes no wound roll: the Cultists suffer its Damage (1) as a mortal wound once the Termagants'
+    // attacks are resolved, and the Legionaries lose nothing.
+    const Thralls t = mortal_thralls_volley(false);
+    EXPECT_EQ(t.legion_wounds, 0);
+    EXPECT_LT(t.cultists_left, 10u);
+    EXPECT_GE(t.redirected, 1u);
+}
+
+TEST(AR_MortalThralls, AOneShotWeaponsAttacksAreRedirectedToo) {
+    // Code review (D-175): a [ONE SHOT] weapon is spent as its attacks begin (24.26); the DAMNED unit's eligibility
+    // reads it as not yet spent, so its attacks are redirected like any other.
+    const Thralls t = mortal_thralls_volley(true);
+    EXPECT_EQ(t.legion_wounds, 0);
+    EXPECT_LT(t.cultists_left, 10u);
+}
+
+// ==== Soul Link: another CHARACTER's datasheet abilities, their grants included ====
+
+TEST(AR_SoulLink, TheBearerHasTheSelectedCharactersAbilitiesWithTheirGrantsUntilYourNextCommandPhase) {
+    // Code review (D-175): the Warpsmith's own ability grants Lone Operative (near a VEHICLE); lent to the Chaos Lord by
+    // Soul Link, its grant is written into the bearer's model, and taken out again when the abilities are given back.
+    Json lord = chaos_lord(20.0f);
+    lord["enhancement"] = Json{{"name", "Soul Link"}, {"model", "Chaos Lord"}};
+    const Json smith = warpsmith(30.0f);
+    ArmyList list = with_units(csm_strike_force(), {lord, smith});
+    list.roster->detachments = {"Deceptors"};
+    list.units.at(list.units.size() - 2).enhancement = ArmyEnhancement{"Soul Link", "Deceptors", std::string("Chaos Lord")};
+    Json scenario = small_battle({lord, smith}, {termagants(30.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), list, with_units(tyranids_strike_force(), {termagants(30.0f)})));
+    const UnitId bearer = unit_with(gs, Side::A, "Chaos Lord").id;
+    const UnitId other = unit_with(gs, Side::A, "Warpsmith").id;
+    const std::uint32_t soul_link = record_index(gs, "Soul Link");
+    const std::uint32_t lent = record_index(gs, "Warpsmith");
+    const auto granted = [&gs, bearer](std::uint32_t record) {
+        const Model& m = gs.find_unit(bearer)->models.front();
+        return std::count_if(m.granted.begin(), m.granted.end(), [record](const GrantedRule& g) { return g.record == record; });
+    };
+    ASSERT_EQ(granted(lent), 0);
+    start_game_paced(gs);
+    drive(gs, [soul_link](const GameState& g) { return !rule_uses_of(g, Side::A, soul_link).empty(); });
+    (void)step(gs, rule_uses_of(gs, Side::A, soul_link).front());
+    drive(gs, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
+    (void)step(gs, action::SelectRuleTargets{{other}});
+    drive(gs, [](const GameState& g) { return !g.flow.rule_running; });
+    EXPECT_EQ(granted(lent), 1);       // Lone Operative, under its "while"
+    EXPECT_EQ(granted(soul_link), 1);  // PSYKER
+    // Given back at the start of your next Command phase.
+    drive(gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 && g.flow.stage == Stage::StartOfCommandPhase && turn_side(g) == Side::A;
+    });
+    drive(gs, [soul_link](const GameState& g) { return !rule_uses_of(g, Side::A, soul_link).empty() || g.flow.stage != Stage::StartOfCommandPhase; });
+    EXPECT_EQ(granted(lent), 0);
+}
+
+// ==== Screaming Descent: a set-up from Strategic Reserves, under the opponent's denials ====
+
+TEST(AR_ScreamingDescent, TheUnitSetUpFromReservesKeepsOutOfAPsychostaticDisruptionAura) {
+    // Code review (D-175): Screaming Descent sets its unit up from Strategic Reserves, so the opponent's deny_set_up
+    // aura (Psychostatic Disruption: not within 12" of the bearer) holds for it as for any set-up from Reserves (D-166).
+    Json raptors = unit_json("chaos_chaos_space_marines/raptors.json",
+                             {{"Raptor Champion", 1, {"Astartes chainsword", "Bolt pistol"}},
+                              {"Raptor", 4, {"Bolt pistol", "Astartes chainsword"}}},
+                             10.0f);
+    raptors.erase("formation");
+    raptors["reserves"] = true;
+    raptors["points"] = 100;
+    Json tyrant = unit_json("tyranids/neurotyrant.json", {{"Neurotyrant", 1, {"Neurotyrant claws and lashes", "Psychic scream"}}}, 30.0f);
+    tyrant["enhancement"] = Json{{"name", "Psychostatic Disruption (Aura)"}, {"model", "Neurotyrant"}};
+    ArmyList a = with_units(csm_strike_force(), {legionaries(50.0f), raptors});
+    a.roster->detachments = {"Dread Talons"};
+    ArmyList b = with_units(tyranids_strike_force(), {tyrant});
+    b.roster->detachments = {"Synaptic Nexus"};
+    b.units.back().enhancement = ArmyEnhancement{"Psychostatic Disruption (Aura)", "Synaptic Nexus", std::string("Neurotyrant")};
+    Json scenario = small_battle({legionaries(50.0f), raptors}, {tyrant});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, b));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId raptor_unit = gs.reserves.front().id;
+    const Stratagem descent = stratagem_named(gs, Side::A, "SCREAMING DESCENT");
+    const auto descent_use = [descent, raptor_unit](const GameState& g) -> std::optional<action::UseStratagem> {
+        if (!g.pending || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& x : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseStratagem>(&x);
+            if (u != nullptr && u->stratagem == descent && u->unit == std::optional<UnitId>(raptor_unit) && !u->discount) return *u;
+        }
+        return std::nullopt;
+    };
+    start_game_paced(gs);
+    gs.command_points = {6, 6};
+    drive(gs, [&descent_use](const GameState& g) { return descent_use(g).has_value(); }, {}, 4000);
+    ASSERT_TRUE(descent_use(gs).has_value());
+    EXPECT_EQ(gs.flow.battle_round, 2);  // its WHEN: from the second battle round
+    (void)step(gs, *descent_use(gs));
+    drive(gs, [](const GameState& g) { return deciding<decision::SetUpByRule>(g, Side::A); });
+    const Unit& bearer = unit_with(gs, Side::B, "Neurotyrant");
+    const Position c = bearer.models.front().position;
+    const Unit* r = nullptr;  // being set up: out of Strategic Reserves
+    for (const Unit& u : gs.undeployed) {
+        if (u.id == raptor_unit) r = &u;
+    }
+    if (r == nullptr) r = find_in_reserves(gs, raptor_unit);
+    ASSERT_NE(r, nullptr);
+    // A row `gap` inches from the Neurotyrant's centre (more than 6" from it, its unit the only enemy unit), towards the
+    // battlefield's centre.
+    const auto row = [&](float gap) {
+        action::DeployUnit d{raptor_unit, {}};
+        const float dir = c.y > 0.5f * gs.battlefield.depth_mm ? -1.0f : 1.0f;
+        float x = c.x - in(3.0f);
+        for (const Model& m : r->models) {
+            d.models.push_back(ModelPlacement{m.id, Position{x, c.y + dir * in(gap), 0.0f}, 0.0f});
+            x += in(1.5f);
+        }
+        return d;
+    };
+    const ValidationResult near = validate_action(gs, Side::A, row(10.0f));
+    ASSERT_FALSE(near.ok());
+    EXPECT_NE(near.reasons.front().find("Psychostatic Disruption"), std::string::npos) << near.reasons.front();
+    const ValidationResult far = validate_action(gs, Side::A, row(16.0f));
+    EXPECT_TRUE(far.ok()) << (far.reasons.empty() ? std::string() : far.reasons.front());
 }
 
 // ==== The new state, round-tripped ====

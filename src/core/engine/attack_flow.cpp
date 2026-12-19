@@ -367,12 +367,17 @@ std::optional<std::pair<std::uint32_t, UnitId>> mortal_thralls_for(const GameSta
         if (!thralls) continue;
         const Unit* damned = state.find_unit(x.selected.front());
         if (damned == nullptr || is_destroyed(*damned)) continue;
-        const ShootingType type = f.context.snap_shooting ? ShootingType::Snap : ShootingType::Normal;
+        // The attack's own shooting type (10.04-10.07, 15.09), as 04.03.03's new targets read it; its [ONE SHOT]
+        // weapons were spent as the attacks began (24.26), so they are read as not yet spent.
+        Unit probe = *attacker;
+        for (Model& m : probe.models) {
+            for (Weapon& w : m.weapons) w.one_shot_spent = false;
+        }
         const bool eligible = std::all_of(batch.selections.begin(), batch.selections.end(), [&](std::size_t si) {
             const WeaponSelection& sel = f.selections[si];
             const ShotDeclaration d{sel.attacker, sel.weapon_index, sel.profile_index, damned->id};
-            return find_model(*attacker, sel.attacker) != nullptr &&
-                   shot_problems(state, *attacker, type, std::span<const ShotDeclaration>(&d, 1)).empty();
+            return find_model(probe, sel.attacker) != nullptr &&
+                   shot_problems(state, probe, f.shooting_type, std::span<const ShotDeclaration>(&d, 1)).empty();
         });
         if (eligible) return std::pair{x.record, damned->id};
     }

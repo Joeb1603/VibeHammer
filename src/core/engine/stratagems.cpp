@@ -213,8 +213,11 @@ std::optional<std::string> roll_problem(const GameState& state, Side side, Strat
     }
     switch (s) {
         case Stratagem::CommandReroll:
-            // 15.02 WHEN: just after one of its rolls (never a battle-shock roll).
-            if (w.timing != WindowTiming::AfterRoll || roll_of(w) == RollKind::BattleShock) return when_text(s);
+            // 15.02 WHEN: just after one of its rolls (never a battle-shock roll). D-115: nor a surge move's distance,
+            // which 15.02 doesn't list (M168b, D-175: its window opens only for a record's re-roll).
+            if (w.timing != WindowTiming::AfterRoll || roll_of(w) == RollKind::BattleShock || roll_of(w) == RollKind::Surge) {
+                return when_text(s);
+            }
             // 15.09 (D-097): snap shooting's hit rolls are never re-rolled.
             if (roll_of(w) == RollKind::Hit && state.flow.attack && state.flow.attack->context.snap_shooting) {
                 return "15.09: you cannot re-roll hit rolls when snap shooting";

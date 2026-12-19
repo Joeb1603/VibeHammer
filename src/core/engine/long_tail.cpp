@@ -13,6 +13,7 @@
 #include <variant>
 #include <vector>
 
+#include "core/data/record_attachments.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/geometry/distance.hpp"
@@ -825,6 +826,7 @@ bool add_models_progress(GameState& state, Events& events) {
                     }
                 }
             });
+            rewrite_unit_grants(state, unit, {});  // the new model's grants, as its unit's models have them (D-148)
             events.push_back(event::ModelAdded{name, unit, m.id, m.type_name, m.position});
         }
     }
@@ -969,12 +971,15 @@ void check_datasheet_switch(GameState& state, UnitId unit, Events& events) {
     std::vector<ModelId> models;
     for (const Model& m : w.models) models.push_back(m.id);
     const Side side = w.side;
+    std::vector<std::uint32_t> dropped;
     edit_rules(state, [&](ArmyRulesState& r) {
         // The old datasheet's rules (its army and datasheet abilities) are no longer the unit's; the new one's are.
         std::erase_if(r.attachments, [&](const RecordAttachment& a) {
             if (a.unit != unit) return false;
             const RuleKind k = r.records.at(a.record).key.kind;
-            return k == RuleKind::DatasheetAbility || k == RuleKind::ArmyRule;
+            const bool own = k == RuleKind::DatasheetAbility || k == RuleKind::ArmyRule;
+            if (own) dropped.push_back(a.record);
+            return own;
         });
         for (RecordAttachment a : lent) {
             const RuleKind k = r.records.at(a.record).key.kind;
@@ -985,6 +990,7 @@ void check_datasheet_switch(GameState& state, UnitId unit, Events& events) {
             r.attachments.push_back(std::move(a));
         }
     });
+    rewrite_unit_grants(state, unit, dropped);  // the old datasheet's grants out, the new one's in (D-148)
     events.push_back(event::DatasheetChanged{record_name(state, sw->record), unit, from, sheet.name});
 }
 
@@ -1026,6 +1032,9 @@ void copy_abilities(GameState& state, std::uint32_t record, Side side, UnitId un
         for (const RecordAttachment& a : swap.added) r.attachments.push_back(a);
         r.swaps.push_back(swap);
     });
+    std::vector<std::uint32_t> dropped;
+    for (const RecordAttachment& a : swap.removed) dropped.push_back(a.record);
+    rewrite_unit_grants(state, unit, dropped);  // the bearer's own abilities' grants out, the lent ones' in (D-148)
     events.push_back(event::AbilitiesCopied{record_name(state, record), unit, bearer, character, false});
 }
 
@@ -1051,6 +1060,11 @@ void restore_abilities(GameState& state, std::uint32_t record, std::optional<Uni
             it = r.swaps.erase(it);
         }
     });
+    for (const AbilitySwap& s : done) {
+        std::vector<std::uint32_t> dropped;
+        for (const RecordAttachment& a : s.added) dropped.push_back(a.record);
+        rewrite_unit_grants(state, s.unit, dropped);  // the lent abilities' grants out, the bearer's own back (D-148)
+    }
     if (events == nullptr) return;
     for (const AbilitySwap& s : done) {
         events->push_back(event::AbilitiesCopied{record_name(state, s.record), s.unit, s.model, std::nullopt, true});

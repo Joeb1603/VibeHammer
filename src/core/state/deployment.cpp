@@ -471,6 +471,17 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                     }
                 }
             }
+            if (!why) {
+                // A unit set up from Reserves by the rule: a record's denials hold (D-166).
+                for (const Where::Denial& d : where.denials) {
+                    if (more_than(base_distance(p, d.pose), d.range_mm)) continue;
+                    why = "20.04 (D-166): " + model_text(m.id) + " would be within " + whole_inches(d.range_mm) +
+                          " of " + model_text(d.model) + " of " + unit_text(d.unit) + " (" +
+                          record_name(*where.state, d.record) +
+                          ": enemy units set up from Reserves cannot be set up within " + whole_inches(d.range_mm) + ")";
+                    break;
+                }
+            }
             if (!why) continue;
             if (out == nullptr) return false;
             on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
@@ -1034,6 +1045,11 @@ Where rule_where(const GameState& state, const RecordPlaceUnit& p) {
     if (p.more_than_in > 0) w.keep_away_mm = inches_to_mm(static_cast<float>(p.more_than_in));
     if (p.engage_trigger && res.rule.about) w.may_engage.push_back(*res.rule.about);
     if (p.at_destroyed) w.may_engage = res.engage;
+    // A unit set up from Reserves by the rule (as rule_set_up fires its set_up trigger): a record's denials hold
+    // (D-166: "enemy units that are set up on the battlefield from Reserves cannot be set up within N\"").
+    if (p.what == PlaceWhat::Subject && !p.again && !p.attach && res.placing) {
+        if (const Unit* placed = find_undeployed(state, *res.placing)) add_denials(state, placed->side, w);
+    }
     // The scan's anchor: where the destroyed model was, the first source or marker, else the battlefield's centre.
     w.anchor = Position{0.5f * state.battlefield.width_mm, 0.5f * state.battlefield.depth_mm, 0.0f};
     if (res.destroyed_at) {
