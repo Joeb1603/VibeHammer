@@ -744,6 +744,7 @@ void finish_attacks(GameState& state, Events& events) {
                 t.targets.push_back(sel.target);  // M168b (D-175)
             }
         }
+        t.targeted = f.targeted;  // M168b (D-175): as they were when targeted
         for (const std::size_t b : f.hit_batches) {
             for (const std::size_t si : f.batches[b].selections) {
                 t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
@@ -1855,6 +1856,17 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
     f.batch_done.assign(f.batches.size(), false);
     f.hazard_rolls = hazardous_weapons_selected(state, selections);  // 24.15: counted at Select Weapons
     spend_one_shot_weapons(state, selections);                       // 24.26 (M100, D-102): its one use
+    if (context.type == AttackType::Shooting && shot_targets_read(state)) {
+        // M168b (D-175): the targets as they are now, for a has_shot rule reading "targeted" (Guns Blazing).
+        for (const WeaponSelection& sel : selections) {
+            const Unit* target = state.find_unit(sel.target);
+            if (target == nullptr || std::any_of(f.targeted.begin(), f.targeted.end(),
+                                                 [&](const Unit& x) { return x.id == sel.target; })) {
+                continue;
+            }
+            f.targeted.push_back(*target);
+        }
+    }
     f.selections = std::move(selections);
     f.shooting_type = shooting_type;  // D-093: new targets (04.03.03) must fit it too
     watch_surges(state, f);           // M113 (D-115): 21.01, only in a game with surge rules

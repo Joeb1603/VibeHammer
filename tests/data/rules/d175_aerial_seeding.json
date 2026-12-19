@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d175-test-0001",
+    "name": "Aerial Seeding",
+    "hash": "fnv1a64:d175000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "arrival_disembark": {
+            "more_than_in": 8,
+            "no_embark": true
+          }
+        }
+      ]
+    }
+  ]
+}

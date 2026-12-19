@@ -385,6 +385,8 @@ void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type
                      const MoveInProgress* move = nullptr);
 // M150 (D-152): a record in play has trigger `t` (an effect's or a stratagem's WHEN).
 [[nodiscard]] bool trigger_in_play(const GameState& state, RecordTrigger t);
+// M168b (D-175): a has_shot rule in play reads its attacks' targets ("targets": Guns Blazing).
+[[nodiscard]] bool shot_targets_read(const GameState& state);
 // M162 (D-168): records the unit's use of a rule this phase (UnitPhaseFlags::rules_used), with a record reading it.
 void note_rule_used(GameState& state, const RuleResolution& res);
 // M150 (D-152): fires the move that ended (FlowState::ended_move) as ends_move.
@@ -581,6 +583,9 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
 void apply_emergency_cannot(GameState& state, Side side, const action::CannotSetUp& a, Events& events);
 // 18.03 / 18.05: a TRANSPORT model of `before` was destroyed: an emergency disembark owed by each unit embarked within it.
 void queue_emergency_disembarks(GameState& state, const Unit& before, const Model& transport_model, Events& events);
+// M168b (D-175): the Rapid Disembarks a TRANSPORT's arrival_disembark rule (Aerial Seeding) owes as it arrives outside its
+// player's Move Units step (a Rapid Ingress): queued with the emergency disembarks.
+void queue_arrival_disembarks(GameState& state, const Unit& transport, Events& events);
 // 20.03: the units embarked within a TRANSPORT destroyed in strategic reserves are destroyed with it.
 void destroy_embarked_within(GameState& state, UnitId transport, Events& events);
 // 24.14: a Shoot of a TRANSPORT with units embarked: step 3's weapons appended to its model (FlowState::firing_deck),
@@ -767,6 +772,7 @@ struct Trigger {
     std::string weapon;                     // M168 (D-174) destroys_model: the destroying attack's weapon (profile name)
     std::vector<UnitId> moved_over;         // M168b (D-175) ends_move: the enemy units the move passed over
     std::vector<UnitId> targets;            // M168b (D-175) has_shot: the units the attacks targeted (Select Targets)
+    std::vector<Unit> targeted;             // M168b (D-175) has_shot: those units as they were when targeted
     // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.
     std::optional<std::uint32_t> option;
 };

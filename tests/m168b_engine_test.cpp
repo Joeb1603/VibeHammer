@@ -20,6 +20,9 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
 #include "core/geometry/distance.hpp"
+#include "core/geometry/engagement.hpp"
+#include "core/geometry/pose.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/serialization/engine_json.hpp"
@@ -277,6 +280,40 @@ TEST(AR_Split, NoModelIsAddedOnA3) {
     EXPECT_TRUE(events_of<event::ModelAdded>(events).empty());
 }
 
+TEST(AR_Split, TheBlueHorrorsAreSetUpOutsideEngagementRangeOfEveryEnemyModel) {
+    // Codex review (D-175 section 10): five Pink Horrors in one rank engaged with one Termagant; in Side B's Fight phase
+    // its every hit wounds unsaved (two, with the stock list's Sustained Hits) and the Horrors' attacks miss: each Blue Horror Split adds is set up at the
+    // legal spot nearest the destroyed model that is not within Engagement Range of an enemy model (D-175 section 3).
+    GameState gs = csm_battle({pink_horrors(), legionaries(55.0f)}, {termagants()}, Side::B);
+    Unit& h = unit_with(gs, Side::A, "Pink Horror");
+    h.models.resize(5);  // one rank, every model engaged
+    row_at(h, 20, 20);
+    row_at(unit_with(gs, Side::A, "Aspiring Champion"), 55, 4);
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    t.models.resize(1);  // one attack: the Horrors' unit survives it
+    row_at(t, 20, 21.5f, +1);
+    const UnitId horrors = h.id;
+    start_game_paced(gs);
+    const Faces faces = [](RollKind k, Side roller) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return roller == Side::B ? 6 : 1;
+        if (k == RollKind::Save || k == RollKind::FeelNoPain) return roller == Side::A ? 1 : 6;
+        if (k == RollKind::RuleRoll) return 4;
+        return std::nullopt;
+    };
+    drive(gs, [horrors](const GameState& g) { return models_of(*g.find_unit(horrors), "Blue Horror") > 0; }, faces);
+    const Unit& after = *gs.find_unit(horrors);
+    ASSERT_GT(models_of(after, "Blue Horror"), 0u);
+    for (const Model& m : after.models) {
+        if (m.type_name != "Blue Horror") continue;
+        for (const Unit& e : gs.units) {
+            if (e.side == Side::A) continue;
+            for (const Model& x : e.models) {
+                EXPECT_GT(base_distance(pose_of(m), pose_of(x)), kEngagementRangeMm) << "Blue Horror " << m.id.v;
+            }
+        }
+    }
+}
+
 // ==== Chirurgeon: a model set back up at the end of the phase ====
 
 TEST(AR_Chirurgeon, FabiusBileIsSetBackUpAtTheEndOfThePhaseWithFullWounds) {
@@ -496,6 +533,27 @@ TEST(AR_GunsBlazing, CypherShootsTheEnemyUnitThatShotAtLegionariesWithin3Inches)
     EXPECT_FALSE(gs.rule_uses.empty());
 }
 
+TEST(AR_GunsBlazing, OfferedWhenTheTargetedUnitWithin3InchesIsDestroyed) {
+    // Codex review (D-175 section 10): "attacks that targeted a friendly unit within 3\"" is measured as the unit was
+    // when targeted: the Termagants destroy the last Legionary within 3" of the Cypher, and Guns Blazing is offered.
+    GameState gs = csm_battle({legionaries(), cypher()}, {termagants()}, Side::B);
+    Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    l.models.resize(1);  // the Aspiring Champion alone
+    row_at(l, 20, 20);
+    row_at(unit_with(gs, Side::A, "Cypher"), 20, 22.5f);
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(t, 18, 31.0f, +1);
+    const UnitId legion = l.id;
+    const UnitId gants = t.id;
+    const std::uint32_t blazing = record_index(gs, "Guns Blazing");
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, gants, "Fleshborer", legion));
+    drive(gs, [blazing](const GameState& g) { return !rule_uses_of(g, Side::A, blazing).empty(); }, deadly(4));
+    EXPECT_TRUE(is_destroyed(*gs.find_unit(legion)));
+    EXPECT_FALSE(rule_uses_of(gs, Side::A, blazing).empty());
+}
+
 // ==== Mortal Thralls: an attack's wound roll replaced by the DAMNED unit's mortal wounds ====
 
 namespace {
@@ -609,6 +667,136 @@ TEST(AR_SoulLink, TheBearerHasTheSelectedCharactersAbilitiesWithTheirGrantsUntil
     EXPECT_EQ(granted(lent), 0);
 }
 
+TEST(AR_SoulLink, SelectingTheBearersOwnUnitChangesNothing) {
+    // Codex review (D-175 section 10): the Chaos Lord with Soul Link selects its own unit: it keeps its own datasheet
+    // abilities (D-175 section 3: "selecting the bearer's own unit changes nothing").
+    Json lord = chaos_lord(20.0f);
+    lord["enhancement"] = Json{{"name", "Soul Link"}, {"model", "Chaos Lord"}};
+    ArmyList list = with_units(csm_strike_force(), {lord});
+    list.roster->detachments = {"Deceptors"};
+    list.units.back().enhancement = ArmyEnhancement{"Soul Link", "Deceptors", std::string("Chaos Lord")};
+    Json scenario = small_battle({lord}, {termagants(30.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), list, with_units(tyranids_strike_force(), {termagants(30.0f)})));
+    const UnitId bearer = unit_with(gs, Side::A, "Chaos Lord").id;
+    const std::uint32_t soul_link = record_index(gs, "Soul Link");
+    const auto own = [&gs, bearer]() {
+        std::vector<RecordAttachment> out;
+        for (const RecordAttachment& a : gs.army_rules->attachments) {
+            if (a.unit == bearer && gs.army_rules->records.at(a.record).key.kind == RuleKind::DatasheetAbility) out.push_back(a);
+        }
+        return out;
+    };
+    const std::vector<RecordAttachment> before = own();
+    ASSERT_FALSE(before.empty());
+    start_game_paced(gs);
+    drive(gs, [soul_link](const GameState& g) { return !rule_uses_of(g, Side::A, soul_link).empty(); });
+    (void)step(gs, rule_uses_of(gs, Side::A, soul_link).front());
+    drive(gs, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
+    const action::SelectRuleTargets self{{bearer}};
+    ASSERT_TRUE(validate_action(gs, Side::A, self).ok());
+    (void)step(gs, self);
+    drive(gs, [](const GameState& g) { return !g.flow.rule_running; });
+    EXPECT_EQ(own(), before);
+    EXPECT_TRUE(gs.army_rules->swaps.empty());
+}
+
+// ==== Fortification: a Desperate Escape's tests spared, but for the models that move over enemy models ====
+
+namespace {
+
+Json noctilith_crown(float x = 30.0f) {
+    return unit_json("chaos_chaos_space_marines/noctilith_crown.json", {{"Noctilith Crown", 1, {"Lashing warp energies"}}}, x);
+}
+
+// Side A's battle-shocked Termagants in a row 0.5" below a Noctilith Crown (engaged with it only), a Chaos Lord 2.3"
+// below the first Termagant; at Side A's Move Units step.
+GameState fortification_battle() {
+    GameState gs = tyranid_battle({termagants(20.0f)}, {noctilith_crown(), chaos_lord(50.0f)});
+    Unit& crown = unit_with(gs, Side::B, "Noctilith Crown");
+    crown.models.front().position = Position{in(30.0f), in(26.0f), 0.0f};
+    Unit& t = unit_with(gs, Side::A, "Termagants");
+    t.models.resize(5);  // one rank
+    row_below(t, crown.models.front(), 0.5f);
+    const Model& first = t.models.front();
+    Unit& lord = unit_with(gs, Side::B, "Chaos Lord");
+    lord.models.front().position = Position{first.position.x,
+                                            first.position.y - first.base.diameter_mm / 2.0f -
+                                                lord.models.front().base.diameter_mm / 2.0f - in(2.3f),
+                                            0.0f};
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    unit_with(gs, Side::A, "Termagants").battle_shocked = true;
+    return gs;
+}
+
+// The first Termagant's path straight down 6", over the Chaos Lord's base.
+action::ProposeModelMove over_the_lord(const GameState& gs, UnitId termagants) {
+    const Model& m = gs.find_unit(termagants)->models.front();
+    return action::ProposeModelMove{m.id, {Position{m.position.x, m.position.y - in(6.0f), 0.0f}}, {}};
+}
+
+bool moves_through_enemy(const ValidationResult& r) {
+    return std::any_of(r.reasons.begin(), r.reasons.end(),
+                       [](const std::string& s) { return s.find("cannot be moved through enemy") != std::string::npos; });
+}
+
+}  // namespace
+
+TEST(AR_Fortification, ASparedUnitTakesNoTestsAndMovesOverNoEnemyModel) {
+    GameState gs = fortification_battle();
+    const UnitId t = unit_with(gs, Side::A, "Termagants").id;
+    ASSERT_TRUE(fortification_spares_tests(gs, *gs.find_unit(t)));
+    step(gs, action::StartMove{t, MoveType::FallBack, FallBackMode::DesperateEscape});
+    ASSERT_TRUE(deciding<decision::MoveModels>(gs, Side::A)) << pending_text(gs);  // no hazard roll
+    EXPECT_TRUE(moves_through_enemy(validate_action(gs, Side::A, over_the_lord(gs, t))));
+}
+
+TEST(AR_Fortification, TheModelsDeclaredToMoveOverEnemyModelsTakeTheirTestsAndMayDoSo) {
+    // Codex review (D-175 section 10): "except for those that will move over enemy models": the unit's StartMove
+    // declares them; only they take their Desperate Escape tests and move through enemy models.
+    GameState gs = fortification_battle();
+    const Unit& u = unit_with(gs, Side::A, "Termagants");
+    const UnitId t = u.id;
+    const ModelId first = u.models.front().id;
+    // Listed with every model (any of them valid).
+    const auto legal = legal_actions(gs, Side::A);
+    EXPECT_TRUE(std::any_of(legal.begin(), legal.end(), [&](const GameAction& a) {
+        const auto* m = std::get_if<action::StartMove>(&a);
+        return m != nullptr && m->unit == t && m->crossing.size() == u.models.size();
+    }));
+    action::StartMove start{t, MoveType::FallBack, FallBackMode::DesperateEscape};
+    start.crossing = {first, first};
+    EXPECT_FALSE(validate_action(gs, Side::A, start).ok());  // declared twice
+    start.crossing = {first};
+    ASSERT_TRUE(validate_action(gs, Side::A, start).ok()) << validate_action(gs, Side::A, start).reasons.front();
+    step(gs, start);
+    ASSERT_TRUE(roll_pending(gs)) << pending_text(gs);
+    EXPECT_EQ(roll_dice_info(gs)->roll, RollKind::Hazard);
+    EXPECT_EQ(roll_dice_info(gs)->dice, 1);  // one test: the crossing model's
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveModels>(g, Side::A); },
+          [](RollKind k, Side) -> std::optional<int> { return k == RollKind::Hazard ? std::optional<int>(6) : std::nullopt; });
+    EXPECT_FALSE(moves_through_enemy(validate_action(gs, Side::A, over_the_lord(gs, t))));
+    // Another model still moves over none: the second Termagant's path to the same end crosses the Chaos Lord too.
+    const Unit& after = *gs.find_unit(t);
+    const action::ProposeModelMove other{after.models.at(1).id, over_the_lord(gs, t).path, {}};
+    EXPECT_TRUE(moves_through_enemy(validate_action(gs, Side::A, other)));
+    const Json j = Json(GameAction{start});
+    EXPECT_EQ(j.at("crossing").size(), 1u);
+    EXPECT_EQ(j.get<GameAction>(), GameAction{start});
+}
+
+TEST(AR_Fortification, OnlyASparedUnitDeclaresModelsMovingOverEnemyModels) {
+    GameState gs = fortification_battle();
+    Unit& u = unit_with(gs, Side::A, "Termagants");
+    u.battle_shocked = false;  // a Desperate Escape by choice: not spared, every model takes its test
+    action::StartMove start{u.id, MoveType::FallBack, FallBackMode::DesperateEscape};
+    start.crossing = {u.models.front().id};
+    const ValidationResult r = validate_action(gs, Side::A, start);
+    ASSERT_FALSE(r.ok());
+    EXPECT_NE(r.reasons.front().find("D-175"), std::string::npos) << r.reasons.front();
+}
+
 // ==== Screaming Descent: a set-up from Strategic Reserves, under the opponent's denials ====
 
 TEST(AR_ScreamingDescent, TheUnitSetUpFromReservesKeepsOutOfAPsychostaticDisruptionAura) {
@@ -704,7 +892,26 @@ TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
     running.detonating = {h.models.front().id};
     running.adding = {"Blue Horror"};
     gs.flow.rule_running = running;
+    // Codex review (section 10): the targets as they stood, an arrival's owed disembark, a spared move's crossing models.
+    AttackFlow attack{};
+    attack.attacker = t.id;
+    EXPECT_FALSE(Json(attack).contains("targeted"));
+    attack.targeted = {h};
+    gs.flow.attack = attack;
+    DisembarkInProgress owed{h.id, t.id, DisembarkMode::Rapid};
+    EXPECT_FALSE(Json(owed).contains("arrival"));
+    owed.arrival = true;
+    gs.flow.emergency_disembarks.push_back(owed);
+    MoveInProgress move{};
+    move.unit = h.id;
+    move.spared = true;
+    EXPECT_FALSE(Json(move).contains("crossing"));
+    move.crossing = {h.models.front().id};
+    gs.flow.move = move;
     const Json j = Json(gs);
+    EXPECT_EQ(j.at("flow").at("attack").at("targeted").size(), 1u);
+    EXPECT_TRUE(j.at("flow").at("emergency_disembarks").at(0).at("arrival").get<bool>());
+    EXPECT_EQ(j.at("flow").at("move").at("crossing").size(), 1u);
     EXPECT_EQ(j.at("markers").size(), 1u);
     EXPECT_EQ(j.at("flow").at("set_back_ups").size(), 1u);
     EXPECT_TRUE(j.at("flow").contains("rule_shooter"));

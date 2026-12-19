@@ -295,6 +295,7 @@ void to_json(Json& j, const GameAction& v) {
                 j["unit"] = a.unit;
                 j["move_type"] = a.move_type;
                 if (a.fall_back_mode) j["fall_back_mode"] = *a.fall_back_mode;
+                if (!a.crossing.empty()) j["crossing"] = a.crossing;  // D-175: omitted when empty
             } else if constexpr (std::is_same_v<T, ProposeModelMove>) {
                 j["model"] = a.model;
                 j["path"] = a.path;
@@ -450,6 +451,7 @@ void from_json(const Json& j, GameAction& v) {
     if (kind == "StartMove") {
         StartMove a{j.at("unit").get<UnitId>(), j.at("move_type").get<MoveType>(), std::nullopt};
         if (j.contains("fall_back_mode")) a.fall_back_mode = j.at("fall_back_mode").get<FallBackMode>();
+        if (j.contains("crossing")) j.at("crossing").get_to(a.crossing);  // D-175
         v = a;
     } else if (kind == "ProposeModelMove") {
         ProposeModelMove a{j.at("model").get<ModelId>(), j.at("path").get<std::vector<Position>>(), {}};

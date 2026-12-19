@@ -172,6 +172,7 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
         unit.phase_flags.selected_to_move = true;  // 09.02: it was selected to move (its move type: the ingress move)
     }
     events.push_back(event::UnitArrived{a.unit, side, deep_strike});
+    queue_arrival_disembarks(state, *state.find_unit(a.unit), events);  // M168b (D-175): Aerial Seeding
     card_rules_move_ended(state, a.unit, events);  // M122 (D-124): the ingress move ends (own decision: a move)
     note_move_ended(state, a.unit, std::nullopt);  // M150 (D-152): ends_move (09.02: the ingress move is a move)
     any_move_ended(state, a.unit, events);          // M168b (D-175)

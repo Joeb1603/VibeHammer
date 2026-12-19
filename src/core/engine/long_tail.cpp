@@ -808,8 +808,9 @@ bool add_models_progress(GameState& state, Events& events) {
     if (t != nullptr) {
         const Model proto = t->model;
         for (int k = 0; k < r.count; ++k) {
-            // Own decision (D-175): set up by the engine, at the legal spot nearest where the destroyed model was.
-            const std::optional<Position> at = nearest_spot(state, unit, proto, near, false);
+            // Own decision (D-175): set up by the engine, at the legal spot nearest where the destroyed model was, not
+            // within Engagement Range of an enemy model.
+            const std::optional<Position> at = nearest_spot(state, unit, proto, near, true);
             if (!at) break;
             Model m = proto;
             m.position = *at;
@@ -1008,7 +1009,8 @@ void copy_abilities(GameState& state, std::uint32_t record, Side side, UnitId un
             break;
         }
     }
-    if (!character) return;
+    // Own decision (D-175): selecting the bearer itself changes nothing.
+    if (!character || (from == unit && *character == bearer)) return;
     AbilitySwap swap{record, side, unit, bearer, {}, {}};
     edit_rules(state, [&](ArmyRulesState& r) {
         const auto is_sheet = [&r](const RecordAttachment& a) {
@@ -1017,6 +1019,11 @@ void copy_abilities(GameState& state, std::uint32_t record, Side side, UnitId un
         const auto holds = [](const RecordAttachment& a, UnitId u, ModelId m) {
             return a.unit == u && (a.models.empty() || std::find(a.models.begin(), a.models.end(), m) != a.models.end());
         };
+        // The selected model's abilities, read before the bearer's own are taken out (the same unit's other CHARACTER).
+        for (const RecordAttachment& a : r.attachments) {
+            if (!is_sheet(a) || !holds(a, from, *character)) continue;
+            swap.added.push_back(RecordAttachment{a.record, side, unit, {bearer}});
+        }
         for (auto it = r.attachments.begin(); it != r.attachments.end();) {
             if (is_sheet(*it) && holds(*it, unit, bearer)) {
                 swap.removed.push_back(*it);
@@ -1024,10 +1031,6 @@ void copy_abilities(GameState& state, std::uint32_t record, Side side, UnitId un
             } else {
                 ++it;
             }
-        }
-        for (const RecordAttachment& a : r.attachments) {
-            if (!is_sheet(a) || !holds(a, from, *character)) continue;
-            swap.added.push_back(RecordAttachment{a.record, side, unit, {bearer}});
         }
         for (const RecordAttachment& a : swap.added) r.attachments.push_back(a);
         r.swaps.push_back(swap);

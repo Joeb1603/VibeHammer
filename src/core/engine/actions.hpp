@@ -47,6 +47,10 @@ struct StartMove {
     UnitId unit;
     MoveType move_type = MoveType::RemainStationary;
     std::optional<FallBackMode> fall_back_mode;
+    // M168b (D-175): a Desperate Escape whose tests the Fortification rule spares: the models that will move over enemy
+    // models ("except for those that will move over enemy models"): each takes its test and only they move through
+    // enemy models. JSON omitted when empty.
+    std::vector<ModelId> crossing{};
     friend bool operator==(const StartMove&, const StartMove&) = default;
 };
 // 03.01: move one model of the moving unit. `path` is the end of each straight line, starting from the

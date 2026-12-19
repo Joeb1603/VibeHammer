@@ -121,6 +121,12 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 }
                 std::string s = std::string(core::move_type_name(x.move_type)) + ": " + unit_name(state, x.unit);
                 if (x.fall_back_mode) s += " (" + std::string(core::fall_back_mode_name(*x.fall_back_mode)) + ")";
+                // M168b (D-175): the Fortification rule spares the tests but for the models that move over enemy models.
+                if (!x.crossing.empty()) {
+                    s += ", " + std::to_string(x.crossing.size()) +
+                         (x.crossing.size() == 1 ? " model moving" : " models moving") +
+                         " over enemy models (each takes its test)";
+                }
                 // D-045 / D-005: an Advance roll made earlier this phase is kept, not rolled again.
                 const core::Unit* u = state.find_unit(x.unit);
                 if (x.move_type == core::MoveType::Advance && u != nullptr && u->phase_flags.advance_roll) {
