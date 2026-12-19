@@ -45,10 +45,11 @@ inline constexpr float kEpicChallengeReachInches = 5.0f;
 // the only blockers, as D-088 judges terrain alone for 13.08).
 [[nodiscard]] bool smokescreen_cover(const GameState& state, const Model& attacker, const Unit& target);
 
-// M168b (D-175): Malign Cover (the hand-written "malign_cover"), for one attack by `attacker` at `target`: a unit of the
-// target's side with the rule (the Noctilith Crown, other than the target) has models that stop one or more models of
-// `target` being fully visible to `attacker` (own decision: decided when the targets are selected and judged for the
-// unit, as 15.10's Smokescreen, D-114, with the rule's models' bases as the only blockers).
-[[nodiscard]] bool malign_cover(const GameState& state, const Model& attacker, const Unit& target);
+// M168b (D-175): Malign Cover (the hand-written "malign_cover"), for the attacks of `attacking` at `target`: a unit of
+// the target's side with the rule (the Noctilith Crown, other than the target) has models that stop one or more models
+// of `target` being fully visible to every model of `attacking` ("not fully visible to every model in the attacking
+// unit": one attacking model screened is enough; Codex review) (own decision: decided when the targets are selected and
+// judged for the unit, as 15.10's Smokescreen, D-114, with the rule's models' bases as the only blockers).
+[[nodiscard]] bool malign_cover(const GameState& state, const Unit& attacking, const Unit& target);
 
 }  // namespace wh40k::core

@@ -25,6 +25,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
+#include "core/rules/stratagem_targets.hpp"
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
@@ -701,6 +702,56 @@ TEST(AR_SoulLink, SelectingTheBearersOwnUnitChangesNothing) {
     EXPECT_TRUE(gs.army_rules->swaps.empty());
 }
 
+// ==== Falsehood: the bearer replaces a Legionary only from Reserves ====
+
+namespace {
+
+// Side A's Legionaries and a Chaos Lord with Falsehood (Deceptors), in Strategic Reserves or on the battlefield.
+GameState falsehood_battle(bool in_reserves) {
+    Json lord = chaos_lord(20.0f);
+    lord["enhancement"] = Json{{"name", "Falsehood"}, {"model", "Chaos Lord"}};
+    if (in_reserves) {
+        lord.erase("formation");
+        lord["reserves"] = true;
+        lord["points"] = 100;
+    }
+    ArmyList list = with_units(csm_strike_force(), {legionaries(40.0f, 9), lord});
+    list.roster->detachments = {"Deceptors"};
+    list.units.back().enhancement = ArmyEnhancement{"Falsehood", "Deceptors", std::string("Chaos Lord")};
+    Json scenario = small_battle({legionaries(40.0f, 9), lord}, {termagants(30.0f)});
+    scenario["points_limit"] = 2000;
+    return build(with_stock_rules(std::move(scenario), list, with_units(tyranids_strike_force(), {termagants(30.0f)})));
+}
+
+// Neutral answers until Side A's second Movement phase ends, noting whether Falsehood was offered.
+bool falsehood_offered(GameState& gs) {
+    const std::uint32_t falsehood = record_index(gs, "Falsehood");
+    bool offered = false;
+    start_game_paced(gs);
+    drive(gs, [&](const GameState& g) {
+        offered = offered || !rule_uses_of(g, Side::A, falsehood).empty();
+        return offered || (g.flow.battle_round == 2 && turn_side(g) == Side::A && phase_of(g.flow.stage) == Phase::Shooting);
+    });
+    return offered;
+}
+
+}  // namespace
+
+TEST(AR_Falsehood, OfferedWhileTheBearerIsInStrategicReserves) {
+    GameState gs = falsehood_battle(true);
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    EXPECT_TRUE(falsehood_offered(gs));
+}
+
+TEST(AR_Falsehood, NotOfferedWhenTheBearerIsOnTheBattlefield) {
+    // Codex review (D-175 section 10): the rule's model is destroyed only to be replaced by the bearer from Reserves:
+    // a bearer on the battlefield has no use of it.
+    GameState gs = falsehood_battle(false);
+    ASSERT_TRUE(gs.reserves.empty());
+    EXPECT_FALSE(falsehood_offered(gs));
+    EXPECT_EQ(unit_with(gs, Side::A, "Aspiring Champion").models.size(), 10u);
+}
+
 // ==== Fortification: a Desperate Escape's tests spared, but for the models that move over enemy models ====
 
 namespace {
@@ -862,6 +913,117 @@ TEST(AR_ScreamingDescent, TheUnitSetUpFromReservesKeepsOutOfAPsychostaticDisrupt
     EXPECT_NE(near.reasons.front().find("Psychostatic Disruption"), std::string::npos) << near.reasons.front();
     const ValidationResult far = validate_action(gs, Side::A, row(16.0f));
     EXPECT_TRUE(far.ok()) << (far.reasons.empty() ? std::string() : far.reasons.front());
+}
+
+TEST(AR_SurpriseAssault, ATunnelMarkerIsRemovedWhenARuleSetsAnEnemyUnitUpFromReservesWithin3InchesOfIt) {
+    // Codex review (D-175 section 10): a unit Screaming Descent sets up from Strategic Reserves ends a move as an
+    // ingress move's set-up does, so a Tunnel Marker within 3" of it is removed.
+    Json raptors = unit_json("chaos_chaos_space_marines/raptors.json",
+                             {{"Raptor Champion", 1, {"Astartes chainsword", "Bolt pistol"}},
+                              {"Raptor", 4, {"Bolt pistol", "Astartes chainsword"}}},
+                             10.0f);
+    raptors.erase("formation");
+    raptors["reserves"] = true;
+    raptors["points"] = 100;
+    ArmyList a = with_units(csm_strike_force(), {legionaries(50.0f), raptors});
+    a.roster->detachments = {"Dread Talons"};
+    ArmyList b = with_units(tyranids_strike_force(), {termagants(50.0f)});
+    b.roster->detachments = {"Subterranean Assault"};
+    Json scenario = small_battle({legionaries(50.0f), raptors}, {termagants(50.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, b));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId raptor_unit = gs.reserves.front().id;
+    const Stratagem descent = stratagem_named(gs, Side::A, "SCREAMING DESCENT");
+    const auto descent_use = [descent, raptor_unit](const GameState& g) -> std::optional<action::UseStratagem> {
+        if (!g.pending || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& x : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseStratagem>(&x);
+            if (u != nullptr && u->stratagem == descent && u->unit == std::optional<UnitId>(raptor_unit) && !u->discount) return *u;
+        }
+        return std::nullopt;
+    };
+    start_game_paced(gs);
+    gs.command_points = {6, 6};
+    drive(gs, [&descent_use](const GameState& g) { return descent_use(g).has_value(); }, {}, 4000);
+    ASSERT_TRUE(descent_use(gs).has_value());
+    (void)step(gs, *descent_use(gs));
+    drive(gs, [](const GameState& g) { return deciding<decision::SetUpByRule>(g, Side::A); });
+    // Side B's Tunnel Marker at the battlefield's centre, far from every unit; the Raptors set up in a row 2" from it.
+    const Position marker{0.5f * gs.battlefield.width_mm, 0.5f * gs.battlefield.depth_mm, 0.0f};
+    gs.markers.push_back(RuleMarker{Side::B, "Tunnel Marker", marker, 40.0f});
+    const Unit* r = nullptr;
+    for (const Unit& u : gs.undeployed) {
+        if (u.id == raptor_unit) r = &u;
+    }
+    ASSERT_NE(r, nullptr);
+    action::DeployUnit d{raptor_unit, {}};
+    float x = marker.x - in(3.0f);
+    for (const Model& m : r->models) {
+        d.models.push_back(ModelPlacement{m.id, Position{x, marker.y - in(2.0f), 0.0f}, 0.0f});
+        x += in(1.5f);
+    }
+    ASSERT_TRUE(validate_action(gs, Side::A, d).ok()) << validate_action(gs, Side::A, d).reasons.front();
+    const std::vector<GameEvent> events = step(gs, d);
+    EXPECT_TRUE(gs.markers.empty());
+    EXPECT_EQ(events_of<event::UnitSetUpByRule>(events).size(), 1u);  // the rule's set-up (not 03.02's)
+    const auto removed = events_of<event::MarkerChanged>(events);
+    ASSERT_EQ(removed.size(), 1u);
+    EXPECT_TRUE(removed.front().removed);
+}
+
+TEST(AR_CatalyticBiofortification, OfferedBeforeDevastatingWoundsMortalWounds) {
+    // Codex review (D-175 section 10): a [DEVASTATING WOUNDS] attack's mortal wounds (24.10) are mortal wounds the unit
+    // suffers: the stratagem's window comes before the first of them, as before any other effect's (section 3).
+    Json assimilator = unit_json("tyranids/norn_assimilator.json",
+                                 {{"Norn Assimilator", 1, {"Monstrous scything talons", "Toxinjecter harpoon"}}}, 30.0f);
+    Json lord = unit_json("chaos_chaos_space_marines/chaos_lord.json", {{"Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"}}}, 30.0f);
+    ArmyList a = with_units(tyranids_strike_force(), {assimilator});
+    a.roster->detachments = {"Talons of the Norn Queen"};
+    Json scenario = small_battle({assimilator}, {lord});
+    scenario["points_limit"] = 2000;
+    scenario["first_turn"] = "B";
+    GameState gs = build(with_stock_rules(std::move(scenario), a, with_units(csm_strike_force(), {lord})));
+    Unit& n = unit_with(gs, Side::A, "Norn Assimilator");
+    n.models.front().position = Position{in(30.0f), in(22.0f), 0.0f};
+    Unit& l = unit_with(gs, Side::B, "Chaos Lord");
+    // In base contact below the Assimilator: engaged at the start.
+    l.models.front().position = Position{in(30.0f), in(22.0f) - (100.0f + 40.0f) / 2.0f, 0.0f};
+    const UnitId norn = n.id;
+    const int wounds = wounds_left(n);
+    start_game_paced(gs);
+    gs.command_points = {6, 6};
+    const Stratagem catalytic = stratagem_named(gs, Side::A, "CATALYTIC BIOFORTIFICATION");
+    // Side B's every hit and wound a 6 (critical wounds: Devastating Wounds), its saves 6; Side A's attacks miss.
+    const Faces faces = [](RollKind k, Side roller) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return roller == Side::B ? 6 : 1;
+        if (k == RollKind::Save) return 6;
+        return std::nullopt;
+    };
+    drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::BeforeMortalWounds, Side::A); }, faces);
+    ASSERT_TRUE(window_at(gs, WindowTiming::BeforeMortalWounds, Side::A));
+    EXPECT_EQ(wounds_left(*gs.find_unit(norn)), wounds);  // none suffered yet
+    const WindowInfo info = window_info(gs).value();
+    EXPECT_TRUE(std::any_of(info.options.begin(), info.options.end(),
+                            [catalytic](const StratagemOption& o) { return o.stratagem == catalytic; }));
+}
+
+TEST(AR_MalignCover, OneAttackingModelScreenedByTheFortificationIsEnough) {
+    // Codex review (D-175 section 10): "not fully visible to every model in the attacking unit because of this
+    // FORTIFICATION": judged over the attacking unit's every model, not the one making an attack.
+    GameState gs = tyranid_battle({termagants(20.0f)}, {noctilith_crown(), cultists(45.0f)});
+    unit_with(gs, Side::B, "Noctilith Crown").models.front().position = Position{in(30.0f), in(26.0f), 0.0f};
+    Unit& c = unit_with(gs, Side::B, "Cultist Champion");
+    c.models.resize(1);
+    c.models.front().position = Position{in(30.0f), in(31.5f), 0.0f};  // north of the Crown
+    Unit& t = unit_with(gs, Side::A, "Termagants");
+    t.models.resize(2);
+    t.models[0].position = Position{in(45.0f), in(31.5f), 0.0f};  // east of the Cultist: a clear view
+    t.models[1].position = Position{in(30.0f), in(18.0f), 0.0f};  // south of the Crown: screened
+    EXPECT_TRUE(malign_cover(gs, t, c));
+    Unit clear = t;
+    clear.models.resize(1);  // the east Termagant alone sees the Cultist fully
+    EXPECT_FALSE(malign_cover(gs, clear, c));
 }
 
 // ==== The new state, round-tripped ====

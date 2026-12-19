@@ -418,7 +418,11 @@ void rule_set_up(GameState& state, Side side, const action::DeployUnit& a, Event
     if (p.attach && !res.selected.empty()) attach_leader(state, a.unit, res.selected.front(), name, events);
     step_on(res);
     // 20.04 / D-165 T5: a unit set up from Reserves by a rule is set up on the battlefield from Reserves.
-    if (p.what == PlaceWhat::Subject && !p.again && !p.attach && trigger_in_play(state, RecordTrigger::SetUp)) {
+    const bool from_reserves = p.what == PlaceWhat::Subject && !p.again && !p.attach;
+    // Own decision (D-175): its arrival ends a move, as an ingress move's set-up does (reserves.cpp): markers near it are
+    // removed and ends_any_move fires. A new unit, or one set up again, ends none.
+    if (from_reserves) any_move_ended(state, a.unit, events);
+    if (from_reserves && trigger_in_play(state, RecordTrigger::SetUp)) {
         Trigger t;
         t.kind = RecordTrigger::SetUp;
         t.unit = a.unit;
