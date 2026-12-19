@@ -16,6 +16,7 @@
 #include "core/rules/random_characteristics.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/surging.hpp"
+#include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -55,6 +56,7 @@ void begin_surge_move(GameState& state, const SurgeOffer& offer, Events& events)
     mv.unit = u.id;
     mv.type = MoveType::Surge;
     mv.targets = {*offer.target};  // 21.02 BEFORE MOVING: the surge target
+    mv.toward_objective = offer.objective;  // M168b (D-175): Synaptic Goading's closest objective marker instead
     for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
@@ -114,6 +116,55 @@ void queue_surges(GameState& state, const AttackFlow& f, Events& events) {
     }
 }
 
+namespace {
+
+// M168b (D-175): the objective markers closest to `unit` (its models' least gap to each; ties kept), for a surge_options
+// block's "end that move as close as possible to the closest objective marker" (Synaptic Goading).
+std::vector<std::size_t> closest_objectives(const GameState& state, const Unit& unit) {
+    std::vector<std::size_t> out;
+    if (!state.mission) return out;
+    std::optional<float> best;
+    const auto& objectives = state.mission->objectives;
+    for (std::size_t k = 0; k < objectives.size(); ++k) {
+        float gap = 0.0f;
+        bool any = false;
+        for (const Model& m : unit.models) {
+            const float g = objective_gap_mm(pose_of(m), objectives[k]);
+            gap = any ? std::min(gap, g) : g;
+            any = true;
+        }
+        if (!any) continue;
+        if (!best || gap < *best - EPS_MM) {
+            best = gap;
+            out = {k};
+        } else if (gap <= *best + EPS_MM) {
+            out.push_back(k);
+        }
+    }
+    return out;
+}
+
+std::vector<std::size_t> surge_objective_options(const GameState& state, const Unit& unit) {
+    const std::optional<RecordSurgeOptions> o = record_surge_options(state, unit);
+    if (!o || !o->objective) return {};
+    return closest_objectives(state, unit);
+}
+
+}  // namespace
+
+bool offer_surge_moment(GameState& state, Events&) {
+    if (!records_in_play(state) || !trigger_in_play(state, RecordTrigger::MakesSurgeMove)) return false;
+    SurgeOffer& offer = front_offer(state);
+    if (offer.offered || offer.target || offer_problem(state, offer)) return false;
+    offer.offered = true;
+    // "just before ... makes a surge move" (Synaptic Goading): the moment's stratagems, at once (own decision: before
+    // its player decides whether to make the move).
+    Trigger t;
+    t.kind = RecordTrigger::MakesSurgeMove;
+    t.unit = offer.unit;
+    return open_moment_window(state, t);
+}
+
 // ---- the offers ----
 
 bool surge_offer_pending(const GameState& state) {
@@ -144,6 +195,11 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::SurgeM
     std::vector<GameAction> out{action::DeclineSurgeMove{d.unit}};  // 21.01 "can": no move listed first
     if (const Unit* u = state.find_unit(d.unit)) {
         for (const UnitId t : surge_targets(state, *u)) out.push_back(action::StartSurgeMove{d.unit, t});
+        // M168b (D-175): with a surge_options block, the same ending closer to the closest objective marker instead
+        // (after them: the earlier answers keep their indices).
+        for (const std::size_t k : surge_objective_options(state, *u)) {
+            for (const UnitId t : surge_targets(state, *u)) out.push_back(action::StartSurgeMove{d.unit, t, k});
+        }
     }
     return out;
 }
@@ -176,12 +232,21 @@ ValidationResult validate_details(const GameState& state, Side, const action::St
         return ValidationResult::failure("21.02: " + unit_label(a.target) + " is not the closest enemy unit to " +
                                          unit_label(a.unit) + " (the surge target is " + closest + ")");
     }
+    if (a.objective) {
+        const std::vector<std::size_t> options = surge_objective_options(state, u);
+        if (std::find(options.begin(), options.end(), *a.objective) == options.end()) {
+            return ValidationResult::failure("D-175: " + unit_label(a.unit) + " can end its surge move closer to the "
+                                             "closest objective marker only by a rule, and objective " +
+                                             std::to_string(*a.objective + 1) + " is not the closest");
+        }
+    }
     return ValidationResult::success();
 }
 
 void apply_details(GameState& state, Side, const action::StartSurgeMove& a, DiceSource&, Events& events) {
     SurgeOffer& offer = front_offer(state);
     offer.target = a.target;  // 21.02 BEFORE MOVING
+    offer.objective = a.objective;  // M168b (D-175)
     events.push_back(event::SurgeMoveStarted{a.unit, a.target});
     const DiceExpr distance = surge_offer_distance(state, offer);  // M160 (D-166): a record's too
     if (offer.distance_in) {
@@ -204,8 +269,26 @@ void make_surge_roll(GameState& state, DiceSource& dice, Events& events) {
     const CharacteristicRoll roll = roll_characteristic(dice, distance);  // 01.05 (a D3 halved, rounding up)
     offer.distance_in = std::max(0, roll.value);
     events.push_back(event::SurgeRolled{offer.unit, to_string(distance), roll.dice, *offer.distance_in, false});
-    // 15.02 Command Re-roll doesn't list it: no window, the roll stands (D-096).
+    // 15.02 Command Re-roll doesn't list it: no window, the roll stands (D-096). M168b (D-175): a record's re-roll
+    // (Synaptic Goading) is offered in D-096's window after it (none opens when none can be used).
+    if (records_in_play(state)) {
+        after_roll(state, RollKind::Surge, offer.unit, 0, roll.dice, {}, events);
+        return;
+    }
     begin_surge_move(state, offer, events);
+}
+
+void apply_surge_roll(GameState& state, const std::vector<int>& faces, Events& events) {
+    SurgeOffer& offer = front_offer(state);
+    offer.distance_in = std::max(0, characteristic_from_faces(surge_offer_distance(state, offer), faces).value);
+    begin_surge_move(state, offer, events);
+}
+
+event::RerolledRoll surge_roll_result(const GameState& state, const std::vector<int>& faces) {
+    const SurgeOffer& offer = front_offer(state);
+    const DiceExpr distance = surge_offer_distance(state, offer);
+    return event::SurgeRolled{offer.unit, to_string(distance), faces,
+                              std::max(0, characteristic_from_faces(distance, faces).value), false};
 }
 
 void describe_surge_roll(const GameState& state, RollDiceInfo& info) {

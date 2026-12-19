@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2a1d-2757-347c-58f2",
+    "name": "Flying Horror",
+    "hash": "fnv1a64:5c473d83d8c157c4"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "moves": [
+          "normal",
+          "advance"
+        ],
+        "units": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "moved_over": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

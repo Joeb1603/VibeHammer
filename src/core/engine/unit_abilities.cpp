@@ -243,7 +243,10 @@ void report_unreadable_fights_first(const GameState& state, Events& events) {
 
 void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, const std::vector<ModelId>& priority,
                                        Events& events, bool psychic, std::optional<ModelId> only) {
-    if (count > 0 && unit_feel_no_pain(state, u, WoundOrigin{true, psychic})) {  // D-144 follow-up: one against mortal wounds
+    // M168b (D-175): or held for the moment "when ... suffers a mortal wound" (Catalytic Biofortification), with one in
+    // play (mortal_wounds_moment).
+    if (count > 0 && (unit_feel_no_pain(state, u, WoundOrigin{true, psychic}) ||
+                      (records_in_play(state) && trigger_in_play(state, RecordTrigger::SuffersMortalWounds)))) {
         // 24.12 (D-106): the unit's player rolls a D6 per mortal wound first (feel_no_pain_decision). D-109 (M107): in
         // an attached unit each D6 is read against the X of the model that would lose that wound, and a model without
         // the ability uses none (resolve_damage). M148 (D-150): a psychic ability's are psychic attacks (22.03).
@@ -251,6 +254,25 @@ void inflict_mortal_wounds_by_priority(GameState& state, Unit& u, int count, con
         return;
     }
     inflict_now(state, u, count, priority, {}, events, psychic, only);
+}
+
+bool mortal_wounds_moment(GameState& state, Events& events) {
+    PendingFeelNoPain& p = *state.flow.feel_no_pain;
+    if (!p.offered && trigger_in_play(state, RecordTrigger::SuffersMortalWounds)) {
+        p.offered = true;
+        Trigger t;
+        t.kind = RecordTrigger::SuffersMortalWounds;
+        t.unit = p.unit;
+        if (open_moment_window(state, t)) return true;
+    }
+    Unit* u = find_any_unit(state, p.unit);
+    if (u != nullptr && !unit_feel_no_pain(state, *u, WoundOrigin{true, p.psychic})) {
+        const PendingFeelNoPain q = p;  // held only for the moment's window: no Feel No Pain roll is made
+        state.flow.feel_no_pain.reset();
+        inflict_now(state, *u, q.mortal_wounds, q.priority, {}, events, q.psychic, q.only);
+        return true;
+    }
+    return false;
 }
 
 std::optional<PendingDecision> feel_no_pain_decision(const GameState& state) {
@@ -297,7 +319,11 @@ void model_destroyed(GameState& state, const Unit& before, ModelId model, Events
     // M111 (D-113): a model destroyed while not on the battlefield (embarked: a disembark's hazard rolls, 18.04 / 18.05)
     // has no deadly demise: no distance can be measured from it (app 01.02.04).
     if (state.find_unit(before.id) == nullptr) return;
-    if (records_in_play(state)) model_destroyed_triggers(state, before, *m, events);  // M159 (D-165)
+    if (records_in_play(state)) {
+        model_destroyed_triggers(state, before, *m, events);  // M159 (D-165)
+        queue_set_back_up(state, before, *m);                 // M168b (D-175): Chirurgeon, Delightful Agonies
+        check_datasheet_switch(state, before.id, events);     // M168b (D-175): Horrors are Pink
+    }
     // M151 (D-153): app 05.04.05: under a fight-on-death rule it is not removed from play yet (its D6 first).
     if (queue_fight_on_death(state, before, *m)) return;
     model_removed(state, before, *m, events);

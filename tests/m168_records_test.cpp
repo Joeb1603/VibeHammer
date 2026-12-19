@@ -85,20 +85,6 @@ const std::vector<File>& m168_files() {
     return files;
 }
 
-// The texts the coordinator's ruling (2026-12-17) moves to M168b, and the two that stay out (D-163 section 4: the
-// Crucible; Alpha Warrior, D-172).
-const std::set<std::string>& m168b_names() {
-    static const std::set<std::string> names{
-        "Fortification", "Chirurgeon", "Delightful Agonies", "Flying Horror", "Formless Horror", "Guns Blazing",
-        "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.", "Malign Cover",
-        "Shadow Form", "Siege Shield", "Slashing Dive", "Split", "Falsehood", "Soul Link", "MERCILESS PURSUIT",
-        "MORTAL THRALLS", "SCREAMING DESCENT", "Floating Death", "Aerial Seeding", "Parasitic Infection",
-        "Seed Mucolids", "Seed Spore Mines", "Spore Mine Cysts", "Surprise Assault", "Psychostatic Disruption (Aura)",
-        "CATALYTIC BIOFORTIFICATION", "IMPERATIVE DOMINANCE", "REPLENISHING SWARMS", "SYNAPTIC GOADING",
-        "TUNNEL NETWORK", "UNENDING WAVES"};
-    return names;
-}
-
 Json record_json(const std::string& catalogue, const std::string& file) {
     return read_json_file(repo_root() / "data/rules" / catalogue / (file + ".json"));
 }
@@ -173,7 +159,7 @@ const std::string kLegionariesFile = "data/units/chaos_chaos_space_marines/legio
 
 }  // namespace
 
-// ==== The survey: the milestone's records are applied; only M168b's texts are not ====
+// ==== The survey: the milestone's records are applied; M168b (D-175) applied the texts it moved there ====
 
 TEST(D174_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
     EXPECT_EQ(m168_files().size(), 43u);
@@ -196,7 +182,7 @@ TEST(D174_Survey, EveryRuleOfTheMilestoneIsAppliedInTheReport) {
     }
 }
 
-TEST(D174_Survey, OnlyTheTextsOfM168bAndTheTwoOutOfBatch42AreNotApplied) {
+TEST(D174_Survey, OnlyTheTwoOutOfBatch42AreNotApplied) {
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::set<std::string> not_applied;
     for (const Json& entry : report.at("catalogues")) {
@@ -206,10 +192,9 @@ TEST(D174_Survey, OnlyTheTextsOfM168bAndTheTwoOutOfBatch42AreNotApplied) {
             if (r.at("status") == "not_applied") not_applied.insert(r.at("key").at("name").get<std::string>());
         }
     }
-    std::set<std::string> expected = m168b_names();
-    expected.insert("Crucible");
-    expected.insert("Alpha Warrior");
-    EXPECT_EQ(not_applied, expected);
+    // M168b (D-175) applied the 32 texts the coordinator's ruling (2026-12-17) moved there; the two that stay out are
+    // D-163 section 4's Crucible and the Crucible's Alpha Warrior (D-172).
+    EXPECT_EQ(not_applied, (std::set<std::string>{"Crucible", "Alpha Warrior"}));
 }
 
 // ==== The record format (D-174) ====

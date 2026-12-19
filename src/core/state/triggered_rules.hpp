@@ -11,10 +11,12 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <nlohmann/json.hpp>
 
+#include "core/model/unit.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/stratagems.hpp"
@@ -72,6 +74,16 @@ struct RuleResolution {
     std::optional<std::uint32_t> reroll;
     // M168 (D-174): a destroy_model step's models picked (`started` once picked; `faces` their D6s, in order).
     std::vector<ModelId> doomed;
+    // M168b (D-175): a place_unit step's unit being set up (in GameState::undeployed), the destroyed model it is set up
+    // close to (Falsehood's, as it was), the enemy units it may be set up engaged with, and the markers its unit was
+    // wholly within before it was removed ("another Tunnel Marker"); a detonate step's models still to detonate; an
+    // add_models step's models still to set up (by type). Each omitted from JSON when unset.
+    std::optional<UnitId> placing;
+    std::optional<Model> destroyed_at;
+    std::vector<UnitId> engage;
+    std::vector<std::uint32_t> markers_before;
+    std::vector<ModelId> detonating;
+    std::vector<std::string> adding;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

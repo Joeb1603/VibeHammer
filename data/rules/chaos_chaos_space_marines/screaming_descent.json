@@ -1,0 +1,66 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008973006",
+    "hash": "fnv1a64:57c343aa1bfa94a2"
+  },
+  "cp": 1,
+  "when": {
+    "on": "reinforcements_step",
+    "player": "self",
+    "from_round": 2
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "JUMP PACK"
+      ]
+    },
+    "in_reserves": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "place_unit": {
+            "subject": true,
+            "more_than_in": 6
+          }
+        },
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "any_keywords": [
+                "INFANTRY",
+                "MOUNTED"
+              ],
+              "within_in": 9,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    },
+    {
+      "for": "turn",
+      "do": [
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}

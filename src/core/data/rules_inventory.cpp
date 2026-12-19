@@ -175,7 +175,7 @@ void apply_records(std::vector<InventoryRule>& rules, const RuleRecords* records
         if (r.status != RuleStatus::NotApplied || r.key.kind == RuleKind::CoreAbility) continue;
         const RuleRecord* rec = records->find(r.key);
         if (rec == nullptr) continue;
-        if (rec->hash != r.hash) {
+        if (!rec->hash_matches(r.hash)) {  // M168b (D-175): or one of its other texts'
             r.reason = std::string(kStale);
             continue;
         }
@@ -312,6 +312,36 @@ CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const Datashe
     return out;
 }
 
+namespace {
+
+// M168b (D-175): the datasheet files the applied records of an inventory add in play (place_unit's new units,
+// use_datasheet's switch) that `list` has no unit of, each once, in the records' order.
+std::vector<std::string> added_datasheets(const SideInventory& inventory, const RuleRecords& records, const ArmyList& list) {
+    std::vector<std::string> out;
+    const auto add = [&](const std::string& path) {
+        const bool listed = std::any_of(list.units.begin(), list.units.end(),
+                                        [&path](const ArmyUnit& u) { return u.unit_file == path; });
+        if (!listed && std::find(out.begin(), out.end(), path) == out.end()) out.push_back(path);
+    };
+    for (const InventoryRule& r : inventory.rules) {
+        if (r.status != RuleStatus::Record && r.status != RuleStatus::HandWritten) continue;
+        const RuleRecord* rec = records.find(r.key);
+        if (rec == nullptr) continue;
+        for (const RecordEffect& e : rec->effects) {
+            for (const RecordStep& st : e.steps) {
+                const auto* p = std::get_if<RecordPlaceUnit>(&st);
+                if (p != nullptr && p->what == PlaceWhat::Datasheet) add(p->datasheet);
+            }
+            for (const RecordBlock& b : e.blocks) {
+                if (const auto* u = std::get_if<RecordUseDatasheet>(&b)) add(u->datasheet);
+            }
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
 void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const std::vector<Faction>& factions,
                     const DatasheetResolver& resolve) {
     ArmyRulesState state;
@@ -320,7 +350,21 @@ void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const 
         const Faction* f = find_faction(factions, list.faction);
         const Catalogue* c = f != nullptr && f->loaded.data ? f->loaded.data.get() : nullptr;
         const RuleRecords* records = f != nullptr ? f->loaded.records.get() : nullptr;
-        state.sides[side_index(side)] = side_inventory(InventorySide{&list, c, records}, resolve);
+        // M168b (D-175): the datasheets the side's records add in play (a new unit's, a datasheet switched to) join the
+        // list the inventory reads, until none is new, so their rules are in the game too (the Blue Horrors' Split, the
+        // Spore Mines' Floating Death).
+        ArmyList grown = list;
+        state.sides[side_index(side)] = side_inventory(InventorySide{&grown, c, records}, resolve);
+        for (int round = 0; round < 3 && records != nullptr; ++round) {
+            const std::vector<std::string> more = added_datasheets(state.sides[side_index(side)], *records, grown);
+            if (more.empty()) break;
+            for (const std::string& path : more) {
+                ArmyUnit u;
+                u.unit_file = path;
+                grown.units.push_back(std::move(u));
+            }
+            state.sides[side_index(side)] = side_inventory(InventorySide{&grown, c, records}, resolve);
+        }
         // M146 (D-148): the records of the rules a record applies, copied in (each once), so the game is self-contained.
         if (records == nullptr) continue;
         for (const InventoryRule& r : state.sides[side_index(side)].rules) {
@@ -429,11 +473,47 @@ void to_json(Json& j, const ArmyRulesState& v) {
     if (!v.records.empty()) j["records"] = v.records;          // M146 (D-148): omitted when empty
     if (!v.attachments.empty()) j["attachments"] = v.attachments;
     if (v.strike_force) j["strike_force"] = true;  // M163 (D-169)
+    // M168b (D-175): each omitted when empty or 0.
+    if (!v.templates.empty()) j["templates"] = v.templates;
+    if (!v.model_templates.empty()) j["model_templates"] = v.model_templates;
+    if (!v.swaps.empty()) j["swaps"] = v.swaps;
+    if (v.next_unit != 0) j["next_unit"] = v.next_unit;
+    if (v.next_model != 0) j["next_model"] = v.next_model;
+}
+
+void to_json(Json& j, const UnitTemplate& v) {
+    j = Json{{"side", v.side}, {"key", v.key}, {"unit", v.unit}};
+    if (!v.attachments.empty()) j["attachments"] = v.attachments;
+}
+void from_json(const Json& j, UnitTemplate& v) {
+    j.at("side").get_to(v.side);
+    j.at("key").get_to(v.key);
+    j.at("unit").get_to(v.unit);
+    v.attachments = j.value("attachments", std::vector<RecordAttachment>{});
+}
+void to_json(Json& j, const ModelTemplate& v) { j = Json{{"unit", v.unit}, {"model", v.model}}; }
+void from_json(const Json& j, ModelTemplate& v) {
+    j.at("unit").get_to(v.unit);
+    j.at("model").get_to(v.model);
+}
+void to_json(Json& j, const AbilitySwap& v) {
+    j = Json{{"record", v.record}, {"side", v.side}, {"unit", v.unit}, {"model", v.model}, {"removed", v.removed},
+             {"added", v.added}};
+}
+void from_json(const Json& j, AbilitySwap& v) {
+    j.at("record").get_to(v.record);
+    j.at("side").get_to(v.side);
+    j.at("unit").get_to(v.unit);
+    j.at("model").get_to(v.model);
+    j.at("removed").get_to(v.removed);
+    j.at("added").get_to(v.added);
 }
 
 void from_json(const Json& j, ArmyRulesState& v) {
     for (auto it = j.begin(); it != j.end(); ++it) {
-        static const std::array<std::string_view, 5> keys{"A", "B", "records", "attachments", "strike_force"};
+        static const std::array<std::string_view, 10> keys{"A",         "B",          "records",   "attachments",
+                                                           "strike_force", "templates", "model_templates", "swaps",
+                                                           "next_unit", "next_model"};
         if (std::find(keys.begin(), keys.end(), it.key()) == keys.end()) {
             throw DataError("D-147: unknown army rules field '" + it.key() + "'");
         }
@@ -443,6 +523,11 @@ void from_json(const Json& j, ArmyRulesState& v) {
     v.records = j.value("records", std::vector<RuleRecord>{});
     v.attachments = j.value("attachments", std::vector<RecordAttachment>{});
     v.strike_force = j.value("strike_force", false);  // M163 (D-169)
+    v.templates = j.value("templates", std::vector<UnitTemplate>{});  // M168b (D-175)
+    v.model_templates = j.value("model_templates", std::vector<ModelTemplate>{});
+    v.swaps = j.value("swaps", std::vector<AbilitySwap>{});
+    v.next_unit = j.value("next_unit", std::uint32_t{0});
+    v.next_model = j.value("next_model", std::uint32_t{0});
     for (const RecordAttachment& a : v.attachments) {
         if (a.record >= v.records.size()) throw DataError("D-148: an attachment names a record that isn't there");
     }

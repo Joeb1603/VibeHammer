@@ -39,6 +39,7 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::RuleMortalWounds: return "the rule's mortal wounds";     // D-150 (06.02)
         case RollKind::RuleRoll: return "the rule's roll";                      // D-150
         case RollKind::FightOnDeath: return "the fight on death roll";          // D-153 (app 05.04.05)
+        case RollKind::SetBackUp: return "the roll to set a model back up";     // D-175
     }
     return "the roll";
 }
@@ -72,6 +73,7 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::RuleMortalWounds: return "RuleMortalWounds";  // D-150
         case RollKind::RuleRoll: return "RuleRoll";                  // D-150
         case RollKind::FightOnDeath: return "FightOnDeath";          // D-153
+        case RollKind::SetBackUp: return "SetBackUp";                // D-175
     }
     return "?";
 }
@@ -84,7 +86,7 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
                              RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw, RollKind::Reroll,
                              RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll,
-                             RollKind::FightOnDeath}) {
+                             RollKind::FightOnDeath, RollKind::SetBackUp}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -117,6 +119,7 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::RuleMortalWounds: return "06.02";  // D-150
         case RollKind::RuleRoll: return "D-150";
         case RollKind::FightOnDeath: return "05.04.05";  // D-153: app-only (D-093)
+        case RollKind::SetBackUp: return "D-175";
     }
     return "?";
 }
@@ -152,6 +155,8 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::AfterTargeted: return "AfterTargeted";  // D-165
         case WindowTiming::AfterRuleUsed: return "AfterRuleUsed";  // D-170
         case WindowTiming::BeforeDeadlyDemise: return "BeforeDeadlyDemise";  // D-174
+        case WindowTiming::BeforeMortalWounds: return "BeforeMortalWounds";  // D-175
+        case WindowTiming::BeforeSurge: return "BeforeSurge";                // D-175
     }
     return "?";
 }
@@ -170,7 +175,8 @@ std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
                                  WindowTiming::AfterChargeDeclared, WindowTiming::AfterSelectedToMove,
                                  WindowTiming::StartOfMoveUnits, WindowTiming::AfterTest,
                                  WindowTiming::AfterTargeted, WindowTiming::AfterRuleUsed,
-                                 WindowTiming::BeforeDeadlyDemise}) {
+                                 WindowTiming::BeforeDeadlyDemise, WindowTiming::BeforeMortalWounds,
+                                 WindowTiming::BeforeSurge}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -224,6 +230,9 @@ std::string_view decision_rule(const PendingDecision& d) {
             else if constexpr (std::is_same_v<T, decision::HealWound>) return "02.02.04";  // D-151 (app)
             else if constexpr (std::is_same_v<T, decision::ReturnModel>) return "01.02.03";  // D-151 (app)
             else if constexpr (std::is_same_v<T, decision::Redeploy>) return "03.02.03";     // D-152 (app)
+            else if constexpr (std::is_same_v<T, decision::SetUpByRule>) return "D-175";
+            else if constexpr (std::is_same_v<T, decision::PlaceMarker>) return "D-175";
+            else if constexpr (std::is_same_v<T, decision::RuleShoot>) return "07.02.01";  // D-175: out of phase
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         d.kind);
@@ -277,6 +286,9 @@ std::string_view decision_name(const DecisionKind& kind) {
             else if constexpr (std::is_same_v<T, decision::HealWound>) return "HealWound";                  // D-151
             else if constexpr (std::is_same_v<T, decision::ReturnModel>) return "ReturnModel";              // D-151
             else if constexpr (std::is_same_v<T, decision::Redeploy>) return "Redeploy";                    // D-152
+            else if constexpr (std::is_same_v<T, decision::SetUpByRule>) return "SetUpByRule";              // D-175
+            else if constexpr (std::is_same_v<T, decision::PlaceMarker>) return "PlaceMarker";              // D-175
+            else if constexpr (std::is_same_v<T, decision::RuleShoot>) return "RuleShoot";                  // D-175
             else static_assert(sizeof(T) == 0, "unhandled decision");
         },
         kind);
@@ -391,6 +403,10 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a rule now that unit " + unit + " has used a rule, or decline";
                     case WindowTiming::BeforeDeadlyDemise:  // M168 (D-174)
                         return "use a stratagem before the Deadly Demise roll of a model of unit " + unit + ", or decline";
+                    case WindowTiming::BeforeMortalWounds:  // M168b (D-175)
+                        return "use a stratagem before unit " + unit + " suffers mortal wounds, or decline";
+                    case WindowTiming::BeforeSurge:  // M168b (D-175)
+                        return "use a stratagem before unit " + unit + " makes a surge move, or decline";
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -468,6 +484,13 @@ std::string what_to_do(const PendingDecision& d) {
                        std::to_string(k.unit.v) + (k.optional ? ", or return no more" : "");
             } else if constexpr (std::is_same_v<T, decision::Redeploy>) {
                 return "redeploy one more unit (up to " + std::to_string(k.left) + "), or no more";  // D-152
+            } else if constexpr (std::is_same_v<T, decision::SetUpByRule>) {
+                return "set up unit " + std::to_string(k.unit.v) + " by record " + std::to_string(k.record) + "'s rule";
+            } else if constexpr (std::is_same_v<T, decision::PlaceMarker>) {
+                return "place record " + std::to_string(k.record) + "'s marker for unit " + std::to_string(k.unit.v);
+            } else if constexpr (std::is_same_v<T, decision::RuleShoot>) {
+                return "shoot with unit " + std::to_string(k.unit.v) + " at unit " + std::to_string(k.target.v) +
+                       " (record " + std::to_string(k.record) + "), or not";
             } else {
                 static_assert(sizeof(T) == 0, "unhandled decision");
             }
@@ -542,6 +565,9 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
                 return "D-170";  // M164: an optional rule triggered by another's use
             case WindowTiming::BeforeDeadlyDemise:
                 return "D-174";  // M168: a stratagem just before a Deadly Demise roll
+            case WindowTiming::BeforeMortalWounds:
+            case WindowTiming::BeforeSurge:
+                return "D-175";  // M168b
         }
     }
     return decision_rule(d);

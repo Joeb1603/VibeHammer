@@ -271,8 +271,28 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
         case RecordStrength::AtOrBelowHalf:
             if (!at_or_below_half_strength(unit)) return false;
             break;
+        case RecordStrength::BelowStartingOrWounded:  // M168b (D-175)
+            if (!below_starting_strength(unit) &&
+                !(unit.starting_strength == 1 && std::any_of(unit.models.begin(), unit.models.end(), [](const Model& m) {
+                      return m.wounds_remaining < m.characteristics.wounds;
+                  }))) {
+                return false;
+            }
+            break;
     }
     if (f.battle_shocked && unit.battle_shocked != *f.battle_shocked) return false;  // 01.07
+    if (f.attached && is_attached(unit) != *f.attached) return false;  // M168b (D-175): "excluding Attached units"
+    if (!f.near_marker.empty()) {
+        // M168b (D-175): wholly within X" of one or more of its side's markers of that name.
+        const float mm = inches_to_mm(static_cast<float>(f.near_marker_in));
+        const bool near = !unit.models.empty() && std::any_of(s.markers.begin(), s.markers.end(), [&](const RuleMarker& mk) {
+            if (mk.side != side || mk.name != f.near_marker) return false;
+            const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
+            return std::all_of(unit.models.begin(), unit.models.end(),
+                               [&](const Model& m) { return wholly_within_of(pose_of(m), pose, mm); });
+        });
+        if (!near) return false;
+    }
     if (!events_hold(unit, f.this_turn) || !events_hold(unit, f.this_phase)) return false;
     if (f.objective && !objective_holds(s, *f.objective, side, unit, own)) return false;
     if (f.opponent_zone_in != 0) {
@@ -883,10 +903,23 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
             }
         }
     }
+    // M168b (D-175): an entry in force for the unit that overrides another rule ("instead of any other Synaptic
+    // Imperative that is active for your army": Imperative Dominance): that rule's other entries hold not for it.
+    std::vector<std::string> overridden;
+    for (const ActiveRuleEffect& x : s.rule_effects) {
+        if (x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) continue;
+        const RecordEffect& e = ar.records[x.record].effects[x.effect];
+        if (!e.overrides.empty() && x.unit == std::optional<UnitId>(unit.id)) overridden.push_back(e.overrides);
+    }
     for (const ActiveRuleEffect& x : s.rule_effects) {
         if (x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) continue;
         const RecordEffect& e = ar.records[x.record].effects[x.effect];
         if (e.blocks.empty() || !entry_holds(s, x, e, unit, model)) continue;
+        if (!overridden.empty() && e.overrides.empty() &&
+            std::any_of(overridden.begin(), overridden.end(),
+                        [&](const std::string& n) { return iequals(n, record_name(s, x.record)); })) {
+            continue;
+        }
         f(x.record, x.effect, e, x.option, x.side);
     }
 }
@@ -1005,6 +1038,7 @@ BattleShockStepRule battle_shock_step_rule(const GameState& state, const Unit& u
         if (!out.record) out.record = ri;
         out.add += x->add;
         out.no_other_tests = out.no_other_tests || x->no_other_tests;
+        out.wounded_single = out.wounded_single || x->wounded_single;
     });
     return out;
 }
@@ -2113,6 +2147,7 @@ RecordFallBackForce record_enemy_fall_back(const GameState& state, const Unit& u
 
 int desperate_escape_dice(const GameState& state, const Unit& unit) {
     if (!records_in_play(state)) return static_cast<int>(unit.models.size());
+    if (fortification_spares_tests(state, unit)) return 0;  // M168b (D-175): Fortification
     int n = 0;
     for (const Model& m : unit.models) {
         if (!record_move_pass(state, unit, m, MoveType::FallBack).desperate_escape_passed) ++n;
@@ -2132,6 +2167,164 @@ int advance_roll_total(const GameState& state, const Unit& unit) {
     if (e.modifiers.empty()) return roll;
     const RollModifiers m = roll_modifiers(ModifiedValue::AdvanceRoll, e.modifiers, e.ignore);
     return modified_roll(ModifiedValue::AdvanceRoll, roll, m.applied_net(ModifiedValue::AdvanceRoll));
+}
+
+// ---- M168b (D-175): the long tail ----
+
+std::vector<MarkerRemovalRule> record_marker_removals(const GameState& state, Side side) {
+    std::vector<MarkerRemovalRule> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for (std::uint32_t ri = 0; ri < ar->records.size(); ++ri) {
+        const bool attached = std::any_of(ar->attachments.begin(), ar->attachments.end(),
+                                          [ri, side](const RecordAttachment& a) { return a.record == ri && a.side == side; });
+        if (!attached || ar->records[ri].stratagem) continue;
+        for (const RecordEffect& e : ar->records[ri].effects) {
+            if (e.trigger) continue;
+            for (const RecordBlock& b : e.blocks) {
+                if (const auto* m = std::get_if<RecordMarkerRemoval>(&b)) {
+                    out.push_back(MarkerRemovalRule{ri, m->name, m->within_in, m->not_keywords});
+                }
+            }
+        }
+    }
+    return out;
+}
+
+std::vector<SetBackUpRule> record_set_back_ups(const GameState& state, const Unit& unit, const Model& model) {
+    std::vector<SetBackUpRule> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for_each_effect(state, *ar, unit, &model,
+                    [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t>, Side owner) {
+                        if (owner != unit.side) return;
+                        for (const RecordBlock& b : e.blocks) {
+                            if (const auto* x = std::get_if<RecordSetBackUp>(&b)) {
+                                out.push_back(SetBackUpRule{ri, ei, x->on, e.limit});
+                            }
+                        }
+                    });
+    return out;
+}
+
+std::optional<DatasheetSwitch> record_datasheet_switch(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<DatasheetSwitch> out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordUseDatasheet>(&b);
+        if (x == nullptr || out) return;
+        const bool any = std::any_of(unit.models.begin(), unit.models.end(), [x](const Model& m) {
+            return std::any_of(x->unless_types.begin(), x->unless_types.end(),
+                               [&m](const std::string& t) { return iequals(t, m.type_name); });
+        });
+        if (!any) out = DatasheetSwitch{ri, x->datasheet};
+    });
+    return out;
+}
+
+std::optional<RecordCloseQuarters> record_close_quarters(const GameState& state, const Unit& unit, const Model& model) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordCloseQuarters> out;
+    for_each_block(state, *ar, unit, &model, [&](std::uint32_t, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordCloseQuarters>(&b);
+        if (x == nullptr) return;
+        if (!out) out = RecordCloseQuarters{};
+        out->weapons.insert(out->weapons.end(), x->weapons.begin(), x->weapons.end());
+        out->no_hit_penalty = out->no_hit_penalty || x->no_hit_penalty;
+    });
+    return out;
+}
+
+bool record_close_quarters_allows(const GameState& state, const Unit& unit, const Model& model,
+                                  const WeaponProfile& profile, const Unit& target) {
+    const std::optional<RecordCloseQuarters> cq = record_close_quarters(state, unit, model);
+    if (!cq) return false;
+    RecordAttackFilter named;
+    named.weapons = cq->weapons;
+    if (!weapon_of(named, profile)) return false;
+    // "provided no other friendly units are also within Engagement Range of that enemy unit"
+    for (const UnitId other : engaged_enemy_units(state, target)) {
+        if (other == unit.id) continue;
+        const Unit* o = state.find_unit(other);
+        if (o != nullptr && o->side == unit.side) return false;
+    }
+    return true;
+}
+
+std::optional<RecordSurgeOptions> record_surge_options(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordSurgeOptions> out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordSurgeOptions>(&b);
+        if (x == nullptr) return;
+        if (!out) out = RecordSurgeOptions{};
+        out->reroll = out->reroll || x->reroll;
+        out->objective = out->objective || x->objective;
+    });
+    return out;
+}
+
+std::optional<RecordArrivalDisembark> record_arrival_disembark(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordArrivalDisembark> out;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        if (const auto* x = std::get_if<RecordArrivalDisembark>(&b); x != nullptr && !out) out = *x;
+    });
+    return out;
+}
+
+bool record_starts_in_reserves(const ArmyRulesState& rules, UnitId unit) {
+    for (const RecordAttachment& a : rules.attachments) {
+        if (a.unit != unit || a.record >= rules.records.size()) continue;
+        for (const RecordEffect& e : rules.records[a.record].effects) {
+            if (e.trigger) continue;
+            for (const RecordBlock& b : e.blocks) {
+                if (std::holds_alternative<RecordStartInReserves>(b)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool has_hand_written_block(const GameState& state, const Unit& unit, std::string_view name) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    bool found = false;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+        found = found || hand_written_block(b, name) != nullptr;
+    });
+    return found;
+}
+
+bool fortification_engaged_only(const GameState& state, const Unit& unit) {
+    if (rules_of(state) == nullptr || is_destroyed(unit)) return false;
+    const std::vector<UnitId> engaged = engaged_enemy_units(state, unit);
+    if (engaged.empty()) return false;
+    return std::all_of(engaged.begin(), engaged.end(), [&state](UnitId id) {
+        const Unit* other = state.find_unit(id);
+        return other != nullptr && has_keyword(*other, "FORTIFICATION") && has_hand_written_block(state, *other, kFortification);
+    });
+}
+
+bool fortification_spares_tests(const GameState& state, const Unit& unit) {
+    return unit.battle_shocked && fortification_engaged_only(state, unit);
+}
+
+std::vector<std::string> overridden_rules(const GameState& state, const Unit& unit) {
+    std::vector<std::string> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.record >= ar->records.size() || x.effect >= ar->records[x.record].effects.size()) continue;
+        const RecordEffect& e = ar->records[x.record].effects[x.effect];
+        if (e.overrides.empty() || x.unit != std::optional<UnitId>(unit.id)) continue;
+        out.push_back(e.overrides);
+    }
+    return out;
 }
 
 }  // namespace wh40k::core

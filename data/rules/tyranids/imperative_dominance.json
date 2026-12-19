@@ -1,0 +1,74 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008556006",
+    "hash": "fnv1a64:43509d2e3670c335"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TYRANIDS"
+      ],
+      "in_aura": "Synapse"
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_command_phase",
+      "overrides": "Synaptic Imperitives",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "InSv",
+                    "set": 5
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "advance",
+                    "add": 1
+                  }
+                },
+                {
+                  "modify": {
+                    "value": "charge",
+                    "add": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "hit",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Synaptic Augmentation",
+              "Surging Vitality",
+              "Goaded to Slaughter"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

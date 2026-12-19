@@ -61,6 +61,15 @@ struct EmbarkedUnit {
 };
 
 // The full game state: a plain, copyable, comparable, JSON-serializable value.
+// M168b (D-175): a marker a rule placed (a circle of `diameter_mm` at `position`), its side's.
+struct RuleMarker {
+    Side side = Side::A;
+    std::string name;
+    Position position;
+    float diameter_mm = 40.0f;
+    friend bool operator==(const RuleMarker&, const RuleMarker&) = default;
+};
+
 struct GameState {
     std::string scenario_name;
     Battlefield battlefield;
@@ -135,6 +144,9 @@ struct GameState {
     // M148 (D-150): the triggered rules' persisting effects and selections (app 01.02.02), each until its lifetime ends.
     // Mutable, so a plain field. JSON "rule_effects", omitted when empty, so every older file reads and writes as before.
     std::vector<ActiveRuleEffect> rule_effects;
+    // M168b (D-175): the markers rules place on the battlefield (Surprise Assault's Tunnel Markers), in the order placed.
+    // JSON "markers", omitted when empty, so every older file reads and writes as before.
+    std::vector<RuleMarker> markers;
 
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;

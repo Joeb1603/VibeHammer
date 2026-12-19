@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d213-efd8-a2b4-42d2",
+    "name": "Parasitic Infection",
+    "hash": "fnv1a64:8eea4d2e6a9d498a"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroys_model",
+        "victim": {
+          "keywords": [
+            "INFANTRY"
+          ]
+        },
+        "weapons": [
+          "Barbed ovipositor"
+        ]
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "place_unit": {
+            "datasheet": "data/units/library_tyranids/ripper_swarms_parasite_of_mortrex.json",
+            "models": "D3",
+            "within_in": 3,
+            "engage": "trigger"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2cdd-3bf1-55e0-7641",
+    "name": "Seed Mucolids",
+    "hash": "fnv1a64:a17c108cd8a31d48"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "limit_for": "army",
+      "do": [
+        {
+          "cancel_attacks": true
+        },
+        {
+          "place_unit": {
+            "datasheet": "data/units/tyranids/mucolid_spores_sporocyst.json",
+            "models": 1,
+            "wholly_within_in": 18,
+            "of": "model",
+            "more_than_in": 8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -133,6 +133,31 @@ inline const std::vector<std::string>& m168_rule_names() {
     return names;
 }
 
+// M168b (D-175): the rules M168b applies by its 32 new records (the long tail, part 2). The replays of M162-M167 build
+// their games from detachments among whose rules are some of these (Mortal Thralls in Chaos Cult, Unending Waves in
+// Unending Swarm, ...): their generators leave these out as well as M168's (later_rule_names), so each file stays byte
+// for byte the game it recorded.
+inline const std::vector<std::string>& m168b_rule_names() {
+    static const std::vector<std::string> names{
+        // Chaos Space Marines (17 names; Split is the Pink and the Blue Horrors')
+        "Chirurgeon", "Delightful Agonies", "Falsehood", "Flying Horror", "Formless Horror", "Fortification",
+        "Guns Blazing", "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
+        "Malign Cover", "MERCILESS PURSUIT", "MORTAL THRALLS", "SCREAMING DESCENT", "Shadow Form", "Siege Shield",
+        "Slashing Dive", "Soul Link", "Split",
+        // Tyranids (14)
+        "Aerial Seeding", "CATALYTIC BIOFORTIFICATION", "Floating Death", "IMPERATIVE DOMINANCE", "Parasitic Infection",
+        "Psychostatic Disruption (Aura)", "REPLENISHING SWARMS", "Seed Mucolids", "Seed Spore Mines", "Spore Mine Cysts",
+        "Surprise Assault", "SYNAPTIC GOADING", "TUNNEL NETWORK", "UNENDING WAVES"};
+    return names;
+}
+
+// The rules applied after M167 (M168's and M168b's), left out of the M162-M167 replays' games.
+inline std::vector<std::string> later_rule_names() {
+    std::vector<std::string> names = m168_rule_names();
+    names.insert(names.end(), m168b_rule_names().begin(), m168b_rule_names().end());
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {

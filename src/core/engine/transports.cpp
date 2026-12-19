@@ -135,6 +135,15 @@ Unit* find_any_unit(GameState& state, UnitId id) {
 
 // ---- 09.02 Move Units: the embarked units ----
 
+// M168b (D-175): an arrival_disembark block of the TRANSPORT (Aerial Seeding) holds, it was set up on the battlefield
+// this turn, and the unit can disembark: it may not stay embarked.
+bool must_disembark(const GameState& state, const EmbarkedUnit& e) {
+    if (!records_in_play(state)) return false;
+    const Unit* t = state.find_unit(e.transport);
+    if (t == nullptr || is_destroyed(*t) || !t->turn_flags.set_up_this_turn) return false;
+    return record_arrival_disembark(state, *t).has_value() && !disembark_problem(state, e.unit.id);
+}
+
 bool embarked_to_select(const GameState& state, Side side) {
     return std::any_of(state.embarked.begin(), state.embarked.end(),
                        [&](const EmbarkedUnit& e) { return waits_for(state, side, e); });
@@ -143,7 +152,10 @@ bool embarked_to_select(const GameState& state, Side side) {
 void append_embarked_moves(const GameState& state, Side side, std::vector<GameAction>& out) {
     for (const EmbarkedUnit& e : state.embarked) {
         if (!waits_for(state, side, e)) continue;
-        out.push_back(action::StartMove{e.unit.id, MoveType::RemainStationary, std::nullopt});  // it stays embarked
+        // M168b (D-175): "must immediately disembark after it has been set up" (Aerial Seeding): no staying while it can.
+        if (!must_disembark(state, e)) {
+            out.push_back(action::StartMove{e.unit.id, MoveType::RemainStationary, std::nullopt});  // it stays embarked
+        }
         if (disembark_problem(state, e.unit.id)) continue;
         const DisembarkMode mode = required_disembark_mode(state, e.unit.id).value_or(DisembarkMode::Tactical);
         out.push_back(action::StartDisembark{e.unit.id, mode});
@@ -167,6 +179,9 @@ ValidationResult validate_embarked_move(const GameState& state, Side side, const
         return ValidationResult::failure("18.03: " + who + " is embarked within a TRANSPORT: it can stay embarked (remain "
                                          "stationary) or make a disembark move (18.04), not a " +
                                          std::string(move_type_name(a.move_type)) + " move");
+    }
+    if (must_disembark(state, e)) {
+        return ValidationResult::failure("D-175: " + who + " must disembark from its TRANSPORT, just set up (a rule)");
     }
     return ValidationResult::success();
 }
@@ -432,6 +447,7 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     if (empty) unit_destroyed(state, id, std::nullopt, false, events);  // D-121: 18.05, by no unit
     if (!empty) card_rules_move_ended(state, id, events);  // M122 (D-124): the disembark move ends
     if (!empty) note_move_ended(state, id, std::nullopt);  // M150 (D-152): ends_move
+    if (!empty) any_move_ended(state, id, events);          // M168b (D-175)
     // M159 (D-165, T5): "each time a unit disembarks" (set up on the battlefield, 18.04).
     if (!empty && trigger_in_play(state, RecordTrigger::SetUp)) {
         Trigger t;

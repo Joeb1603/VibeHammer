@@ -101,6 +101,9 @@ struct InfiltratorsArea {
 // `partners` (the unit's models that started the phase on the battlefield).
 [[nodiscard]] std::optional<std::string> returned_model_problem(const GameState& state, UnitId unit, const Model& model,
                                                                 const std::vector<ModelId>& partners);
+// M168b (D-175): the same checks for a model a rule sets back up or adds (Chirurgeon, Split), in coherency with the
+// unit's models on the battlefield now; its unit may have none left (a destroyed unit's last model set back up).
+[[nodiscard]] std::optional<std::string> set_back_up_problem(const GameState& state, UnitId unit, const Model& model);
 // Positions where it can be set up (at most `cap`; a scan around each partner): the answers the engine lists.
 [[nodiscard]] std::vector<Position> returned_model_positions(const GameState& state, UnitId unit, const Model& model,
                                                              const std::vector<ModelId>& partners, std::size_t cap);

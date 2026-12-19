@@ -33,6 +33,7 @@
 // without a charge target, a move step's "D3+3", "instead", "engaged" and "toward", and a roll's "remain_stationary".
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -116,7 +117,10 @@ struct RuleKey {
 // M162 (D-168, C3): "used": {"rule": name, "passed": bool}: the unit used that rule (a record of that name) this phase,
 // and, with "passed", its own test was passed (true) or failed ("if the bearer's unit made a Dark Pact this phase and
 // did not fail the resulting Leadership test").
-enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf };
+// M168b (D-175): "below_starting_or_wounded": below its Starting Strength, or with a Starting Strength of 1 and one or more
+// wounds lost ("if a unit has a Starting Strength of 1, it is considered to be below its Starting Strength while it has
+// lost one or more wounds": Pall of Despair).
+enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf, BelowStartingOrWounded };
 // M164 (D-170): "destroyed_unit" (this phase only): the unit's attacks destroyed one or more enemy units this phase.
 enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted, DestroyedUnit };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
@@ -179,12 +183,22 @@ struct RecordUnitFilter {
     // M168 (D-174): "objective": {"chosen": as}: within range of the objective marker its unit's choice named `as` chose
     // (a choice with "objectives": Singular Purpose's "while this model is within range of that objective marker").
     std::string objective_chosen;
+    // M168b (D-175): "near_marker": {"name": N, "wholly_within_in": X}: the unit is wholly within X" of one or more of its
+    // side's markers named N (GameState::markers: Surprise Assault's Tunnel Markers; Tunnel Network's and Replenishing
+    // Swarms' TARGET); "moved_over": true: one of the enemy units the trigger's move passed over (EndedMove::moved_over:
+    // Flying Horror, Slashing Dive), read by a select step; "attached": false: no attached unit (19.01: "excluding
+    // Attached units", Falsehood), true: an attached one.
+    std::string near_marker;
+    int near_marker_in = 0;
+    bool moved_over = false;
+    std::optional<bool> attached;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
                objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
                !has_models.empty() || at_least_models != 0 || !every_other.empty() || !used.empty() ||
-               !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty();
+               !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty() ||
+               !near_marker.empty() || moved_over || attached.has_value();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -322,7 +336,8 @@ struct RecordRollChange {
 // "battle_shock".
 // M164 (D-170): Leadership: a rule's Leadership test (01.06), re-rolled whole when it fails ("you can re-roll
 // Leadership tests taken for that unit").
-enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock, Leadership };
+// M168b (D-175): "surge": a surge move's distance roll (21.02; Synaptic Goading).
+enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock, Leadership, Surge };
 [[nodiscard]] std::string_view to_string(RecordRoll r);
 
 // M147 (D-149): which dice a re-roll is of (app 01.05.02: a die is re-rolled once, before modifiers; a roll of several
@@ -409,9 +424,13 @@ struct RecordFightOnDeath {
 // takes a Battle-shock test even if it is neither Battle-shocked nor at or below Half-strength (one roll a unit,
 // 08.03.01), with "add" ("subtract": negative) on that test, and with "no_other_tests" it takes no other Battle-shock
 // test (a rule's) for the rest of the phase ("do not need to take any other Battle-shock tests in the same phase").
+// M168b (D-175): "wounded_single": true: a unit with a Starting Strength of 1 is below it while it has lost one or more
+// wounds (Pall of Despair: "if a unit has a Starting Strength of 1, it is considered to be below its Starting Strength
+// while it has lost one or more wounds").
 struct RecordBattleShockStep {
     int add = 0;
     bool no_other_tests = false;
+    bool wounded_single = false;
     friend bool operator==(const RecordBattleShockStep&, const RecordBattleShockStep&) = default;
 };
 
@@ -426,9 +445,15 @@ struct RecordBattleShockStep {
 // on the battlefield that is more than 6\" horizontally away from all enemy units").
 // M166 (D-172): `your_movement_phase` holds it only for a set-up in its player's own Movement phase (Subterranean
 // Tunnels' "In your Movement phase": not 15.07 Rapid Ingress at the end of the opponent's).
+// M168b (D-175): or ("marker": {"name": N, "wholly_within_in": X, "more_than_in": Y}) a unit set up from Reserves in its
+// player's Reinforcements step can be set up wholly within X" of one of its side's markers named N and more than Y"
+// horizontally away from every enemy unit, instead of its usual area (Surprise Assault's Tunnel Markers).
 struct RecordSetUpPermission {
     bool deep_strike = false;
     int from_round = 0;
+    std::string marker;
+    int marker_in = 0;
+    int marker_more_than_in = 0;
     int round_plus = 0;
     int more_than_in = 0;
     bool your_movement_phase = false;
@@ -639,6 +664,20 @@ inline constexpr std::string_view kArmyRuleCopy = "army_rule_copy";
 //   them (Talons of the Norn Queen's Higher Imperatives): nothing in play; the detachment's rule of that name applies it,
 //   only in that detachment.
 inline constexpr std::string_view kDetachmentListed = "detachment_listed";
+// M168b (D-175): hand-written rules applied in play (D-153: named, never keyed on a rule's name elsewhere):
+// - "fortification" (the FORTIFICATION army rule): while an enemy unit is only within Engagement Range of one or more of
+//   the rule's side's FORTIFICATION units, it can still be selected as the target of ranged attacks (04.02's unengaged
+//   target), each such attack -1 to hit unless made with a [PISTOL] weapon, and its models take no Desperate Escape test
+//   for Falling Back while Battle-shocked unless they would move over enemy models (09.07);
+// - "malign_cover" (Malign Cover): a ranged attack's target has the benefit of cover (13.08) when one of its models is not
+//   fully visible to the attacking model because of the rule's FORTIFICATION model (decided when the targets are
+//   selected, as 15.10's Smokescreen, D-114);
+// - "mortal_thralls" (Mortal Thralls): while its entry holds, each wound roll an enemy unit would make for an attack that
+//   targets the entry's unit, when the entry's selected DAMNED unit is visible to the attacking model and an eligible
+//   target of that attack, is not made: the DAMNED unit suffers mortal wounds equal to that attack's Damage instead.
+inline constexpr std::string_view kFortification = "fortification";
+inline constexpr std::string_view kMalignCover = "malign_cover";
+inline constexpr std::string_view kMortalThralls = "mortal_thralls";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
@@ -653,13 +692,75 @@ struct RecordTally {
     friend bool operator==(const RecordTally&, const RecordTally&) = default;
 };
 
+// ---- M168b (D-175): the long tail's blocks ----
+
+// "close_quarters": {"weapons": [names], "no_hit_penalty": true}: the effect's models can make ranged attacks with
+// `weapons` at enemy units within Engagement Range of their unit (10.06's close-quarters shooting: even a [BLAST] one)
+// provided no other friendly unit is within Engagement Range of that enemy unit; with `no_hit_penalty` their ranged
+// attacks suffer no -1 to hit for their unit being engaged (10.06's MONSTER/VEHICLE models): Siege Shield.
+struct RecordCloseQuarters {
+    std::vector<std::string> weapons;
+    bool no_hit_penalty = false;
+    friend bool operator==(const RecordCloseQuarters&, const RecordCloseQuarters&) = default;
+};
+// "use_datasheet": {"datasheet": its file (data/units/...), "unless_types": [model types]}: while the unit contains no
+// model of those types, it uses that datasheet (its name, keywords and abilities, and their records: ArmyRulesState::templates); the
+// switch happens once, the first time none is left ("If, at any point, this unit contains no Pink Horrors models, use
+// the Blue Horrors datasheet for this unit").
+struct RecordUseDatasheet {
+    std::string datasheet;
+    std::vector<std::string> unless_types;
+    friend bool operator==(const RecordUseDatasheet&, const RecordUseDatasheet&) = default;
+};
+// "set_back_up": {"on": N}: when the effect's model is destroyed (the effect's "limit": the first time), at the end of the
+// phase its player rolls a D6 (RollKind::SetBackUp): on N+ it is set back up with its full wounds, as close as possible
+// to where it was destroyed and not within Engagement Range of an enemy model (FlowState::set_back_ups; Chirurgeon,
+// Delightful Agonies).
+struct RecordSetBackUp {
+    int on = 2;
+    friend bool operator==(const RecordSetBackUp&, const RecordSetBackUp&) = default;
+};
+// "surge_options": {"reroll": true, "objective": true}: the surge move of the unit its entry holds for: its distance D6
+// can be re-rolled, and it can end as close as possible to the closest objective marker instead of the closest enemy unit
+// (21.02; Synaptic Goading).
+struct RecordSurgeOptions {
+    bool reroll = false;
+    bool objective = false;
+    friend bool operator==(const RecordSurgeOptions&, const RecordSurgeOptions&) = default;
+};
+// "start_in_reserves": {"uncounted": true}: the unit starts the battle in Strategic Reserves (20.01), and it (with the units
+// embarked within it) counts toward no limit on Reserves (Aerial Seeding).
+struct RecordStartInReserves {
+    bool uncounted = false;
+    friend bool operator==(const RecordStartInReserves&, const RecordStartInReserves&) = default;
+};
+// "arrival_disembark": {"more_than_in": N, "no_embark": true}: the units embarked within it disembark as soon as it is set
+// up from Reserves, each model more than N" from every enemy model (18.04's set-up otherwise); then no unit can embark
+// within it (Aerial Seeding).
+struct RecordArrivalDisembark {
+    int more_than_in = 0;
+    bool no_embark = false;
+    friend bool operator==(const RecordArrivalDisembark&, const RecordArrivalDisembark&) = default;
+};
+// "marker_removal": {"name": N, "within_in": X, "not_keywords": [...]}: one of its side's markers named N is removed when
+// an enemy model (not of those keywords) ends any kind of move within X" of it (Surprise Assault).
+struct RecordMarkerRemoval {
+    std::string name;
+    int within_in = 3;
+    std::vector<std::string> not_keywords;
+    friend bool operator==(const RecordMarkerRemoval&, const RecordMarkerRemoval&) = default;
+};
+// "overrides" is an effect's key (RecordEffect::overrides), not a block.
+
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
                                  RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
                                  RecordEnemyFallBack, RecordNoCover, RecordIneligible, RecordTargetableWithin,
                                  RecordRider, RecordLoseRule, RecordOverwatch, RecordAlwaysInAura, RecordBlast,
-                                 RecordSelectedUpTo, RecordDeadlyDemise, RecordRetaliate, RecordTally>;
+                                 RecordSelectedUpTo, RecordDeadlyDemise, RecordRetaliate, RecordTally,
+                                 RecordCloseQuarters, RecordUseDatasheet, RecordSetBackUp, RecordSurgeOptions,
+                                 RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -726,6 +827,16 @@ enum class RecordTrigger : std::uint8_t {
     // M168 (D-174): "deadly_demise": a stratagem's WHEN only: a model with Deadly Demise was just destroyed, before its
     // D6 (24.08; "units": its unit), offered once the attacks are resolved (Detonator, Corrosive Viscera).
     DeadlyDemise,
+    // M168b (D-175): "suffers_mortal_wounds": a stratagem's WHEN only: a unit of its side ("units") is about to suffer a
+    // set of mortal wounds (06.02's, outside an attack), before its Feel No Pain rolls (Catalytic Biofortification).
+    SuffersMortalWounds,
+    // M168b (D-175): "makes_surge_move": a stratagem's WHEN only: just before a unit of its side makes a surge move, before
+    // its distance roll (21.02; Synaptic Goading).
+    MakesSurgeMove,
+    // M168b (D-175): "ends_any_move": the rule's own unit ("units": "self") or an enemy unit ends any kind of move (a
+    // normal, advance, fall-back, charge, pile-in, consolidation, surge or rule's move; not a set-up), in any phase
+    // (Floating Death).
+    EndsAnyMove,
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -744,6 +855,10 @@ struct RecordOn {
     std::vector<RecordPlayer> phase_players;
     RecordPlayer player = RecordPlayer::Any;
     int round = 0;                           // start_of_battle_round: 0 each
+    // M168b (D-175): "from_round" / "to_round": only in battle round N onwards ("from the second battle round onwards":
+    // Screaming Descent) or up to N ("during the first or second battle round": Psychostatic Disruption); 0: any.
+    int from_round = 0;
+    int to_round = 0;
     std::string rule;                        // rule_used: the rule's name
     std::optional<RecordUnitFilter> units;   // the trigger's unit
     bool wounded = false;                    // "if": {"wounded": true}: a subject model has lost wounds (02.02.05)
@@ -789,6 +904,10 @@ struct RecordOn {
     // M168 (D-174): attack_allocated's "if": {"psychic": true}: the allocated attack is a Psychic Attack (22.03: Null
     // Nodules' "when a Psychic Attack is allocated to the bearer").
     bool psychic_attack = false;
+    // M168b (D-175): has_shot's "if": {"targets": filter}: the shooting unit's attacks targeted a unit of this filter,
+    // measured from the rule's models ("when an enemy unit makes a ranged attack that targets a friendly HERETIC
+    // ASTARTES unit within 3\" of this model, after that enemy unit has shot": Guns Blazing, with "units" of the enemy).
+    std::optional<RecordUnitFilter> targets;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -829,6 +948,8 @@ struct RecordMortalWounds {
     // M168 (D-174): "model": true: on the rule's own model alone ("that PSYKER model suffers D3 mortal wounds"): the
     // excess is lost once it is destroyed (06.02 on that model; Feel No Pain per wound until then).
     bool model = false;
+    // M168b (D-175): "amount": "counted": a retaliation's count (TriggeredRule::count: Mortal Thralls' Damage redirected).
+    bool counted = false;
     friend bool operator==(const RecordMortalWounds&, const RecordMortalWounds&) = default;
 };
 // M159 (D-165, K2): a test's filter is measured `from` the rule's unit or the trigger's ("each enemy unit within 6\" of
@@ -961,6 +1082,9 @@ struct RecordHeal {
     // N+, at most "max" ("roll one D6: on 5+, your unit regains 1 lost wound ... (to a maximum of 6 wounds)").
     int counted_on = 0;
     int max = 0;
+    // M168b (D-175): "w_at_most": N: only destroyed models with a Wounds characteristic of N or less return ("destroyed
+    // models with a Wounds characteristic of 1": Replenishing Swarms).
+    int w_at_most = 0;
     friend bool operator==(const RecordHeal&, const RecordHeal&) = default;
 };
 // "cp": the player gains that many CP.
@@ -1036,8 +1160,13 @@ struct RecordSurgeStep {
 // `on`, a D6 for each and only those on `on`+ ("for each BRIMSTONE HORROR model you select, roll one D6: on a 4+, that
 // model is destroyed"), and `mortal_wounds` for each destroyed on the effect's selected unit ("... and that enemy unit
 // suffers 1 mortal wound").
+// M168b (D-175): "units": "selected": a model of the unit the effect selected instead of the subject's (Falsehood's), its
+// player's pick; "silent": true: destroyed "ignoring any rules that are triggered when a model is destroyed" (no
+// trigger, deadly demise or fight on death).
 struct RecordDestroyModel {
     RecordUnitFilter models;
+    RecordUnits units = RecordUnits::Subject;
+    bool silent = false;
     int up_to = 1;
     int on = 0;
     int mortal_wounds = 0;
@@ -1050,9 +1179,116 @@ struct RecordTallyCp {
     int cp = 1;
     friend bool operator==(const RecordTallyCp&, const RecordTallyCp&) = default;
 };
+// ---- M168b (D-175): the long tail's steps ----
+
+// "place_unit": a unit set up by the rule (decision::SetUpByRule, its player's), or placed in Strategic Reserves:
+// - what: "datasheet" (a new unit of that datasheet, by its file, data/units/..., added to the army with `models`
+//   models: a template, ArmyRulesState::templates; "per_model": one for each model of the rule's unit), "copy" (a new unit identical to the
+//   trigger's destroyed unit, its bodyguard part at its Starting Strength: "copy": "trigger") or "subject" (the rule's
+//   own unit: from Reserves, or with "again" removed from the battlefield first);
+// - "reserves": true: into Strategic Reserves (20.01) instead of the battlefield;
+// - the set-up's area: every model within `within_in` of the rule's model (Spore Mine Cysts), wholly within
+//   `wholly_within_in` of the rule's unit ("of": "unit") or model ("of": "model"), more than `more_than_in` horizontally
+//   away from every enemy unit, wholly within `marker_in` of one of its side's markers named `marker` ("other": not one
+//   the unit was wholly within before), within Engagement Range only of the trigger's unit ("engage": "trigger":
+//   Parasitic Infection's destroyed model's unit), anywhere on the battlefield otherwise;
+// - "at_destroyed": true: placed by the engine as close as possible to where the effect's destroyed model was (its
+//   destroy_model step's), within Engagement Range only of the units it was, and ("attach": true) attached to that
+//   model's unit as its Leader (19.01: Falsehood).
+// A new unit with no legal set-up is not added. The effect's last step but a select and a test after it (Screaming
+// Descent's "Then select one enemy unit ... Battle-shock test").
+enum class PlaceWhat : std::uint8_t { Datasheet, Copy, Subject };
+struct RecordPlaceUnit {
+    PlaceWhat what = PlaceWhat::Subject;
+    std::string datasheet;
+    DiceExpr models = DiceExpr::fixed(1);
+    bool per_model = false;
+    bool reserves = false;
+    bool again = false;
+    int within_in = 0;
+    int wholly_within_in = 0;
+    bool of_model = false;
+    int more_than_in = 0;
+    std::string marker;
+    int marker_in = 0;
+    bool other_marker = false;
+    bool engage_trigger = false;
+    bool at_destroyed = false;
+    bool attach = false;
+    friend bool operator==(const RecordPlaceUnit&, const RecordPlaceUnit&) = default;
+};
+// "place_marker": its player places a marker named `name` (a circle of `diameter_mm`) wholly on the battlefield, within
+// `within_in` of the rule's unit and more than `more_than_in` horizontally away from every enemy unit (decision::
+// PlaceMarker; GameState::markers): Surprise Assault's Tunnel Marker.
+struct RecordPlaceMarker {
+    std::string name;
+    float diameter_mm = 40.0f;
+    int within_in = 1;
+    int more_than_in = 3;
+    friend bool operator==(const RecordPlaceMarker&, const RecordPlaceMarker&) = default;
+};
+// "detonate": {"within_in": N, "table": rows}: for each model of the rule's unit within N" of one or more enemy units, in
+// model order, its player selects one of those units, the model is destroyed, then a D6 on the table (each row's mortal
+// wounds on the unit selected): Floating Death.
+struct RecordDetonate {
+    int within_in = 3;
+    std::vector<RecordTableRow> table;
+    friend bool operator==(const RecordDetonate&, const RecordDetonate&) = default;
+};
+// "add_models": {"on": N, "rows": [{"type": T, "add": U, "count": K}]}: a D6 for the destroyed model the trigger is about
+// (a model_destroyed trigger's): on N+, if the rule's unit is still on the battlefield, K models of type U (its
+// datasheet's: ArmyRulesState::model_templates) are added to it, by the destroyed model's type T, each set up by the
+// engine at the legal spot nearest where the destroyed model was (own decision, D-175: Split).
+struct RecordAddRow {
+    std::string type;
+    std::string add;
+    int count = 1;
+    friend bool operator==(const RecordAddRow&, const RecordAddRow&) = default;
+};
+struct RecordAddModels {
+    int on = 4;
+    std::vector<RecordAddRow> rows;
+    friend bool operator==(const RecordAddModels&, const RecordAddModels&) = default;
+};
+// "shoot": "trigger": the rule's unit shoots as if it were its Shooting phase, every attack at the trigger's unit
+// (FlowState::rule_shooter, decision::ShootOutOfPhase): Guns Blazing. The effect's last step.
+struct RecordShootStep {
+    friend bool operator==(const RecordShootStep&, const RecordShootStep&) = default;
+};
+// "charge": "selected": the rule's unit declares a charge as if it were its Charge phase, its only charge target the unit
+// the effect selected, and it gets no Charge bonus (own decision: 11.04's Fights First, and [LANCE]): Merciless Pursuit.
+// The effect's last step.
+struct RecordChargeStep {
+    friend bool operator==(const RecordChargeStep&, const RecordChargeStep&) = default;
+};
+// "cancel_attacks": true: the rule's unit, selected to shoot, makes none of its attacks ("instead of making any attacks
+// with its ranged weapons": Seed Spore Mines, Seed Mucolids).
+struct RecordCancelAttacks {
+    friend bool operator==(const RecordCancelAttacks&, const RecordCancelAttacks&) = default;
+};
+// "drop_attacks": "trigger": the trigger's unit's attacks that target the rule's unit are not made, and it cannot target
+// the rule's unit for the rest of the phase (UnitPhaseFlags::cannot_target): Formless Horror.
+struct RecordDropAttacks {
+    friend bool operator==(const RecordDropAttacks&, const RecordDropAttacks&) = default;
+};
+// "deny_arrival": "trigger": the trigger's unit, just set up from Strategic Reserves, goes back into them and cannot arrive
+// this turn (UnitTurnFlags::cannot_arrive): Psychostatic Disruption.
+struct RecordDenyArrival {
+    int on = 0;  // {"on": N}: only on a D6 of N+ (its player's, D-095); 0 ("trigger"): always
+    friend bool operator==(const RecordDenyArrival&, const RecordDenyArrival&) = default;
+};
+// "copy_abilities": "selected": the rule's models' datasheet abilities are replaced by the selected unit's CHARACTER
+// part's for the effect's "for" (their records' attachments: ArmyRulesState::suspended): Soul Link.
+struct RecordCopyAbilities {
+    friend bool operator==(const RecordCopyAbilities&, const RecordCopyAbilities&) = default;
+};
+
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
-                                RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp>;
+                                RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp,
+                                RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
+                                RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
+                                RecordCopyAbilities>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -1147,6 +1383,10 @@ struct RecordEffect {
     // M168 (D-174): "replaces": a rule's name: as this effect begins, the entries of that rule (and this effect's) in force
     // for the same unit end ("this replaces the previous selection": Protean Purpose).
     std::string replaces;
+    // M168b (D-175): "overrides": a rule's name: while this effect's entry holds for a unit, that rule's entries (its
+    // army's choice) hold not for that unit ("that Synaptic Imperative is active for your unit instead of any other
+    // Synaptic Imperative that is active for your army": Imperative Dominance).
+    std::string overrides;
     // M168 (D-174): "retaliation": true: a stratagem's effect not run when it is used: run for each attacking unit its
     // "retaliate" block counted dice for, once that unit's attacks are resolved (its "trigger": that unit).
     bool retaliation = false;
@@ -1161,6 +1401,18 @@ struct RecordEffect {
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).
+// M168b (D-175): an effect that sets its own unit up (from Reserves: a place_unit step on its subject, not "again"), and
+// one that adds models to its unit.
+[[nodiscard]] inline bool places_own_unit(const RecordEffect& e) {
+    return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* p = std::get_if<RecordPlaceUnit>(&st);
+        return p != nullptr && p->what == PlaceWhat::Subject && !p->again;
+    });
+}
+[[nodiscard]] inline bool adds_models(const RecordEffect& e) {
+    return std::any_of(e.steps.begin(), e.steps.end(),
+                       [](const RecordStep& st) { return std::holds_alternative<RecordAddModels>(st); });
+}
 [[nodiscard]] inline bool has_move_step(const RecordEffect& e) {
     return !e.steps.empty() && std::holds_alternative<RecordMoveStep>(e.steps.back());
 }
@@ -1215,10 +1467,13 @@ struct RecordTarget {
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit
 // filter) and its TARGET; its EFFECT is the record's effects, each for its targets ("who": the unit, 15.01.03).
+// M168b (D-175): "once_per_battle": true: its RESTRICTIONS' "You can only use this Stratagem once per battle" (15.01's
+// once-per-battle list, as 15.04's: Unending Waves); JSON omitted when false.
 struct RecordStratagem {
     int cp = 1;
     RecordOn when;
     RecordTarget target;
+    bool once_per_battle = false;
     friend bool operator==(const RecordStratagem&, const RecordStratagem&) = default;
 };
 
@@ -1279,6 +1534,12 @@ struct RuleRecord {
     // record for a text on several datasheets, "Damaged: 1-5 Wounds Remaining"); record_is_for reads them.
     std::vector<std::string> also_ids;
     std::string hash;                                     // "fnv1a64:..."
+    // M168b (D-175): the hashes of the rule's other texts this record also applies (one shared rule worded differently on
+    // two datasheets: Floating Death's Spore Mines and Mucolid Spores). JSON source "also_hashes", omitted when empty.
+    std::vector<std::string> also_hashes;
+    [[nodiscard]] bool hash_matches(const std::string& h) const {
+        return h == hash || std::find(also_hashes.begin(), also_hashes.end(), h) != also_hashes.end();
+    }
     std::string army_faction;                             // 22.02 ("If your Army Faction is ..."); empty: none
     std::vector<std::pair<std::string, int>> values;      // "values" (a rule's own numbers, inches for a range)
     std::vector<RecordEffect> effects;

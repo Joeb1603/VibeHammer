@@ -22961,6 +22961,234 @@
         "every other Chaos catalogue's offer of the Titans: TITANICUS TRAITORIS, CHAOS (data/catalogues/chaos_*.json); the user's answer 10 of 2026-12-14 (PLAN.md, batch 4.2; D-163)"
       ],
       "status": "applied"
+    },
+    {
+      "id": "e7b8-aa40-6da7-778e",
+      "entry": "Pink Horrors (Chaos - Chaos Daemons Library)",
+      "kind": "add_model_types",
+      "expect": [
+        "Pink Horror"
+      ],
+      "value": {
+        "model_types": [
+          {
+            "name": "Blue Horror",
+            "min": 0,
+            "max": 0,
+            "stats": {
+              "M": 6,
+              "T": 3,
+              "Sv": 7,
+              "InSv": 4,
+              "W": 1,
+              "Ld": 8,
+              "OC": 1
+            },
+            "base": {
+              "shape": "round",
+              "diameter_mm": 25.0
+            },
+            "default_weapons": [
+              "Coruscating Blue flames",
+              "Blue claws"
+            ],
+            "weapon_options": [
+              "Coruscating Blue flames",
+              "Blue claws"
+            ]
+          },
+          {
+            "name": "Brimstone Horror",
+            "min": 0,
+            "max": 0,
+            "stats": {
+              "M": 6,
+              "T": 3,
+              "Sv": 7,
+              "InSv": 4,
+              "W": 1,
+              "Ld": 8,
+              "OC": 1
+            },
+            "base": {
+              "shape": "round",
+              "diameter_mm": 25.0
+            },
+            "default_weapons": [
+              "Coruscating Yellow flames",
+              "Yellow claws"
+            ],
+            "weapon_options": [
+              "Coruscating Yellow flames",
+              "Yellow claws"
+            ]
+          }
+        ],
+        "weapons": {
+          "Coruscating Blue flames": {
+            "type": "ranged",
+            "profiles": [
+              {
+                "name": "Coruscating Blue flames",
+                "range_in": 18,
+                "A": 2,
+                "skill": 4,
+                "S": 3,
+                "AP": -1,
+                "D": 1,
+                "abilities": [
+                  "Pistol",
+                  "Psychic"
+                ]
+              }
+            ]
+          },
+          "Blue claws": {
+            "type": "melee",
+            "profiles": [
+              {
+                "name": "Blue claws",
+                "range_in": null,
+                "A": 1,
+                "skill": 5,
+                "S": 3,
+                "AP": 0,
+                "D": 1,
+                "abilities": []
+              }
+            ]
+          },
+          "Coruscating Yellow flames": {
+            "type": "ranged",
+            "profiles": [
+              {
+                "name": "Coruscating Yellow flames",
+                "range_in": 18,
+                "A": 2,
+                "skill": 5,
+                "S": 2,
+                "AP": -1,
+                "D": 1,
+                "abilities": [
+                  "Pistol",
+                  "Psychic"
+                ]
+              }
+            ]
+          },
+          "Yellow claws": {
+            "type": "melee",
+            "profiles": [
+              {
+                "name": "Yellow claws",
+                "range_in": null,
+                "A": 2,
+                "skill": 5,
+                "S": 2,
+                "AP": 0,
+                "D": 1,
+                "abilities": []
+              }
+            ]
+          }
+        }
+      },
+      "sources": [
+        "docs/wahapedia/Datasheets_models.csv: datasheet 000002584 (Pink Horrors), line 2 \"BLUE HORROR/BRIMSTONE HORROR\": M6\" T3 Sv7+ 4+ invulnerable W1 Ld8+ OC1, 25mm",
+        "docs/wahapedia/Datasheets_wargear.csv: datasheet 000002584, Coruscating Blue Flames (18\" A2 BS4 S3 AP-1 D1, pistol, psychic), Coruscating Yellow Flames (18\" A2 BS5 S2 AP-1 D1, pistol, psychic), Blue claws (A1 WS5 S3 AP0 D1), Yellow claws (A2 WS5 S2 AP0 D1)",
+        "data/units/chaos_chaos_daemons_library/pink_horrors.json: Split adds Blue and Brimstone Horror models (D-175)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "b795-b936-ad61-e407",
+      "entry": "Blue Horrors (Chaos - Chaos Daemons Library)",
+      "kind": "add_model_types",
+      "expect": [
+        "Blue Horror"
+      ],
+      "value": {
+        "model_types": [
+          {
+            "name": "Brimstone Horror",
+            "min": 0,
+            "max": 0,
+            "stats": {
+              "M": 6,
+              "T": 3,
+              "Sv": 7,
+              "InSv": 4,
+              "W": 1,
+              "Ld": 8,
+              "OC": 1
+            },
+            "base": {
+              "shape": "round",
+              "diameter_mm": 25.0
+            },
+            "default_weapons": [
+              "Coruscating Yellow flames",
+              "Yellow claws"
+            ],
+            "weapon_options": [
+              "Coruscating Yellow flames",
+              "Yellow claws"
+            ]
+          }
+        ],
+        "weapons": {
+          "Coruscating Yellow flames": {
+            "type": "ranged",
+            "profiles": [
+              {
+                "name": "Coruscating Yellow flames",
+                "range_in": 18,
+                "A": 2,
+                "skill": 5,
+                "S": 2,
+                "AP": -1,
+                "D": 1,
+                "abilities": [
+                  "Pistol",
+                  "Psychic"
+                ]
+              }
+            ]
+          },
+          "Yellow claws": {
+            "type": "melee",
+            "profiles": [
+              {
+                "name": "Yellow claws",
+                "range_in": null,
+                "A": 2,
+                "skill": 5,
+                "S": 2,
+                "AP": 0,
+                "D": 1,
+                "abilities": []
+              }
+            ]
+          }
+        },
+        "wargear": [
+          {
+            "model_type": "Brimstone Horror",
+            "fixed": [
+              "Coruscating Yellow flames",
+              "Yellow claws"
+            ],
+            "slots": [],
+            "limits": []
+          }
+        ]
+      },
+      "sources": [
+        "docs/wahapedia/Datasheets_models.csv: datasheet 000002583 (Blue Horrors): M6\" T3 Sv7+ 4+ invulnerable W1 Ld8+ OC1, 25mm; datasheet 000002584 (Pink Horrors) line 2 \"BLUE HORROR/BRIMSTONE HORROR\": the same",
+        "docs/wahapedia/Datasheets_wargear.csv: datasheet 000002583, Coruscating Yellow Flames (18\" A2 BS5 S2 AP-1 D1, pistol, psychic), Yellow claws (A2 WS5 S2 AP0 D1)",
+        "data/units/chaos_chaos_daemons_library/blue_horrors.json: Split adds Brimstone Horror models (D-175)"
+      ],
+      "status": "applied"
     }
   ]
 }

@@ -135,6 +135,16 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::FightOnDeathRolled>) return {"FightOnDeathRolled", "05.04.05"};  // D-153
     else if constexpr (std::is_same_v<T, event::FightingDeadRemoved>) return {"FightingDeadRemoved", "05.04.05"};
     else if constexpr (std::is_same_v<T, event::UnitPlacedInReserves>) return {"UnitPlacedInReserves", "20.02"};  // D-166
+    else if constexpr (std::is_same_v<T, event::UnitAddedToArmy>) return {"UnitAddedToArmy", "D-175"};
+    else if constexpr (std::is_same_v<T, event::UnitSetUpByRule>) return {"UnitSetUpByRule", "D-175"};
+    else if constexpr (std::is_same_v<T, event::MarkerChanged>) return {"MarkerChanged", "D-175"};
+    else if constexpr (std::is_same_v<T, event::ModelAdded>) return {"ModelAdded", "D-175"};
+    else if constexpr (std::is_same_v<T, event::ModelSetBackUp>) return {"ModelSetBackUp", "D-175"};
+    else if constexpr (std::is_same_v<T, event::DatasheetChanged>) return {"DatasheetChanged", "D-175"};
+    else if constexpr (std::is_same_v<T, event::ArrivalDenied>) return {"ArrivalDenied", "D-175"};
+    else if constexpr (std::is_same_v<T, event::AttacksDropped>) return {"AttacksDropped", "D-175"};
+    else if constexpr (std::is_same_v<T, event::AbilitiesCopied>) return {"AbilitiesCopied", "D-175"};
+    else if constexpr (std::is_same_v<T, event::LeaderAttached>) return {"LeaderAttached", "19.01"};  // D-175
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

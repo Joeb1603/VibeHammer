@@ -129,6 +129,11 @@ std::optional<std::string> embark_problem(const GameState& state, UnitId unit, U
     const Unit* t = state.find_unit(transport);
     if (t == nullptr || is_destroyed(*t)) return "18.02: " + unit_text(transport) + " is not on the battlefield";
     if (t->side != u->side) return "18.02: " + unit_text(transport) + " is not a friendly TRANSPORT";
+    if (records_in_play(state)) {  // M168b (D-175): "no units can embark within it" (Aerial Seeding)
+        if (const auto ad = record_arrival_disembark(state, *t); ad && ad->no_embark) {
+            return "D-175: no unit can embark within " + unit_text(transport) + " (a rule)";
+        }
+    }
     if (u->turn_flags.set_up_this_turn) {
         return "18.02: " + unit_text(unit) + " was set up on the battlefield this turn";
     }

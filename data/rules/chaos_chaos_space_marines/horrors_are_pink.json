@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e7b8-aa40-6da7-778e",
+    "name": "Horrors are Pink. Horrors are Blue. Where once there was one, now there are two.",
+    "hash": "fnv1a64:507749d6a77a73e5"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "use_datasheet": {
+            "datasheet": "data/units/chaos_chaos_daemons_library/blue_horrors.json",
+            "unless_types": [
+              "Pink Horror"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

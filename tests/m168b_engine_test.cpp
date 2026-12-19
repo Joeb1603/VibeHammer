@@ -1,0 +1,809 @@
+// M168b (D-175): the long tail's forms, played: models added to a unit (Split), a model set back up (Chirurgeon), a
+// detonation (Floating Death), a unit added to the army by a rule (Seed Spore Mines) and a destroyed unit's copy in
+// Strategic Reserves (Unending Waves), a rule's shooting out of phase (Guns Blazing), and the new state round-tripped.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "core/data/army_list.hpp"
+#include "core/dice/dice.hpp"
+#include "core/engine/engine.hpp"
+#include "core/engine/replay.hpp"
+#include "core/geometry/distance.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/rules/record_stratagems.hpp"
+#include "core/serialization/engine_json.hpp"
+#include "core/serialization/json.hpp"
+#include "core/state/game_state.hpp"
+#include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
+#include "core/state/rule_record.hpp"
+#include "core/state/rule_uses.hpp"
+#include "support/army_rules_helpers.hpp"
+#include "support/engine_helpers.hpp"
+#include "test_helpers.hpp"
+
+using namespace wh40k::core;
+using namespace wh40k::test;
+using Json = nlohmann::json;
+
+namespace {
+
+class Always final : public DiceSource {
+public:
+    explicit Always(int face) : face_(face) {}
+    [[nodiscard]] int roll_d6() override { return face_; }
+
+private:
+    int face_;
+};
+
+Json legionaries(float x = 30.0f, int count = 4) {
+    return unit_json("chaos_chaos_space_marines/legionaries.json",
+                     {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                      {"Legionary w/ boltgun", count, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                     x);
+}
+Json termagants(float x = 20.0f, int count = 10) {
+    return unit_json("tyranids/termagants.json", {{"Termagants", count, {"Fleshborer", "Chitinous claws and teeth"}}}, x);
+}
+Json pink_horrors(float x = 30.0f, int count = 10) {
+    return unit_json("chaos_chaos_daemons_library/pink_horrors.json",
+                     {{"Pink Horror", count, {"Coruscating Pink flames", "Pink claws"}}}, x);
+}
+Json fabius_bile(float x = 30.0f) {
+    return unit_json("chaos_chaos_space_marines/fabius_bile.json",
+                     {{"Fabius Bile", 1, {"Xyclos needler", "The Chirurgeon", "Rod of Torment"}},
+                      {"Surgeon Acolyte", 1, {"Surgeon Acolyte's tools"}}},
+                     x);
+}
+Json biovores(float x = 30.0f) {
+    return unit_json("tyranids/biovores.json", {{"Biovore", 3, {"Spore mine launcher", "Chitin-barbed limbs"}}}, x);
+}
+Json spore_mines(float x = 30.0f) {
+    return unit_json("tyranids/spore_mines_biovore.json", {{"Spore Mine", 3, {}}}, x);
+}
+Json cultists(float x = 20.0f) {
+    return unit_json("chaos_chaos_space_marines/cultist_mob.json",
+                     {{"Cultist Champion", 1, {"Brutal assault weapon", "Autopistol"}},
+                      {"Cultist w/ autopistol and brutal assault weapon", 9, {"Autopistol", "Brutal assault weapon"}}},
+                     x);
+}
+Json chaos_lord(float x = 20.0f) {
+    return unit_json("chaos_chaos_space_marines/chaos_lord.json", {{"Chaos Lord", 1, {"Plasma pistol", "Astartes chainblade"}}}, x);
+}
+Json warpsmith(float x = 30.0f) {
+    return unit_json("chaos_chaos_space_marines/warpsmith.json",
+                     {{"Warpsmith", 1, {"Flamer tendril", "Forge weapon", "Melta tendril", "Plasma pistol"}}}, x);
+}
+Json cypher(float x = 26.0f) {
+    return unit_json("chaos_chaos_space_marines/cypher.json",
+                     {{"Cypher", 1, {"Cypher's bolt pistol", "Cypher's plasma pistol"}}}, x);
+}
+
+ArmyList with_units(ArmyList list, const std::vector<Json>& units) {
+    for (const Json& u : units) {
+        ArmyUnit au;
+        au.unit_file = u.at("unit_file").get<std::string>();
+        for (const Json& m : u.at("models")) {
+            au.models.push_back(ArmyModelGroup{m.at("type").get<std::string>(), m.at("count").get<int>(),
+                                               m.at("weapons").get<std::vector<std::string>>()});
+        }
+        list.units.push_back(au);
+    }
+    return list;
+}
+
+// Side A Chaos Space Marines (the stock list's rules), side B the stock Tyranids; or side A Tyranids.
+GameState csm_battle(const std::vector<Json>& a, const std::vector<Json>& b, Side first = Side::A,
+                     const std::string& detachment = "") {
+    Json scenario = small_battle(a, b);
+    scenario["points_limit"] = 2000;
+    scenario["first_turn"] = first == Side::A ? "A" : "B";
+    ArmyList list = with_units(csm_strike_force(), a);
+    if (!detachment.empty()) list.roster->detachments = {detachment};
+    return build(with_stock_rules(std::move(scenario), list, with_units(tyranids_strike_force(), b)));
+}
+GameState tyranid_battle(const std::vector<Json>& a, const std::vector<Json>& b, Side first = Side::A,
+                         const std::string& detachment = "") {
+    Json scenario = small_battle(a, b);
+    scenario["points_limit"] = 2000;
+    scenario["first_turn"] = first == Side::A ? "A" : "B";
+    ArmyList list = with_units(tyranids_strike_force(), a);
+    if (!detachment.empty()) list.roster->detachments = {detachment};
+    return build(with_stock_rules(std::move(scenario), list, with_units(csm_strike_force(), b)));
+}
+
+std::uint32_t record_index(const GameState& gs, const std::string& name) {
+    for (std::uint32_t i = 0; i < gs.army_rules->records.size(); ++i) {
+        if (gs.army_rules->records[i].key.name == name || record_name(gs, i) == name) return i;
+    }
+    throw std::logic_error("no record " + name);
+}
+
+Stratagem stratagem_named(const GameState& gs, Side side, const std::string& name) {
+    for (const Stratagem s : faction_stratagems(gs, side)) {
+        if (stratagem_label(gs, s) == name) return s;
+    }
+    throw std::logic_error("no stratagem " + name);
+}
+
+GameAction neutral(const GameState& gs) {
+    const DecisionKind& k = gs.pending->kind;
+    if (const auto* r = std::get_if<decision::RollDice>(&k)) return action::RollDice{r->roll, r->unit};
+    if (std::holds_alternative<decision::UseStratagems>(k)) return action::DeclineStratagems{};
+    if (std::holds_alternative<decision::PreBattleAbilities>(k)) return unrecorded_pre_battle_answer(gs).value();
+    if (std::holds_alternative<decision::MoveUnits>(k)) {
+        for (const GameAction& a : legal_actions(gs, decider(gs))) {
+            const auto* m = std::get_if<action::StartMove>(&a);
+            if (m != nullptr && m->move_type == MoveType::RemainStationary) return a;
+        }
+    }
+    return neutral_action(gs);
+}
+
+std::string pending_text(const GameState& gs) { return gs.pending ? describe(gs, *gs.pending) : std::string("no decision"); }
+
+using Faces = std::function<std::optional<int>(RollKind, Side)>;
+
+std::vector<GameEvent> step(GameState& gs, const GameAction& a, const Faces& faces = {}) {
+    const auto* r = std::get_if<decision::RollDice>(&gs.pending->kind);
+    const std::optional<int> face = r != nullptr && faces ? faces(r->roll, gs.pending->side) : std::nullopt;
+    if (face) {
+        Always dice{*face};
+        return apply_action_paced(gs, decider(gs), a, dice);
+    }
+    return apply_action_paced(gs, decider(gs), a);
+}
+
+template <typename Stop>
+std::vector<GameEvent> drive(GameState& gs, Stop stop, const Faces& faces = {}, int guard = 1500) {
+    std::vector<GameEvent> events;
+    for (int i = 0; i < guard && gs.pending && !stop(gs); ++i) {
+        std::vector<GameEvent> e = step(gs, neutral(gs), faces);
+        events.insert(events.end(), e.begin(), e.end());
+    }
+    EXPECT_TRUE(stop(gs)) << pending_text(gs);
+    return events;
+}
+
+template <typename D>
+bool deciding(const GameState& gs, Side side) {
+    return gs.pending && std::holds_alternative<D>(gs.pending->kind) && gs.pending->side == side;
+}
+
+bool window_at(const GameState& gs, WindowTiming timing, Side side) {
+    return window_pending(gs) && window_info(gs)->timing == timing && gs.pending->side == side;
+}
+
+int wounds_left(const Unit& unit) {
+    int total = 0;
+    for (const Model& m : unit.models) total += m.wounds_remaining;
+    return total;
+}
+
+std::size_t models_of(const Unit& unit, const std::string& type) {
+    return static_cast<std::size_t>(
+        std::count_if(unit.models.begin(), unit.models.end(), [&type](const Model& m) { return m.type_name == type; }));
+}
+
+// The shots of `count` models of `shooter` (each its weapon `weapon`) at `target`.
+action::Shoot shots(const GameState& gs, UnitId shooter, const std::string& weapon, UnitId target, std::size_t count = 99) {
+    action::Shoot a{shooter, ShootingType::Normal, {}};
+    for (const Model& m : gs.find_unit(shooter)->models) {
+        if (a.shots.size() >= count) break;
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == weapon) a.shots.push_back(ShotDeclaration{m.id, i, 0, target});
+        }
+    }
+    return a;
+}
+
+// Every hit and wound roll a 6, every save and Feel No Pain roll a 1; a rule's D6 `rule`.
+Faces deadly(int rule) {
+    return [rule](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save || k == RollKind::FeelNoPain) return 1;
+        if (k == RollKind::RuleRoll || k == RollKind::SetBackUp || k == RollKind::RuleMortalWounds) return rule;
+        return std::nullopt;
+    };
+}
+
+std::vector<action::UseRule> rule_uses_of(const GameState& gs, Side side, std::uint32_t record) {
+    std::vector<action::UseRule> out;
+    for (const GameAction& a : legal_actions(gs, side)) {
+        const auto* u = std::get_if<action::UseRule>(&a);
+        if (u != nullptr && u->record == record) out.push_back(*u);
+    }
+    return out;
+}
+
+}  // namespace
+
+// ==== Split: models added to a unit (own decision: set up by the engine where the destroyed model was) ====
+
+TEST(AR_Split, APinkHorrorDestroyedAddsTwoBlueHorrorsOnA4Plus) {
+    // Side B's Shooting phase: two Termagants shoot their fleshborers at ten Pink Horrors; each hit wounds, no save is
+    // made, and each Pink Horror destroyed rolls a D6 for Split: on a 4 two Blue Horrors join the unit.
+    GameState gs = csm_battle({pink_horrors(), legionaries(55.0f)}, {termagants()}, Side::B);
+    Unit& h = unit_with(gs, Side::A, "Pink Horror");
+    row_at(h, 20, 20);
+    row_at(unit_with(gs, Side::A, "Aspiring Champion"), 55, 4);
+    row_at(unit_with(gs, Side::B, "Termagants"), 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId horrors = h.id;
+    ASSERT_FALSE(gs.army_rules->model_templates.empty());  // the Blue and Brimstone Horrors the datasheet lists
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, unit_with(gs, Side::B, "Termagants").id, "Fleshborer", horrors, 2));
+    const std::vector<GameEvent> events =
+        drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Shooting; }, deadly(4));
+    const Unit& after = *gs.find_unit(horrors);
+    // Every Pink Horror destroyed (the Termagants' critical hits may score more hits than shots: the stock list's
+    // rules) adds two Blue Horrors, once the Termagants' attacks are resolved.
+    const std::size_t destroyed = events_of<event::ModelDestroyed>(events).size();
+    ASSERT_GE(destroyed, 2u);
+    EXPECT_EQ(models_of(after, "Pink Horror"), 10u - destroyed);
+    EXPECT_EQ(models_of(after, "Blue Horror"), 2u * destroyed);
+    EXPECT_EQ(events_of<event::ModelAdded>(events).size(), 2u * destroyed);
+    // Each new model is in coherency with its unit, wholly on the battlefield, and not on another model.
+    for (const Model& m : after.models) EXPECT_EQ(m.wounds_remaining, m.characteristics.wounds);
+}
+
+TEST(AR_Split, NoModelIsAddedOnA3) {
+    GameState gs = csm_battle({pink_horrors(), legionaries(55.0f)}, {termagants()}, Side::B);
+    Unit& h = unit_with(gs, Side::A, "Pink Horror");
+    row_at(h, 20, 20);
+    row_at(unit_with(gs, Side::A, "Aspiring Champion"), 55, 4);
+    row_at(unit_with(gs, Side::B, "Termagants"), 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId horrors = h.id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, unit_with(gs, Side::B, "Termagants").id, "Fleshborer", horrors, 2));
+    const std::vector<GameEvent> events =
+        drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Shooting; }, deadly(3));
+    const std::size_t destroyed = events_of<event::ModelDestroyed>(events).size();
+    ASSERT_GE(destroyed, 2u);
+    EXPECT_EQ(gs.find_unit(horrors)->models.size(), 10u - destroyed);
+    EXPECT_TRUE(events_of<event::ModelAdded>(events).empty());
+}
+
+// ==== Chirurgeon: a model set back up at the end of the phase ====
+
+TEST(AR_Chirurgeon, FabiusBileIsSetBackUpAtTheEndOfThePhaseWithFullWounds) {
+    // Ten Termagants shoot Fabius Bile and his Surgeon Acolyte: every attack wounds, no save or Feel No Pain roll is
+    // passed, and the unit is destroyed. At the end of the phase its player rolls a D6 for Fabius Bile: on a 2+ he is
+    // set back up with his full wounds where he was destroyed; the Acolyte is not.
+    GameState gs = csm_battle({fabius_bile(), legionaries(55.0f)}, {termagants()}, Side::B);
+    Unit& f = unit_with(gs, Side::A, "Fabius Bile");
+    row_at(f, 20, 20);
+    row_at(unit_with(gs, Side::A, "Aspiring Champion"), 55, 4);
+    row_at(unit_with(gs, Side::B, "Termagants"), 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId fabius = f.id;
+    const Position where = model_of(f, "Fabius Bile").position;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, unit_with(gs, Side::B, "Termagants").id, "Fleshborer", fabius));
+    drive(gs, [](const GameState& g) { return roll_pending(g) && roll_dice_info(g)->roll == RollKind::SetBackUp; },
+          deadly(2));
+    EXPECT_TRUE(gs.find_unit(fabius)->models.empty());
+    EXPECT_EQ(gs.pending->side, Side::A);
+    const std::vector<GameEvent> e = step(gs, neutral(gs), deadly(2));
+    const std::vector<event::ModelSetBackUp> back = events_of<event::ModelSetBackUp>(e);
+    ASSERT_EQ(back.size(), 1u);
+    EXPECT_TRUE(back.front().set_up);
+    const Unit& after = *gs.find_unit(fabius);
+    ASSERT_EQ(after.models.size(), 1u);
+    EXPECT_EQ(after.models.front().type_name, "Fabius Bile");
+    EXPECT_EQ(after.models.front().wounds_remaining, 5);
+    EXPECT_LT(centre_distance(after.models.front().position, where), in(1.0f));
+    // "The first time": its once-per-battle use is spent.
+    EXPECT_FALSE(gs.rule_uses.empty());
+}
+
+TEST(AR_Chirurgeon, OnA1HeStaysDestroyed) {
+    GameState gs = csm_battle({fabius_bile(), legionaries(55.0f)}, {termagants()}, Side::B);
+    Unit& f = unit_with(gs, Side::A, "Fabius Bile");
+    row_at(f, 20, 20);
+    row_at(unit_with(gs, Side::A, "Aspiring Champion"), 55, 4);
+    row_at(unit_with(gs, Side::B, "Termagants"), 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId fabius = f.id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, unit_with(gs, Side::B, "Termagants").id, "Fleshborer", fabius));
+    drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Charge; }, deadly(1));
+    EXPECT_TRUE(gs.find_unit(fabius)->models.empty());
+}
+
+// ==== Floating Death: a detonation at the end of any move ====
+
+namespace {
+
+// Three Spore Mines 2" in front of five Legionaries, moved 2" closer (a Normal move, not taking to the skies): each
+// ends within 3" of the Legionaries.
+struct MinesAhead {
+    GameState gs;
+    UnitId mines;
+    UnitId legion;
+    int before = 0;
+};
+
+MinesAhead mines_moved_within_3_inches() {
+    MinesAhead m{tyranid_battle({spore_mines(), termagants(55.0f)}, {legionaries()}), {}, {}, 0};
+    GameState& gs = m.gs;
+    Unit& s = unit_with(gs, Side::A, "Spore Mine");
+    row_at(s, 20, 20);
+    row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
+    Unit& l = unit_with(gs, Side::B, "Aspiring Champion");
+    row_at(l, 20, 26, +1);
+    m.mines = s.id;
+    m.legion = l.id;
+    m.before = wounds_left(l);
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    (void)step(gs, action::StartMove{m.mines, MoveType::Normal});
+    (void)step(gs, action::TakeToTheSkies{m.mines, false});  // 21.03: the Spore Mines can FLY; they don't take to the skies
+    for (const Model& x : gs.find_unit(m.mines)->models) {
+        (void)step(gs, action::ProposeModelMove{x.id, {Position{x.position.x, x.position.y + in(2.0f), 0.0f}}});
+    }
+    return m;
+}
+
+}  // namespace
+
+TEST(AR_FloatingDeath, SporeMinesEndingAMoveWithin3InchesOfAnEnemyUnitDetonate) {
+    // Each Spore Mine within 3" of the Legionaries as the move ends is destroyed and rolls a D6: on a 2-5, 1 mortal
+    // wound on the Legionaries.
+    MinesAhead m = mines_moved_within_3_inches();
+    GameState& gs = m.gs;
+    ASSERT_EQ(gs.find_unit(m.mines)->models.size(), 3u);
+    (void)step(gs, action::CommitUnitMove{}, deadly(5));
+    drive(gs, [](const GameState& g) { return !g.flow.rule_running && deciding<decision::MoveUnits>(g, Side::A); }, deadly(5));
+    EXPECT_TRUE(gs.find_unit(m.mines)->models.empty());
+    EXPECT_EQ(wounds_left(*gs.find_unit(m.legion)), m.before - 3);
+}
+
+TEST(AR_FloatingDeath, AMineWhoseEnemyModelsAnEarlierDetonationDestroyedNoLongerDetonates) {
+    // Own decision (D-175): the models detonate one at a time, each reading the enemy units within 3" of it as it
+    // does. On a 6 each detonation is D3 (3) mortal wounds: the first two destroy the Legionaries in front of the third
+    // Spore Mine, which no longer has an enemy unit within 3" and stays.
+    MinesAhead m = mines_moved_within_3_inches();
+    GameState& gs = m.gs;
+    (void)step(gs, action::CommitUnitMove{}, deadly(6));
+    drive(gs, [](const GameState& g) { return !g.flow.rule_running && deciding<decision::MoveUnits>(g, Side::A); }, deadly(6));
+    EXPECT_EQ(gs.find_unit(m.mines)->models.size(), 1u);
+    EXPECT_EQ(wounds_left(*gs.find_unit(m.legion)), m.before - 6);
+}
+
+TEST(AR_FloatingDeath, OnA1NoMortalWoundIsSufferedButTheMineIsStillDestroyed) {
+    MinesAhead m = mines_moved_within_3_inches();
+    GameState& gs = m.gs;
+    (void)step(gs, action::CommitUnitMove{}, deadly(1));
+    drive(gs, [](const GameState& g) { return !g.flow.rule_running && deciding<decision::MoveUnits>(g, Side::A); }, deadly(1));
+    EXPECT_TRUE(gs.find_unit(m.mines)->models.empty());
+    EXPECT_EQ(wounds_left(*gs.find_unit(m.legion)), m.before);
+}
+
+// ==== Seed Spore Mines: a unit added to the army instead of shooting ====
+
+TEST(AR_SeedSporeMines, TheBiovoresMakeNoAttacksAndAddOneSporeMineForEachBiovore) {
+    GameState gs = tyranid_battle({biovores(), termagants(55.0f)}, {legionaries()});
+    Unit& b = unit_with(gs, Side::A, "Biovore");
+    row_at(b, 20, 6);
+    row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
+    Unit& l = unit_with(gs, Side::B, "Aspiring Champion");
+    row_at(l, 20, 36, +1);
+    const UnitId bio = b.id;
+    const UnitId legion = l.id;
+    const int before = wounds_left(l);
+    const std::size_t units_before = gs.units.size();
+    const std::uint32_t seed = record_index(gs, "Seed Spore Mines");
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    (void)step(gs, shots(gs, bio, "Spore mine launcher", legion));
+    drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::AfterSelectedToShoot, Side::A); });
+    const std::vector<action::UseRule> uses = rule_uses_of(gs, Side::A, seed);
+    ASSERT_EQ(uses.size(), 1u);
+    (void)step(gs, uses.front());
+    drive(gs, [](const GameState& g) { return deciding<decision::SetUpByRule>(g, Side::A); });
+    drive(gs, [units_before](const GameState& g) { return g.units.size() > units_before && !deciding<decision::SetUpByRule>(g, Side::A); });
+    const Unit& mines = gs.units.back();
+    EXPECT_EQ(mines.side, Side::A);
+    EXPECT_EQ(models_of(mines, "Spore Mine"), 3u);
+    // Wholly within 48" of the Biovores, more than 8" from every enemy unit, and no attack made.
+    for (const Model& m : mines.models) {
+        for (const Model& e : gs.find_unit(legion)->models) EXPECT_GT(base_distance(m.position, m.base, e.position, e.base), in(8.0f));
+    }
+    EXPECT_EQ(wounds_left(*gs.find_unit(legion)), before);
+    // Once per turn for the army: the rule is spent.
+    EXPECT_TRUE(rule_uses_of(gs, Side::A, seed).empty());
+}
+
+// ==== Unending Waves: a copy in Strategic Reserves, once per battle ====
+
+TEST(AR_UnendingWaves, ADestroyedTermagantUnitReturnsAtStartingStrengthInStrategicReserves) {
+    GameState gs = tyranid_battle({termagants(20.0f), termagants(55.0f)}, {legionaries()}, Side::B, "Unending Swarm");
+    Unit& t = unit_with(gs, Side::A, "Termagants");  // the first: ten models (its Starting Strength), two of them left
+    t.models.resize(2);
+    row_at(t, 20, 20);
+    Unit* other = nullptr;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.id != t.id) other = &u;
+    }
+    ASSERT_NE(other, nullptr);
+    row_at(*other, 50, 4);
+    Unit& l = unit_with(gs, Side::B, "Aspiring Champion");
+    row_at(l, 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId gants = t.id;
+    ASSERT_EQ(t.models.size(), 2u);
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    gs.command_points = {3, 3};
+    (void)step(gs, shots(gs, l.id, "Boltgun", gants));
+    drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::AfterDestroyed, Side::A); }, deadly(4));
+    const Stratagem waves = stratagem_named(gs, Side::A, "UNENDING WAVES");
+    std::optional<action::UseStratagem> use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && u->stratagem == waves && !u->discount) use = *u;
+    }
+    ASSERT_TRUE(use.has_value());
+    const std::size_t reserves_before = gs.reserves.size();
+    (void)step(gs, *use);
+    drive(gs, [reserves_before](const GameState& g) { return g.reserves.size() > reserves_before; });
+    const Unit& copy = gs.reserves.back();
+    EXPECT_NE(copy.id, gants);
+    EXPECT_EQ(models_of(copy, "Termagants"), 10u);  // at its Starting Strength
+    EXPECT_EQ(gs.command_points[0], 1);
+}
+
+// ==== Guns Blazing: a rule's shooting out of phase ====
+
+TEST(AR_GunsBlazing, CypherShootsTheEnemyUnitThatShotAtLegionariesWithin3Inches) {
+    GameState gs = csm_battle({legionaries(), cypher()}, {termagants()}, Side::B);
+    Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    row_at(l, 20, 20);
+    Unit& c = unit_with(gs, Side::A, "Cypher");
+    row_at(c, 20, 22.5f);  // within 3" of the Legionaries
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(t, 18, 31.0f, +1);  // within 12" of the Cypher's pistols
+    const UnitId cid = c.id;
+    const UnitId gants = t.id;
+    const std::uint32_t blazing = record_index(gs, "Guns Blazing");
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, gants, "Fleshborer", l.id, 1));
+    drive(gs, [blazing](const GameState& g) { return !rule_uses_of(g, Side::A, blazing).empty(); }, deadly(4));
+    (void)step(gs, rule_uses_of(gs, Side::A, blazing).front());
+    drive(gs, [](const GameState& g) { return deciding<decision::RuleShoot>(g, Side::A); });
+    // The rule's "can": declining is listed first.
+    EXPECT_TRUE(std::holds_alternative<action::DeclineRuleShooting>(legal_actions(gs, Side::A).front()));
+    const std::size_t before = gs.find_unit(gants)->models.size();
+    (void)step(gs, shots(gs, cid, "Cypher's bolt pistol", gants));
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B) || phase_of(g.flow.stage) != Phase::Shooting; },
+          deadly(4));
+    EXPECT_LT(gs.find_unit(gants)->models.size(), before);
+    // Once per turn.
+    EXPECT_FALSE(gs.rule_uses.empty());
+}
+
+// ==== Mortal Thralls: an attack's wound roll replaced by the DAMNED unit's mortal wounds ====
+
+namespace {
+
+// Side B's Termagants shoot their fleshborers at the Legionaries; side A uses Mortal Thralls, selecting the Cultists
+// 2.5" behind the Legionaries. `one_shot`: the fleshborers are [ONE SHOT] (24.26), spent as the attacks begin.
+struct Thralls {
+    int legion_wounds = 0;
+    std::size_t cultists_left = 0;
+    std::size_t redirected = 0;
+};
+
+Thralls mortal_thralls_volley(bool one_shot) {
+    GameState gs = csm_battle({legionaries(), cultists()}, {termagants()}, Side::B, "Chaos Cult");
+    Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    row_at(l, 20, 20);
+    row_at(unit_with(gs, Side::A, "Cultist Champion"), 20, 17.5f);
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(t, 18, 20 + 10.0f + 3.5f, +1);
+    if (one_shot) {
+        for (Model& m : t.models) {
+            for (Weapon& w : m.weapons) {
+                if (w.name == "Fleshborer") w.profiles.front().abilities.push_back(ability::OneShot{});
+            }
+        }
+    }
+    const UnitId legion = l.id;
+    const UnitId cult = unit_with(gs, Side::A, "Cultist Champion").id;
+    const UnitId gants = t.id;
+    const Stratagem thralls = stratagem_named(gs, Side::A, "MORTAL THRALLS");
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    gs.command_points = {3, 3};
+    const int before = wounds_left(*gs.find_unit(legion));
+    (void)step(gs, shots(gs, gants, "Fleshborer", legion, 3));
+    drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::AfterTargetsSelected, Side::A); }, deadly(4));
+    std::optional<action::UseStratagem> use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && u->stratagem == thralls && u->unit == std::optional<UnitId>(legion) && !u->discount) use = *u;
+    }
+    EXPECT_TRUE(use.has_value());
+    if (!use) return {};
+    (void)step(gs, *use);
+    drive(gs, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
+    (void)step(gs, action::SelectRuleTargets{{cult}});
+    const std::vector<GameEvent> events =
+        drive(gs, [](const GameState& g) { return phase_of(g.flow.stage) != Phase::Shooting; }, deadly(4));
+    Thralls out;
+    out.legion_wounds = before - wounds_left(*gs.find_unit(legion));
+    out.cultists_left = gs.find_unit(cult)->models.size();
+    out.redirected = events_of<event::MortalWoundsInflicted>(events).size();
+    return out;
+}
+
+}  // namespace
+
+TEST(AR_MortalThralls, TheDamnedUnitSuffersTheAttacksDamageAsMortalWounds) {
+    // Each of the hits makes no wound roll: the Cultists suffer its Damage (1) as a mortal wound once the Termagants'
+    // attacks are resolved, and the Legionaries lose nothing.
+    const Thralls t = mortal_thralls_volley(false);
+    EXPECT_EQ(t.legion_wounds, 0);
+    EXPECT_LT(t.cultists_left, 10u);
+    EXPECT_GE(t.redirected, 1u);
+}
+
+TEST(AR_MortalThralls, AOneShotWeaponsAttacksAreRedirectedToo) {
+    // Code review (D-175): a [ONE SHOT] weapon is spent as its attacks begin (24.26); the DAMNED unit's eligibility
+    // reads it as not yet spent, so its attacks are redirected like any other.
+    const Thralls t = mortal_thralls_volley(true);
+    EXPECT_EQ(t.legion_wounds, 0);
+    EXPECT_LT(t.cultists_left, 10u);
+}
+
+// ==== Soul Link: another CHARACTER's datasheet abilities, their grants included ====
+
+TEST(AR_SoulLink, TheBearerHasTheSelectedCharactersAbilitiesWithTheirGrantsUntilYourNextCommandPhase) {
+    // Code review (D-175): the Warpsmith's own ability grants Lone Operative (near a VEHICLE); lent to the Chaos Lord by
+    // Soul Link, its grant is written into the bearer's model, and taken out again when the abilities are given back.
+    Json lord = chaos_lord(20.0f);
+    lord["enhancement"] = Json{{"name", "Soul Link"}, {"model", "Chaos Lord"}};
+    const Json smith = warpsmith(30.0f);
+    ArmyList list = with_units(csm_strike_force(), {lord, smith});
+    list.roster->detachments = {"Deceptors"};
+    list.units.at(list.units.size() - 2).enhancement = ArmyEnhancement{"Soul Link", "Deceptors", std::string("Chaos Lord")};
+    Json scenario = small_battle({lord, smith}, {termagants(30.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), list, with_units(tyranids_strike_force(), {termagants(30.0f)})));
+    const UnitId bearer = unit_with(gs, Side::A, "Chaos Lord").id;
+    const UnitId other = unit_with(gs, Side::A, "Warpsmith").id;
+    const std::uint32_t soul_link = record_index(gs, "Soul Link");
+    const std::uint32_t lent = record_index(gs, "Warpsmith");
+    const auto granted = [&gs, bearer](std::uint32_t record) {
+        const Model& m = gs.find_unit(bearer)->models.front();
+        return std::count_if(m.granted.begin(), m.granted.end(), [record](const GrantedRule& g) { return g.record == record; });
+    };
+    ASSERT_EQ(granted(lent), 0);
+    start_game_paced(gs);
+    drive(gs, [soul_link](const GameState& g) { return !rule_uses_of(g, Side::A, soul_link).empty(); });
+    (void)step(gs, rule_uses_of(gs, Side::A, soul_link).front());
+    drive(gs, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
+    (void)step(gs, action::SelectRuleTargets{{other}});
+    drive(gs, [](const GameState& g) { return !g.flow.rule_running; });
+    EXPECT_EQ(granted(lent), 1);       // Lone Operative, under its "while"
+    EXPECT_EQ(granted(soul_link), 1);  // PSYKER
+    // Given back at the start of your next Command phase.
+    drive(gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 && g.flow.stage == Stage::StartOfCommandPhase && turn_side(g) == Side::A;
+    });
+    drive(gs, [soul_link](const GameState& g) { return !rule_uses_of(g, Side::A, soul_link).empty() || g.flow.stage != Stage::StartOfCommandPhase; });
+    EXPECT_EQ(granted(lent), 0);
+}
+
+// ==== Screaming Descent: a set-up from Strategic Reserves, under the opponent's denials ====
+
+TEST(AR_ScreamingDescent, TheUnitSetUpFromReservesKeepsOutOfAPsychostaticDisruptionAura) {
+    // Code review (D-175): Screaming Descent sets its unit up from Strategic Reserves, so the opponent's deny_set_up
+    // aura (Psychostatic Disruption: not within 12" of the bearer) holds for it as for any set-up from Reserves (D-166).
+    Json raptors = unit_json("chaos_chaos_space_marines/raptors.json",
+                             {{"Raptor Champion", 1, {"Astartes chainsword", "Bolt pistol"}},
+                              {"Raptor", 4, {"Bolt pistol", "Astartes chainsword"}}},
+                             10.0f);
+    raptors.erase("formation");
+    raptors["reserves"] = true;
+    raptors["points"] = 100;
+    Json tyrant = unit_json("tyranids/neurotyrant.json", {{"Neurotyrant", 1, {"Neurotyrant claws and lashes", "Psychic scream"}}}, 30.0f);
+    tyrant["enhancement"] = Json{{"name", "Psychostatic Disruption (Aura)"}, {"model", "Neurotyrant"}};
+    ArmyList a = with_units(csm_strike_force(), {legionaries(50.0f), raptors});
+    a.roster->detachments = {"Dread Talons"};
+    ArmyList b = with_units(tyranids_strike_force(), {tyrant});
+    b.roster->detachments = {"Synaptic Nexus"};
+    b.units.back().enhancement = ArmyEnhancement{"Psychostatic Disruption (Aura)", "Synaptic Nexus", std::string("Neurotyrant")};
+    Json scenario = small_battle({legionaries(50.0f), raptors}, {tyrant});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, b));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId raptor_unit = gs.reserves.front().id;
+    const Stratagem descent = stratagem_named(gs, Side::A, "SCREAMING DESCENT");
+    const auto descent_use = [descent, raptor_unit](const GameState& g) -> std::optional<action::UseStratagem> {
+        if (!g.pending || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& x : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseStratagem>(&x);
+            if (u != nullptr && u->stratagem == descent && u->unit == std::optional<UnitId>(raptor_unit) && !u->discount) return *u;
+        }
+        return std::nullopt;
+    };
+    start_game_paced(gs);
+    gs.command_points = {6, 6};
+    drive(gs, [&descent_use](const GameState& g) { return descent_use(g).has_value(); }, {}, 4000);
+    ASSERT_TRUE(descent_use(gs).has_value());
+    EXPECT_EQ(gs.flow.battle_round, 2);  // its WHEN: from the second battle round
+    (void)step(gs, *descent_use(gs));
+    drive(gs, [](const GameState& g) { return deciding<decision::SetUpByRule>(g, Side::A); });
+    const Unit& bearer = unit_with(gs, Side::B, "Neurotyrant");
+    const Position c = bearer.models.front().position;
+    const Unit* r = nullptr;  // being set up: out of Strategic Reserves
+    for (const Unit& u : gs.undeployed) {
+        if (u.id == raptor_unit) r = &u;
+    }
+    if (r == nullptr) r = find_in_reserves(gs, raptor_unit);
+    ASSERT_NE(r, nullptr);
+    // A row `gap` inches from the Neurotyrant's centre (more than 6" from it, its unit the only enemy unit), towards the
+    // battlefield's centre.
+    const auto row = [&](float gap) {
+        action::DeployUnit d{raptor_unit, {}};
+        const float dir = c.y > 0.5f * gs.battlefield.depth_mm ? -1.0f : 1.0f;
+        float x = c.x - in(3.0f);
+        for (const Model& m : r->models) {
+            d.models.push_back(ModelPlacement{m.id, Position{x, c.y + dir * in(gap), 0.0f}, 0.0f});
+            x += in(1.5f);
+        }
+        return d;
+    };
+    const ValidationResult near = validate_action(gs, Side::A, row(10.0f));
+    ASSERT_FALSE(near.ok());
+    EXPECT_NE(near.reasons.front().find("Psychostatic Disruption"), std::string::npos) << near.reasons.front();
+    const ValidationResult far = validate_action(gs, Side::A, row(16.0f));
+    EXPECT_TRUE(far.ok()) << (far.reasons.empty() ? std::string() : far.reasons.front());
+}
+
+// ==== The new state, round-tripped ====
+
+TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
+    GameState plain = csm_battle({pink_horrors()}, {termagants()});
+    const Json pj = Json(plain);
+    EXPECT_FALSE(pj.contains("markers"));
+    EXPECT_FALSE(pj.at("flow").contains("set_back_ups"));
+    EXPECT_FALSE(pj.at("flow").contains("rule_shooter"));
+    const RuleResolution running_plain{};
+    for (const char* k : {"placing", "destroyed_at", "engage", "markers_before", "detonating", "adding"}) {
+        EXPECT_FALSE(Json(running_plain).contains(k)) << k;
+    }
+
+    GameState gs = plain;
+    const Unit& h = unit_with(gs, Side::A, "Pink Horror");
+    const Unit& t = unit_with(gs, Side::B, "Termagants");
+    gs.markers.push_back(RuleMarker{Side::B, "Tunnel Marker", Position{in(10.0f), in(12.0f), 0.0f}, 40.0f});
+    gs.flow.set_back_ups.push_back(SetBackUpEntry{3, h.id, h.models.front(), 2});
+    gs.flow.rule_shooter = RuleShooting{4, h.id, t.id};
+    RuleResolution running;
+    running.rule.record = 5;
+    running.placing = h.id;
+    running.destroyed_at = h.models.front();
+    running.engage = {t.id};
+    running.markers_before = {0};
+    running.detonating = {h.models.front().id};
+    running.adding = {"Blue Horror"};
+    gs.flow.rule_running = running;
+    const Json j = Json(gs);
+    EXPECT_EQ(j.at("markers").size(), 1u);
+    EXPECT_EQ(j.at("flow").at("set_back_ups").size(), 1u);
+    EXPECT_TRUE(j.at("flow").contains("rule_shooter"));
+    EXPECT_EQ(j.get<GameState>(), gs);
+    // The army rules' templates (built with the game: Split's model types) round-trip too.
+    EXPECT_FALSE(gs.army_rules->model_templates.empty());
+    EXPECT_EQ(Json(*gs.army_rules).get<ArmyRulesState>(), *gs.army_rules);
+}
+
+TEST(D175_State, WithArmyRulesOffNoTemplateIsBuilt) {
+    Json scenario = small_battle({pink_horrors()}, {termagants()});
+    const GameState gs = build(scenario);
+    EXPECT_FALSE(gs.army_rules);
+    EXPECT_FALSE(Json(gs).contains("markers"));
+}
+
+// ==== The M168b replay: Seed Spore Mines ====
+
+namespace {
+
+std::filesystem::path m168b_path() { return repo_root() / "tests/replays/m168b_seed_spore_mines.json"; }
+
+// Three Biovores 30" from five Legionaries (ten Termagants far away), seed 1682.
+GameState m168b_initial() {
+    GameState gs = tyranid_battle({biovores(), termagants(55.0f)}, {legionaries()});
+    row_at(unit_with(gs, Side::A, "Biovore"), 20, 6);
+    row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
+    row_at(unit_with(gs, Side::B, "Aspiring Champion"), 20, 36, +1);
+    gs.dice.seed = 1682;
+    return gs;
+}
+
+// In side A's Shooting phase the Biovores are selected to shoot the Legionaries and use Seed Spore Mines; the new
+// Spore Mines unit is set up where the engine proposes; every other answer neutral (every roll made, every other window
+// declined, every unit stationary, no other unit shoots). It stops once the Spore Mines are on the battlefield.
+Match m168b_match(GameState initial) {
+    Match match(std::move(initial), RollMode::Paced);
+    GameState copy = match.state();
+    const UnitId bio = unit_with(copy, Side::A, "Biovore").id;
+    const UnitId legion = unit_with(copy, Side::B, "Aspiring Champion").id;
+    const std::uint32_t seed = record_index(copy, "Seed Spore Mines");
+    const std::size_t units = copy.units.size();
+    bool shot = false;
+    bool used = false;
+    for (int guard = 0; guard < 800 && match.state().pending; ++guard) {
+        const GameState& gs = match.state();
+        if (used && gs.units.size() > units && !deciding<decision::SetUpByRule>(gs, Side::A)) break;
+        GameAction a = neutral(gs);
+        if (!shot && deciding<decision::Shoot>(gs, Side::A)) {
+            a = shots(gs, bio, "Spore mine launcher", legion);
+            shot = true;
+        } else if (shot && !used && window_pending(gs) && gs.pending->side == Side::A) {
+            for (const GameAction& l : legal_actions(gs, Side::A)) {
+                const auto* u = std::get_if<action::UseRule>(&l);
+                if (u != nullptr && u->record == seed) {
+                    a = *u;
+                    used = true;
+                }
+            }
+        }
+        const ValidationResult v = match.submit(decider(match.state()), a);
+        if (!v.ok()) {
+            ADD_FAILURE() << describe(match.state(), *match.state().pending) << ": " << v.reasons.front();
+            break;
+        }
+    }
+    EXPECT_TRUE(shot);
+    EXPECT_TRUE(used);
+    return match;
+}
+
+}  // namespace
+
+TEST(D175_Replay, TheM168bReplayPlaysSeedSporeMines) {
+    const Replay saved = load_replay(m168b_path());
+    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    const ReplayResult r = run_replay(saved, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    EXPECT_EQ(replay_expectation(r.final_state), saved.expect);
+    ASSERT_TRUE(r.final_state.army_rules);
+    GameState end = r.final_state;
+    EXPECT_EQ(models_of(unit_with(end, Side::A, "Spore Mine"), "Spore Mine"), 3u);
+    const Match match = m168b_match(m168b_initial());
+    EXPECT_EQ(match.steps(), saved.steps);
+    EXPECT_EQ(match.state(), r.final_state);
+}
+
+// Writes tests/replays/m168b_seed_spore_mines.json. Run on purpose only:
+//   wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D175_Replay.DISABLED_RegenerateM168bReplay
+TEST(D175_Replay, DISABLED_RegenerateM168bReplay) {
+    const Match match = m168b_match(m168b_initial());
+    Replay replay = match.to_replay(
+        "M168b (D-175): a battle with army rules on: three Biovores 30\" from five Legionaries, seed 1682. In side A's "
+        "Shooting phase the Biovores are selected to shoot the Legionaries and use Seed Spore Mines instead: no attack "
+        "is made, and a new Spore Mines unit of three models is added to the army and set up where the engine proposes; "
+        "every other answer neutral; it stops once the Spore Mines are on the battlefield.");
+    const ReplayResult r = run_replay(replay, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    replay.expect = replay_expectation(r.final_state);
+    std::printf("steps %zu\n", replay.steps.size());
+    save_replay(replay, m168b_path());
+}

@@ -49,6 +49,13 @@ struct ArrivalRules {
     bool enemy_zone_barred = true;   // 20.04's "Before the Third Battle Round", at the round its set-up reads
     float deep_strike_keep_away_mm = kIngressKeepAwayMm;
     std::optional<std::uint32_t> record;  // the permission that opened it before 20.03's round
+    // M168b (D-175): a marker permission's other area (Surprise Assault's Tunnel Markers, in its player's Movement
+    // phase): wholly within `marker_mm` of one of these markers and more than `marker_keep_away_mm` from every enemy
+    // model, instead of 20.04's area. Empty without one.
+    std::vector<BasePose> markers;
+    float marker_mm = 0.0f;
+    float marker_keep_away_mm = 0.0f;
+    std::optional<std::uint32_t> marker_record;
 };
 [[nodiscard]] ArrivalRules arrival_rules(const GameState& state, const Unit& unit);
 

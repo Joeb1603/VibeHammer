@@ -339,6 +339,9 @@ struct TakeToTheSkies {
 struct StartSurgeMove {
     UnitId unit;
     UnitId target;
+    // M168b (D-175): with a surge_options block holding for the unit (Synaptic Goading), the closest objective marker
+    // its models end closer to instead of the surge target. JSON omitted when absent.
+    std::optional<std::size_t> objective{};
     friend bool operator==(const StartSurgeMove&, const StartSurgeMove&) = default;
 };
 // M113 (D-115): 21.01 "can": this unit makes no surge move (the offer ends). Answers SurgeMove.
@@ -437,6 +440,16 @@ struct Redeploy {
     bool reserves = false;
     friend bool operator==(const Redeploy&, const Redeploy&) = default;
 };
+// M168b (D-175): answers decision::PlaceMarker: the marker's centre.
+struct PlaceMarker {
+    Position position;
+    friend bool operator==(const PlaceMarker&, const PlaceMarker&) = default;
+};
+// M168b (D-175): answers decision::RuleShoot: the unit does not shoot after all (the rule's "can").
+struct DeclineRuleShooting {
+    UnitId unit;
+    friend bool operator==(const DeclineRuleShooting&, const DeclineRuleShooting&) = default;
+};
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
@@ -459,7 +472,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::SelectCardItems, action::ChooseAttacker, action::ChooseSecondaryMissions,
                                 action::ResolveSecondary, action::UseRule, action::ChooseRuleOption,
                                 action::SelectRuleTargets, action::HealWound, action::ReturnModel,
-                                action::StopReturningModels, action::Redeploy>;
+                                action::StopReturningModels, action::Redeploy, action::PlaceMarker,
+                                action::DeclineRuleShooting>;
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"

@@ -1,6 +1,7 @@
 #include "core/engine/attack_flow.hpp"
 
 #include <algorithm>
+#include <span>
 #include <stdexcept>
 #include <utility>
 #include <string>
@@ -344,6 +345,45 @@ void make_batch_hit_rolls(GameState& state, DiceSource& dice, Events& events) {
     after_roll(state, RollKind::Hit, f.attacker, r.batch, faces, {}, events);  // D-096: 15.02's window
 }
 
+// M168b (D-175): Mortal Thralls: a mortal_thralls entry for the batch's target (its record, and the DAMNED unit it
+// selected), when that unit is on the battlefield and, for every model of the batch, an eligible target of its attack
+// (visible and within range: own decision, every model, so a mixed batch is not split). Ranged attacks only.
+std::optional<std::pair<std::uint32_t, UnitId>> mortal_thralls_for(const GameState& state, const AttackFlow& f,
+                                                                  const AttackBatch& batch) {
+    if (!records_in_play(state) || f.context.type != AttackType::Shooting) return std::nullopt;
+    const ArmyRulesState& ar = *state.army_rules;
+    const Unit* attacker = state.find_unit(f.attacker);
+    if (attacker == nullptr) return std::nullopt;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.unit != std::optional<UnitId>(batch.target) || x.selected.empty() || x.record >= ar.records.size() ||
+            x.effect >= ar.records[x.record].effects.size()) {
+            continue;
+        }
+        const auto& blocks = ar.records[x.record].effects[x.effect].blocks;
+        const bool thralls = std::any_of(blocks.begin(), blocks.end(), [](const RecordBlock& b) {
+            const auto* h = std::get_if<RecordHandWritten>(&b);
+            return h != nullptr && h->name == kMortalThralls;
+        });
+        if (!thralls) continue;
+        const Unit* damned = state.find_unit(x.selected.front());
+        if (damned == nullptr || is_destroyed(*damned)) continue;
+        // The attack's own shooting type (10.04-10.07, 15.09), as 04.03.03's new targets read it; its [ONE SHOT]
+        // weapons were spent as the attacks began (24.26), so they are read as not yet spent.
+        Unit probe = *attacker;
+        for (Model& m : probe.models) {
+            for (Weapon& w : m.weapons) w.one_shot_spent = false;
+        }
+        const bool eligible = std::all_of(batch.selections.begin(), batch.selections.end(), [&](std::size_t si) {
+            const WeaponSelection& sel = f.selections[si];
+            const ShotDeclaration d{sel.attacker, sel.weapon_index, sel.profile_index, damned->id};
+            return find_model(probe, sel.attacker) != nullptr &&
+                   shot_problems(state, probe, f.shooting_type, std::span<const ShotDeclaration>(&d, 1)).empty();
+        });
+        if (eligible) return std::pair{x.record, damned->id};
+    }
+    return std::nullopt;
+}
+
 // 05.02 for the batch being rolled, one per hit (none with no hits); then the batch is no longer being rolled. A
 // [TWIN-LINKED] batch with a failed wound roll waits for its attacker's re-roll choice (24.38, D-072); every other
 // batch goes straight on to 05.03.
@@ -353,8 +393,24 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     const AttackBatch batch = f.batches[r.batch];
     const Unit& target = unit_ref(state, batch.target);
     const int toughness = target_toughness(state, target);
+    // M168b (D-175): Mortal Thralls: "no roll is made; instead, your DAMNED unit suffers a number of mortal wounds equal
+    // to the Damage characteristic of that attack" (each rolled hit's D, a random one rolled now by the attacker's
+    // dice: own decision), counted for its retaliation once the attacking unit's attacks are resolved.
+    int rolled = r.hits->hits() - f.automatic_wounds;
+    if (rolled > 0) {
+        if (const auto thralls = mortal_thralls_for(state, f, batch)) {
+            int damage = 0;
+            for (int k = 0; k < rolled; ++k) damage += std::max(0, roll_characteristic(dice, batch.profile.damage).value);
+            const Side defender = target.side;
+            // The count's unit is the DAMNED unit: its retaliation's subject, which suffers the mortal wounds.
+            state.flow.retaliations.push_back(
+                RetaliationCount{thralls->first, defender, thralls->second, f.attacker, damage, std::string(kMortalThralls)});
+            events.push_back(event::RuleUsed{record_name(state, thralls->first), defender, thralls->second});
+            rolled = 0;
+        }
+    }
     // 24.23 (M100, D-102): no wound roll for the hits that wound automatically.
-    const std::vector<int> faces = roll_d6s(dice, r.hits->hits() - f.automatic_wounds);
+    const std::vector<int> faces = roll_d6s(dice, rolled);
     if (r.hits->hits() > 0) mark_surge_hit(f, batch.target);  // M113 (D-115): 21.01 "this unit was hit" (the hits stand)
     // M166 (D-172): [HARPOONED]: "was hit by an attack made by this weapon this turn" (an enemy MONSTER or VEHICLE unit).
     if (r.hits->hits() > 0 &&
@@ -683,6 +739,9 @@ void finish_attacks(GameState& state, Events& events) {
         for (const WeaponSelection& sel : f.selections) {
             if (std::find(t.shooters.begin(), t.shooters.end(), sel.attacker) == t.shooters.end()) {
                 t.shooters.push_back(sel.attacker);
+            }
+            if (std::find(t.targets.begin(), t.targets.end(), sel.target) == t.targets.end()) {
+                t.targets.push_back(sel.target);  // M168b (D-175)
             }
         }
         for (const std::size_t b : f.hit_batches) {
@@ -1078,6 +1137,7 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
+        case RollKind::SetBackUp:     // M168b (D-175): at the end of the phase (long_tail.cpp)
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -1145,6 +1205,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
+        case RollKind::SetBackUp:     // M168b (D-175): at the end of the phase (long_tail.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -1199,6 +1260,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
+        case RollKind::SetBackUp:     // M168b (D-175): at the end of the phase (long_tail.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -1286,6 +1348,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::RuleMortalWounds:
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: unit_abilities.cpp
+        case RollKind::SetBackUp:     // M168b (D-175): long_tail.cpp
             return;
     }
 }
@@ -1761,7 +1824,9 @@ void check_begin_preconditions(const GameState& state, UnitId attacker, const At
     if (unit == nullptr || is_destroyed(*unit)) {
         throw std::logic_error("begin_attacks: the attacking unit is not on the battlefield");
     }
-    if (context.type == AttackType::Shooting && unit->side != turn_side(state) && !context.snap_shooting) {
+    // M168b (D-175): a rule's unit shoots "as if it were your Shooting phase" in the opponent's (Guns Blazing).
+    const bool by_rule = state.flow.rule_shooter && state.flow.rule_shooter->unit == attacker;
+    if (context.type == AttackType::Shooting && unit->side != turn_side(state) && !context.snap_shooting && !by_rule) {
         throw std::logic_error("begin_attacks: 10.02 the active player shoots with their own units");
     }
     for (const WeaponSelection& s : selections) {
@@ -1781,6 +1846,8 @@ void check_begin_preconditions(const GameState& state, UnitId attacker, const At
 void start_attacks(GameState& state, UnitId attacker, const AttackContext& context,
                    std::vector<WeaponSelection> selections, Events& events, ShootingType shooting_type) {
     check_begin_preconditions(state, attacker, context, selections);
+    // M168b (D-175): a rule's unit shoots now; its rule's shooting ends with these attacks.
+    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == attacker) state.flow.rule_shooter.reset();
     AttackFlow f;
     f.attacker = attacker;
     f.context = context;

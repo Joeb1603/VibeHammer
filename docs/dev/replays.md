@@ -113,6 +113,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D173_Replay.DISABLED_RegenerateM167Replay
 # and m168_malign_sacrifice.json (army rules on: a Dark Apostle's Malign Sacrifice, seed 168) (M168):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D174_Replay.DISABLED_RegenerateM168Replay
+# and m168b_seed_spore_mines.json (army rules on: Biovores' Seed Spore Mines, seed 1682) (M168b):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D175_Replay.DISABLED_RegenerateM168bReplay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -478,3 +480,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   lists' rules, which now include some of M168's records (Eye of the Gods in Pactbound Zealots, the Norn Assimilator's
   Singular Purpose, ...), so they leave M168's rules out (`without_records(..., m168_rule_names())`, D-174 section
   10, as M148-M151 kept earlier milestones' tests) and still play the games their files recorded.
+- M168b (D-175): no format change. New: `m168b_seed_spore_mines.json` (`D175_Replay`), army rules on: three Biovores
+  30" from five Legionaries, with the stock lists' records, seed 1682: in side A's Shooting phase the Biovores are
+  selected to shoot the Legionaries and use Seed Spore Mines (a `UseRule`): no attack is made, and a new Spore Mines
+  unit of three models is added to the army and set up where the engine proposes (a `SetUpByRule`'s `DeployUnit`); it
+  stops there. `D095_Closure` checks it paced only.

@@ -29,6 +29,10 @@
 #include "core/state/terrain.hpp"
 
 namespace wh40k::core {
+struct ArmyRulesState;
+}
+
+namespace wh40k::core {
 
 struct GameState;
 
@@ -155,6 +159,7 @@ struct BattleShockStepRule {
     bool holds = false;
     int add = 0;
     bool no_other_tests = false;
+    bool wounded_single = false;          // M168b (D-175)
     std::optional<std::uint32_t> record;  // the first record with one (a modifier's source)
 };
 [[nodiscard]] BattleShockStepRule battle_shock_step_rule(const GameState& state, const Unit& unit);
@@ -387,5 +392,51 @@ struct RecordFallBackForce {
 // enemy's "subtract 2"; the detrimental ones ignored where a record says so), at least 1 (02.02.01); the roll itself
 // without records in play. Precondition: the roll is made.
 [[nodiscard]] int advance_roll_total(const GameState& state, const Unit& unit);
+
+// ---- M168b (D-175): the long tail ----
+
+// A marker_removal block of `side`'s records (Surprise Assault): its markers named `name` an enemy model ends a move
+// within `within_in` of are removed (not by models of `not_keywords`).
+struct MarkerRemovalRule {
+    std::uint32_t record = 0;
+    std::string name;
+    int within_in = 3;
+    std::vector<std::string> not_keywords;
+};
+[[nodiscard]] std::vector<MarkerRemovalRule> record_marker_removals(const GameState& state, Side side);
+// The set_back_up blocks in force for `model` of `unit` (as it was before it was destroyed), with their effect's limit.
+struct SetBackUpRule {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    int on = 2;
+    RuleLimit limit = RuleLimit::None;
+};
+[[nodiscard]] std::vector<SetBackUpRule> record_set_back_ups(const GameState& state, const Unit& unit, const Model& model);
+// A use_datasheet block in force for `unit` whose model types are all gone: the datasheet it uses now.
+struct DatasheetSwitch {
+    std::uint32_t record = 0;
+    std::string datasheet;
+};
+[[nodiscard]] std::optional<DatasheetSwitch> record_datasheet_switch(const GameState& state, const Unit& unit);
+// The close_quarters blocks in force for `model` (merged), the surge_options and arrival_disembark blocks for `unit`.
+[[nodiscard]] std::optional<RecordCloseQuarters> record_close_quarters(const GameState& state, const Unit& unit,
+                                                                       const Model& model);
+[[nodiscard]] std::optional<RecordSurgeOptions> record_surge_options(const GameState& state, const Unit& unit);
+[[nodiscard]] std::optional<RecordArrivalDisembark> record_arrival_disembark(const GameState& state, const Unit& unit);
+// A start_in_reserves block attached to `unit` (read when the game is built).
+[[nodiscard]] bool record_starts_in_reserves(const ArmyRulesState& rules, UnitId unit);
+// A hand-written block `name` in force for `unit`.
+[[nodiscard]] bool has_hand_written_block(const GameState& state, const Unit& unit, std::string_view name);
+// "fortification": `unit` is within Engagement Range only of enemy FORTIFICATION units with the rule (and of one at least).
+[[nodiscard]] bool fortification_engaged_only(const GameState& state, const Unit& unit);
+// "close_quarters": `model`'s `profile` is a weapon its block names, and `target` (engaged with `unit`) is engaged with
+// no other unit of `unit`'s side: it can target it (10.06's [BLAST] exception lifted: Siege Shield).
+[[nodiscard]] bool record_close_quarters_allows(const GameState& state, const Unit& unit, const Model& model,
+                                                const WeaponProfile& profile, const Unit& target);
+// "fortification": `unit` is battle-shocked and engaged only with FORTIFICATIONs holding the rule: its models take no
+// Desperate Escape tests when it Falls Back, and none moves over enemy models (own decision: such a model would test).
+[[nodiscard]] bool fortification_spares_tests(const GameState& state, const Unit& unit);
+// The rules (by name) an entry in force for `unit` overrides (RecordEffect::overrides: Imperative Dominance).
+[[nodiscard]] std::vector<std::string> overridden_rules(const GameState& state, const Unit& unit);
 
 }  // namespace wh40k::core

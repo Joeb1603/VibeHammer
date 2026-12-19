@@ -174,6 +174,7 @@ std::string rule_number(CoreSource s) {
         case CoreSource::BattleShocked: return "01.07";
         case CoreSource::PlungingFire: return "22.05";
         case CoreSource::TestOnly: return "test";
+        case CoreSource::Fortification: return "D-175";
     }
     return "";
 }
@@ -200,6 +201,7 @@ std::string to_string(CoreSource s) {
         case CoreSource::BattleShocked: return "battle-shocked";
         case CoreSource::PlungingFire: return "Plunging Fire";
         case CoreSource::TestOnly: return "test source";
+        case CoreSource::Fortification: return "Fortification";
     }
     return "";
 }

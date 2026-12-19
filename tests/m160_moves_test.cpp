@@ -331,9 +331,18 @@ TEST(D166_Reader, TheTestRecordsReadAndWriteBack) {
     EXPECT_EQ(std::get<RecordToReserves>(rec.at("d166_portal").effects[0].steps[0]).units, RecordUnits::Subject);
     EXPECT_EQ(std::get<RecordToReserves>(rec.at("d166_withdraw").effects[0].steps[0]).units, RecordUnits::Subject);
     const auto& raiders = std::get<RecordSetUpPermission>(block("d166_raiders"));
-    EXPECT_EQ(raiders, (RecordSetUpPermission{false, 1, 1, 0}));
-    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_runes")), (RecordSetUpPermission{true, 1, 0, 0}));
-    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_tunnels")), (RecordSetUpPermission{true, 0, 0, 6}));
+    // M168b (D-175): by name (the permission gained its marker fields).
+    const auto permission = [](bool deep_strike, int from_round, int round_plus, int more_than_in) {
+        RecordSetUpPermission p;
+        p.deep_strike = deep_strike;
+        p.from_round = from_round;
+        p.round_plus = round_plus;
+        p.more_than_in = more_than_in;
+        return p;
+    };
+    EXPECT_EQ(raiders, permission(false, 1, 1, 0));
+    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_runes")), permission(true, 1, 0, 0));
+    EXPECT_EQ(std::get<RecordSetUpPermission>(block("d166_tunnels")), permission(true, 0, 0, 6));
     EXPECT_EQ(std::get<RecordDenySetUp>(block("d166_binding")).within_in, 12);
     EXPECT_EQ(std::get<RecordAdvance>(block("d166_flank_speed")), (RecordAdvance{8, false}));
     EXPECT_EQ(std::get<RecordAdvance>(block("d166_bounding")), (RecordAdvance{0, true}));
@@ -1089,6 +1098,32 @@ TEST(R21_02_SurgeMoves, AModelDestroyedByAnEnemyUnitsShootingAllowsASurgeMoveOfU
         const ModelId first = b.gs.find_unit(b.gants)->models.front().id;
         EXPECT_NEAR(max_move_distance_mm(b.gs, first).value(), in(name == "d166_howl" ? 6.0f : 4.0f), 0.01f);
     }
+}
+
+TEST(R15_02_CommandReroll, ASurgeMovesDistanceRollIsNeverReRolled) {
+    // D-115: 15.02 doesn't list a surge move's distance roll. With records in play its window opens only for a record's
+    // re-roll (M168b, D-175: Synaptic Goading), so a player with CP and no such record is offered nothing (code review).
+    Battle b = battle({B("d166_blood_surge")}, 14.0f);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    action::Shoot fire{b.legion, ShootingType::Normal, {}};
+    const Model& first = b.gs.find_unit(b.legion)->models.front();
+    for (std::size_t i = 0; i < first.weapons.size(); ++i) {
+        if (first.weapons[i].name == "Boltgun") fire.shots.push_back(ShotDeclaration{first.id, i, 0, b.gants});
+    }
+    (void)step(b.gs, fire);
+    const Faces lethal = [](RollKind k, Side) -> std::optional<int> {
+        if (k == RollKind::Hit || k == RollKind::Wound) return 6;
+        if (k == RollKind::Save) return 1;
+        return std::nullopt;
+    };
+    drive(b.gs, [](const GameState& g) { return deciding<decision::SurgeMove>(g, Side::B) || !g.pending; }, lethal, 200);
+    ASSERT_TRUE(deciding<decision::SurgeMove>(b.gs, Side::B));
+    b.gs.command_points = {3, 3};
+    paced(b.gs, action::StartSurgeMove{b.gants, b.legion});
+    roll(b.gs, {4});
+    EXPECT_FALSE(window_pending(b.gs));
+    EXPECT_EQ(b.gs.flow.surges[0].distance_in, std::optional<int>(4));
 }
 
 TEST(R21_01_Surge, NotOfferedWithoutTheBlocksCondition) {

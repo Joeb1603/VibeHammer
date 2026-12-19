@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b795-b936-ad61-e407",
+    "name": "Split",
+    "hash": "fnv1a64:8f5cd80d6126c306"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "model_destroyed"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "add_models": {
+            "on": 4,
+            "rows": [
+              {
+                "type": "Blue Horror",
+                "add": "Brimstone Horror",
+                "count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

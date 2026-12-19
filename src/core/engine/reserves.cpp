@@ -36,6 +36,7 @@ ValidationResult from_problems(std::vector<std::string> problems) {
 
 // 20.03: from the second battle round onwards; M160 (D-166, R2): or earlier by a record's permission for the unit.
 bool arrivals_open(const GameState& state, const Unit& unit) {
+    if (unit.turn_flags.cannot_arrive) return false;  // M168b (D-175): a rule's deny_arrival (Psychostatic Disruption)
     if (state.flow.battle_round >= kFirstIngressRound) return true;
     return records_in_play(state) && arrival_rules(state, unit).open;
 }
@@ -173,6 +174,7 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     events.push_back(event::UnitArrived{a.unit, side, deep_strike});
     card_rules_move_ended(state, a.unit, events);  // M122 (D-124): the ingress move ends (own decision: a move)
     note_move_ended(state, a.unit, std::nullopt);  // M150 (D-152): ends_move (09.02: the ingress move is a move)
+    any_move_ended(state, a.unit, events);          // M168b (D-175)
     // M159 (D-165, T5): "each time a unit is set up on the battlefield from Reserves (using Deep Strike)".
     if (trigger_in_play(state, RecordTrigger::SetUp)) {
         Trigger t;

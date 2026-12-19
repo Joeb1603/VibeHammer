@@ -27,6 +27,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
+#include "core/state/triggered_rules.hpp"
 
 namespace wh40k::core {
 
@@ -205,7 +206,32 @@ struct Where {
     };
     std::vector<Denial> denials{};
     const GameState* state = nullptr;  // for the denials' rule names
+    // M168b (D-175): a rule's set-up (a place_unit step's unit, RuleResolution::placing): wholly on the battlefield;
+    // each model within (or wholly within) a source's distance of one source at least; every model wholly within
+    // `marker_mm` of the same one of `markers`; more than `keep_away_mm` from every enemy model; engaged only with
+    // `may_engage`. The rule's name for the reasons.
+    bool rule = false;
+    struct Source {
+        BasePose pose;
+        float mm = 0.0f;
+        bool wholly = false;
+    };
+    std::vector<Source> sources{};
+    std::vector<BasePose> markers{};
+    float marker_mm = 0.0f;
+    float keep_away_mm = 0.0f;
+    std::string rule_name{};
+    Position anchor{};
+    // M168b (D-175): an ingress's marker area (ArrivalRules::markers), the alternative to 20.04's (Surprise Assault).
+    std::vector<BasePose> ingress_markers{};
+    float ingress_marker_mm = 0.0f;
+    float ingress_marker_keep_mm = 0.0f;
 };
+
+// M168b (D-175): every placed model wholly within `mm` of one of `markers` (the same one), and more than `keep_mm` from
+// every enemy model.
+bool marker_area_holds(const SetUpView& v, const std::vector<PosedModel>& placed, const std::vector<BasePose>& markers,
+                       float mm, float keep_mm);
 
 Where ingress_where(bool deep_strike, bool enemy_zone_barred) {
     Where w;
@@ -415,6 +441,73 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                 }
             }
         }
+    } else if (where.rule) {
+        // M168b (D-175): a rule's set-up.
+        const std::string tail = " (" + where.rule_name + ")";
+        const bool marker_ok = where.marker_mm <= 0.0f || marker_area_holds(v, placed, where.markers, where.marker_mm, 0.0f);
+        for (const PosedModel& m : placed) {
+            const BasePose p = m.pose();
+            std::optional<std::string> why;
+            if (!wholly_within(v.field, p)) {
+                why = "03.02: " + model_text(m.id) + " is not wholly on the battlefield";
+            } else if (!where.sources.empty() &&
+                       std::none_of(where.sources.begin(), where.sources.end(), [&p](const Where::Source& s) {
+                           return s.wholly ? wholly_within_of(p, s.pose, s.mm) : within(base_distance(p, s.pose), s.mm);
+                       })) {
+                const Where::Source& s = where.sources.front();
+                why = "D-175: " + model_text(m.id) + " is not " + (s.wholly ? "wholly within " : "within ") +
+                      whole_inches(s.mm) + " of the rule's models" + tail;
+            } else if (!marker_ok) {
+                why = "D-175: " + model_text(m.id) + " is not wholly within " + whole_inches(where.marker_mm) +
+                      " of one of its markers (every model of the unit, of the same one)" + tail;
+            } else if (where.keep_away_mm > 0.0f) {
+                for (const OnBattlefield& t : v.units) {
+                    if (!t.enemy || why) continue;
+                    for (std::size_t k = 0; k < t.poses.size(); ++k) {
+                        if (more_than(base_distance(p, t.poses[k]), where.keep_away_mm)) continue;
+                        why = "D-175: " + model_text(m.id) + " would be within " + whole_inches(where.keep_away_mm) +
+                              " of " + model_text(t.models[k]) + " of " + unit_text(t.id) + tail;
+                        break;
+                    }
+                }
+            }
+            if (!why) {
+                // A unit set up from Reserves by the rule: a record's denials hold (D-166).
+                for (const Where::Denial& d : where.denials) {
+                    if (more_than(base_distance(p, d.pose), d.range_mm)) continue;
+                    why = "20.04 (D-166): " + model_text(m.id) + " would be within " + whole_inches(d.range_mm) +
+                          " of " + model_text(d.model) + " of " + unit_text(d.unit) + " (" +
+                          record_name(*where.state, d.record) +
+                          ": enemy units set up from Reserves cannot be set up within " + whole_inches(d.range_mm) + ")";
+                    break;
+                }
+            }
+            if (!why) continue;
+            if (out == nullptr) return false;
+            on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
+        }
+    } else if (where.ingress && !where.ingress_markers.empty() &&
+               marker_area_holds(v, placed, where.ingress_markers, where.ingress_marker_mm, where.ingress_marker_keep_mm)) {
+        // M168b (D-175): a marker's area instead of 20.04's; a record's denials still hold.
+        for (const PosedModel& m : placed) {
+            const BasePose p = m.pose();
+            std::optional<std::string> why;
+            if (!wholly_within(v.field, p)) {
+                why = "03.02: " + model_text(m.id) + " is not wholly on the battlefield";
+            } else {
+                for (const Where::Denial& d : where.denials) {
+                    if (more_than(base_distance(p, d.pose), d.range_mm)) continue;
+                    why = "20.04 (D-166): " + model_text(m.id) + " would be within " + whole_inches(d.range_mm) +
+                          " of " + model_text(d.model) + " of " + unit_text(d.unit) + " (" +
+                          record_name(*where.state, d.record) +
+                          ": enemy units set up from Reserves cannot be set up within " + whole_inches(d.range_mm) + ")";
+                    break;
+                }
+            }
+            if (!why) continue;
+            if (out == nullptr) return false;
+            on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
+        }
     } else if (where.ingress) {
         for (const PosedModel& m : placed) {
             if (!wholly_within(v.field, m.pose())) {
@@ -502,6 +595,24 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
 bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>& placed, const Where& where,
                   std::vector<SetUpProblem>* out) {
     return check_placed(v, unit, placed, boxes_of(placed), where, out);
+}
+
+bool marker_area_holds(const SetUpView& v, const std::vector<PosedModel>& placed, const std::vector<BasePose>& markers,
+                       float mm, float keep_mm) {
+    const bool marker = std::any_of(markers.begin(), markers.end(), [&](const BasePose& k) {
+        return std::all_of(placed.begin(), placed.end(),
+                           [&](const PosedModel& m) { return wholly_within_of(m.pose(), k, mm); });
+    });
+    if (!marker || keep_mm <= 0.0f) return marker;
+    for (const OnBattlefield& t : v.units) {
+        if (!t.enemy) continue;
+        for (const BasePose& e : t.poses) {
+            for (const PosedModel& m : placed) {
+                if (!more_than(base_distance(m.pose(), e), keep_mm)) return false;
+            }
+        }
+    }
+    return true;
 }
 
 // Whether `side` may set up (or declare not set up) unit `id` at all. M110 (D-112): a unit in strategic reserves may be
@@ -891,7 +1002,68 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
     return w;
 }
 
+// M168b (D-175): the running place_unit step setting `u` up, or nullptr.
+const RecordPlaceUnit* placing_step(const GameState& state, UnitId u) {
+    if (!state.flow.rule_running || state.flow.rule_running->placing != u || !state.army_rules) return nullptr;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& e = state.army_rules->records.at(res.rule.record).effects.at(res.rule.effect);
+    if (res.step >= e.steps.size()) return nullptr;
+    return std::get_if<RecordPlaceUnit>(&e.steps[res.step]);
+}
+
+// M168b (D-175): a place_unit step's area (RecordPlaceUnit), measured from the rule's models as they stand.
+Where rule_where(const GameState& state, const RecordPlaceUnit& p) {
+    const RuleResolution& res = *state.flow.rule_running;
+    Where w;
+    w.rule = true;
+    w.rule_name = record_name(state, res.rule.record);
+    const Unit* source = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+    const auto add_sources = [&](float mm, bool wholly, bool models_only) {
+        if (source == nullptr || source->id == res.placing) return;
+        for (const Model& m : source->models) {
+            if (models_only && !res.rule.models.empty() &&
+                std::find(res.rule.models.begin(), res.rule.models.end(), m.id) == res.rule.models.end()) {
+                continue;
+            }
+            w.sources.push_back(Where::Source{pose_of(m), mm, wholly});
+        }
+    };
+    if (p.within_in > 0) add_sources(inches_to_mm(static_cast<float>(p.within_in)), false, true);
+    if (p.wholly_within_in > 0) add_sources(inches_to_mm(static_cast<float>(p.wholly_within_in)), true, p.of_model);
+    if (!p.marker.empty()) {
+        for (std::uint32_t k = 0; k < state.markers.size(); ++k) {
+            const RuleMarker& m = state.markers[k];
+            if (m.side != res.rule.side || m.name != p.marker) continue;
+            if (p.other_marker &&
+                std::find(res.markers_before.begin(), res.markers_before.end(), k) != res.markers_before.end()) {
+                continue;
+            }
+            w.markers.push_back(BasePose{m.position, Base{BaseShape::Round, m.diameter_mm, 0.0f}, 0.0f});
+        }
+        w.marker_mm = inches_to_mm(static_cast<float>(p.marker_in));
+    }
+    if (p.more_than_in > 0) w.keep_away_mm = inches_to_mm(static_cast<float>(p.more_than_in));
+    if (p.engage_trigger && res.rule.about) w.may_engage.push_back(*res.rule.about);
+    if (p.at_destroyed) w.may_engage = res.engage;
+    // A unit set up from Reserves by the rule (as rule_set_up fires its set_up trigger): a record's denials hold
+    // (D-166: "enemy units that are set up on the battlefield from Reserves cannot be set up within N\"").
+    if (p.what == PlaceWhat::Subject && !p.again && !p.attach && res.placing) {
+        if (const Unit* placed = find_undeployed(state, *res.placing)) add_denials(state, placed->side, w);
+    }
+    // The scan's anchor: where the destroyed model was, the first source or marker, else the battlefield's centre.
+    w.anchor = Position{0.5f * state.battlefield.width_mm, 0.5f * state.battlefield.depth_mm, 0.0f};
+    if (res.destroyed_at) {
+        w.anchor = res.destroyed_at->position;
+    } else if (!w.sources.empty()) {
+        w.anchor = w.sources.front().pose.position;
+    } else if (!w.markers.empty()) {
+        w.anchor = w.markers.front().position;
+    }
+    return w;
+}
+
 Where where_for(const GameState& state, const Unit& u) {
+    if (const RecordPlaceUnit* p = placing_step(state, u.id)) return rule_where(state, *p);  // M168b (D-175)
     if (find_in_reserves(state, u.id) != nullptr) {
         if (state.flow.stage == Stage::PreBattle) return Where{};
         if (!records_in_play(state)) return ingress_where(has_deep_strike(u), ingress_bars_enemy_zone(state));
@@ -899,6 +1071,9 @@ Where where_for(const GameState& state, const Unit& u) {
         const ArrivalRules r = arrival_rules(state, u);
         Where w = ingress_where(has_deep_strike(u), r.enemy_zone_barred);
         w.deep_strike_keep_away_mm = r.deep_strike_keep_away_mm;
+        w.ingress_markers = r.markers;  // M168b (D-175)
+        w.ingress_marker_mm = r.marker_mm;
+        w.ingress_marker_keep_mm = r.marker_keep_away_mm;
         add_denials(state, u.side, w);
         return w;
     }
@@ -952,7 +1127,7 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
     const Rect zone = view.zone.rect;
     const Rect enemy = view.enemy_zone.rect;
     const bool map = view.enemy_zone.geometry != nullptr;
-    const bool in_zone = !where.ingress && !where.disembark;
+    const bool in_zone = !where.ingress && !where.disembark && !where.rule;  // M168b (D-175): a rule's anywhere
     const float e = kIngressEdgeMm;
     std::vector<PosedModel> candidate(models.size());
     const std::size_t n = models.size();
@@ -1261,6 +1436,11 @@ std::optional<action::DeployUnit> propose_set_up(const GameState& state, UnitId 
     }
     const Unit* u = find_undeployed(state, unit);
     if (u == nullptr) return std::nullopt;
+    if (const RecordPlaceUnit* p = placing_step(state, unit)) {
+        // M168b (D-175): a rule's set-up: the formation nearest the area's anchor, anywhere it allows.
+        const Where w = rule_where(state, *p);
+        return scan_near(state, make_view(state, u->side), *u, w, w.anchor);
+    }
     return propose(make_planner(state, u->side), *u, where_for(state, *u));
 }
 
@@ -1342,6 +1522,18 @@ ArrivalRules arrival_rules(const GameState& state, const Unit& unit) {
             if (p.permission.from_round == 1 && !unit.repositioned) {
                 std::optional<std::uint32_t>& to = p.permission.deep_strike ? deep_strike_from_first : from_first;
                 if (!to) to = p.record;
+            }
+            if (!p.permission.marker.empty()) {
+                // M168b (D-175): a marker's area, in the unit's player's own Movement phase (its Reinforcements step).
+                if (!in_own_movement_phase) continue;
+                for (const RuleMarker& m : state.markers) {
+                    if (m.side != unit.side || m.name != p.permission.marker) continue;
+                    r.markers.push_back(BasePose{m.position, Base{BaseShape::Round, m.diameter_mm, 0.0f}, 0.0f});
+                }
+                r.marker_mm = inches_to_mm(static_cast<float>(p.permission.marker_in));
+                r.marker_keep_away_mm = inches_to_mm(static_cast<float>(p.permission.marker_more_than_in));
+                if (!r.markers.empty() && !r.marker_record) r.marker_record = p.record;
+                continue;
             }
             if (p.permission.deep_strike && p.permission.more_than_in > 0) {
                 r.deep_strike_keep_away_mm = std::min(r.deep_strike_keep_away_mm,
@@ -1513,10 +1705,14 @@ std::optional<DisembarkArea> disembark_area(const GameState& state, UnitId unit,
 
 // ---- M149 (D-151): app 01.02.03, a model returned (or revived) to a unit on the battlefield ----
 
-std::optional<std::string> returned_model_problem(const GameState& state, UnitId unit, const Model& model,
-                                                  const std::vector<ModelId>& partners) {
+namespace {
+
+std::optional<std::string> model_set_up_problem(const GameState& state, UnitId unit, const Model& model,
+                                                const std::vector<ModelId>& partners, bool destroyed_ok) {
     const Unit* u = state.find_unit(unit);
-    if (u == nullptr || is_destroyed(*u)) return "01.02.03: " + unit_text(unit) + " is not on the battlefield";
+    if (u == nullptr || (!destroyed_ok && is_destroyed(*u))) {
+        return "01.02.03: " + unit_text(unit) + " is not on the battlefield";
+    }
     Where where;
     where.returned = true;
     // "They can be set up engaged with one or more enemy units, but only if those enemy units were already engaged
@@ -1545,6 +1741,21 @@ std::optional<std::string> returned_model_problem(const GameState& state, UnitId
                " that started the phase on the battlefield (03.03)";
     }
     return std::nullopt;
+}
+
+}  // namespace
+
+std::optional<std::string> returned_model_problem(const GameState& state, UnitId unit, const Model& model,
+                                                  const std::vector<ModelId>& partners) {
+    return model_set_up_problem(state, unit, model, partners, false);
+}
+
+std::optional<std::string> set_back_up_problem(const GameState& state, UnitId unit, const Model& model) {
+    std::vector<ModelId> partners;
+    if (const Unit* u = state.find_unit(unit)) {
+        for (const Model& m : u->models) partners.push_back(m.id);
+    }
+    return model_set_up_problem(state, unit, model, partners, true);
 }
 
 std::vector<Position> returned_model_positions(const GameState& state, UnitId unit, const Model& model,

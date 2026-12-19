@@ -8,7 +8,9 @@
 #include <variant>
 
 #include "analysis/odds.hpp"
+#include "core/engine/engine.hpp"
 #include "core/state/transports.hpp"
+#include "fallback.hpp"
 #include "normal/charge.hpp"
 #include "normal/defaults.hpp"
 #include "normal/defense.hpp"
@@ -219,6 +221,16 @@ PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vect
                            std::uint64_t seed, const normal::MoveWeights& weights) {
     std::optional<PolicyResult> r = normal_answer(gs, side, legal, seed, weights);
     if (!r) r = normal::default_answer(gs, side, legal, seed);
+    // M168b (D-175): a rule's set-up, marker and shooting (positional, not weighed): the defaults' answer where the
+    // engine takes it, else the one the chooser's playouts take (fallback.hpp's preferred_answer: the engine's proposal;
+    // every weapon at the rule's one target), never the fallback's (the Shooting phase's plan can aim a rule's shooting
+    // at another unit).
+    const core::DecisionKind& kind = gs.pending->kind;
+    if ((std::holds_alternative<core::decision::SetUpByRule>(kind) || std::holds_alternative<core::decision::PlaceMarker>(kind) ||
+         std::holds_alternative<core::decision::RuleShoot>(kind)) &&
+        (core::is_template(r->action) || !core::validate_action(gs, side, r->action).ok())) {
+        if (auto a = preferred_answer(gs, legal)) r = PolicyResult{std::move(*a), "the rule's answer (D-175)", {}};
+    }
     // M166 (D-172): the policy reads a window's offers (window_info); a use of one that isn't among the bot's answers
     // (`legal`, without the uses Bot::decide keeps from it) is taken with a 15.01.01 cost change where that key is on
     // and the use is listed with one (the same effect for the CP the side has: an opponent's increase, M161), and is

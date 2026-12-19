@@ -198,6 +198,9 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     const bool close_quarters = type == ShootingType::CloseQuarters;
     const bool snap = type == ShootingType::Snap;
     if (auto p = hunter_problem(profile, target)) return p;  // app 04.01.03 (M136, D-138)
+    if ((std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), target.id) != unit.phase_flags.cannot_target.end())) {  // M168b (D-175): Formless Horror
+        return "D-175: " + unit_label(unit.id) + " cannot target " + unit_label(target.id) + " this phase (a rule)";
+    }
     if (snap && !within_snap_range(unit, target)) {
         return "15.09: " + unit_label(target.id) + " is not within 24\" of " + unit_label(unit.id) +
                " (snap shooting)";
@@ -220,13 +223,16 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
                    unit_label(unit.id) + " in close-quarters shooting";
         }
     } else if (close_quarters && target_engaged_with_us) {
-        // 10.06 MONSTER/VEHICLE Models: may target units they are engaged with, except with [BLAST].
-        if (abilities.has<ability::Blast>()) {
+        // 10.06 MONSTER/VEHICLE Models: may target units they are engaged with, except with [BLAST] (M168b, D-175:
+        // unless a close_quarters block names the weapon: Siege Shield).
+        if (abilities.has<ability::Blast>() && !record_close_quarters_allows(facts.state(), unit, model, profile, target)) {
             return "10.06: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
                    ", which " + unit_label(unit.id) + " is engaged with";
         }
-    } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target)) {
+    } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target) &&
+               !fortification_engaged_only(facts.state(), target)) {
         // 17.03: in your Shooting phase, enemy MONSTER/VEHICLE units that are engaged can be selected as targets.
+        // M168b (D-175): so can a unit engaged only with FORTIFICATIONs holding the rule (Fortification).
         return "04.02: " + unit_label(target.id) + " is engaged; targets must be unengaged";
     }
     if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
@@ -260,6 +266,7 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     const WeaponAbilities abilities = weapon_abilities(facts.state(), unit, model, profile);  // D-147: in play
     const bool close_quarters = type == ShootingType::CloseQuarters;
     if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
+    if ((std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), target.id) != unit.phase_flags.cannot_target.end())) return false;  // M168b (D-175)
     if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target) ||
                                        record_overwatch_forbidden(facts.state(), target))) {
         return false;  // 15.09, 04.02 (07.02.01: no 17.03 exception)
@@ -269,9 +276,12 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     if (close_quarters && !monster_vehicle) {
         if (!target_engaged_with_us) return false;  // 10.06
     } else if (close_quarters && target_engaged_with_us) {
-        if (abilities.has<ability::Blast>()) return false;  // 10.06
-    } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target)) {
-        return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted)
+        if (abilities.has<ability::Blast>() && !record_close_quarters_allows(facts.state(), unit, model, profile, target)) {
+            return false;  // 10.06 (D-175: Siege Shield)
+        }
+    } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target) &&
+               !fortification_engaged_only(facts.state(), target)) {
+        return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted; D-175: Fortification)
     }
     if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target)) {
         return false;  // 17.03, Rules Appendix FAQ (D-073)
@@ -591,7 +601,7 @@ bool has_shot_option(const GameState& state, const Unit& unit, ShootingType type
 std::vector<HitModifierRule> hit_modifier_rules_for(const HitRuleFacts& f) {
     std::vector<HitModifierRule> out;
     // 10.06 MONSTER/VEHICLE Models: -1 to hit unless a [CLOSE-QUARTERS] weapon targets a unit this unit is engaged with.
-    if (f.close_quarters_monster_vehicle_model && !f.close_quarters_at_engaged) {
+    if (f.close_quarters_monster_vehicle_model && !f.close_quarters_at_engaged && !f.no_close_quarters_penalty) {
         out.push_back(HitModifierRule::CloseQuartersMonster);
     }
     // 17.03: -1 to hit a ranged attack at an engaged enemy MONSTER/VEHICLE unit, excluding attacks made with
@@ -600,6 +610,7 @@ std::vector<HitModifierRule> hit_modifier_rules_for(const HitRuleFacts& f) {
     if (f.target_engaged_monster_vehicle && !f.close_quarters_at_engaged) {
         out.push_back(HitModifierRule::EngagedMonsterTarget);
     }
+    if (f.fortification_target) out.push_back(HitModifierRule::Fortification);  // M168b (D-175)
     return out;
 }
 
@@ -616,7 +627,7 @@ AttackContext shooting_context(const GameState& state, const Unit& unit, Shootin
     // Rules).
     context.heavy_conditions_met = !context.snap_shooting && !is_engaged(state, unit) &&
                                    !unit.turn_flags.set_up_this_turn && !unit.turn_flags.moved_over_3in;
-    context.charged = unit.turn_flags.made_charge_move;  // 24.21 [LANCE] (M99, D-101): any weapon with the ability
+    context.charged = unit.turn_flags.made_charge_move && !unit.turn_flags.no_charge_bonus;  // 24.21 [LANCE] (M99, D-101): any weapon with the ability
     return context;
 }
 
@@ -651,6 +662,12 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
                 target != nullptr && unit_is_monster_or_vehicle(*target) && is_engaged(state, *target);
             f.close_quarters_at_engaged = (f.close_quarters_monster_vehicle_model || f.target_engaged_monster_vehicle) &&
                                           close_quarters_at_engaged();
+            if (records_in_play(state)) {  // M168b (D-175): Siege Shield, Fortification
+                const std::optional<RecordCloseQuarters> cq = record_close_quarters(state, unit, model);
+                f.no_close_quarters_penalty = cq && cq->no_hit_penalty;
+                f.fortification_target = target != nullptr && !abilities.has<ability::CloseQuarters>() &&
+                                         fortification_engaged_only(state, *target);
+            }
             for (const HitModifierRule r : hit_modifier_rules_for(f)) {
                 sel.hit_modifier -= 1;
                 sel.hit_modifier_rules.push_back(r);
@@ -694,6 +711,11 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         // the worsened BS (24.29), as for Stealth.
         if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr &&
             smokescreen_cover(state, model, *target)) {
+            sel.benefit_of_cover = true;
+        }
+        // M168b (D-175): Malign Cover, as Smokescreen with the Noctilith Crown's models.
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && records_in_play(state) &&
+            malign_cover(state, model, *target)) {
             sel.benefit_of_cover = true;
         }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.
