@@ -2147,9 +2147,14 @@ RecordFallBackForce record_enemy_fall_back(const GameState& state, const Unit& u
 
 int desperate_escape_dice(const GameState& state, const Unit& unit) {
     if (!records_in_play(state)) return static_cast<int>(unit.models.size());
-    if (fortification_spares_tests(state, unit)) return 0;  // M168b (D-175): Fortification
+    // M168b (D-175): Fortification: only the models the unit's move declared will move over enemy models take tests.
+    const bool spared = fortification_spares_tests(state, unit);
+    const std::vector<ModelId>* crossing =
+        spared && state.flow.move && state.flow.move->unit == unit.id ? &state.flow.move->crossing : nullptr;
+    if (spared && crossing == nullptr) return 0;
     int n = 0;
     for (const Model& m : unit.models) {
+        if (crossing != nullptr && std::find(crossing->begin(), crossing->end(), m.id) == crossing->end()) continue;
         if (!record_move_pass(state, unit, m, MoveType::FallBack).desperate_escape_passed) ++n;
     }
     return n;

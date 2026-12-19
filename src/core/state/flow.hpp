@@ -3,6 +3,7 @@
 // Where the game is in the battle round -> turn -> phase -> step sequence (07-12), and the
 // sub-sequences in progress (a unit selected to move/shoot/fight, an attack being resolved).
 
+#include <algorithm>
 #include <cstddef>
 #include <array>
 #include <cstdint>
@@ -237,6 +238,9 @@ struct AttackFlow {
     // M168 (D-174): the units that lost one or more wounds to these attacks, in that order, kept only while a stratagem
     // in play reads them (a has_shot TARGET's "wounded"); JSON omitted when empty.
     std::vector<UnitId> wounded{};
+    // M168b (D-175): the units these ranged attacks target, as they were when targeted, kept only while a has_shot rule
+    // in play reads its attacks' targets (Guns Blazing: "targeted a friendly unit within 3\""); JSON omitted when empty.
+    std::vector<Unit> targeted{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 
@@ -295,9 +299,16 @@ struct MoveInProgress {
     // M168b (D-175): a surge move that ends as close as possible to this objective marker instead of the surge target
     // (Synaptic Goading's surge_options): each moved model ends closer to it. JSON omitted when absent.
     std::optional<std::size_t> toward_objective{};
-    // M168b (D-175): a Desperate Escape whose tests the Fortification rule spares: its models take none and move over no
-    // enemy model (own decision). JSON "spared", omitted when false.
+    // M168b (D-175): a Desperate Escape whose tests the Fortification rule spares, and the models its StartMove declared
+    // will move over enemy models: only they take their tests and move through enemy models. JSON "spared" and
+    // "crossing", omitted when false or empty.
     bool spared = false;
+    std::vector<ModelId> crossing{};
+    // Whether `model` may be moved through enemy models as a Desperate Escape (09.07; D-175's Fortification).
+    [[nodiscard]] bool escapes_through(ModelId model) const {
+        return mode == FallBackMode::DesperateEscape &&
+               (!spared || std::find(crossing.begin(), crossing.end(), model) != crossing.end());
+    }
     [[nodiscard]] bool rule_move() const { return rule_move_in.has_value() || rule_fall_back; }
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
 };
@@ -460,6 +471,10 @@ struct DisembarkInProgress {
     std::optional<Model> transport_model{};  // Emergency only. Omitted from JSON when absent.
     bool hazards_made = false;               // Omitted from JSON when false.
     int pending_mortal_wounds = 0;           // Omitted from JSON when 0.
+    // M168b (D-175): a Rapid Disembark owed as its TRANSPORT arrives outside its player's Move Units step (Aerial
+    // Seeding's "must immediately disembark", after a Rapid Ingress): queued with the emergency disembarks, following
+    // the rules of the TRANSPORT's ingress move. Omitted from JSON when false.
+    bool arrival = false;
     friend bool operator==(const DisembarkInProgress&, const DisembarkInProgress&) = default;
 };
 

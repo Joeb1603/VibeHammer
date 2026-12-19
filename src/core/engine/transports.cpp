@@ -310,15 +310,22 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ca
     if (a.unit != unit) {
         return ValidationResult::failure("18.04: " + unit_label(unit) + " is disembarking, not " + unit_label(a.unit));
     }
+    // M168b (D-175): an arrival disembark is not cancelled while the engine can set the unit up (own decision: with
+    // no legal set-up the unit stays embarked).
+    if (const DisembarkInProgress* d = current_disembark(state); d != nullptr && d->arrival && propose_current_disembark(state).has_value()) {
+        return ValidationResult::failure("D-175: " + unit_label(unit) + " must disembark as its TRANSPORT arrives, and "
+                                         "can be set up");
+    }
     return ValidationResult::success();
 }
 
 void apply_details(GameState& state, Side, const action::CancelDisembark& a, DiceSource&, Events& events) {
-    const UnitId transport = state.flow.disembark.value().transport;
-    state.flow.disembark.reset();
-    // App 03.02 / 03.02.01: returned to its TRANSPORT; it has not been selected to move.
-    find_embarked_mut(state, a.unit)->unit.phase_flags.selected_to_move = false;
-    events.push_back(event::DisembarkCancelled{a.unit, transport});
+    const DisembarkInProgress d = current_mut(state);
+    end_current(state);
+    // App 03.02 / 03.02.01: returned to its TRANSPORT; it has not been selected to move (an arrival disembark's unit was
+    // never selected: D-175).
+    if (!d.arrival) find_embarked_mut(state, a.unit)->unit.phase_flags.selected_to_move = false;
+    events.push_back(event::DisembarkCancelled{a.unit, d.transport});
 }
 
 // ---- the disembark in progress (18.04, 18.05) ----
@@ -381,9 +388,11 @@ void resolve_disembark_casualties(GameState& state, const std::vector<ModelId>& 
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::DisembarkSetUp& d) {
     std::vector<GameAction> out;
-    if (auto p = propose_current_disembark(state)) out.push_back(std::move(*p));  // the engine's proposal
+    std::optional<action::DeployUnit> proposal = propose_current_disembark(state);
+    const bool arrival = current_disembark(state) != nullptr && current_disembark(state)->arrival;  // D-175
+    if (proposal) out.push_back(std::move(*proposal));                            // the engine's proposal
     out.push_back(action::DeployUnit{d.unit, {}});                                // D-004: the template
-    out.push_back(action::CancelDisembark{d.unit});
+    if (!arrival || out.size() == 1) out.push_back(action::CancelDisembark{d.unit});
     return out;
 }
 
@@ -489,6 +498,23 @@ void queue_emergency_disembarks(GameState& state, const Unit& before, const Mode
         d.transport_model = transport_model;
         state.flow.emergency_disembarks.push_back(std::move(d));
         events.push_back(event::DisembarkStarted{u->id, before.id, DisembarkMode::Emergency});
+    }
+}
+
+// ---- M168b (D-175): Aerial Seeding's disembarks owed as its TRANSPORT arrives outside the Move Units step ----
+
+void queue_arrival_disembarks(GameState& state, const Unit& transport, Events& events) {
+    if (!records_in_play(state) || !record_arrival_disembark(state, transport)) return;
+    // In its player's Move Units step the embarked units wait there, and can't stay embarked (must_disembark).
+    if (state.flow.stage == Stage::MoveUnits && turn_side(state) == transport.side) return;
+    for (const Unit* u : embarked_units(state, transport.id)) {
+        DisembarkInProgress d;
+        d.unit = u->id;
+        d.transport = transport.id;
+        d.mode = DisembarkMode::Rapid;  // 18.04: its TRANSPORT made an ingress move
+        d.arrival = true;
+        state.flow.emergency_disembarks.push_back(std::move(d));
+        events.push_back(event::DisembarkStarted{u->id, transport.id, DisembarkMode::Rapid});
     }
 }
 

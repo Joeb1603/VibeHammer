@@ -269,6 +269,13 @@ std::vector<GameAction> legal_moves_for_unit(const GameState& state, const Unit&
             out.push_back(action::StartMove{u.id, MoveType::FallBack, FallBackMode::OrderedRetreat});  // 09.07
         }
         out.push_back(action::StartMove{u.id, MoveType::FallBack, FallBackMode::DesperateEscape});
+        // M168b (D-175): a unit the Fortification rule spares can still declare models that will move over enemy models
+        // (each then takes its test): listed with every model, any of them valid (validate_move_type).
+        if (records && fortification_spares_tests(state, u)) {
+            action::StartMove crossing{u.id, MoveType::FallBack, FallBackMode::DesperateEscape};
+            for (const Model& m : u.models) crossing.crossing.push_back(m.id);
+            out.push_back(std::move(crossing));
+        }
     }
     return out;
 }
@@ -276,6 +283,26 @@ std::vector<GameAction> legal_moves_for_unit(const GameState& state, const Unit&
 ValidationResult validate_move_type(const GameState& state, const Unit& u, const action::StartMove& a) {
     if (a.move_type != MoveType::FallBack && a.fall_back_mode) {
         return ValidationResult::failure("09.02: only a Fall-back move selects a fall-back mode");
+    }
+    if (!a.crossing.empty()) {
+        // M168b (D-175): only the models of a unit the Fortification rule spares declare that they will move over enemy
+        // models, each a model of the unit, once.
+        if (a.fall_back_mode != std::optional<FallBackMode>(FallBackMode::DesperateEscape) || !records_in_play(state) ||
+            !fortification_spares_tests(state, u)) {
+            return ValidationResult::failure("D-175: only a Desperate Escape whose tests the Fortification rule spares "
+                                             "declares the models that will move over enemy models");
+        }
+        for (std::size_t i = 0; i < a.crossing.size(); ++i) {
+            const ModelId id = a.crossing[i];
+            if (find_model(u, id) == nullptr) {
+                return ValidationResult::failure("D-175: model " + std::to_string(id.v) + " is not a model of " +
+                                                 unit_label(u.id));
+            }
+            if (std::find(a.crossing.begin(), a.crossing.begin() + static_cast<std::ptrdiff_t>(i), id) !=
+                a.crossing.begin() + static_cast<std::ptrdiff_t>(i)) {
+                return ValidationResult::failure("D-175: model " + std::to_string(id.v) + " is declared twice");
+            }
+        }
     }
     if (a.move_type == MoveType::RemainStationary) {
         return ValidationResult::success();  // 09.04: eligible if any unit
@@ -348,8 +375,10 @@ void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Event
     mv.unit = u.id;
     mv.type = a.move_type;
     mv.mode = a.fall_back_mode;
-    // M168b (D-175): a battle-shocked unit engaged only with Fortifications takes no tests (decided as it is selected).
+    // M168b (D-175): a battle-shocked unit engaged only with Fortifications takes no tests (decided as it is selected),
+    // but for the models it declares will move over enemy models.
     if (mv.mode == FallBackMode::DesperateEscape && records_in_play(state)) mv.spared = fortification_spares_tests(state, u);
+    if (mv.spared) mv.crossing = a.crossing;
 
     if (a.move_type == MoveType::Advance && u.phase_flags.advance_roll) {
         // 09.06 Before Moving: D-005: an advance roll already made this phase is reused (no roll is made).
@@ -482,8 +511,8 @@ std::optional<PendingDecision> move_decision(const GameState& state) {
     // M160 (D-166, M6): a record of an engaged enemy unit made its tests forced after its mode was selected: progress
     // switches it to Desperate Escape.
     if (mv.mode == FallBackMode::OrderedRetreat && desperate_escape_forced(state, u)) return std::nullopt;
-    if (mv.mode == FallBackMode::DesperateEscape && !mv.spared && !u.phase_flags.desperate_escape_hazards_made &&
-        desperate_escape_dice(state, u) > 0) {  // M160 (D-166, M2): none when a record passes every model's test
+    if (mv.mode == FallBackMode::DesperateEscape && (!mv.spared || !mv.crossing.empty()) &&
+        !u.phase_flags.desperate_escape_hazards_made && desperate_escape_dice(state, u) > 0) {  // M160 (D-166, M2): none when a record passes every model's test
         return PendingDecision{u.side, decision::RollDice{RollKind::Hazard, u.id}};  // 09.07 (06.03)
     }
     if (mv.pending_mortal_wounds > 0) {
@@ -629,7 +658,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pr
     const PosedPathContext context{Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm},
                                    friends,
                                    enemies,
-                                   flies || (mv.mode == FallBackMode::DesperateEscape && !mv.spared),  // 21.03; 09.07
+                                   flies || mv.escapes_through(a.model),  // 21.03; 09.07 (D-175)
                                    passable,
                                    features.uncrossable,
                                    features.no_end};
@@ -1107,7 +1136,7 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
     // 09.07 While Moving: a Desperate Escape may move through enemy models. M113 (D-115): 21.03: so may a FLYING model
     // taking to the skies, and through every terrain feature too.
     const bool flies = flies_through(mv, *u, *m);
-    const bool through_enemies = flies || (mv.mode == FallBackMode::DesperateEscape && !mv.spared);  // D-175
+    const bool through_enemies = flies || mv.escapes_through(m->id);  // 09.07 (D-175)
     // 17.01 (D-073): a MONSTER/VEHICLE model's Normal or Advance move passes non-MONSTER/VEHICLE enemy models.
     const bool through_non_monsters = moves_through_non_monster_enemies(mv.type, *u, *m);
     const bool walker = walks_super_heavy(mv, *u);  // M115 (D-117): 24.35

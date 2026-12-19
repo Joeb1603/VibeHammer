@@ -1053,11 +1053,19 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     r.about = u->id;
                     if (enemy_shot) {
                         if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
+                        // "Targeted a friendly unit within 3\" of this model": measured as the unit was when targeted
+                        // (its snapshot), so casualties don't undo it; a unit targeted without one (04.03.03's new
+                        // targets) as it is now.
+                        const auto qualifies = [&](const Unit& x) {
+                            return record_unit_matches(state, *o.targets, a.side, x) &&
+                                   (!measures(*o.targets) || measured_from(state, *o.targets, *holder, a.models, x, nullptr));
+                        };
                         const bool targeted = std::any_of(t.targets.begin(), t.targets.end(), [&](UnitId id) {
+                            const auto then = std::find_if(t.targeted.begin(), t.targeted.end(),
+                                                           [id](const Unit& x) { return x.id == id; });
+                            if (then != t.targeted.end()) return qualifies(*then);
                             const Unit* x = state.find_unit(id);
-                            return x != nullptr && !is_destroyed(*x) &&
-                                   record_unit_matches(state, *o.targets, a.side, *x) &&
-                                   (!measures(*o.targets) || measured_from(state, *o.targets, *holder, a.models, *x, nullptr));
+                            return x != nullptr && !is_destroyed(*x) && qualifies(*x);
                         });
                         if (!targeted) continue;
                         r.unit = holder->id;
@@ -1565,6 +1573,17 @@ bool trigger_in_play(const GameState& state, RecordTrigger t) {
         if (r.stratagem && contains(r.stratagem->when.on, t)) return true;
         for (const RecordEffect& e : r.effects) {
             if (e.trigger && contains(e.trigger->on, t)) return true;
+        }
+    }
+    return false;
+}
+
+bool shot_targets_read(const GameState& state) {
+    if (!records_in_play(state)) return false;
+    const ArmyRulesState& ar = *state.army_rules;
+    for (const RecordAttachment& a : ar.attachments) {
+        for (const RecordEffect& e : ar.records[a.record].effects) {
+            if (e.trigger && e.trigger->targets && contains(e.trigger->on, RecordTrigger::HasShot)) return true;
         }
     }
     return false;

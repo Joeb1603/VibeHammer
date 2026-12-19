@@ -985,7 +985,8 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
         w.transport = pose_of(t->models.front());
         w.transport_model = t->models.front().id;
         if (d.mode == DisembarkMode::Combat) w.may_engage = engaged_enemy_units(state, *t);
-        if (d.mode == DisembarkMode::Rapid && made_ingress_move_this_phase(state, *t)) {
+        // M168b (D-175): an arrival disembark follows the ingress move's rules too, in the opponent's turn.
+        if (d.mode == DisembarkMode::Rapid && (made_ingress_move_this_phase(state, *t) || d.arrival)) {
             w.ingress_rules = true;
             w.deep_strike = has_deep_strike(*t);  // the rules the TRANSPORT followed (24.09)
             w.enemy_zone_barred = ingress_bars_enemy_zone(state);

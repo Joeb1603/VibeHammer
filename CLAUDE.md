@@ -1068,10 +1068,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `RecordMarkerRemoval`; `core/state/rule_record.hpp`), the decisions `SetUpByRule`, `PlaceMarker` and `RuleShoot`, the
   templates and swaps in `ArmyRulesState` (changed only copy on write, `edit_rules`), `GameState::markers`,
   `FlowState::set_back_ups` / `rule_shooter`, `EndedMove::moved_over`, `RecordUnitFilter`'s `near_marker`,
-  `moved_over` and `attached`, `RecordOn`'s `from_round` / `to_round` and has_shot's `targets`, the triggers
-  `suffers_mortal_wounds`, `makes_surge_move` and `ends_any_move`, and the inventory's `added_datasheets`
-  (`core/data/rules_inventory.cpp`); attachments changed in play rewrite their unit's grants (`rewrite_unit_grants`,
-  `core/data/record_attachments.hpp`). A new rule that adds or sets up a unit or a model is one of these steps, never
+  `moved_over` and `attached`, `RecordOn`'s `from_round` / `to_round` and has_shot's `targets` (measured from
+  `AttackFlow::targeted`, the targets as they stood), the triggers `suffers_mortal_wounds`, `makes_surge_move` and
+  `ends_any_move`, an arrival's owed disembark (`queue_arrival_disembarks`, `DisembarkInProgress::arrival`), a spared
+  Desperate Escape's crossing models (`StartMove::crossing`, `MoveInProgress::escapes_through`), and the inventory's
+  `added_datasheets` (`core/data/rules_inventory.cpp`); attachments changed in play rewrite their unit's grants
+  (`rewrite_unit_grants`, `core/data/record_attachments.hpp`). A new rule that adds or sets up a unit or a model is one of these steps, never
   code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot

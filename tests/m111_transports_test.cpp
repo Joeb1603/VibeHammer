@@ -22,6 +22,8 @@
 #include "core/engine/casualties.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
+#include "core/geometry/distance.hpp"
+#include "core/geometry/pose.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/charge.hpp"
@@ -36,6 +38,7 @@
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 #include "core/state/mission_queries.hpp"
+#include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -1231,4 +1234,58 @@ TEST(D113_Replay, DISABLED_RegenerateM111Replay) {
     const ReplayResult run = run_replay(r, repo_root());
     ASSERT_TRUE(run.ok()) << "step " << *run.failed_step << ": " << run.reasons.front();
     save_replay(r, kM111Replay);
+}
+
+// ==== M168b (D-175): Aerial Seeding: the passengers disembark at once, after a Rapid Ingress in the opponent's turn ====
+
+TEST(AR_AerialSeeding, ItsPassengersDisembarkAtOnceAfterARapidIngressInTheOpponentsTurn) {
+    // Codex review (D-175 section 10): the stand-in TRANSPORT with the test copy of Aerial Seeding's arrival_disembark
+    // block is in strategic reserves with its Intercessors; at the end of Side B's Movement phase in battle round 2 it
+    // arrives by 15.07 Rapid Ingress, and its passengers make a Rapid Disembark there and then, by the ingress move's
+    // rules (they can't stay embarked while they can be set up).
+    Json j = transport_in_reserves();
+    j["army_rules"] = {{"A", {{"rules", Json::array()}}}, {"B", {{"rules", Json::array()}}}};
+    wh40k::test::add_test_record(j, Side::A, "d175_aerial_seeding", {"Stand-in Transport"});
+    GameState gs = build(j);
+    (void)start_game(gs);
+    const auto rapid_ingress_window = [](const GameState& s) {
+        if (s.flow.battle_round != 2 || !window_pending(s) || s.pending->side != Side::A) return false;
+        const auto info = window_info(s);
+        return std::any_of(info->options.begin(), info->options.end(),
+                           [](const StratagemOption& o) { return o.stratagem == Stratagem::RapidIngress; });
+    };
+    paced_neutral_until(gs, rapid_ingress_window);
+    ASSERT_TRUE(rapid_ingress_window(gs));
+    ASSERT_EQ(turn_side(gs), Side::B);
+    gs.command_points[side_index(Side::A)] = 2;
+    (void)apply_action(gs, Side::A, action::UseStratagem{Stratagem::RapidIngress, kTransport, std::nullopt});
+    ASSERT_TRUE(gs.pending && std::holds_alternative<decision::IngressMove>(gs.pending->kind));
+    const std::vector<GameAction> arrive = legal_actions(gs, Side::A);
+    ASSERT_FALSE(arrive.empty());
+    const std::vector<GameEvent> events = apply_action(gs, Side::A, arrive.front());
+    ASSERT_EQ(events_of<event::UnitArrived>(events).size(), 1u);
+    // The Rapid Disembark is owed at once: its set-up, by the ingress move's rules, and no staying embarked.
+    ASSERT_TRUE(gs.pending && std::holds_alternative<decision::DisembarkSetUp>(gs.pending->kind));
+    EXPECT_EQ(gs.pending->side, Side::A);
+    EXPECT_EQ(std::get<decision::DisembarkSetUp>(gs.pending->kind).unit, kPassengers);
+    const std::vector<GameAction> legal = legal_actions(gs, Side::A);
+    EXPECT_EQ(std::find(legal.begin(), legal.end(), GameAction{action::CancelDisembark{kPassengers}}), legal.end());
+    EXPECT_TRUE(any_has(rejection(gs, Side::A, action::CancelDisembark{kPassengers}), "must disembark"));
+    EXPECT_TRUE(disembark_area(gs, kPassengers).value().ingress_rules);
+    const std::optional<action::DeployUnit> p = propose_current_disembark(gs);
+    ASSERT_TRUE(p.has_value());
+    (void)apply_action(gs, Side::A, *p);
+    ASSERT_NE(gs.find_unit(kPassengers), nullptr);
+    EXPECT_EQ(find_embarked(gs, kPassengers), nullptr);
+    EXPECT_TRUE(gs.find_unit(kPassengers)->turn_flags.cannot_charge);  // 18.04 Rapid Disembark
+    EXPECT_FALSE(gs.find_unit(kPassengers)->battle_shocked);
+    // 20.04's ingress rules: more than 8" from every enemy model.
+    for (const Model& m : gs.find_unit(kPassengers)->models) {
+        for (const Unit& e : gs.units) {
+            if (e.side == Side::A) continue;
+            for (const Model& x : e.models) {
+                EXPECT_GT(base_distance(pose_of(m), pose_of(x)), in(8.0f));
+            }
+        }
+    }
 }
