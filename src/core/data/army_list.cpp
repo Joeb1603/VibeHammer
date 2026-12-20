@@ -17,6 +17,7 @@
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
 #include "core/data/random_unit.hpp"
+#include "core/data/rules_inventory.hpp"
 #include "core/data/unit_files.hpp"
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/units.hpp"
@@ -744,8 +745,37 @@ bool in_reserves(const ArmyList& list, std::size_t i) {
 
 namespace {
 
+// M168b (D-175, Codex review): whether a format-2 list's unit of `unit_file` holds a datasheet ability whose record
+// starts it in Strategic Reserves uncounted (Aerial Seeding: the faction's records, as the inventory reads them: the
+// datasheet's BSData id, the ability's name, its text's hash).
+bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
+    if (!faction.loaded.data || !faction.loaded.records) return false;
+    std::string id;
+    for (const CatalogueDatasheet& d : faction.loaded.data->datasheets) {
+        if (d.path && *d.path == unit_file) id = d.id;
+    }
+    if (id.empty()) return false;
+    try {
+        const Datasheet sheet = resolve(unit_file);
+        for (const AbilityText& a : sheet.abilities) {
+            const RuleRecord* r = faction.loaded.records->find(RuleKey{RuleKind::DatasheetAbility, id, a.name, {}});
+            if (r == nullptr || !r->hash_matches(fnv1a64(a.text))) continue;
+            for (const RecordEffect& e : r->effects) {
+                for (const RecordBlock& b : e.blocks) {
+                    const auto* x = std::get_if<RecordStartInReserves>(&b);
+                    if (x != nullptr && x->uncounted) return true;
+                }
+            }
+        }
+    } catch (const DataError&) {
+        // army_problems reports a datasheet that can't be loaded.
+    }
+    return false;
+}
+
 // M110 (D-112) / M139 (D-141): the points of the units in strategic reserves, each with its enhancement's when `faction`
-// is given (a format-2 list's, D-076).
+// is given (a format-2 list's, D-076). M168b (D-175): a format-2 list's unit that starts in Strategic Reserves
+// uncounted (Aerial Seeding), with the units embarked within it, is not counted.
 int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, const Faction* faction) {
     int total = 0;
     std::map<std::string, int> copies;
@@ -753,6 +783,10 @@ int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, c
         const ArmyUnit& u = list.units[i];
         const int earlier = copies[u.unit_file]++;
         if (!in_reserves(list, i)) continue;
+        if (faction != nullptr && list.roster &&
+            uncounted_in_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction)) {
+            continue;
+        }
         try {
             const Datasheet sheet = resolve(u.unit_file);
             if (sheet.list_building) total += unit_points(sheet, u, earlier);

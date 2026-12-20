@@ -62,6 +62,19 @@ enum class AttackRoll { Hit, Wound, Save, Damage, All };
 // record grants ("Feel No Pain 5+ (Guardian Organism)"). Empty with army rules off.
 [[nodiscard]] std::vector<std::string> army_rule_lines(const core::GameState& state, const core::Unit& unit);
 
+// ---- Rule markers (M168b, D-175) ----
+
+struct RuleMarkerView {
+    core::Position at{};
+    float radius_mm = 0.0f;
+    core::Side side = core::Side::A;
+    std::string label;  // "Tunnel Marker (Side A)"
+    friend bool operator==(const RuleMarkerView&, const RuleMarkerView&) = default;
+};
+// Every marker a rule placed and not yet removed (GameState::markers: Surprise Assault's Tunnel Markers), at its
+// footprint, for its player: drawn on the board in that player's colour. Empty when there is none.
+[[nodiscard]] std::vector<RuleMarkerView> rule_marker_views(const core::GameState& state);
+
 // ---- Auras (22.01) ----
 
 struct AuraView {

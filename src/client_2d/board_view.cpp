@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "army_rules_view.hpp"
 #include "base_shape.hpp"
 #include "battlefield_view.hpp"
 #include "core/geometry/units.hpp"
@@ -199,6 +200,22 @@ void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, fl
         DrawRectangleLinesEx(plate, 1.5f * ui_scale, owner);
         DrawText(text.c_str(), static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)) - size / 2, size,
                  RAYWHITE);
+    }
+}
+
+// M168b (D-175): the markers rules placed (Surprise Assault's Tunnel Markers): each footprint filled in its player's
+// colour, outlined, with its name below. Drawn under the bases.
+void draw_rule_markers(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+    const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
+    for (const RuleMarkerView& m : rule_marker_views(state)) {
+        const Vector2 c = cam.to_screen(m.at);
+        const float r = cam.to_px(m.radius_mm);
+        const Color tint = side_color(m.side);
+        DrawCircleV(c, r, ColorAlpha(tint, 0.55f));
+        DrawRing(c, std::max(0.0f, r - 2.0f * ui_scale), r, 0.0f, 360.0f, 48, BLACK);
+        const int w = MeasureText(m.label.c_str(), size);
+        DrawText(m.label.c_str(), static_cast<int>(std::lround(c.x - 0.5f * static_cast<float>(w))),
+                 static_cast<int>(std::lround(c.y + r + 3.0f * ui_scale)), size, RAYWHITE);
     }
 }
 
@@ -488,6 +505,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
     draw_objectives(state, cam, ui_scale);     // D-084 (M86)
     draw_grid(state.battlefield, cam);
     draw_terrain_features(state, cam, ui_scale);  // M88: over the grid, under the bases
+    draw_rule_markers(state, cam, ui_scale);      // M168b (D-175): under the bases
     DrawRectangleLinesEx(cam.to_screen(board), 2.0f, kEdge);
     if (state.deployment_map) {
         draw_map_lines(state, cam, ui_scale, highlighted_zone);  // M118 (D-120)

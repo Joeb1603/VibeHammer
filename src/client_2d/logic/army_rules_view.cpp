@@ -292,6 +292,15 @@ std::vector<std::string> army_rule_lines(const core::GameState& state, const cor
     return out;
 }
 
+std::vector<RuleMarkerView> rule_marker_views(const core::GameState& state) {
+    std::vector<RuleMarkerView> out;
+    for (const core::RuleMarker& m : state.markers) {
+        out.push_back(RuleMarkerView{m.position, 0.5f * m.diameter_mm, m.side,
+                                     m.name + (m.side == core::Side::A ? " (Side A)" : " (Side B)")});
+    }
+    return out;
+}
+
 std::vector<AuraView> aura_views(const core::GameState& state) {
     std::vector<AuraView> out;
     for (const core::AuraInPlay& a : core::auras_in_play(state)) {

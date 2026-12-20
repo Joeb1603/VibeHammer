@@ -50,4 +50,8 @@ void rewrite_unit_grants(GameState& state, UnitId unit, const std::vector<std::u
 void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::vector<BuiltPart>& parts,
                           const std::function<Datasheet(const std::string&)>& resolve);
 
+// M168b (D-175): the units a "start_in_reserves" block with "uncounted" holds (Aerial Seeding): they, with the units
+// embarked within them, count toward no limit on Strategic Reserves (20.01's 50%).
+[[nodiscard]] std::vector<UnitId> uncounted_reserves(const ArmyRulesState& rules);
+
 }  // namespace wh40k::core

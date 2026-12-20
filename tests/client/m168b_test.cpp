@@ -24,8 +24,10 @@
 #include "core/rules/record_effects.hpp"
 #include "core/state/stratagems.hpp"
 #include "action_text.hpp"
+#include "army_rules_view.hpp"
 #include "board_interaction.hpp"
 #include "deploy_plan.hpp"
+#include "event_text.hpp"
 #include "stratagem_picks.hpp"
 #include "support/engine_helpers.hpp"
 #include "support/army_rules_helpers.hpp"
@@ -278,7 +280,23 @@ TEST(M168b_Editor, ATunnelMarkerIsPlacedWhereTheBoardIsClicked) {
     ASSERT_EQ(*click, GameAction{action::PlaceMarker{at}});
     const ValidationResult v = validate_action(gs, Side::A, *click);
     ASSERT_TRUE(v.ok()) << v.reasons.front();
-    (void)apply_action_paced(gs, Side::A, *click);
+    const std::vector<GameEvent> events = apply_action_paced(gs, Side::A, *click);
     ASSERT_EQ(gs.markers.size(), 1u);
     EXPECT_EQ(gs.markers.front().position, at);
+    // Codex review (D-175 section 15): the marker is drawn on the board in its player's colour, and the log says where.
+    const std::vector<RuleMarkerView> views = rule_marker_views(gs);
+    ASSERT_EQ(views.size(), 1u);
+    EXPECT_EQ(views.front().at, at);
+    EXPECT_EQ(views.front().side, Side::A);
+    EXPECT_FLOAT_EQ(views.front().radius_mm, 20.0f);
+    EXPECT_EQ(views.front().label, "Tunnel Marker (Side A)");
+    bool logged = false;
+    for (const GameEvent& e : events) {
+        if (std::holds_alternative<event::MarkerChanged>(e)) {
+            const std::string text = format_event(e);
+            EXPECT_TRUE(has(text, "places a Tunnel Marker at (")) << text;
+            logged = true;
+        }
+    }
+    EXPECT_TRUE(logged);
 }
