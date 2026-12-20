@@ -386,12 +386,16 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     if (!card.purpose.empty()) ImGui::TextUnformatted(plain_text(card.purpose).c_str());
     if (!card.need.empty()) ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(card.need).c_str());
     ImGui::PopTextWrapPos();
-    if (!card.rule_text.empty()) {  // D-181 (item 13): the rule behind a re-roll, in its own box
+    // D-181 (item 13): the rule behind a re-roll, in its own box: its text where a datasheet carries it, else (a
+    // detachment rule, an enhancement) its stored summary (section 10).
+    std::string rule_box = card.rule_text;
+    if (rule_box.empty() && !card.rule_name.empty() && placement.hover) rule_box = placement.hover(card.rule_name);
+    if (!rule_box.empty()) {
         ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.18f, 0.16f, 0.10f, 1.0f));
         if (ImGui::BeginChild("##rule_text", ImVec2(0.0f, 0.0f),
                               ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders | ImGuiChildFlags_FrameStyle)) {
             ImGui::PushTextWrapPos(0.0f);
-            ImGui::TextUnformatted(card.rule_text.c_str());
+            ImGui::TextUnformatted(rule_box.c_str());
             ImGui::PopTextWrapPos();
         }
         ImGui::EndChild();

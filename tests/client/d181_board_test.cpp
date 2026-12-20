@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <optional>
 #include <string>
@@ -192,6 +193,30 @@ TEST(D181_RoundSummary, VpUnitsLostAndObjectivesPerSide) {
     EXPECT_TRUE(s.units_lost[0].empty());
     EXPECT_EQ(s.vp_scored[0], 0);
     EXPECT_EQ(s.vp_scored[1], 0);
+}
+
+// Codex's review of PR 133: VP scored once the next battle round started (its first Command phase, reached by the
+// action that ended the round) are the next round's, not the summary's.
+TEST(D181_RoundSummary, VpScoredAfterTheNextRoundStartedAreLeftOut) {
+    std::vector<LogEntry> log;
+    log.push_back(LogEntry{"round 1", {event::BattleRoundStarted{1}, event::VictoryPointsScored{Side::A, 0, "1", 5, 5}}});
+    log.push_back(LogEntry{"end of round 1",
+                           {event::VictoryPointsScored{Side::B, 0, "1", 3, 3}, event::BattleRoundEnded{1},
+                            event::BattleRoundStarted{2}, event::VictoryPointsScored{Side::A, 1, "2", 4, 9}}});
+    const std::array<int, 2> next = vp_since_round_started(log, 2);
+    EXPECT_EQ(next[0], 4);
+    EXPECT_EQ(next[1], 0);
+    const std::array<int, 2> first = vp_since_round_started(log, 1);
+    EXPECT_EQ(first[0], 9);
+    EXPECT_EQ(first[1], 3);
+    EXPECT_EQ(vp_since_round_started(log, 3), (std::array<int, 2>{}));
+    // And the summary subtracts them from the totals it reports.
+    GameState gs = mission_pack_started();
+    const RoundSnapshot start = round_snapshot(gs);
+    const RoundSummary s = round_summary(start, gs, {2, 1});
+    EXPECT_EQ(s.vp_scored[0], -2);
+    EXPECT_EQ(s.vp_scored[1], -1);
+    EXPECT_EQ(s.vp_total[0], start.vp[0] - 2);
 }
 
 TEST(D181_Centre, TheCentreIsTheBattlefieldsMiddle) {

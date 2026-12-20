@@ -120,6 +120,14 @@ struct RoundSummary {
     bool has_vp = false;  // the game keeps VP (a mission)
     friend bool operator==(const RoundSummary&, const RoundSummary&) = default;
 };
-[[nodiscard]] RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& now);
+// `next_round_vp`: VP already scored in the battle round after start's (the action that ended the round can go on
+// into the next round's Command phase, which scores), kept out of this summary: vp_since_round_started.
+[[nodiscard]] RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& now,
+                                         std::array<int, 2> next_round_vp = {});
+
+struct LogEntry;
+// The VP each side scored after battle round `round` started, read from the session's log (VictoryPointsScored and
+// MissionVpScored after that round's BattleRoundStarted); zero when the log doesn't show the round starting.
+[[nodiscard]] std::array<int, 2> vp_since_round_started(const std::vector<LogEntry>& log, int round);
 
 }  // namespace wh40k::client
