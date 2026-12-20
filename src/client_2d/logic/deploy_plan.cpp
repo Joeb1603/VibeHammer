@@ -192,6 +192,23 @@ void DeployPlan::rotate_block(float deg) {
 }
 
 void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, bool front_is_north) {
+    arrange(ranks, gap_mm, false, front_is_north);
+}
+
+void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, const core::Position& toward) {
+    // The front faces `toward` along whichever axis is the further from the block's centre: north or south for a zone
+    // on a long edge, east or west for one on a short edge (Dawn of War, Sweeping Engagement).
+    const core::Position c = centre();
+    const float dx = toward.x - c.x;
+    const float dy = toward.y - c.y;
+    if (std::abs(dx) > std::abs(dy)) {
+        arrange(ranks, gap_mm, true, dx > 0.0f);
+    } else {
+        arrange(ranks, gap_mm, false, dy > 0.0f);
+    }
+}
+
+void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_positive) {
     if (models_.empty()) return;
     const int n = static_cast<int>(models_.size());
     const int rows = std::clamp(ranks, 1, n);
@@ -201,24 +218,26 @@ void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, bool front_is_north) 
     float depth = 0.0f;
     for (const Placed& p : models_) {
         const bool oval = p.base.shape != core::BaseShape::Round;
-        // D-074: at facing 0 an oval's length lies along y (towards the enemy).
+        // D-074: at facing 0 an oval's length lies along y (towards the enemy); turned 90 degrees for a front along x.
         width = std::max(width, p.base.diameter_mm);
         depth = std::max(depth, oval ? p.base.length_mm : p.base.diameter_mm);
     }
     const core::Position c = centre();
-    const float step_x = width + gap_mm;
-    const float step_y = (depth + gap_mm) * (front_is_north ? -1.0f : 1.0f);  // ranks go back from the front
-    const float front = front_is_north ? 1.0f : -1.0f;
+    const float step_across = width + gap_mm;
+    const float step_back = (depth + gap_mm) * (front_positive ? -1.0f : 1.0f);  // ranks go back from the front
+    const float front = front_positive ? 1.0f : -1.0f;
     for (int i = 0; i < n; ++i) {
         const int row = i / per_row;
         const int in_row = std::min(per_row, n - row * per_row);
         const int col = i % per_row;
         Placed& p = models_[static_cast<std::size_t>(i)];
-        p.position.x = c.x + (static_cast<float>(col) - static_cast<float>(in_row - 1) * 0.5f) * step_x;
-        p.position.y = c.y + front * static_cast<float>(rows - 1) * 0.5f * std::abs(step_y) +
-                       static_cast<float>(row) * step_y;
+        const float across = (static_cast<float>(col) - static_cast<float>(in_row - 1) * 0.5f) * step_across;
+        const float back =
+            front * static_cast<float>(rows - 1) * 0.5f * std::abs(step_back) + static_cast<float>(row) * step_back;
+        p.position.x = along_x ? c.x + back : c.x + across;
+        p.position.y = along_x ? c.y + across : c.y + back;
         p.position.z = 0.0f;
-        p.facing_deg = 0.0f;
+        p.facing_deg = along_x && p.base.shape != core::BaseShape::Round ? core::footprint_facing_deg(90.0f) : 0.0f;
     }
 }
 

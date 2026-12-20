@@ -587,13 +587,18 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         }
         std::vector<core::GameAction> steps = board.step_buttons();
         // D-181 (item 8): at the Shoot step, a faction stratagem for a unit that can't shoot now (no target, already
-        // shot, advanced, ...) isn't offered: it would do nothing.
+        // shot, no ranged weapons, ...) isn't offered: it would do nothing. A unit kept from shooting only because no
+        // kind of shooting is open to it (engaged, advanced) keeps its buttons: a stratagem may open one (Point-blank
+        // Destruction's [PISTOL] for an engaged unit).
         if (gs.pending && std::holds_alternative<core::decision::Shoot>(gs.pending->kind)) {
             std::erase_if(steps, [&](const core::GameAction& a) {
                 const auto* use = std::get_if<core::action::UseStratagem>(&a);
                 if (use == nullptr || core::is_core_stratagem(use->stratagem)) return false;
                 const auto [it, added] = can_shoot_.try_emplace(use->unit.v, false);
-                if (added) it->second = !shooter_refusal_text(gs, use->unit).has_value();
+                if (added) {
+                    it->second = shooting_type_only_refusal(gs, use->unit) ||
+                                 !shooter_refusal_text(gs, use->unit).has_value();
+                }
                 return !it->second;
             });
         }

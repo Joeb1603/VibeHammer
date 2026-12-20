@@ -6,6 +6,7 @@
 #include "core/engine/engine.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/securing.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/mission_pack.hpp"
@@ -244,6 +245,8 @@ RoundSnapshot round_snapshot(const core::GameState& state) {
     snap.battle_round = state.flow.battle_round;
     if (state.mission) snap.vp = core::vp_tally(state).total;
     const auto add = [&](const core::Unit& u) {
+        // A destroyed unit stays in GameState::units with no models (is_destroyed): it is lost already.
+        if (core::is_destroyed(u)) return;
         snap.units[core::side_index(u.side)].emplace_back(u.id, unit_display_name(state, u.id));
     };
     for (const core::Unit& u : state.units) add(u);
@@ -268,7 +271,9 @@ RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& no
     }
     for (std::size_t i = 0; i < 2; ++i) {
         for (const auto& [id, name] : start.units[i]) {
-            if (core::find_unit_anywhere(now, id) == nullptr) out.units_lost[i].push_back(name);
+            // Gone, or still listed with no models left (a destroyed unit keeps its entry: is_destroyed).
+            const core::Unit* u = core::find_unit_anywhere(now, id);
+            if (u == nullptr || core::is_destroyed(*u)) out.units_lost[i].push_back(name);
         }
     }
     return out;

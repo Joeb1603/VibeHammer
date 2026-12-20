@@ -314,14 +314,28 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::PushStyleColor(ImGuiCol_Border, side_colour);
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.11f, 0.12f, 0.15f, 0.97f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f * ui_scale);
-    // D-181 (item 4): the box can be dragged by any empty part of it.
+    // D-181 (item 4): the box can be dragged by any empty part of it. The position is set every frame (ImGuiCond_Always),
+    // which overrides ImGui's own window moving, so the drag is followed here: a press on the box away from its items
+    // starts it, and each frame's mouse movement moves the box until the button is released.
     ImGui::Begin("##dice", nullptr,
-                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse |
-                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize);
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+                     ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::PopStyleVar();
     ImGui::PopStyleColor(2);
-    const ImVec2 at = ImGui::GetWindowPos();
-    if (std::abs(at.x - placement.placed.x) > 0.5f || std::abs(at.y - placement.placed.y) > 0.5f) placement.moved = at;
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) &&
+        !ImGui::IsAnyItemHovered()) {
+        placement.dragging = true;
+    }
+    if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) placement.dragging = false;
+    if (placement.dragging) {
+        const ImVec2 delta = ImGui::GetIO().MouseDelta;
+        if (delta.x != 0.0f || delta.y != 0.0f) {
+            placement.moved = ImVec2(placement.placed.x + delta.x, placement.placed.y + delta.y);
+            placement.placed = *placement.moved;
+            ImGui::SetWindowPos(placement.placed);
+        }
+    }
 
     // Who rolls, what for, and what it needs.
     ImGui::PushStyleColor(ImGuiCol_Button, side_colour);
@@ -467,6 +481,7 @@ void DicePopup::push(std::vector<DiceCard> cards) {
 }
 
 void DicePopup::clear() {
+    placement_.dragging = false;  // D-181 (item 4): a dragged box keeps its place for the rest of the run
     prompt_shown_ = false;
     queue_.clear();
     shown_ = 0;
@@ -554,7 +569,10 @@ void DicePopup::next() {
     rolling_since_.reset();
     card_since_.reset();
     revealed_at_.reset();
-    if (queue_.empty()) shown_ = 0;
+    if (queue_.empty()) {
+        shown_ = 0;
+        placement_.dragging = false;
+    }
 }
 
 std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, std::optional<DicePace> pace,

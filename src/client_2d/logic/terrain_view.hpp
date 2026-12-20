@@ -49,4 +49,8 @@ struct TerrainMark {
 // shoot, or at any other decision.
 [[nodiscard]] std::optional<std::string> shooter_refusal_text(const core::GameState& state, core::UnitId unit);
 
+// D-181 (item 8): whether the unit could be selected to shoot but no kind of shooting is open to it now (engaged, or
+// advanced without [ASSAULT] weapons): a refusal a stratagem may lift (Point-blank Destruction's [PISTOL]).
+[[nodiscard]] bool shooting_type_only_refusal(const core::GameState& state, core::UnitId unit);
+
 }  // namespace wh40k::client

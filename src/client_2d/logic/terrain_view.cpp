@@ -186,4 +186,9 @@ std::optional<std::string> shooter_refusal_text(const core::GameState& state, co
     return std::string("No enemy unit is in range and visible to it.");
 }
 
+bool shooting_type_only_refusal(const core::GameState& state, core::UnitId unit) {
+    const core::Unit* u = state.find_unit(unit);
+    return u != nullptr && !core::unit_shoot_problem(state, *u) && core::eligible_shooting_types(state, *u).empty();
+}
+
 }  // namespace wh40k::client

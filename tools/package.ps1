@@ -42,6 +42,7 @@ Copy-Item -Recurse "$root\data\missions\primaries" "$stage\data\missions"  # M12
 Copy-Item -Recurse "$root\data\missions\secondaries" "$stage\data\missions"  # M128: the secondary cards (D-130)
 Copy-Item "$root\data\layouts\*.json" "$stage\data\layouts"         # M130-M132: the 45 layouts (D-132)
 Copy-Item "$root\data\factions.json" "$stage\data"
+Copy-Item -Recurse "$root\data\summaries" "$stage\data"   # D-181: the one-sentence summaries shown on hover
 Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
 # The test-only scenarios, missions, layouts, lists and stand-in datasheets some replays start from (our own fixtures,
 # no GW text), so every example replay loads in the replay viewer.

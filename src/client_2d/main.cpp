@@ -416,6 +416,7 @@ public:
         session_.reset();  // the current game is discarded (the Files section can save it first)
         timeline_ = Timeline{};
         ++generation_;
+        ++game_generation_;  // D-181 (item 9): a new game, not an undo
         panel_.reset();
         reasons_.clear();
         drag_.reset();
@@ -473,6 +474,7 @@ public:
         mode_ = Mode::Play;
         panel_.reset();  // the editors belong to the old session
         ++generation_;
+        ++game_generation_;  // D-181 (item 9): a new game, not an undo
         reasons_.clear();
         drag_.reset();
         reset_deployment_editor();  // M76: the placement and "Auto-place the rest" belong to the old game
@@ -674,6 +676,7 @@ public:
             timeline_ = Timeline::from_replay(replay, kRepoRoot, "Replay: " + path.filename().string());
             custom_setup_.reset();  // M75: "New game" from a replay starts the scenario, as before
             ++generation_;
+            ++game_generation_;  // D-181 (item 9): a new game, not an undo
             frame_ = 0;
             mode_ = Mode::Replay;
             status_ = replay.description;
@@ -1006,18 +1009,25 @@ private:
     // the snapshot again.
     void watch_round() {
         if (mode_ != Mode::Play || !session_ || watching()) return;
+        // A new game drops what the last one left showing (its last round's summary, a phase notice: "New game" on the
+        // victory screen while the battle's summary waits), before its own battle rounds begin.
+        if (round_start_generation_ != game_generation_) {
+            round_summary_.reset();
+            round_summary_shown_for_end_ = false;
+            round_start_.reset();
+            phase_notice_.reset();
+            round_start_generation_ = game_generation_;
+        }
         const core::GameState& gs = session_->state();
         const int round = gs.flow.battle_round;
         if (round < 1) return;
-        if (!round_start_ || round < round_start_->battle_round || round_start_generation_ != generation_) {
-            if (round_start_generation_ != generation_) {
-                round_summary_.reset();
-                round_summary_shown_for_end_ = false;
-            }
+        // Only a new game starts the snapshot again: an undo keeps the round's start (the units it lost before the undo
+        // still count), unless it goes back into an earlier battle round.
+        if (!round_start_ || round < round_start_->battle_round) {
             round_start_ = round_snapshot(gs);
-            round_start_generation_ = generation_;
             return;
         }
+        if (!gs.result) round_summary_shown_for_end_ = false;  // an undo back from the battle's end
         const bool ended = gs.result.has_value() && !round_summary_shown_for_end_;
         if (round > round_start_->battle_round || ended) {
             round_summary_ = round_summary(*round_start_, gs);
@@ -3751,8 +3761,11 @@ private:
             case DecisionPanel::DeployRequest::Ranks:  // D-181 (item 2)
                 if (deploy_plan_) {
                     deploy_drag_.reset();
-                    const bool front_is_north = deploy_plan_->centre().y < state().battlefield.depth_mm * 0.5f;
-                    deploy_plan_->arrange_in_ranks(panel_.deploy_ranks(), 0.25f * core::MM_PER_INCH, front_is_north);
+                    // The front towards the battlefield's centre: north or south, or east or west on a map whose
+                    // zones are on the short edges.
+                    const core::Position middle{state().battlefield.width_mm * 0.5f, state().battlefield.depth_mm * 0.5f,
+                                                0.0f};
+                    deploy_plan_->arrange_in_ranks(panel_.deploy_ranks(), 0.25f * core::MM_PER_INCH, middle);
                 }
                 break;
             case DecisionPanel::DeployRequest::Back:  // M110 (D-112): back to the decision (the unit stays in reserves)
@@ -4054,6 +4067,7 @@ private:
     // end has had its summary.
     std::optional<RoundSnapshot> round_start_;
     std::uint64_t round_start_generation_ = 0;
+    std::uint64_t game_generation_ = 0;  // bumped when the game or replay is replaced (generation_ without the undos)
     std::optional<RoundSummary> round_summary_;
     bool round_summary_shown_for_end_ = false;
     // D-181 (item 15): the hovered friendly unit's reason it can't shoot, by (unit, steps taken, game).
