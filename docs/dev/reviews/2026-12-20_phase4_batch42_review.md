@@ -172,14 +172,15 @@ checked against the record format's parser; D-177 section 2), and only the rules
 
 | Set (distinct texts not applied) | Distinct | Whole, M151's blocks | Whole, M169's blocks | Read, a block missing (M169) | In part | Not at all |
 |---|---:|---:|---:|---:|---:|---:|
-| Every faction | 3,281 | 459 (14.0%) | 575 (17.5%) | 5 | 2,438 | 263 |
+| Every faction | 3,281 | 459 (14.0%) | 576 (17.6%) | 4 | 2,438 | 263 |
 | Space Marines, the 12 catalogues (allied units' rules included) | 584 | 73 (12.5%) | 96 (16.4%) | 0 | 428 | 60 |
 | Necrons | 201 | 32 (15.9%) | 43 (21.4%) | 0 | 148 | 10 |
 | Chaos Space Marines and Tyranids | 2 | | 1 | 0 | 0 | 1 |
 
-- **Batch 4.2's blocks moved about one rule in thirty** from "a block missing" to "whole" (116 of 3,281); almost every
-  "needs" the forms name is built (the five left: a psychic, save, hazard or Feel No Pain roll's modifier, a weapon's
-  Range modifier, a few grants: [CLEAVE], [RAPID FIRE], [TORRENT], Deadly Demise).
+- **Batch 4.2's blocks moved about one rule in thirty** from "a block missing" to "whole" (117 of 3,281); almost every
+  "needs" the forms name is built (four texts read whole but a block missing; still missing: a psychic, save, hazard
+  or Feel No Pain roll's modifier, a weapon's Range modifier, a few grants: [CLEAVE], [RAPID FIRE], [TORRENT],
+  [MELTA], Deadly Demise).
 - **What limits the reader is its forms, not the blocks:** three texts in four are read only in part. In Space Marines
   the unread clauses are mostly named mechanics the forms don't know (Combat Doctrines in 47 texts, psychic levels,
   Templar Vows, chapter restrictions, tokens), the same finding as batch 4.1's (named mechanics, options, long texts).
@@ -318,7 +319,7 @@ Salamanders (Forgefather's Seekers), Ultramarines (Blade of Ultramar) and White 
 chapter detachments restrict the army to their chapter ("it cannot include any ADEPTUS ASTARTES units drawn from any
 other chapter").
 
-**Datasheets** (166 in the twelve catalogues' own folders): 11 don't load (nine hulls without a footprint: the Baal
+**Datasheets** (166 in the twelve catalogues' own folders): 11 don't load (eight hulls without a footprint: the Baal
 Predator, Astraeus, Drop Pod, Invader ATV, Land Raider, Land Raider Crusader and Redeemer, Thunderhawk Gunship; the
 Captain on Bike's and Kaius Konorius' "-" bases; the Wolf Guard Headtakers' Hunting Wolves without a profile), and **70
 load without list building** (BSData forms the fetch tool doesn't read yet). The Space Marines' Crucible datasheets
@@ -356,7 +357,7 @@ detachment and datasheet, the allies, the long tail, the client and the bot, the
    fixes this review found: GCC 13's `-O3` false positive in `scenario_loader.cpp`, and the Crucible's reason in the
    coverage report (D-177 decisions 1 and 3).
 2. **M172: the datasheets** (high). List building for the 70 Space Marines datasheets without it (and the ten Chaos
-   Space Marines ones of section 6.4, by the same fetch-tool forms), the nine hulls' footprints from sourced sizes for
+   Space Marines ones of section 6.4, by the same fetch-tool forms), the eight hulls' footprints from sourced sizes for
    the user's spot-check, the Captain on Bike's and Kaius Konorius' bases, the Headtakers' Hunting Wolves.
 3. **M173: Combat Doctrines and the army's selections** (xhigh). The doctrines (per-unit state, once per battle each,
    extra uses, a unit's own, always active, the condition), Templar Vows, the chapters' restriction as a muster part
@@ -405,7 +406,7 @@ The roadmap's "a faction is done when", for Space Marines with the chapters:
   add a doctrine choice every Command phase.
 - **The texts.** BSData's and Wahapedia's texts differ in places (stratagems are Wahapedia's only); a record follows its
   source.
-- **Hulls.** Nine Space Marines hulls need sourced sizes and the user's spot-check.
+- **Hulls.** Eight Space Marines hulls need sourced sizes and the user's spot-check.
 - **Build time and disk.** A Release build of the arena alone took about an hour at `-j3` on four cores.
 
 ## 8. The open questions (answered by the coordinator under the project's standing rule)

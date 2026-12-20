@@ -516,7 +516,17 @@ def as_of(row: dict, version: str) -> dict:
     """The row's verdict with the blocks of `version` ("m151": as M155 measured; "m169": batch 4.2's blocks too)."""
     if version == "m151":
         return row
-    missing = [m for m in row["missing"] if not built_by_m169(m)]
+
+    def built(status: str, text: str) -> bool:
+        # A modifier's "needs" names only the first roll its match names ("add 1 to hit and save rolls" reads "the hit
+        # roll"), so every roll the matched text names must be one a record modifies after M169.
+        if not built_by_m169(status):
+            return False
+        if status.startswith("needs: a modifier to the ") and status.endswith(" roll"):
+            return all(w in MODIFIED_ROLLS_M169 for w in re.findall(ROLLW, text))
+        return True
+
+    missing = sorted({st for x in row["sentences"] for _, st, text in x["forms"] if st != HAS and not built(st, text)})
     verdict = row["verdict"]
     if verdict == "read_block_missing" and not missing:
         verdict = "whole"
