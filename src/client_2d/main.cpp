@@ -809,6 +809,8 @@ public:
             before_dice_.reset();  // D-033: the last pop-up closed: show the game as it is now
             scroll_log_ = true;
         }
+        watch_round();  // D-181 (item 9)
+        watch_phase();  // D-181 (item 5)
         bot_tick();  // M39 (D-054)
         ClearBackground(Color{24, 26, 30, 255});
         if (!has_view()) {
@@ -970,7 +972,9 @@ private:
             in.state = &session_->state();
             in.step = session_->history().size();
             in.bot_sides = bot_sides_;
-            in.popup_open = dice_.active() || end_warning_.has_value();
+            // D-181 (items 5, 9): the phase notice and the round summary hold the bot too.
+            in.popup_open = dice_.active() || end_warning_.has_value() || phase_notice_.has_value() ||
+                            round_summary_.has_value();
             in.paused = watch_.paused();
             in.step_once = watch_.step_requested();
             std::optional<ai::BotChoice> c = driver_.tick(GetTime(), in);
@@ -979,6 +983,130 @@ private:
             watch_.delivered();
             if (!submit_bot(*c)) return;
         }
+    }
+
+    // D-181 (item 5): against one bot, a notice at the start of each of its phases (the setting on). Checked each frame:
+    // the (battle round, turn, phase) seen last; a new one in the bot's turn raises the notice.
+    void watch_phase() {
+        if (mode_ != Mode::Play || !session_ || watching() || !(bot_sides_[0] || bot_sides_[1])) return;
+        const core::GameState& gs = session_->state();
+        const core::Phase phase = core::phase_of(gs.flow.stage);
+        const std::tuple<int, int, int> key{gs.flow.battle_round, gs.flow.turn_in_round, static_cast<int>(phase)};
+        if (key == phase_seen_) return;
+        phase_seen_ = key;
+        if (!settings_.phase_notices || phase == core::Phase::None || gs.result) return;
+        const core::Side turn = core::turn_side(gs);
+        if (!bot_sides_[core::side_index(turn)]) return;
+        phase_notice_ = phase_notice(gs, turn);
+    }
+
+    // D-181 (item 9): the end-of-battle-round summary: a snapshot at each battle round's start, and once the next round
+    // starts (or the battle ends), what changed. Not while watching bot vs bot. Undo back into an earlier round starts
+    // the snapshot again.
+    void watch_round() {
+        if (mode_ != Mode::Play || !session_ || watching()) return;
+        const core::GameState& gs = session_->state();
+        const int round = gs.flow.battle_round;
+        if (round < 1) return;
+        if (!round_start_ || round < round_start_->battle_round || round_start_generation_ != generation_) {
+            if (round_start_generation_ != generation_) {
+                round_summary_.reset();
+                round_summary_shown_for_end_ = false;
+            }
+            round_start_ = round_snapshot(gs);
+            round_start_generation_ = generation_;
+            return;
+        }
+        const bool ended = gs.result.has_value() && !round_summary_shown_for_end_;
+        if (round > round_start_->battle_round || ended) {
+            round_summary_ = round_summary(*round_start_, gs);
+            if (ended) round_summary_shown_for_end_ = true;
+            round_start_ = round_snapshot(gs);
+        }
+    }
+
+    void draw_round_summary() {
+        if (!round_summary_) return;
+        const RoundSummary& r = *round_summary_;
+        const Rectangle area = board_area();
+        const float em = ImGui::GetFontSize();
+        ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.35f), ImGuiCond_Always,
+                                ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSize(ImVec2(em * 30.0f, 0.0f));
+        ImGui::SetNextWindowFocus();
+        ImGui::Begin("##round_summary", nullptr,
+                     ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
+                         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
+        ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
+        ImGui::Text("End of battle round %d", r.battle_round);
+        ImGui::PopFont();
+        if (ImGui::BeginTable("##round", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
+            ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, em * 7.0f);
+            ImGui::TableSetupColumn("A");
+            ImGui::TableSetupColumn("B");
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            for (const core::Side side : {core::Side::A, core::Side::B}) {
+                ImGui::TableNextColumn();
+                ImGui::TextColored(to_imvec(side_color(side)), "%s", state().side(side).name.c_str());
+            }
+            const auto list = [](const std::vector<std::string>& items) {
+                std::string text;
+                for (const std::string& t : items) text += (text.empty() ? "" : ", ") + t;
+                return text.empty() ? std::string("none") : text;
+            };
+            const auto row = [&](const char* label, const auto& cell) {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::TextDisabled("%s", label);
+                for (std::size_t i = 0; i < 2; ++i) {
+                    ImGui::TableNextColumn();
+                    ImGui::PushTextWrapPos(0.0f);
+                    ImGui::TextUnformatted(cell(i).c_str());
+                    ImGui::PopTextWrapPos();
+                }
+            };
+            if (r.has_vp) {
+                row("VP scored", [&](std::size_t i) {
+                    return "+" + std::to_string(r.vp_scored[i]) + " (" + std::to_string(r.vp_total[i]) + " in all)";
+                });
+                row("Objectives held", [&](std::size_t i) { return list(r.objectives_held[i]); });
+            }
+            row("Units lost", [&](std::size_t i) { return list(r.units_lost[i]); });
+            ImGui::EndTable();
+        }
+        const bool ok = ImGui::Button("OK", ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f)) ||
+                        ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+        ImGui::End();
+        if (ok) round_summary_.reset();
+    }
+
+    void draw_phase_notice() {
+        if (!phase_notice_) return;
+        const Rectangle area = board_area();
+        const float em = ImGui::GetFontSize();
+        ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.3f), ImGuiCond_Always,
+                                ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSize(ImVec2(em * 26.0f, 0.0f));
+        ImGui::SetNextWindowFocus();
+        ImGui::Begin("##phase_notice", nullptr,
+                     ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
+                         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
+        ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(to_imvec(side_color(core::turn_side(state()))), "%s", phase_notice_->title.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::PopFont();
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(phase_notice_->body.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::Spacing();
+        bool keep = settings_.phase_notices;
+        if (ImGui::Checkbox("Show this at the start of each of the bot's phases", &keep)) settings_.phase_notices = keep;
+        const bool ok = ImGui::Button("OK", ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f)) ||
+                        ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+        ImGui::End();
+        if (ok) phase_notice_.reset();
     }
 
     // M48 (D-059): the dice card showing, if any, and whether a bot rolls it.
@@ -1480,12 +1608,12 @@ private:
             // moment of the roll (an earlier roll's moment if pop-ups were already showing).
             // D-158: with the pop-ups off, a bot's cards still show while its dice are waited on.
             const bool bot_cards_waited = settings_.wait_on_bot_dice && !watching();
-            std::vector<DiceCard> cards = settings_.show_dice || bot_cards_waited
-                                              ? dice_cards(session_->state(), session_->log(), dice_seen_)
-                                              : std::vector<DiceCard>{};
+            // D-181 (item 6): an attack that scored nothing has no wound or save cards. D-181 (item 21): a human's test
+            // (pass or fail) shows even with the pop-ups off.
+            std::vector<DiceCard> cards = drop_empty_steps(dice_cards(session_->state(), session_->log(), dice_seen_));
             std::erase_if(cards, [&](const DiceCard& card) {
-                return !dice_card_shown(settings_.show_dice, bot_sides_[core::side_index(card.roller)],
-                                        bot_cards_waited);
+                const bool bot = bot_sides_[core::side_index(card.roller)];
+                return !dice_card_shown(settings_.show_dice, bot, bot_cards_waited) && !(card.verdict && !bot);
             });
             // D-159: the attack this action started, drawn while its dice show (it may be over already).
             attack_hold_.capture(attack_view_of_events(dice_.active() && before_dice_ ? *before_dice_ : before,
@@ -1984,6 +2112,16 @@ private:
         return target_refusal_text(state(), plan->unit(), plan->type(), target);
     }
 
+    // D-181 (item 15): in its player's Shoot decision, why a friendly unit can't shoot (cached per step: it tries each
+    // weapon at each enemy unit). Not while picking a target.
+    std::optional<std::string> cant_shoot_text(core::UnitId unit) {
+        if (!session_ || board_.picking_target() || board_.picking_effect()) return std::nullopt;
+        const std::tuple<std::uint32_t, std::size_t, std::uint64_t> key{unit.v, session_->history().size(), generation_};
+        if (cant_shoot_cache_ && cant_shoot_cache_->first == key) return cant_shoot_cache_->second;
+        cant_shoot_cache_ = std::pair{key, shooter_refusal_text(state(), unit)};
+        return cant_shoot_cache_->second;
+    }
+
     void draw_tooltip(const HoveredModel& h) {
         const core::Model& m = *h.model;
         ImGui::BeginTooltip();
@@ -2017,7 +2155,13 @@ private:
         if (const std::optional<std::string> refused = refused_target_text(h.unit->id)) {  // M88
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
             ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "%s: %s",
-                               board_.picking_effect() ? "Can't be picked" : "Can't be targeted", refused->c_str());
+                               board_.picking_effect() ? "Can't be picked" : "Can't be targeted",
+                               plain_text(*refused).c_str());  // D-181: no rule codes
+            ImGui::PopTextWrapPos();
+        }
+        if (const std::optional<std::string> cant = cant_shoot_text(h.unit->id)) {  // D-181 (item 15)
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+            ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "Can't shoot: %s", plain_text(*cant).c_str());
             ImGui::PopTextWrapPos();
         }
         ImGui::TextDisabled("Right-click: datasheet");
@@ -2287,6 +2431,7 @@ private:
                 draw_base_outline(camera_, now->pose(), 0.0f, 1.5f * s, YELLOW);
             }
         }
+        if (deploy_drag_ && deploy_drag_->can_turn) draw_turn_hint(GetMousePosition());  // D-181 (item 19)
         // The "Move unit" handle (as in a move), at the block's centre.
         const Vector2 h = camera_.to_screen(shown->centre());
         DrawPoly(h, 4, kHandlePx * s, 45.0f, Color{255, 220, 80, 230});
@@ -2342,6 +2487,20 @@ private:
         ImGui::EndTooltip();
     }
 
+    // D-181 (item 19): while a model that can turn (an oval base, or a whole unit's block) is dragged, how to turn it, just
+    // under the ruler by the cursor.
+    void draw_turn_hint(Vector2 at) {
+        const float s = ui_scale();
+        const char* text = "Q / E or Shift+wheel: turn";
+        const int size = static_cast<int>(kRulerText * 0.9f * s);
+        const int w = MeasureText(text, size);
+        const float x = at.x + 14.0f * s;
+        const float y = at.y + 4.0f * s;
+        DrawRectangleRec(Rectangle{x - 3.0f * s, y - 2.0f * s, static_cast<float>(w) + 6.0f * s, static_cast<float>(size) + 4.0f * s},
+                         Color{15, 15, 20, 200});
+        DrawText(text, static_cast<int>(x), static_cast<int>(y), size, Color{255, 225, 120, 255});
+    }
+
     void draw_ruler(Vector2 at, const std::optional<Ruler>& r) {
         if (!r) return;
         char text[96];
@@ -2369,6 +2528,28 @@ private:
         const std::optional<AttackView>& view = attack_hold_.view();
         if (!view) return;
         const float s = ui_scale();
+        // D-181 (item 11): the attacking unit and its targets highlighted while the dice roll: a ring round each model,
+        // the attacker's in its side's colour and the targets' in a pulsing orange.
+        {
+            const core::GameState& gs = state();
+            const float pulse = 0.65f + 0.35f * std::sin(static_cast<float>(GetTime()) * 5.0f);
+            const auto ring = [&](core::UnitId id, Color colour) {
+                if (const core::Unit* u = gs.find_unit(id)) {
+                    for (const core::Model& m : u->models) {
+                        draw_base_outline(camera_, core::pose_of(m), 5.0f * s, 3.0f * s, colour);
+                    }
+                }
+            };
+            const Rgb side = side_rgb(view->side);
+            ring(view->attacker, Color{side.r, side.g, side.b, 230});
+            std::vector<core::UnitId> targets;
+            for (const AttackLine& l : view->lines) {
+                if (std::find(targets.begin(), targets.end(), l.target) == targets.end()) targets.push_back(l.target);
+            }
+            for (const core::UnitId t : targets) {
+                ring(t, Color{255, 150, 40, static_cast<unsigned char>(255.0f * pulse)});
+            }
+        }
         for (const AttackLine& l : view->lines) {
             const Rgb c = view->weapons[static_cast<std::size_t>(l.weapon)].colour;
             const auto alpha = static_cast<unsigned char>(l.state == AttackLineState::Now       ? 255
@@ -2653,6 +2834,7 @@ private:
                     if (drag_->can_turn) draw_base_outline(camera_, ghost_pose, 0.0f, 1.5f * ui_scale(), YELLOW);
                     draw_ruler(cursor, ruler(gs, m->id, drag_->drop,
                                              drag_->can_turn ? std::optional<float>(drag_->facing) : std::nullopt));
+                    if (drag_->can_turn) draw_turn_hint(cursor);  // D-181 (item 19)
                     if (drag_->fixed) {
                         draw_base_outline(camera_, core::BasePose{target, m->base, ghost_pose.facing_deg}, 0.0f, 1.0f,
                                           kFixCue);
@@ -2843,6 +3025,12 @@ private:
         if (has_view()) draw_datasheets();  // D-034
         if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
         if (has_view() && !notice_open_) draw_decision_cards();  // M153 (D-155)
+        // D-181 (item 4): the roll box goes beside the board.
+        if (has_view()) {
+            const Vector2 a = camera_.to_screen(0.0f, 0.0f);
+            const Vector2 b = camera_.to_screen(state().battlefield.width_mm, state().battlefield.depth_mm);
+            dice_.set_board(Rectangle{std::min(a.x, b.x), std::min(a.y, b.y), std::abs(b.x - a.x), std::abs(b.y - a.y)});
+        }
         // D-033: the dice pop-up, over everything else.
         if (has_view() && mode_ == Mode::Play) {
             // D-096 (M95): the rolled card of a roll a human's window waits after carries the window's buttons.
@@ -2895,6 +3083,11 @@ private:
         if (mode_ == Mode::Play) {
             draw_end_warning();  // D-038
             draw_victory();
+            if (!dice_.active() && round_summary_) {
+                draw_round_summary();  // D-181 (item 9): before the next round's first notice
+            } else if (!dice_.active()) {
+                draw_phase_notice();  // D-181 (item 5): after the last card of the phase before
+            }
         }
     }
 
@@ -2964,7 +3157,7 @@ private:
         ImGui::AlignTextToFramePadding();
         ImGui::TextDisabled("Step:");
         ImGui::SameLine();
-        ImGui::TextUnformatted(t.step.c_str());
+        ImGui::TextUnformatted(plain_text(t.step).c_str());  // D-181: no rule code
         if (t.waiting_for) {
             ImGui::SameLine(0.0f, gap);
             const std::string waiting = "Waiting for " + side_name(*t.waiting_for);
@@ -3473,7 +3666,7 @@ private:
         chip(tag.c_str(), to_imvec(side_color(card.roller)));
         ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.6f);
         ImGui::AlignTextToFramePadding();
-        ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s (%s)", card.title.c_str(), card.rule.c_str());
+        ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(card.title).c_str());  // D-181: no rule code
         ImGui::PopFont();
         // M48 (D-059): against one bot, its Step / speed row stays while its dice show (the same row as in
         // draw_bot_thinking), so it doesn't vanish and come back. In bot vs bot it is on the watch bar.
@@ -3485,7 +3678,7 @@ private:
                                                         : "The bot rolls its own dice.")
                           : card.card_draw       ? "Draw the card in the pop-up."  // D-158
                                                  : "Roll the dice in the pop-up.";
-        const std::string hint = (card.purpose.empty() ? std::string() : card.purpose + ". ") + how;
+        const std::string hint = plain_text((card.purpose.empty() ? std::string() : card.purpose + ". ") + how);
         ImGui::TextWrapped("%s", hint.c_str());
     }
 
@@ -3541,6 +3734,13 @@ private:
                 deploy_drag_.reset();
                 if (std::optional<DeployPlan> p = DeployPlan::start(session_->state(), unit)) deploy_plan_ = std::move(p);
                 reasons_.clear();
+                break;
+            case DecisionPanel::DeployRequest::Ranks:  // D-181 (item 2)
+                if (deploy_plan_) {
+                    deploy_drag_.reset();
+                    const bool front_is_north = deploy_plan_->centre().y < state().battlefield.depth_mm * 0.5f;
+                    deploy_plan_->arrange_in_ranks(panel_.deploy_ranks(), 0.25f * core::MM_PER_INCH, front_is_north);
+                }
                 break;
             case DecisionPanel::DeployRequest::Back:  // M110 (D-112): back to the decision (the unit stays in reserves)
                 deploy_drag_.reset();
@@ -3832,6 +4032,18 @@ private:
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
+    // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
+    std::tuple<int, int, int> phase_seen_{-1, -1, -1};
+    std::optional<PhaseNotice> phase_notice_;
+    // D-181 (item 9): the snapshot at the current battle round's start, the summary showing, and whether the battle's
+    // end has had its summary.
+    std::optional<RoundSnapshot> round_start_;
+    std::uint64_t round_start_generation_ = 0;
+    std::optional<RoundSummary> round_summary_;
+    bool round_summary_shown_for_end_ = false;
+    // D-181 (item 15): the hovered friendly unit's reason it can't shoot, by (unit, steps taken, game).
+    std::optional<std::pair<std::tuple<std::uint32_t, std::size_t, std::uint64_t>, std::optional<std::string>>>
+        cant_shoot_cache_;
     // D-160: the hovered target's best weapon line, by (target, steps taken).
     // D-160: the target, the attacker, its shooting type (-1 when fighting), the history's length and the session.
     using BestWeaponKey = std::tuple<std::uint32_t, std::uint32_t, int, std::size_t, std::uint64_t>;

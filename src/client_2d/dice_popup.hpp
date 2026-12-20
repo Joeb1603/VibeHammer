@@ -36,12 +36,22 @@ struct DicePace {
     bool wait_for_continue = false;
 };
 
+// D-181 (item 4): where the roll box is: beside the board (the board's rectangle on screen, set each frame), or where
+// the player dragged it.
+struct CardPlacement {
+    Rectangle board{0.0f, 0.0f, 0.0f, 0.0f};
+    std::optional<ImVec2> moved;  // set once the player drags the box; kept for the rest of the run
+    ImVec2 placed{0.0f, 0.0f};    // where it was put this frame
+};
+
 // D-096 (M95): how a human's pre-roll card with Insane Bravery's window before it was answered.
 enum class WindowPromptChoice { None, Roll, Stratagem };
 
 class DicePopup {
 public:
     void push(std::vector<DiceCard> cards);
+    // D-181 (item 4): the board's rectangle on screen this frame (the box goes beside it).
+    void set_board(Rectangle board) { placement_.board = board; }
     void clear();
     [[nodiscard]] bool active() const noexcept { return !queue_.empty(); }
     // Show the current card's faces at once (the --dice 2 screenshot flag).
@@ -84,6 +94,7 @@ private:
     void next();
 
     std::deque<DiceCard> queue_;
+    CardPlacement placement_;
     int shown_ = 0;   // cards finished in this run of the queue (for "Roll 2 of 5")
     bool revealed_ = false;
     std::optional<double> rolling_since_;  // the tumble after Roll is pressed

@@ -13,12 +13,14 @@
 #include "core/engine/events.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/rules/stratagem_effects.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/triggered_rules.hpp"
 #include "core/state/queries.hpp"
 #include "action_text.hpp"
 #include "card_text.hpp"
+#include "datasheet_view.hpp"
 #include "event_text.hpp"
 #include "unit_style.hpp"
 
@@ -167,6 +169,141 @@ std::string attack_purpose(const core::GameState& state, const AttackContext& c)
     return text;
 }
 
+// D-181 (item 12): whether a critical hit changes anything for these attacks (Lethal Hits, Sustained Hits, a lower
+// critical threshold, Hive Predators' pool): only then does a hit card mention critical hits.
+bool critical_hits_matter(const core::AttackProfile& p) {
+    if (p.critical_hit_on < 6 || p.critical_hit_on_success < 6 || p.precision_on_critical_hit) return true;
+    for (const core::WeaponAbility& a : p.attack_time_abilities) {
+        if (std::holds_alternative<core::ability::LethalHits>(a) || std::holds_alternative<core::ability::SustainedHits>(a)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// D-181: the same for a critical wound (Devastating Wounds, Anti, a lower threshold, AP on a critical wound).
+bool critical_wounds_matter(const core::AttackProfile& p) {
+    if (p.critical_wound_on < 6 || p.critical_wound_on_success < 6 || p.critical_wound_ap) return true;
+    for (const core::WeaponAbility& a : p.attack_time_abilities) {
+        if (std::holds_alternative<core::ability::DevastatingWounds>(a) || std::holds_alternative<core::ability::Anti>(a)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string plus(int v) { return std::to_string(v) + "+"; }
+
+std::string signed_text(int v) { return (v > 0 ? "+" : "") + std::to_string(v); }
+
+// D-181 (item 12): a wound roll's working: S against T, as 05.02's table compares them.
+std::string strength_vs_toughness(int s, int t) {
+    const std::string st = "S" + std::to_string(s);
+    const std::string tt = "T" + std::to_string(t);
+    if (s >= 2 * t) return st + " is at least double " + tt + ", so each wound roll needs a 2+.";
+    if (s > t) return st + " is higher than " + tt + ", so each wound roll needs a 3+.";
+    if (s == t) return st + " is the same as " + tt + ", so each wound roll needs a 4+.";
+    if (2 * s <= t) return st + " is half " + tt + " or less, so each wound roll needs a 6+.";
+    return st + " is lower than " + tt + ", so each wound roll needs a 5+.";
+}
+
+// D-181 (item 12): the attacker's weapon line and the target's profile for an attack roll, the stats that decide the
+// roll marked, and the working. nullopt when the batch, its weapon or its target can't be found (a destroyed model).
+std::optional<Matchup> attack_matchup(const core::GameState& state, const AttackContext& c, core::RollKind roll) {
+    const core::AttackBatch* batch = current_batch(c);
+    if (batch == nullptr || batch->selections.empty() || batch->selections.front() >= c.selections.size()) return std::nullopt;
+    const core::WeaponSelection& sel = c.selections[batch->selections.front()];
+    const core::WeaponProfile* p = selection_profile(state, sel);
+    const core::Unit* target = state.find_unit(batch->target);
+    if (p == nullptr || target == nullptr || target->models.empty()) return std::nullopt;
+    const core::AttackProfile& ap = batch->profile;
+    const bool hit = roll == core::RollKind::Hit;
+    const bool wound = roll == core::RollKind::Wound;
+    const bool save = roll == core::RollKind::Save;
+    const bool damage = roll == core::RollKind::Damage;
+
+    Matchup m;
+    m.attacker.title = (c.attacker ? unit_name(state, *c.attacker) + ": " : std::string()) + p->name;
+    const bool melee = p->kind == core::WeaponKind::Melee;
+    m.attacker.stats.push_back({"A", core::to_string(p->attacks), false});
+    m.attacker.stats.push_back({melee ? "WS" : "BS", p->skill ? plus(*p->skill) : std::string("N/A"), hit});
+    m.attacker.stats.push_back({"S", std::to_string(ap.strength), wound});
+    m.attacker.stats.push_back({"AP", std::to_string(ap.armour_penetration), save});
+    m.attacker.stats.push_back({"D", core::to_string(ap.damage), damage});
+    for (const core::WeaponAbility& a : p->abilities) {
+        m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(a);
+    }
+
+    // The target's profile: the first group in allocation order when known (its Sv, InSv and W), else its first model.
+    const core::Model& first = target->models.front();
+    const int toughness = core::target_toughness(state, *target);
+    std::optional<int> sv;
+    std::optional<int> inv;
+    int w = 0;
+    if (!c.groups.empty() && batch->target == target->id) {
+        sv = c.groups.front().save;
+        inv = c.groups.front().invuln_save;
+        w = c.groups.front().wounds;
+    } else {
+        const core::Modified s = core::model_save(state, *target, first, p->kind);
+        const core::Modified i = core::model_invuln_save(state, *target, first, p->kind);
+        if (!s.none) sv = s.value;
+        if (!i.none) inv = i.value;
+        w = core::model_wounds(*target, first).value;
+    }
+    m.target.title = unit_name(state, target->id);
+    m.target.stats.push_back({"T", std::to_string(toughness), wound});
+    m.target.stats.push_back({"Sv", sv ? plus(*sv) : std::string("-"), save});
+    if (inv) m.target.stats.push_back({"InSv", plus(*inv), save});
+    m.target.stats.push_back({"W", std::to_string(w), damage});
+
+    if (hit) {
+        if (!ap.skill) {
+            m.working = "Torrent: every attack hits automatically, so nothing is rolled.";
+        } else if (ap.snap_shooting) {
+            m.working = "Snap shooting: only a roll of " + plus(ap.snap_hits_on.value_or(6)) + " hits, whatever the " +
+                        (melee ? "WS" : "BS") + ".";
+        } else {
+            const int skill = *ap.skill;
+            const int applied = core::cap_hit_wound_modifier(ap.hit_modifier);
+            m.working = std::string(melee ? "WS " : "BS ") + plus(skill) + ": each roll of " + plus(skill) + " hits.";
+            if (p->skill && *p->skill != skill) {
+                m.working = std::string(melee ? "WS " : "BS ") + plus(*p->skill) + " is worsened to " + plus(skill) +
+                            " (the target has the benefit of cover): each roll of " + plus(skill) + " hits.";
+            }
+            if (applied != 0) {
+                m.working += " With " + signed_text(applied) + " to the roll, a " + plus(std::clamp(skill - applied, 2, 6)) +
+                             " hits.";
+            }
+            m.working += " A 1 always fails.";
+        }
+    } else if (wound) {
+        m.working = strength_vs_toughness(ap.strength, toughness);
+        const int applied = core::cap_hit_wound_modifier(ap.wound_modifier);
+        if (applied != 0) m.working += " With " + signed_text(applied) + " to the roll.";
+    } else if (save) {
+        const int ap_value = ap.armour_penetration;
+        if (sv) {
+            const int armour = std::max(2, *sv - ap_value);
+            m.working = ap_value == 0 ? "Sv " + plus(*sv) + " and AP 0, so each save needs a " + plus(armour) + "."
+                                      : "Sv " + plus(*sv) + " worsened by AP " + std::to_string(ap_value) +
+                                            ", so each save needs a " + plus(armour) + ".";
+            if (inv && *inv < armour) {
+                m.working += " The invulnerable save " + plus(*inv) + " ignores AP and is better, so it is used.";
+            }
+        } else if (inv) {
+            m.working = "No armour save; the invulnerable save " + plus(*inv) + " is used.";
+        } else {
+            m.working = "No save.";
+        }
+        if (sv || inv) m.working += " A 1 always fails.";
+    } else if (damage) {
+        m.working = "Each attack that gets through does " + core::to_string(ap.damage) + " damage; a model with W" +
+                    std::to_string(w) + " is destroyed once it has lost them all, and extra damage is lost.";
+    }
+    return m;
+}
+
 // What the batch's hit rolls need (05.01).
 std::string hit_need(const AttackContext& c) {
     const core::AttackBatch* batch = current_batch(c);
@@ -180,16 +317,26 @@ std::string hit_need(const AttackContext& c) {
     const int applied = core::cap_hit_wound_modifier(net);
     if (applied != 0) {
         need += " (modifier " + std::string(applied > 0 ? "+" : "") + std::to_string(applied);
-        if (applied != net) need += ", capped from " + std::to_string(net) + ", D-011";
+        // D-181 (item 12): what that makes the roll needed (an unmodified 1 always fails, a 6 always hits).
+        need += ", so a " + std::to_string(std::clamp(*batch->profile.skill - applied, 2, 6)) + "+ hits";
+        if (applied != net) need += "; capped from " + std::to_string(net) + ", D-011";
         need += ")";
     }
-    return need + "; an unmodified 6 is a critical hit";
+    // D-181 (item 12): critical hits are mentioned only when they change something for these attacks.
+    return critical_hits_matter(batch->profile) ? need + "; an unmodified " + plus(batch->profile.critical_hit_on) +
+                                                       " is a critical hit"
+                                                 : need;
 }
 
 // What the batch's wound rolls need (05.02), given the required result.
 std::string wound_need(const AttackContext& c, int required) {
-    std::string need = "Need " + std::to_string(required) + "+ to wound; an unmodified 6 is a critical wound";
-    if (const core::AttackBatch* batch = current_batch(c); batch != nullptr && core::twin_linked(batch->profile)) {
+    std::string need = "Need " + std::to_string(required) + "+ to wound";
+    const core::AttackBatch* batch = current_batch(c);
+    // D-181 (item 12): critical wounds only when they change something.
+    if (batch == nullptr || critical_wounds_matter(batch->profile)) {
+        need += "; an unmodified " + plus(batch != nullptr ? batch->profile.critical_wound_on : 6) + " is a critical wound";
+    }
+    if (batch != nullptr && core::twin_linked(batch->profile)) {
         need += "; [TWIN-LINKED]: the attacker may re-roll any of them (24.38)";
     }
     return need;
@@ -204,10 +351,15 @@ std::string damage_need(const AttackContext& c) {
 }
 
 // Who saves against whom (05.03), and what the save rolls need against the first group in allocation order.
+// D-181 (item 5): why the defender is rolling: "Genestealers 8 are shooting Havocs (Rending claws): roll Havocs' saves".
 std::string save_purpose(const core::GameState& state, const AttackContext& c, core::UnitId target) {
-    std::string purpose = unit_name(state, target) + " saving";
-    if (c.attacker) purpose += " against " + unit_name(state, *c.attacker);
-    return purpose;
+    const std::string name = unit_name(state, target);
+    if (!c.attacker) return name + " saving";
+    std::string purpose = unit_name(state, *c.attacker) + (c.melee ? " is fighting " : " is shooting ") + name;
+    if (const core::AttackBatch* batch = current_batch(c)) {
+        if (const std::string weapon = weapon_name(state, c, *batch); !weapon.empty()) purpose += " (" + weapon + ")";
+    }
+    return purpose + ": roll the saves for " + name;
 }
 
 int armour_penetration(const AttackContext& c) {
@@ -237,24 +389,60 @@ void identify(DiceCard& card, core::RollKind roll, std::optional<core::UnitId> u
     if (unit) card.unit = *unit;
 }
 
+// D-181 (item 13): the text of a rule by name, for a re-roll's card: the first unit ability of that name in the game
+// (a datasheet's or an army rule's text as the datasheet carries it); empty when none has it.
+std::string rule_text_of(const core::GameState& state, const std::string& name) {
+    for (const core::Unit& u : state.units) {
+        for (const core::AbilityText& a : u.abilities) {
+            if (a.name == name) return clean_ability_text(a.text);
+        }
+    }
+    return "";
+}
+
+// D-181 (item 13): "a 1 became a 5, a 1 became a 2" (no die indices: they read as values).
+std::string became(const std::vector<int>& before, const std::vector<int>& after, const std::vector<std::size_t>& dice,
+                   bool set) {
+    std::string text;
+    for (const std::size_t d : dice) {
+        if (d >= before.size() || d >= after.size()) continue;
+        text += (text.empty() ? "" : ", ") + std::string("a ") + std::to_string(before[d]) + (set ? " was set to a " : " became a ") +
+                std::to_string(after[d]);
+    }
+    return text;
+}
+
+// D-181 (item 13): the re-rolled dice on their own, before and after, from the whole roll's new faces.
+void mark_rerolled_dice(DiceCard& card, const std::vector<int>& before, const std::vector<std::size_t>& dice) {
+    for (const std::size_t d : dice) {
+        if (d >= card.dice.size()) continue;
+        card.dice[d].rerolled = true;
+        DieFace old = card.dice[d];
+        old.value = d < before.size() ? before[d] : 0;
+        old.pass = false;  // it is re-rolled because it failed (or the player wanted it again)
+        old.critical = false;
+        old.rerolled = false;
+        card.rerolled_from.push_back(old);
+        card.rerolled_to.push_back(card.dice[d]);
+    }
+}
+
 // D-096: the card of a Command Re-roll (15.02): the roll's own card built from its new dice, the re-rolled die (each
 // die of a charge roll, re-rolled in full) marked, with its old and new faces.
 // M147 (D-149): the card of a record's re-roll or roll change: the roll's own card from its new dice, the dice changed
 // marked.
-void mark_rule_change(DiceCard& card, const core::event::RollChangedByRule& e) {
+void mark_rule_change(const core::GameState& state, DiceCard& card, const core::event::RollChangedByRule& e) {
     std::string rules;
     for (const std::string& r : e.rules) rules += (rules.empty() ? "" : ", ") + r;
     card.title = (rules.empty() ? std::string("A rule") : rules) + ": " + card.title;
     card.rule = e.set_to ? "01.05.08" : "01.05.02";
-    std::string change;
-    for (const std::size_t d : e.dice) {
-        if (d < card.dice.size()) card.dice[d].rerolled = true;
-        if (d < e.before.size() && d < e.after.size()) {
-            change += (change.empty() ? "" : ", ") + std::string("die ") + std::to_string(d + 1) + ": " +
-                      std::to_string(e.before[d]) + " -> " + std::to_string(e.after[d]);
-        }
+    if (e.rules.size() == 1) card.rule_text = rule_text_of(state, e.rules.front());
+    mark_rerolled_dice(card, e.before, e.dice);
+    const std::string change = became(e.before, e.after, e.dice, e.set_to.has_value());
+    if (!change.empty()) {
+        card.result = (e.set_to ? "Set " : "Re-rolled ") + plural(static_cast<int>(e.dice.size()), "die", "dice") + ": " +
+                      change + ". " + card.result;
     }
-    if (!change.empty()) card.result = (e.set_to ? "Set " : "Re-rolled ") + change + ". " + card.result;
 }
 
 void mark_reroll(DiceCard& card, const core::event::DiceRerolled& e) {
@@ -267,14 +455,13 @@ void mark_reroll(DiceCard& card, const core::event::DiceRerolled& e) {
         return text;
     };
     if (e.die) {
-        if (*e.die < card.dice.size()) card.dice[*e.die].rerolled = true;
-        if (*e.die < e.before.size() && *e.die < e.after.size()) {
-            change = "Re-rolled die " + std::to_string(*e.die + 1) + ": " + std::to_string(e.before[*e.die]) + " -> " +
-                     std::to_string(e.after[*e.die]);
-        }
+        mark_rerolled_dice(card, e.before, {*e.die});
+        change = "Re-rolled 1 die: " + became(e.before, e.after, {*e.die}, false);
     } else {
-        for (DieFace& d : card.dice) d.rerolled = true;
-        change = "Re-rolled: " + faces(e.before) + " -> " + faces(e.after);
+        std::vector<std::size_t> all;
+        for (std::size_t d = 0; d < card.dice.size(); ++d) all.push_back(d);
+        mark_rerolled_dice(card, e.before, all);
+        change = "Re-rolled the whole roll: " + faces(e.before) + " became " + faces(e.after);
     }
     if (!change.empty()) card.result = change + ". " + card.result;
 }
@@ -284,6 +471,7 @@ DiceCard hit_card(const core::GameState& state, const AttackContext& c, const co
     if (c.attacker) card.roller = side_of(state, *c.attacker, core::Side::A);
     identify(card, core::RollKind::Hit, c.attacker);
     card.need = hit_need(c);
+    card.matchup = attack_matchup(state, c, core::RollKind::Hit);  // D-181 (item 12)
     int hits = 0;
     int criticals = 0;
     for (const core::HitRoll& r : rolls.rolls) {
@@ -298,6 +486,7 @@ DiceCard hit_card(const core::GameState& state, const AttackContext& c, const co
     hits += rolls.sustained_hits;  // 24.36: hits without a die of their own
     card.result = plural(hits, "hit", "hits");
     if (criticals > 0) card.result += " (" + std::to_string(criticals) + " critical)";
+    if (hits == 0) card.result += ", so there is nothing to wound or save";  // D-181 (item 6)
     if (rolls.sustained_hits > 0) {
         card.result += ", " + std::to_string(rolls.sustained_hits) + " of them from Sustained Hits";
         card.need += "; Sustained Hits: each critical hit scores extra hits";
@@ -311,6 +500,7 @@ DiceCard wound_card(const core::GameState& state, const AttackContext& c, const 
     identify(card, core::RollKind::Wound, c.attacker);
     card.need = wound_need(c, rolls.required);
     card.notes = record_lines(state, c, AttackRoll::Wound);  // M153 (D-155)
+    card.matchup = attack_matchup(state, c, core::RollKind::Wound);  // D-181 (item 12)
     int wounds = 0;
     int criticals = 0;
     for (const core::WoundRoll& r : rolls.rolls) {
@@ -359,21 +549,36 @@ DiceCard reroll_card(const core::GameState& state, const AttackContext& c, const
         d.critical = r.after.outcome == core::WoundOutcome::CriticalWound;
         d.pass = r.after.outcome != core::WoundOutcome::Fail;
         card.dice.push_back(d);
-        const std::string die = "die " + std::to_string(r.index + 1);
-        before += (before.empty() ? "" : ", ") + die + " (a " + std::to_string(r.before.unmodified) + ")";
-        after += (after.empty() ? "" : ", ") + die + ": " + std::to_string(r.before.unmodified) + " -> " +
+        // D-181 (item 13): the re-rolled dice on their own, no die indices.
+        card.rerolled_from.push_back(DieFace{r.before.unmodified, false, false, false});
+        card.rerolled_to.push_back(d);
+        before += (before.empty() ? "" : ", ") + std::string("a ") + std::to_string(r.before.unmodified);
+        after += (after.empty() ? "" : ", ") + std::string("a ") + std::to_string(r.before.unmodified) + " became a " +
                  std::to_string(r.after.unmodified) + " (" + outcome(r.after) + ")";
     }
     card.notes.push_back(EffectLine{"Re-rolling " + before, EffectKind::Info});
-    card.result = after + ". Now " + plural(e.rolls.wounds(), "wound", "wounds");
+    card.result = "Re-rolled " + plural(static_cast<int>(e.rerolls.size()), "die", "dice") + ": " + after + ". Now " +
+                  plural(e.rolls.wounds(), "wound", "wounds");
     if (e.rolls.critical_wounds() > 0) card.result += " (" + std::to_string(e.rolls.critical_wounds()) + " critical)";
     card.result += " from " + plural(static_cast<int>(e.rolls.rolls.size()), "wound roll", "wound rolls");
-    card.result[0] = static_cast<char>(card.result[0] - 'a' + 'A');  // "Die 2: ..."
     return card;
 }
 
 constexpr const char* kRandomANeed =
-    "Random A: rolled for each model and weapon (D-069); [BLAST] and [RAPID FIRE] dice are added after the roll";
+    "The number of attacks is random: one roll for each model's weapon; Blast and Rapid Fire bonuses are added after "
+    "the roll";
+
+// D-181 (item 18): a random characteristic's roll in plain words: "D6+3: rolled a 3, so 6" ("D3: rolled a 5, which
+// counts as 3, so 3").
+std::string roll_words(const core::DiceExpr& expr, const core::CharacteristicRoll& roll) {
+    std::string faces;
+    for (std::size_t i = 0; i < roll.dice.size(); ++i) {
+        const int face = roll.dice[i];
+        faces += (i == 0 ? "" : (i + 1 == roll.dice.size() ? " and " : ", ")) + std::string("a ") + std::to_string(face);
+        if (expr.sides == 3) faces += " (which counts as " + std::to_string((face + 1) / 2) + ")";
+    }
+    return core::to_string(expr) + ": rolled " + faces + ", so " + std::to_string(roll.value);
+}
 
 // D-069 (04.03): the bonus dice a selection's random A gets after its roll, named by the abilities that give them.
 std::string bonus_text(const core::GameState& state, const AttackContext& c, const core::AttackDiceRoll& r) {
@@ -392,7 +597,11 @@ std::string bonus_text(const core::GameState& state, const AttackContext& c, con
             }
         }
     }
-    return ", +" + std::to_string(r.bonus) + (names.empty() ? std::string() : " " + names) + " = " +
+    // D-181 (item 18): "Blast +2, so 9."
+    std::string why = names;
+    if (why == "[BLAST]") why = "Blast (+1 for every 5 models in the target)";
+    if (why == "[RAPID FIRE]") why = "Rapid Fire (the target is within half range)";
+    return ". " + (why.empty() ? std::string("Bonus") : why) + " +" + std::to_string(r.bonus) + ", so " +
            std::to_string(r.total());
 }
 
@@ -403,17 +612,16 @@ DiceCard attack_dice_card(const core::GameState& state, const AttackContext& c, 
     identify(card, core::RollKind::RandomAttacks, c.attacker);
     card.need = kRandomANeed;
     const core::AttackBatch* batch = current_batch(c);
-    const std::string weapon = batch != nullptr ? weapon_name(state, c, *batch) : std::string();
     std::string result;
     for (const core::AttackDiceRoll& r : e.rolls) {
         for (const int face : r.roll.dice) card.dice.push_back(DieFace{face, true, false, true});
-        std::string line = e.rolls.size() > 1 ? "Model " + std::to_string(r.model.v) : weapon;
-        if (line.empty()) line = "Model " + std::to_string(r.model.v);
-        line += ": " + characteristic_roll_text(r.attacks, r.roll) + bonus_text(state, c, r);
-        result += (result.empty() ? "" : "; ") + line;
+        // D-181 (item 18): "Attacks D6+3: rolled a 3, so 6 attacks. Blast +1 ..., so 7."
+        std::string line = e.rolls.size() > 1 ? "Model " + std::to_string(r.model.v) + ": attacks " : "Attacks ";
+        line += roll_words(r.attacks, r.roll) + (r.roll.value == 1 ? " attack" : " attacks") + bonus_text(state, c, r) + ".";
+        result += (result.empty() ? "" : " ") + line;
     }
     if (e.rolls.size() > 1 || (batch != nullptr && e.attack_dice != e.rolls.front().total())) {
-        result += ". " + plural(e.attack_dice, "attack die", "attack dice") + " in all";
+        result += " " + plural(e.attack_dice, "attack", "attacks") + " in all.";
     }
     card.result = result;
     return card;
@@ -469,6 +677,7 @@ DiceCard damage_roll_card(const core::GameState& state, const AttackContext& c, 
                   side_of(state, e.attacker, core::Side::A), {}};
     identify(card, core::RollKind::Damage, e.attacker);
     card.notes = record_lines(state, c, AttackRoll::Damage);  // M153 (D-155)
+    card.matchup = attack_matchup(state, c, core::RollKind::Damage);  // D-181 (item 12)
     for (const int face : e.roll.dice) card.dice.push_back(DieFace{face, true, false, true});
     std::string line = characteristic_roll_text(e.damage, e.roll);
     line = line.substr(line.find("-> ") + 3);  // "4+1 = 5"
@@ -486,6 +695,7 @@ DiceCard save_card(const core::GameState& state, const AttackContext& c, core::U
     const core::AllocationGroup* group = c.groups.empty() ? nullptr : &c.groups.front();
     card.need = save_need(c);
     card.notes = record_lines(state, c, AttackRoll::Save);  // M153 (D-155)
+    card.matchup = attack_matchup(state, c, core::RollKind::Save);  // D-181 (item 12)
     int saved = 0;
     for (const int r : rolls) {
         DieFace d;
@@ -591,6 +801,36 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         if (show) cards.push_back(sustained_hits_card(state, c, e));
                     } else if constexpr (std::is_same_v<T, ev::MeleeAttacksRolled>) {
                         if (show) cards.push_back(melee_attacks_card(state, e));  // M102 (D-104)
+                    } else if constexpr (std::is_same_v<T, ev::RollOffRolled>) {
+                        if (!show) return;
+                        // D-181 (item 1): each side's roll-off die, then (below) who won.
+                        const bool roles = e.purpose == core::RollOffPurpose::Roles;
+                        DiceCard card{"Roll-off", std::string(roles ? "Who decides the Attacker" : "Who takes the first turn"),
+                                      "The highest roll wins; on a tie both roll again", "", "01.05.05", e.side,
+                                      {DieFace{e.roll, true, false, true}}};
+                        card.result = state.side(e.side).name + " rolled a " + std::to_string(e.roll);
+                        card.roll = core::RollKind::RollOff;
+                        cards.push_back(card);
+                    } else if constexpr (std::is_same_v<T, ev::RollOffResolved>) {
+                        if (!show) return;
+                        const bool roles = e.purpose == core::RollOffPurpose::Roles;
+                        const std::string a = state.side(core::Side::A).name;
+                        const std::string b = state.side(core::Side::B).name;
+                        DiceCard card{"Roll-off result", std::string(roles ? "Who decides the Attacker" : "Who takes the first turn"),
+                                      a + " rolled a " + std::to_string(e.rolls[0]) + ", " + b + " rolled a " +
+                                          std::to_string(e.rolls[1]) + ".",
+                                      "", "01.05.05", e.winner.value_or(core::Side::A), {}};
+                        if (e.winner) {
+                            const std::string w = state.side(*e.winner).name;
+                            card.result = w + (roles ? " won and chooses who is the Attacker." : " won and takes the first turn.");
+                            card.verdict = true;
+                            card.verdict_text = w + " wins";
+                        } else {
+                            card.result = "A tie: both roll again.";
+                            card.verdict = false;
+                            card.verdict_text = "Tie: roll again";
+                        }
+                        cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::SecondaryMissionDrawn>) {
                         if (show) cards.push_back(secondary_drawn_card(state, e));  // D-158
                     } else if constexpr (std::is_same_v<T, ev::AdvanceRolled>) {
@@ -650,6 +890,9 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         card.roll = core::RollKind::BattleShock;
                         card.unit = e.unit;
                         card.notes = battle_shock_record_lines(state, e.unit);  // M153 (D-155)
+                        card.verdict = l.success;  // D-181 (item 21)
+                        card.verdict_text = l.success ? "Passed" : (e.roll.becomes_battle_shocked ? "Failed: battle-shocked"
+                                                                                                  : "Failed");
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::BattleShockPassedAutomatically>) {
                         if (!show) return;
@@ -660,6 +903,8 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                                       side_of(state, e.unit, core::Side::A), {}};
                         card.roll = core::RollKind::BattleShock;
                         card.unit = e.unit;
+                        card.verdict = true;  // D-181 (item 21)
+                        card.verdict_text = "Passed";
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::StratagemDiceRolled>) {
                         if (!show) return;
@@ -782,6 +1027,9 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         }
                         append(card.notes, battle_shock_record_lines(state, e.unit, e.battle_shock));
                         identify(card, core::RollKind::RuleTest, e.unit);
+                        card.verdict = l.success;  // D-181 (item 21)
+                        card.verdict_text = l.success ? "Passed" : (e.becomes_battle_shocked ? "Failed: battle-shocked"
+                                                                                             : "Failed");
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::RuleDiceRolled>) {
                         if (!show) return;
@@ -824,6 +1072,10 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         for (const int face : e.dice) card.dice.push_back(DieFace{face, !d6 || face >= e.on, false, !d6});
                         card.result = d6 ? (e.success ? "Succeeds" : "Fails")
                                          : plural(e.mortal_wounds, "mortal wound", "mortal wounds");
+                        if (d6) {  // D-181 (item 21)
+                            card.verdict = e.success;
+                            card.verdict_text = e.success ? "Succeeds" : "Fails";
+                        }
                         identify(card, d6 ? core::RollKind::RuleRoll : core::RollKind::RuleMortalWounds, e.unit);
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::DiceRerolled>) {
@@ -836,7 +1088,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         // M147 (D-149): as a Command Re-roll's card.
                         const std::size_t before = cards.size();
                         std::visit([&](const auto& roll) { self(roll, self); }, e.result);
-                        if (show && cards.size() > before) mark_rule_change(cards.back(), e);
+                        if (show && cards.size() > before) mark_rule_change(state, cards.back(), e);
                     }
             };
             std::visit([&](const auto& e) { handle(e, handle); }, event);
@@ -924,21 +1176,25 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.purpose = attack_purpose(state, c);
             card.need = hit_need(c);
             card.notes = attack_notes(state, c);
+            card.matchup = attack_matchup(state, c, info->roll);  // D-181 (item 12)
             break;
         case core::RollKind::Wound:
             card.purpose = attack_purpose(state, c);
             card.need = wound_need(c, info->need.value_or(0));
             card.notes = record_lines(state, c, AttackRoll::Wound);  // M153 (D-155)
+            card.matchup = attack_matchup(state, c, info->roll);  // D-181 (item 12)
             break;
         case core::RollKind::Save:
             card.purpose = save_purpose(state, c, info->unit);
             card.need = save_need(c);
             card.notes = record_lines(state, c, AttackRoll::Save);  // M153 (D-155)
+            card.matchup = attack_matchup(state, c, info->roll);  // D-181 (item 12)
             break;
         case core::RollKind::Damage:
             card.purpose = attack_purpose(state, c);
             card.need = damage_need(c);
             card.notes = record_lines(state, c, AttackRoll::Damage);  // M153 (D-155)
+            card.matchup = attack_matchup(state, c, info->roll);  // D-181 (item 12)
             break;
         case core::RollKind::SustainedHits:  // M102 (D-104)
             card.purpose = attack_purpose(state, c);
@@ -1006,12 +1262,14 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::Reroll: {  // M147 (D-149): the records' re-rolls of 1s (app 01.05.02)
             std::string rules;
             for (const std::string& r : info->reroll_rules) rules += (rules.empty() ? "" : ", ") + r;
-            std::string dice;
-            for (const std::size_t d : info->reroll_dice) dice += (dice.empty() ? "" : ", ") + std::to_string(d + 1);
-            card.purpose = (info->rerolling ? roll_label(*info->rerolling) : std::string("The roll")) + " of " + unit +
-                           ": " + (rules.empty() ? std::string("a rule") : rules);
-            card.need = "Re-roll " + plural(info->dice, "die", "dice") + " (" + dice +
-                        "): a 1 is re-rolled, never more than once";
+            // D-181 (item 13): the rule, its text and the dice it re-rolls (their 1s shown), no die indices.
+            card.title = (rules.empty() ? std::string("A rule") : rules) + ": re-roll the 1s";
+            card.purpose = (info->rerolling ? roll_label(*info->rerolling) : std::string("The roll")) + " of " + unit;
+            card.need = std::string(info->dice == 1 ? "This die" : "These " + std::to_string(info->dice) + " dice") +
+                        " rolled a 1 and " + (info->dice == 1 ? "is" : "are") +
+                        " re-rolled. A die is never re-rolled more than once.";
+            if (info->reroll_rules.size() == 1) card.rule_text = rule_text_of(state, info->reroll_rules.front());
+            for (int i = 0; i < info->dice; ++i) card.rerolled_from.push_back(DieFace{1, false, false, false});
             break;
         }
         case core::RollKind::RuleTest:  // M148 (D-150): app 01.06.01 / 01.07.02
@@ -1082,6 +1340,110 @@ std::optional<DiceCard> window_card(const core::GameState& state, const std::vec
     std::vector<DiceCard> cards = scan(state, one, 0, c);
     if (cards.empty()) return std::nullopt;
     return cards.back();
+}
+
+RollBoxSpot roll_box_spot(float area_x, float area_y, float area_w, float board_x, float board_w, float min_w,
+                          float max_w, float margin) {
+    const float left = board_x - area_x - 2.0f * margin;
+    const float right = area_x + area_w - (board_x + board_w) - 2.0f * margin;
+    RollBoxSpot spot;
+    spot.y = area_y + margin;
+    if (std::max(left, right) >= min_w) {
+        spot.beside_board = true;
+        if (left >= right) {
+            spot.width = std::min(left, max_w);
+            spot.x = board_x - margin - spot.width;
+        } else {
+            spot.width = std::min(right, max_w);
+            spot.x = board_x + board_w + margin;
+        }
+        return spot;
+    }
+    spot.x = area_x + margin;
+    spot.width = min_w;
+    return spot;
+}
+
+std::vector<DiceCard> drop_empty_steps(std::vector<DiceCard> cards) {
+    std::erase_if(cards, [](const DiceCard& card) {
+        if (!card.dice.empty() || card.verdict) return false;
+        return (card.roll == core::RollKind::Wound && card.result == "No hits to roll for") ||
+               (card.roll == core::RollKind::Save && card.result == "No wounds to roll saves for");
+    });
+    return cards;
+}
+
+std::string plain_text(std::string_view text) {
+    // A code: "05.01", "05.04.05", "D-069". Removed: "(code)", "(code, code)", ", code" inside brackets, "[code] ", and
+    // a trailing " code" right before ")" (", D-011)").
+    const auto is_digit = [](char ch) { return ch >= '0' && ch <= '9'; };
+    const auto code_at = [&](std::string_view t, std::size_t i) -> std::size_t {  // the code's length at i, or 0
+        if (i + 5 <= t.size() && t[i] == 'D' && t[i + 1] == '-' && is_digit(t[i + 2]) && is_digit(t[i + 3]) &&
+            is_digit(t[i + 4])) {
+            return 5;
+        }
+        if (i + 5 <= t.size() && is_digit(t[i]) && is_digit(t[i + 1]) && t[i + 2] == '.' && is_digit(t[i + 3]) &&
+            is_digit(t[i + 4])) {
+            std::size_t n = 5;
+            while (i + n + 3 <= t.size() && t[i + n] == '.' && is_digit(t[i + n + 1]) && is_digit(t[i + n + 2])) n += 3;
+            if (i + n < t.size() && is_digit(t[i + n])) return 0;
+            return n;
+        }
+        return 0;
+    };
+    std::string out;
+    std::size_t i = 0;
+    // A leading citation, the engine's reason form: "10.02: ", "D-152: ", "25.04 (D-154): ".
+    if (const std::size_t n = code_at(text, 0); n > 0) {
+        std::size_t j = n;
+        if (j + 2 < text.size() && text[j] == ' ' && text[j + 1] == '(') {
+            const std::size_t m = code_at(text, j + 2);
+            j = (m > 0 && j + 2 + m < text.size() && text[j + 2 + m] == ')') ? j + 3 + m : 0;
+        }
+        if (j > 0 && j + 1 < text.size() && text[j] == ':' && text[j + 1] == ' ') i = j + 2;
+    }
+    while (i < text.size()) {
+        // "(code[, code]...)" or "[code] ": a group of codes only.
+        if (text[i] == '(' || text[i] == '[') {
+            const char close = text[i] == '(' ? ')' : ']';
+            std::size_t j = i + 1;
+            bool any = false;
+            while (true) {
+                const std::size_t n = code_at(text, j);
+                if (n == 0) break;
+                any = true;
+                j += n;
+                if (j + 1 < text.size() && (text[j] == ',' || text[j] == ';') && text[j + 1] == ' ') {
+                    j += 2;
+                    continue;
+                }
+                if (j + 4 < text.size() && text.substr(j, 5) == " and ") {
+                    j += 5;
+                    continue;
+                }
+                break;
+            }
+            if (any && j < text.size() && text[j] == close) {
+                while (!out.empty() && out.back() == ' ') out.pop_back();
+                i = j + 1;
+                if (close == ']' && i < text.size() && text[i] == ' ' && out.empty()) ++i;  // "[24.38] Wound ..."
+                continue;
+            }
+        }
+        // ", code" or "; code" or " code" right before ")" (part of a longer bracket: "(psychic, 22.03)").
+        if ((text[i] == ',' || text[i] == ';' || text[i] == ' ') && i + 1 < text.size()) {
+            std::size_t j = i + 1;
+            if (text[i] != ' ' && j < text.size() && text[j] == ' ') ++j;
+            const std::size_t n = code_at(text, j);
+            if (n > 0 && j + n < text.size() && text[j + n] == ')' && !out.empty() && out.back() != '(') {
+                i = j + n;
+                continue;
+            }
+        }
+        out += text[i];
+        ++i;
+    }
+    return out;
 }
 
 bool is_window_card(const core::GameState& state, const DiceCard& card) {

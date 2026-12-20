@@ -100,8 +100,11 @@ TEST(M147_DiceCards, AMandatoryRerollHasItsPromptButtonCardAndLogLine) {
     const std::optional<DiceCard> prompt = roll_prompt(gs, log);
     ASSERT_TRUE(prompt.has_value());
     EXPECT_NE(prompt->purpose.find("Hit rolls of "), std::string::npos) << prompt->purpose;
-    EXPECT_NE(prompt->purpose.find("d149_relentless"), std::string::npos) << prompt->purpose;
-    EXPECT_EQ(prompt->need, "Re-roll 1 die (1): a 1 is re-rolled, never more than once");
+    // D-181 (item 13): the rule names the card, and the need says which die in words, without indices.
+    EXPECT_NE(prompt->title.find("d149_relentless"), std::string::npos) << prompt->title;
+    EXPECT_EQ(prompt->need, "This die rolled a 1 and is re-rolled. A die is never re-rolled more than once.");
+    ASSERT_EQ(prompt->rerolled_from.size(), 1u);
+    EXPECT_EQ(prompt->rerolled_from[0].value, 1);
     // The re-roll: its log line and its card (the hit rolls' card again, the re-rolled die marked).
     const std::vector<GameEvent> rerolled = roll(gs, {5});
     const auto changed = events_of<event::RollChangedByRule>(rerolled);
@@ -118,7 +121,12 @@ TEST(M147_DiceCards, AMandatoryRerollHasItsPromptButtonCardAndLogLine) {
     ASSERT_FALSE(card->dice.empty());
     EXPECT_TRUE(card->dice[0].rerolled);
     EXPECT_EQ(card->dice[0].value, 5);
-    EXPECT_NE(card->result.find("Re-rolled die 1: 1 -> 5"), std::string::npos) << card->result;
+    // D-181 (item 13): the re-rolled dice on their own, in words without die indices.
+    EXPECT_NE(card->result.find("Re-rolled 1 die: a 1 became a 5"), std::string::npos) << card->result;
+    ASSERT_EQ(card->rerolled_from.size(), 1u);
+    EXPECT_EQ(card->rerolled_from[0].value, 1);
+    ASSERT_EQ(card->rerolled_to.size(), 1u);
+    EXPECT_EQ(card->rerolled_to[0].value, 5);
 }
 
 TEST(M147_Picks, ARecordsRollChangeIsAButtonPerAnswerAndNeverDeclinedByTheStratagemList) {

@@ -129,7 +129,8 @@ TEST(M63_DiceCards, TheHitCardShowsTheMinusOneCiting17_03) {
     const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
     const DiceCard* card = find_card(cards, "Hit rolls");
     ASSERT_NE(card, nullptr);
-    EXPECT_EQ(card->need, "Need 3+ to hit (modifier -1); an unmodified 6 is a critical hit");
+    // D-181 (item 12): critical hits are mentioned only when they change something (a lascannon has nothing on them).
+    EXPECT_EQ(card->need, "Need 3+ to hit (modifier -1, so a 4+ hits)");
     EXPECT_TRUE(has_line(card->notes, k17_03));
     EXPECT_FALSE(has_line(card->notes, k10_06));
     EXPECT_TRUE(std::none_of(card->notes.begin(), card->notes.end(),
@@ -149,7 +150,7 @@ TEST(M63_DiceCards, TheCapIsNotedWhenItBites) {
     const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
     const DiceCard* card = find_card(cards, "Hit rolls");
     ASSERT_NE(card, nullptr);
-    EXPECT_EQ(card->need, "Need 3+ to hit (modifier -1, capped from -2, D-011); an unmodified 6 is a critical hit");
+    EXPECT_EQ(card->need, "Need 3+ to hit (modifier -1, so a 4+ hits; capped from -2, D-011)");
     EXPECT_TRUE(has_line(card->notes, k10_06));
     EXPECT_TRUE(has_line(card->notes, k17_03));
     EXPECT_TRUE(has_line(card->notes, "Net -2 to hit, capped at -1 (D-011)"));

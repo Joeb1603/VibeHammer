@@ -65,6 +65,9 @@ struct AppSettings {
     // D-158 (playtest feedback item 1): against one bot, its dice card stays up once rolled until you press Continue,
     // even with "Show dice pop-ups" off (it then shows only the bot's cards). Missing in an older file, so on.
     bool wait_on_bot_dice = true;
+    // D-181 (item 5): against one bot, a notice at the start of each of the bot's phases saying what happens in it (and
+    // what you may be asked to roll), waiting for OK. Missing in an older file, so on.
+    bool phase_notices = true;
     float ui_scale = 1.0f;        // the user's "UI scale" (D-028), kMinUiScale..kMaxUiScale
     CustomBattleSettings custom_battle;  // M75: the army builder's last setup
 

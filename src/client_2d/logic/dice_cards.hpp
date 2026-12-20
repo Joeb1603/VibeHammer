@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/state/game_state.hpp"
@@ -22,6 +23,32 @@ struct DieFace {
     bool neutral = false;   // no pass or fail on its own (advance and charge rolls)
     bool rerolled = false;  // D-096 (M95): the die Command Re-roll replaced (15.02)
     friend bool operator==(const DieFace&, const DieFace&) = default;
+};
+
+// The clarity batch (D-181, playtest 2026-12-20 item 12): one characteristic on a matchup's line ("S", "4"); `key` marks
+// the ones that decide this roll (BS/WS for a hit roll, S and T for a wound roll, AP and Sv for a save).
+struct StatCell {
+    std::string label;
+    std::string value;
+    bool key = false;
+    friend bool operator==(const StatCell&, const StatCell&) = default;
+};
+
+// One side of a matchup: whose line it is ("Genestealers 8: Rending claws"), its characteristics and its keywords.
+struct StatBlock {
+    std::string title;
+    std::vector<StatCell> stats;
+    std::string keywords;  // the weapon's abilities, or empty
+    friend bool operator==(const StatBlock&, const StatBlock&) = default;
+};
+
+// D-181 (item 12): an attack roll's two datasheet lines side by side, the attacker's weapon and the target's profile,
+// and the working in words ("S4 is lower than T5, so each wound roll needs a 5+.").
+struct Matchup {
+    StatBlock attacker;
+    StatBlock target;
+    std::string working;
+    friend bool operator==(const Matchup&, const Matchup&) = default;
 };
 
 struct DiceCard {
@@ -43,11 +70,43 @@ struct DiceCard {
     // pre-roll card has a Draw button and no dice, and the card drawn is shown face up (its name as the result, its
     // words as the notes). The D6s that picked it stay in core (D-129) and the log.
     bool card_draw = false;
+    // D-181 (item 12): a hit, wound, save or damage roll's matchup; nullopt on every other card.
+    std::optional<Matchup> matchup{};
+    // D-181 (item 13): a re-roll's dice on their own, before the whole roll: what each re-rolled die showed, and what it
+    // shows now (empty while the re-roll waits to be made). `rule_text` is the text of the rule that re-rolls them.
+    std::vector<DieFace> rerolled_from{};
+    std::vector<DieFace> rerolled_to{};
+    std::string rule_text{};
+    // D-181 (item 21): a test's outcome (a Battle-shock or Leadership test, a rule's roll that succeeds or fails), shown
+    // in big words once the dice show; nullopt on a card that passes or fails nothing as a whole.
+    std::optional<bool> verdict{};
+    std::string verdict_text{};  // "Passed", "Battle-shocked"
 };
 
 // D-053 (M37): whether the card has dice to roll. A card with none ("No hits to roll for") is shown with its
 // result at once and an OK button, without a Roll click.
 [[nodiscard]] inline bool needs_roll(const DiceCard& card) { return !card.dice.empty(); }
+
+// D-181 (item 6): the cards as shown: a wound card with no dice and no automatic wounds, and a save card with no dice,
+// are dropped (the attack scored nothing to roll for), and the card before them says why ("0 hits, so no wound rolls").
+[[nodiscard]] std::vector<DiceCard> drop_empty_steps(std::vector<DiceCard> cards);
+
+// D-181 (item 4): where the roll box goes: in the wider of the two strips of screen beside the board (the board drawn at
+// [board_x, board_x + board_w) inside the area [area_x, area_x + area_w)), as wide as that strip allows between min_w and
+// max_w, at the area's top; or, when neither strip is min_w wide, in the area's top-left corner (over the board's edge).
+struct RollBoxSpot {
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    bool beside_board = false;
+    friend bool operator==(const RollBoxSpot&, const RollBoxSpot&) = default;
+};
+[[nodiscard]] RollBoxSpot roll_box_spot(float area_x, float area_y, float area_w, float board_x, float board_w,
+                                        float min_w, float max_w, float margin);
+
+// D-181: a player-facing line without its rule codes: "(05.01)", "(D-069)", ", D-011" and "[24.38] " go; a code in words
+// ("rule 05.01") and every other text stay.
+[[nodiscard]] std::string plain_text(std::string_view text);
 
 // The cards for the roll events in log entries [from, log.size()), in order. Earlier entries give context
 // (which batch and weapon is attacking, the target's allocation groups). `state` is the state after the

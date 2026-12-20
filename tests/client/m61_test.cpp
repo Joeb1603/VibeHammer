@@ -190,8 +190,11 @@ TEST(M61_ClientText, TheReRollIsLoggedAndHasItsDiceCard) {
     EXPECT_EQ(c.dice[0], (DieFace{5, true, false, false}));
     // Before the roll it says which die is re-rolled; the result gives old -> new and the new totals.
     ASSERT_EQ(c.notes.size(), 1u);
-    EXPECT_EQ(c.notes[0].text, "Re-rolling die 2 (a 1)");
-    EXPECT_EQ(c.result, "Die 2: 1 -> 5 (wounds). Now 3 wounds (1 critical) from 3 wound rolls");
+    // D-181 (item 13): no die indices (they read as values); the re-rolled die on its own, before and after.
+    EXPECT_EQ(c.notes[0].text, "Re-rolling a 1");
+    EXPECT_EQ(c.result, "Re-rolled 1 die: a 1 became a 5 (wounds). Now 3 wounds (1 critical) from 3 wound rolls");
+    ASSERT_EQ(c.rerolled_from.size(), 1u);
+    EXPECT_EQ(c.rerolled_from[0].value, 1);
     // The wound card says the dice may be re-rolled.
     const auto wound_cards = dice_cards(again, full, 1);
     const auto wound = std::find_if(wound_cards.begin(), wound_cards.end(),

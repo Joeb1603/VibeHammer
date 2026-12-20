@@ -87,7 +87,9 @@ TEST(M96_Picks, FireOverwatchOffersEachUnitAsAButton) {
     const UnitId gants = s.state().units[1].id;
     const std::vector<ReactionChoice> choices = picks.reactions(s.state());
     ASSERT_EQ(choices.size(), 1u);
-    EXPECT_EQ(choices[0].label, "Fire Overwatch (1 CP): Termagants");
+    // D-181 (item 3): with the shots and the hits to expect.
+    EXPECT_EQ(choices[0].label.rfind("Fire Overwatch (1 CP): Termagants - ", 0), 0u) << choices[0].label;
+    EXPECT_NE(choices[0].label.find("hits (only 6s hit)"), std::string::npos) << choices[0].label;
     EXPECT_EQ(choices[0].unit, gants);
     EXPECT_EQ(choices[0].action, (GameAction{action::UseStratagem{Stratagem::FireOverwatch, gants, std::nullopt}}));
     EXPECT_FALSE(picks.command_reroll().has_value());

@@ -93,3 +93,33 @@ The items fall into three groups:
   and models killed (or "best into this target" / "wasted on this target" badges), from a read-only core query of
   the expected hits, wounds, failed saves and damage. The core part is a query like the bot's odds (shared, not the
   bot's code). Rank the targets in the list by it.
+
+# Second playtest (2026-12-20)
+
+The user's play of `main` after M172 (a custom battle, Tyranids against the Chaos Space Marines bot, the mission pack,
+army rules on). Their theme: "clarity clarity clarity", and only tell the player what is relevant. Items 1-15 and 17-21
+are the clarity batch (D-181); item 16 is the bot's and has its own thread.
+
+1. [x] Show the roll-off result clearly, with the winner (D-181 section 1).
+2. [x] Place units in ranks at deployment, not one long line (section 2).
+3. [x] Show whether Fire Overwatch is worth taking (section 3).
+4. [x] Move the roll box beside the board, and let it be dragged (section 4).
+5. [x] Say why the player is suddenly rolling, and a notice at the start of each of the bot's phases (section 5).
+6. [x] Skip empty wound and save steps (section 6).
+7. [x] Each side's OC on every objective of the mission pack, in place of "0/0" (section 7).
+8. [x] Only offer stratagems the unit can use (section 8).
+9. [x] An end-of-round summary (section 9).
+10. [ ] Hover any rule, ability, keyword, stratagem or card for a one-line summary; fix truncated button text (the
+    batch's second pull request).
+11. [x] An arrow from the attacker to its target, both highlighted while the dice roll (section 11).
+12. [x] Both lines in the roll box, the deciding stats highlighted, the working in words (section 12).
+13. [x] Re-rolls: the rule's text, the dice before and after, no die indices (section 13).
+14. [x] Grey out Commit while the move isn't legal (section 14).
+15. [x] Why a unit can't shoot or be targeted, on hover (section 15; the Plunder part was a misunderstanding).
+16. [ ] The bot: objectives, the beacon card and idle units, each change beating the current bot first (its own
+    thread).
+17. [x] Attack batch buttons named after their weapons (section 17).
+18. [x] Random attack rolls in plain words (section 18).
+19. [x] Make turning models easier to find (section 19).
+20. [x] Mark the battlefield's centre, and its circles when a card counts them (section 20).
+21. [x] Pass or fail in big text, waiting for OK (section 21).

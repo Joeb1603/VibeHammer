@@ -219,6 +219,30 @@ void draw_rule_markers(const core::GameState& state, const BoardCamera& cam, flo
     }
 }
 
+// D-181 (item 20): the centre of the battlefield, a small cross with a dot; and, when an active mission card counts
+// units within (or not within) X" of it, a dashed circle of each such X with its distance.
+void draw_centre(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+    const CentreMarks marks = centre_marks(state);
+    const Vector2 c = cam.to_screen(marks.centre);
+    const float arm = 9.0f * ui_scale;
+    const Color colour{235, 235, 240, 200};
+    DrawLineEx(Vector2{c.x - arm, c.y}, Vector2{c.x + arm, c.y}, 2.0f * ui_scale, colour);
+    DrawLineEx(Vector2{c.x, c.y - arm}, Vector2{c.x, c.y + arm}, 2.0f * ui_scale, colour);
+    DrawCircleV(c, 2.5f * ui_scale, colour);
+    const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
+    for (const float mm : marks.radii_mm) {
+        const float r = cam.to_px(mm);
+        constexpr int kDashes = 48;
+        for (int i = 0; i < kDashes; i += 2) {
+            const float a0 = 360.0f * static_cast<float>(i) / kDashes;
+            DrawRing(c, std::max(0.0f, r - 1.5f * ui_scale), r, a0, a0 + 360.0f / kDashes, 4, Color{255, 225, 120, 200});
+        }
+        const std::string text = std::to_string(static_cast<int>(std::lround(mm / core::MM_PER_INCH))) + "\" of centre";
+        DrawText(text.c_str(), static_cast<int>(std::lround(c.x + r * 0.71f + 4.0f * ui_scale)),
+                 static_cast<int>(std::lround(c.y - r * 0.71f)) - size, size, Color{255, 225, 120, 230});
+    }
+}
+
 // D-084 (M86): the objective areas, filled with their controller's colour (neutral grey while neither player controls
 // one), outlined, with their name and VP just above the area (where the models standing in it don't hide it). Drawn
 // under the grid, the bases and their labels.
@@ -504,6 +528,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
     draw_terrain_areas(state, cam, ui_scale);  // M88 (D-087)
     draw_objectives(state, cam, ui_scale);     // D-084 (M86)
     draw_grid(state.battlefield, cam);
+    draw_centre(state, cam, ui_scale);            // D-181 (item 20)
     draw_terrain_features(state, cam, ui_scale);  // M88: over the grid, under the bases
     draw_rule_markers(state, cam, ui_scale);      // M168b (D-175): under the bases
     DrawRectangleLinesEx(cam.to_screen(board), 2.0f, kEdge);

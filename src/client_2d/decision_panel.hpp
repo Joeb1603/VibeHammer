@@ -6,6 +6,8 @@
 // through GameSession, which validates it first. It is laid out for the wide, short action bar under the
 // phase bar (D-030): the decision on the left, its buttons on the right, per-model editors in popups.
 
+#include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -73,11 +75,14 @@ public:
     // M76 (D-082 part 2): the action bar while a human sets a unit up by hand (D-081): the decision, the unit being placed
     // (`plan`) with core's verdict on it (`problems`, empty when it can be set up there), and the buttons. Returns what
     // was clicked; the app acts on it (every game change still through GameSession::submit).
-    enum class DeployRequest { None, Place, AutoPlace, AutoPlaceRest, CannotSetUp, Reset, Back };
+    // D-181 (item 2): Ranks: set the unit out in deploy_ranks() ranks.
+    enum class DeployRequest { None, Place, AutoPlace, AutoPlaceRest, CannotSetUp, Reset, Back, Ranks };
+    [[nodiscard]] int deploy_ranks() const noexcept { return deploy_ranks_; }
     DeployRequest draw_deploy(const GameSession& session, const DeployPlan& plan,
                               const std::vector<core::SetUpProblem>& problems);
 
 private:
+    int deploy_ranks_ = 1;  // D-181 (item 2): the ranks the last Ranks request asked for
     std::optional<core::GameAction> draw_shot_editor(const GameSession& session, const core::action::Shoot& tmpl,
                                                      std::optional<core::ModelId> selected_model);
     std::optional<core::GameAction> draw_shot_plan(const core::GameState& gs, ShotPlan& plan, const std::string& title,
@@ -103,6 +108,8 @@ private:
     StratagemPicks stratagems_;               // M95: the reaction window's picks (D-096)
     MissionPicks missions_;                   // M133: the secondary choice and card selections (D-135)
     std::optional<core::UnitId> hovered_reaction_unit_;  // M96 (D-097)
+    // D-181 (item 8): per step, whether each unit asked about can shoot now (shooter_refusal_text found nothing).
+    std::map<std::uint32_t, bool> can_shoot_;
     std::optional<EffectChoice> hovered_effect_;          // M97 (D-099)
     bool undo_step_available_ = false;  // D-039
     bool undo_step_requested_ = false;

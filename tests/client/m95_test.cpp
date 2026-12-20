@@ -248,7 +248,10 @@ TEST(M95_Cards, TheReRollHasACardWithTheReRolledDieMarked) {
         EXPECT_EQ(card.dice[i].rerolled, i == 2) << i;
         if (i != 2) EXPECT_EQ(card.dice[i].value, before[i]) << i;
     }
-    EXPECT_EQ(card.result.rfind("Re-rolled die 3: " + std::to_string(before[2]) + " -> ", 0), 0u) << card.result;
+    // D-181 (item 13): in words, without the die's index.
+    EXPECT_EQ(card.result.rfind("Re-rolled 1 die: a " + std::to_string(before[2]) + " became a ", 0), 0u) << card.result;
+    ASSERT_EQ(card.rerolled_from.size(), 1u);
+    EXPECT_EQ(card.rerolled_from[0].value, before[2]);
 }
 
 TEST(M95_Cards, AChargeReRollMarksBothDice) {
@@ -260,7 +263,8 @@ TEST(M95_Cards, AChargeReRollMarksBothDice) {
     EXPECT_EQ(cards.front().title, "Command Re-roll: Charge roll");
     ASSERT_EQ(cards.front().dice.size(), 2u);
     EXPECT_TRUE(cards.front().dice[0].rerolled && cards.front().dice[1].rerolled);
-    EXPECT_EQ(cards.front().result.rfind("Re-rolled: ", 0), 0u) << cards.front().result;
+    EXPECT_EQ(cards.front().result.rfind("Re-rolled the whole roll: ", 0), 0u) << cards.front().result;
+    EXPECT_EQ(cards.front().rerolled_from.size(), 2u);
 }
 
 TEST(M95_Cards, InsaneBraverysWindowHasTheRollsCardFaceDownAndItsPassACardOfItsOwn) {

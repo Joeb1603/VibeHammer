@@ -91,4 +91,35 @@ struct ObjectiveMark {
 // "MoveUnits" -> "Move Units".
 [[nodiscard]] std::string spaced(std::string_view camel_case);
 
+// D-181 (item 5): the notice at the start of one of the opponent's phases: what happens in it and what the player may
+// be asked to roll or decide. `opponent` is the side whose turn it is (the bot). nullopt outside a battle round's
+// phases.
+struct PhaseNotice {
+    std::string title;  // "Chaos Space Marines: Shooting phase"
+    std::string body;
+    friend bool operator==(const PhaseNotice&, const PhaseNotice&) = default;
+};
+[[nodiscard]] std::optional<PhaseNotice> phase_notice(const core::GameState& state, core::Side opponent);
+
+// D-181 (item 9): the end-of-battle-round summary. A snapshot at the start of a battle round (its VP and its units by
+// side), and what changed by its end: VP scored, units lost (by name) and objectives controlled now, per side.
+struct RoundSnapshot {
+    int battle_round = 0;
+    std::array<int, 2> vp{};
+    std::array<std::vector<std::pair<core::UnitId, std::string>>, 2> units{};  // every unit of the side not destroyed
+    friend bool operator==(const RoundSnapshot&, const RoundSnapshot&) = default;
+};
+[[nodiscard]] RoundSnapshot round_snapshot(const core::GameState& state);
+
+struct RoundSummary {
+    int battle_round = 0;
+    std::array<int, 2> vp_scored{};
+    std::array<int, 2> vp_total{};
+    std::array<std::vector<std::string>, 2> units_lost{};
+    std::array<std::vector<std::string>, 2> objectives_held{};
+    bool has_vp = false;  // the game keeps VP (a mission)
+    friend bool operator==(const RoundSummary&, const RoundSummary&) = default;
+};
+[[nodiscard]] RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& now);
+
 }  // namespace wh40k::client

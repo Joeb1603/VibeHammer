@@ -8,6 +8,7 @@
 #include "core/geometry/terrain_shape.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/rules/unit_actions.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/mission_pack.hpp"
 #include "core/state/objectives.hpp"
 #include "unit_style.hpp"
@@ -252,6 +253,36 @@ std::vector<std::string> mission_tooltip(const core::GameState& state, const cor
     for (std::size_t i = 0; i < state.terrain.size(); ++i) {
         if (core::point_shape_signed_distance(v, state.terrain[i].shape) <= 0.0) add(core::area_subject(i));
     }
+    return out;
+}
+
+CentreMarks centre_marks(const core::GameState& state) {
+    CentreMarks out;
+    out.centre = core::battlefield_centre(state);
+    if (!state.mission) return out;
+    const auto add = [&out](float inches) {
+        if (inches <= 0.0f) return;
+        const float mm = inches * core::MM_PER_INCH;
+        if (std::find(out.radii_mm.begin(), out.radii_mm.end(), mm) == out.radii_mm.end()) out.radii_mm.push_back(mm);
+    };
+    const auto count = [&add](const core::ScoringCount& c) {
+        add(c.within_centre_in);
+        add(c.not_within_centre_in);
+    };
+    for (const core::ScoringCard& card : state.mission->cards) {
+        if (!card.active) continue;
+        for (const core::ScoringBlock& block : card.blocks) {
+            for (const core::ScoringRow& row : block.rows) {
+                count(row.test.count);
+                if (row.test.more_than) count(*row.test.more_than);
+                for (const core::ScoringTest& t : row.also) {
+                    count(t.count);
+                    if (t.more_than) count(*t.more_than);
+                }
+            }
+        }
+    }
+    std::sort(out.radii_mm.begin(), out.radii_mm.end());
     return out;
 }
 

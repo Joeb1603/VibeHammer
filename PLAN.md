@@ -1173,6 +1173,9 @@ The long-range map from here to a full game with any army on any mission (phases
 - **Playtest feedback (2026-12-12):** `docs/playtest_feedback.md`, seven items from the user's play of `main` after
   batch 4.1: items 1, 2, 4, 5, 6 and 7 and item 3's cards are done (D-158 to D-162; item 6, the bot playing to survive,
   in M156); item 3's other descriptions wait for the user's worst examples.
+- **Second playtest (2026-12-20):** `docs/playtest_feedback.md`'s "Second playtest", 21 items: the clarity batch (items
+  1-15 and 17-21, client display only, D-181; item 10's hover summaries in its second pull request) and the bot's item
+  16 in a thread of its own.
 
 - **Dice pop-up polish:** done in M95 (a shown critical die has a gold border).
 - **Engine-paced dice rolls (Option 2 of M20):** done in M94 (D-095).
