@@ -1029,7 +1029,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    cases' vocabulary fixed (Combat Doctrines, the army's selections and the chapters' restriction, psychic levels,
    tokens and terrain conditions, weapon abilities changed, moves); the long tail named. With it, ruling 8's two fixes.
 2. **M172: the datasheets** (high). List building for the 70 Space Marines and the ten Chaos Space Marines datasheets
-   without it (the fetch tool's forms), the nine hulls' footprints from sourced sizes for the user's spot-check, the
+   without it (the fetch tool's forms), the eight hulls' footprints from sourced sizes for the user's spot-check, the
    Captain on Bike's and Kaius Konorius' bases, the Wolf Guard Headtakers' Hunting Wolves.
 3. **M173: Combat Doctrines and the army's selections** (xhigh). A doctrine active per unit, each selected once per
    battle, extra uses, a unit's own, always active, the condition "if the X doctrine is active for your unit"; Templar
@@ -1065,7 +1065,7 @@ The milestone count is an estimate: M171's survey may move texts between milesto
 
 Risks (the review's section 7.5): volume like batch 4.2's; Combat Doctrines touch about 47 texts, so M173 is on the
 critical path; twelve catalogues sharing records but with per-catalogue muster checks; the bot's time at Strike Force;
-BSData and Wahapedia texts differ in places; nine hulls need the user's spot-check; build time and disk.
+BSData and Wahapedia texts differ in places; eight hulls need the user's spot-check; build time and disk.
 
 ---
 
