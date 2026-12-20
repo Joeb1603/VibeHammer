@@ -1012,6 +1012,7 @@ void to_json(Json& j, const FlowState& v) {
     }
     if (!v.set_back_ups.empty()) j["set_back_ups"] = v.set_back_ups;  // M168b (D-175)
     if (v.rule_shooter) j["rule_shooter"] = *v.rule_shooter;
+    if (v.phase_end_rules_waiting) j["phase_end_rules_waiting"] = true;  // M168b (D-175)
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -1132,6 +1133,11 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("set_back_ups"); it != j.end()) it->get_to(v.set_back_ups);
     v.rule_shooter.reset();
     if (const auto it = j.find("rule_shooter"); it != j.end()) v.rule_shooter = it->get<RuleShooting>();
+    v.phase_end_rules_waiting = false;
+    if (const auto it = j.find("phase_end_rules_waiting"); it != j.end()) {  // M168b (D-175)
+        if (!it->is_boolean()) throw DataError("state JSON: D-175: \"phase_end_rules_waiting\" is true or false");
+        v.phase_end_rules_waiting = it->get<bool>();
+    }
     v.end_of_turn_rules_done = false;
     if (const auto it = j.find("end_of_turn_rules_done"); it != j.end()) {  // M127 (D-129)
         if (!it->is_boolean()) throw DataError("state JSON: D-129: \"end_of_turn_rules_done\" is true or false");

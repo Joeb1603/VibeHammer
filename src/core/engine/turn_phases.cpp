@@ -45,6 +45,10 @@ void fire_moment_or_open_window(GameState& state, RecordTrigger kind, WindowTimi
 
 }  // namespace
 
+void end_of_phase_rules(GameState& state, Events& events) {
+    fire_moment_or_open_window(state, RecordTrigger::EndOfPhase, WindowTiming::EndOfPhase, events);
+}
+
 void on_enter_stage(GameState& state, DiceSource&, Events& events) {
     const Stage stage = state.flow.stage;
     const Side side = turn_side(state);
@@ -55,8 +59,13 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         // M109 (D-111): 14.03: rules "at the end of your <phase> phase" secure what their units control (FAQ Q19:
         // control taken in this check counts), before the window (own decision: they are the active player's rules).
         secure_objectives(state, phase_of(stage), events);
-        // M148 (D-150): with the records' rules "at the end of the phase", in 01.03.02's order.
-        fire_moment_or_open_window(state, RecordTrigger::EndOfPhase, WindowTiming::EndOfPhase, events);
+        // M148 (D-150): with the records' rules "at the end of the phase", in 01.03.02's order. M168b (D-175, Codex
+        // review): after the set back up rolls of the models destroyed in the phase (Chirurgeon), when there are any.
+        if (state.flow.set_back_ups.empty()) {
+            end_of_phase_rules(state, events);
+        } else {
+            state.flow.phase_end_rules_waiting = true;
+        }
     }
     if (is_phase_start(stage)) {
         events.push_back(event::PhaseStarted{phase_of(stage), side});

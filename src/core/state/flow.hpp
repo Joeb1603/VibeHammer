@@ -575,6 +575,9 @@ struct FlowState {
     // shooting out of phase, until its unit shoots. Each omitted from JSON when empty or absent.
     std::vector<SetBackUpEntry> set_back_ups{};
     std::optional<RuleShooting> rule_shooter{};
+    // M168b (D-175, Codex review): the end of the phase's other rules (its records' rules and its window) wait for the
+    // set back up rolls of the models destroyed before it. JSON "phase_end_rules_waiting", omitted when false.
+    bool phase_end_rules_waiting = false;
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

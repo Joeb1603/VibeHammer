@@ -1067,8 +1067,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `RecordUseDatasheet`, `RecordSetBackUp`, `RecordSurgeOptions`, `RecordStartInReserves`, `RecordArrivalDisembark`,
   `RecordMarkerRemoval`; `core/state/rule_record.hpp`), the decisions `SetUpByRule`, `PlaceMarker` and `RuleShoot`, the
   templates and swaps in `ArmyRulesState` (changed only copy on write, `edit_rules`), `GameState::markers`,
-  `FlowState::set_back_ups` / `rule_shooter`, `EndedMove::moved_over`, `RecordUnitFilter`'s `near_marker`,
-  `moved_over` and `attached`, `RecordOn`'s `from_round` / `to_round` and has_shot's `targets` (measured from
+  `FlowState::set_back_ups` / `rule_shooter` / `phase_end_rules_waiting`, `EndedMove::moved_over`,
+  `RecordUnitFilter`'s `near_marker`, `moved_over` and `attached`, `RecordOn`'s `from_round` / `to_round` and has_shot's `targets` (measured from
   `AttackFlow::targeted`, the targets as they stood), the triggers `suffers_mortal_wounds`, `makes_surge_move` and
   `ends_any_move`, an arrival's owed disembark (`queue_arrival_disembarks`, `DisembarkInProgress::arrival`), a spared
   Desperate Escape's crossing models (`StartMove::crossing`, `MoveInProgress::escapes_through`), and the inventory's

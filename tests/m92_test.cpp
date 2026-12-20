@@ -5,6 +5,9 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <optional>
+#include <span>
+#include <string>
 #include <vector>
 
 #include "core/dice/dice.hpp"
@@ -201,6 +204,66 @@ TEST(D093_TargetNoLongerEligible, AMeleeWeaponCanTakeAnotherUnitItsModelIsEngage
     const auto reasons = validate_action(gs, Side::A, action::RetargetAttacks{{AttackRetarget{1, marines}}}).reasons;
     ASSERT_FALSE(reasons.empty());
     EXPECT_NE(reasons.front().find("engaged with"), std::string::npos) << reasons.front();
+}
+
+TEST(AR_FormlessHorror, AUnitThatCannotTargetAnotherForThePhaseGetsItAsNoNewMeleeTarget) {
+    // M168b (D-175, Codex review): the setup above, but the Intercessors cannot target the second Termagant unit for the
+    // rest of the phase (a failed Formless Horror test leaves UnitPhaseFlags::cannot_target): it is no melee target, and
+    // no new target (04.03.03) once the first unit is destroyed, so B's attacks are lost.
+    GameState gs = wh40k::test::after_successful_charge();
+    const UnitId marines = gs.units[kMarines].id;
+    const UnitId second = add_unit_copy(gs, kGants);
+    std::optional<std::size_t> gant;
+    std::vector<std::size_t> engaged;
+    for (std::size_t g = 0; g < gs.units[kGants].models.size() && !gant; ++g) {
+        engaged.clear();
+        for (std::size_t i = 0; i < gs.units[kMarines].models.size(); ++i) {
+            const float d = base_distance(pose_of(gs.units[kMarines].models[i]), pose_of(gs.units[kGants].models[g]));
+            if (d <= in(2.0f)) engaged.push_back(i);
+        }
+        if (engaged.size() >= 2) gant = g;
+    }
+    ASSERT_TRUE(gant.has_value());
+    const Model kept = gs.units[kGants].models[*gant];
+    gs.units[kGants].models = {kept};
+    gs.flow.stage = Stage::Fight;
+    gs.pending.reset();
+    const auto targets_second = [&](const GameState& g) {
+        const std::vector<MeleeDeclaration> options = melee_options(g, g.units[kMarines]);
+        return std::any_of(options.begin(), options.end(), [&](const MeleeDeclaration& d) {
+            return std::any_of(d.targets.begin(), d.targets.end(), [&](const MeleeTarget& t) { return t.unit == second; });
+        });
+    };
+    ASSERT_TRUE(targets_second(gs));
+    gs.units[kMarines].phase_flags.cannot_target = {second};
+    EXPECT_FALSE(targets_second(gs));
+    const Model& a = gs.units[kMarines].models[engaged[0]];
+    std::optional<MeleeDeclaration> option;
+    for (const MeleeDeclaration& d : melee_options(gs, gs.units[kMarines])) {
+        if (d.model == a.id && d.targets.front().unit == gs.units[kGants].id) option = d;
+    }
+    ASSERT_TRUE(option.has_value());
+    // A declaration at the forbidden unit is refused.
+    MeleeDeclaration at_second = *option;
+    at_second.targets = {MeleeTarget{second, at_second.targets.front().attacks}};
+    const std::vector<std::string> refused = melee_problems(gs, gs.units[kMarines], std::span<const MeleeDeclaration>(&at_second, 1));
+    ASSERT_FALSE(refused.empty());
+    EXPECT_NE(refused.front().find("cannot target"), std::string::npos) << refused.front();
+    Model& b = gs.units[kMarines].models[engaged[1]];
+    b.weapons[option->weapon_index].profiles[option->profile_index].strength += 1;
+    const UnitId gants = gs.units[kGants].id;
+    const std::vector<WeaponSelection> sel{
+        select_weapon_target(gs, a.id, option->weapon_index, option->profile_index, gants),
+        select_weapon_target(gs, b.id, option->weapon_index, option->profile_index, gants),
+    };
+    ScriptedDice dice{6, 6, 6, 6, 6, 6, 1, 1, 1};
+    begin_attacks(gs, dice, marines, kFighting, sel);
+    ASSERT_EQ(*gs.pending, (PendingDecision{Side::A, decision::SelectAttackBatch{marines}}));
+    apply_action(gs, Side::A, action::SelectAttackBatch{0}, dice);
+    apply_action(gs, Side::B, action::OrderCasualties{gants, model_ids(gs.units[kGants])}, dice);
+    ASSERT_TRUE(is_destroyed(*gs.find_unit(gants)));
+    EXPECT_FALSE(gs.pending && std::holds_alternative<decision::RetargetAttacks>(gs.pending->kind));
+    EXPECT_FALSE(gs.flow.attack.has_value());  // B's batch is lost: the attacks are over
 }
 
 TEST(D093_TargetNoLongerEligible, TheShootingTypeIsKeptAndRoundTrips) {

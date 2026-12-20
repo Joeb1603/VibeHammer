@@ -356,9 +356,11 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                 break;
             case EditorKind::Deploy:
                 if (core::find_in_reserves(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||
-                    core::find_embarked(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr) {  // M111 (D-113)
-                    // M110 (D-112): a unit from strategic reserves placed by hand (an ingress move, 24.31's set-up): its
-                    // button opens the placement editor (main.cpp, draw_deploy), so the template itself is chosen.
+                    core::find_embarked(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||  // M111 (D-113)
+                    std::holds_alternative<core::decision::SetUpByRule>(session.pending()->kind)) {    // M168b (D-175)
+                    // M110 (D-112): a unit from strategic reserves placed by hand (an ingress move, 24.31's set-up), or
+                    // one a rule sets up: its button opens the placement editor (main.cpp, draw_deploy), so the
+                    // template itself is chosen.
                     ImGui::PushID(static_cast<int>(&t - view.templates.data()) + 500);
                     if (ImGui::Button(action_label(gs, t).c_str())) chosen = t;
                     ImGui::PopID();
@@ -627,8 +629,11 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     if (reserve == nullptr && embarked != nullptr) reserve = &embarked->unit;  // placed and backed out of the same way
     const core::DisembarkInProgress* d = core::current_disembark(gs);
     const bool emergency = d != nullptr && d->mode == core::DisembarkMode::Emergency;
+    // M168b (D-175): a unit a rule sets up (Seed Spore Mines, Screaming Descent, Tunnel Network), placed by hand.
+    const bool by_rule = std::holds_alternative<core::decision::SetUpByRule>(session.pending()->kind);
     headline(gs, session.pending()->side,
-             embarked != nullptr ? (emergency ? "Emergency disembark by hand: set the unit up wholly within 6\" of its "
+             by_rule               ? decision_headline(gs, *session.pending()) + " (by hand)"
+             : embarked != nullptr ? (emergency ? "Emergency disembark by hand: set the unit up wholly within 6\" of its "
                                                 "destroyed TRANSPORT (18.05)"
                                               : "Disembark by hand: set the unit up wholly within the set-up distance of "
                                                 "its TRANSPORT (18.04)")
@@ -672,7 +677,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
         all_reasons();
     } else {
         ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        ImGui::TextWrapped("%s", reserve != nullptr
+        ImGui::TextWrapped("%s", reserve != nullptr || by_rule
                                      ? "Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel "
                                        "turn it while dragged. Back returns to the decision."
                                      : "Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel "
@@ -692,8 +697,9 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     }
     if (row.button("Reset")) request = DeployRequest::Reset;
     ImGui::SetItemTooltip("Put it back where it started: the engine's proposal, when it has one.");
-    if (reserve != nullptr) {
-        // M110 (D-112): back to the decision's buttons (the unit stays in strategic reserves until it is set up).
+    if (reserve != nullptr || by_rule) {
+        // M110 (D-112): back to the decision's buttons (the unit stays in strategic reserves until it is set up; M168b,
+        // D-175: or waits for its rule's set-up).
         if (row.button("Back")) request = DeployRequest::Back;
         ImGui::EndTable();
         return request;

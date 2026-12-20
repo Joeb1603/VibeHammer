@@ -1157,6 +1157,10 @@ private:
             core::find_in_reserves(session_->state(), deploy_plan_->unit()) != nullptr) {
             return true;
         }
+        // M168b (D-175): a unit a rule sets up, placed by hand (its "by hand" button opened the editor).
+        if (const auto* r = std::get_if<core::decision::SetUpByRule>(&k)) {
+            return deploy_plan_ && deploy_plan_->side() == session_->pending()->side && deploy_plan_->unit() == r->unit;
+        }
         // M111 (D-113): a disembarking unit set up by hand (its "by hand" button opened the editor), 18.04 / 18.05.
         const bool disembark_decision = std::holds_alternative<core::decision::DisembarkSetUp>(k) ||
                                         std::holds_alternative<core::decision::EmergencyDisembark>(k);
@@ -1169,9 +1173,10 @@ private:
         if (actions.size() != 1 || !session_) return false;
         const auto* d = std::get_if<core::action::DeployUnit>(&actions.front());
         if (d == nullptr || !d->models.empty()) return false;
-        // M111 (D-113): or a disembarking unit (18.04, 18.05).
+        // M111 (D-113): or a disembarking unit (18.04, 18.05); M168b (D-175): or a unit a rule sets up.
+        const auto* by_rule = std::get_if<core::decision::SetUpByRule>(&session_->pending()->kind);
         if (core::find_in_reserves(session_->state(), d->unit) == nullptr &&
-            core::find_embarked(session_->state(), d->unit) == nullptr) {
+            core::find_embarked(session_->state(), d->unit) == nullptr && (by_rule == nullptr || by_rule->unit != d->unit)) {
             return false;
         }
         std::optional<DeployPlan> p = DeployPlan::start(session_->state(), d->unit);
