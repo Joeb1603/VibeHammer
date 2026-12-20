@@ -9,6 +9,7 @@
 #include <cmath>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "action_text.hpp"
@@ -105,6 +106,39 @@ TEST(D181_Ranks, AFrontToTheEastOrWestSetsTheRanksAlongX) {
     DeployPlan by_bool = plan;
     by_bool.arrange_in_ranks(2, wh40k::test::in(0.25f), true);
     EXPECT_EQ(north.models(), by_bool.models());
+}
+
+// Codex's review of PR 133: four ranks of ten models are four nonempty rows (3, 3, 2, 2), round the unit's centre, and
+// pressing the same button again leaves the unit where it is.
+TEST(D181_Ranks, EveryRequestedRankHasModelsAndRepeatingItDoesNotMoveTheUnit) {
+    GameState gs = stock_battle(Side::B);
+    start_game(gs);
+    DeployPlan plan = DeployPlan::start(gs, UnitId{3}).value();  // 10 Chaos Terminators
+    const Position c = plan.centre();
+    plan.arrange_in_ranks(4, wh40k::test::in(0.25f), true);
+    std::vector<std::pair<float, int>> rows;
+    for (const DeployPlan::Placed& m : plan.models()) {
+        auto it = std::find_if(rows.begin(), rows.end(),
+                               [&](const std::pair<float, int>& r) { return std::fabs(r.first - m.position.y) < 0.01f; });
+        if (it == rows.end()) {
+            rows.emplace_back(m.position.y, 1);
+        } else {
+            ++it->second;
+        }
+    }
+    ASSERT_EQ(rows.size(), 4u);
+    EXPECT_EQ(rows[0].second, 3);
+    EXPECT_EQ(rows[1].second, 3);
+    EXPECT_EQ(rows[2].second, 2);
+    EXPECT_EQ(rows[3].second, 2);
+    EXPECT_NEAR(plan.centre().x, c.x, 0.1f);
+    EXPECT_NEAR(plan.centre().y, c.y, 0.1f);
+    const std::vector<DeployPlan::Placed> once = plan.models();
+    plan.arrange_in_ranks(4, wh40k::test::in(0.25f), true);
+    for (std::size_t i = 0; i < once.size(); ++i) {
+        EXPECT_NEAR(plan.models()[i].position.x, once[i].position.x, 0.01f);
+        EXPECT_NEAR(plan.models()[i].position.y, once[i].position.y, 0.01f);
+    }
 }
 
 TEST(D181_RoundSummary, AUnitDestroyedThisRoundIsListedAsLost) {

@@ -229,9 +229,35 @@ void draw_stat_block(const StatBlock& b, const CardPlacement& placement) {
     if (!b.keywords.empty()) draw_keyword_tokens(b.keywords, placement);
 }
 
-// D-181 (item 12): the attacker's weapon and the target's profile side by side, then the working.
+// The width a stat block's one line of stat columns takes, as draw_stat_block lays it out.
+float stat_row_width(const StatBlock& b) {
+    const float big = ImGui::GetStyle().FontSizeBase * 1.2f;
+    float total = 0.0f;
+    for (std::size_t i = 0; i < b.stats.size(); ++i) {
+        const StatCell& cell = b.stats[i];
+        if (i > 0) total += ImGui::GetFontSize() * 0.7f;
+        ImGui::PushFont(nullptr, big);
+        const float value_w = ImGui::CalcTextSize(cell.value.c_str()).x;
+        ImGui::PopFont();
+        total += std::max({value_w, ImGui::CalcTextSize(cell.label.c_str()).x, ImGui::GetFontSize() * 1.6f});
+    }
+    return total;
+}
+
+// D-181 (item 12): the attacker's weapon and the target's profile side by side, then the working. A box too narrow
+// for both rows of stats side by side (the fallback width when no strip beside the board fits) stacks them instead,
+// so no highlighted stat is clipped.
 void draw_matchup(const Matchup& m, const CardPlacement& placement) {
-    if (ImGui::BeginTable("##matchup", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame |
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float cell_pad = style.CellPadding.x * 2.0f + style.ItemSpacing.x;
+    const float needed = 2.0f * (std::max(stat_row_width(m.attacker), stat_row_width(m.target)) + cell_pad);
+    if (ImGui::GetContentRegionAvail().x < needed) {
+        ImGui::TextDisabled("ATTACKER");
+        draw_stat_block(m.attacker, placement);
+        ImGui::Separator();
+        ImGui::TextDisabled("TARGET");
+        draw_stat_block(m.target, placement);
+    } else if (ImGui::BeginTable("##matchup", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame |
                                                ImGuiTableFlags_PadOuterX)) {
         ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);

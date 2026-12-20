@@ -986,6 +986,10 @@ private:
             if (!c) return;
             watch_.delivered();
             if (!submit_bot(*c)) return;
+            // D-181 (items 5, 9): a phase or battle round the action just started holds the next decision at once,
+            // not a frame later, so an Instant bot never acts past a notice it should wait at.
+            watch_round();
+            watch_phase();
         }
     }
 
