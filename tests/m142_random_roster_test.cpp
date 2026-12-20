@@ -100,8 +100,9 @@ TEST(D144_RandomRoster, EveryFactionThatCanBeMusteredIsDrawnCustodesToo) {
         const ArmyList list = random_roster_army(*custodes, factions().resolve, 1, size);
         EXPECT_TRUE(army_problems(list, *custodes, factions().resolve).empty());
     }
-    // A datasheet the engine still refuses is left out of the pool with the engine's reason: Lemartes' bare "Feel No
-    // Pain" (no text of his gives its X). The Abominant's is named from its "This model has a 5+ Feel No Pain".
+    // A datasheet the engine still refuses is left out of the pool with the engine's reason: the Cybernetica Datasmith's
+    // bare "Feel No Pain" (no text of its gives its X). The Abominant's is named from its "This model has a 5+ Feel No
+    // Pain"; Lemartes' is corrected to Feel No Pain 6+ since M172 (D-179).
     const auto left_out = [](std::string_view faction_id, std::string_view name) -> std::optional<std::string> {
         const Faction* faction = find_faction(factions().all, faction_id);
         EXPECT_NE(faction, nullptr);
@@ -112,9 +113,10 @@ TEST(D144_RandomRoster, EveryFactionThatCanBeMusteredIsDrawnCustodesToo) {
         ADD_FAILURE() << std::string(name) << " is not offered by " << std::string(faction_id);
         return std::nullopt;
     };
-    const auto lemartes = left_out("imperium_blood_angels", "Lemartes");
-    ASSERT_TRUE(lemartes.has_value());
-    EXPECT_EQ(lemartes->rfind("D-144 (Phase 4): 24.12:", 0), 0u) << *lemartes;
+    const auto datasmith = left_out("imperium_adeptus_mechanicus", "Cybernetica Datasmith");
+    ASSERT_TRUE(datasmith.has_value());
+    EXPECT_EQ(datasmith->rfind("D-144 (Phase 4): 24.12:", 0), 0u) << *datasmith;
+    EXPECT_EQ(left_out("imperium_blood_angels", "Lemartes"), "in the pool");
     EXPECT_EQ(left_out("genestealer_cults", "Abominant"), "in the pool");
 }
 

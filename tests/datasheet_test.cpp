@@ -39,7 +39,8 @@ TEST(R02_Datasheet, IntercessorSquadHeader) {
     EXPECT_NE(std::find(ds.keywords.begin(), ds.keywords.end(), "Infantry"), ds.keywords.end());
     EXPECT_EQ(ds.min_models, 5);
     EXPECT_EQ(ds.max_models, 10);
-    EXPECT_EQ(ds.abilities.size(), 4u);
+    // M172 (D-179): BSData's stale Templar Vows link is dropped (the V1 scenarios play the frozen copy, which keeps it).
+    EXPECT_EQ(ds.abilities.size(), 3u);
 }
 
 TEST(R02_02_Profiles, IntercessorCharacteristics) {

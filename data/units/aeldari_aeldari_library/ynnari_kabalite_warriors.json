@@ -383,5 +383,114 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Kabalite Warrior with Shredder",
+        "fixed": [
+          "Shredder",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Warrior",
+        "fixed": [
+          "Splinter rifle",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Warrior with Blaster",
+        "fixed": [
+          "Blaster",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Warrior with Splinter Cannon",
+        "fixed": [
+          "Splinter cannon",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Warrior with Dark Lance",
+        "fixed": [
+          "Dark lance",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sybarite",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Ranged Weapon",
+            "default": "Splinter Rifle",
+            "options": [
+              {
+                "name": "Blast Pistol",
+                "weapons": [
+                  "Blast Pistol"
+                ]
+              },
+              {
+                "name": "Splinter Pistol",
+                "weapons": [
+                  "Splinter Pistol"
+                ]
+              },
+              {
+                "name": "Splinter Rifle",
+                "weapons": [
+                  "Splinter Rifle"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Weapon",
+            "default": "Close Combat Weapon",
+            "options": [
+              {
+                "name": "Close Combat Weapon",
+                "weapons": [
+                  "Close Combat Weapon"
+                ]
+              },
+              {
+                "name": "Sybarite Weapon",
+                "weapons": [
+                  "Sybarite Weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

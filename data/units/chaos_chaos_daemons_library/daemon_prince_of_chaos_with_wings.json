@@ -130,5 +130,43 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 190
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Daemon Prince of Chaos with wings",
+        "fixed": [
+          "Hellforged weapons",
+          "Infernal cannon"
+        ],
+        "slots": [
+          {
+            "name": "Allegiance",
+            "default": "Khorne",
+            "options": [
+              {
+                "name": "Khorne",
+                "weapons": [],
+                "wargear": [
+                  "Khorne"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

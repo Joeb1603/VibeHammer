@@ -167,5 +167,64 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 80
+      },
+      {
+        "min_models": 4,
+        "points": 170
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Steeljack Theyn",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Disintegrator and knife",
+            "options": [
+              {
+                "name": "Disintegrator and knife",
+                "weapons": [
+                  "Heavy volkanite disintegrator",
+                  "Plasma knife"
+                ]
+              },
+              {
+                "name": "Bolter and sword",
+                "weapons": [
+                  "Autoch-pattern bolter",
+                  "Plasma sword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Ironkin Steeljack",
+        "fixed": [
+          "Heavy volkanite disintegrator",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -41,6 +41,9 @@ struct ConditionalProfile {
 struct WargearOption {
     std::string name;
     std::vector<std::string> weapons;
+    // M172 (D-179): the non-weapon wargear the option gives (a Relic Shield, a Storm Shield), display only; a loadout is
+    // matched by its weapons, so an option that gives some tells itself apart by its weapons in its slot.
+    std::vector<std::string> wargear;
     int points = 0;
 };
 
@@ -69,7 +72,7 @@ struct PerModels {  // the maximum grows by `add` per `models` models in the uni
 // A limit per model (a model type's `limits`) or per unit (`unit_limits`). See limit_max (army_rules.hpp).
 struct WargearLimit {
     LimitCounts counts = LimitCounts::Weapons;
-    std::vector<std::string> names;  // the weapons, or the one option / model type name
+    std::vector<std::string> names;  // the weapons, the one option, or the model types (M172, D-179: one or more)
     int max = 0;
     std::optional<BelowModels> below_models;  // unit limits only
     std::optional<PerModels> per_models;      // unit limits only

@@ -119,5 +119,43 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Archaeopter Fusilave",
+        "fixed": [
+          "Armoured hull",
+          "Cognis heavy stubber array"
+        ],
+        "slots": [
+          {
+            "name": "Replace command uplink",
+            "default": "Command Uplink",
+            "options": [
+              {
+                "name": "Command Uplink",
+                "weapons": [],
+                "wargear": [
+                  "Command Uplink"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

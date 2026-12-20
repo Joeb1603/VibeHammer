@@ -132,7 +132,7 @@
           }
         },
         {
-          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
+          "unit_file": "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json",
           "points": 90,
           "models": [
             {

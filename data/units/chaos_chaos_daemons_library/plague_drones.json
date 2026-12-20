@@ -161,5 +161,44 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 110
+      },
+      {
+        "min_models": 4,
+        "points": 220
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Plague Drone",
+        "fixed": [
+          "Death's heads",
+          "Foul mouthparts",
+          "Plaguesword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plaguebringer",
+        "fixed": [
+          "Death's heads",
+          "Foul mouthparts",
+          "Plaguesword"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

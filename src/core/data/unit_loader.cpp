@@ -240,9 +240,9 @@ bool has(const std::vector<std::string>& names, const std::string& name) {
 WargearLimit parse_limit(const Json& j, bool per_model, const std::string& where) {
     WargearLimit l;
     const int kinds = static_cast<int>(j.contains("weapons")) + static_cast<int>(j.contains("option")) +
-                      static_cast<int>(j.contains("model_type"));
+                      static_cast<int>(j.contains("model_type")) + static_cast<int>(j.contains("model_types"));
     if (kinds != 1) {
-        list_fail(where, "a limit counts exactly one of 'weapons', 'option' and 'model_type'");
+        list_fail(where, "a limit counts exactly one of 'weapons', 'option', 'model_type' and 'model_types'");
     }
     if (j.contains("weapons")) {
         l.counts = LimitCounts::Weapons;
@@ -258,7 +258,15 @@ WargearLimit parse_limit(const Json& j, bool per_model, const std::string& where
             list_fail(where, "a per-model limit can't count a model type");
         }
         l.counts = LimitCounts::ModelType;
-        l.names = {require_string(j, "model_type", where)};
+        if (j.contains("model_types")) {
+            // M172 (D-179): the models of several model types together (a Kill Team's "up to 4 of these").
+            l.names = string_list(j, "model_types", where);
+            if (l.names.size() < 2 || std::set<std::string>(l.names.begin(), l.names.end()).size() != l.names.size()) {
+                list_fail(where, "a limit's 'model_types' must name two or more model types, each once");
+            }
+        } else {
+            l.names = {require_string(j, "model_type", where)};
+        }
     }
     l.max = int_at_least(j, "max", 0, where);
     if (j.contains("below_models")) {
@@ -361,8 +369,15 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                         list_fail(slot_where, "two options are named '" + o.name + "'");
                     }
                     o.weapons = string_list(oj, "weapons", slot_where);
-                    // M136 (D-138): an optional slot's "None" takes nothing; every other option gives a weapon.
-                    if (o.weapons.empty() && o.name != "None") {
+                    if (oj.contains("wargear")) {
+                        o.wargear = string_list(oj, "wargear", slot_where);
+                        if (o.wargear.empty()) {
+                            list_fail(slot_where, "option '" + o.name + "' has an empty 'wargear' list");
+                        }
+                    }
+                    // M136 (D-138): an optional slot's "None" takes nothing; every other option gives a weapon, or
+                    // (M172, D-179) non-weapon wargear.
+                    if (o.weapons.empty() && o.wargear.empty() && o.name != "None") {
                         list_fail(slot_where, "option '" + o.name + "' gives no weapon (only \"None\" may)");
                     }
                     for (const std::string& w : o.weapons) {
@@ -376,6 +391,19 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                         }
                     }
                     slot.options.push_back(std::move(o));
+                }
+                // M172 (D-179): a loadout is matched by its weapons: no two options of a slot give the same weapons.
+                for (std::size_t a = 0; a < slot.options.size(); ++a) {
+                    for (std::size_t b = a + 1; b < slot.options.size(); ++b) {
+                        auto wa = slot.options[a].weapons;
+                        auto wb = slot.options[b].weapons;
+                        std::sort(wa.begin(), wa.end());
+                        std::sort(wb.begin(), wb.end());
+                        if (wa == wb && (!slot.options[a].wargear.empty() || !slot.options[b].wargear.empty())) {
+                            list_fail(slot_where, "options '" + slot.options[a].name + "' and '" +
+                                                      slot.options[b].name + "' give the same weapons");
+                        }
+                    }
                 }
                 if (sj.contains("default")) {
                     const std::string d = require_string(sj, "default", slot_where);

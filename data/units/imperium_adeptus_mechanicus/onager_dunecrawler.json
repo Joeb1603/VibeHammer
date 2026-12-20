@@ -223,5 +223,77 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 150
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Onager Dunecrawler",
+        "fixed": [
+          "Dunecrawler legs"
+        ],
+        "slots": [
+          {
+            "name": "Cognis heavy stubber",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Cognis heavy stubber",
+                "weapons": [
+                  "Cognis heavy stubber"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace eradication beamer",
+            "default": "Eradication beamer",
+            "options": [
+              {
+                "name": "Eradication beamer",
+                "weapons": [
+                  "Eradication beamer"
+                ]
+              },
+              {
+                "name": "Daedalus missile launcher & Icarus array",
+                "weapons": [
+                  "Daedalus missile launcher",
+                  "Icarus array"
+                ]
+              },
+              {
+                "name": "Neutron laser & Cognis heavy stubber",
+                "weapons": [
+                  "Cognis heavy stubber",
+                  "Neutron laser"
+                ]
+              },
+              {
+                "name": "Twin Onager heavy phosphor blaster",
+                "weapons": [
+                  "Twin Onager heavy phosphor blaster"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

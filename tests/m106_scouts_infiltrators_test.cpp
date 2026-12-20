@@ -108,8 +108,9 @@ float min_y(const Unit& u) {
 // A V1-sized battlefield (24" x 24", zones 6" deep) set up by hand (D-081), Side A first: Intercessors (A) and one
 // or two Termagants units of 10 (B).
 GameState v1_by_hand(bool split_gants) {
+    // M172 (D-179): the frozen copy the V1 scenarios play, so the M106 replay stays as it was.
     const Json intercessors{
-        {"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
+        {"unit_file", "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json"},
         {"models",
          {{{"type", "Intercessor Sergeant"}, {"count", 1}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}},
           {{"type", "Intercessor"}, {"count", 4}, {"weapons", {"Bolt Rifle", "Bolt pistol", "Knives and Fists"}}}}}};

@@ -242,5 +242,90 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Impulsor",
+        "fixed": [
+          "Armoured Hull"
+        ],
+        "slots": [
+          {
+            "name": "Wargear Option",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Bellicatus Missile Array",
+                "weapons": [
+                  "Bellicatus Missile Array"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pintle Mount Option",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Ironhail Heavy Stubber",
+                "weapons": [
+                  "Ironhail Heavy Stubber"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ],
+                "points": 10
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "Storm Bolters",
+            "options": [
+              {
+                "name": "Fragstorm Grenade Launchers",
+                "weapons": [
+                  "Fragstorm Grenade Launchers"
+                ]
+              },
+              {
+                "name": "Storm Bolters",
+                "weapons": [
+                  "Storm Bolters"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

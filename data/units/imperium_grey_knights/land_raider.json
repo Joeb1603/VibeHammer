@@ -65,7 +65,12 @@
         "Ld": 6,
         "OC": 5
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 152,
+        "length_mm": 165,
+        "hull": true
+      },
       "default_weapons": [
         "Godhammer lascannon",
         "Twin heavy bolter",

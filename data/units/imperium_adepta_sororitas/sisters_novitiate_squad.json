@@ -379,5 +379,101 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Novitiate Superior",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Bolt Pistol and Boltgun",
+            "options": [
+              {
+                "name": "Bolt Pistol and Boltgun",
+                "weapons": [
+                  "Bolt pistol",
+                  "Boltgun"
+                ]
+              },
+              {
+                "name": "Bolt Pistol and Power Weapon",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Plasma Pistol and Power Weapon",
+                "weapons": [
+                  "Plasma pistol",
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Novitiate with Sacred Banner",
+        "fixed": [
+          "Close combat weapon",
+          "Autopistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Novitiate with Simulacrum Imperialis",
+        "fixed": [
+          "Autopistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Novitiate with Ministorum Flamer",
+        "fixed": [
+          "Ministorum flamer",
+          "Close combat weapon",
+          "Autopistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sister Novitiate (Autogun)",
+        "fixed": [
+          "Novitiate autogun",
+          "Close combat weapon",
+          "Autopistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sister Novitiate (Melee Weapon)",
+        "fixed": [
+          "Novitiate melee weapon",
+          "Autopistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

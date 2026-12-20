@@ -1,5 +1,5 @@
 {
-  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited), datasheet_keywords (M157, D-163: a datasheet entry's own category links by name, BSData's \"Faction: X\" form included) and hidden_for_catalogues (M157, D-163: the primary catalogues, by id, a link's \"hidden\" modifier names). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
+  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited), datasheet_keywords (M157, D-163: a datasheet entry's own category links by name, BSData's \"Faction: X\" form included) and hidden_for_catalogues (M157, D-163: the primary catalogues, by id, a link's \"hidden\" modifier names); drop_links (M172, D-179: every info link to a rule or profile, `id` the target and `expect` its name, or only inside the entries \"in\" names), rule_name (M172, D-179: a rule link's name, its name modifiers dropped) and unit_characteristic (M172, D-179: a Unit profile's \"characteristic\"). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
   "corrections": [
     {
       "id": "e6ea-f4d7-ac69-0368",
@@ -1962,12 +1962,33 @@
               }
             ]
           }
-        }
+        },
+        "wargear": [
+          {
+            "model_type": "Blue Horror",
+            "fixed": [
+              "Coruscating Blue flames",
+              "Blue claws"
+            ],
+            "slots": [],
+            "limits": []
+          },
+          {
+            "model_type": "Brimstone Horror",
+            "fixed": [
+              "Coruscating Yellow flames",
+              "Yellow claws"
+            ],
+            "slots": [],
+            "limits": []
+          }
+        ]
       },
       "sources": [
         "docs/wahapedia/Datasheets_models.csv: datasheet 000002584 (Pink Horrors), line 2 \"BLUE HORROR/BRIMSTONE HORROR\": M6\" T3 Sv7+ 4+ invulnerable W1 Ld8+ OC1, 25mm",
         "docs/wahapedia/Datasheets_wargear.csv: datasheet 000002584, Coruscating Blue Flames (18\" A2 BS4 S3 AP-1 D1, pistol, psychic), Coruscating Yellow Flames (18\" A2 BS5 S2 AP-1 D1, pistol, psychic), Blue claws (A1 WS5 S3 AP0 D1), Yellow claws (A2 WS5 S2 AP0 D1)",
-        "data/units/chaos_chaos_daemons_library/pink_horrors.json: Split adds Blue and Brimstone Horror models (D-175)"
+        "data/units/chaos_chaos_daemons_library/pink_horrors.json: Split adds Blue and Brimstone Horror models (D-175)",
+        "M172 (D-179): the datasheet has list building since M172; the added model types' wargear is their fixed weapons (no army musters them)"
       ]
     },
     {
@@ -2057,6 +2078,67 @@
         "docs/wahapedia/Datasheets_models.csv: datasheet 000002583 (Blue Horrors): M6\" T3 Sv7+ 4+ invulnerable W1 Ld8+ OC1, 25mm; datasheet 000002584 (Pink Horrors) line 2 \"BLUE HORROR/BRIMSTONE HORROR\": the same",
         "docs/wahapedia/Datasheets_wargear.csv: datasheet 000002583, Coruscating Yellow Flames (18\" A2 BS5 S2 AP-1 D1, pistol, psychic), Yellow claws (A2 WS5 S2 AP0 D1)",
         "data/units/chaos_chaos_daemons_library/blue_horrors.json: Split adds Brimstone Horror models (D-175)"
+      ]
+    },
+    {
+      "id": "f26c-4b28-aaea-40cf",
+      "entry": "Templar Vows: the army rule's links (Imperium - Space Marines)",
+      "kind": "drop_links",
+      "expect": "Templar Vows",
+      "value": null,
+      "sources": [
+        "docs/gdmissions/changelog/factions/v963_2026-09-30.md: the app's data version 963 (2026-09-30) lists 14 Black Templars datasheets (Castellan, Chaplain Grimaldus, Crusader Squad, ...) as having \"lost \\\"Templar Vows\\\" faction ability\"",
+        "docs/wahapedia/Detachment_abilities.csv: detachment ability 000011171, Templar Vows, the Vow-sworn Crusaders' detachment rule; no datasheet of docs/wahapedia/Datasheets_abilities.csv has it",
+        "D-178 section 4 (the coordinator's ruling 1): the links are stale; the detachment rule (BSData's 33c4-69ba-36d1-5d02) is not touched"
+      ]
+    },
+    {
+      "id": "63d9-2355-9727-3346",
+      "entry": "Crusader Squad: Attached Unit (Imperium - Black Templars)",
+      "kind": "drop_links",
+      "expect": "Attached Unit",
+      "value": null,
+      "in": [
+        "8bbe-e7fc-44b7-ed94"
+      ],
+      "sources": [
+        "docs/gdmissions/changelog/factions/v963_2026-09-30.md: \"Crusader Squad: lost \\\"Attached Unit\\\" ability\"",
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000002799 (Crusader Squad) has its faction ability and Righteous Zeal, no Attached Unit",
+        "D-178 section 4 (the coordinator's ruling 1)"
+      ]
+    },
+    {
+      "id": "2896-d4b4-a766-d0a9",
+      "entry": "Lemartes: Feel No Pain (Imperium - Blood Angels)",
+      "kind": "rule_name",
+      "expect": "Feel No Pain",
+      "value": "Feel No Pain 6+",
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000000164 (Lemartes), ability 000008338 (Feel No Pain) with parameter \"6+\"",
+        "BSData's own link appends \"6+\" to the name under a roster condition (any selection) the fetch tool can't evaluate for a datasheet (D-105)",
+        "D-178 section 5 (the coordinator's ruling 3)"
+      ]
+    },
+    {
+      "id": "59fe-687e-4a74-ad8a",
+      "entry": "Captain on Bike: Base (Imperium - Space Marines)",
+      "kind": "unit_characteristic",
+      "characteristic": "Base",
+      "expect": "-",
+      "value": "90x52mm",
+      "sources": [
+        "docs/wahapedia/Datasheets_models.csv: datasheet 000002702 (Captain on Bike), base_size \"90 x 52mm\""
+      ]
+    },
+    {
+      "id": "4da2-6218-c4b4-0960",
+      "entry": "Kaius Konorius: Base (Imperium - Ultramarines)",
+      "kind": "unit_characteristic",
+      "characteristic": "Base",
+      "expect": "-",
+      "value": "40mm",
+      "sources": [
+        "docs/wahapedia/Datasheets_models.csv: datasheet 000004248 (Kaius Konorius), base_size \"40mm\""
       ]
     }
   ]

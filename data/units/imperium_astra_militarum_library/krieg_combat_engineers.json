@@ -365,5 +365,168 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 65
+      },
+      {
+        "min_models": 6,
+        "points": 95
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Krieg Combat Engineer",
+        "fixed": [
+          "Autopistol",
+          "Trench club"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Krieg Combat Engineer w/ Flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Krieg Combat Engineer w/ Combat shotgun",
+        "fixed": [
+          "Close combat weapon",
+          "Combat shotgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Krieg Combat Engineer w/ Remote mine",
+        "fixed": [
+          "Autopistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Krieg Engineer Watchmaster",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Autopistol and trench club",
+            "default": "Autopistol and Trench club",
+            "options": [
+              {
+                "name": "Hand flamer and Chainsword",
+                "weapons": [
+                  "Hand flamer",
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Hand flamer and Power weapon",
+                "weapons": [
+                  "Hand flamer",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Hand flamer and Trench club",
+                "weapons": [
+                  "Hand flamer",
+                  "Trench club"
+                ]
+              },
+              {
+                "name": "Plasma pistol and Chainsword",
+                "weapons": [
+                  "Plasma pistol",
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Plasma pistol and Power weapon",
+                "weapons": [
+                  "Plasma pistol",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Plasma pistol and Trench club",
+                "weapons": [
+                  "Plasma pistol",
+                  "Trench club"
+                ]
+              },
+              {
+                "name": "Bolt pistol and Chainsword",
+                "weapons": [
+                  "Bolt pistol",
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Bolt pistol and Power weapon",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Bolt pistol and Trench club",
+                "weapons": [
+                  "Bolt pistol",
+                  "Trench club"
+                ]
+              },
+              {
+                "name": "Autopistol and Chainsword",
+                "weapons": [
+                  "Autopistol",
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Autopistol and Power weapon",
+                "weapons": [
+                  "Autopistol",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Autopistol and Trench club",
+                "weapons": [
+                  "Autopistol",
+                  "Trench club"
+                ]
+              },
+              {
+                "name": "Combat shotgun and close combat weapon",
+                "weapons": [
+                  "Close combat weapon",
+                  "Combat shotgun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

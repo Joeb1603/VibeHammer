@@ -258,5 +258,113 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 250
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hekaton Land Fortress",
+        "fixed": [
+          "Armoured wheels",
+          "MATR autocannon"
+        ],
+        "slots": [
+          {
+            "name": "Main weapon",
+            "default": "Cyclic ion cannon",
+            "options": [
+              {
+                "name": "SP heavy conversion beamer",
+                "weapons": [
+                  "SP heavy conversion beamer"
+                ]
+              },
+              {
+                "name": "Heavy magna-rail cannon",
+                "weapons": [
+                  "Heavy magna-rail cannon"
+                ]
+              },
+              {
+                "name": "Cyclic ion cannon",
+                "weapons": [
+                  "Cyclic ion cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponson weapons 1",
+            "default": "Twin bolt cannon",
+            "options": [
+              {
+                "name": "Twin ion beamer",
+                "weapons": [
+                  "Twin ion beamer"
+                ]
+              },
+              {
+                "name": "Twin bolt cannon",
+                "weapons": [
+                  "Twin bolt cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponson weapons 2",
+            "default": "Twin bolt cannon",
+            "options": [
+              {
+                "name": "Twin ion beamer",
+                "weapons": [
+                  "Twin ion beamer"
+                ]
+              },
+              {
+                "name": "Twin bolt cannon",
+                "weapons": [
+                  "Twin bolt cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wargear",
+            "default": "Pan spectral scanner",
+            "options": [
+              {
+                "name": "Pan spectral scanner",
+                "weapons": [],
+                "wargear": [
+                  "Pan spectral scanner"
+                ]
+              },
+              {
+                "name": "Hekaton warhead",
+                "weapons": [
+                  "Hekaton warhead"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

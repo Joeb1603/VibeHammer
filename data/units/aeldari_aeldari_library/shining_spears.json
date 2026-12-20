@@ -216,5 +216,82 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 100
+      },
+      {
+        "min_models": 4,
+        "points": 200
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Shining Spear",
+        "fixed": [
+          "Twin Shuriken Catapult",
+          "Laser Lance"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Shining Spear Exarch",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapon Choice",
+            "default": "Laser Lance",
+            "options": [
+              {
+                "name": "Laser Lance",
+                "weapons": [
+                  "Laser Lance"
+                ]
+              },
+              {
+                "name": "Paragon Sabre",
+                "weapons": [
+                  "Paragon Sabre"
+                ]
+              },
+              {
+                "name": "Star Lance",
+                "weapons": [
+                  "Star Lance"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Bike Weapon",
+            "default": "Twin Shuriken Catapult",
+            "options": [
+              {
+                "name": "Twin Shuriken Catapult",
+                "weapons": [
+                  "Twin Shuriken Catapult"
+                ]
+              },
+              {
+                "name": "Shuriken Cannon",
+                "weapons": [
+                  "Shuriken Cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

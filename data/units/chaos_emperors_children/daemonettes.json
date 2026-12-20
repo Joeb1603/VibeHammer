@@ -106,5 +106,36 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Daemonette",
+        "fixed": [
+          "Slashing claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Alluress",
+        "fixed": [
+          "Slashing claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -230,5 +230,192 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 130
+      },
+      {
+        "min_models": 6,
+        "points": 260
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Death Company Marine",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Pistol Weapon",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              },
+              {
+                "name": "Inferno Pistol",
+                "weapons": [
+                  "Inferno Pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Weapon",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Eviscerator",
+                "weapons": [
+                  "Eviscerator"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 4
+      },
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "weapons": [
+          "Hand flamer"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Hand flamer"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Inferno Pistol"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Inferno Pistol"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Power weapon"
+        ],
+        "max": 4
+      },
+      {
+        "weapons": [
+          "Power weapon"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "weapons": [
+          "Power fist"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Power fist"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Eviscerator"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Eviscerator"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      }
+    ]
   }
 }

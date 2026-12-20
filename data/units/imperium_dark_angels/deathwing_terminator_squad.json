@@ -320,5 +320,145 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 190
+      },
+      {
+        "min_models": 6,
+        "points": 380
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 40
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Deathwing Sergeant",
+        "fixed": [
+          "Storm bolter"
+        ],
+        "slots": [
+          {
+            "name": "Melee Weapon",
+            "default": "Power fist",
+            "options": [
+              {
+                "name": "Power Weapon",
+                "weapons": [
+                  "Power Weapon"
+                ]
+              },
+              {
+                "name": "Chainfist",
+                "weapons": [
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Deathwing Terminator",
+        "fixed": [
+          "Storm bolter",
+          "Power fist"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Deathwing Terminator w/ Chainfist",
+        "fixed": [
+          "Storm bolter",
+          "Chainfist"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Deathwing Terminator w/ Heavy Weapon",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Ranged Weapon",
+            "default": "Cyclone Missile Launcher & Storm Bolter",
+            "options": [
+              {
+                "name": "Cyclone Missile Launcher & Storm Bolter",
+                "weapons": [
+                  "Cyclone missile launcher",
+                  "Storm bolter"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Plasma cannon",
+                "weapons": [
+                  "Plasma cannon"
+                ]
+              },
+              {
+                "name": "Assault Cannon",
+                "weapons": [
+                  "Assault Cannon"
+                ]
+              },
+              {
+                "name": "Heavy Flamer",
+                "weapons": [
+                  "Heavy Flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Weapon",
+            "default": "Power fist",
+            "options": [
+              {
+                "name": "Chainfist",
+                "weapons": [
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Deathwing Terminator w/ Heavy Weapon",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

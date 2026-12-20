@@ -326,8 +326,9 @@ TEST(R02_03_Abilities, EveryDatasheetsAbilitiesAreLoadedWithTheirText) {
     // The units carry their datasheets' abilities; the Intercessors' own Bolter Discipline is text only (unit-specific
     // abilities are out of scope, CLAUDE.md).
     const GameState gs = load_v1_scenario();
+    // M172 (D-179): the V1 scenario plays the frozen copy of the Intercessor Squad.
     const Datasheet intercessors =
-        load_datasheet(repo_root() / "data/units/imperium_space_marines/intercessor_squad.json");
+        load_datasheet(repo_root() / "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json");
     EXPECT_EQ(gs.units[kMarines].abilities, intercessors.abilities);
     const auto bolter = std::find_if(gs.units[kMarines].abilities.begin(), gs.units[kMarines].abilities.end(),
                                      [](const AbilityText& a) { return a.name == "Bolter Discipline"; });

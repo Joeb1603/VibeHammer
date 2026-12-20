@@ -9,7 +9,7 @@
       "deployment_zone": { "edge": "south", "depth_in": 12 },
       "units": [
         {
-          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
+          "unit_file": "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json",
           "models": [
             { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
             { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
@@ -17,7 +17,7 @@
           "formation": { "ranks": 1, "gap_in": 0, "centre_x_in": 15, "anchor": "zone_front" }
         },
         {
-          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
+          "unit_file": "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json",
           "models": [
             { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
             { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }
@@ -25,7 +25,7 @@
           "formation": { "ranks": 1, "gap_in": 0, "centre_x_in": 30, "anchor": "zone_front" }
         },
         {
-          "unit_file": "data/units/imperium_space_marines/intercessor_squad.json",
+          "unit_file": "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json",
           "models": [
             { "type": "Intercessor Sergeant", "count": 1, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] },
             { "type": "Intercessor", "count": 4, "weapons": ["Bolt Rifle", "Bolt pistol", "Knives and Fists"] }

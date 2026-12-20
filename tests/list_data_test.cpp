@@ -522,8 +522,9 @@ TEST(D079_ListData, MalformedListDataIsADataError) {
 // ---- 02.02: files without list data ----
 
 TEST(R02_02_Datasheet, FilesWithoutListDataStillLoad) {
+    // M172 (D-179): the live Intercessor Squad has list data; the frozen copy the V1 scenarios play has none.
     const Datasheet intercessors =
-        load_datasheet(repo_root() / "data/units/imperium_space_marines/intercessor_squad.json");
+        load_datasheet(repo_root() / "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json");
     EXPECT_FALSE(intercessors.list_building.has_value());
     EXPECT_EQ(intercessors.model_types.size(), 3u);
 

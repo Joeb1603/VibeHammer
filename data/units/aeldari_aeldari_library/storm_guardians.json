@@ -315,5 +315,101 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 11,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Serpent's Scale Platform",
+        "fixed": [
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Storm Guardian",
+        "fixed": [
+          "Close Combat Weapon",
+          "Shuriken Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Storm Guardian with Flamer",
+        "fixed": [
+          "Close Combat Weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Storm Guardian with Fusion Gun",
+        "fixed": [
+          "Close Combat Weapon",
+          "Fusion gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Storm Guardian with Power Sword",
+        "fixed": [
+          "Shuriken Pistol",
+          "Power sword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Storm Guardian with Flamer & Power Sword",
+        "fixed": [
+          "Flamer",
+          "Power sword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Storm Guardian with Fusion Gun & Power Sword",
+        "fixed": [
+          "Power sword",
+          "Fusion gun"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Flamer"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Fusion gun"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Power sword"
+        ],
+        "max": 2
+      }
+    ]
   }
 }

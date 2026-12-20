@@ -163,5 +163,58 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      },
+      {
+        "min_models": 2,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Penitent Engine",
+        "fixed": [
+          "Penitent Flamers"
+        ],
+        "slots": [
+          {
+            "name": "Melee Weapons",
+            "default": "Twin Penitent Buzz-Blades",
+            "options": [
+              {
+                "name": "Twin Penitent Buzz-Blades",
+                "weapons": [
+                  "Twin Penitent Buzz-Blades"
+                ]
+              },
+              {
+                "name": "Twin Penitent Flails",
+                "weapons": [
+                  "Twin Penitent Flails"
+                ]
+              },
+              {
+                "name": "Penitent Buzz-Blade and Penitent Flail",
+                "weapons": [
+                  "Penitent Buzz-Blade",
+                  "Penitent Flail"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -163,5 +163,49 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "War Dog Brigand",
+        "fixed": [
+          "Armoured feet",
+          "Avenger chaincannon",
+          "Daemonbreath spear"
+        ],
+        "slots": [
+          {
+            "name": "Carapace weapon",
+            "default": "Diabolus heavy stubber",
+            "options": [
+              {
+                "name": "Diabolus heavy stubber",
+                "weapons": [
+                  "Diabolus heavy stubber"
+                ]
+              },
+              {
+                "name": "Havoc multi-launcher",
+                "weapons": [
+                  "Havoc multi-launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

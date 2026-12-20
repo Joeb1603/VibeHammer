@@ -505,8 +505,18 @@ record (`docs/dev/coverage/batch43_survey.{md,json}`, `D178_Survey`: the batch's
 M174b), the case vocabulary M173-M174b build (D-178 section 2), the long tail (M181), the coordinator's five rulings
 (M172 drops BSData's stale Templar Vows and Crusader Squad links and corrects Lemartes' Feel No Pain; options BSData
 leaves out come from Wahapedia), the Crucible's records (`"not_in_play": {"crucible": true}`: not in play in every army,
-"D-178: out: Crucible content"), and GCC 13's `-O3` false positive fixed (the reserves limit by reference). The
-finished milestones are in `docs/plan_archive.md`.
+"D-178: out: Crucible content"), and GCC 13's `-O3` false positive fixed (the reserves limit by reference). M172
+wrote batch 4.3's datasheets (D-179): the fetch tool's new list-building forms (Crusade content skipped, a stale slot
+default, size brackets over a group, a model-type pool and strict exclusions in a second pass, a copy limit raised with
+a detachment, "N models to include", a link's own profile, non-weapon wargear) give 139 more datasheets list building
+(739); an option's non-weapon wargear is display only (`WargearOption::wargear`; options told apart by weapons) and a
+unit limit can count several model types (`"model_types"`); eight hulls' sourced footprints (awaiting the user's
+spot-check) and two base corrections make 8 of the 11 datasheets load; three correction kinds (`drop_links`: 113
+Templar Vows links and the Crusader Squad's Attached Unit; `rule_name`: Lemartes' Feel No Pain 6+;
+`unit_characteristic`: the bases); a core ability without X followed by a word ("Leader of Astartes") is the
+datasheet's own; and the V1 scenarios play a frozen copy of the Intercessor Squad as M171 left it
+(`data/frozen/0f9035541630/`, D-145's mechanism), so every replay and arena line is as before. The finished milestones
+are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -543,7 +553,7 @@ data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder
 data/catalogues/*.json    what each BSData catalogue offers, by path, and a faction's roster data (generated; M135,
                           D-137; M137, D-139)
 data/frozen/<commit>/     frozen copies of the datasheets and catalogues older files name, at an old pin (written by
-                          --swap; absent until the first swap; M143, D-145)
+                          --swap; M143, D-145); since M172 the V1 Intercessor Squad as M171 left it (D-179)
 data/bsdata/              BSData's wh40k-11e catalogues at the pinned commit, read by the fetch tool; source.json names
                           the commit and the mirror (BSData's repos were removed 2026-11-12; GW copyright)
 data/scenarios/*.json     battlefield size, deployment, armies, loadouts

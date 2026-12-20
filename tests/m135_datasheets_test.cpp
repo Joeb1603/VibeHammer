@@ -166,9 +166,9 @@ TEST(D137_Datasheets, TheElevenMeetTheSweepClaimsInTheReport) {
         ASSERT_NE(it, by_path.end()) << l.path;
         const Json& e = it->second->at("engine");
         EXPECT_TRUE(e.at("loads").get<bool>()) << l.path;
-        // D-079: the ten roster datasheets have list data; Intercessor Squad (the V1 unit, in no faction) has none.
-        const bool v1 = l.path.find("intercessor_squad") != std::string_view::npos;
-        EXPECT_EQ(e.at("list_building").get<bool>(), !v1) << l.path;
+        // D-079: the ten roster datasheets have list data; M172 (D-179): the Intercessor Squad (the V1 unit) too, since
+        // the fetch tool reads its options' non-weapon wargear.
+        EXPECT_TRUE(e.at("list_building").get<bool>()) << l.path;
         EXPECT_FALSE(e.contains("refused_profiles")) << l.path;     // D-071, D-102
         EXPECT_FALSE(e.contains("unreadable_abilities")) << l.path; // D-105
         EXPECT_FALSE(e.contains("flags")) << l.path;                // D-115, D-116, D-117

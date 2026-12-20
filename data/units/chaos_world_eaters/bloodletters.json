@@ -99,5 +99,36 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Bloodletter",
+        "fixed": [
+          "Hellblade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Bloodreaper",
+        "fixed": [
+          "Hellblade"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

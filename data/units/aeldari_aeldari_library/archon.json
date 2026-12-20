@@ -192,5 +192,76 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Archon",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Pistol Choice",
+            "default": "Splinter pistol",
+            "options": [
+              {
+                "name": "Splinter pistol",
+                "weapons": [
+                  "Splinter pistol"
+                ]
+              },
+              {
+                "name": "Blast pistol",
+                "weapons": [
+                  "Blast pistol"
+                ]
+              },
+              {
+                "name": "Soul Trap",
+                "weapons": [],
+                "wargear": [
+                  "Soul Trap"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Choice",
+            "default": "Huskblade",
+            "options": [
+              {
+                "name": "Huskblade",
+                "weapons": [
+                  "Huskblade"
+                ]
+              },
+              {
+                "name": "Agoniser",
+                "weapons": [
+                  "Agoniser"
+                ]
+              },
+              {
+                "name": "Master-crafted power weapon",
+                "weapons": [
+                  "Master-crafted power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

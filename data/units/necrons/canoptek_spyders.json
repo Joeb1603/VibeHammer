@@ -120,5 +120,49 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      },
+      {
+        "min_models": 2,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Canoptek Spyder",
+        "fixed": [
+          "Automaton claws"
+        ],
+        "slots": [
+          {
+            "name": "Two particle beamers",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Two particle beamers",
+                "weapons": [
+                  "Particle beamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

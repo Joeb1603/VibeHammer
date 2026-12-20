@@ -157,5 +157,64 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wolf Guard Battle Leader",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Replace Master-crafted Power Weapon",
+            "default": "Master-crafted Power Weapon",
+            "options": [
+              {
+                "name": "Master-crafted Power Weapon",
+                "weapons": [
+                  "Master-crafted Power Weapon"
+                ]
+              },
+              {
+                "name": "Thunder Hammer",
+                "weapons": [
+                  "Thunder Hammer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace Storm Shield",
+            "default": "Storm Shield",
+            "options": [
+              {
+                "name": "Storm Shield",
+                "weapons": [],
+                "wargear": [
+                  "Storm Shield"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -145,5 +145,60 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Einhyr Champion",
+        "fixed": [
+          "Autoch-pattern combi-bolter"
+        ],
+        "slots": [
+          {
+            "name": "Crest",
+            "default": "Weavefield crest",
+            "options": [
+              {
+                "name": "Weavefield crest",
+                "weapons": [],
+                "wargear": [
+                  "Weavefield crest"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee weapon",
+            "default": "Mass hammer",
+            "options": [
+              {
+                "name": "Mass hammer",
+                "weapons": [
+                  "Mass hammer"
+                ]
+              },
+              {
+                "name": "Darkstar axe",
+                "weapons": [
+                  "Darkstar axe"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -193,5 +193,81 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "War Dog Stalker",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Carapace weapon",
+            "default": "Diabolus heavy stubber",
+            "options": [
+              {
+                "name": "Diabolus heavy stubber",
+                "weapons": [
+                  "Diabolus heavy stubber"
+                ]
+              },
+              {
+                "name": "Havoc multi-launcher",
+                "weapons": [
+                  "Havoc multi-launcher"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Chaincannon/spear",
+            "default": "Avenger chaincannon",
+            "options": [
+              {
+                "name": "Avenger chaincannon",
+                "weapons": [
+                  "Avenger chaincannon"
+                ]
+              },
+              {
+                "name": "Daemonbreath spear",
+                "weapons": [
+                  "Daemonbreath spear"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Slaughterclaw/chaintalon",
+            "default": "Slaughterclaw",
+            "options": [
+              {
+                "name": "Slaughterclaw",
+                "weapons": [
+                  "Slaughterclaw"
+                ]
+              },
+              {
+                "name": "Reaper chaintalon",
+                "weapons": [
+                  "Reaper chaintalon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

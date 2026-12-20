@@ -177,5 +177,73 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 75
+      },
+      {
+        "min_models": 4,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Steeljack Theyn",
+        "fixed": [
+          "Autoch-pattern bolter"
+        ],
+        "slots": [
+          {
+            "name": "Melee Weapon",
+            "default": "Plasma sword",
+            "options": [
+              {
+                "name": "Plasma sword",
+                "weapons": [
+                  "Plasma sword"
+                ]
+              },
+              {
+                "name": "Concussion gauntlet",
+                "weapons": [
+                  "Concussion gauntlet"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Ironkin Steeljack w/ concussion gauntlet",
+        "fixed": [
+          "Autoch-pattern bolter",
+          "Concussion gauntlet"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ironkin Steeljack w/ plasma sword",
+        "fixed": [
+          "Autoch-pattern bolter",
+          "Plasma sword"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

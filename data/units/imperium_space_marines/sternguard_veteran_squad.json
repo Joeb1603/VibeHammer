@@ -278,5 +278,104 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 105
+      },
+      {
+        "min_models": 6,
+        "points": 210
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sternguard Veteran w/ Artificer Firearm",
+        "fixed": [
+          "Bolt pistol",
+          "Artificer Firearm",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sternguard Veteran Sergeant",
+        "fixed": [
+          "Bolt pistol",
+          "Artificer Firearm"
+        ],
+        "slots": [
+          {
+            "name": "Melee Option",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Sternguard Veteran w/ Special Weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Heavy Bolter",
+            "options": [
+              {
+                "name": "Heavy Bolter",
+                "weapons": [
+                  "Heavy Bolter"
+                ]
+              },
+              {
+                "name": "Pyrecannon",
+                "weapons": [
+                  "Pyrecannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

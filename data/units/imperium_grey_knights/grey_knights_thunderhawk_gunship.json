@@ -197,5 +197,72 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 805
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 50
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Grey Knights Thunderhawk Gunship",
+        "fixed": [
+          "Lascannon",
+          "Armoured Hull",
+          "Twin heavy bolter"
+        ],
+        "slots": [
+          {
+            "name": "Thunderhawk Heavy Cannon",
+            "default": "Thunderhawk heavy cannon",
+            "options": [
+              {
+                "name": "Thunderhawk heavy cannon",
+                "weapons": [
+                  "Thunderhawk heavy cannon"
+                ]
+              },
+              {
+                "name": "Turbo-laser destructor",
+                "weapons": [
+                  "Turbo-laser destructor"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Thunderhawk Cluster Bombs",
+            "default": "Thunderhawk cluster bombs",
+            "options": [
+              {
+                "name": "Thunderhawk cluster bombs",
+                "weapons": [],
+                "wargear": [
+                  "Thunderhawk cluster bombs"
+                ]
+              },
+              {
+                "name": "Hellstrike missile battery",
+                "weapons": [
+                  "Hellstrike missile battery"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

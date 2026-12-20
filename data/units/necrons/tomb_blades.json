@@ -179,5 +179,61 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 70
+      },
+      {
+        "min_models": 4,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tomb Blade",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Twin gauss blaster",
+            "options": [
+              {
+                "name": "Twin gauss blaster",
+                "weapons": [
+                  "Twin gauss blaster"
+                ]
+              },
+              {
+                "name": "Particle beamer",
+                "weapons": [
+                  "Particle beamer"
+                ]
+              },
+              {
+                "name": "Twin tesla carbine",
+                "weapons": [
+                  "Twin tesla carbine"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -165,5 +165,53 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 55
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Knight-Centura",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "Executioner Greatblade",
+            "options": [
+              {
+                "name": "Executioner Greatblade",
+                "weapons": [
+                  "Executioner Greatblade"
+                ]
+              },
+              {
+                "name": "Master-crafted Flamer",
+                "weapons": [
+                  "Master-crafted Flamer",
+                  "Gun Stock"
+                ]
+              },
+              {
+                "name": "Master-crafted boltgun",
+                "weapons": [
+                  "Master-crafted boltgun",
+                  "Gun Stock"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

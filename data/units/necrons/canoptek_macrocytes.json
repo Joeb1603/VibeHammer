@@ -229,5 +229,55 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 70
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Canoptek Macrocyte w/ atomiser beam",
+        "fixed": [
+          "Atomiser beam",
+          "Claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Canoptek Macrocyte w/ tesla caster",
+        "fixed": [
+          "Tesla caster",
+          "Claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Canoptek Macrocyte w/ accelerator mandible",
+        "fixed": [
+          "Claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Canoptek Macrocyte w/ gauss scalpel",
+        "fixed": [
+          "Gauss scalpel",
+          "Claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

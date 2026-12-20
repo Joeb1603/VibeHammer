@@ -346,5 +346,98 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 115
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Celestian Insidiant Superior",
+        "fixed": [
+          "Null mace"
+        ],
+        "slots": [
+          {
+            "name": "Pistol",
+            "default": "Condemnor bolt pistol",
+            "options": [
+              {
+                "name": "Inferno pistol",
+                "weapons": [
+                  "Inferno pistol"
+                ]
+              },
+              {
+                "name": "Condemnor bolt pistol",
+                "weapons": [
+                  "Condemnor bolt pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Insidiant",
+        "fixed": [
+          "Condemnor bolt pistol",
+          "Null mace"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Insidiant w/ hand flamer",
+        "fixed": [
+          "Ministorum hand flamer",
+          "Null mace"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Insidiant w/ blessed sword",
+        "fixed": [
+          "Blessed sword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Insidiant w/ virge of admonition",
+        "fixed": [
+          "Virge of admonition"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Insidiant w/ denuncia",
+        "fixed": [
+          "Null mace"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Insidiant w/ simulacrum",
+        "fixed": [
+          "Null mace",
+          "Condemnor bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

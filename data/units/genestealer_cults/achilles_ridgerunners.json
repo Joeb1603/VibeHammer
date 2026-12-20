@@ -185,5 +185,76 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 95
+      },
+      {
+        "min_models": 2,
+        "points": 160
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Achilles Ridgerunner",
+        "fixed": [
+          "Armoured hull",
+          "Twin heavy stubber"
+        ],
+        "slots": [
+          {
+            "name": "Flare Launcher",
+            "default": "Flare launcher",
+            "options": [
+              {
+                "name": "Flare launcher",
+                "weapons": [],
+                "wargear": [
+                  "Flare launcher"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Heavy Mining Laser",
+            "default": "Heavy mining laser",
+            "options": [
+              {
+                "name": "Achilles missile launcher",
+                "weapons": [
+                  "Achilles missile launcher"
+                ]
+              },
+              {
+                "name": "Heavy mortar",
+                "weapons": [
+                  "Heavy mortar"
+                ]
+              },
+              {
+                "name": "Heavy mining laser",
+                "weapons": [
+                  "Heavy mining laser"
+                ],
+                "points": 10
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

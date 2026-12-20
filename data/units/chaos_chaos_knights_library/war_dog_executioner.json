@@ -143,5 +143,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "War Dog Executioner",
+        "fixed": [
+          "War Dog autocannon",
+          "Armoured feet"
+        ],
+        "slots": [
+          {
+            "name": "Carapace weapon",
+            "default": "Diabolus heavy stubber",
+            "options": [
+              {
+                "name": "Diabolus heavy stubber",
+                "weapons": [
+                  "Diabolus heavy stubber"
+                ]
+              },
+              {
+                "name": "Daemonbreath meltagun",
+                "weapons": [
+                  "Daemonbreath meltagun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

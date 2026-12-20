@@ -595,5 +595,204 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 105
+      },
+      {
+        "min_models": 6,
+        "points": 190
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Visionary",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee weapon",
+            "default": "Nostraman chainblade",
+            "options": [
+              {
+                "name": "Nostraman chainblade",
+                "weapons": [
+                  "Nostraman chainblade"
+                ]
+              },
+              {
+                "name": "Accursed weapon",
+                "weapons": [
+                  "Accursed weapon"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ boltgun",
+        "fixed": [
+          "Boltgun",
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ chainsword",
+        "fixed": [
+          "Astartes chainsword",
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ heavy weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Heavy bolter",
+            "options": [
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "Missile launcher",
+                "weapons": [
+                  "Missile launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ special weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Meltagun",
+            "options": [
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Plasma gun",
+                "weapons": [
+                  "Plasma gun"
+                ]
+              },
+              {
+                "name": "Flamer",
+                "weapons": [
+                  "Flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ accursed weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Accursed weapon",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ Nostraman chainglaive",
+        "fixed": [
+          "Nostraman chainglaive",
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ paired accursed weapons",
+        "fixed": [
+          "Bolt pistol",
+          "Paired accursed weapons",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Legionary w/ voice eater",
+        "fixed": [
+          "Astartes chainsword",
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Legionary w/ heavy weapon",
+        "max": 1,
+        "below_models": {
+          "models": 10,
+          "max": 0
+        }
+      }
+    ]
   }
 }
