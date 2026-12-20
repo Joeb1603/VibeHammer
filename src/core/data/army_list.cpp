@@ -1525,7 +1525,7 @@ namespace {
 // enhancement on its model, and its 19.01 bodyguards where the roster's differ from its datasheet's. A format-1 list's
 // unit is unchanged.
 void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Faction& faction, const Datasheet& sheet,
-                       const Datasheet* bodyguard) {
+                       const Datasheet* bodyguard, const DatasheetResolver& resolve) {
     if (!list.roster) return;
     unit["points"] = unit.at("points").get<int>() + enhancement_points(list, i, faction);
     if (list.roster->warlord && list.roster->warlord->unit == i) unit["warlord"] = list.roster->warlord->model;
@@ -1541,6 +1541,14 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         std::vector<const Datasheet*> sheets(list.units.size(), nullptr);
         sheets[i] = &sheet;
         if (const std::optional<std::size_t> b = list.units[i].attached_to; b && *b < sheets.size()) sheets[*b] = bodyguard;
+        // M173 (D-180, AS4): the leaders attached to it, whose "leads" selection the bodyguard unit gains too.
+        std::vector<Datasheet> leaders;
+        leaders.reserve(list.units.size());
+        for (std::size_t j = 0; j < list.units.size(); ++j) {
+            if (j == i || list.units[j].attached_to != std::optional<std::size_t>(i)) continue;
+            leaders.push_back(resolve(list.units[j].unit_file));
+            sheets[j] = &leaders.back();
+        }
         const MusterGains g = muster_gains(muster, list, i, sheets);
         if (!g.empty()) {
             Json gj{{"rules", g.rules}};
@@ -1609,7 +1617,8 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                       {"points", unit_points(sheets[i], u, copies[u.unit_file]++)},
                       {"models", u.models}};
             add_roster_fields(unit, list, i, *faction, sheets[i],
-                              u.attached_to && *u.attached_to < sheets.size() ? &sheets[*u.attached_to] : nullptr);  // M139
+                              u.attached_to && *u.attached_to < sheets.size() ? &sheets[*u.attached_to] : nullptr,
+                              resolve);  // M139
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109: set up with its bodyguard, no formation of its own
             } else if (u.embarked_in) {
@@ -1703,7 +1712,7 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
             Json unit{{"unit_file", u.unit_file}, {"points", unit_points(sheet, u, copies[u.unit_file]++)}, {"models", u.models}};
             const Datasheet bodyguard =
                 u.attached_to && *u.attached_to < list.units.size() ? resolve(list.units[*u.attached_to].unit_file) : Datasheet{};
-            add_roster_fields(unit, list, i, *faction, sheet, u.attached_to ? &bodyguard : nullptr);  // M139 (D-141)
+            add_roster_fields(unit, list, i, *faction, sheet, u.attached_to ? &bodyguard : nullptr, resolve);  // M139 (D-141)
             // D-128: set up by hand on the layout's map, so no formation; the rest as custom_battle_scenario's.
             if (u.attached_to) {
                 unit["attached_to"] = *u.attached_to;  // D-109

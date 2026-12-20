@@ -861,6 +861,19 @@ TEST(D180_Muster, ASelectionThatLeadsGrantsItsAbilitiesWhileLeading) {
     EXPECT_EQ(muster_gains(muster, list, 0, sheets).abilities, std::vector<std::string>{"Deep Strike"});  // led
     EXPECT_EQ(muster_gains(muster, list, 1, sheets).rules, std::vector<std::string>{"Rites"});
     EXPECT_TRUE(muster_gains(muster, list, 4, sheets).empty());
+    {
+        // The battle's scenario writes both gains: the bodyguard's from the leader attached to it.
+        std::vector<Faction> factions = stock_factions();
+        for (Faction& x : factions) {
+            if (x.id == f.id) x = f;
+        }
+        const Json scenario = custom_battle_scenario(list, tyranids_strike_force(), Side::A, factions, army_resolver());
+        const Json& units = scenario.at("sides").at("A").at("units");
+        for (const std::size_t i : {std::size_t{0}, std::size_t{1}}) {
+            ASSERT_TRUE(units.at(i).contains("gains")) << i;
+            EXPECT_EQ(units.at(i).at("gains").at("abilities"), Json::array({"Deep Strike"})) << i;
+        }
+    }
     // Leading no unit, it gains nothing.
     list.units[1].attached_to.reset();
     EXPECT_TRUE(muster_gains(muster, list, 1, sheets).empty());
