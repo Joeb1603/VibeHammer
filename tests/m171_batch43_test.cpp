@@ -195,7 +195,7 @@ TEST(D178_Survey, TheTotalsOfTheDecision) {
     }
     EXPECT_EQ(survey().at("rows").size(), 609u);
     EXPECT_EQ(keys, 665);
-    EXPECT_EQ(no_case, 416);
+    EXPECT_EQ(no_case, 415);
     EXPECT_EQ(by_faction, (std::map<std::string, int>{{"allied", 87},
                                                       {"black_templars", 45},
                                                       {"blood_angels", 43},
@@ -287,9 +287,10 @@ TEST(D178_Crucible, TheCataloguesListCrucibleContentAsOutWithItsReason) {
         const CatalogueInventory without = catalogue_inventory(catalogue, resolver(), nullptr);
         std::set<std::string> out;
         for (const InventoryRule& r : with.rules) {
-            const auto it = std::find_if(crucible_records().begin(), crucible_records().end(),
-                                         [&](const CrucibleRecord& c) { return c.name == r.key.name; });
-            if (it == crucible_records().end() || to_string(r.key.kind) != it->kind) continue;
+            // By its key (a datasheet's id with the name): another datasheet's ability of the same name, such as the
+            // Winged Tyranid Prime's Alpha Warrior, is not Crucible content.
+            const RuleRecord* record = records().find(r.key);
+            if (record == nullptr || !record->crucible) continue;
             EXPECT_EQ(r.status, RuleStatus::NotInPlay) << r.name;
             EXPECT_EQ(r.reason, kCrucibleReason) << r.name;
             EXPECT_FALSE(is_applied(r.status));
