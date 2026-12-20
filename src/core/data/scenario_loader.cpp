@@ -311,8 +311,10 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
 
 // M110 (D-112): 20.01: each side's strategic reserves at most 50% of the points limit (which they need, as their
 // points). M168b (D-175): the units in `uncounted` (Aerial Seeding's), with the units embarked within them, count toward
-// no limit.
-void check_reserves_limit(const GameState& gs, std::optional<int> points_limit, const std::vector<UnitId>& uncounted) {
+// no limit. M171 (D-178): the limit by reference (GCC 13 at -O3 flagged the copy of a disengaged optional as maybe
+// uninitialised, a false positive that -Werror turned into a failed Release build).
+void check_reserves_limit(const GameState& gs, const std::optional<int>& points_limit,
+                          const std::vector<UnitId>& uncounted) {
     for (const Side side : {Side::A, Side::B}) {
         long long points = 0;
         for (const Unit& u : gs.reserves) {

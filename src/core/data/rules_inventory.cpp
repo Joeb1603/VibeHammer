@@ -21,6 +21,7 @@ constexpr std::array<std::string_view, 5> kStatuses{"engine", "record", "hand_wr
 
 constexpr std::string_view kNoRecord = "D-147: no record yet";
 constexpr std::string_view kStale = "D-146/D-147: stale record (its source text changed)";
+constexpr std::string_view kCrucible = "D-178: out: Crucible content (D-163 section 4)";  // M171
 constexpr std::string_view kByRecord = "D-148: by its record";
 // M151 (D-153): a record that names a hand-written rule (D-147's long tail) is applied by both.
 constexpr std::string_view kHandWritten = "D-153: by its record and a hand-written rule";
@@ -177,6 +178,12 @@ void apply_records(std::vector<InventoryRule>& rules, const RuleRecords* records
         if (rec == nullptr) continue;
         if (!rec->hash_matches(r.hash)) {  // M168b (D-175): or one of its other texts'
             r.reason = std::string(kStale);
+            continue;
+        }
+        if (rec->crucible) {
+            // M171 (D-178): Crucible content is out (D-163 section 4, batch 4.3's ruling 4), whatever the army.
+            r.status = RuleStatus::NotInPlay;
+            r.reason = std::string(kCrucible);
             continue;
         }
         if (!rec->not_in_play.empty()) {

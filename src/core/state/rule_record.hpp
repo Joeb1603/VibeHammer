@@ -1555,6 +1555,9 @@ struct RuleRecord {
     // M167 (D-173): "not_in_play": {"army_faction": X}: the rule acts only in an army of faction X (D-163 section 4: the
     // allied units' rules that need LEGIONES DAEMONICA): no effects; the inventory's status "not_in_play" elsewhere.
     std::string not_in_play;
+    // M171 (D-178): "not_in_play": {"crucible": true}: Crucible content, out (D-163 section 4, batch 4.3's ruling 4): no
+    // effects; the inventory's status "not_in_play" in every army, its reason saying why.
+    bool crucible = false;
     // M167 (D-173): "any_army_faction": true: a shared rule (source kind army_rule) that is each datasheet's own ability
     // (*Invulnerable Save, Huntmaster, Scuttling Walker): 22.02's army faction check doesn't apply to it.
     bool any_army_faction = false;

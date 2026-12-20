@@ -192,9 +192,9 @@ TEST(D174_Survey, OnlyTheTwoOutOfBatch42AreNotApplied) {
             if (r.at("status") == "not_applied") not_applied.insert(r.at("key").at("name").get<std::string>());
         }
     }
-    // M168b (D-175) applied the 32 texts the coordinator's ruling (2026-12-17) moved there; the two that stay out are
-    // D-163 section 4's Crucible and the Crucible's Alpha Warrior (D-172).
-    EXPECT_EQ(not_applied, (std::set<std::string>{"Crucible", "Alpha Warrior"}));
+    // M168b (D-175) applied the 32 texts the coordinator's ruling (2026-12-17) moved there; the two that stayed out,
+    // D-163 section 4's Crucible and the Crucible's Alpha Warrior (D-172), are not in play by M171's records (D-178).
+    EXPECT_EQ(not_applied, std::set<std::string>{});
 }
 
 // ==== The record format (D-174) ====

@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9a75-f3a2-bff5-9f08",
+    "name": "Your Vigil is Not Yet Ended",
+    "hash": "fnv1a64:c1c91eca7c23d5cc"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

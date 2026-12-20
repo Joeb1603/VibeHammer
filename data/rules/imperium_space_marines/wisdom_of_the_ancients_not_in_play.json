@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3fe2-9d72-8251-adb4",
+    "name": "Wisdom of the Ancients [Aura]",
+    "hash": "fnv1a64:de71ce01f0f6401c"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

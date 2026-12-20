@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "527c-d3c6-c620-c7c6",
+    "name": "Alpha Warrior",
+    "hash": "fnv1a64:87800f6ad0971387"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

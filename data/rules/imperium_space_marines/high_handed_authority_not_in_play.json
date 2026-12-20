@@ -1,0 +1,15 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheets": [
+      "90e0-c5a9-17c5-fba4",
+      "9a75-f3a2-bff5-9f08"
+    ],
+    "name": "High-handed Authority",
+    "hash": "fnv1a64:9e75e2665c5b2b76"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}
