@@ -153,7 +153,42 @@ bool enter_or_space() {
 
 // D-181 (item 12): one side of a matchup: its title, its characteristics (the ones that decide the roll in gold, boxed)
 // and its keywords.
-void draw_stat_block(const StatBlock& b) {
+// D-181 section 10: the last item's summary as its tooltip, when there is one.
+void hover_tip(const CardPlacement& placement, std::string_view name) {
+    if (!placement.hover || !ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) return;
+    const std::string text = placement.hover(name);
+    if (text.empty()) return;
+    ImGui::BeginTooltip();
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+    ImGui::TextUnformatted(text.c_str());
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
+}
+
+// D-181 section 10: "[HEAVY] [RAPID FIRE 1]" as tokens, each with its summary on hover.
+void draw_keyword_tokens(const std::string& keywords, const CardPlacement& placement) {
+    std::vector<HelpEntry> tokens;
+    std::size_t i = 0;
+    while (i < keywords.size()) {
+        const std::size_t open = keywords.find('[', i);
+        if (open == std::string::npos) break;
+        const std::size_t close = keywords.find(']', open);
+        if (close == std::string::npos) break;
+        HelpEntry h;
+        h.title = keywords.substr(open, close - open + 1);
+        if (placement.hover) h.summary = placement.hover(h.title);
+        h.in_this_game = true;
+        tokens.push_back(std::move(h));
+        i = close + 1;
+    }
+    if (tokens.empty()) {
+        ImGui::TextDisabled("%s", keywords.c_str());
+        return;
+    }
+    draw_help_tokens(tokens, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+}
+
+void draw_stat_block(const StatBlock& b, const CardPlacement& placement) {
     ImGui::PushTextWrapPos(0.0f);
     ImGui::TextColored(ImVec4(0.85f, 0.88f, 0.95f, 1.0f), "%s", b.title.c_str());
     ImGui::PopTextWrapPos();
@@ -191,24 +226,20 @@ void draw_stat_block(const StatBlock& b) {
             dl->AddRect(ImVec2(lo.x - pad, lo.y - pad * 0.5f), ImVec2(hi.x + pad, hi.y + pad * 0.5f), gold, pad, 0, 2.0f);
         }
     }
-    if (!b.keywords.empty()) {
-        ImGui::PushTextWrapPos(0.0f);
-        ImGui::TextDisabled("%s", b.keywords.c_str());
-        ImGui::PopTextWrapPos();
-    }
+    if (!b.keywords.empty()) draw_keyword_tokens(b.keywords, placement);
 }
 
 // D-181 (item 12): the attacker's weapon and the target's profile side by side, then the working.
-void draw_matchup(const Matchup& m) {
+void draw_matchup(const Matchup& m, const CardPlacement& placement) {
     if (ImGui::BeginTable("##matchup", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame |
                                                ImGuiTableFlags_PadOuterX)) {
         ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);
         ImGui::TextDisabled("ATTACKER");
-        draw_stat_block(m.attacker);
+        draw_stat_block(m.attacker, placement);
         ImGui::TableSetColumnIndex(1);
         ImGui::TextDisabled("TARGET");
-        draw_stat_block(m.target);
+        draw_stat_block(m.target, placement);
         ImGui::EndTable();
     }
     if (!m.working.empty()) {
@@ -310,6 +341,7 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::TextUnformatted(plain_text(card.title).c_str());
     ImGui::PopTextWrapPos();
     ImGui::PopFont();
+    hover_tip(placement, card.title);  // D-181 section 10: a rule's re-roll is titled by its rule
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - pad);
     if (!card.purpose.empty()) ImGui::TextUnformatted(plain_text(card.purpose).c_str());
     if (!card.need.empty()) ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(card.need).c_str());
@@ -325,11 +357,14 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
         ImGui::EndChild();
         ImGui::PopStyleColor();
     }
-    if (card.matchup) draw_matchup(*card.matchup);  // D-181 (item 12)
+    if (card.matchup) draw_matchup(*card.matchup, placement);  // D-181 (item 12)
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - pad);
     std::vector<EffectLine> notes = card.notes;
     for (EffectLine& line : notes) line.text = plain_text(line.text);
-    draw_effect_lines(notes);  // D-037: what the weapon's abilities did
+    for (const EffectLine& line : notes) {  // D-037: what the weapon's abilities did
+        draw_effect_lines({line});
+        hover_tip(placement, line.text);  // D-181 section 10
+    }
     ImGui::PopTextWrapPos();
     ImGui::Spacing();
     const int tick = static_cast<int>(now * 18.0);

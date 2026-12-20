@@ -1,0 +1,16 @@
+{
+  "kind": "vibehammer-summaries",
+  "note": "One plain sentence per core stratagem (15), shown on hover (D-181 section 10). Written once by hand from docs/rules/; checked by D181_Summaries. Weapon and core abilities use rules_help's words (D-037).",
+  "stratagems": {
+    "Command Re-roll": "Re-roll one of your rolls just after you make it (1CP).",
+    "Epic Challenge": "A Character's melee weapons get [PRECISION] so it can pick out an enemy Character (1CP).",
+    "Insane Bravery": "Pass a Battle-shock test automatically (1CP).",
+    "Explosives": "A grenade unit picks an enemy within 8\" and rolls six D6: each 4+ is a mortal wound (1CP).",
+    "Crushing Impact": "After a Monster or Vehicle charges, roll a D6 per point of its Toughness: 5+ hurts the enemy and 1s hurt you (1CP).",
+    "Rapid Ingress": "At the end of the opponent's Movement phase, bring a unit in from Strategic Reserves (1CP).",
+    "Fire Overwatch": "At the end of the opponent's Movement phase, shoot at one of their units, hitting only on 6s (1CP).",
+    "Smokescreen": "At the start of the opponent's Shooting phase, a Smoke unit and units behind it get the benefit of cover (1CP).",
+    "Heroic Intervention": "At the end of the opponent's Charge phase, charge one of their units within 12\" (1CP).",
+    "Counteroffensive": "Just after an enemy unit fights, one of your units fights next (2CP)."
+  }
+}

@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <functional>
 #include <string>
+#include <string_view>
 #include <variant>
 
 #include "action_text.hpp"
@@ -64,17 +66,30 @@ std::string melee_text(const core::GameState& gs, const core::MeleeDeclaration& 
 // Buttons laid out left to right, wrapping onto a new line when the next one would not fit (D-030).
 class ButtonRow {
 public:
-    ButtonRow() : max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x) {}
+    // D-181 section 10: `hover` gives a button's one-sentence summary (a stratagem's, a rule's), shown on hover.
+    explicit ButtonRow(const std::function<std::string(std::string_view)>* hover = nullptr)
+        : max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x), hover_(hover) {}
     bool button(const std::string& label) {
         const ImGuiStyle& style = ImGui::GetStyle();
         const float w = ImGui::CalcTextSize(label.c_str()).x + style.FramePadding.x * 2.0f;
         if (!first_ && ImGui::GetItemRectMax().x + style.ItemSpacing.x + w <= max_x_) ImGui::SameLine();
         first_ = false;
-        return ImGui::Button(label.c_str());
+        const bool pressed = ImGui::Button(label.c_str());
+        if (hover_ != nullptr && *hover_ && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+            if (const std::string text = (*hover_)(label); !text.empty()) {
+                ImGui::BeginTooltip();
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+                ImGui::TextUnformatted(text.c_str());
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
+        return pressed;
     }
 
 private:
     float max_x_;
+    const std::function<std::string(std::string_view)>* hover_ = nullptr;
     bool first_ = true;
 };
 
@@ -234,7 +249,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                                  "+). Click dice in the pop-up to pick the ones to re-roll, or:";
         ImGui::TextWrapped("%s", line.c_str());
         ImGui::TableNextColumn();
-        ButtonRow row;
+        ButtonRow row(&hover_);
         for (std::size_t i = 0; i < view.buttons.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
             if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
@@ -253,7 +268,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         headline(gs, session.pending()->side, stratagems_.headline());
         ImGui::TextWrapped("%s", plain_text(stratagems_.hint()).c_str());
         ImGui::TableNextColumn();
-        ButtonRow row;
+        ButtonRow row(&hover_);
         if (row.button(stratagems_.decline_label())) chosen = StratagemPicks::decline();
         if (stratagems_.offers(core::Stratagem::CommandReroll)) {
             ImGui::BeginDisabled(!stratagems_.reroll_ready());
@@ -298,7 +313,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         headline(gs, session.pending()->side, effect_headline(gs));
         ImGui::TextWrapped("%s", effect_hint(gs).c_str());
         ImGui::TableNextColumn();
-        ButtonRow row;
+        ButtonRow row(&hover_);
         for (std::size_t i = 0; i < effects.size(); ++i) {
             ImGui::PushID(static_cast<int>(300 + i));
             if (row.button(effects[i].label)) chosen = effects[i].action;
@@ -330,7 +345,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
             ImGui::PopID();
         }
         ImGui::TableNextColumn();
-        ButtonRow row;
+        ButtonRow row(&hover_);
         for (std::size_t i = 0; i < view.buttons.size(); ++i) {
             ImGui::PushID(static_cast<int>(100 + i));
             if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
@@ -417,7 +432,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         ImGui::EndDisabled();
         if (blocked(view.buttons.front())) why_greyed();
     } else {
-        ButtonRow row;
+        ButtonRow row(&hover_);
         for (std::size_t i = 0; i < view.buttons.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
             ImGui::BeginDisabled(blocked(view.buttons[i]));
@@ -469,7 +484,7 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSess
         ImGui::EndTable();
     }
     ImGui::TableNextColumn();
-    ButtonRow row;
+    ButtonRow row(&hover_);
     const auto offer = [&](const std::string& label, const core::GameAction& action) {
         const std::optional<std::string> problem = MissionPicks::problem(gs, action);
         ImGui::BeginDisabled(problem.has_value());
@@ -544,7 +559,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     bool back = false;
     bool undo_pick = false;
     {
-        ButtonRow row;
+        ButtonRow row(&hover_);
         if ((custom != nullptr || custom_fight != nullptr) && row.button("Back")) back = true;
         // D-041: Cancel picking a shooting target (drops the shooter, as Esc does).
         if (board.can_cancel() && row.button("Cancel")) {
@@ -724,7 +739,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     ImGui::BeginDisabled(!problems.empty());
     if (primary_button(place, true)) request = DeployRequest::Place;
     ImGui::EndDisabled();
-    ButtonRow row;
+    ButtonRow row(&hover_);
     if (choices.auto_place) {
         if (row.button("Auto-place this unit")) request = DeployRequest::AutoPlace;
         ImGui::SetItemTooltip("Set it up where the engine proposes: Auto-place's spot (D-079), or the first legal spot "

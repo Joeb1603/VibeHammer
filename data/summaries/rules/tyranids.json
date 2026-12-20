@@ -1,0 +1,551 @@
+{
+  "kind": "vibehammer-rule-summaries",
+  "note": "One plain sentence per army rule, detachment rule, enhancement and stratagem record of this catalogue, shown on hover (D-181 section 10). Written once by hand from each rule's text; a summary whose hash no longer matches its record's is stale and not shown (D181_Summaries).",
+  "summaries": [
+    {
+      "record": "ablative_carapace",
+      "hash": "fnv1a64:b6201c17eba9e4b8",
+      "summary": "When a Harvester unit is targeted, its models get Feel No Pain 5+ for the phase (4+ if it is on an objective)."
+    },
+    {
+      "record": "adaptive_biology",
+      "hash": "fnv1a64:486e41af5b4dd121",
+      "summary": "The bearer has Feel No Pain 5+, improving to 4+ for the rest of the battle once it has lost wounds."
+    },
+    {
+      "record": "adaptive_optimisation",
+      "hash": "fnv1a64:3e170d530dc809e5",
+      "summary": "A Mawloc or Trygon unit gains the Synapse keyword until your next Command phase."
+    },
+    {
+      "record": "adrenal_surge",
+      "hash": "fnv1a64:978ecab3ecb84a6a",
+      "summary": "Up to two units in Synapse range (or one other) score critical hits on unmodified 5+ hit rolls in this Fight phase."
+    },
+    {
+      "record": "adrenalised_onslaught",
+      "hash": "fnv1a64:c2df194f11d51463",
+      "summary": "The bearer's unit can move 3\" further when it piles in or consolidates."
+    },
+    {
+      "record": "alien_cunning",
+      "hash": "fnv1a64:b0bc3d942bb410d5",
+      "summary": "After deployment, redeploy up to three Tyranids units, putting them in Strategic Reserves if you like."
+    },
+    {
+      "record": "alien_physiology",
+      "hash": "fnv1a64:3f7d53b4ead462f5",
+      "summary": "Attacks against the Tyranid Warriors with Strength higher than their Toughness get -1 to wound."
+    },
+    {
+      "record": "assassin_beasts",
+      "hash": "fnv1a64:fe9a9cdea264a671",
+      "summary": "A Vanguard Invader infantry unit's melee weapons gain [PRECISION] for this Fight phase."
+    },
+    {
+      "record": "bio_minefield",
+      "hash": "fnv1a64:764800382e5baf9d",
+      "summary": "Enemy units can't start or end an Advance move within 6\" of this unit."
+    },
+    {
+      "record": "biophagic_flow",
+      "hash": "fnv1a64:614d605838f4b7a5",
+      "summary": "Harvesters near the bearer can regenerate units within 9\" instead of 6\"."
+    },
+    {
+      "record": "bounding_advance",
+      "hash": "fnv1a64:9c73aab76c384506",
+      "summary": "An Endless Multitude unit that Advances adds 6\" to its Move instead of rolling."
+    },
+    {
+      "record": "broodguard_impulse",
+      "hash": "fnv1a64:e0b4acea83047f5c",
+      "summary": "When a Harvester dies, your Tyranids get +1 to wound the enemy unit that killed it for the rest of the battle."
+    },
+    {
+      "record": "catalytic_biofortification",
+      "hash": "fnv1a64:ee46dc85b32df888",
+      "summary": "When a Norn Assimilator suffers a mortal wound, it gets Feel No Pain 4+ against mortal wounds."
+    },
+    {
+      "record": "chameleonic",
+      "hash": "fnv1a64:75bc6440c3aa9f54",
+      "summary": "The unit has Stealth, so ranged attacks at it treat it as in cover."
+    },
+    {
+      "record": "chitinous_horrors",
+      "hash": "fnv1a64:6fd73cf35f4acc90",
+      "summary": "Enemy units engaged with this unit have their Objective Control halved."
+    },
+    {
+      "record": "corrosive_viscera",
+      "hash": "fnv1a64:51d308acd669118b",
+      "summary": "When a Tyranids Monster with Deadly Demise dies, its Deadly Demise goes off without rolling for it."
+    },
+    {
+      "record": "counterpredation",
+      "hash": "fnv1a64:382ecf85582daf3c",
+      "summary": "A Lictor-type unit's attacks against a hidden unit get +1 Strength and +1 AP."
+    },
+    {
+      "record": "cryptophotaic_camouflage",
+      "hash": "fnv1a64:b2e99afc45a6940e",
+      "summary": "Enemies have to be 3\" closer to spot this unit."
+    },
+    {
+      "record": "death_frenzy",
+      "hash": "fnv1a64:056afaacd5509f50",
+      "summary": "Models of the targeted unit killed before fighting can, on a 4+, fight back before they are removed."
+    },
+    {
+      "record": "deep_strike_ambush_predators",
+      "hash": "fnv1a64:ed55a5745dd4127e",
+      "summary": "Deep Strike units can arrive anywhere more than 8\" from the enemy, even in their deployment zone."
+    },
+    {
+      "record": "destabilising_predation",
+      "hash": "fnv1a64:7e2c5f69a598010d",
+      "summary": "The unit's ranged attacks get [ANTI-CHARACTER 2+], wounding characters critically on a 2+."
+    },
+    {
+      "record": "elevated_might",
+      "hash": "fnv1a64:33e7ef7c4b171936",
+      "summary": "This Prime's melee attacks can re-roll wound rolls and get +1 AP."
+    },
+    {
+      "record": "encircling_horrors",
+      "hash": "fnv1a64:20f7b427b11a53dc",
+      "summary": "When an enemy ends a move within 8\" in their Movement phase, this unit can move up to D3+3\"."
+    },
+    {
+      "record": "endless_swarm",
+      "hash": "fnv1a64:963945e6744d6263",
+      "summary": "Bring back up to D3+3 destroyed models to up to two Endless Multitude units in Synapse range."
+    },
+    {
+      "record": "enfilading_emergence",
+      "hash": "fnv1a64:21661619cd5ab073",
+      "summary": "A unit that arrived from Reserves this turn gets [SUSTAINED HITS 1] and [IGNORES COVER] until after your next Fight phase."
+    },
+    {
+      "record": "enraged_behemoths",
+      "hash": "fnv1a64:708eaac88d8427d1",
+      "summary": "Your Monsters get +1 to hit below Starting Strength, +1 to wound too below half strength, and +2 OC while at full strength."
+    },
+    {
+      "record": "enraged_reserves",
+      "hash": "fnv1a64:76fa4dc6ab32020b",
+      "summary": "If the bearer is killed in melee before fighting, on a 3+ it fights back before being removed."
+    },
+    {
+      "record": "feed_the_swarm",
+      "hash": "fnv1a64:d06f2bf71d134fa1",
+      "summary": "In your Command phase each Harvester can heal a nearby Tyranids unit or bring back one of its models."
+    },
+    {
+      "record": "feeder_tendrils",
+      "hash": "fnv1a64:02fec43e2fdcd706",
+      "summary": "Gain 1CP each time this model destroys an enemy Character model."
+    },
+    {
+      "record": "floating_death",
+      "hash": "fnv1a64:1d41647a53612ba1",
+      "summary": "A mine within 3\" of an enemy after a move blows up, dealing D3 mortal wounds on a 2-5 or D6 on a 6."
+    },
+    {
+      "record": "higher_imperatives",
+      "hash": "fnv1a64:3404d83ef2075d5b",
+      "summary": "Norn Emissaries and Norn Assimilators can change their Singular Purpose once per battle."
+    },
+    {
+      "record": "hunting_grounds",
+      "hash": "fnv1a64:d96bc89d38952a05",
+      "summary": "Each time your opponent brings a unit in from Reserves, on a 2+ it must take a Battle-shock test."
+    },
+    {
+      "record": "hyper_adaptations",
+      "hash": "fnv1a64:e3c0e6b0b69aaa0e",
+      "summary": "At the start of the battle pick one bonus for your army: Sustained Hits on infantry, Lethal Hits on monsters, or Precision on characters."
+    },
+    {
+      "record": "hypersensory_adaptations",
+      "hash": "fnv1a64:72824bf6637770cb",
+      "summary": "One visible enemy unit within 12\" becomes easier to spot (+6\" detection range)."
+    },
+    {
+      "record": "hypersensory_scillia",
+      "hash": "fnv1a64:3e3e7bc0596c907f",
+      "summary": "When an enemy ends a move within 8\", up to two Vanguard Invader units can move up to 6\"."
+    },
+    {
+      "record": "imperative_dominance",
+      "hash": "fnv1a64:43509d2e3670c335",
+      "summary": "A unit in Synapse range can use any Synaptic Imperative until your next Command phase, even one already used."
+    },
+    {
+      "record": "instinctive_defense",
+      "hash": "fnv1a64:a874d1e249a7b233",
+      "summary": "Near a Harvester, the bearer's unit fights first and Heroic Intervention costs 1CP less for it."
+    },
+    {
+      "record": "insurmountable_odds",
+      "hash": "fnv1a64:9821d9bca7ce3c75",
+      "summary": "When enemy shooting kills Endless Multitude models, that unit can surge up to D6\" toward the enemy."
+    },
+    {
+      "record": "invisible_hunter",
+      "hash": "fnv1a64:74f5e67cac620b08",
+      "summary": "At the end of the opponent's Fight phase, pull up to two Vanguard Invader units back into Strategic Reserves."
+    },
+    {
+      "record": "irresistible_will",
+      "hash": "fnv1a64:9711c7ba549a451f",
+      "summary": "Pick an enemy unit near a Synapse unit: your units within 6\" of that Synapse unit re-roll hit and wound rolls of 1 against it."
+    },
+    {
+      "record": "keywords_subterranean_assault",
+      "hash": "fnv1a64:1b301bd7713dadc0",
+      "summary": "Mawlocs and Trygons are Burrowers, and up to two Trygons can be Characters."
+    },
+    {
+      "record": "leader_beasts",
+      "hash": "fnv1a64:12b17182f5720a3d",
+      "summary": "Tyranid Warriors count as Battleline, and Warriors and Primes get a 5+ invulnerable save."
+    },
+    {
+      "record": "lesser_prey",
+      "hash": "fnv1a64:5f78dd012003930f",
+      "summary": "A Norn's melee attacks get +2 Strength this fight."
+    },
+    {
+      "record": "massive_impact",
+      "hash": "fnv1a64:ecfbb1ab4940f643",
+      "summary": "After a Monster's charge, roll six D6 against one engaged enemy unit: each 4+ is a mortal wound."
+    },
+    {
+      "record": "mindhunger",
+      "hash": "fnv1a64:741333e968881e1d",
+      "summary": "Lictors gain Deep Strike, and Lictors and Neurolictors re-roll hit rolls of 1 against Characters."
+    },
+    {
+      "record": "monstrous_nemesis",
+      "hash": "fnv1a64:30b4470427d11d80",
+      "summary": "The bearer gets +1 to wound in melee against Monsters and Vehicles."
+    },
+    {
+      "record": "naturalised_camoflage",
+      "hash": "fnv1a64:0c8a72520db25c0b",
+      "summary": "Up to three nearby Endless Multitude units are in cover against shooting in the first battle round."
+    },
+    {
+      "record": "neuronode",
+      "hash": "fnv1a64:81af2619eb417934",
+      "summary": "After deployment, redeploy up to three Vanguard Invader units, into Strategic Reserves if you like."
+    },
+    {
+      "record": "null_nodules",
+      "hash": "fnv1a64:827f746842ca356e",
+      "summary": "Once per battle, the bearer gets Feel No Pain 5+ against psychic attacks for a phase."
+    },
+    {
+      "record": "ocular_adaptation",
+      "hash": "fnv1a64:e871d12203eaccee",
+      "summary": "This Prime's unit gets +1 to hit in melee."
+    },
+    {
+      "record": "ominous_presence",
+      "hash": "fnv1a64:6e305df1021137e1",
+      "summary": "The bearer's Objective Control is 3 higher."
+    },
+    {
+      "record": "override_instincts",
+      "hash": "fnv1a64:6f9fd09e6521c9b6",
+      "summary": "A unit in Synapse range that Fell Back can still shoot and charge this turn."
+    },
+    {
+      "record": "overrun",
+      "hash": "fnv1a64:2e343e08f2ec4779",
+      "summary": "When a unit consolidates it can move 3\" further, or make a 6\" Normal move instead if it is in Synapse range."
+    },
+    {
+      "record": "parasitic_biomorphology",
+      "hash": "fnv1a64:6f2908486aedf79c",
+      "summary": "The bearer's unit gets +1 melee Strength, and +1 melee Attacks once it destroys a unit near a Harvester."
+    },
+    {
+      "record": "parasitic_payload",
+      "hash": "fnv1a64:8a424e32572bb29b",
+      "summary": "The Tyranid Warriors' ranged attacks ignore cover this phase."
+    },
+    {
+      "record": "perfectly_adapted",
+      "hash": "fnv1a64:cda0d490f93f2fb8",
+      "summary": "Once per turn, re-roll one hit, wound, damage, Advance, charge or save roll for the bearer."
+    },
+    {
+      "record": "piercing_talons",
+      "hash": "fnv1a64:6da46289a2e8d678",
+      "summary": "Critical wounds from the bearer's unit get 1 extra AP."
+    },
+    {
+      "record": "power_of_the_hive_mind",
+      "hash": "fnv1a64:636f42633d22c58f",
+      "summary": "The bearer's psychic weapons get +1 Strength and +1 AP."
+    },
+    {
+      "record": "predatory_imperative",
+      "hash": "fnv1a64:4b51b6931448d9ce",
+      "summary": "Give up to two units in Synapse range a second Hyper-adaptation until your next Command phase."
+    },
+    {
+      "record": "preservation_imperative",
+      "hash": "fnv1a64:eb542c0294d65607",
+      "summary": "When targeted by shooting, an Endless Multitude unit counts as under five models against [BLAST]."
+    },
+    {
+      "record": "protean_purpose",
+      "hash": "fnv1a64:ea61f52803959201",
+      "summary": "Once per battle, in your Command phase, this unit can change its Singular Purpose choice."
+    },
+    {
+      "record": "protean_purpose_talons",
+      "hash": "fnv1a64:ea61f52803959201",
+      "summary": "Once per battle, in your Command phase, this unit can change its Singular Purpose choice."
+    },
+    {
+      "record": "psychostatic_disruption",
+      "hash": "fnv1a64:1b32af68401427e3",
+      "summary": "Enemy reserves can't arrive within 12\" of the bearer, and once per battle it can stop an arrival on a 4+."
+    },
+    {
+      "record": "questing_tendrils",
+      "hash": "fnv1a64:fc9fb0d009fc4d20",
+      "summary": "Units can charge after Falling Back, and Vanguard Invaders can charge after Advancing."
+    },
+    {
+      "record": "rampaging_monstrosities",
+      "hash": "fnv1a64:9bc197d8747f102e",
+      "summary": "A Monster unit can re-roll its hit rolls in this Fight phase."
+    },
+    {
+      "record": "rapacious_hunger",
+      "hash": "fnv1a64:c4d386505ea32d35",
+      "summary": "A unit that just destroyed an enemy unit regenerates at once (heal or bring back a model)."
+    },
+    {
+      "record": "rapid_regeneration",
+      "hash": "fnv1a64:6609b522075115f6",
+      "summary": "When targeted, a unit gets Feel No Pain 6+ for the phase, or 5+ in Synapse range."
+    },
+    {
+      "record": "reclaim_biomass",
+      "hash": "fnv1a64:d9fd2391d419e876",
+      "summary": "When one of your units is destroyed, a nearby Harvester regenerates a Tyranids unit within 6\"."
+    },
+    {
+      "record": "regenerating_monstrosity",
+      "hash": "fnv1a64:f1c6f2d75ac528c6",
+      "summary": "The bearer's unit can be regenerated twice per phase instead of once."
+    },
+    {
+      "record": "reinforced_hive_node",
+      "hash": "fnv1a64:9f18a5c7f32bacb9",
+      "summary": "When a Synapse unit is targeted, attacks against it get 1 less AP."
+    },
+    {
+      "record": "relentless_hunger",
+      "hash": "fnv1a64:c5c856737f8b418f",
+      "summary": "The bearer's unit moves 2\" further."
+    },
+    {
+      "record": "replenishing_swarms",
+      "hash": "fnv1a64:c4819b16b72ca6fc",
+      "summary": "A unit near your Tunnel Markers heals D3+1 wounds or gets back D3+1 one-wound models."
+    },
+    {
+      "record": "retreat_below",
+      "hash": "fnv1a64:d2831d39e5a68b68",
+      "summary": "At the end of the opponent's Fight phase, an unengaged unit burrows back into Strategic Reserves."
+    },
+    {
+      "record": "savage_roar",
+      "hash": "fnv1a64:e10753cb322d86a2",
+      "summary": "When a Monster is targeted in melee, the attacker takes a Battle-shock test and gets -1 to hit it (and -1 to wound if it failed)."
+    },
+    {
+      "record": "scanner_gheist",
+      "hash": "fnv1a64:f3d48526969a6a52",
+      "summary": "At the end of the opponent's Fight phase, an unengaged Lictor-type unit goes back into Strategic Reserves."
+    },
+    {
+      "record": "secure_biomass",
+      "hash": "fnv1a64:ed61b2159af980e6",
+      "summary": "A unit's melee weapons get [LETHAL HITS]; Harvesters also score critical hits on 5+."
+    },
+    {
+      "record": "seeded_broods",
+      "hash": "fnv1a64:70a6ba908ff6ab3d",
+      "summary": "Units in Reserves can arrive as if it were one battle round later."
+    },
+    {
+      "record": "shadow_in_the_warp",
+      "hash": "fnv1a64:aa5fcf58cf7def6a",
+      "summary": "Once per battle, in a Command phase, every enemy unit on the battlefield takes a Battle-shock test (at -1 near Synapse)."
+    },
+    {
+      "record": "singular_purpose",
+      "hash": "fnv1a64:aa05934379191787",
+      "summary": "At the start of the battle pick an enemy unit to re-roll hits and wounds against, or an objective to hold with Feel No Pain 5+ and OC 15."
+    },
+    {
+      "record": "stalker",
+      "hash": "fnv1a64:5299d6d154dc8028",
+      "summary": "Pick an enemy unit at the start: the bearer gets +1 to hit and wound it."
+    },
+    {
+      "record": "surprise_assault",
+      "hash": "fnv1a64:ff2d49eeae805b39",
+      "summary": "When a Vanguard Invader unit picks its targets, one of them takes a Battle-shock test and is hit at +1 (and wounded at +1 if it failed)."
+    },
+    {
+      "record": "surprise_assault_detachment",
+      "hash": "fnv1a64:d55db78d161a1add",
+      "summary": "Your models re-roll hit rolls of 1, and arriving Burrowers leave Tunnel Markers for others to emerge from."
+    },
+    {
+      "record": "sustained_hits",
+      "hash": "fnv1a64:24e4eeda4dc198e5",
+      "summary": "A critical hit with [SUSTAINED HITS X] scores X extra hits."
+    },
+    {
+      "record": "swarm_guided_salvoes",
+      "hash": "fnv1a64:1050d002aff24efb",
+      "summary": "A Monster's ranged weapons ignore cover and can ignore modifiers to their BS and hit rolls this phase."
+    },
+    {
+      "record": "swarming_assault",
+      "hash": "fnv1a64:6b19aae380c74523",
+      "summary": "Tyranids units within 6\" of a Monster that arrived this turn can re-roll charge rolls."
+    },
+    {
+      "record": "swarming_masses",
+      "hash": "fnv1a64:0020662673248872",
+      "summary": "An Endless Multitude unit gets [SUSTAINED HITS 1], and with 15+ models scores critical hits on 5+."
+    },
+    {
+      "record": "synapse",
+      "hash": "fnv1a64:10076350f76eb3ca",
+      "summary": "Your units within 6\" of a Synapse model are in Synapse range: they take Battle-shock tests on 3D6 and get other bonuses."
+    },
+    {
+      "record": "synaptic_channelling",
+      "hash": "fnv1a64:ed981ba1349612f9",
+      "summary": "Until the end of the turn, units within 9\" of the chosen Synapse unit are in Synapse range."
+    },
+    {
+      "record": "synaptic_control",
+      "hash": "fnv1a64:610d5e8c2351a330",
+      "summary": "Attacks allocated to the bearer lose 1 Damage."
+    },
+    {
+      "record": "synaptic_goading",
+      "hash": "fnv1a64:542bbb577427170e",
+      "summary": "Re-roll an Endless Multitude unit's surge distance and let it surge toward the nearest objective."
+    },
+    {
+      "record": "synaptic_imperatives",
+      "hash": "fnv1a64:59d81fdd267d7ae2",
+      "summary": "Each battle round you can pick one Synaptic Imperative, a bonus for units in Synapse range; each can be used once."
+    },
+    {
+      "record": "synaptic_linchpin",
+      "hash": "fnv1a64:efa1ea8f3452c891",
+      "summary": "Friendly Tyranids within 9\" of the bearer are in Synapse range."
+    },
+    {
+      "record": "synaptic_micronodes",
+      "hash": "fnv1a64:35abd23f5ec634b5",
+      "summary": "Tyranid Warriors secure an objective they control, so it stays yours after they leave."
+    },
+    {
+      "record": "synaptic_strategy",
+      "hash": "fnv1a64:7f969f3ecc8ea842",
+      "summary": "Once per battle, use Rapid Ingress on the bearer's unit for 0CP, even if it was already used this phase."
+    },
+    {
+      "record": "synaptoprescience",
+      "hash": "fnv1a64:37ec834a58705d49",
+      "summary": "The Norn Assimilator has a 4+ invulnerable save."
+    },
+    {
+      "record": "tanglestrike_rounds",
+      "hash": "fnv1a64:6a7fcc7db39955cb",
+      "summary": "After a Norn Assimilator shoots, one enemy unit it hit has -2\" Move until your next Command phase."
+    },
+    {
+      "record": "teeming_masses",
+      "hash": "fnv1a64:0720d88963128cac",
+      "summary": "When an Endless Multitude unit is targeted, attacks against it get -1 to hit."
+    },
+    {
+      "record": "the_dirgeheart_of_kharis",
+      "hash": "fnv1a64:f7df7c186f31fd11",
+      "summary": "Enemy units within 9\" of the bearer have their Leadership worsened by 1."
+    },
+    {
+      "record": "the_smothering_shadow",
+      "hash": "fnv1a64:f7fc1905b2174a0d",
+      "summary": "When an enemy fails a Battle-shock test near a Synapse unit, roll six D6: each 3+ is a mortal wound."
+    },
+    {
+      "record": "tremor_senses",
+      "hash": "fnv1a64:d99f8f73121953c3",
+      "summary": "After deployment, redeploy up to three Tyranids units, into Strategic Reserves if you like."
+    },
+    {
+      "record": "trygon_prime",
+      "hash": "fnv1a64:0621113117353476",
+      "summary": "The Trygon gains Synapse and +1 melee Strength and Weapon Skill."
+    },
+    {
+      "record": "tunnel_network",
+      "hash": "fnv1a64:24a40ff9969c5bbc",
+      "summary": "A unit near a Tunnel Marker can be set up again near another marker, more than 6\" from the enemy."
+    },
+    {
+      "record": "tyrannoformed",
+      "hash": "fnv1a64:082437446f63f7da",
+      "summary": "A Harvester on an objective you control keeps it under your control until the opponent takes it."
+    },
+    {
+      "record": "unending_waves",
+      "hash": "fnv1a64:91747d4bf471c355",
+      "summary": "When an Endless Multitude unit is destroyed, a full-strength copy goes into Strategic Reserves."
+    },
+    {
+      "record": "unseen_lurkers",
+      "hash": "fnv1a64:3d58a14cfa86e9e0",
+      "summary": "When targeted by shooting, a Vanguard Invader unit can only be shot from within 18\" this phase."
+    },
+    {
+      "record": "untrammelled_ferocity",
+      "hash": "fnv1a64:fcda963eeb17943e",
+      "summary": "A Monster can move through models and terrain up to 4\" tall this phase (taller terrain risks Battle-shock on a 1)."
+    },
+    {
+      "record": "vanguard_intellect",
+      "hash": "fnv1a64:1d5ebf566b6f7050",
+      "summary": "The bearer's unit can Deep Strike from the first battle round."
+    },
+    {
+      "record": "vanguard_prime",
+      "hash": "fnv1a64:3adfb9d35c4e42aa",
+      "summary": "The Deathleaper loses Hunter Organism and can be your Warlord."
+    },
+    {
+      "record": "will_of_the_hive_mind",
+      "hash": "fnv1a64:3c21cc81774eeede",
+      "summary": "Once per battle round, a stratagem used on a Tyranids unit within 12\" of this model costs 1CP less."
+    }
+  ]
+}

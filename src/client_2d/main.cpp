@@ -111,6 +111,7 @@
 #include "session.hpp"
 #include "settings.hpp"
 #include "start_screen.hpp"
+#include "summaries.hpp"
 #include "terrain_view.hpp"
 #include "timeline.hpp"
 #include "undo_groups.hpp"
@@ -3031,6 +3032,14 @@ private:
             const Vector2 b = camera_.to_screen(state().battlefield.width_mm, state().battlefield.depth_mm);
             dice_.set_board(Rectangle{std::min(a.x, b.x), std::min(a.y, b.y), std::abs(b.x - a.x), std::abs(b.y - a.y)});
         }
+        if (!hover_set_) {  // D-181 section 10: one-sentence summaries on hover
+            auto hover = [this](std::string_view text) {
+                return session_ ? summaries_.for_name(state(), text) : std::string();
+            };
+            dice_.set_hover(hover);
+            panel_.set_hover(hover);
+            hover_set_ = true;
+        }
         // D-033: the dice pop-up, over everything else.
         if (has_view() && mode_ == Mode::Play) {
             // D-096 (M95): the rolled card of a roll a human's window waits after carries the window's buttons.
@@ -3215,7 +3224,7 @@ private:
             }
             const ImVec4 colour = row.usable ? ImVec4(0.45f, 0.95f, 0.45f, 1.0f) : ImVec4(0.75f, 0.75f, 0.75f, 1.0f);
             ImGui::TextColored(colour, "%s (%dCP)", row.card.name.c_str(), row.card.cp);
-            if (ImGui::IsItemHovered()) draw_card_tooltip(row.card);
+            if (ImGui::IsItemHovered()) draw_card_tooltip(row.card, summaries_.for_name(state(), row.card.name));
             ImGui::Indent();
             ImGui::TextDisabled("%s", row.why.c_str());
             ImGui::Unindent();
@@ -3223,9 +3232,13 @@ private:
         ImGui::PopTextWrapPos();
     }
 
-    static void draw_card_tooltip(const StratagemCard& card) {
+    static void draw_card_tooltip(const StratagemCard& card, const std::string& summary = {}) {
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+        if (!summary.empty()) {  // D-181 section 10: the sentence first
+            ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", summary.c_str());
+            ImGui::Separator();
+        }
         draw_stratagem_card(card, {});
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
@@ -4031,6 +4044,8 @@ private:
     std::vector<core::UnitId> open_sheets_;  // D-034: the open datasheet windows
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
+    Summaries summaries_ = Summaries::load(kRepoRoot);  // D-181 section 10
+    bool hover_set_ = false;
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
     std::tuple<int, int, int> phase_seen_{-1, -1, -1};
