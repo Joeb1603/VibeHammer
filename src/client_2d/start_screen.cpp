@@ -195,12 +195,12 @@ void StartScreen::draw_options(AppSettings& s, const StartContext& /*ctx*/) {
     ImGui::SetItemTooltip("Show each dice roll in a pop-up. On: you make your own rolls with its Roll button. Off: "
                           "your rolls are made for you, as the bot's always are.");
     ImGui::Checkbox("Wait for me on the bot's dice", &s.wait_on_bot_dice);
-    ImGui::Checkbox("Explain each of the bot's phases", &s.phase_notices);  // D-181 (item 5)
-    ImGui::SetItemTooltip("At the start of each of the bot's phases, a short note on what happens in it and what you may "
-                          "be asked to roll, with OK.");
     ImGui::SetItemTooltip("Against the bot, each of its rolls stays on screen until you press Continue (Enter or "
                           "Space), so you can see what it rolled; also with the dice pop-ups off. Off: its dice go on "
                           "by themselves at the bot's speed.");
+    ImGui::Checkbox("Explain each of the bot's phases", &s.phase_notices);  // D-181 (item 5)
+    ImGui::SetItemTooltip("At the start of each of the bot's phases, a short note on what happens in it and what you may "
+                          "be asked to roll, with OK.");
     ImGui::Checkbox("Skip steps with nothing to do", &s.skip_empty_steps);
     ImGui::SetItemTooltip("When ending the step or passing is the only thing a side can do, do it for them.");
     ImGui::Checkbox("Fix illegal moves", &s.fix_moves);

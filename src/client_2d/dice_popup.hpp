@@ -44,8 +44,9 @@ struct DicePace {
 // the player dragged it.
 struct CardPlacement {
     Rectangle board{0.0f, 0.0f, 0.0f, 0.0f};
-    std::optional<ImVec2> moved;  // set once the player drags the box; kept for the rest of the run
+    std::optional<ImVec2> moved;  // set once the player drags the box; kept until this run of cards ends
     ImVec2 placed{0.0f, 0.0f};    // where it was put this frame
+    bool dragging = false;        // the left button went down on the box (not on one of its items) and is held
     // D-181 section 10: the one-sentence summary of a name the card shows (a rule, ability, keyword or stratagem),
     // empty when there is none; unset: no hover summaries.
     std::function<std::string(std::string_view)> hover;

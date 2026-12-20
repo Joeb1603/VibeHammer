@@ -268,8 +268,11 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
             const int applied = core::cap_hit_wound_modifier(ap.hit_modifier);
             m.working = std::string(melee ? "WS " : "BS ") + plus(skill) + ": each roll of " + plus(skill) + " hits.";
             if (p->skill && *p->skill != skill) {
-                m.working = std::string(melee ? "WS " : "BS ") + plus(*p->skill) + " is worsened to " + plus(skill) +
-                            " (the target has the benefit of cover): each roll of " + plus(skill) + " hits.";
+                // The characteristic's modifiers: the benefit of cover worsens it, Plunging Fire and rules can improve
+                // it (attack_values); which ones apply is the hit card's notes'.
+                m.working = std::string(melee ? "WS " : "BS ") + plus(*p->skill) +
+                            (skill > *p->skill ? " is worsened to " : " is improved to ") + plus(skill) +
+                            ": each roll of " + plus(skill) + " hits.";
             }
             if (applied != 0) {
                 m.working += " With " + signed_text(applied) + " to the roll, a " + plus(std::clamp(skill - applied, 2, 6)) +
@@ -571,6 +574,7 @@ constexpr const char* kRandomANeed =
 // D-181 (item 18): a random characteristic's roll in plain words: "D6+3: rolled a 3, so 6" ("D3: rolled a 5, which
 // counts as 3, so 3").
 std::string roll_words(const core::DiceExpr& expr, const core::CharacteristicRoll& roll) {
+    if (roll.dice.empty()) return std::to_string(roll.value);  // a fixed A (rolled with a random [RAPID FIRE] X)
     std::string faces;
     for (std::size_t i = 0; i < roll.dice.size(); ++i) {
         const int face = roll.dice[i];
@@ -617,7 +621,22 @@ DiceCard attack_dice_card(const core::GameState& state, const AttackContext& c, 
         for (const int face : r.roll.dice) card.dice.push_back(DieFace{face, true, false, true});
         // D-181 (item 18): "Attacks D6+3: rolled a 3, so 6 attacks. Blast +1 ..., so 7."
         std::string line = e.rolls.size() > 1 ? "Model " + std::to_string(r.model.v) + ": attacks " : "Attacks ";
-        line += roll_words(r.attacks, r.roll) + (r.roll.value == 1 ? " attack" : " attacks") + bonus_text(state, c, r) + ".";
+        line += roll_words(r.attacks, r.roll) + (r.roll.value == 1 ? " attack" : " attacks") + bonus_text(state, c, r);
+        if (r.rapid_fire) {  // M102 (D-104): a random [RAPID FIRE] X, rolled after the A
+            std::optional<core::DiceExpr> x;
+            if (r.selection < c.selections.size()) {
+                if (const core::WeaponProfile* p = selection_profile(state, c.selections[r.selection])) {
+                    for (const core::WeaponAbility& a : p->abilities) {
+                        if (const auto* rf = std::get_if<core::ability::RapidFire>(&a); rf != nullptr && rf->random) {
+                            x = *rf->random;
+                        }
+                    }
+                }
+            }
+            line += ". Rapid Fire " + (x ? roll_words(*x, *r.rapid_fire) : std::to_string(r.rapid_fire->value)) +
+                    " more, so " + std::to_string(r.total());
+        }
+        line += ".";
         result += (result.empty() ? "" : " ") + line;
     }
     if (e.rolls.size() > 1 || (batch != nullptr && e.attack_dice != e.rolls.front().total())) {

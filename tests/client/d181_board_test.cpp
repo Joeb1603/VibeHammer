@@ -82,6 +82,46 @@ TEST(D181_Ranks, TheUnitIsSetOutInRowsRoundItsCentre) {
     for (const DeployPlan::Placed& m : plan.models()) EXPECT_NEAR(m.position.y, plan.models()[0].position.y, 0.01f);
 }
 
+TEST(D181_Ranks, AFrontToTheEastOrWestSetsTheRanksAlongX) {
+    GameState gs = stock_battle(Side::B);
+    start_game(gs);
+    DeployPlan plan = DeployPlan::start(gs, UnitId{3}).value();  // 10 Chaos Terminators
+    const Position c = plan.centre();
+    // The battlefield's middle far to the east: the ranks stand one behind the other along x, the front to the east.
+    plan.arrange_in_ranks(2, wh40k::test::in(0.25f), Position{c.x + wh40k::test::in(30.0f), c.y, 0.0f});
+    std::vector<float> xs;
+    for (const DeployPlan::Placed& m : plan.models()) {
+        if (std::none_of(xs.begin(), xs.end(), [&](float x) { return std::fabs(x - m.position.x) < 0.01f; })) {
+            xs.push_back(m.position.x);
+        }
+    }
+    EXPECT_EQ(xs.size(), 2u);  // two ranks, each a column
+    EXPECT_GT(plan.models()[0].position.x, plan.models()[9].position.x);
+    EXPECT_NEAR(plan.centre().x, c.x, 0.1f);
+    EXPECT_NEAR(plan.centre().y, c.y, 0.1f);
+    // Towards the north it is as the bool form has it.
+    DeployPlan north = plan;
+    north.arrange_in_ranks(2, wh40k::test::in(0.25f), Position{c.x, c.y + wh40k::test::in(30.0f), 0.0f});
+    DeployPlan by_bool = plan;
+    by_bool.arrange_in_ranks(2, wh40k::test::in(0.25f), true);
+    EXPECT_EQ(north.models(), by_bool.models());
+}
+
+TEST(D181_RoundSummary, AUnitDestroyedThisRoundIsListedAsLost) {
+    GameState gs = mf::at_side_a_shooting();
+    const RoundSnapshot start = round_snapshot(gs);
+    // A destroyed unit keeps its entry in GameState::units with no models left.
+    const auto victim = std::find_if(gs.units.begin(), gs.units.end(), [](const Unit& u) { return u.side == Side::B; });
+    ASSERT_NE(victim, gs.units.end());
+    victim->models.clear();
+    const RoundSummary s = round_summary(start, gs);
+    ASSERT_EQ(s.units_lost[1].size(), 1u);
+    EXPECT_TRUE(s.units_lost[0].empty());
+    // And a snapshot taken once it is destroyed doesn't list it again.
+    const RoundSnapshot later = round_snapshot(gs);
+    EXPECT_TRUE(round_summary(later, gs).units_lost[1].empty());
+}
+
 TEST(D181_Objectives, OnTheMissionPackTheLabelShowsEachSidesControl) {
     const GameState gs = mission_pack_started();
     ASSERT_TRUE(is_mission_pack(gs));
