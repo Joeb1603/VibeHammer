@@ -959,6 +959,16 @@ struct LeaderAttached {
     UnitId bodyguard;
     friend bool operator==(const LeaderAttached&, const LeaderAttached&) = default;
 };
+// M173 (D-180): a Combat Doctrine made active for `unit` by `rule` ("the assault doctrine is active for this unit"), in
+// addition to any other or not.
+struct DoctrineActive {
+    std::string rule;
+    Side side = Side::A;
+    UnitId unit;
+    std::string doctrine;
+    bool in_addition = false;
+    friend bool operator==(const DoctrineActive&, const DoctrineActive&) = default;
+};
 
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
@@ -1045,7 +1055,7 @@ using GameEvent =
                  event::FightingDeadRemoved, event::UnitPlacedInReserves, event::UnitAddedToArmy,
                  event::UnitSetUpByRule, event::MarkerChanged, event::ModelAdded, event::ModelSetBackUp,
                  event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
-                 event::LeaderAttached>;
+                 event::LeaderAttached, event::DoctrineActive>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

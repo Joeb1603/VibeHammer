@@ -620,8 +620,8 @@ std::vector<std::string> unit_marks(const RecordMarks& marks, const Datasheet& s
     return out;
 }
 
-std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRecords* records, const ArmyList& list) {
-    std::vector<const RecordMuster*> out;
+std::vector<MusterPart> roster_muster_parts(const Catalogue& c, const RuleRecords* records, const ArmyList& list) {
+    std::vector<MusterPart> out;
     if (records == nullptr || !list.roster) return out;
     for (const std::string& name : list.roster->detachments) {
         const Detachment* d = find_detachment(c, name);
@@ -631,8 +631,34 @@ std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRec
             key.kind = RuleKind::DetachmentRule;
             key.id = rule.id;
             const RuleRecord* r = records->find(key);
-            if (r != nullptr && r->muster) out.push_back(&*r->muster);
+            if (r != nullptr && r->muster) out.push_back(MusterPart{&*r->muster, d->name});
         }
+    }
+    return out;
+}
+
+std::vector<MusterPart> roster_muster_parts(const Faction& faction, const ArmyList& list) {
+    if (faction.loaded.data == nullptr) return {};
+    return roster_muster_parts(*faction.loaded.data, faction.loaded.records.get(), list);
+}
+
+std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRecords* records, const ArmyList& list) {
+    std::vector<const RecordMuster*> out;
+    for (const MusterPart& p : roster_muster_parts(c, records, list)) out.push_back(p.muster);
+    if (records == nullptr || !list.roster) return out;
+    // M173 (D-180, AS4): the datasheet abilities' selections of the list's units.
+    std::vector<std::string> ids;
+    for (const ArmyUnit& u : list.units) {
+        for (const CatalogueDatasheet& d : c.datasheets) {
+            if (d.path && *d.path == u.unit_file && std::find(ids.begin(), ids.end(), d.id) == ids.end()) ids.push_back(d.id);
+        }
+    }
+    for (const RuleRecord& r : records->records) {
+        if (r.key.kind != RuleKind::DatasheetAbility || !r.muster) continue;
+        const bool listed = std::any_of(ids.begin(), ids.end(), [&r](const std::string& id) {
+            return record_is_for(r, RuleKey{RuleKind::DatasheetAbility, id, r.key.name, {}});
+        });
+        if (listed) out.push_back(&*r.muster);
     }
     return out;
 }
@@ -666,6 +692,21 @@ MusterGains muster_gains(std::span<const RecordMuster* const> muster, const Army
             from(m->rule);
         }
         for (const RecordMusterSelect& s : m->select) {
+            if (s.leads) {
+                // M173 (D-180, AS4): the selected unit while it leads a unit (attached to it), and that unit.
+                const std::optional<std::size_t> b = list.units[i].attached_to;
+                const bool leading = selected_by(i, m->rule) && sheet_matches(s.units, *sheet) && b && *b < list.units.size();
+                bool led = false;
+                for (std::size_t j = 0; j < list.units.size() && j < sheets.size(); ++j) {
+                    led = led || (j != i && list.units[j].attached_to == std::optional<std::size_t>(i) && sheets[j] != nullptr &&
+                                  selected_by(j, m->rule) && sheet_matches(s.units, *sheets[j]));
+                }
+                if (leading || led) {
+                    for (const std::string& a : s.abilities) add(out.abilities, a);
+                    from(m->rule);
+                }
+                continue;
+            }
             if (selected_by(i, m->rule) && sheet_matches(s.units, *sheet)) {
                 for (const std::string& kw : s.keywords) {
                     if (!sheet_has_keyword(*sheet, kw)) add(out.keywords, kw);
@@ -760,6 +801,68 @@ std::vector<ArmyProblem> selection_problems(const ArmyList& list, std::span<cons
                                                  (s.models ? " models" : " units") + " of its kind at this battle size, not " +
                                                  std::to_string(taken)});
             }
+        }
+    }
+    return out;
+}
+
+bool muster_filter_matches(const RecordUnitFilter& filter, const Datasheet& sheet) { return sheet_matches(filter, sheet); }
+
+std::optional<std::string> inclusion_problem(std::span<const MusterPart> parts, const Datasheet& sheet) {
+    for (const MusterPart& p : parts) {
+        for (const RecordUnitFilter& f : p.muster->cannot_include) {
+            if (!sheet_matches(f, sheet)) continue;
+            const bool allowed = std::any_of(parts.begin(), parts.end(), [&](const MusterPart& q) {
+                return q.muster != p.muster && q.muster->allies && sheet_matches(q.muster->allies->units, sheet);
+            });
+            if (!allowed) {
+                return "25.04 (D-180): the army cannot include " + sheet.name + " (" + p.muster->rule + ", " + p.detachment +
+                       ")";
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+std::vector<ArmyProblem> inclusion_problems(const ArmyList& list, const Catalogue& c, std::span<const MusterPart> parts,
+                                            std::span<const Datasheet* const> sheets, std::span<const int> points) {
+    std::vector<ArmyProblem> out;
+    if (!list.roster) return out;
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+        if (sheet == nullptr) continue;
+        if (std::optional<std::string> why = inclusion_problem(parts, *sheet)) {
+            out.push_back({i, *why + ": " + mark_label(list, i, sheet)});
+        }
+    }
+    for (const MusterPart& p : parts) {
+        if (!p.muster->allies) continue;
+        const RecordMusterAllies& a = *p.muster->allies;
+        int total = 0;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+            if (sheet == nullptr || !sheet_matches(a.units, *sheet)) continue;
+            total += i < points.size() ? points[i] : 0;
+            if (a.not_warlord && list.roster->warlord && list.roster->warlord->unit == i) {
+                out.push_back({i, "25.04 (D-180): " + mark_label(list, i, sheet) + " can't be the Warlord's unit (" +
+                                      p.muster->rule + ", " + p.detachment + ")"});
+            }
+            const ArmyUnit& u = list.units[i];
+            if (a.enhancement_units && u.enhancement && sheet_matches(*a.enhancement_units, *sheet)) {
+                const Enhancement* e = roster_enhancement(c, list, i);
+                const bool own = e != nullptr ? std::find(e->detachments.begin(), e->detachments.end(), p.detachment) !=
+                                                    e->detachments.end() &&
+                                                    (!u.enhancement->detachment || *u.enhancement->detachment == p.detachment)
+                                              : u.enhancement->detachment == std::optional<std::string>(p.detachment);
+                if (!own) {
+                    out.push_back({i, "25.04 (D-180): " + mark_label(list, i, sheet) + " can only be given enhancements "
+                                          "of " + p.detachment + " (" + p.muster->rule + ")"});
+                }
+            }
+        }
+        if (a.points > 0 && total > a.points) {
+            out.push_back({std::nullopt, "25.04 (D-180): " + p.muster->rule + "'s units cost " + std::to_string(total) +
+                                             " points together, over its " + std::to_string(a.points)});
         }
     }
     return out;

@@ -556,6 +556,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::AttacksDropped{"Formless Horror", UnitId{3}, UnitId{8}},                                        // M168b
         event::AbilitiesCopied{"Soul Link", UnitId{2}, ModelId{4}, ModelId{11}, false},                        // M168b
         event::LeaderAttached{"Falsehood", UnitId{12}, UnitId{2}},                                             // M168b
+        event::DoctrineActive{"Combat Doctrines", Side::A, UnitId{3}, "assault", true},                       // M173
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

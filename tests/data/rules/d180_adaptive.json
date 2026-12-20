@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d180-test-0011",
+    "hash": "fnv1a64:d180000000000011"
+  },
+  "effects": [
+    {
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "doctrines": [
+              "tactical"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES"
+      ]
+    }
+  }
+}

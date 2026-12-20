@@ -84,6 +84,9 @@ struct RuleResolution {
     std::vector<std::uint32_t> markers_before;
     std::vector<ModelId> detonating;
     std::vector<std::string> adding;
+    // M173 (D-180): a doctrine step's doctrine chosen (`started` once chosen), then the doctrines the rule made active
+    // (a rule_used trigger's: TriggeredRule::doctrines). Omitted from JSON when empty.
+    std::vector<std::string> doctrines;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

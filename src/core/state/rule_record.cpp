@@ -112,6 +112,26 @@ std::vector<std::string> names_of(const Json& j, std::string_view key, const std
 }
 
 // M158 (D-164): the unit state parts of a filter (RecordUnitFilter's comment).
+// M173 (D-180): a doctrine's name is one lower-case word ("assault"), as a record names it.
+bool doctrine_name(const std::string& n) {
+    return !n.empty() && std::all_of(n.begin(), n.end(), [](char c) { return c >= 'a' && c <= 'z'; });
+}
+
+std::vector<std::string> doctrine_names(const Json& j, const std::string& where) {
+    if (!j.is_array() || j.empty()) fail(where, "D-180: a list of doctrines names one or more");
+    std::vector<std::string> out;
+    for (const Json& x : j) {
+        if (!x.is_string() || !doctrine_name(x.get<std::string>())) {
+            fail(where, "D-180: a doctrine's name is a lower-case word, not " + x.dump());
+        }
+        if (std::find(out.begin(), out.end(), x.get<std::string>()) != out.end()) {
+            fail(where, "D-180: " + x.dump() + " is listed twice");
+        }
+        out.push_back(x.get<std::string>());
+    }
+    return out;
+}
+
 void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where) {
     if (j.contains("strength")) {
         const Json& v = j.at("strength");
@@ -280,6 +300,19 @@ void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where) {
         if (!j.at("attached").is_boolean()) fail(where, "D-175: \"attached\" is true or false");
         f.attached = j.at("attached").get<bool>();
     }
+    // M173 (D-180): "doctrine" (CD4) and "army_includes" (AS3).
+    if (j.contains("doctrine")) {
+        f.doctrine = text(j, "doctrine", where);
+        if (!doctrine_name(f.doctrine)) fail(where, "D-180: \"doctrine\" names a doctrine (a lower-case word)");
+    }
+    if (j.contains("army_includes")) {
+        f.army_includes.push_back(unit_filter(j.at("army_includes"), where + " army_includes"));
+        const RecordUnitFilter& a = f.army_includes.front();
+        if (a.friendly || a.reads_state() || !a.selected.empty() || !a.has_ability.empty() || !a.any_of.empty() ||
+            !a.none_of.empty() || !a.all_of.empty() || (a.keywords.empty() && a.any_keywords.empty())) {
+            fail(where, "D-180: \"army_includes\" is a filter of keywords and datasheet names (no side or state)");
+        }
+    }
 }
 
 // `relative`: the filter may measure from a model or unit of the rule's own (M149: "within_in", "visible").
@@ -289,13 +322,14 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relat
         only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible", "strength",
                       "battle_shocked", "this_turn", "this_phase", "objective", "opponent_zone", "edge", "near",
                       "in_aura", "models", "any_of", "types", "bodyguard", "used", "none_of", "all_of", "visible_to",
-                      "has_ability", "led", "chosen", "armed", "near_marker", "moved_over", "attached"},
+                      "has_ability", "led", "chosen", "armed", "near_marker", "moved_over", "attached", "doctrine",
+                      "army_includes"},
                   where);
     } else {
         only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible", "strength",
                       "battle_shocked", "this_turn", "this_phase", "objective", "opponent_zone", "edge", "near",
                       "in_aura", "models", "any_of", "used", "none_of", "all_of", "visible_to", "has_ability", "led",
-                      "chosen", "near_marker", "moved_over", "attached"},
+                      "chosen", "near_marker", "moved_over", "attached", "doctrine", "army_includes"},
                   where);
     }
     RecordUnitFilter f;
@@ -1127,6 +1161,24 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
     if (kind == "cover") {
         only_keys(b, {}, at);
         return RecordCover{};
+    }
+    // M173 (D-180): the Combat Doctrines' passive parts.
+    if (kind == "doctrine_active" || kind == "doctrine_never") {
+        RecordDoctrine d;
+        (kind == "doctrine_active" ? d.active : d.never) = doctrine_names(b, at);
+        return d;
+    }
+    if (kind == "doctrine_extra") {
+        only_keys(b, {"doctrines", "one_of"}, at);
+        RecordDoctrine d;
+        if (!b.contains("doctrines")) fail(at, "D-180: \"doctrine_extra\" names its doctrines");
+        d.extra = doctrine_names(b.at("doctrines"), at);
+        if (b.contains("one_of")) {
+            if (b.at("one_of") != true) fail(at, "D-180: \"one_of\" is true or omitted");
+            if (d.extra.size() < 2) fail(at, "D-180: \"one_of\" goes with two or more doctrines");
+            d.one_of = true;
+        }
+        return d;
     }
     if (kind == "ignore_modifiers") {
         only_keys(b, {"values", "attacks"}, at);
@@ -2541,6 +2593,35 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
         }
         return x;
     }
+    if (kind == "doctrine") {
+        // M173 (D-180, CD1-CD3): Combat Doctrines made active.
+        only_keys(b, {"doctrines", "all", "copy", "select", "in_addition", "units"}, at);
+        RecordDoctrineStep d;
+        if (b.contains("doctrines")) d.doctrines = doctrine_names(b.at("doctrines"), at + " doctrines");
+        const auto flag = [&](const char* k, bool& v) {
+            if (!b.contains(k)) return;
+            if (b.at(k) != true) fail(at, std::string("D-180: \"") + k + "\" is true or omitted");
+            v = true;
+        };
+        flag("all", d.all);
+        flag("copy", d.copy);
+        flag("select", d.select);
+        flag("in_addition", d.in_addition);
+        if (d.copy && (d.all || d.select || !d.doctrines.empty())) {
+            fail(at, "D-180: \"copy\" makes the triggering rule's doctrines active (no \"doctrines\", \"all\" or "
+                     "\"select\")");
+        }
+        if (d.all && d.select) fail(at, "D-180: \"all\" makes every option active (nothing is selected)");
+        if (b.contains("units")) {
+            d.units = units_of(b.at("units"), d.filter, at + " units");
+            if (d.units == RecordUnits::Filter &&
+                (d.filter.within_in != 0 || d.filter.visible || d.filter.engaged || d.filter.own ||
+                 d.filter.friendly == std::optional<bool>(false))) {
+                fail(at, "D-180: a doctrine step's filter is of its side's units, measured from nothing");
+            }
+        }
+        return d;
+    }
     if (kind == "end_battle_shock") {
         // M159 (D-165, C2): "that unit is no longer Battle-shocked" (01.07).
         RecordUnitFilter unused;
@@ -2568,7 +2649,8 @@ bool is_step(const std::string& kind) {
            kind == "surge_move" || kind == "destroy_model" || kind == "tally_cp" ||  // M168 (D-174)
            kind == "place_unit" || kind == "place_marker" || kind == "detonate" || kind == "add_models" ||
            kind == "shoot" || kind == "charge" || kind == "cancel_attacks" || kind == "drop_attacks" ||
-           kind == "deny_arrival" || kind == "copy_abilities";  // M168b (D-175)
+           kind == "deny_arrival" || kind == "copy_abilities" ||  // M168b (D-175)
+           kind == "doctrine";                                     // M173 (D-180)
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -3148,6 +3230,89 @@ void check_m161_blocks(const RecordEffect& e, bool stratagem, const std::string&
     }
 }
 
+// M173 (D-180): where the Combat Doctrines' forms are read.
+void check_doctrine_parts(const RecordEffect& e, bool stratagem, const std::string& where) {
+    const auto doctrine_block = [](const RecordBlock& b) { return std::holds_alternative<RecordDoctrine>(b); };
+    const bool has_doctrine_block = std::any_of(e.blocks.begin(), e.blocks.end(), doctrine_block);
+    if (!e.doctrine.empty()) {
+        // A doctrine's blocks hold while it is active: no steps, no doctrine of its own, and nothing written into the
+        // models when the game is built (a core ability or keyword granted).
+        if (!e.steps.empty() || has_doctrine_block) {
+            fail(where, "D-180: a doctrine's effect is blocks (no steps, no doctrine blocks)");
+        }
+        for (const RecordBlock& b : e.blocks) {
+            if (const auto* g = std::get_if<RecordGrant>(&b); g != nullptr && (g->core_ability || !g->keyword.empty())) {
+                fail(where, "D-180 (own decision): a doctrine grants no core ability or keyword (written when the game is "
+                            "built)");
+            }
+            // The blocks read for a unit through the effects that hold for it (for_each_effect), so a doctrine's hold
+            // only while it is active: a characteristic, roll or attack's modifier (not an aura's range, read from the
+            // rule's own models), a weapon ability granted, a critical, cover, Ignore Modifiers, a re-roll or roll
+            // change, and eligibility.
+            const auto* m = std::get_if<RecordModify>(&b);
+            const bool read = (m != nullptr && m->value != ModifiedValue::AuraRange) ||
+                              std::holds_alternative<RecordGrant>(b) || std::holds_alternative<RecordCritical>(b) ||
+                              std::holds_alternative<RecordCover>(b) || std::holds_alternative<RecordIgnoreModifiers>(b) ||
+                              std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordReroll>(b) ||
+                              std::holds_alternative<RecordSetRoll>(b) || std::holds_alternative<RecordEligible>(b);
+            if (!read) {
+                fail(where, "D-180 (own decision): a doctrine's blocks are \"modify\" (not an aura's range), \"grant\", "
+                            "\"critical\", \"cover\", \"ignore_modifiers\", \"roll_change\", \"reroll\", \"set\" and "
+                            "\"eligible\"");
+            }
+        }
+        return;
+    }
+    int doctrine_steps = 0;
+    for (const RecordStep& st : e.steps) {
+        const auto* d = std::get_if<RecordDoctrineStep>(&st);
+        if (d == nullptr) continue;
+        ++doctrine_steps;
+        if (d->units == RecordUnits::Subject && e.who == RecordWho::Army) {
+            fail(where, "D-180: an army's doctrine step names its units (\"units\")");
+        }
+        if (d->copy && (!e.trigger || e.trigger->on != std::vector<RecordTrigger>{RecordTrigger::RuleUsed})) {
+            fail(where, "D-180: \"copy\" is a rule_used rule's (the doctrines the used rule made active)");
+        }
+    }
+    if (doctrine_steps > 1) fail(where, "D-180 (own decision): an effect has one doctrine step");
+    if (!has_doctrine_block) return;
+    if (e.when == RecordWhen::Aura) fail(where, "D-180 (own decision): a doctrine block is no aura's");
+    // Read for the unit as a whole (D-180: a doctrine is active for a unit), so not for some of its models.
+    if (e.models || e.who == RecordWho::Models || e.who == RecordWho::Leaders) {
+        fail(where, "D-180 (own decision): a doctrine block's effect is a unit's (no \"models\", \"this_model\" or "
+                    "\"leaders\")");
+    }
+    // A doctrine block's effect doesn't read doctrines: what is active never depends on what is active.
+    const auto reads_doctrine = [](const std::optional<RecordUnitFilter>& f) {
+        if (!f) return false;
+        if (!f->doctrine.empty()) return true;
+        const auto any = [](const std::vector<RecordUnitFilter>& v) {
+            return std::any_of(v.begin(), v.end(), [](const RecordUnitFilter& x) { return !x.doctrine.empty(); });
+        };
+        return any(f->any_of) || any(f->none_of) || any(f->all_of);
+    };
+    if (reads_doctrine(e.while_unit) || reads_doctrine(e.models)) {
+        fail(where, "D-180 (own decision): an effect with a doctrine block reads no doctrine");
+    }
+    for (const RecordBlock& b : e.blocks) {
+        const auto* d = std::get_if<RecordDoctrine>(&b);
+        if (d == nullptr || d->extra.empty()) continue;
+        // CD2: an extra selection is the army's while the effect holds: a passive effect of the whole unit, whose "while"
+        // is at most "army_includes" (the army's, read once for the side).
+        const bool army_while = !e.while_unit || (!e.while_unit->army_includes.empty() && [&] {
+            RecordUnitFilter rest = *e.while_unit;
+            rest.army_includes.clear();
+            return rest == RecordUnitFilter{};
+        }());
+        if (stratagem || e.trigger || e.models || e.who != RecordWho::Unit || e.when != RecordWhen::Always || !army_while ||
+            e.while_on_battlefield) {
+            fail(where, "D-180: \"doctrine_extra\" is a passive effect's (no trigger, who or models; \"while\" at most "
+                        "\"army_includes\")");
+        }
+    }
+}
+
 RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& where) {
     const bool stratagem = r.key.kind == RuleKind::Stratagem;
     if (stratagem) {
@@ -3160,10 +3325,16 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
     } else {
         only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "for", "while", "models", "cumulative",
-                      "replaces"},
+                      "replaces", "doctrine"},
                   where);
     }
     RecordEffect e;
+    if (j.contains("doctrine")) {
+        // M173 (D-180, CD1): a Combat Doctrine's own effect: its name and its blocks, nothing else.
+        only_keys(j, {"doctrine", "do"}, where);
+        e.doctrine = text(j, "doctrine", where);
+        if (!doctrine_name(e.doctrine)) fail(where, "D-180: a doctrine's name is a lower-case word (\"assault\")");
+    }
     if (j.contains("retaliation")) {  // M168 (D-174)
         const Json& ret = j.at("retaliation");
         if (ret.is_object()) {
@@ -3532,6 +3703,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
         }
         push_step(step_of(kind, b.at(kind), at));
     }
+    check_doctrine_parts(e, stratagem, where);
     // M159 (D-165, own decision): a table whose rows are blocks is the effect's one choice: they share the blocks'
     // options (ActiveRuleEffect::option), so no choose step and no other roll step goes with it, before or after.
     const auto table_of_blocks = [](const RecordStep& x) {
@@ -4056,7 +4228,7 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
         if (!sel.is_array() || sel.empty()) fail(where, "D-174: \"select\" lists the units a player can select");
         for (const Json& x : sel) {
             const std::string at = where + " select";
-            only_keys(x, {"units", "up_to", "models", "keywords", "abilities", "attached"}, at);
+            only_keys(x, {"units", "up_to", "models", "keywords", "abilities", "attached", "leads"}, at);
             RecordMusterSelect s;
             if (!x.contains("units") || !x.contains("up_to")) fail(at, "D-174: a selection names its units and \"up_to\"");
             s.units = muster_units(x.at("units"), at + " units");
@@ -4092,11 +4264,52 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
                 if (!x.at("attached").is_boolean()) fail(at, "D-174: \"attached\" is true or false");
                 s.attached = x.at("attached").get<bool>();
             }
+            if (x.contains("leads")) {
+                // M173 (D-180, AS4): "While the selected unit is leading a unit, models in that unit have ...".
+                if (x.at("leads") != true) fail(at, "D-180: \"leads\" is true or omitted");
+                if (s.attached || s.models || !s.keywords.empty() || s.abilities.empty()) {
+                    fail(at, "D-180: a selection that \"leads\" gains core abilities alone (no \"attached\", \"models\" "
+                             "or \"keywords\")");
+                }
+                s.leads = true;
+            }
             out.select.push_back(std::move(s));
         }
     }
-    if (!j.contains("keywords") && !j.contains("warlord") && !j.contains("select")) {
-        fail(where, "D-174: \"name\" goes with a muster part (\"keywords\", \"warlord\" or \"select\")");
+    if (j.contains("cannot_include")) {
+        // M173 (D-180, AS1): the units the army cannot include.
+        const Json& c = j.at("cannot_include");
+        if (!c.is_array() || c.empty()) fail(where, "D-180: \"cannot_include\" lists filters of units");
+        for (const Json& x : c) out.cannot_include.push_back(muster_units(x, where + " cannot_include"));
+    }
+    if (j.contains("allies")) {
+        // M173 (D-180, AS2): units included although a restriction would forbid them, with their own limits.
+        const Json& a = j.at("allies");
+        const std::string at = where + " allies";
+        only_keys(a, {"units", "points", "not_warlord", "enhancements"}, at);
+        RecordMusterAllies x;
+        if (!a.contains("units")) fail(at, "D-180: \"allies\" names its units");
+        x.units = muster_units(a.at("units"), at + " units");
+        if (a.contains("points")) {
+            x.points = integer(a.at("points"), "points", at);
+            if (x.points < 1) fail(at, "D-180: an allies' points cap is at least 1");
+        }
+        if (a.contains("not_warlord")) {
+            if (a.at("not_warlord") != true) fail(at, "D-180: \"not_warlord\" is true or omitted");
+            x.not_warlord = true;
+        }
+        if (a.contains("enhancements")) {
+            const Json& e = a.at("enhancements");
+            only_keys(e, {"units"}, at + " enhancements");
+            if (!e.contains("units")) fail(at, "D-180: \"enhancements\" names the units (\"units\")");
+            x.enhancement_units = muster_units(e.at("units"), at + " enhancements units");
+        }
+        out.allies = std::move(x);
+    }
+    if (!j.contains("keywords") && !j.contains("warlord") && !j.contains("select") && !j.contains("cannot_include") &&
+        !j.contains("allies")) {
+        fail(where, "D-174: \"name\" goes with a muster part (\"keywords\", \"warlord\" or \"select\"; D-180: "
+                    "\"cannot_include\" or \"allies\")");
     }
     return out;
 }
@@ -4177,6 +4390,22 @@ bool reads_destroyed_unit(const Json& j) {
     } else if (j.is_array()) {
         for (const Json& v : j) {
             if (reads_destroyed_unit(v)) return true;
+        }
+    }
+    return false;
+}
+
+// M173 (D-180): whether the record names doctrines anywhere (an effect's, a step's or a filter's "doctrine", a block's
+// "doctrine_active", "doctrine_never" or "doctrine_extra"). Every such key's value is read strictly by its parser.
+bool reads_doctrines(const Json& j) {
+    if (j.is_object()) {
+        for (const auto& [k, v] : j.items()) {
+            if (k == "doctrine" || k == "doctrine_active" || k == "doctrine_never" || k == "doctrine_extra") return true;
+            if (reads_doctrines(v)) return true;
+        }
+    } else if (j.is_array()) {
+        for (const Json& v : j) {
+            if (reads_doctrines(v)) return true;
         }
     }
     return false;
@@ -4331,20 +4560,30 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     if (j.contains("muster")) {
         const Json& m = j.at("muster");
         const std::string at = where + " muster";
-        if (r.key.kind != RuleKind::DetachmentRule) {
-            fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step)");
+        if (r.key.kind == RuleKind::DatasheetAbility) {
+            // M173 (D-180, AS4): a datasheet ability's selection in the Declare Battle Formations step ("you can select
+            // one friendly ... unit. That unit has Scouts 6\"").
+            only_keys(m, {"select", "name"}, at);
+            if (!m.contains("select")) fail(at, "D-180: a datasheet ability's \"muster\" is a selection (\"select\")");
+        } else if (r.key.kind != RuleKind::DetachmentRule) {
+            fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet ability's "
+                     "selection)");
         }
-        only_keys(m, {"marks", "keywords", "warlord", "select", "name"}, at);
-        if (!m.contains("marks") && !m.contains("keywords") && !m.contains("warlord") && !m.contains("select")) {
-            fail(at, "D-168: \"muster\" names its part (\"marks\", \"keywords\", \"warlord\" or \"select\")");
+        only_keys(m, {"marks", "keywords", "warlord", "select", "name", "cannot_include", "allies"}, at);
+        if (!m.contains("marks") && !m.contains("keywords") && !m.contains("warlord") && !m.contains("select") &&
+            !m.contains("cannot_include") && !m.contains("allies")) {
+            fail(at, "D-168: \"muster\" names its part (\"marks\", \"keywords\", \"warlord\" or \"select\"; D-180: "
+                     "\"cannot_include\" or \"allies\")");
         }
         if (m.contains("marks")) r.marks = marks_of(m, at);  // M162 (D-168)
-        if (m.contains("keywords") || m.contains("warlord") || m.contains("select") || m.contains("name")) {
+        if (m.contains("keywords") || m.contains("warlord") || m.contains("select") || m.contains("name") ||
+            m.contains("cannot_include") || m.contains("allies")) {
             r.muster = muster_parts_of(m, at);  // M168 (D-174)
         }
     }
     r.reads_used = reads_used(j);
     r.reads_destroyed_unit = reads_destroyed_unit(j);  // M164 (D-170)
+    r.doctrines = reads_doctrines(j);  // M173 (D-180)
     // M167 (D-173): a rule not in play: it acts only in an army of another faction (D-163 section 4), so its record has
     // no effects, only the army faction it needs. M171 (D-178): or Crucible content ("crucible": true), out in every
     // army.

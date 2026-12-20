@@ -515,8 +515,18 @@ spot-check) and two base corrections make 8 of the 11 datasheets load; three cor
 Templar Vows links and the Crusader Squad's Attached Unit; `rule_name`: Lemartes' Feel No Pain 6+;
 `unit_characteristic`: the bases); a core ability without X followed by a word ("Leader of Astartes") is the
 datasheet's own; and the V1 scenarios play a frozen copy of the Intercessor Squad as M171 left it
-(`data/frozen/0f9035541630/`, D-145's mechanism), so every replay and arena line is as before. The finished milestones
-are in `docs/plan_archive.md`.
+(`data/frozen/0f9035541630/`, D-145's mechanism), so every replay and arena line is as before. M173 added Combat
+Doctrines and the army's selections (D-180): a doctrine's definition is a record effect `{"doctrine": name, "do":
+[blocks]}` whose blocks hold for a unit while the doctrine is active for it; the step `"doctrine"` makes doctrines
+active for the effect's lifetime (its player's choice of those left, `"all"`, a used rule's by `"copy"`,
+`"in_addition"`) for the rule's unit, a TARGET, a selection or a filter's units, one per unit; `"select"` counts once
+against each doctrine's once per battle and `"doctrine_extra"` gives extra selections (a matching); `"doctrine_active"`
+and `"doctrine_never"` make one always or never active; a filter's `"doctrine"` is "if the X doctrine is active for your
+unit" and `"army_includes"` "if your army includes a X unit"; a `rule_used` rule with friendly `"units"` hears another
+friendly unit's use; the muster parts `"cannot_include"` (the chapters' restriction) and `"allies"` (Deathwatch Allies:
+points, Warlord, enhancements) in `army_problems`, the builder's add-unit list, random rosters and the importer, and a
+datasheet ability's selection that `"leads"`; no shipped record uses them yet (tests on `tests/data/rules/d180_*.json`),
+so every game plays as before; saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1119,6 +1129,17 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `propose_set_up_near` also scans for a unit a rule is placing, and the state JSON takes a unit a rule is setting up;
   `tests/support/long_tail_fixtures.hpp` stops a game at each of D-175's decisions. A new positional decision of a rule
   gets its answer there, never code keyed on a rule's name.
+- Combat Doctrines and the army's selections (M173, D-180): the definition (`RecordEffect::doctrine`), the step
+  `RecordDoctrineStep`, the block `RecordDoctrine` (`active`, `never`, `extra`, `one_of`), the filter parts
+  `RecordUnitFilter::doctrine` / `army_includes` and `RuleRecord::doctrines` (`core/state/rule_record.hpp`;
+  `check_doctrine_parts`); the queries `side_doctrines`, `find_doctrine`, `active_doctrines`, `doctrine_active`,
+  `doctrine_never`, `doctrine_selections`, `doctrine_selectable` and `army_includes` (`core/rules/record_effects.hpp`;
+  `for_each_effect` calls a definition for a unit while it is active), the step's resolution (`make_doctrines_active`,
+  `doctrine_step_progress` in `engine/triggered_rules.cpp`; `ActiveRuleEffect::in_addition`, `TriggeredRule::doctrines`,
+  `RuleResolution::doctrines`, `event::DoctrineActive`); the muster parts `RecordMuster::cannot_include` / `allies` and
+  `RecordMusterSelect::leads`, read by `roster_muster_parts`, `inclusion_problem` and `inclusion_problems`
+  (`core/data/muster.hpp`; `army_problems`, random rosters, the builder's `add_view` and `trial_refusal`). A doctrine is
+  data, never a doctrine's name in code; a selection counts only with `"select"`.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

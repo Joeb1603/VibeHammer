@@ -56,12 +56,16 @@ namespace wh40k::core {
 
 // M168 (D-174): the roster's detachment rules' other muster parts (a record's "muster": "keywords", "warlord",
 // "select"), in the roster's order; empty for a format-1 list or without records.
+// M173 (D-180, AS4): then the selections of the datasheet abilities of the list's units (a datasheet ability record's
+// "muster": "select"), each once, in record order.
 [[nodiscard]] std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRecords* records,
                                                              const ArmyList& list);
 [[nodiscard]] std::vector<const RecordMuster*> roster_muster(const Faction& faction, const ArmyList& list);
 // What the list's unit `i` gains from them: the keywords of the parts its datasheet matches, and the keywords and core
 // abilities of the selections it is in (ArmyUnit::selected); with "attached", a CHARACTER unit that is no EPIC HERO
 // attached to a selected unit (19.01) gains the selection's core abilities too. `rules` names the rules it gains from.
+// M173 (D-180, AS4): with "leads", a selected unit gains them only while leading a unit (attached to it, 19.01), and
+// that bodyguard unit gains them too.
 struct MusterGains {
     std::vector<std::string> keywords;
     std::vector<std::string> abilities;
@@ -78,6 +82,29 @@ struct MusterGains {
 // The rules whose selection a unit of the datasheet can be in (the builder's choice), by name.
 [[nodiscard]] std::vector<std::string> selection_options(std::span<const RecordMuster* const> muster,
                                                          const Datasheet& sheet);
+// M173 (D-180): a muster part's filter (keywords and datasheet names, app 02.01.01) matches the datasheet.
+[[nodiscard]] bool muster_filter_matches(const RecordUnitFilter& filter, const Datasheet& sheet);
+// M173 (D-180): the roster's detachment rules' muster parts with the detachment each is of ("this detachment": AS2's
+// enhancements), in the roster's order (roster_muster's detachment part).
+struct MusterPart {
+    const RecordMuster* muster = nullptr;
+    std::string detachment;
+};
+[[nodiscard]] std::vector<MusterPart> roster_muster_parts(const Catalogue& c, const RuleRecords* records,
+                                                          const ArmyList& list);
+[[nodiscard]] std::vector<MusterPart> roster_muster_parts(const Faction& faction, const ArmyList& list);
+// M173 (D-180, AS1, AS2): why a unit of the datasheet can't be included: the "cannot_include" part it matches (the
+// chapters' restriction), unless an "allies" part of another detachment rule includes it ("You can include Deathwatch
+// units in your army, even though they do not have the same Chapter faction keyword"); nullopt when it can be.
+[[nodiscard]] std::optional<std::string> inclusion_problem(std::span<const MusterPart> parts, const Datasheet& sheet);
+// The list's problems with them, rule-cited "25.04 (D-180): ": each unit included (inclusion_problem), each "allies"
+// part's units together at most its points (`points[i]`: unit i's points, its enhancement's included), none of them the
+// WARLORD's unit with "not_warlord", and an enhancement given to a unit of its "enhancements" units only from its own
+// detachment.
+[[nodiscard]] std::vector<ArmyProblem> inclusion_problems(const ArmyList& list, const Catalogue& c,
+                                                          std::span<const MusterPart> parts,
+                                                          std::span<const Datasheet* const> sheets,
+                                                          std::span<const int> points);
 // The list's problems with its selections, rule-cited "25.04 (D-174): ": a unit is selected only by a rule of the
 // roster's detachments whose selection its datasheet matches, and each selection takes at most its number for the
 // battle size (units, or models with "models").

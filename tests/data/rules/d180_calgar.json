@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d180-test-0006",
+    "hash": "fnv1a64:d180000000000006"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "army_includes": {
+          "keywords": [
+            "CHAOS LORD"
+          ]
+        }
+      },
+      "do": [
+        {
+          "doctrine_extra": {
+            "doctrines": [
+              "assault",
+              "devastator",
+              "tactical"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -465,6 +465,10 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
     } catch (const std::exception& e) {
         return std::string("D-079: ") + e.what();
     }
+    if (has_roster(side)) {
+        // M173 (D-180, AS1): a unit the army cannot include (as the add-unit list greys it).
+        if (auto why = core::inclusion_problem(core::roster_muster_parts(f, list(side)), sheet)) return why;
+    }
     if (sheet.list_building && copies(side, unit_file) >= list_unit_limit(list(side), sheet)) {
         return list_limit_text(list(side), list_unit_limit(list(side), sheet), sheet.name);
     }
@@ -1306,6 +1310,14 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
     }
     const core::Datasheet* sheet = sheet_ptr(unit_file);
     v.limit = sheet != nullptr ? list_unit_limit(list(side), *sheet) : 0;
+    if (sheet != nullptr && has_roster(side)) {
+        // M173 (D-180, AS1): a unit a detachment rule says the army cannot include (the chapters' restriction), unless
+        // another rule includes it as allies.
+        if (auto why = core::inclusion_problem(core::roster_muster_parts(faction(side), list(side)), *sheet)) {
+            v.refusal = *why;
+            return v;
+        }
+    }
     if (!info.points) {
         v.refusal = "D-079: no playable '" + info.name + "' unit can be made";
         return v;
@@ -1606,7 +1618,28 @@ std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::Arm
         const std::vector<std::optional<core::Datasheet>> marked = mustered_sheets(side, l);
         std::vector<const core::Datasheet*> sheets;
         for (const std::optional<core::Datasheet>& m : marked) sheets.push_back(m ? &*m : nullptr);
-        return core::muster_problems(l, *c, sheets, core::roster_muster(faction(side), l));
+        std::vector<core::ArmyProblem> out = core::muster_problems(l, *c, sheets, core::roster_muster(faction(side), l));
+        // M173 (D-180, AS2): the allies' Warlord, enhancements and points (each unit's as army_problems counts them).
+        std::vector<int> costs;
+        std::map<std::string, int> earlier;
+        for (std::size_t i = 0; i < l.units.size(); ++i) {
+            const core::Datasheet* s = sheet_ptr(l.units[i].unit_file);
+            int cost = 0;
+            if (s != nullptr && s->list_building) {
+                try {
+                    cost = core::unit_points(*s, l.units[i], earlier[l.units[i].unit_file]) +
+                           core::enhancement_points(l, i, faction(side));
+                } catch (const core::DataError&) {
+                    cost = 0;
+                }
+            }
+            ++earlier[l.units[i].unit_file];
+            costs.push_back(cost);
+        }
+        for (core::ArmyProblem& p : core::inclusion_problems(l, *c, core::roster_muster_parts(faction(side), l), sheets, costs)) {
+            out.push_back(std::move(p));
+        }
+        return out;
     };
     const std::vector<core::ArmyProblem> before = muster(list(side));
     const std::vector<core::ArmyProblem> after = muster(trial);

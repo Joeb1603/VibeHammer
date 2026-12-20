@@ -439,4 +439,28 @@ struct DatasheetSwitch {
 // The rules (by name) an entry in force for `unit` overrides (RecordEffect::overrides: Imperative Dominance).
 [[nodiscard]] std::vector<std::string> overridden_rules(const GameState& state, const Unit& unit);
 
+// ---- M173 (D-180): Combat Doctrines ----
+// A Combat Doctrine a side's records define ({"doctrine": name, "do": [...]}): its definition's record and effect.
+struct DoctrineRef {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    std::string name;
+    friend bool operator==(const DoctrineRef&, const DoctrineRef&) = default;
+};
+// The doctrines `side`'s records define, in record order (the first definition of a name).
+[[nodiscard]] std::vector<DoctrineRef> side_doctrines(const ArmyRulesState& rules, Side side);
+[[nodiscard]] std::optional<DoctrineRef> find_doctrine(const ArmyRulesState& rules, Side side, std::string_view name);
+// The doctrines active for `unit` now (CD1, CD3): those its entries make active, then those active in addition to any
+// other ("doctrine_active"), none that cannot be active for it ("doctrine_never").
+[[nodiscard]] std::vector<std::string> active_doctrines(const GameState& state, const Unit& unit);
+[[nodiscard]] bool doctrine_active(const GameState& state, const Unit& unit, std::string_view name);
+// CD3: `name` cannot be active for `unit` ("doctrine_never").
+[[nodiscard]] bool doctrine_never(const GameState& state, const Unit& unit, std::string_view name);
+// CD2: how often `side` has selected `name` this battle, and whether it can select it again (each doctrine once per
+// battle, and once more for each extra selection its army's rules allow: "doctrine_extra", D-180 section 3).
+[[nodiscard]] int doctrine_selections(const GameState& state, Side side, std::string_view name);
+[[nodiscard]] bool doctrine_selectable(const GameState& state, Side side, std::string_view name);
+// AS3: `side`'s army includes a unit of `filter` (keywords and datasheet names; wherever it is, or destroyed).
+[[nodiscard]] bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter);
+
 }  // namespace wh40k::core

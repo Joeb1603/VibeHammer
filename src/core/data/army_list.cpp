@@ -1215,6 +1215,25 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         for (ArmyProblem& p : muster_problems(list, *catalogue, ptrs, muster)) out.push_back(std::move(p));
         for (ArmyProblem& p : mark_problems(list, roster_marks(faction, list), own)) out.push_back(std::move(p));
         for (ArmyProblem& p : selection_problems(list, muster, own)) out.push_back(std::move(p));
+        // M173 (D-180, AS1, AS2): the units the army can't include, and the allies' limits (each unit's points as
+        // D-076 counts them: its copies earlier in the list and its enhancement).
+        std::vector<int> unit_costs;
+        std::map<std::string, int> earlier;
+        for (std::size_t i = 0; i < list.units.size(); ++i) {
+            int cost = 0;
+            if (resolved[i] && sheets[i].list_building) {
+                try {
+                    cost = unit_points(sheets[i], list.units[i], earlier[list.units[i].unit_file]) +
+                           enhancement_points(list, i, faction);
+                } catch (const DataError&) {
+                    cost = 0;  // unit_problems reports it
+                }
+            }
+            ++earlier[list.units[i].unit_file];
+            unit_costs.push_back(cost);
+        }
+        const std::vector<MusterPart> parts = roster_muster_parts(faction, list);
+        for (ArmyProblem& p : inclusion_problems(list, *catalogue, parts, own, unit_costs)) out.push_back(std::move(p));
     }
     if (clean_units && !list.units.empty()) {
         const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));

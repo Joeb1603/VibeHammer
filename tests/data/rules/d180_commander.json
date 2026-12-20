@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d180-test-0003",
+    "name": "Commander",
+    "hash": "fnv1a64:d180000000000003"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "d180_acumen",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "CHAOS LORD"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "copy": true
+          }
+        }
+      ]
+    }
+  ]
+}

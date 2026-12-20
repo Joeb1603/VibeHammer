@@ -123,6 +123,9 @@ bool keywords_match(const RecordUnitFilter& f, const Unit& unit) {
 
 bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
                  const std::vector<ModelId>& own);
+// M173 (D-180): the doctrine `name` is active for `unit` (CD4), and `side`'s army includes a unit of `f` (AS3).
+bool doctrine_active_for(const GameState& s, const Unit& unit, const std::string& name);
+bool army_includes_holds(const GameState& s, Side side, const RecordUnitFilter& f);
 bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit);
 bool unit_matches(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit,
                   const std::vector<ModelId>& own);
@@ -319,6 +322,8 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     }
     if (!f.near.empty() && !near_holds(s, f, side, unit, own)) return false;
     if (f.led && !led(unit)) return false;  // M164 (D-170): 19.04
+    if (!f.doctrine.empty() && !doctrine_active_for(s, unit, f.doctrine)) return false;  // M173 (D-180, CD4)
+    if (!f.army_includes.empty() && !army_includes_holds(s, side, f.army_includes.front())) return false;  // AS3
     if (!f.chosen_as.empty() && !chosen_holds(s, f.chosen_as, f.chosen_option, side, unit)) return false;
     if (!f.objective_chosen.empty() && !chosen_objective_holds(s, f.objective_chosen, side, unit, own)) return false;
     if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit, f.in_aura_not_from)) return false;  // "within Synapse Range"
@@ -624,6 +629,7 @@ bool effect_models_hold(const GameState& s, const RecordEffect& e, Side side, co
 // A non-aura effect of attachment `a` for `unit` (and `model`; nullptr: the unit as a whole).
 bool own_effect_holds(const GameState& s, const RecordEffect& e, const RecordAttachment& a, const Unit& unit,
                       const Model* model) {
+    if (!e.doctrine.empty()) return false;  // M173 (D-180): a doctrine's blocks hold while it is active (for_each_effect)
     if (!a.unit) {  // the army's: every unit of its side
         if (unit.side != a.side) return false;
         // M158 (D-164): an army's "while" is read on each unit.
@@ -877,8 +883,11 @@ bool entry_subject(const ActiveRuleEffect& x, const Unit& unit, const Model* mod
 // passive effects, then (M148, D-150) the triggered effects' persisting blocks in the order they were made (app
 // 01.02.02), with their chosen option. M158 (D-164): `owner` is the side whose record it is (an aura or a "selected"
 // effect can hold for the other side's units): the side its filters are read for.
-template <typename F>
-void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
+// M173 (D-180): `pre` picks the effects read before any of their conditions is (a doctrine's own parts are read only
+// from effects with a doctrine block, so reading which doctrines are active never reads a "doctrine" condition).
+template <typename Pre, typename F>
+void for_each_plain_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, Pre&& pre,
+                           F&& f) {
     for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
         for (const Side side : {Side::A, Side::B}) {
             const bool attached = std::any_of(ar.attachments.begin(), ar.attachments.end(), [ri, side](const RecordAttachment& a) {
@@ -891,6 +900,7 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
             for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
                 const RecordEffect& e = effects[ei];
                 if (e.trigger) continue;  // M148 (D-150): it holds through its persisting entries (below)
+                if (!pre(e)) continue;
                 bool holds = false;
                 if (e.when == RecordWhen::Aura) {
                     holds = aura_holds(s, ar, ri, side, e, unit, model) && effect_models_hold(s, e, side, unit, model);
@@ -914,13 +924,133 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
     for (const ActiveRuleEffect& x : s.rule_effects) {
         if (x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) continue;
         const RecordEffect& e = ar.records[x.record].effects[x.effect];
-        if (e.blocks.empty() || !entry_holds(s, x, e, unit, model)) continue;
+        if (e.blocks.empty() || !pre(e) || !entry_holds(s, x, e, unit, model)) continue;
         if (!overridden.empty() && e.overrides.empty() &&
             std::any_of(overridden.begin(), overridden.end(),
                         [&](const std::string& n) { return iequals(n, record_name(s, x.record)); })) {
             continue;
         }
         f(x.record, x.effect, e, x.option, x.side);
+    }
+}
+
+// ---- M173 (D-180): Combat Doctrines ----
+
+template <typename T>
+bool listed(const std::vector<T>& v, const T& x) {
+    return std::find(v.begin(), v.end(), x) != v.end();
+}
+
+bool has_doctrine_block(const RecordEffect& e) {
+    return std::any_of(e.blocks.begin(), e.blocks.end(),
+                       [](const RecordBlock& b) { return std::holds_alternative<RecordDoctrine>(b); });
+}
+
+bool doctrines_in_play(const ArmyRulesState& ar) {
+    return std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) { return r.doctrines; });
+}
+
+// The doctrines the effects that hold for `unit` make active for it in addition to any other ("doctrine_active") and
+// those that cannot be active for it ("doctrine_never"), its own side's rules only.
+struct DoctrineParts {
+    std::vector<std::string> active;
+    std::vector<std::string> never;
+};
+
+DoctrineParts doctrine_parts(const GameState& s, const ArmyRulesState& ar, const Unit& unit) {
+    DoctrineParts out;
+    for_each_plain_effect(s, ar, unit, nullptr, has_doctrine_block,
+                          [&](std::uint32_t, std::uint32_t, const RecordEffect& e, std::optional<std::uint32_t> chosen,
+                              Side owner) {
+                              if (owner != unit.side) return;
+                              for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+                                  const auto* d = std::get_if<RecordDoctrine>(&e.blocks[bi]);
+                                  if (d == nullptr || !block_holds(e, bi, chosen)) continue;
+                                  for (const std::string& n : d->active) {
+                                      if (!listed(out.active, n)) out.active.push_back(n);
+                                  }
+                                  for (const std::string& n : d->never) {
+                                      if (!listed(out.never, n)) out.never.push_back(n);
+                                  }
+                              }
+                          });
+    return out;
+}
+
+// The doctrine an entry is of (none: another effect's entry).
+const std::string* entry_doctrine(const ArmyRulesState& ar, const ActiveRuleEffect& x) {
+    if (x.record >= ar.records.size() || x.effect >= ar.records[x.record].effects.size()) return nullptr;
+    const std::string& n = ar.records[x.record].effects[x.effect].doctrine;
+    return n.empty() ? nullptr : &n;
+}
+
+bool doctrine_active_for(const GameState& s, const Unit& unit, const std::string& name) {
+    if (!s.army_rules) return false;
+    const ArmyRulesState& ar = *s.army_rules;
+    const DoctrineParts parts = doctrine_parts(s, ar, unit);
+    if (listed(parts.never, name)) return false;
+    if (listed(parts.active, name)) return true;
+    return std::any_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        const std::string* d = entry_doctrine(ar, x);
+        return d != nullptr && *d == name && x.unit == std::optional<UnitId>(unit.id) && x.side == unit.side;
+    });
+}
+
+// AS3 (own decision): "your army includes" is the army as mustered: any unit of the side, wherever it is (on the
+// battlefield, in Strategic Reserves, embarked, not yet set up) or destroyed; an attached unit includes each part.
+bool list_part_matches(const RecordUnitFilter& f, const std::string& name, const std::vector<std::string>& keywords,
+                       const std::vector<std::string>& faction) {
+    const auto has = [&](const std::string& k) {
+        return same_name(name, k) || std::any_of(keywords.begin(), keywords.end(), [&k](const std::string& x) { return iequals(x, k); }) ||
+               std::any_of(faction.begin(), faction.end(), [&k](const std::string& x) { return iequals(x, k); });
+    };
+    return std::all_of(f.keywords.begin(), f.keywords.end(), has) && std::none_of(f.not_keywords.begin(), f.not_keywords.end(), has) &&
+           (f.any_keywords.empty() || std::any_of(f.any_keywords.begin(), f.any_keywords.end(), has));
+}
+
+bool list_unit_matches(const RecordUnitFilter& f, const Unit& u) {
+    if (list_part_matches(f, u.name, u.keywords, u.faction_keywords)) return true;
+    return std::any_of(u.attached.begin(), u.attached.end(), [&f](const AttachedUnit& p) {
+        return list_part_matches(f, p.name, p.keywords, p.faction_keywords);
+    });
+}
+
+bool army_includes_holds(const GameState& s, Side side, const RecordUnitFilter& f) {
+    const auto of = [&](const Unit& u) { return u.side == side && list_unit_matches(f, u); };
+    return std::any_of(s.units.begin(), s.units.end(), of) || std::any_of(s.reserves.begin(), s.reserves.end(), of) ||
+           std::any_of(s.undeployed.begin(), s.undeployed.end(), of) ||
+           std::any_of(s.embarked.begin(), s.embarked.end(), [&](const EmbarkedUnit& e) { return of(e.unit); });
+}
+
+// Calls f(record index, effect index, effect, option, owner) for each effect that holds for `unit` (and `model`):
+// for_each_plain_effect's, and (M173, D-180) each Combat Doctrine active for it once (D-180: its entries, then the
+// doctrines active in addition; none that cannot be active for it).
+template <typename F>
+void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
+    const auto every = [](const RecordEffect&) { return true; };
+    if (!doctrines_in_play(ar)) {
+        for_each_plain_effect(s, ar, unit, model, every, f);
+        return;
+    }
+    const DoctrineParts parts = doctrine_parts(s, ar, unit);
+    std::vector<std::string> seen;
+    for_each_plain_effect(s, ar, unit, model, every,
+                          [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen,
+                              Side owner) {
+                              if (!e.doctrine.empty()) {
+                                  if (owner != unit.side || listed(parts.never, e.doctrine) || listed(seen, e.doctrine)) {
+                                      return;
+                                  }
+                                  seen.push_back(e.doctrine);
+                              }
+                              f(ri, ei, e, chosen, owner);
+                          });
+    for (const std::string& n : parts.active) {
+        if (listed(parts.never, n) || listed(seen, n)) continue;
+        seen.push_back(n);
+        if (const std::optional<DoctrineRef> d = find_doctrine(ar, unit.side, n)) {
+            f(d->record, d->effect, ar.records[d->record].effects[d->effect], std::optional<std::uint32_t>{}, unit.side);
+        }
     }
 }
 
@@ -1192,6 +1322,20 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
                 dice += (dice.empty() ? "" : " and ") + std::string("the ") + std::to_string(res->faces[k]);
             }
             return option == 0 ? "Keep the dice (" + dice + ")" : "Re-roll " + dice;
+        }
+    }
+    if (const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
+        res != nullptr && res->rule.record == record && res->rule.effect == effect && state.army_rules &&
+        record < state.army_rules->records.size()) {
+        // M173 (D-180): a doctrine step's option: the doctrine.
+        const RecordEffect& e = state.army_rules->records[record].effects.at(effect);
+        const auto* d = res->step < e.steps.size() ? std::get_if<RecordDoctrineStep>(&e.steps[res->step]) : nullptr;
+        if (d != nullptr) {
+            std::vector<std::string> opts = d->doctrines;
+            if (opts.empty()) {
+                for (const DoctrineRef& x : side_doctrines(*state.army_rules, res->rule.side)) opts.push_back(x.name);
+            }
+            if (option < opts.size()) return "the " + opts[option] + " doctrine";
         }
     }
     if (const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
@@ -2330,6 +2474,159 @@ std::vector<std::string> overridden_rules(const GameState& state, const Unit& un
         out.push_back(e.overrides);
     }
     return out;
+}
+
+
+// ---- M173 (D-180): Combat Doctrines ----
+
+std::vector<DoctrineRef> side_doctrines(const ArmyRulesState& rules, Side side) {
+    std::vector<DoctrineRef> out;
+    for (std::uint32_t ri = 0; ri < rules.records.size(); ++ri) {
+        const RuleRecord& r = rules.records[ri];
+        if (!r.doctrines || r.stratagem) continue;
+        const bool attached = std::any_of(rules.attachments.begin(), rules.attachments.end(), [ri, side](const RecordAttachment& a) {
+            return a.record == ri && a.side == side;
+        });
+        if (!attached) continue;
+        for (std::uint32_t ei = 0; ei < r.effects.size(); ++ei) {
+            const std::string& n = r.effects[ei].doctrine;
+            if (n.empty() || std::any_of(out.begin(), out.end(), [&n](const DoctrineRef& d) { return d.name == n; })) continue;
+            out.push_back(DoctrineRef{ri, ei, n});
+        }
+    }
+    return out;
+}
+
+std::optional<DoctrineRef> find_doctrine(const ArmyRulesState& rules, Side side, std::string_view name) {
+    for (DoctrineRef& d : side_doctrines(rules, side)) {
+        if (d.name == name) return std::move(d);
+    }
+    return std::nullopt;
+}
+
+std::vector<std::string> active_doctrines(const GameState& state, const Unit& unit) {
+    std::vector<std::string> out;
+    if (!state.army_rules || !doctrines_in_play(*state.army_rules)) return out;
+    const ArmyRulesState& ar = *state.army_rules;
+    const DoctrineParts parts = doctrine_parts(state, ar, unit);
+    const auto add = [&](const std::string& n) {
+        if (!listed(parts.never, n) && !listed(out, n)) out.push_back(n);
+    };
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        const std::string* d = entry_doctrine(ar, x);
+        if (d != nullptr && x.unit == std::optional<UnitId>(unit.id) && x.side == unit.side) add(*d);
+    }
+    for (const std::string& n : parts.active) add(n);
+    return out;
+}
+
+bool doctrine_active(const GameState& state, const Unit& unit, std::string_view name) {
+    return state.army_rules && doctrines_in_play(*state.army_rules) && doctrine_active_for(state, unit, std::string(name));
+}
+
+bool doctrine_never(const GameState& state, const Unit& unit, std::string_view name) {
+    if (!state.army_rules || !doctrines_in_play(*state.army_rules)) return false;
+    const DoctrineParts parts = doctrine_parts(state, *state.army_rules, unit);
+    return std::find(parts.never.begin(), parts.never.end(), name) != parts.never.end();
+}
+
+namespace {
+
+// CD2: a doctrine's selections are its side's once-per-battle uses of its definition (D-180: RuleUse with no unit and no
+// option, kept for the battle).
+int selections_of(const GameState& state, Side side, const DoctrineRef& d) {
+    return static_cast<int>(std::count_if(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& u) {
+        return u.record == d.record && u.effect == d.effect && u.side == side && !u.unit && !u.option &&
+               u.limit == RuleLimit::OncePerBattle;
+    }));
+}
+
+// The extra selections `side`'s rules allow now: each "doctrine_extra" block once (its doctrines: one of them with
+// "one_of", else one item for each), from a passive effect of a rule of the side that holds (an army's, or a unit's
+// still in the army: not destroyed), its "while" read as "army_includes".
+std::vector<std::vector<std::string>> doctrine_extras(const GameState& state, Side side) {
+    std::vector<std::vector<std::string>> out;
+    const ArmyRulesState& ar = *state.army_rules;
+    std::vector<RuleBlockRef> seen;
+    for (const RecordAttachment& a : ar.attachments) {
+        if (a.side != side || a.record >= ar.records.size() || !ar.records[a.record].doctrines) continue;
+        if (a.unit) {
+            const Unit* u = find_unit_anywhere(state, *a.unit);
+            if (u == nullptr || is_destroyed(*u)) continue;
+        }
+        const RuleRecord& r = ar.records[a.record];
+        for (std::uint32_t ei = 0; ei < r.effects.size(); ++ei) {
+            const RecordEffect& e = r.effects[ei];
+            if (e.trigger || e.when != RecordWhen::Always || !e.doctrine.empty()) continue;
+            const bool extra = std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+                const auto* d = std::get_if<RecordDoctrine>(&b);
+                return d != nullptr && !d->extra.empty();
+            });
+            if (!extra) continue;
+            // Its "while" is at most "army_includes" (check_doctrine_parts).
+            if (e.while_unit && !e.while_unit->army_includes.empty() &&
+                !army_includes_holds(state, side, e.while_unit->army_includes.front())) {
+                continue;
+            }
+            for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+                const auto* d = std::get_if<RecordDoctrine>(&e.blocks[bi]);
+                const RuleBlockRef ref{a.record, ei, bi};
+                if (d == nullptr || d->extra.empty() || listed(seen, ref)) continue;
+                seen.push_back(ref);
+                if (d->one_of) {
+                    out.push_back(d->extra);
+                } else {
+                    for (const std::string& n : d->extra) out.push_back({n});
+                }
+            }
+        }
+    }
+    return out;
+}
+
+// Each selection beyond a doctrine's first is one extra of a distinct item naming it (a matching, by backtracking).
+bool extras_cover(const std::vector<std::string>& over, std::size_t k, const std::vector<std::vector<std::string>>& items,
+                  std::vector<bool>& used) {
+    if (k == over.size()) return true;
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (used[i] || std::find(items[i].begin(), items[i].end(), over[k]) == items[i].end()) continue;
+        used[i] = true;
+        if (extras_cover(over, k + 1, items, used)) return true;
+        used[i] = false;
+    }
+    return false;
+}
+
+}  // namespace
+
+int doctrine_selections(const GameState& state, Side side, std::string_view name) {
+    if (!state.army_rules) return 0;
+    const std::optional<DoctrineRef> d = find_doctrine(*state.army_rules, side, name);
+    return d ? selections_of(state, side, *d) : 0;
+}
+
+bool doctrine_selectable(const GameState& state, Side side, std::string_view name) {
+    if (!state.army_rules) return false;
+    const std::vector<DoctrineRef> all = side_doctrines(*state.army_rules, side);
+    std::vector<std::string> over;
+    bool again = false;
+    for (const DoctrineRef& d : all) {
+        const int n = selections_of(state, side, d);
+        for (int k = 1; k < n; ++k) over.push_back(d.name);
+        if (d.name == name && n > 0) {
+            over.push_back(d.name);  // this selection's
+            again = true;
+        }
+    }
+    if (!again) return true;
+    const std::vector<std::vector<std::string>> items = doctrine_extras(state, side);
+    if (over.size() > items.size()) return false;
+    std::vector<bool> used(items.size(), false);
+    return extras_cover(over, 0, items, used);
+}
+
+bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter) {
+    return army_includes_holds(state, side, filter);
 }
 
 }  // namespace wh40k::core

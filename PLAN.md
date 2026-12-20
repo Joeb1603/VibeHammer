@@ -1090,9 +1090,23 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      unreadable core abilities 3 (was 14). The V1 scenarios and fixtures play a frozen copy of the Intercessor Squad as
      M171 left it (D-145's mechanism, D-179 section 7), so every replay, save and arena line is unchanged. Tests: 13
      `D179_*` tool tests (158 in all) and 11 `D179_*` engine tests; the full `ctest` 4,182 of 4,182.
-3. **M173: Combat Doctrines and the army's selections** (xhigh). A doctrine active per unit, each selected once per
-   battle, extra uses, a unit's own, always active, the condition "if the X doctrine is active for your unit"; Templar
-   Vows; the chapters' restriction as a muster part (the builder, the checks, random rosters, the importer).
+3. **M173: Combat Doctrines and the army's selections** (xhigh). ✅ Done: D-180. A doctrine active per unit, each
+   selected once per battle, extra uses, a unit's own, always active, the condition "if the X doctrine is active for
+   your unit"; Templar Vows; the chapters' restriction as a muster part (the builder, the checks, random rosters, the
+   importer). Every survey row with an M173 case is written as a record by M175-M181, so M173 ships no record: its
+   forms are tested on test-only records (`tests/data/rules/d180_*.json`).
+   - Rules: 01.03 (the rules' sequencing), 02.01.01 (app: a datasheet's name is a keyword), 08.04 (the Command phase's
+     rules), 15.01 (a stratagem's TARGET), 19.01-19.04 (leading a unit), 25.04 (the army's restrictions); the texts of
+     D-178 section 2's CD1-CD4 and AS1-AS4 (the survey's rows, Wahapedia's Combat Doctrines, Strategic Acumen,
+     Demi-company Commander, Adaptive Strategy, Mission Tactics with Deathwatch Allies and the chapters' restrictions).
+   - Acceptance: a doctrine's definition, the doctrine step (selected, every option, copied, in addition, for units of
+     a filter, a unit, a TARGET or a selection), each doctrine once per battle with extra selections, a doctrine always
+     or never active, the condition and "if your army includes", read strictly and refused when malformed with their
+     reason (`D180_Records`), each played on test-only records (`D180_Doctrines`); the muster parts `cannot_include`,
+     `allies` and a datasheet ability's selection that `leads` in `army_problems`, random rosters and an imported
+     roster (`D180_Muster`) and the builder (`M173_ArmyBuilder`); every new record form worded by the client
+     (`M169_Cards`); the identity sets unchanged; the full `ctest`.
+   - Results: RESULTS_PLACEHOLDER
 4. **M174: psychic levels, tokens, terrain and the other conditions** (xhigh). Librarius' levels and the psychic roll,
    the Teleport Homer token set up at the start of the battle, the terrain-area, entrenched and "not set up this turn"
    conditions, hidden as a condition and after shooting, an objective's state, S against T, this turn's events, small
