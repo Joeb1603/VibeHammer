@@ -366,8 +366,8 @@ void make_batch_hit_rolls(GameState& state, DiceSource& dice, Events& events) {
 }
 
 // M168b (D-175): Mortal Thralls: a mortal_thralls entry for the batch's target (its record, and the DAMNED unit it
-// selected), when that unit is on the battlefield and, for every model of the batch, an eligible target of its attack
-// (visible and within range: own decision, every model, so a mixed batch is not split). Ranged attacks only.
+// selected), when that unit is on the battlefield and, for every model of the batch, visible to it and an eligible target
+// of its attack (own decision, every model, so a mixed batch is not split). Ranged attacks only.
 std::optional<std::pair<std::uint32_t, UnitId>> mortal_thralls_for(const GameState& state, const AttackFlow& f,
                                                                   const AttackBatch& batch) {
     if (!records_in_play(state) || f.context.type != AttackType::Shooting) return std::nullopt;
@@ -396,7 +396,10 @@ std::optional<std::pair<std::uint32_t, UnitId>> mortal_thralls_for(const GameSta
         const bool eligible = std::all_of(batch.selections.begin(), batch.selections.end(), [&](std::size_t si) {
             const WeaponSelection& sel = f.selections[si];
             const ShotDeclaration d{sel.attacker, sel.weapon_index, sel.profile_index, damned->id};
-            return find_model(probe, sel.attacker) != nullptr &&
+            const Model* m = find_model(probe, sel.attacker);
+            // Visible to the attacking model, checked on its own (Codex review): 10.07's Indirect Shooting waives it for
+            // eligibility, the stratagem doesn't.
+            return m != nullptr && unit_visible_to_model(state, *m, *damned) &&
                    shot_problems(state, probe, f.shooting_type, std::span<const ShotDeclaration>(&d, 1)).empty();
         });
         if (eligible) return std::pair{x.record, damned->id};

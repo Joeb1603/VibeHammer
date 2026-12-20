@@ -7,10 +7,13 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -20,6 +23,8 @@
 #include "core/engine/replay.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/stratagems.hpp"
+#include "action_text.hpp"
+#include "board_interaction.hpp"
 #include "deploy_plan.hpp"
 #include "stratagem_picks.hpp"
 #include "support/engine_helpers.hpp"
@@ -160,7 +165,7 @@ ArmyList with_units(ArmyList list, const std::vector<Json>& units) {
 // Plays every decision with a neutral answer (rolls made, windows declined, units remaining stationary) until `stop`.
 template <typename Stop>
 void play_until(GameState& gs, Stop stop) {
-    for (int i = 0; i < 1500 && gs.pending && !stop(gs); ++i) {
+    for (int i = 0; i < 4000 && gs.pending && !stop(gs); ++i) {
         const DecisionKind& k = gs.pending->kind;
         GameAction a = neutral_action(gs);
         if (const auto* r = std::get_if<decision::RollDice>(&k)) a = action::RollDice{r->roll, r->unit};
@@ -230,4 +235,50 @@ TEST(M168b_Editor, AUnitARuleSetsUpIsPlacedByHandWithTheRulesChecks) {
     const Position centre = plan->centre();
     plan->translate(target.x - centre.x, target.y - centre.y - in(3.0f));
     EXPECT_FALSE(plan->problems(gs).empty());
+}
+
+TEST(M168b_Editor, ATunnelMarkerIsPlacedWhereTheBoardIsClicked) {
+    // Codex review (D-175 section 14): Surprise Assault's Tunnel Marker (PlaceMarker) is placed where its player clicks
+    // the board; the engine checks the spot, and the headline says so.
+    Json gants = termagants();
+    gants.erase("formation");
+    gants["reserves"] = true;
+    gants["points"] = 100;
+    gants["gains"] = Json{{"rules", {"Keywords"}}, {"keywords", {"BURROWER"}}};
+    Json more = termagants();
+    ArmyList a = with_units(tyranids_strike_force(), {more, gants});
+    a.roster->detachments = {"Subterranean Assault"};
+    Json scenario = small_battle({more, gants}, {legionaries()});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, with_units(csm_strike_force(), {legionaries()})));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId arriving = gs.reserves.front().id;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 && g.pending && g.pending->side == Side::A &&
+               std::holds_alternative<decision::MoveUnits>(g.pending->kind);
+    });
+    EXPECT_FALSE(marker_click(gs, Position{in(10.0f), in(10.0f), 0.0f}).has_value());  // no marker is being placed
+    const std::optional<action::DeployUnit> arrival = propose_set_up(gs, arriving);
+    ASSERT_TRUE(arrival.has_value());
+    (void)apply_action_paced(gs, Side::A, *arrival);
+    play_until(gs, [](const GameState& g) {
+        return g.pending && g.pending->side == Side::A && std::holds_alternative<decision::PlaceMarker>(g.pending->kind);
+    });
+    EXPECT_TRUE(has(decision_hint(gs).value_or(""), "click the board"));
+    // A click 0.5" beyond a Termagant's base, towards the battlefield's centre.
+    const Model& m = gs.find_unit(arriving)->models.back();
+    const float dx = 0.5f * gs.battlefield.width_mm - m.position.x;
+    const float dy = 0.5f * gs.battlefield.depth_mm - m.position.y;
+    const float len = std::max(std::hypot(dx, dy), 1.0f);
+    const float reach = 0.5f * m.base.diameter_mm + 20.0f + in(0.5f);
+    const Position at{m.position.x + reach * dx / len, m.position.y + reach * dy / len, 0.0f};
+    const std::optional<GameAction> click = marker_click(gs, at);
+    ASSERT_TRUE(click.has_value());
+    ASSERT_EQ(*click, GameAction{action::PlaceMarker{at}});
+    const ValidationResult v = validate_action(gs, Side::A, *click);
+    ASSERT_TRUE(v.ok()) << v.reasons.front();
+    (void)apply_action_paced(gs, Side::A, *click);
+    ASSERT_EQ(gs.markers.size(), 1u);
+    EXPECT_EQ(gs.markers.front().position, at);
 }

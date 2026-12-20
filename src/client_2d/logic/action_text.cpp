@@ -694,7 +694,8 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
     }
     if (const auto* d = std::get_if<core::decision::PlaceMarker>(&state.pending->kind)) {
         return core::record_name(state, d->record) + ": place a marker for " + unit_name(state, d->unit) +
-               " wholly on the battlefield, near the unit and away from the enemy, as the rule says.";
+               " wholly on the battlefield, near the unit and away from the enemy, as the rule says: click the board "
+               "where it goes, or take the engine's spot.";
     }
     if (const auto* d = std::get_if<core::decision::RuleShoot>(&state.pending->kind)) {
         return core::record_name(state, d->record) + ": " + unit_name(state, d->unit) +
