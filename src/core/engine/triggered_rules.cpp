@@ -1193,6 +1193,8 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         r.unit = holder->id;
                         if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                         r.doctrines = t.doctrines;
+                        // rule_used's own facts ("passed", "result_at_least", "option"), as for the rule's own unit
+                        if (!unit_trigger_holds(state, a, o, t, *u, r)) continue;
                         rest(std::move(r));
                         continue;
                     }
