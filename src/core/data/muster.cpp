@@ -693,13 +693,18 @@ MusterGains muster_gains(std::span<const RecordMuster* const> muster, const Army
         }
         for (const RecordMusterSelect& s : m->select) {
             if (s.leads) {
-                // M173 (D-180, AS4): the selected unit while it leads a unit (attached to it), and that unit.
+                // M173 (D-180, AS4): the selected unit while it leads a unit (attached to it), and that unit, every
+                // part of it (19.01: a bodyguard with a leader and a support unit is one unit, so the other attached
+                // part too).
                 const std::optional<std::size_t> b = list.units[i].attached_to;
                 const bool leading = selected_by(i, m->rule) && sheet_matches(s.units, *sheet) && b && *b < list.units.size();
+                // the bodyguard unit whose parts gain it: i's own bodyguard, or i itself
+                const std::size_t body = b && *b < list.units.size() ? *b : i;
                 bool led = false;
                 for (std::size_t j = 0; j < list.units.size() && j < sheets.size(); ++j) {
-                    led = led || (j != i && list.units[j].attached_to == std::optional<std::size_t>(i) && sheets[j] != nullptr &&
-                                  selected_by(j, m->rule) && sheet_matches(s.units, *sheets[j]));
+                    led = led || (j != i && list.units[j].attached_to == std::optional<std::size_t>(body) &&
+                                  sheets[j] != nullptr && selected_by(j, m->rule) &&
+                                  sheet_matches(s.units, *sheets[j]));
                 }
                 if (leading || led) {
                     for (const std::string& a : s.abilities) add(out.abilities, a);
