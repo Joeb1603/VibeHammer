@@ -340,6 +340,18 @@ TEST(Serialization, EveryActionKindRoundTrips) {
     }
     EXPECT_EQ(round_trip_action(action::StartMove{UnitId{1}, MoveType::Advance, std::nullopt}),
               GameAction{(action::StartMove{UnitId{1}, MoveType::Advance, std::nullopt})});
+    // M168b (D-175, Codex review section 16): a spared Desperate Escape's crossing models and a surge move towards an
+    // objective marker are kept, and omitted when unset.
+    const action::StartMove spared{UnitId{1}, MoveType::FallBack, FallBackMode::DesperateEscape, {ModelId{4}, ModelId{6}}};
+    EXPECT_EQ(round_trip_action(spared), GameAction{spared});
+    Json plain_move;
+    action::to_json(plain_move, GameAction{(action::StartMove{UnitId{1}, MoveType::Advance, std::nullopt})});
+    EXPECT_FALSE(plain_move.contains("crossing"));
+    const action::StartSurgeMove toward{UnitId{3}, UnitId{2}, std::size_t{1}};
+    EXPECT_EQ(round_trip_action(toward), GameAction{toward});
+    Json plain_surge;
+    action::to_json(plain_surge, GameAction{(action::StartSurgeMove{UnitId{3}, UnitId{2}})});
+    EXPECT_FALSE(plain_surge.contains("objective"));
     // M5 replays wrote StartMove without a fall_back_mode field: still readable.
     GameAction old_form;
     action::from_json(Json::parse(R"({"kind":"StartMove","unit":1,"move_type":"RemainStationary"})"), old_form);
