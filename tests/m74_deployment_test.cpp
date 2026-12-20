@@ -731,10 +731,11 @@ TEST(D081_Json, UnitsWaitingOutsideTheDeploymentAreRefused) {
     ASSERT_EQ(state_refusal(good), "");
     nlohmann::json later = good;
     later["flow"]["stage"] = "MoveUnits";
-    // M126 (D-128) and M127 (D-129): the roles and the secondary missions are determined before deployment too.
+    // M126 (D-128) and M127 (D-129): the roles and the secondary missions are determined before deployment too; M169
+    // (D-176 section 8): a unit a rule is setting up waits during the battle too, and no other.
     EXPECT_EQ(state_refusal(later), "state JSON: D-081: units waiting to be set up (\"undeployed\") are only possible "
                                     "before battle round 1 (stage NotStarted, DetermineRoles, SelectSecondaries or "
-                                    "Deploy), not in stage MoveUnits");
+                                    "Deploy) or while a rule sets one up (D-176), not in stage MoveUnits");
     nlohmann::json none = good;
     none.erase("undeployed");
     EXPECT_EQ(state_refusal(none), "state JSON: D-081: stage Deploy with no unit waiting to be set up (\"undeployed\" is "

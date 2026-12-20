@@ -69,6 +69,11 @@ std::string at_inches(const core::Position& p) {
 
 }  // namespace
 
+std::string window_decline_label(const core::WindowInfo& info) {
+    if (info.rule_options.empty()) return "No stratagem";
+    return info.options.empty() ? "Decline" : "Use none";
+}
+
 std::string roll_label(core::RollKind roll) {
     switch (roll) {
         case core::RollKind::Advance: return "Advance roll";
@@ -340,7 +345,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // D-096: no stratagem; before a battle-shock roll, the roll is then made as usual.
                 const auto& w = state.flow.window;
                 if (w && w->timing == core::WindowTiming::BeforeRoll) return "Roll normally";
-                if (w && !w->roll) return "No stratagem";  // D-097: a window that follows no roll
+                if (w && !w->roll) {  // D-097: a window that follows no roll
+                    const std::optional<core::WindowInfo> info = core::window_info(state);
+                    return info ? window_decline_label(*info) : std::string("No stratagem");
+                }
                 return "Keep the roll";
             } else if constexpr (std::is_same_v<T, a::SelectModelAndEnemy>) {
                 // D-099 (M97): "Model 3 at Termagants (2)"; Crushing Impact's model with its T, its dice.

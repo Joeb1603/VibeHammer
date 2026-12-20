@@ -177,6 +177,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
             if (key == "faction_stratagems") w.faction_stratagems = d;
             if (key == "stratagem_discounts") w.stratagem_discounts = d;
             if (key == "rule_choices") w.rule_choices = d;
+        } else if (key == "chooser_turn" || key == "rule_positions") {  // M169 (D-176): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "chooser_turn" ? w.chooser_turn : w.rule_positions) = d;
         } else if (key == "rule_samples") {  // M154 (D-156): 1 or more, whole
             if (!(d >= 1.0) || d != static_cast<double>(static_cast<int>(d))) {
                 throw std::invalid_argument("rule_samples is a whole number, 1 or more");

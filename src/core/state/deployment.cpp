@@ -1598,6 +1598,11 @@ bool ingress_needs_deep_strike(const GameState& state, const action::DeployUnit&
 
 std::optional<action::DeployUnit> propose_set_up_near(const GameState& state, UnitId unit, const Position& anchor) {
     const Unit* u = find_in_reserves(state, unit);
+    if (u == nullptr && placing_step(state, unit) != nullptr) {
+        // M169 (D-176): a unit a rule sets up (its SetUpByRule decision, D-175), in the area its rule gives
+        // (where_for): the bot's candidate set-ups. Nothing for any other unit not in reserves.
+        u = find_undeployed(state, unit);
+    }
     if (u == nullptr || u->models.empty()) return std::nullopt;
     return scan_near(state, make_view(state, u->side), *u, where_for(state, *u), anchor);
 }

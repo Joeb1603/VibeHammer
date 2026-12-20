@@ -430,7 +430,7 @@ TEST(D156_Keys, TheDefaultsAreTheMeasuredOnes) {
     EXPECT_EQ(c.move.army_rule_odds, 1.0);       // +36
     EXPECT_EQ(c.move.rule_uses, 1.0);            // +30
     EXPECT_EQ(c.move.faction_stratagems, 1.0);   // +32
-    EXPECT_EQ(c.move.stratagem_discounts, 0.0);  // +0
+    EXPECT_EQ(c.move.stratagem_discounts, 1.0);  // +0; M169 (D-176 section 6): +6 with the turn horizon, on
     EXPECT_EQ(c.move.rule_choices, 0.0);         // +0
     EXPECT_EQ(c.move.rule_samples, 8.0);
     // The older bots' configs leave them alone; a bot that plays no core stratagem still has its windows declined.

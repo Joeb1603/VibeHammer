@@ -41,6 +41,17 @@ inline wh40k::ai::BotConfig without_army_rule_play(wh40k::ai::BotConfig c = {}) 
     c.move.faction_stratagems = 0.0;
     c.move.stratagem_discounts = 0.0;
     c.move.rule_choices = 0.0;
+    c.move.chooser_turn = 0.0;    // M169 (D-176): nor its turn horizon
+    c.move.rule_positions = 0.0;  // M169 (D-176): nor the rules' positional answers (M168b's)
+    return c;
+}
+
+// M169 (D-176): the bot as it was at M168b in a game with army rules: the chooser's playouts to the end of the phase,
+// the rules' set-ups and markers at the engine's proposals and no rule's surge move.
+inline wh40k::ai::BotConfig without_m169(wh40k::ai::BotConfig c = {}) {
+    c.move.chooser_turn = 0.0;
+    c.move.rule_positions = 0.0;
+    c.move.stratagem_discounts = 0.0;  // M169 turned it on (D-176 section 6)
     return c;
 }
 

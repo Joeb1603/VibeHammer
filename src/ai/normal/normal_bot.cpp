@@ -19,6 +19,7 @@
 #include "normal/movement.hpp"
 #include "normal/reserves.hpp"
 #include "normal/rule_chooser.hpp"
+#include "normal/rule_positions.hpp"
 #include "normal/shooting.hpp"
 #include "normal/stratagems.hpp"
 #include "normal/transports.hpp"
@@ -201,6 +202,15 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     // M106 (D-108): the Resolve Pre-battle Abilities step: a scout move (24.32) or none.
     if (std::holds_alternative<decision::PreBattleAbilities>(kind)) {
         return normal::decide_pre_battle(cache, gs, side, legal, seed, weights);
+    }
+    // M169 (D-176): a rule's set-up and marker (normal/rule_positions.hpp), with the rule_positions key on.
+    if (weights.rule_positions > 0.0) {
+        if (std::holds_alternative<decision::SetUpByRule>(kind)) {
+            if (auto r = normal::decide_rule_set_up(cache, gs, side, legal, seed, weights)) return r;
+        }
+        if (std::holds_alternative<decision::PlaceMarker>(kind)) {
+            if (auto r = normal::decide_place_marker(gs, side, legal)) return r;
+        }
     }
     // M154 (D-156): a model a rule returns (app 01.02.03: Endless Swarm, D-151) is set up where first listed, as the
     // chooser's playouts did when they valued the use; with the keys off the first listed answer (StopReturningModels

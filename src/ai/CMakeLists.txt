@@ -27,6 +27,7 @@ add_library(wh40k_ai STATIC
     normal/objectives.cpp
     normal/reserves.cpp
     normal/rule_chooser.cpp
+    normal/rule_positions.cpp
     normal/transports.cpp
     normal/shooting.cpp
     normal/value.cpp

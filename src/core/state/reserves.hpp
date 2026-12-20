@@ -68,7 +68,8 @@ struct ArrivalRules {
 // (D-081's ranks, the fewest coherent first, gap 0, facing 0) at the legal spot closest to `anchor` (the formation's
 // centre), on a 1/2" grid. Where it may stand is where the unit is set up now: in the Resolve Pre-battle Abilities step
 // wholly within its deployment zone (24.31), otherwise by 20.04's ingress rules (24.09 Deep Strike: anywhere more than
-// 8" from the enemy). Always legal (set_up_problems is empty for it).
+// 8" from the enemy). Always legal (set_up_problems is empty for it). M169 (D-176): also a unit a rule is setting up
+// (the SetUpByRule decision, D-175), in the area its rule gives (as propose_set_up's, towards `anchor`).
 [[nodiscard]] std::optional<action::DeployUnit> propose_set_up_near(const GameState& state, UnitId unit,
                                                                     const Position& anchor);
 // The anchor of the engine's own proposal: the middle of the battlefield edge of the unit's deployment zone.

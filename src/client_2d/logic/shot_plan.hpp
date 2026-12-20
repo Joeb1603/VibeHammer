@@ -74,6 +74,10 @@ public:
 
     // Every model in unit order, each with declarations_for.
     [[nodiscard]] core::action::Shoot expand() const;
+    // M169 (D-176): every model in unit order with its own non-Hazardous weapons at `target` where they can reach it
+    // (else at the first target they reach), keeping 24.07 (D-071's own weapons, for every loadout): the bot's quick
+    // shot in its chooser's playouts.
+    [[nodiscard]] core::action::Shoot every_weapon_at(core::UnitId target) const;
     // What `model` will do in expand(): its override; else, for the unit-wide choice, that choice if it is one
     // of its options; else (a mixed loadout) its own weapons (D-071); else nothing.
     [[nodiscard]] std::vector<core::ShotDeclaration> declarations_for(core::ModelId model) const;

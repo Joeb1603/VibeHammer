@@ -34,6 +34,45 @@ std::uint64_t decision_seed(const core::GameState& state) {
     return h.value();
 }
 
+namespace {
+
+// M169 (D-176): the loop guard's hash (D-054): the state's, with the army rules' uses and persisting effects, which
+// state_hash doesn't read, only when there are some (so every other state is guarded as before). Two optional rules
+// used one after the other in one window change only those, and were taken for a loop at the third decision.
+std::uint64_t loop_guard_hash(const core::GameState& state, std::uint64_t hash) {
+    if (state.rule_uses.empty() && state.rule_effects.empty()) return hash;
+    Fnv1a h;
+    h.u64(hash);
+    h.u64(0x72756c73ull);  // "ruls"
+    h.u64(state.rule_uses.size());
+    for (const core::RuleUse& u : state.rule_uses) {
+        h.u64(u.record);
+        h.u64(u.effect);
+        h.u64(static_cast<std::uint64_t>(u.side));
+        h.flag(u.unit.has_value());
+        if (u.unit) h.u64(u.unit->v);
+        h.u64(static_cast<std::uint64_t>(u.limit));
+        h.flag(u.option.has_value());
+        if (u.option) h.u64(*u.option);
+    }
+    h.u64(state.rule_effects.size());
+    for (const core::ActiveRuleEffect& e : state.rule_effects) {
+        h.u64(e.record);
+        h.u64(e.effect);
+        h.u64(static_cast<std::uint64_t>(e.side));
+        h.flag(e.unit.has_value());
+        if (e.unit) h.u64(e.unit->v);
+        h.flag(e.option.has_value());
+        if (e.option) h.u64(*e.option);
+        h.u64(e.selected.size());
+        for (const core::UnitId sel : e.selected) h.u64(sel.v);
+        h.i32(e.wounds);
+    }
+    return h.value();
+}
+
+}  // namespace
+
 Bot::Bot(BotConfig config) : config_(config) {}
 
 void Bot::set_config(BotConfig config) {
@@ -55,7 +94,7 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
         return out;
     }
     const std::uint64_t hash = state_hash(state);
-    const bool looping = guard_.visit(hash);
+    const bool looping = guard_.visit(loop_guard_hash(state, hash));
     std::vector<core::GameAction> legal = core::legal_actions(state, side);
     // D-099 (M97): the answers of stratagems the bot doesn't play are not its to take (as GameSession::legal_offered):
     // 15.05 Explosives answers the Shoot decision.
