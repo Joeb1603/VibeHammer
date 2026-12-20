@@ -414,6 +414,23 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                 }
                 mw.slots.push_back(std::move(slot));
             }
+            // M172 (D-179): across the slots too (loadout_fits_slots takes the first fit): an option that gives only
+            // non-weapon wargear and another slot's option that gives no weapon would fit the same loadout.
+            for (std::size_t a = 0; a < mw.slots.size(); ++a) {
+                for (const WargearOption& oa : mw.slots[a].options) {
+                    if (!oa.weapons.empty() || oa.wargear.empty()) continue;
+                    for (std::size_t b = 0; b < mw.slots.size(); ++b) {
+                        if (b == a) continue;
+                        for (const WargearOption& ob : mw.slots[b].options) {
+                            if (ob.weapons.empty()) {
+                                list_fail(mw_where, "options '" + oa.name + "' (slot '" + mw.slots[a].name + "') and '" +
+                                                        ob.name + "' (slot '" + mw.slots[b].name +
+                                                        "') give the same weapons");
+                            }
+                        }
+                    }
+                }
+            }
         }
         if (wj.contains("limits")) {
             for (const Json& lj : wj.at("limits")) {
