@@ -106,8 +106,8 @@ struct Battle {
     std::optional<UnitId> lord;
     UnitId gants;
 };
-Battle battle(const std::vector<Rec>& records, bool lord = true) {
-    Battle out{build(scenario_with(records, lord)), {}, std::nullopt, {}};
+Battle battle_of(const Json& scenario, bool lord = true) {
+    Battle out{build(scenario), {}, std::nullopt, {}};
     Unit& t = unit_with(out.gs, Side::B, "Termagants");
     Unit& l = unit_with(out.gs, Side::A, "Aspiring Champion");
     row_at(t, 20, 30, +1);
@@ -116,6 +116,9 @@ Battle battle(const std::vector<Rec>& records, bool lord = true) {
     out.gants = t.id;
     if (lord) out.lord = unit_with(out.gs, Side::A, "Chaos Lord").id;
     return out;
+}
+Battle battle(const std::vector<Rec>& records, bool lord = true) {
+    return battle_of(scenario_with(records, lord), lord);
 }
 
 std::uint32_t record_index(const GameState& gs, const std::string& name) {
@@ -333,6 +336,11 @@ TEST(D180_Records, MalformedDoctrineFormsAreRefusedWithTheirReason) {
          "D-180: a list of doctrines names one or more"},
         {Json::array({{{"who", "unit"}, {"while", {{"doctrine", "assault"}}}, {"do", {{{"doctrine_never", {"tactical"}}}}}}}),
          "an effect with a doctrine block reads no doctrine"},
+        // Nested at any depth (Codex's review of PR 131).
+        {Json::array({{{"who", "unit"},
+                       {"while", {{"none_of", {{{"none_of", {{{"doctrine", "assault"}}}}}}}}},
+                       {"do", {{{"doctrine_never", {"tactical"}}}}}}}),
+         "an effect with a doctrine block reads no doctrine"},
         {Json::array({{{"who", "this_model"}, {"do", {{{"doctrine_active", {"tactical"}}}}}}}),
          "a doctrine block's effect is a unit's"},
         {Json::array({{{"who", "unit"}, {"while", {{"doctrine", "Assault"}}}, {"do", {oc}}}}),
@@ -392,6 +400,12 @@ TEST(D180_Records, MalformedMusterPartsAreRefusedWithTheirReason) {
         {with_muster("datasheet_ability",
                      {{"name", "Rites"}, {"select", {{{"units", lords}, {"up_to", 1}, {"abilities", {"Deep Strike"}}, {"leads", 1}}}}}),
          "D-180: \"leads\" is true or omitted"},
+        {with_muster("datasheet_ability",
+                     {{"name", "Rites"},
+                      {"select",
+                       {{{"units", lords}, {"up_to", 1}, {"abilities", {"Feel No Pain 5+"}}, {"leads", true}}}}}),
+         "D-180: a selection that \"leads\" gains set-up abilities alone (Deep Strike, Infiltrators, Scouts X\"), not "
+         "'Feel No Pain 5+'"},
     };
     for (const auto& [record, reason] : cases) {
         SCOPED_TRACE(record.dump());
@@ -508,6 +522,25 @@ TEST(D180_Doctrines, ARuleUsedByAnotherFriendlyUnitIsCopied) {
     EXPECT_EQ(active_doctrines(b.gs, unit_of(b.gs, b.legion)), std::vector<std::string>{"tactical"});
     EXPECT_EQ(active_doctrines(b.gs, unit_of(b.gs, *b.lord)), std::vector<std::string>{"tactical"});
     EXPECT_EQ(doctrine_selections(b.gs, Side::A, "tactical"), 0);
+}
+
+TEST(D180_Doctrines, AnotherFriendlyUnitsUseKeepsTheTriggersOwnFacts) {
+    // Codex's review of PR 131: a rule_used rule that hears another friendly unit's use still reads its own "passed"
+    // (and "result_at_least", "option"): the Strategic Acumen stand-in takes no test, so "if": {"passed": true} never
+    // holds.
+    Json scenario =
+        scenario_with({army("d180_doctrines"), on("d180_acumen", "Chaos Lord"), on("d180_commander", "Legionaries")});
+    for (Json& r : scenario.at("army_rules").at("records")) {
+        if (r.at("source").value("name", "") == "Commander") r["effects"][0]["when"]["if"] = {{"passed", true}};
+    }
+    Battle b = battle_of(scenario);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return command_rules(g, 1); });
+    paced(b.gs, *offered(b.gs, "d180_acumen"));
+    paced(b.gs, action::ChooseRuleOption{2});
+    EXPECT_FALSE(offered(b.gs, "d180_commander").has_value()) << describe(b.gs, *b.gs.pending);
+    EXPECT_EQ(active_doctrines(b.gs, unit_of(b.gs, *b.lord)), std::vector<std::string>{"tactical"});
+    EXPECT_TRUE(active_doctrines(b.gs, unit_of(b.gs, b.legion)).empty());
 }
 
 TEST(D180_Doctrines, ExtraSelectionsAllowADoctrineAgain) {

@@ -3231,6 +3231,18 @@ void check_m161_blocks(const RecordEffect& e, bool stratagem, const std::string&
 }
 
 // M173 (D-180): where the Combat Doctrines' forms are read.
+// M173 (D-180): a filter reads a doctrine, in its own parts or in any filter nested in it, at any depth.
+bool filter_reads_doctrine(const RecordUnitFilter& f) {
+    if (!f.doctrine.empty()) return true;
+    for (const std::vector<RecordUnitFilter>* v :
+         {&f.near, &f.every_other, &f.any_of, &f.none_of, &f.all_of, &f.visible_to, &f.army_includes}) {
+        if (std::any_of(v->begin(), v->end(), [](const RecordUnitFilter& x) { return filter_reads_doctrine(x); })) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void check_doctrine_parts(const RecordEffect& e, bool stratagem, const std::string& where) {
     const auto doctrine_block = [](const RecordBlock& b) { return std::holds_alternative<RecordDoctrine>(b); };
     const bool has_doctrine_block = std::any_of(e.blocks.begin(), e.blocks.end(), doctrine_block);
@@ -3284,15 +3296,7 @@ void check_doctrine_parts(const RecordEffect& e, bool stratagem, const std::stri
                     "\"leaders\")");
     }
     // A doctrine block's effect doesn't read doctrines: what is active never depends on what is active.
-    const auto reads_doctrine = [](const std::optional<RecordUnitFilter>& f) {
-        if (!f) return false;
-        if (!f->doctrine.empty()) return true;
-        const auto any = [](const std::vector<RecordUnitFilter>& v) {
-            return std::any_of(v.begin(), v.end(), [](const RecordUnitFilter& x) { return !x.doctrine.empty(); });
-        };
-        return any(f->any_of) || any(f->none_of) || any(f->all_of);
-    };
-    if (reads_doctrine(e.while_unit) || reads_doctrine(e.models)) {
+    if ((e.while_unit && filter_reads_doctrine(*e.while_unit)) || (e.models && filter_reads_doctrine(*e.models))) {
         fail(where, "D-180 (own decision): an effect with a doctrine block reads no doctrine");
     }
     for (const RecordBlock& b : e.blocks) {
@@ -4270,6 +4274,17 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
                 if (s.attached || s.models || !s.keywords.empty() || s.abilities.empty()) {
                     fail(at, "D-180: a selection that \"leads\" gains core abilities alone (no \"attached\", \"models\" "
                              "or \"keywords\")");
+                }
+                // (own decision, D-180) Written into the units' gains at muster, so only the set-up abilities that
+                // are used before the battle starts (24.09, 24.20, 24.31): one used in play would outlive the leader.
+                for (const std::string& a : s.abilities) {
+                    const AbilityText t = make_ability_text(a, "");
+                    if (!std::holds_alternative<unit_ability::DeepStrike>(*t.ability) &&
+                        !std::holds_alternative<unit_ability::Infiltrators>(*t.ability) &&
+                        !std::holds_alternative<unit_ability::Scouts>(*t.ability)) {
+                        fail(at, "D-180: a selection that \"leads\" gains set-up abilities alone (Deep Strike, "
+                                 "Infiltrators, Scouts X\"), not '" + a + "'");
+                    }
                 }
                 s.leads = true;
             }
