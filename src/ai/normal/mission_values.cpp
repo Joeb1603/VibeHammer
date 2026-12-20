@@ -10,11 +10,7 @@
 namespace wh40k::ai::normal {
 namespace {
 
-// The scorings after the turn in progress, and after the next one.
-struct Points {
-    std::vector<core::ScoringPoint> now;
-    std::vector<core::ScoringPoint> next;
-};
+using Points = ForecastPoints;
 
 Points points(const core::GameState& state) {
     Points p;
@@ -26,6 +22,8 @@ Points points(const core::GameState& state) {
 }
 
 }  // namespace
+
+ForecastPoints forecast_points(const core::GameState& state) { return points(state); }
 
 bool cards_on(const core::GameState& state, double key) { return key > 0.0 && core::is_mission_pack(state); }
 
@@ -57,6 +55,56 @@ std::vector<int> area_vps(const core::GameState& state, core::Side side, bool ca
     const std::vector<int> next = core::objective_values(state, side, p.next);
     for (std::size_t i = 0; i < out.size() && i < next.size(); ++i) out[i] = std::max(out[i], next[i]);
     return out;
+}
+
+namespace {
+
+bool row_reads_positions(const core::ScoringRow& row) {
+    const core::ScoringCount& c = row.test.count;
+    if (c.set == core::ScoringSet::Units || c.set == core::ScoringSet::OppositeEdges) return true;
+    return c.set == core::ScoringSet::Objectives && c.objective.tag.about_within_range;
+}
+
+}  // namespace
+
+bool cards_read_positions(const core::GameState& state) {
+    if (!state.mission) return false;
+    for (const core::ScoringCard& card : state.mission->cards) {
+        if (!card.active) continue;
+        for (const core::ScoringBlock& block : card.blocks) {
+            for (const core::ScoringRow& row : block.rows) {
+                if (row_reads_positions(row)) return true;
+            }
+        }
+    }
+    return false;
+}
+
+CardPositions::CardPositions(const core::GameState& origin, const core::Unit& us)
+    : scratch_(origin), unit_(us.id), side_(us.side), points_(points(origin)) {
+    base_ = forecast();
+}
+
+std::array<int, 4> CardPositions::forecast() const {
+    const core::Side them = core::opponent(side_);
+    return {core::forecast_vp(scratch_, side_, points_.now), core::forecast_vp(scratch_, them, points_.now),
+            core::forecast_vp(scratch_, side_, points_.next), core::forecast_vp(scratch_, them, points_.next)};
+}
+
+double CardPositions::vp(std::span<const core::Position> ends, double survive) {
+    core::Unit* u = scratch_.find_unit(unit_);
+    if (u == nullptr || ends.size() != u->models.size()) return 0.0;
+    std::vector<core::Position> kept;
+    kept.reserve(ends.size());
+    for (std::size_t i = 0; i < ends.size(); ++i) {
+        kept.push_back(u->models[i].position);
+        u->models[i].position = ends[i];
+    }
+    const std::array<int, 4> f = forecast();
+    for (std::size_t i = 0; i < ends.size(); ++i) u->models[i].position = kept[i];
+    const double now = static_cast<double>((f[0] - base_[0]) - (f[1] - base_[1]));
+    const double next = static_cast<double>((f[2] - base_[2]) - (f[3] - base_[3]));
+    return now + std::clamp(survive, 0.0, 1.0) * next;
 }
 
 }  // namespace wh40k::ai::normal

@@ -21,6 +21,7 @@
 #include "core/rules/charge.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/queries.hpp"
 #include "normal/fight.hpp"
 #include "normal/stratagems.hpp"
@@ -784,10 +785,10 @@ namespace {
 ArmyPlan charge_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                      const MoveWeights& weights) {
     const bool cards = weights.mission_forecast > 0.0;  // M134 (D-136)
-    if (!plan_terrain_on(state, weights)) return army_plan(cache, state, side, nullptr, cards);
+    if (!plan_terrain_on(state, weights)) return army_plan(cache, state, side, nullptr, cards, weights.hold_denial);
     analysis::TerrainSight sight(state);
     const PlanTerrain terrain{&sight, weights.plan_terrain};
-    return army_plan(cache, state, side, &terrain, cards);
+    return army_plan(cache, state, side, &terrain, cards, weights.hold_denial);
 }
 
 std::optional<ChargeObjectives> charge_objectives(const core::GameState& state, const MoveWeights& weights,
@@ -815,6 +816,20 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
                             objectives ? &*objectives : nullptr, weights.crushing_impact > 0.0,
                             weights.deadly_demise > 0.0);
         if (!p) continue;
+        // D-182 (shooter_charge): a unit whose best shooting (at any enemy unit, as it stands) is worth more than its
+        // fighting against the charge's target charges only when the charge move beats holding by more than that volley
+        // (engaged, it can shoot only the units it is engaged with next turn, 10.06).
+        if (weights.shooter_charge > 0.0 && core::is_mission_pack(state) && !p->targets.empty()) {
+            if (const core::Unit* t = state.find_unit(p->targets.front()); t != nullptr && !t->models.empty()) {
+                const double melee = melee_share(cache, state, *u, *t);
+                double ranged = 0.0;
+                for (const core::Unit& e : state.units) {
+                    if (e.side == side || e.models.empty()) continue;
+                    ranged = std::max(ranged, ranged_share(cache, state, *u, e, core::unit_distance(*u, e).value_or(0.0f)));
+                }
+                if (ranged > melee && p->success_mean - p->hold < ranged) continue;
+            }
+        }
         if (plan && p->gain > kBetter) gaining.push_back(*p);
         if (!best || p->gain > best->gain + kBetter) best = std::move(p);
     }

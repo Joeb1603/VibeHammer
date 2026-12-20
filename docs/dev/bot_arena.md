@@ -100,6 +100,14 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   unit-turns. M156 also adds the idle unit-turns: the summary's "idle unit-turns (M156), per game" line and the end of
   the `--per-game` line, " idle a/b" (a unit at the end of its own turn more than 12" from every enemy unit and objective
   that neither shot nor was selected to fight). Compare a `--per-game` line of an older binary without that field.
+- `card_picks`, `card_positions`, `hold_denial`, `shooter_charge` (M156b, D-182; each 0 or 1, `card_positions` and
+  `hold_denial` 0 or more): a mission card's selection by forecast, the move score's VP for cards that count units by
+  where they stand, the area sets counting the VP an area denies, and a shooting unit charging only when the charge pays
+  more; each changes nothing outside a mission-pack game's cards. `card_picks` and `card_positions` are on, the other two
+  off (D-182 section 6). The proof that nothing else changed: the thirteen identity runs at 40 games at the defaults
+  identical to the M173 binary (520 of 520, the vp field stripped), and the matrix at 15 identical with the four keys 0. M156b
+  also ends the `--per-game` line with each side's total VP, " vp a/b" (0/0 without a mission): compare a line of an
+  older binary without that field.
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises. M113
   (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).

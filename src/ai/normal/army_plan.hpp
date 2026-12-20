@@ -116,6 +116,8 @@ struct ArmyPlan {
     // M134 (D-136): in a mission-pack game, the areas are valued by the mission's cards (MoveWeights::mission_forecast;
     // normal/mission_values.hpp), here and in what reads the plan (the objective outlook, the shooting at holders).
     bool read_cards = true;
+    // D-182 (MoveWeights::hold_denial): the area sets also count the opponent's VP for an area held through its turn.
+    double hold_denial = 0.0;
     [[nodiscard]] const UnitPlan* find(core::UnitId unit) const;
     [[nodiscard]] const PlanGroup* group_of(core::UnitId unit) const;
     [[nodiscard]] const AreaSet* area_of(core::UnitId unit) const;
@@ -136,7 +138,8 @@ struct PlanTerrain {
 
 // M134 (D-136): `read_cards`, MoveWeights::mission_forecast above 0 (ArmyPlan::read_cards).
 [[nodiscard]] ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                                 const PlanTerrain* terrain = nullptr, bool read_cards = true);
+                                 const PlanTerrain* terrain = nullptr, bool read_cards = true,
+                                 double hold_denial = 0.0);  // D-182: MoveWeights::hold_denial
 
 // The no-op plan (army_plan's answer before the battle or with fewer than two units): every unit of `side` with its
 // closest enemy unit and no partners, inactive. D-085 (M85): what the pre-batch generation (Generation::M77) read, so the

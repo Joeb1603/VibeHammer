@@ -1166,6 +1166,26 @@ BSData and Wahapedia texts differ in places; eight hulls need the user's spot-ch
 
 ---
 
+### M156b: the bot's objective play after the second playtest (D-182)
+
+From the user's second playtest against the bot (2026-12-20: "the bots are 100% better than before ... be careful not to
+ruin them"), the coordinator's thread, outside batch 4.3 (bot, arena and tests only). The user approved four fixes:
+keep a cheap unit on home when holding it is worth VP, Burden of Trust's guards named far from their objectives, cards
+that score where a unit stands (Beacon), and shooting units charging (Havocs) or units idle all game.
+
+**Scope.** Four `MoveWeights` keys, each changing nothing outside a mission-pack game's cards: `card_picks` (a card's
+selection by the scoring forecast of each answer), `card_positions` (the move score's VP for the cards that count units
+by where they stand), `hold_denial` (the army plan's area sets count the VP an area denies the opponent) and
+`shooter_charge` (a unit whose shooting is worth more than its fighting charges only when the charge pays more); the
+arena's per-game line ends with " vp a/b".
+
+**Done when:** each key measured alone against the current bot, paired by seed, on random Chaos Space Marines against
+Tyranids rosters at Strike Force on the mission pack (400 games each), and kept on only where it measured better
+(D-182's table; the coordinator's rule: measurably more wins, not noticeably slower); the identity set unchanged; the
+mission-pack bot-game replay (M134) pinned with `wh40k::test::without_d182`; the full `ctest` green.
+
+---
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.
@@ -1174,7 +1194,8 @@ The long-range map from here to a full game with any army on any mission (phases
   batch 4.1: items 1, 2, 4, 5, 6 and 7 and item 3's cards are done (D-158 to D-162; item 6, the bot playing to survive,
   in M156); item 3's other descriptions wait for the user's worst examples.
 - **Second playtest (2026-12-20):** `docs/playtest_feedback.md`'s "Second playtest", 21 items: the clarity batch (items
-  1-15 and 17-21, client display only, D-181) and the bot's item 16 in a thread of its own.
+  1-15 and 17-21, client display only, D-181) and the bot's item 16 in M156b (D-182;
+  which unit holds an area, a cheap one, is open: D-182 section 7).
 
 - **Dice pop-up polish:** done in M95 (a shown critical die has a gold border).
 - **Engine-paced dice rolls (Option 2 of M20):** done in M94 (D-095).

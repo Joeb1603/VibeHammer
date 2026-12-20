@@ -662,7 +662,8 @@ struct AreaChoice {
 
 class AreaPass {
 public:
-    AreaPass(Planner& p, const core::GameState& gs, core::Side side, bool read_cards) : p_(p), gs_(gs) {
+    AreaPass(Planner& p, const core::GameState& gs, core::Side side, bool read_cards, double hold_denial)
+        : p_(p), gs_(gs), hold_denial_(hold_denial) {
         const core::Mission& m = *gs.mission;
         rate_ = vp_share(gs);
         ours_ = core::side_index(side);
@@ -733,7 +734,9 @@ public:
     // turn deny.
     [[nodiscard]] AreaChoice evaluate(std::size_t vi, const std::vector<std::size_t>& members) const {
         const AreaView& v = views_[vi];
-        const double vp_us = rate_ * static_cast<double>(vp_us_[v.index]);
+        // D-182 (hold_denial): holding it through the enemy's turn also denies the enemy's VP there, as the move score's
+        // objective terms count it (value_us: ours and theirs as its next turn ends).
+        const double vp_us = rate_ * (static_cast<double>(vp_us_[v.index]) + hold_denial_ * static_cast<double>(vp_them_[v.index]));
         const double vp_them = rate_ * static_cast<double>(vp_them_[v.index]);
         AreaChoice c;
         c.area = vi;
@@ -775,6 +778,7 @@ private:
     Planner& p_;
     const core::GameState& gs_;
     double rate_ = 0.0;
+    double hold_denial_ = 0.0;  // D-182
     std::vector<int> vp_us_;    // M134 (D-136): each area's VP per scoring for us (D-084's, or the cards')
     std::vector<int> vp_them_;  // for them
     std::size_t ours_ = 0;
@@ -815,7 +819,7 @@ void assign_areas(Planner& p, const core::GameState& gs, core::Side side, ArmyPl
     const core::Stage stage = gs.flow.stage;
     if (stage <= core::Stage::StartOfCommandPhase || stage >= core::Stage::GameOver) return;
     if (p.turns() <= 0 || !(vp_share(gs) > 0.0)) return;
-    AreaPass pass(p, gs, side, plan.read_cards);
+    AreaPass pass(p, gs, side, plan.read_cards, plan.hold_denial);
     std::vector<std::size_t> pool;
     for (const std::size_t u : p.ours()) {
         const UnitPlan* up = plan.find(p.unit(u).id);
@@ -925,11 +929,12 @@ const AreaSet* ArmyPlan::area_of(core::UnitId unit) const {
 ArmyPlan no_plan(const core::GameState& state, core::Side side) { return noop_plan(state, side); }
 
 ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                   const PlanTerrain* terrain, bool read_cards) {
+                   const PlanTerrain* terrain, bool read_cards, double hold_denial) {
     const PlanInput in(state);
     const core::GameState& gs = *in.state;
     ArmyPlan plan = noop_plan(gs, side);
     plan.read_cards = read_cards;
+    plan.hold_denial = cards_on(gs, read_cards ? 1.0 : 0.0) ? hold_denial : 0.0;  // a mission-pack game's cards only
     // D-083 part 1: no plan before the battle, with fewer than two of our units, or with no turn left.
     if (plan.units.size() < 2) {
         // M87 (D-086): a last unit still gets an area under a mission.

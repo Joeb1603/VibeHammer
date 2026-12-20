@@ -11,6 +11,7 @@
 #include "core/engine/engine.hpp"
 #include "core/state/transports.hpp"
 #include "fallback.hpp"
+#include "normal/card_picks.hpp"
 #include "normal/charge.hpp"
 #include "normal/defaults.hpp"
 #include "normal/defense.hpp"
@@ -202,6 +203,10 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     // M106 (D-108): the Resolve Pre-battle Abilities step: a scout move (24.32) or none.
     if (std::holds_alternative<decision::PreBattleAbilities>(kind)) {
         return normal::decide_pre_battle(cache, gs, side, legal, seed, weights);
+    }
+    // D-182: a mission card's selection by the scoring forecast of each answer.
+    if (std::holds_alternative<decision::SelectCardItems>(kind) && weights.card_picks > 0.0) {
+        return normal::decide_card_items(gs, side, legal, seed, cache.records());
     }
     // M169 (D-176): a rule's set-up and marker (normal/rule_positions.hpp), with the rule_positions key on.
     if (weights.rule_positions > 0.0) {

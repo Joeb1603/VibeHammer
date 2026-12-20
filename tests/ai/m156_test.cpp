@@ -180,8 +180,8 @@ TEST(M156_Arena, TheReportAndThePerGameLineCountIdleUnitTurns) {
     const std::string line = r.text.substr(0, r.text.find('\n'));
     const std::string idle = " idle " + std::to_string(a.games.front().teamwork.idle_unit_turns[0]) + "/" +
                              std::to_string(a.games.front().teamwork.idle_unit_turns[1]);
-    ASSERT_GE(line.size(), idle.size());
-    EXPECT_EQ(line.substr(line.size() - idle.size()), idle) << line;
+    // D-182: the VP by the end follow it (" vp a/b").
+    EXPECT_NE(line.find(idle + " vp "), std::string::npos) << line;
 }
 
 // ---- purpose ----

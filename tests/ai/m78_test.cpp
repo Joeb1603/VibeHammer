@@ -254,7 +254,8 @@ TEST(M78_Arena, StatisticsDoNotChangeThePerGameLine) {
     // state and the trace did not. M96 (D-097): the session declines the windows that follow no roll (15.08, 15.11,
     // 15.12), each a step, so the steps (110 at M95) and the actions hash (b799e9c856084482) changed again; the state
     // and the trace did not. M156 (D-162): the line ends with the idle unit-turns (" idle 0/0": one unit a side, always
-    // within 12" of the other at its turn's end or fighting); nothing else changed.
+    // within 12" of the other at its turn's end or fighting); nothing else changed. D-182: then both sides' VP by the
+    // end (" vp 0/0": no mission).
     const GameState s = scenario("bot_20_termagants.json");
     // M95 (D-096): the bot as it was (Command Re-roll on by default since M95 changes the game on purpose).
     const PerGameReport r =
@@ -262,7 +263,7 @@ TEST(M78_Arena, StatisticsDoNotChangeThePerGameLine) {
     EXPECT_EQ(first_line(r.text),
               "game 1: finished 1 winner A round 2 steps 112 surviving 5/0 wounds lost 1/20 coherency 0/0 fight steps "
               "2/3 fight moves 2/3 rejected 0 reverted 0 fallbacks 0 actions 1889838f1c01890b state d55512b94297d01b "
-              "trace 65802985f119abbe idle 0/0");
+              "trace 65802985f119abbe idle 0/0 vp 0/0");
     // The same game's record has its teamwork statistics (they are only in the summary).
     const GameRecord g = play_bot_game(s, 1, normal_bot(), normal_bot());
     EXPECT_EQ(g.teamwork.units[0], 1);
