@@ -966,7 +966,22 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      (`tests/replays/m169_rule_surge_bot.json`); every older replay byte for byte. The full `ctest`: 4,163 of 4,163
      passed (106 disabled regeneration and seed-search tests not run).
 14. **M170: the review** (high). Coverage, soaks, the reader re-measured, and batch 4.3 (Space Marines, the next faction
-    in the user's order) proposed.
+    in the user's order) proposed. ✅ Done: D-177 (`docs/dev/reviews/2026-12-20_phase4_batch42_review.md`).
+   - Results: no engine, client or bot code changed. The coverage table regenerated unchanged (10,518 rules: 1,684 by
+     records, 52 hand-written, 57 not in play; nothing "not applied" in the two catalogues but the Crucible's two, whose
+     reason still reads "no record yet": M171). A bot game with each of the 27 detachments (the catalogues offer 27,
+     not 26) with army rules on: random Chaos Space Marines against Tyranids rosters at Strike Force, one seed per
+     detachment on the house mission and the 14 seeds covering all 27 on the house mission and the pack, 43 games, every
+     one finished clean (no rejected, reverted or fallback answer); a decision of the detachment's own taken in 19 of the
+     27 (the other eight's rules are passive or mandatory). The soak with army rules on (`--soak 1 --games 3`): 108 of 108 rows clean, 216 games clean.
+     The reader re-measured (`--as-of m169 --not-applied`, the forms frozen): 17.6% of every faction's rules not applied
+     drafted whole (14.0% with M151's blocks), Space Marines 16.4%, Necrons 21.4%, a hand check of 12 drafts 10 right:
+     no drafting tool. The bot's decision times at Strike Force (the 41 traced games): the chooser's reaction-window
+     playouts are 53% of the thinking and 21 of the 24 slowest decisions (up to 42.6 s, battle round 1 of the largest
+     armies), the move planner 39% (up to 12.7 s); a game's p95 0.33 s at the median, 3.2 s at most. Open for the user:
+     twelve hull footprints to spot-check, the Lord of Skulls and five allies without a hull source, batch 4.2's mouse
+     checks. Batch 4.3 proposed and planned from the coordinator's rulings (below). GCC 13 at `-O3` fails the Release
+     build on a false positive in `scenario_loader.cpp` (built with `-Wno-error=maybe-uninitialized`; fixed in M171).
 
 **Done when** (batch 4.2), for Chaos Space Marines and Tyranids, by the roadmap's "a faction is done when":
 - every datasheet loads (Crucible excepted) and every datasheet ability, army rule, detachment rule, enhancement and
