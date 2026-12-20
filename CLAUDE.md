@@ -491,7 +491,13 @@ answers to D-175's decisions behind `rule_positions` (a rule's set-up scored as 
 from the enemy, a rule's surge move made) and the chooser's playouts to the end of the turn behind `chooser_turn` (they
 shoot, `playout_shot`, and stop at the next turn's Movement phase, `turn_playout_over`), both on by the user's priority
 (D-162) with `stratagem_discounts` (`rule_choices` stays off), the loop guard reading rule uses, and a game saved at a
-rule's set-up decision loads; saves and replays keep format 8. The
+rule's set-up decision loads; saves and replays keep format 8. M170
+reviewed batch 4.2 (D-177, `docs/dev/reviews/2026-12-20_phase4_batch42_review.md`): the coverage table regenerated
+unchanged (nothing "not applied" in the two catalogues but the Crucible's two), a bot game with each of the 27
+detachments and the soak with army rules on all clean, the reader re-measured against batch 4.2's blocks (`--as-of
+m169`: 16% of Space Marines' rules drafted whole, so still no drafting tool), the bot's slowest decisions found (the
+chooser's turn playouts in reaction windows); it proposes batch 4.3 (Space Marines with the chapters, M171-M183),
+planned from the coordinator's rulings (`PLAN.md`). The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -522,7 +528,8 @@ docs/dev/                 reference: replays, client flags, bot arena, packaging
                           (M137, D-139), the drift report against Wahapedia's latest export (M143, D-145) and the
                           army rules coverage report (M145, D-147)
   data_changes/           a swap's change list, one per swap (M143, D-145; none yet)
-  reviews/                the batch reviews: Phase 3's (2026-12-07) and batch 4.1's (M155, D-157)
+  reviews/                the batch reviews: Phase 3's (2026-12-07), batch 4.1's (M155, D-157) and batch 4.2's
+                          (M170, D-177)
 data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder per defining catalogue (do not
                           hand-edit; M135, D-137)
 data/catalogues/*.json    what each BSData catalogue offers, by path, and a faction's roster data (generated; M135,
@@ -553,7 +560,7 @@ tools/bsdata_corrections.json  corrections over BSData, each keyed by a BSData i
 tools/test_fetch_bsdata.py  its unit tests on synthetic BSData nodes (CTest D105_FetchTool, when Python 3 is found)
 tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/measure_sentence_forms.py  the review's measurement of a sentence-form reader over the rules not applied, and
-                          their triage by missing block (M155, D-157; run by no test)
+                          their triage by missing block (M155, D-157; `--as-of m169`, M170, D-177; run by no test)
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone
 src/core/                 wh40k_core: headless rules library
 src/tools/                wh40k_datasheet_check: the engine's verdict on datasheet files, for the coverage report

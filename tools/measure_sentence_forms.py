@@ -15,9 +15,13 @@ A sentence is read when, once every form's match is cut out of it, no content wo
 - "in_part": some sentence read, some not (a draft would be a skeleton to finish by hand);
 - "not_at_all": no form matched (beyond boilerplate such as "X model only.").
 
+M170 (D-177): the forms stay frozen; `--as-of m169` re-measures them against the blocks batch 4.2 built (M158-M168b):
+a form whose "needs" names a block that exists after M169 counts as "has" (BUILT_BY_M169, checked against the record
+format by hand). `--not-applied` reads only the rules whose status is "not_applied" (the batch's own measure).
+
 Usage:
   python3 tools/measure_sentence_forms.py corpus <out.json>         # each inventory rule with its source text, by hash
-  python3 tools/measure_sentence_forms.py read <corpus.json> <out_dir> [catalogue ...]
+  python3 tools/measure_sentence_forms.py read [--as-of m151|m169] [--not-applied] <corpus.json> <out_dir> [catalogue ...]
 The corpus step reads docs/dev/coverage/army_rules.json, data/units/, data/catalogues/ and docs/wahapedia/.
 """
 from __future__ import annotations
@@ -437,7 +441,89 @@ def read(rule: dict) -> dict:
             "sentences": sentences}
 
 
-def run_read(corpus_path: str, out_dir: str, cats: list) -> None:
+# M170 (D-177): the "needs" a form names that batch 4.2 built (M158-M168b), by the record format's parser
+# (src/core/state/rule_record.cpp): the conditions (M158), the triggers (M159), reserves, set-up and moves (M160), the
+# grants, saves, cover, eligibility and cost changes (M161), the Marks' keyword condition (M162), the Leadership re-roll
+# (M164), an aura always reached (M166), Deadly Demise and the surge trigger (M168, M168b).
+BUILT_BY_M169 = {
+    "an attack's target condition (below Starting/Half-strength, battle-shocked)",
+    "a 'this turn' condition (charged, advanced, remained stationary)",
+    "a unit's own objective-range condition (14.02) outside an attack's target",
+    "a condition on the unit's own keywords (the Marks: 'if your unit is a KHORNE unit')",
+    "a unit's own strength or battle-shock condition",
+    "a trigger at 08.03's Battle-shock step",
+    "an ends_move trigger on a Charge move",
+    "a has_fought trigger",
+    "a destroyed trigger on the rule's own unit's kills",
+    "a set-up trigger (ingress, Deep Strike, disembarking)",
+    "a destroyed trigger on the rule's own models",
+    "a trigger on an enemy unit's Fall Back, charge declaration, set-up or test",
+    "a trigger on a unit's Advance or Fall Back",
+    "a trigger at the Reinforcements step",
+    "a trigger on a charge declaration",
+    "a trigger on a test",
+    "a destroyed trigger on an enemy model's Deadly Demise",
+    "a trigger before a surge move",
+    "a TARGET within range of another thing (markers, other units)",
+    "a modifier to W (D-148 decision 6)",
+    "halving a value (02.02.01's divide on a model value or D)",
+    "an invulnerable save against one attack type",
+    "a selected unit treated as within an aura",
+    "an effect on a critical hit or wound (beyond [LETHAL HITS] and the like)",
+    "removing the benefit of cover",
+    "Desperate Escape tests forced by a rule",
+    "a cost increase on the opponent's stratagem (15.01.01)",
+    "a core stratagem's use changed for a unit (cost, once per phase)",
+    "an eligibility removed (not eligible to charge or shoot)",
+    "forcing an enemy unit to Remain Stationary",
+    "a modifier to pile-in and consolidation distances",
+    "a set-up permission (Deep Strike-like) from a rule",
+    "a rule that removes a unit into strategic reserves (20.02)",
+    "a movement permission (over models or terrain)",
+}
+# The rolls a record modifies after M169 (M160's Advance roll, M158's tests, M160's Desperate Escape) and re-rolls
+# (M164's Leadership); a save, hazard, Feel No Pain or Deadly Demise roll's modifier and a weapon's Range still wait.
+MODIFIED_ROLLS_M169 = {"hit", "wound", "charge", "advance", "battle-shock", "leadership", "desperate escape"}
+REROLLS_M169 = {"leadership"}
+# The weapon and core abilities a record grants after M169 (M161, D-167: G1, G2).
+GRANTABLE_M169 = GRANTABLE | {"precision", "hazardous", "anti-x", "indirect fire", "pistol", "close-quarters"}
+CORE_GRANTS_M169 = {"feel no pain", "stealth", "fights first", "lone operative", "infiltrators", "scouts", "deep strike"}
+
+
+def built_by_m169(status: str) -> bool:
+    """M170 (D-177): whether a "needs: ..." status names a block that exists after M169."""
+    need = status[len("needs: "):]
+    if need in BUILT_BY_M169:
+        return True
+    m = re.fullmatch(r"a grant of \[(.*)\]", need)
+    if m:
+        return all(n in GRANTABLE_M169 for n in m.group(1).split(", "))
+    m = re.fullmatch(r"a grant of the core ability (.*)", need)
+    if m:
+        name = re.sub(r"\s+\d.*$|\s+\d+\+.*$", "", m.group(1)).strip(" .")
+        return any(name.startswith(g) for g in CORE_GRANTS_M169)
+    m = re.fullmatch(r"a modifier to the (.*) roll", need)
+    if m:
+        return m.group(1) in MODIFIED_ROLLS_M169
+    m = re.fullmatch(r"a re-roll of (.*)", need)
+    if m:
+        return any(r in m.group(1) for r in REROLLS_M169) and not re.search(
+            r"desperate|hazardous|deadly demise|psychic|feel no pain", m.group(1))
+    return False
+
+
+def as_of(row: dict, version: str) -> dict:
+    """The row's verdict with the blocks of `version` ("m151": as M155 measured; "m169": batch 4.2's blocks too)."""
+    if version == "m151":
+        return row
+    missing = [m for m in row["missing"] if not built_by_m169(m)]
+    verdict = row["verdict"]
+    if verdict == "read_block_missing" and not missing:
+        verdict = "whole"
+    return dict(row, verdict=verdict, missing=missing)
+
+
+def run_read(corpus_path: str, out_dir: str, cats: list, version: str = "m151", not_applied: bool = False) -> None:
     corpus = json.load(open(corpus_path, encoding="utf-8"))
     rows, seen = [], {}
     for r in corpus:
@@ -445,8 +531,10 @@ def run_read(corpus_path: str, out_dir: str, cats: list) -> None:
             continue
         if cats and r["catalogue"] not in cats:
             continue
+        if not_applied and r["status"] != "not_applied":
+            continue
         if r["hash"] not in seen:
-            seen[r["hash"]] = read(r)
+            seen[r["hash"]] = as_of(read(r), version)
         rows.append(dict(r, **seen[r["hash"]]))
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     json.dump(rows, open(f"{out_dir}/reader_rows.json", "w", encoding="utf-8"))
@@ -469,4 +557,13 @@ if __name__ == "__main__":
     if sys.argv[1] == "corpus":
         build_corpus(sys.argv[2])
     else:
-        run_read(sys.argv[2], sys.argv[3], sys.argv[4:])
+        args = sys.argv[2:]
+        version = "m151"
+        if args[:1] == ["--as-of"]:
+            if args[1] not in ("m151", "m169"):
+                sys.exit("--as-of is m151 or m169")
+            version, args = args[1], args[2:]
+        not_applied = args[:1] == ["--not-applied"]
+        if not_applied:
+            args = args[1:]
+        run_read(args[0], args[1], args[2:], version, not_applied)
