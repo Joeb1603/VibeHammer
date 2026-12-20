@@ -70,6 +70,7 @@ const std::vector<CrucibleRecord>& crucible_records() {
         {"imperium_space_marines/high_handed_authority_not_in_play.json", "datasheet_ability", "High-handed Authority"},
         {"imperium_space_marines/your_vigil_is_not_yet_ended_not_in_play.json", "datasheet_ability",
          "Your Vigil is Not Yet Ended"},
+        {"imperium_space_marines/moment_of_glory_not_in_play.json", "datasheet_ability", "Moment of Glory"},
     };
     return r;
 }
@@ -109,7 +110,7 @@ TEST(D178_Survey, EveryRuleNotAppliedInTheTwelveCataloguesHasARow) {
     for (const Json& c : survey().at("catalogues")) catalogues.insert(c.get<std::string>());
     ASSERT_EQ(catalogues.size(), 12u);
     std::size_t seen = 0;
-    int crucible = 0;
+    std::map<std::string, std::set<std::string>> out_keys;  // by hash: the Crucible's keys, out by M171's records
     for (const Json& entry : report().at("catalogues")) {
         if (catalogues.count(entry.at("catalogue").get<std::string>()) == 0) continue;
         ++seen;
@@ -118,17 +119,25 @@ TEST(D178_Survey, EveryRuleNotAppliedInTheTwelveCataloguesHasARow) {
             // M171 (D-178): the Crucible's rules were not applied at M171; its records make them not in play.
             const bool out = status == "not_in_play" && r.at("reason") == kCrucibleReason;
             if (status != "not_applied" && !out) continue;
-            crucible += out ? 1 : 0;
             const auto it = rows.find(r.at("hash").get<std::string>());
             ASSERT_NE(it, rows.end()) << entry.at("catalogue") << ": " << r.at("key").dump()
                                       << " has no row in the survey (D-178)";
-            if (out) {
-                EXPECT_EQ(it->second->at("record"), "M171");
-            }
+            if (out) out_keys[it->first].insert(r.at("key").dump());
         }
     }
     EXPECT_EQ(seen, 12u);
-    EXPECT_GT(crucible, 0);
+    // A row of M171 is Crucible content in every key; another row has its "crucible_keys" out (the Zealot text, which
+    // Martial Agent [Crucible]'s Moment of Glory shares) and none else.
+    for (const auto& [hash, row] : rows) {
+        SCOPED_TRACE(row->at("name").get<std::string>());
+        const auto keys = static_cast<int>(out_keys.count(hash) != 0 ? out_keys.at(hash).size() : 0);
+        if (row->at("record") == "M171") {
+            EXPECT_EQ(keys, row->at("keys").get<int>());
+        } else {
+            EXPECT_EQ(keys, row->value("crucible_keys", 0));
+        }
+    }
+    EXPECT_EQ(out_keys.size(), 7u);
 }
 
 TEST(D178_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {
@@ -296,7 +305,7 @@ TEST(D178_Crucible, TheCataloguesListCrucibleContentAsOutWithItsReason) {
         } else {
             EXPECT_EQ(out, (std::set<std::string>{"Crucible", "Exemplar Warrior", "Veil of Time (Psychic)",
                                                   "Wisdom of the Ancients [Aura]", "High-handed Authority",
-                                                  "Your Vigil is Not Yet Ended"}));
+                                                  "Your Vigil is Not Yet Ended", "Moment of Glory"}));
         }
     }
 }

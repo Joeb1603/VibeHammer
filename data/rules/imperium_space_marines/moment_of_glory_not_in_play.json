@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "90e0-c5a9-17c5-fba4",
+    "name": "Moment of Glory",
+    "hash": "fnv1a64:0969e5031dc4d2cf"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

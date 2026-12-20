@@ -1,6 +1,6 @@
 {
   "kind": "vibehammer-batch43-survey",
-  "note": "M171 (D-178): every rule text not applied in the twelve Space Marines catalogues at M171 (their own and the allied units' they offer: Agents of the Imperium and the Imperial Knights library), and the abilities of the 11 datasheets that don't load yet (case X7), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`) and the milestone that writes its record (`record`; M171: the Crucible's records, written with the survey; M172: a correction over BSData, no record). `hash` is the text's hash in docs/dev/coverage/army_rules.json (case X7: of its text in data/units/), `keys` how many source keys share it, `reader` the sentence-form reader's verdict (D-157; \"not_measured\": not run). `faction` is space_marines (all twelve catalogues, or Deathwatch Support's eleven), a chapter, chapters (several, listed) or allied (`library`). Structure only: no rule text. D178_Survey checks that every rule not applied in the twelve catalogues has a row.",
+  "note": "M171 (D-178): every rule text not applied in the twelve Space Marines catalogues at M171 (their own and the allied units' they offer: Agents of the Imperium and the Imperial Knights library), and the abilities of the 11 datasheets that don't load yet (case X7), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`) and the milestone that writes its record (`record`; M171: the Crucible's records, written with the survey; M172: a correction over BSData, no record). `hash` is the text's hash in docs/dev/coverage/army_rules.json (case X7: of its text in data/units/), `keys` how many source keys share it (`crucible_keys`: how many of them are Crucible content, out by M171's records, the row being the others'), `reader` the sentence-form reader's verdict (D-157; \"not_measured\": not run). `faction` is space_marines (all twelve catalogues, or Deathwatch Support's eleven), a chapter, chapters (several, listed) or allied (`library`). Structure only: no rule text. D178_Survey checks that every rule not applied in the twelve catalogues has a row.",
   "catalogues": [
     "data/catalogues/imperium_space_marines.json",
     "data/catalogues/imperium_black_templars.json",
@@ -8490,6 +8490,7 @@
       "keys": 2,
       "reader": "whole",
       "cases": [],
+      "crucible_keys": 1,
       "engine": [],
       "record": "M180"
     },

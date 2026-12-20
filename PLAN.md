@@ -1059,8 +1059,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (app data version 963), the Vow-sworn Crusaders rule a record of M176; the Chief Librarians' psychic abilities, the
      Lion's Primarch abilities and the Imperium's Sword's weapon from Wahapedia, keyed by BSData's entry; Lemartes'
      Feel No Pain 6+ corrected in M172; already-played rows marked by their record milestones, Code Chivalric not in
-     play (D-173); the Crucible out by a record form, written here. 7 Crucible records (the Crucible army rule is one
-     text in 20 catalogues) make 8 rows of the two batches not in play with the reason "D-178: out: Crucible content
+     play (D-173); the Crucible out by a record form, written here. 8 Crucible records (the Crucible army rule is one
+     text in 20 catalogues; Moment of Glory one key of the Zealot row) make 8 rows of the two batches and that key not in play with the reason "D-178: out: Crucible content
      (D-163 section 4)"; the two catalogues of batch 4.2 have nothing not applied. RESULTS_PLACEHOLDER
 2. **M172: the datasheets** (high). List building for the 70 Space Marines and the ten Chaos Space Marines datasheets
    without it (the fetch tool's forms), the eight hulls' footprints from sourced sizes for the user's spot-check, the

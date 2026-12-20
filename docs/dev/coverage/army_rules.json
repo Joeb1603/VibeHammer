@@ -6,8 +6,8 @@
     "engine": 733,
     "record": 1684,
     "hand_written": 52,
-    "not_applied": 7874,
-    "not_in_play": 175,
+    "not_applied": 7854,
+    "not_in_play": 195,
     "stale": 0,
     "not_selectable": 4865,
     "empty_links": 74
@@ -40682,8 +40682,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 151,
-          "not_in_play": 3
+          "not_applied": 150,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -44083,8 +44083,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -44658,8 +44658,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 120,
-          "not_in_play": 3
+          "not_applied": 119,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -47932,8 +47932,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -48551,8 +48551,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 151,
-          "not_in_play": 3
+          "not_applied": 150,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -52124,8 +52124,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -52798,8 +52798,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 91,
-          "not_in_play": 3
+          "not_applied": 90,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -54895,8 +54895,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -54987,8 +54987,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 91,
-          "not_in_play": 3
+          "not_applied": 90,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -56525,8 +56525,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -57737,8 +57737,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 157,
-          "not_in_play": 3
+          "not_applied": 156,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -61618,8 +61618,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -62336,8 +62336,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 199,
-          "not_in_play": 6
+          "not_applied": 198,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -66508,8 +66508,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -67995,8 +67995,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 194,
-          "not_in_play": 6
+          "not_applied": 193,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -72152,8 +72152,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -73639,8 +73639,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 206,
-          "not_in_play": 6
+          "not_applied": 205,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -77999,8 +77999,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -79486,8 +79486,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 176,
-          "not_in_play": 6
+          "not_applied": 175,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -83161,8 +83161,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -84593,8 +84593,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 126,
-          "not_in_play": 3
+          "not_applied": 125,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -87693,8 +87693,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -88323,8 +88323,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 180,
-          "not_in_play": 6
+          "not_applied": 179,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -90799,8 +90799,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -93559,8 +93559,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 99,
-          "not_in_play": 3
+          "not_applied": 98,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -96226,8 +96226,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -96812,8 +96812,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 181,
-          "not_in_play": 6
+          "not_applied": 180,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -100621,8 +100621,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -102064,8 +102064,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 180,
-          "not_in_play": 6
+          "not_applied": 179,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -105860,8 +105860,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -107303,8 +107303,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 180,
-          "not_in_play": 6
+          "not_applied": 179,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -111096,8 +111096,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -112539,8 +112539,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 176,
-          "not_in_play": 6
+          "not_applied": 175,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -116192,8 +116192,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -117591,8 +117591,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 209,
-          "not_in_play": 6
+          "not_applied": 208,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -121985,8 +121985,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -123472,8 +123472,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 193,
-          "not_in_play": 6
+          "not_applied": 192,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -127487,8 +127487,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -128930,8 +128930,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 180,
-          "not_in_play": 6
+          "not_applied": 179,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -132722,8 +132722,8 @@
             "name": "Moment of Glory"
           },
           "name": "Moment of Glory",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
