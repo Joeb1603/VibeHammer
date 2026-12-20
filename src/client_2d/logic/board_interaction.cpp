@@ -904,4 +904,9 @@ std::optional<core::GameAction> BoardInteraction::confirm() const {
     return std::nullopt;
 }
 
+std::optional<core::GameAction> marker_click(const core::GameState& state, core::Position at) {
+    if (!state.pending || !std::holds_alternative<core::decision::PlaceMarker>(state.pending->kind)) return std::nullopt;
+    return core::GameAction{core::action::PlaceMarker{core::Position{at.x, at.y, 0.0f}}};
+}
+
 }  // namespace wh40k::client

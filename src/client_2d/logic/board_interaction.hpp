@@ -205,4 +205,9 @@ private:
 // not: it comes from the end-phase button.
 [[nodiscard]] std::optional<core::UnitId> board_unit(const core::GameAction& action);
 
+// M168b (D-175, Codex review): a rule's marker placed by hand (Surprise Assault's Tunnel Marker): a click on the board at
+// `at` answers a PlaceMarker decision with the marker there; nullopt unless one is pending. The engine checks the spot
+// (validate_action) when it is submitted, as it does the engine's own spot.
+[[nodiscard]] std::optional<core::GameAction> marker_click(const core::GameState& state, core::Position at);
+
 }  // namespace wh40k::client

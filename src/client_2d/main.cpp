@@ -1647,7 +1647,14 @@ private:
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && measure_) {
             const Measure m = *measure_;
             measure_.reset();
-            if (distance_px(m.grab_screen, mouse) < kDragThresholdPx * ui_scale() && !board_waits()) empty_click();
+            if (distance_px(m.grab_screen, mouse) < kDragThresholdPx * ui_scale() && !board_waits()) {
+                // M168b (D-175): a rule's marker is placed where the board is clicked (the engine checks the spot).
+                if (const std::optional<core::GameAction> marker = marker_click(state(), m.start)) {
+                    submit(*marker);
+                } else {
+                    empty_click();
+                }
+            }
         }
 
         if (board_waits()) {  // D-033 / D-054: the board waits for the dice or the bot (zoom, pan, measuring still work)

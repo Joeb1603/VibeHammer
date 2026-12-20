@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -23,6 +24,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
+#include "core/geometry/terrain_shape.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
@@ -35,6 +37,7 @@
 #include "core/state/reserves.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/rule_uses.hpp"
+#include "core/state/terrain.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
@@ -641,26 +644,50 @@ TEST(AR_GunsBlazing, ItsAttacksTakeNoNewTargetOnceTheEnemyUnitIsDestroyed) {
 namespace {
 
 // Side B's Termagants shoot their fleshborers at the Legionaries; side A uses Mortal Thralls, selecting the Cultists
-// 2.5" behind the Legionaries. `one_shot`: the fleshborers are [ONE SHOT] (24.26), spent as the attacks begin.
+// 2.5" behind the Legionaries. OneShot: the fleshborers are [ONE SHOT] (24.26), spent as the attacks begin. HiddenIndirect:
+// the fleshborers are [INDIRECT FIRE] and shoot indirectly (10.07), and a barricade area (obscuring, 13.10) between the
+// shooting Termagants and the Legionaries hides the Cultists from them (not from the Legionaries).
+enum class Volley { Normal, OneShot, HiddenIndirect };
 struct Thralls {
     int legion_wounds = 0;
     std::size_t cultists_left = 0;
     std::size_t redirected = 0;
 };
 
-Thralls mortal_thralls_volley(bool one_shot) {
+Thralls mortal_thralls_volley(Volley volley) {
     GameState gs = csm_battle({legionaries(), cultists()}, {termagants()}, Side::B, "Chaos Cult");
     Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
     row_at(l, 20, 20);
     row_at(unit_with(gs, Side::A, "Cultist Champion"), 20, 17.5f);
     Unit& t = unit_with(gs, Side::B, "Termagants");
     row_at(t, 18, 20 + 10.0f + 3.5f, +1);
-    if (one_shot) {
-        for (Model& m : t.models) {
-            for (Weapon& w : m.weapons) {
-                if (w.name == "Fleshborer") w.profiles.front().abilities.push_back(ability::OneShot{});
-            }
+    for (Model& m : t.models) {
+        for (Weapon& w : m.weapons) {
+            if (w.name != "Fleshborer") continue;
+            if (volley == Volley::OneShot) w.profiles.front().abilities.push_back(ability::OneShot{});
+            if (volley == Volley::HiddenIndirect) w.profiles.front().abilities.push_back(ability::IndirectFire{});
         }
+    }
+    if (volley == Volley::HiddenIndirect) {
+        // The three shooting Termagants (the first three) are hidden from the Cultists; the other seven, east of the
+        // Cultists in a clear line along y = 17.5", see them (so the stratagem's selection of a visible DAMNED unit
+        // stands).
+        for (std::size_t i = 3; i < t.models.size(); ++i) {
+            t.models[i].position = Position{in(42.0f + 1.5f * static_cast<float>(i - 3)), in(17.5f), 0.0f};
+        }
+        const auto rect = [](float x0, float x1, float y0, float y1) {
+            return polygon_shape({Position{in(x0), in(y0), 0.0f}, Position{in(x1), in(y0), 0.0f}, Position{in(x1), in(y1), 0.0f},
+                                  Position{in(x0), in(y1), 0.0f}});
+        };
+        TerrainFeature f;
+        f.name = "Barricade";
+        f.category = TerrainCategory::Light;
+        f.shape = rect(1.0f, 59.0f, 26.4f, 26.6f);
+        TerrainArea a;
+        a.name = "Barricades";
+        a.shape = rect(0.5f, 59.5f, 21.0f, 32.0f);
+        a.features = {f};
+        gs.terrain = {a};
     }
     const UnitId legion = l.id;
     const UnitId cult = unit_with(gs, Side::A, "Cultist Champion").id;
@@ -670,7 +697,17 @@ Thralls mortal_thralls_volley(bool one_shot) {
     drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
     gs.command_points = {3, 3};
     const int before = wounds_left(*gs.find_unit(legion));
-    (void)step(gs, shots(gs, gants, "Fleshborer", legion, 3));
+    action::Shoot fire = shots(gs, gants, "Fleshborer", legion, 3);
+    if (volley == Volley::HiddenIndirect) {
+        fire.type = ShootingType::Indirect;
+        const Unit& cultist_unit = *gs.find_unit(cult);
+        const std::vector<Model>& gm = gs.find_unit(gants)->models;
+        for (std::size_t i = 0; i < gm.size(); ++i) EXPECT_EQ(unit_visible_to_model(gs, gm[i], cultist_unit), i >= 3) << i;
+        const std::vector<Model>& lm = gs.find_unit(legion)->models;
+        EXPECT_TRUE(std::any_of(lm.begin(), lm.end(), [&](const Model& m) { return unit_visible_to_model(gs, m, cultist_unit); }));
+    }
+    EXPECT_TRUE(validate_action(gs, Side::B, fire).ok()) << validate_action(gs, Side::B, fire).reasons.front();
+    (void)step(gs, fire);
     drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::AfterTargetsSelected, Side::A); }, deadly(4));
     std::optional<action::UseStratagem> use;
     for (const GameAction& a : legal_actions(gs, Side::A)) {
@@ -696,7 +733,7 @@ Thralls mortal_thralls_volley(bool one_shot) {
 TEST(AR_MortalThralls, TheDamnedUnitSuffersTheAttacksDamageAsMortalWounds) {
     // Each of the hits makes no wound roll: the Cultists suffer its Damage (1) as a mortal wound once the Termagants'
     // attacks are resolved, and the Legionaries lose nothing.
-    const Thralls t = mortal_thralls_volley(false);
+    const Thralls t = mortal_thralls_volley(Volley::Normal);
     EXPECT_EQ(t.legion_wounds, 0);
     EXPECT_LT(t.cultists_left, 10u);
     EXPECT_GE(t.redirected, 1u);
@@ -705,9 +742,19 @@ TEST(AR_MortalThralls, TheDamnedUnitSuffersTheAttacksDamageAsMortalWounds) {
 TEST(AR_MortalThralls, AOneShotWeaponsAttacksAreRedirectedToo) {
     // Code review (D-175): a [ONE SHOT] weapon is spent as its attacks begin (24.26); the DAMNED unit's eligibility
     // reads it as not yet spent, so its attacks are redirected like any other.
-    const Thralls t = mortal_thralls_volley(true);
+    const Thralls t = mortal_thralls_volley(Volley::OneShot);
     EXPECT_EQ(t.legion_wounds, 0);
     EXPECT_LT(t.cultists_left, 10u);
+}
+
+TEST(AR_MortalThralls, NotRedirectedToADamnedUnitTheAttackingModelCannotSee) {
+    // Codex review (D-175 section 14): "visible to the attacking model" is checked on its own: Indirect Shooting (10.07)
+    // waives visibility for an eligible target, the stratagem doesn't. The Cultists, hidden from the three Termagants
+    // that shoot (other Termagants see them), take nothing; the hits wound the Legionaries as usual.
+    const Thralls t = mortal_thralls_volley(Volley::HiddenIndirect);
+    EXPECT_EQ(t.cultists_left, 10u);
+    EXPECT_EQ(t.redirected, 0u);
+    EXPECT_GT(t.legion_wounds, 0);
 }
 
 // ==== Soul Link: another CHARACTER's datasheet abilities, their grants included ====
@@ -1083,6 +1130,111 @@ TEST(AR_SurpriseAssault, ATunnelMarkerIsRemovedWhenARuleSetsAnEnemyUnitUpFromRes
     const auto removed = events_of<event::MarkerChanged>(events);
     ASSERT_EQ(removed.size(), 1u);
     EXPECT_TRUE(removed.front().removed);
+}
+
+TEST(AR_ScreamingDescent, TheUnitSetUpFromReservesMakesNoOtherMoveThisPhase) {
+    // Codex review (D-175 section 14): 20.04's AFTER MOVING, as an ingress move's: the Raptors the rule sets up in the
+    // Reinforcements step were selected to move (09.02), so the Move Units step offers them no Normal or Advance move.
+    Json raptors = unit_json("chaos_chaos_space_marines/raptors.json",
+                             {{"Raptor Champion", 1, {"Astartes chainsword", "Bolt pistol"}},
+                              {"Raptor", 4, {"Bolt pistol", "Astartes chainsword"}}},
+                             10.0f);
+    raptors.erase("formation");
+    raptors["reserves"] = true;
+    raptors["points"] = 100;
+    ArmyList a = with_units(csm_strike_force(), {legionaries(50.0f), raptors});
+    a.roster->detachments = {"Dread Talons"};
+    Json scenario = small_battle({legionaries(50.0f), raptors}, {termagants(50.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, with_units(tyranids_strike_force(), {termagants(50.0f)})));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId raptor_unit = gs.reserves.front().id;
+    const Stratagem descent = stratagem_named(gs, Side::A, "SCREAMING DESCENT");
+    const auto descent_use = [descent, raptor_unit](const GameState& g) -> std::optional<action::UseStratagem> {
+        if (!g.pending || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& x : legal_actions(g, Side::A)) {
+            const auto* u = std::get_if<action::UseStratagem>(&x);
+            if (u != nullptr && u->stratagem == descent && u->unit == std::optional<UnitId>(raptor_unit) && !u->discount) return *u;
+        }
+        return std::nullopt;
+    };
+    start_game_paced(gs);
+    gs.command_points = {6, 6};
+    drive(gs, [&descent_use](const GameState& g) { return descent_use(g).has_value(); }, {}, 4000);
+    ASSERT_TRUE(descent_use(gs).has_value());
+    (void)step(gs, *descent_use(gs));
+    drive(gs, [](const GameState& g) { return deciding<decision::SetUpByRule>(g, Side::A); });
+    const Unit* r = nullptr;
+    for (const Unit& u : gs.undeployed) {
+        if (u.id == raptor_unit) r = &u;
+    }
+    ASSERT_NE(r, nullptr);
+    action::DeployUnit d{raptor_unit, {}};
+    float x = 0.5f * gs.battlefield.width_mm - in(3.0f);
+    for (const Model& m : r->models) {
+        d.models.push_back(ModelPlacement{m.id, Position{x, 0.5f * gs.battlefield.depth_mm, 0.0f}, 0.0f});
+        x += in(1.5f);
+    }
+    ASSERT_TRUE(validate_action(gs, Side::A, d).ok()) << validate_action(gs, Side::A, d).reasons.front();
+    (void)step(gs, d);
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    EXPECT_TRUE(gs.find_unit(raptor_unit)->phase_flags.selected_to_move);
+    for (const GameAction& x2 : legal_actions(gs, Side::A)) {
+        const auto* m = std::get_if<action::StartMove>(&x2);
+        EXPECT_FALSE(m != nullptr && m->unit == raptor_unit);
+    }
+    const ValidationResult v = validate_action(gs, Side::A, action::StartMove{raptor_unit, MoveType::Normal});
+    ASSERT_FALSE(v.ok());
+    EXPECT_NE(v.reasons.front().find("already been selected to move"), std::string::npos) << v.reasons.front();
+}
+
+TEST(AR_SurpriseAssault, ATunnelMarkerIsPlacedWhereItsPlayerChoosesWithinTheRulesLimits) {
+    // Codex review (D-175 section 14): the Tunnel Marker is placed by its player: any spot the rule allows (wholly on the
+    // battlefield, within 1" of the unit, more than 3" from every enemy unit) is accepted, not only the engine's.
+    Json gants = termagants(10.0f);
+    gants.erase("formation");
+    gants["reserves"] = true;
+    gants["points"] = 100;
+    gants["gains"] = Json{{"rules", {"Keywords"}}, {"keywords", {"BURROWER"}}};
+    ArmyList a = with_units(tyranids_strike_force(), {termagants(50.0f), gants});
+    a.roster->detachments = {"Subterranean Assault"};
+    Json scenario = small_battle({termagants(50.0f), gants}, {legionaries(50.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, with_units(csm_strike_force(), {legionaries(50.0f)})));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId arriving = gs.reserves.front().id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return g.flow.battle_round == 2 && deciding<decision::MoveUnits>(g, Side::A); }, {}, 4000);
+    const std::optional<action::DeployUnit> arrival = propose_set_up(gs, arriving);
+    ASSERT_TRUE(arrival.has_value());
+    (void)step(gs, *arrival);
+    drive(gs, [](const GameState& g) { return deciding<decision::PlaceMarker>(g, Side::A); });
+    const std::vector<GameAction> legal = legal_actions(gs, Side::A);
+    ASSERT_EQ(legal.size(), 1u);  // the engine's spot
+    const Position engines = std::get<action::PlaceMarker>(legal.front()).position;
+    // 0.8" beyond the base of the Termagant farthest from the engine's spot, towards the battlefield's centre.
+    const Unit& gant_unit = *gs.find_unit(arriving);
+    const Model& last = *std::max_element(gant_unit.models.begin(), gant_unit.models.end(), [&engines](const Model& x, const Model& y) {
+        return std::hypot(x.position.x - engines.x, x.position.y - engines.y) <
+               std::hypot(y.position.x - engines.x, y.position.y - engines.y);
+    });
+    const float dx = 0.5f * gs.battlefield.width_mm - last.position.x;
+    const float dy = 0.5f * gs.battlefield.depth_mm - last.position.y;
+    const float len = std::max(std::hypot(dx, dy), 1.0f);
+    const float reach = 0.5f * last.base.diameter_mm + 20.0f + in(0.8f);
+    const Position mine{last.position.x + reach * dx / len, last.position.y + reach * dy / len, 0.0f};
+    ASSERT_GT(std::hypot(mine.x - engines.x, mine.y - engines.y), in(1.0f));
+    const ValidationResult ok = validate_action(gs, Side::A, action::PlaceMarker{mine});
+    ASSERT_TRUE(ok.ok()) << ok.reasons.front();
+    // 3" beyond the base: not within 1" of the unit.
+    const Position far{last.position.x + (reach + in(2.2f)) * dx / len, last.position.y + (reach + in(2.2f)) * dy / len, 0.0f};
+    const ValidationResult refused = validate_action(gs, Side::A, action::PlaceMarker{far});
+    ASSERT_FALSE(refused.ok());
+    EXPECT_NE(refused.reasons.front().find("is not within 1\""), std::string::npos) << refused.reasons.front();
+    (void)step(gs, action::PlaceMarker{mine});
+    ASSERT_EQ(gs.markers.size(), 1u);
+    EXPECT_EQ(gs.markers.front().position, mine);
+    EXPECT_EQ(gs.markers.front().name, "Tunnel Marker");
 }
 
 TEST(AR_CatalyticBiofortification, OfferedBeforeDevastatingWoundsMortalWounds) {
