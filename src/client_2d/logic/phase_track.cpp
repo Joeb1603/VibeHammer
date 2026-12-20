@@ -1,5 +1,6 @@
 #include "phase_track.hpp"
 
+#include <array>
 #include <cctype>
 
 #include "core/engine/engine.hpp"
@@ -7,8 +8,11 @@
 #include "core/geometry/terrain_shape.hpp"
 #include "core/rules/securing.hpp"
 #include "core/state/battlefield_roles.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
+#include "core/state/transports.hpp"
+#include "unit_style.hpp"
 
 namespace wh40k::client {
 
@@ -133,6 +137,12 @@ std::vector<ObjectiveMark> objective_marks(const core::GameState& state) {
         m.controller = a.controller;
         m.secured = a.secured_by.has_value();
         m.label = a.name + " " + std::to_string(a.vp[0]) + "/" + std::to_string(a.vp[1]);
+        if (core::is_mission_pack(state)) {
+            // D-181 (item 7): on the mission pack an objective scores through the cards, not its own VP: the label
+            // shows each side's level of control on it (14.02), Side A's first.
+            const std::array<int, 2> oc = core::level_of_control(state, a);
+            m.label = a.name + "  OC " + std::to_string(oc[0]) + " / " + std::to_string(oc[1]);
+        }
         if (m.secured) m.label += " secured";  // M109 (D-111): 14.03
         out.push_back(std::move(m));
     }
@@ -194,6 +204,74 @@ std::optional<std::string> secure_rules_text(const core::GameState& state, const
         text += (i == 0 ? "" : "; ") + r.name + " (at " + core::secure_rule_timing_text(r) + ")";
     }
     return text + " (14.03)";
+}
+
+std::optional<PhaseNotice> phase_notice(const core::GameState& state, core::Side opponent) {
+    const core::Phase phase = core::phase_of(state.flow.stage);
+    if (phase == core::Phase::None || state.flow.battle_round < 1) return std::nullopt;
+    PhaseNotice n;
+    n.title = state.side(opponent).name + ": " + std::string(core::phase_name(phase)) + " phase (battle round " +
+              std::to_string(state.flow.battle_round) + ")";
+    switch (phase) {
+        case core::Phase::Command:
+            n.body = "Your opponent gains Command points and takes battle-shock tests for the units that need them. "
+                     "Mission cards may score now.";
+            break;
+        case core::Phase::Movement:
+            n.body = "Your opponent moves its units and may bring in reserves. When it has finished moving, you may be "
+                     "offered Fire Overwatch (a stratagem: shoot one unit at a unit that moved, hitting only on 6s).";
+            break;
+        case core::Phase::Shooting:
+            n.body = "Your opponent shoots. Each time one of your units is hit and wounded, you roll its saves: the roll "
+                     "box shows who is shooting, with which weapon, and what each save needs.";
+            break;
+        case core::Phase::Charge:
+            n.body = "Your opponent declares charges and rolls 2D6 for each. Once its charges are done, you may be "
+                     "offered Heroic Intervention (a stratagem: one of your units charges back).";
+            break;
+        case core::Phase::Fight:
+            n.body = "Units in combat fight, the chargers first, then the players alternate. You roll saves against the "
+                     "enemy's attacks, and you choose when your engaged units fight back.";
+            break;
+        case core::Phase::None:
+            return std::nullopt;
+    }
+    return n;
+}
+
+RoundSnapshot round_snapshot(const core::GameState& state) {
+    RoundSnapshot snap;
+    snap.battle_round = state.flow.battle_round;
+    if (state.mission) snap.vp = core::vp_tally(state).total;
+    const auto add = [&](const core::Unit& u) {
+        snap.units[core::side_index(u.side)].emplace_back(u.id, unit_display_name(state, u.id));
+    };
+    for (const core::Unit& u : state.units) add(u);
+    for (const core::Unit& u : state.reserves) add(u);
+    for (const core::EmbarkedUnit& e : state.embarked) add(e.unit);
+    return snap;
+}
+
+RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& now) {
+    RoundSummary out;
+    out.battle_round = start.battle_round;
+    out.has_vp = now.mission.has_value();
+    if (now.mission) {
+        const core::VpTally vp = now.result && now.result->vp ? *now.result->vp : core::vp_tally(now);
+        for (std::size_t i = 0; i < 2; ++i) {
+            out.vp_total[i] = vp.total[i];
+            out.vp_scored[i] = vp.total[i] - start.vp[i];
+        }
+        for (const core::ObjectiveArea& a : now.mission->objectives) {
+            if (a.controller) out.objectives_held[core::side_index(*a.controller)].push_back(a.name);
+        }
+    }
+    for (std::size_t i = 0; i < 2; ++i) {
+        for (const auto& [id, name] : start.units[i]) {
+            if (core::find_unit_anywhere(now, id) == nullptr) out.units_lost[i].push_back(name);
+        }
+    }
+    return out;
 }
 
 }  // namespace wh40k::client

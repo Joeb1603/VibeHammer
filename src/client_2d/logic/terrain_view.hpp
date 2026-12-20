@@ -43,4 +43,10 @@ struct TerrainMark {
 [[nodiscard]] std::optional<std::string> target_refusal_text(const core::GameState& state, core::UnitId shooter,
                                                              core::ShootingType type, core::UnitId target);
 
+// D-181 (item 15): in its player's Shoot decision, why a unit of that player can't shoot now: the engine's reason it
+// can't be selected (10.02: already shot, fell back, ...), why no shooting type is open to it (advanced without
+// [ASSAULT] weapons, engaged, ...), no ranged weapons, or no enemy unit in range and visible to it. nullopt when it can
+// shoot, or at any other decision.
+[[nodiscard]] std::optional<std::string> shooter_refusal_text(const core::GameState& state, core::UnitId unit);
+
 }  // namespace wh40k::client

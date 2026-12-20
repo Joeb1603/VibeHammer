@@ -19,7 +19,9 @@
 #include "core/state/transports.hpp"
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
+#include "dice_cards.hpp"
 #include "rules_help.hpp"
+#include "terrain_view.hpp"
 
 namespace wh40k::client {
 
@@ -83,7 +85,7 @@ private:
 // and at that size it wraps rather than run under the buttons.
 void headline(const core::GameState& gs, core::Side side, const std::string& text) {
     const std::string side_name = side == core::Side::A ? "Side A" : "Side B";
-    std::string body = text;
+    std::string body = plain_text(text);  // D-181: no rule codes
     if (body.rfind(side_name + ": ", 0) == 0 && body.size() > side_name.size() + 2) {
         body.erase(0, side_name.size() + 2);
         if (body.front() >= 'a' && body.front() <= 'z') body.front() = static_cast<char>(body.front() - 'a' + 'A');
@@ -152,7 +154,7 @@ void move_status(const core::GameState& gs) {
         ImGui::TextDisabled("The move can end here.");
         return;
     }
-    std::string line = "Committing now would undo the move: " + problems.front();
+    std::string line = "The move can't end here: " + plain_text(problems.front());
     if (problems.size() > 1) line += " (+" + std::to_string(problems.size() - 1) + " more)";
     ImGui::TextColored(kWarning, "%s", line.c_str());
     if (ImGui::IsItemHovered() && problems.size() > 1) {
@@ -169,6 +171,7 @@ void move_status(const core::GameState& gs) {
 void DecisionPanel::sync(const GameSession& session) {
     if (synced_step_ == session.history().size()) return;
     synced_step_ = session.history().size();
+    can_shoot_.clear();  // D-181 (item 8)
     view_ = make_decision_view(session.legal_offered());  // D-099: without the stratagems the side declines
     shots_.clear();
     melee_.reset();
@@ -248,7 +251,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     if (stratagems_.active()) {
         if (!begin_bar(stratagems_.decline_label())) return std::nullopt;
         headline(gs, session.pending()->side, stratagems_.headline());
-        ImGui::TextWrapped("%s", stratagems_.hint().c_str());
+        ImGui::TextWrapped("%s", plain_text(stratagems_.hint()).c_str());
         ImGui::TableNextColumn();
         ButtonRow row;
         if (row.button(stratagems_.decline_label())) chosen = StratagemPicks::decline();
@@ -393,13 +396,34 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     }
 
     ImGui::TableNextColumn();
+    // D-181 (item 14): Commit move is greyed while the move can't end where it is, with the reasons on hover.
+    const std::vector<std::string> commit_problems =
+        path_hint ? core::move_end_problems(gs) : std::vector<std::string>{};
+    const auto blocked = [&commit_problems](const core::GameAction& a) {
+        return !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(a);
+    };
+    const auto why_greyed = [&commit_problems]() {
+        if (!ImGui::BeginItemTooltip()) return;
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+        ImGui::TextUnformatted("The move can't end here yet:");
+        for (const std::string& p : commit_problems) ImGui::BulletText("%s", plain_text(p).c_str());
+        ImGui::TextDisabled("Fix the move, or press Reset move to start again.");
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
+    };
     if (lone) {
+        ImGui::BeginDisabled(blocked(view.buttons.front()));
         if (primary_button(action_label(gs, view.buttons.front()), false)) chosen = view.buttons.front();
+        ImGui::EndDisabled();
+        if (blocked(view.buttons.front())) why_greyed();
     } else {
         ButtonRow row;
         for (std::size_t i = 0; i < view.buttons.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
+            ImGui::BeginDisabled(blocked(view.buttons[i]));
             if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
+            ImGui::EndDisabled();
+            if (blocked(view.buttons[i])) why_greyed();
             ImGui::PopID();
         }
     }
@@ -546,7 +570,18 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             if (ImGui::IsItemHovered()) hovered_effect_ = effects[i];
             ImGui::PopID();
         }
-        const std::vector<core::GameAction> steps = board.step_buttons();
+        std::vector<core::GameAction> steps = board.step_buttons();
+        // D-181 (item 8): at the Shoot step, a faction stratagem for a unit that can't shoot now (no target, already
+        // shot, advanced, ...) isn't offered: it would do nothing.
+        if (gs.pending && std::holds_alternative<core::decision::Shoot>(gs.pending->kind)) {
+            std::erase_if(steps, [&](const core::GameAction& a) {
+                const auto* use = std::get_if<core::action::UseStratagem>(&a);
+                if (use == nullptr || core::is_core_stratagem(use->stratagem)) return false;
+                const auto [it, added] = can_shoot_.try_emplace(use->unit.v, false);
+                if (added) it->second = !shooter_refusal_text(gs, use->unit).has_value();
+                return !it->second;
+            });
+        }
         hovered_reaction_unit_.reset();
         for (std::size_t i = 0; i < steps.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
@@ -697,6 +732,20 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     }
     if (row.button("Reset")) request = DeployRequest::Reset;
     ImGui::SetItemTooltip("Put it back where it started: the engine's proposal, when it has one.");
+    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now.
+    const int models = static_cast<int>(plan.models().size());
+    for (int r = 1; r <= std::min(4, models); ++r) {
+        if (models < 2) break;
+        ImGui::PushID(900 + r);
+        const std::string label = std::to_string(r) + (r == 1 ? " rank" : " ranks");
+        if (row.button(label)) {
+            request = DeployRequest::Ranks;
+            deploy_ranks_ = r;
+        }
+        ImGui::SetItemTooltip("Set the unit out in %d %s where it stands, then drag it into place.", r,
+                              r == 1 ? "line" : "ranks");
+        ImGui::PopID();
+    }
     if (reserve != nullptr || by_rule) {
         // M110 (D-112): back to the decision's buttons (the unit stays in strategic reserves until it is set up; M168b,
         // D-175: or waits for its rule's set-up).

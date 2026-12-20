@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -1981,6 +1982,30 @@ std::string StratagemPicks::insane_bravery_label() const {
     return "Insane Bravery (" + std::to_string(cost(core::Stratagem::InsaneBravery)) + " CP)";
 }
 
+namespace {
+
+// D-181 (item 3): " - 12 shots, about 2 hits (only 6s hit)": the unit's ranged attacks (each weapon's A, a random A at
+// its average), and a sixth of them; the targets' range and visibility are the engine's to check when it shoots.
+std::string overwatch_estimate(const core::GameState& state, core::UnitId unit) {
+    const core::Unit* u = state.find_unit(unit);
+    if (u == nullptr) return "";
+    double shots = 0.0;
+    for (const core::Model& m : u->models) {
+        for (const core::Weapon& w : m.weapons) {
+            if (w.profiles.empty() || w.profiles.front().kind != core::WeaponKind::Ranged) continue;
+            const core::DiceExpr& a = w.profiles.front().attacks;
+            shots += (a.min_value() + a.max_value()) / 2.0;
+        }
+    }
+    if (shots <= 0.0) return " - no ranged weapons";
+    const double hits = shots / 6.0;
+    char text[96];
+    std::snprintf(text, sizeof(text), " - %.0f shots, about %.1f hits (only 6s hit)", shots, hits);
+    return text;
+}
+
+}  // namespace
+
 std::vector<ReactionChoice> StratagemPicks::reactions(const core::GameState& state) const {
     std::vector<ReactionChoice> out;
     if (!reaction_window()) return out;
@@ -2006,8 +2031,10 @@ std::vector<ReactionChoice> StratagemPicks::reactions(const core::GameState& sta
                 }
                 continue;
             }
-            push(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode},
-                                head + unit_display_name(state, u), u});
+            std::string label = head + unit_display_name(state, u);
+            // D-181 (item 3): whether Fire Overwatch is worth it: the unit's ranged shots and the hits to expect.
+            if (o.stratagem == core::Stratagem::FireOverwatch) label += overwatch_estimate(state, u);
+            push(ReactionChoice{core::action::UseStratagem{o.stratagem, u, std::nullopt, o.mode}, label, u});
         }
     }
     out.insert(out.end(), extra_.begin(), extra_.end());  // M149 (D-151)
@@ -2084,7 +2111,8 @@ std::string StratagemPicks::base_hint() const {
                               "opponent's zone before battle round 3; Deep Strike: anywhere more than 8\" away).";
     if (offers(core::Stratagem::FireOverwatch)) {
         return "You have " + cp + ". Fire Overwatch: one of your unengaged units shoots now at one visible enemy unit "
-               "within 24\" (snap shooting: only a 6 hits, and it is not critical)." +
+               "within 24\" (snap shooting: only a 6 hits, and it is not critical). On average 1 shot in 6 hits, so it is "
+               "worth 1 CP for a unit with many shots; each button says how many." +
                (offers(core::Stratagem::RapidIngress) ? " Or " + rapid : std::string());
     }
     if (offers(core::Stratagem::RapidIngress)) return "You have " + cp + ". " + rapid;

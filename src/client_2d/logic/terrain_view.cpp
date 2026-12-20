@@ -1,13 +1,18 @@
 #include "terrain_view.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <string_view>
+#include <variant>
 
+#include "core/engine/engine.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/queries.hpp"
+#include "dice_cards.hpp"
+#include "unit_style.hpp"
 
 namespace wh40k::client {
 
@@ -124,6 +129,61 @@ std::optional<std::string> target_refusal_text(const core::GameState& state, cor
         }
     }
     return first;
+}
+
+namespace {
+
+// An engine reason for the player: no leading rule code, "unit N" by its name, a capital first letter.
+std::string readable(const core::GameState& state, std::string_view reason) {
+    std::string text = plain_text(reason);
+    std::string out;
+    std::size_t i = 0;
+    while (i < text.size()) {
+        if (text.compare(i, 5, "unit ") == 0 && i + 5 < text.size() && text[i + 5] >= '0' && text[i + 5] <= '9' &&
+            (i == 0 || text[i - 1] == ' ')) {
+            std::size_t j = i + 5;
+            std::uint32_t id = 0;
+            while (j < text.size() && text[j] >= '0' && text[j] <= '9') id = id * 10 + static_cast<std::uint32_t>(text[j++] - '0');
+            if (state.find_unit(core::UnitId{id}) != nullptr) {
+                out += unit_display_name(state, core::UnitId{id});
+                i = j;
+                continue;
+            }
+        }
+        out += text[i++];
+    }
+    if (!out.empty() && out.front() >= 'a' && out.front() <= 'z') out.front() = static_cast<char>(out.front() - 'a' + 'A');
+    return out;
+}
+
+}  // namespace
+
+std::optional<std::string> shooter_refusal_text(const core::GameState& state, core::UnitId unit) {
+    if (!state.pending || !std::holds_alternative<core::decision::Shoot>(state.pending->kind)) return std::nullopt;
+    const core::Unit* u = state.find_unit(unit);
+    if (u == nullptr || u->side != state.pending->side) return std::nullopt;
+    if (std::optional<std::string> problem = core::unit_shoot_problem(state, *u)) return readable(state, *problem);
+    bool ranged = false;
+    for (const core::Model& m : u->models) {
+        for (const core::Weapon& w : m.weapons) {
+            for (const core::WeaponProfile& p : w.profiles) ranged = ranged || p.kind == core::WeaponKind::Ranged;
+        }
+    }
+    if (!ranged) return std::string("It has no ranged weapons.");
+    const std::vector<core::ShootingType> types = core::eligible_shooting_types(state, *u);
+    if (types.empty()) {
+        if (std::optional<std::string> why = core::shooting_type_problem(state, *u, core::ShootingType::Normal)) {
+            return readable(state, *why);
+        }
+        return std::string("No kind of shooting is open to it now.");
+    }
+    for (const core::ShootingType type : types) {
+        for (const core::Unit& enemy : state.units) {
+            if (enemy.side == u->side) continue;
+            if (!target_refusal_text(state, unit, type, enemy.id)) return std::nullopt;  // something to shoot at
+        }
+    }
+    return std::string("No enemy unit is in range and visible to it.");
 }
 
 }  // namespace wh40k::client

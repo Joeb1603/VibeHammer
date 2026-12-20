@@ -1,0 +1,163 @@
+// D-181 (the clarity batch, playtest 2026-12-20): the board and the flow. Deploying in ranks (item 2), the objective's
+// levels of control on the mission pack (item 7), the bot's phase notice (item 5), the end-of-round summary (item 9),
+// the battlefield's centre (item 20), why a unit can't shoot (item 15), the attack batch's button by its weapon
+// (item 17) and the roll-off's winner (item 1).
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "action_text.hpp"
+#include "core/data/scenario_loader.hpp"
+#include "core/engine/engine.hpp"
+#include "core/state/mission_pack.hpp"
+#include "deploy_plan.hpp"
+#include "dice_cards.hpp"
+#include "mission_view.hpp"
+#include "phase_track.hpp"
+#include "session.hpp"
+#include "support/army_fixtures.hpp"
+#include "support/engine_helpers.hpp"
+#include "support/monster_fixtures.hpp"
+#include "terrain_view.hpp"
+#include "test_helpers.hpp"
+
+using namespace wh40k::core;
+using namespace wh40k::client;
+using wh40k::test::repo_root;
+namespace mf = wh40k::test::monsters;
+
+namespace {
+
+bool contains(const std::string& s, const std::string& part) { return s.find(part) != std::string::npos; }
+
+GameState stock_battle(Side first) {
+    return wh40k::test::custom_battle(wh40k::test::stock_army(wh40k::test::csm()),
+                                      wh40k::test::stock_army(wh40k::test::tyranids()), first,
+                                      DeploymentMode::Hand);
+}
+
+GameState mission_pack_started() {
+    GameState gs = load_scenario(repo_root() / "tests/data/scenarios/m128_secondaries.json", repo_root());
+    std::vector<LogEntry> log;
+    log.push_back(LogEntry{"start", start_game(gs)});
+    return gs;
+}
+
+}  // namespace
+
+TEST(D181_Ranks, TheUnitIsSetOutInRowsRoundItsCentre) {
+    GameState gs = stock_battle(Side::B);
+    start_game(gs);
+    DeployPlan plan = DeployPlan::start(gs, UnitId{3}).value();  // 10 Chaos Terminators
+    const Position c = plan.centre();
+    plan.arrange_in_ranks(2, wh40k::test::in(0.25f), true);
+    ASSERT_EQ(plan.models().size(), 10u);
+    std::vector<float> ys;
+    for (const DeployPlan::Placed& m : plan.models()) {
+        if (std::none_of(ys.begin(), ys.end(), [&](float y) { return std::fabs(y - m.position.y) < 0.01f; })) {
+            ys.push_back(m.position.y);
+        }
+    }
+    EXPECT_EQ(ys.size(), 2u);  // two ranks
+    EXPECT_NEAR(plan.centre().x, c.x, 0.1f);
+    EXPECT_NEAR(plan.centre().y, c.y, 0.1f);
+    // The front rank is the first five models, on the +y side (the front facing north).
+    EXPECT_GT(plan.models()[0].position.y, plan.models()[9].position.y);
+    // No two bases overlap.
+    for (std::size_t i = 0; i < plan.models().size(); ++i) {
+        for (std::size_t j = i + 1; j < plan.models().size(); ++j) {
+            const auto& a = plan.models()[i];
+            const auto& b = plan.models()[j];
+            const float d = std::hypot(a.position.x - b.position.x, a.position.y - b.position.y);
+            EXPECT_GT(d, (a.base.diameter_mm + b.base.diameter_mm) * 0.5f) << i << " " << j;
+        }
+    }
+    // One rank: a single row.
+    plan.arrange_in_ranks(1, wh40k::test::in(0.25f), true);
+    for (const DeployPlan::Placed& m : plan.models()) EXPECT_NEAR(m.position.y, plan.models()[0].position.y, 0.01f);
+}
+
+TEST(D181_Objectives, OnTheMissionPackTheLabelShowsEachSidesControl) {
+    const GameState gs = mission_pack_started();
+    ASSERT_TRUE(is_mission_pack(gs));
+    const std::vector<ObjectiveMark> marks = objective_marks(gs);
+    ASSERT_FALSE(marks.empty());
+    for (const ObjectiveMark& m : marks) EXPECT_TRUE(contains(m.label, "  OC ")) << m.label;
+    // Elsewhere the VP per side, as before.
+    const GameState house = mf::at_side_a_shooting();
+    for (const ObjectiveMark& m : objective_marks(house)) EXPECT_FALSE(contains(m.label, "OC")) << m.label;
+}
+
+TEST(D181_PhaseNotice, TheBotsPhaseSaysWhatTheyMayBeAskedToDo) {
+    const GameState gs = mf::at_side_a_shooting();
+    const std::optional<PhaseNotice> n = phase_notice(gs, Side::A);
+    ASSERT_TRUE(n.has_value());
+    EXPECT_TRUE(contains(n->title, "Shooting phase")) << n->title;
+    EXPECT_TRUE(contains(n->body, "save")) << n->body;
+    GameState before = stock_battle(Side::A);
+    EXPECT_FALSE(phase_notice(before, Side::A).has_value());  // not in a battle round
+}
+
+TEST(D181_RoundSummary, VpUnitsLostAndObjectivesPerSide) {
+    GameState gs = mf::at_side_a_shooting();
+    const RoundSnapshot start = round_snapshot(gs);
+    EXPECT_EQ(start.battle_round, gs.flow.battle_round);
+    EXPECT_FALSE(start.units[0].empty());
+    EXPECT_FALSE(start.units[1].empty());
+    // A unit gone since the start is listed as lost; nothing else changed.
+    RoundSnapshot earlier = start;
+    earlier.units[1].push_back({UnitId{999}, "Lost Squad"});
+    const RoundSummary s = round_summary(earlier, gs);
+    ASSERT_EQ(s.units_lost[1].size(), 1u);
+    EXPECT_EQ(s.units_lost[1][0], "Lost Squad");
+    EXPECT_TRUE(s.units_lost[0].empty());
+    EXPECT_EQ(s.vp_scored[0], 0);
+    EXPECT_EQ(s.vp_scored[1], 0);
+}
+
+TEST(D181_Centre, TheCentreIsTheBattlefieldsMiddle) {
+    const GameState gs = mission_pack_started();
+    const CentreMarks c = centre_marks(gs);
+    EXPECT_NEAR(c.centre.x, gs.battlefield.width_mm * 0.5f, 0.01f);
+    EXPECT_NEAR(c.centre.y, gs.battlefield.depth_mm * 0.5f, 0.01f);
+    EXPECT_TRUE(std::is_sorted(c.radii_mm.begin(), c.radii_mm.end()));
+}
+
+TEST(D181_CantShoot, AUnitThatHasShotSaysSo) {
+    GameState gs = mf::at_side_a_shooting();
+    EXPECT_FALSE(shooter_refusal_text(gs, gs.units[mf::kHavocs].id).has_value());
+    ScriptedDice dice{1, 1, 1, 1};
+    std::vector<ShotDeclaration> shots;
+    for (std::size_t i = 1; i < gs.units[mf::kHavocs].models.size(); ++i) {
+        shots.push_back(ShotDeclaration{gs.units[mf::kHavocs].models[i].id, 0, 0, gs.units[mf::kTyrant].id});
+    }
+    apply_action(gs, Side::A, action::Shoot{gs.units[mf::kHavocs].id, ShootingType::Normal, shots}, dice);
+    const std::optional<std::string> why = shooter_refusal_text(gs, gs.units[mf::kHavocs].id);
+    ASSERT_TRUE(why.has_value());
+    EXPECT_FALSE(why->empty());
+    EXPECT_FALSE(contains(*why, "10.0")) << *why;  // no rule codes
+    EXPECT_FALSE(contains(*why, "unit 5")) << *why;  // the unit by name
+}
+
+TEST(D181_RollOff, TheResultCardNamesTheWinner) {
+    GameState gs = load_scenario(repo_root() / "tests/data/scenarios/m128_secondaries.json", repo_root());
+    std::vector<LogEntry> log{LogEntry{"start", start_game_paced(gs)}};
+    ScriptedDice dice{6, 2};
+    while (roll_pending(gs)) {
+        const auto& d = std::get<decision::RollDice>(gs.pending->kind);
+        const Side who = gs.pending->side;
+        log.push_back(LogEntry{"roll", apply_action_paced(gs, who, action::RollDice{d.roll, d.unit}, dice)});
+        if (std::holds_alternative<decision::ChooseAttacker>(gs.pending->kind)) break;
+    }
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
+    const auto it = std::find_if(cards.begin(), cards.end(), [](const DiceCard& c) { return c.title == "Roll-off result"; });
+    ASSERT_NE(it, cards.end());
+    ASSERT_TRUE(it->verdict.has_value());
+    EXPECT_TRUE(*it->verdict);
+    EXPECT_TRUE(contains(it->result, gs.side(Side::A).name + " won")) << it->result;
+}

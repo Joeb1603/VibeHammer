@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "board_view.hpp"
@@ -92,7 +94,36 @@ bool big_button(const char* label, bool green) {
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.18f, 0.48f, 0.26f, 1.0f));
     }
     ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
-    const bool pressed = ImGui::Button(label, ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
+    // D-181 (item 10): a label too long for the button wraps onto more lines instead of being cut off.
+    const float avail = ImGui::GetContentRegionAvail().x;
+    const float room = avail - ImGui::GetStyle().FramePadding.x * 2.0f;
+    std::string text;
+    std::string line;
+    std::string word;
+    const std::string all = plain_text(label);  // D-181: no rule codes
+    const auto flush_word = [&]() {
+        if (word.empty()) return;
+        const std::string tried = line.empty() ? word : line + " " + word;
+        if (!line.empty() && ImGui::CalcTextSize(tried.c_str()).x > room) {
+            text += (text.empty() ? "" : "\n") + line;
+            line = word;
+        } else {
+            line = tried;
+        }
+        word.clear();
+    };
+    for (const char ch : all) {
+        if (ch == ' ') {
+            flush_word();
+        } else {
+            word += ch;
+        }
+    }
+    flush_word();
+    text += (text.empty() ? "" : "\n") + line;
+    const float text_h = ImGui::CalcTextSize(text.c_str()).y + ImGui::GetStyle().FramePadding.y * 2.0f;
+    const std::string id = text + "###" + std::string(label);
+    const bool pressed = ImGui::Button(id.c_str(), ImVec2(avail, std::max(ImGui::GetFrameHeight() * 1.3f, text_h)));
     ImGui::PopFont();
     if (green) ImGui::PopStyleColor(3);
     return pressed;
@@ -120,12 +151,110 @@ bool enter_or_space() {
            ImGui::IsKeyPressed(ImGuiKey_Space, false);
 }
 
-// A card's window, centred in `area`, in the roller's colour: who rolls, `counter` and the rule, the title, what the
-// roll is for and needs, the weapon's notes, then the dice in `look`, in rows of up to ten. The window is left open
-// for the caller's buttons (ImGui::End is the caller's). `focus_pending`: take the focus once (M48, D-059: not while a
-// button elsewhere is held down; taking it every frame cleared the active item of every other window).
+// D-181 (item 12): one side of a matchup: its title, its characteristics (the ones that decide the roll in gold, boxed)
+// and its keywords.
+void draw_stat_block(const StatBlock& b) {
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextColored(ImVec4(0.85f, 0.88f, 0.95f, 1.0f), "%s", b.title.c_str());
+    ImGui::PopTextWrapPos();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImU32 gold = IM_COL32(240, 195, 60, 255);
+    for (std::size_t i = 0; i < b.stats.size(); ++i) {
+        const StatCell& cell = b.stats[i];
+        if (i > 0) ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.7f);
+        // Each stat a column of its own: the label over the value, both centred, the value larger.
+        const float big = ImGui::GetStyle().FontSizeBase * 1.2f;
+        ImGui::PushFont(nullptr, big);
+        const float value_w = ImGui::CalcTextSize(cell.value.c_str()).x;
+        ImGui::PopFont();
+        const float label_w = ImGui::CalcTextSize(cell.label.c_str()).x;
+        const float w = std::max({value_w, label_w, ImGui::GetFontSize() * 1.6f});
+        ImGui::BeginGroup();
+        const float x0 = ImGui::GetCursorPosX();
+        ImGui::SetCursorPosX(x0 + (w - label_w) * 0.5f);
+        ImGui::TextDisabled("%s", cell.label.c_str());
+        ImGui::SetCursorPosX(x0 + (w - value_w) * 0.5f);
+        ImGui::PushFont(nullptr, big);
+        if (cell.key) {
+            ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.3f, 1.0f), "%s", cell.value.c_str());
+        } else {
+            ImGui::TextUnformatted(cell.value.c_str());
+        }
+        ImGui::PopFont();
+        ImGui::SetCursorPosX(x0);
+        ImGui::Dummy(ImVec2(w, 0.0f));
+        ImGui::EndGroup();
+        if (cell.key) {
+            const ImVec2 lo = ImGui::GetItemRectMin();
+            const ImVec2 hi = ImGui::GetItemRectMax();
+            const float pad = ImGui::GetFontSize() * 0.2f;
+            dl->AddRect(ImVec2(lo.x - pad, lo.y - pad * 0.5f), ImVec2(hi.x + pad, hi.y + pad * 0.5f), gold, pad, 0, 2.0f);
+        }
+    }
+    if (!b.keywords.empty()) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextDisabled("%s", b.keywords.c_str());
+        ImGui::PopTextWrapPos();
+    }
+}
+
+// D-181 (item 12): the attacker's weapon and the target's profile side by side, then the working.
+void draw_matchup(const Matchup& m) {
+    if (ImGui::BeginTable("##matchup", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame |
+                                               ImGuiTableFlags_PadOuterX)) {
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextDisabled("ATTACKER");
+        draw_stat_block(m.attacker);
+        ImGui::TableSetColumnIndex(1);
+        ImGui::TextDisabled("TARGET");
+        draw_stat_block(m.target);
+        ImGui::EndTable();
+    }
+    if (!m.working.empty()) {
+        ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.1f);
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", m.working.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::PopFont();
+    }
+}
+
+// D-181 (item 13): the re-rolled dice on their own: what each showed and what it shows now (face down until rolled).
+void draw_rerolled(const DiceCard& card, Look look, float die, float gap, int tick) {
+    if (card.rerolled_from.empty()) return;
+    const bool after = !card.rerolled_to.empty();
+    ImGui::TextDisabled("%s", after ? "Re-rolled dice (before -> after):" : "The dice being re-rolled:");
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 origin = ImGui::GetCursorScreenPos();
+    const float arrow = ImGui::CalcTextSize("->").x + gap * 2.0f;
+    const float pair = after ? die * 2.0f + arrow : die;
+    const float inner = ImGui::GetContentRegionAvail().x;
+    const int per_row = std::max(1, static_cast<int>((inner + gap * 2.0f) / (pair + gap * 2.0f)));
+    const int count = static_cast<int>(card.rerolled_from.size());
+    const int rows = (count + per_row - 1) / per_row;
+    for (int i = 0; i < count; ++i) {
+        const ImVec2 p(origin.x + static_cast<float>(i % per_row) * (pair + gap * 2.0f),
+                       origin.y + static_cast<float>(i / per_row) * (die + gap));
+        draw_die_face(dl, p, die, card.rerolled_from[static_cast<std::size_t>(i)], Look::Shown);
+        if (!after) continue;
+        dl->AddText(ImVec2(p.x + die + gap, p.y + (die - ImGui::GetFontSize()) * 0.5f), IM_COL32(200, 200, 210, 255), "->");
+        DieFace to = card.rerolled_to[static_cast<std::size_t>(std::min(i, static_cast<int>(card.rerolled_to.size()) - 1))];
+        to.rerolled = false;
+        draw_die_face(dl, ImVec2(p.x + die + arrow, p.y), die, to, look, (tick + i * 5) % 6 + 1);
+    }
+    ImGui::Dummy(ImVec2(inner, static_cast<float>(rows) * die + static_cast<float>(std::max(0, rows - 1)) * gap));
+    if (after) ImGui::TextDisabled("All the dice now:");
+}
+
+// A card's window, beside the board (D-181 item 4: or where the player dragged it), in the roller's colour: who rolls,
+// `counter`, the title, what the roll is for and needs, the rule's text, the matchup, the weapon's notes, then the dice
+// in `look`, in rows of up to ten. Rule codes are left out of what it shows (D-181), and the card's rule is the
+// counter's tooltip. The window is left open for the caller's buttons (ImGui::End is the caller's). `focus_pending`:
+// take the focus once (M48, D-059: not while a button elsewhere is held down; taking it every frame cleared the active
+// item of every other window).
 void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Look look, const std::string& counter,
-                       double now, bool& focus_pending, StratagemPicks* picks = nullptr) {
+                       double now, bool& focus_pending, CardPlacement& placement, StratagemPicks* picks = nullptr) {
     const Color side = side_color(card.roller);
     const ImVec4 side_colour(side.r / 255.0f, side.g / 255.0f, side.b / 255.0f, 1.0f);
     const float die = 40.0f * ui_scale;
@@ -133,10 +262,19 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     const int count = static_cast<int>(card.dice.size());
     const int per_row = std::max(1, std::min(count, kDicePerRow));
     const float dice_w = static_cast<float>(per_row) * die + static_cast<float>(per_row - 1) * gap;
-    const float width = std::max(dice_w, 380.0f * ui_scale) + ImGui::GetStyle().WindowPadding.x * 2.0f;
-
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.5f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
+    const float pad = ImGui::GetStyle().WindowPadding.x * 2.0f;
+    // D-181 (item 4): narrow enough for the strip beside the board: six dice a row at the least, more rows below.
+    const float six_w = 6.0f * die + 5.0f * gap;
+    const float min_w = std::max(std::min(dice_w, six_w), 260.0f * ui_scale) + pad;
+    const float max_w = std::max(min_w, (card.matchup ? 600.0f : 460.0f) * ui_scale + pad);
+    const bool board_known = placement.board.width > 0.0f;
+    const RollBoxSpot spot =
+        board_known ? roll_box_spot(area.x, area.y, area.width, placement.board.x, placement.board.width, min_w, max_w,
+                                    8.0f * ui_scale)
+                    : RollBoxSpot{area.x + (area.width - min_w) * 0.5f, area.y + area.height * 0.25f, min_w, false};
+    const float width = spot.width;
+    placement.placed = placement.moved ? *placement.moved : ImVec2(spot.x, spot.y);
+    ImGui::SetNextWindowPos(placement.placed, ImGuiCond_Always);
     ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, area.height));
     if (focus_pending && !ImGui::IsAnyItemActive()) {
         ImGui::SetNextWindowFocus();
@@ -145,12 +283,14 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::PushStyleColor(ImGuiCol_Border, side_colour);
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.11f, 0.12f, 0.15f, 0.97f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f * ui_scale);
+    // D-181 (item 4): the box can be dragged by any empty part of it.
     ImGui::Begin("##dice", nullptr,
-                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
-                     ImGuiWindowFlags_AlwaysAutoResize);
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse |
+                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::PopStyleVar();
     ImGui::PopStyleColor(2);
+    const ImVec2 at = ImGui::GetWindowPos();
+    if (std::abs(at.x - placement.placed.x) > 0.5f || std::abs(at.y - placement.placed.y) > 0.5f) placement.moved = at;
 
     // Who rolls, what for, and what it needs.
     ImGui::PushStyleColor(ImGuiCol_Button, side_colour);
@@ -161,28 +301,51 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
                                       : (card.roller == core::Side::A ? "Side A rolls" : "Side B rolls"));
     ImGui::PopStyleColor(3);
     ImGui::SameLine();
-    ImGui::TextDisabled("%s  (%s)", counter.c_str(), card.rule.c_str());
+    ImGui::TextDisabled("%s", counter.c_str());
+    if (!card.rule.empty()) ImGui::SetItemTooltip("Rule %s", card.rule.c_str());
+    ImGui::SameLine();
+    ImGui::TextDisabled("%s", "  (drag to move)");
     ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.5f);
-    ImGui::TextUnformatted(card.title.c_str());
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextUnformatted(plain_text(card.title).c_str());
+    ImGui::PopTextWrapPos();
     ImGui::PopFont();
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - ImGui::GetStyle().WindowPadding.x * 2.0f);
-    if (!card.purpose.empty()) ImGui::TextUnformatted(card.purpose.c_str());
-    if (!card.need.empty()) ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", card.need.c_str());
-    draw_effect_lines(card.notes);  // D-037: what the weapon's abilities did
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - pad);
+    if (!card.purpose.empty()) ImGui::TextUnformatted(plain_text(card.purpose).c_str());
+    if (!card.need.empty()) ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(card.need).c_str());
+    ImGui::PopTextWrapPos();
+    if (!card.rule_text.empty()) {  // D-181 (item 13): the rule behind a re-roll, in its own box
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.18f, 0.16f, 0.10f, 1.0f));
+        if (ImGui::BeginChild("##rule_text", ImVec2(0.0f, 0.0f),
+                              ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders | ImGuiChildFlags_FrameStyle)) {
+            ImGui::PushTextWrapPos(0.0f);
+            ImGui::TextUnformatted(card.rule_text.c_str());
+            ImGui::PopTextWrapPos();
+        }
+        ImGui::EndChild();
+        ImGui::PopStyleColor();
+    }
+    if (card.matchup) draw_matchup(*card.matchup);  // D-181 (item 12)
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - pad);
+    std::vector<EffectLine> notes = card.notes;
+    for (EffectLine& line : notes) line.text = plain_text(line.text);
+    draw_effect_lines(notes);  // D-037: what the weapon's abilities did
     ImGui::PopTextWrapPos();
     ImGui::Spacing();
+    const int tick = static_cast<int>(now * 18.0);
+    draw_rerolled(card, look, die, gap, tick);  // D-181 (item 13)
 
-    // The dice, centred, in rows of up to ten.
-    const int rows = (count + kDicePerRow - 1) / kDicePerRow;
+    // The dice, centred, in rows of up to ten (fewer when the box is narrower).
+    const float inner = ImGui::GetContentRegionAvail().x;
+    const int dice_per_row = std::clamp(static_cast<int>((inner + gap) / (die + gap)), 1, kDicePerRow);
+    const int rows = (count + dice_per_row - 1) / dice_per_row;
     const float rows_h = static_cast<float>(rows) * die + static_cast<float>(std::max(0, rows - 1)) * gap;
     const ImVec2 origin = ImGui::GetCursorScreenPos();
-    const float inner = ImGui::GetContentRegionAvail().x;
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    const int tick = static_cast<int>(now * 18.0);
     for (int i = 0; i < count; ++i) {
-        const int row = i / kDicePerRow;
-        const int col = i % kDicePerRow;
-        const int in_row = std::min(kDicePerRow, count - row * kDicePerRow);
+        const int row = i / dice_per_row;
+        const int col = i % dice_per_row;
+        const int in_row = std::min(dice_per_row, count - row * dice_per_row);
         const float row_w = static_cast<float>(in_row) * die + static_cast<float>(in_row - 1) * gap;
         const ImVec2 p(origin.x + (inner - row_w) * 0.5f + static_cast<float>(col) * (die + gap),
                        origin.y + static_cast<float>(row) * (die + gap));
@@ -220,12 +383,24 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::Spacing();
 }
 
+// D-181 (item 21): a test's outcome in big words, green or red, once its dice show.
+void draw_verdict(const DiceCard& card) {
+    if (!card.verdict) return;
+    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 2.4f);
+    const std::string text = card.verdict_text.empty() ? (*card.verdict ? "Passed" : "Failed") : card.verdict_text;
+    const float w = ImGui::CalcTextSize(text.c_str()).x;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (ImGui::GetContentRegionAvail().x - w) * 0.5f));
+    ImGui::TextColored(*card.verdict ? ImVec4(0.35f, 0.85f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.3f, 1.0f), "%s",
+                       text.c_str());
+    ImGui::PopFont();
+}
+
 // D-096 (M95): a window's line and buttons, under the card's result: Command Re-roll (once a die is picked; a charge
 // roll needs none), then the decline, green, which Enter / Space press too. The answer, when one is pressed.
 std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
     std::optional<core::GameAction> answer;
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s %s", picks.headline().c_str(), picks.hint().c_str());
+    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(picks.headline() + " " + picks.hint()).c_str());
     ImGui::PopTextWrapPos();
     if (picks.offers(core::Stratagem::CommandReroll)) {
         ImGui::BeginDisabled(!picks.reroll_ready());
@@ -279,7 +454,7 @@ bool DicePopup::draw_prompt(Rectangle area, float ui_scale, const DiceCard& card
         prompt_focus_ = true;
     }
     begin_card_window(area, ui_scale, card, Look::FaceDown, card.card_draw ? "Not drawn yet" : "Not rolled yet", now,
-                      prompt_focus_);
+                      prompt_focus_, placement_);
     const bool roll = big_button(card.card_draw ? "Draw" : "Roll", true) || enter_or_space();  // D-158
     ImGui::End();
     if (roll) prompt_shown_ = false;
@@ -293,12 +468,13 @@ std::optional<core::GameAction> DicePopup::draw_window(Rectangle area, float ui_
         window_shown_ = true;
         window_focus_ = true;
     }
-    begin_card_window(area, ui_scale, card, Look::Shown, "Rolled", now, window_focus_, &picks);
+    begin_card_window(area, ui_scale, card, Look::Shown, "Rolled", now, window_focus_, placement_, &picks);
     ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.3f);
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(card.result.c_str());
+    ImGui::TextUnformatted(plain_text(card.result).c_str());
     ImGui::PopTextWrapPos();
     ImGui::PopFont();
+    draw_verdict(card);
     const std::optional<core::GameAction> answer = window_buttons(picks);
     ImGui::End();
     if (answer) window_shown_ = false;
@@ -312,9 +488,9 @@ WindowPromptChoice DicePopup::draw_window_prompt(Rectangle area, float ui_scale,
         prompt_shown_ = true;
         prompt_focus_ = true;
     }
-    begin_card_window(area, ui_scale, card, Look::FaceDown, "Not rolled yet", now, prompt_focus_);
+    begin_card_window(area, ui_scale, card, Look::FaceDown, "Not rolled yet", now, prompt_focus_, placement_);
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s %s", picks.headline().c_str(), picks.hint().c_str());
+    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(picks.headline() + " " + picks.hint()).c_str());
     ImGui::PopTextWrapPos();
     WindowPromptChoice choice = WindowPromptChoice::None;
     if (picks.offers(core::Stratagem::InsaneBravery) && big_button(picks.insane_bravery_label().c_str(), false)) {
@@ -386,7 +562,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     const Look look = revealed_ ? Look::Shown : (rolling_since_ ? Look::Tumbling : Look::FaceDown);
     // D-096: the window's dice are picked only on a human's card (no pace) whose faces show.
     StratagemPicks* window = pace.has_value() || !revealed_ ? nullptr : picks;
-    begin_card_window(area, ui_scale, card, look, counter, now, focus_pending_, window);
+    begin_card_window(area, ui_scale, card, look, counter, now, focus_pending_, placement_, window);
 
     bool advance = false;
     std::optional<core::GameAction> answer;
@@ -399,9 +575,10 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     if (revealed_) {
         ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.3f);
         ImGui::PushTextWrapPos(0.0f);  // M61: a re-roll card's result can be long (the window edge wraps it)
-        ImGui::TextUnformatted(card.result.c_str());
+        ImGui::TextUnformatted(plain_text(card.result).c_str());
         ImGui::PopTextWrapPos();
         ImGui::PopFont();
+        draw_verdict(card);  // D-181 (item 21)
         const bool last = queue_.size() == 1;
         const char* label = last ? (needs_roll(card) ? "Done" : "OK") : "Continue";
         if (window != nullptr) {

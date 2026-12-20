@@ -91,9 +91,11 @@ TEST(M62_DiceCards, TheAttackDiceCardShowsTheRollAndTheBlastDiceAddedAfter) {
     EXPECT_EQ(card->rule, "04.03");
     EXPECT_EQ(card->roller, Side::A);
     EXPECT_EQ(card->purpose, "Intercessor Squad shooting Termagants (Bolt Rifle - Focused Fire)");
-    EXPECT_NE(card->need.find("D-069"), std::string::npos) << card->need;
+    EXPECT_NE(card->need.find("The number of attacks is random"), std::string::npos) << card->need;
     EXPECT_EQ(card->dice, (std::vector<DieFace>{DieFace{4, true, false, true}}));
-    EXPECT_EQ(card->result, "Bolt Rifle - Focused Fire: D6+3 -> 4+3 = 7, +2 [BLAST] = 9");
+    // D-181 (item 18): in plain words.
+    EXPECT_EQ(card->result,
+              "Attacks D6+3: rolled a 4, so 7 attacks. Blast (+1 for every 5 models in the target) +2, so 9.");
     // The attack-dice card comes before the hit card, which counts the rolled dice.
     ASSERT_GE(cards.size(), 2u);
     EXPECT_EQ(cards[0].title, "Attack dice");
@@ -117,8 +119,9 @@ TEST(M62_DiceCards, SeveralModelsGetOneLineEachAndTheTotal) {
     ASSERT_NE(card, nullptr);
     const std::string m0 = std::to_string(gs.units[kMarines].models[0].id.v);
     const std::string m1 = std::to_string(gs.units[kMarines].models[1].id.v);
-    EXPECT_EQ(card->result, "Model " + m0 + ": D6+3 -> 4+3 = 7, +2 [BLAST] = 9; Model " + m1 +
-                                ": D6+3 -> 2+3 = 5, +2 [BLAST] = 7. 16 attack dice in all");
+    EXPECT_EQ(card->result, "Model " + m0 + ": attacks D6+3: rolled a 4, so 7 attacks. Blast (+1 for every 5 models in "
+                                "the target) +2, so 9. Model " + m1 + ": attacks D6+3: rolled a 2, so 5 attacks. Blast "
+                                "(+1 for every 5 models in the target) +2, so 7. 16 attacks in all.");
 }
 
 TEST(M62_DiceCards, TheDamageCardShowsEachRollWithItsModel) {

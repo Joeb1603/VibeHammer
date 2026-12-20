@@ -61,6 +61,11 @@ public:
     // The whole block turns by `deg` round centre(): each position turns with it, and each oval's facing by `deg`
     // (round bases stay at 0).
     void rotate_block(float deg);
+    // D-181 (item 2): the models set out again in `ranks` rows (1 or more; at most one per model) round centre(), in
+    // model order, the front rank first (towards the battlefield's middle across the zone: +y for a zone in the south
+    // half, -y in the north), each model a base's width plus `gap_mm` from the next in its rank and a base's depth plus
+    // `gap_mm` from the next rank, ovals at facing 0. Nothing is checked: core judges the spot as for any drag.
+    void arrange_in_ranks(int ranks, float gap_mm, bool front_is_north);
 
     // The model whose base (at its facing) holds `p`, if any; the last in model order when bases overlap.
     [[nodiscard]] std::optional<core::ModelId> model_at(const core::Position& p) const;

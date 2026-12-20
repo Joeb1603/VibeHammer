@@ -1,6 +1,7 @@
 #include "deploy_plan.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <variant>
 
 #include "base_shape.hpp"
@@ -187,6 +188,37 @@ void DeployPlan::rotate_block(float deg) {
         p.position.x = static_cast<float>(static_cast<double>(c.x) + dx * co - dy * s);
         p.position.y = static_cast<float>(static_cast<double>(c.y) + dx * s + dy * co);
         if (p.base.shape != core::BaseShape::Round) p.facing_deg = core::footprint_facing_deg(p.facing_deg + deg);
+    }
+}
+
+void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, bool front_is_north) {
+    if (models_.empty()) return;
+    const int n = static_cast<int>(models_.size());
+    const int rows = std::clamp(ranks, 1, n);
+    const int per_row = (n + rows - 1) / rows;
+    // Every model gets the widest and deepest footprint's room, so ranks line up whatever the bases.
+    float width = 0.0f;
+    float depth = 0.0f;
+    for (const Placed& p : models_) {
+        const bool oval = p.base.shape != core::BaseShape::Round;
+        // D-074: at facing 0 an oval's length lies along y (towards the enemy).
+        width = std::max(width, p.base.diameter_mm);
+        depth = std::max(depth, oval ? p.base.length_mm : p.base.diameter_mm);
+    }
+    const core::Position c = centre();
+    const float step_x = width + gap_mm;
+    const float step_y = (depth + gap_mm) * (front_is_north ? -1.0f : 1.0f);  // ranks go back from the front
+    const float front = front_is_north ? 1.0f : -1.0f;
+    for (int i = 0; i < n; ++i) {
+        const int row = i / per_row;
+        const int in_row = std::min(per_row, n - row * per_row);
+        const int col = i % per_row;
+        Placed& p = models_[static_cast<std::size_t>(i)];
+        p.position.x = c.x + (static_cast<float>(col) - static_cast<float>(in_row - 1) * 0.5f) * step_x;
+        p.position.y = c.y + front * static_cast<float>(rows - 1) * 0.5f * std::abs(step_y) +
+                       static_cast<float>(row) * step_y;
+        p.position.z = 0.0f;
+        p.facing_deg = 0.0f;
     }
 }
 

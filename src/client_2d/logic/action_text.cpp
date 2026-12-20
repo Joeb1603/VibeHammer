@@ -28,6 +28,7 @@
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 #include "card_text.hpp"
+#include "datasheet_view.hpp"
 #include "core/rules/secondaries.hpp"
 #include "move_plan.hpp"
 #include "unit_style.hpp"
@@ -35,6 +36,35 @@
 namespace wh40k::client {
 
 namespace {
+
+// D-181 (item 17): an attack batch's button by its weapon, target and abilities: "Resolve Monstrous scything talons at
+// Intercessor Squad (Extra Attacks)"; "Resolve attack batch N" when the batch can't be read.
+std::string batch_label(const core::GameState& state, std::size_t index) {
+    const std::string fallback = "Resolve attack batch " + std::to_string(index);
+    if (!state.flow.attack || index >= state.flow.attack->batches.size()) return fallback;
+    const core::AttackFlow& f = *state.flow.attack;
+    const core::AttackBatch& batch = f.batches[index];
+    if (batch.selections.empty() || batch.selections.front() >= f.selections.size()) return fallback;
+    const core::WeaponSelection& sel = f.selections[batch.selections.front()];
+    const core::Model* m = core::find_model(state, sel.attacker);
+    if (m == nullptr || sel.weapon_index >= m->weapons.size()) return fallback;
+    const core::Weapon& w = m->weapons[sel.weapon_index];
+    const std::string weapon = sel.profile_index < w.profiles.size() ? w.profiles[sel.profile_index].name : w.name;
+    std::string text = "Resolve " + weapon + " at " + unit_display_name(state, batch.target);
+    std::string abilities;
+    for (const core::WeaponAbility& a : batch.profile.attack_time_abilities) {
+        std::string label = weapon_ability_label(a);
+        if (label.size() > 2 && label.front() == '[' && label.back() == ']') label = label.substr(1, label.size() - 2);
+        bool start = true;  // "EXTRA ATTACKS" -> "Extra Attacks"
+        for (char& ch : label) {
+            if (ch >= 'A' && ch <= 'Z' && !start) ch = static_cast<char>(ch - 'A' + 'a');
+            start = ch == ' ';
+        }
+        abilities += (abilities.empty() ? "" : ", ") + label;
+    }
+    if (!abilities.empty()) text += " (" + abilities + ")";
+    return text;
+}
 
 std::string unit_name(const core::GameState& state, core::UnitId id) {
     // D-065: "Termagants 2 (5)" when a side has several units; "Termagants (5)" otherwise, as before. D-081: a unit not
@@ -205,7 +235,7 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
             } else if constexpr (std::is_same_v<T, a::RemoveModelForCoherency>) {
                 return "Remove model " + std::to_string(x.model.v);
             } else if constexpr (std::is_same_v<T, a::SelectAttackBatch>) {
-                return "Resolve attack batch " + std::to_string(x.batch);
+                return batch_label(state, x.batch);  // D-181 (item 17)
             } else if constexpr (std::is_same_v<T, a::DeclareAllocationOrder>) {
                 std::string order;
                 for (const auto i : x.order) order += (order.empty() ? "" : ", ") + std::to_string(i);

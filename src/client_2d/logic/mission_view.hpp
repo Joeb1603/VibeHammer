@@ -88,6 +88,14 @@ struct MissionMark {
 // operation marker", "consecrated by Side A"). Empty when it has none.
 [[nodiscard]] std::vector<std::string> subject_mark_lines(const core::GameState& state, const core::MissionSubject& subject);
 
+// D-181 (item 20): the centre of the battlefield, and the distinct "within X\" of the centre" distances (mm) the active
+// mission cards' counts read (their within and not-within filters), smallest first; empty without such a card.
+struct CentreMarks {
+    core::Position centre;
+    std::vector<float> radii_mm;
+};
+[[nodiscard]] CentreMarks centre_marks(const core::GameState& state);
+
 // The board hover over `p` (mm): for each objective and terrain area `p` is in that has marks, "<name>: <mark line>".
 [[nodiscard]] std::vector<std::string> mission_tooltip(const core::GameState& state, const core::Position& p);
 
