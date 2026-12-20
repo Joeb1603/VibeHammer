@@ -1,6 +1,6 @@
 # Batch 4.3 survey (M171, D-178)
 
-Every rule text not applied in the twelve Space Marines catalogues at M171 (Space Marines and the eleven chapters: 587 texts, the allied units' included), and the abilities of the 11 datasheets that don't load yet (22 texts, case X7: M172 makes them load), read by hand. **Cases** are the new block cases the rule needs (legend below; none: today's blocks express it, only its record is left). **Record** is the milestone that writes its record (M171: the Crucible's, written with this survey; M172: a correction over BSData, no record). **Keys** is how many source keys share the text. **Reader** is the sentence-form reader's verdict (D-157), for comparison. The same rows, with each text's hash, are `batch43_survey.json`; `D178_Survey` checks that every rule not applied in the twelve catalogues has a row. Written once by M171, not regenerated: each record milestone applies its rows.
+Every rule text not applied in the twelve Space Marines catalogues at M171 (Space Marines and the eleven chapters: 587 texts, the allied units' included), and the abilities of the 11 datasheets that don't load yet (22 texts, case X7: M172 makes them load), read by hand. **Cases** are the new block cases the rule needs (legend below; none: today's blocks express it, only its record is left). **Record** is the milestone that writes its record (M171: the Crucible's, written with this survey; M172: a correction over BSData, no record). **Keys** is how many source keys share the text (one key of the Zealot text is Crucible content, out by M171's record). **Reader** is the sentence-form reader's verdict (D-157), for comparison. The same rows, with each text's hash, are `batch43_survey.json`; `D178_Survey` checks that every rule not applied in the twelve catalogues has a row. Written once by M171, not regenerated: each record milestone applies its rows.
 
 ## Totals
 
@@ -721,7 +721,7 @@ Every rule text not applied in the twelve Space Marines catalogues at M171 (Spac
 | 568 | Agents of the Imperium | datasheet ability |  | Warrant of Trade | 1 | in part | CN3 | M180 |
 | 569 | Agents of the Imperium | datasheet ability |  | Xenos Hunter | 1 | in part | none | M180 |
 | 570 | Agents of the Imperium | datasheet ability |  | Your Vigil is Not Yet Ended | 1 | in part | X2 | M171 |
-| 571 | Agents of the Imperium | datasheet ability |  | Zealot | 2 | whole | none | M180 |
+| 571 | Agents of the Imperium | datasheet ability |  | Zealot (1 key Crucible content, out: M171) | 2 | whole | none | M180 |
 | 572 | Agents of the Imperium | wargear ability |  | Psychic gifts | 1 | whole | none | M180 |
 | 573 | Agents of the Imperium | wargear ability |  | Simulacrum Imperialis | 1 | whole | none | M180 |
 | 574 | Imperial Knights | army rule |  | Code Chivalric | 2 | in part | X1 | M180 |
