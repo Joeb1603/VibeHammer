@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "74ba-6762-ef01-32d6",
+    "name": "Exemplar Warrior",
+    "hash": "fnv1a64:5c58cedfdca1e4f5"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

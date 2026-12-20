@@ -1039,19 +1039,49 @@ text leaves open is decided conservatively and marked "own decision" in its deci
 written by hand, each milestone with its full section here when it starts, tests (`AR_<Rule>_*` for records), a replay
 where play changes, the full `ctest` and both identity sets, and a PR merged into `main` after Codex's review.
 
-1. **M171: the survey and the design of batch 4.3** (xhigh, plan mode). Every text left (about 490 Space Marines texts
-   and about 90 allied ones) classified by block, case and milestone (the reader's triage checked by hand); the new
-   cases' vocabulary fixed (Combat Doctrines, the army's selections and the chapters' restriction, psychic levels,
-   tokens and terrain conditions, weapon abilities changed, moves); the long tail named. With it, ruling 8's two fixes.
+1. **M171: the survey and the design of batch 4.3** (xhigh, plan mode). ✅ Done: D-178; the design approved by the
+   coordinator on 2026-12-20, with M174 split into M174 and M174b and the five findings ruled as proposed. Every text
+   left (about 490 Space Marines texts and about 90 allied ones) classified by block, case and milestone (the reader's
+   triage checked by hand); the new cases' vocabulary fixed (Combat Doctrines, the army's selections and the chapters'
+   restriction, psychic levels, tokens and terrain conditions, weapon abilities changed, moves); the long tail named.
+   With it, ruling 8's two fixes.
+   - Acceptance: the survey in `docs/dev/coverage/batch43_survey.{md,json}`, a row per text with its cases and record
+     milestone, `D178_Survey` checking every rule not applied in the twelve catalogues has one; the vocabulary in D-178
+     section 2; the Crucible's records (`"not_in_play": {"crucible": true}`, `D178_Crucible`) with the coverage report
+     regenerated; GCC 13's `-O3` Release build without `-Wno-error`; the full `ctest`.
+   - Results: 587 texts (642 source keys) and 22 texts of the 11 datasheets that don't load (case X7): 609 rows, 665
+     keys; 458 need no case of an engine milestone or the long tail; texts needing each engine milestone's cases M173
+     61, M174 37, M174b 51; records by milestone M171 6, M172 3 (no record: corrections), M175 92, M176 91, M177 66,
+     M178 118, M179 139, M180 80, M181 14. 38 cases for M173-M174b (8, 13, 17), 12 long-tail cases and 8 X cases (not in play,
+     Crucible, already played, Wahapedia's options, stale links, Lemartes' Feel No Pain, the datasheets that don't
+     load, Leader of Astartes typed as a core ability). The coordinator's rulings of 2026-12-20: M172 drops BSData's
+     stale Templar Vows army-rule links (50 datasheets) and the Crusader Squad's Attached Unit by a sourced correction
+     (app data version 963), the Vow-sworn Crusaders rule a record of M176; the Chief Librarians' psychic abilities, the
+     Lion's Primarch abilities and the Imperium's Sword's weapon from Wahapedia, keyed by BSData's entry; Lemartes'
+     Feel No Pain 6+ corrected in M172; already-played rows marked by their record milestones, Code Chivalric not in
+     play (D-173); the Crucible out by a record form, written here. 7 Crucible records (the Crucible army rule is one
+     text in 20 catalogues) make 8 rows of the two batches not in play with the reason "D-178: out: Crucible content
+     (D-163 section 4)"; the two catalogues of batch 4.2 have nothing not applied. RESULTS_PLACEHOLDER
 2. **M172: the datasheets** (high). List building for the 70 Space Marines and the ten Chaos Space Marines datasheets
    without it (the fetch tool's forms), the eight hulls' footprints from sourced sizes for the user's spot-check, the
-   Captain on Bike's and Kaius Konorius' bases, the Wolf Guard Headtakers' Hunting Wolves.
+   Captain on Bike's and Kaius Konorius' bases, the Wolf Guard Headtakers' Hunting Wolves. With D-178's data rows: the
+   stale Templar Vows and Crusader Squad Attached Unit links dropped by a sourced correction (X5), Lemartes' Feel No
+   Pain 6+ (X6), the 22 texts of the datasheets made to load checked against the survey's rows (X7), and Leader of
+   Astartes read as Roboute Guilliman's own ability, not an unreadable core ability (X8).
 3. **M173: Combat Doctrines and the army's selections** (xhigh). A doctrine active per unit, each selected once per
    battle, extra uses, a unit's own, always active, the condition "if the X doctrine is active for your unit"; Templar
    Vows; the chapters' restriction as a muster part (the builder, the checks, random rosters, the importer).
-4. **M174: psychic levels, tokens, terrain and the other cases** (xhigh). Librarius' levels, a token set up at the start
-   of the battle, the terrain-area and "not set up this turn" conditions, hidden after shooting, weapon abilities
-   changed, a surge move to an objective, moves that needn't end closer, a bodyguard list widened; what else M171 names.
+4. **M174: psychic levels, tokens, terrain and the other conditions** (xhigh). Librarius' levels and the psychic roll,
+   the Teleport Homer token set up at the start of the battle, the terrain-area, entrenched and "not set up this turn"
+   conditions, hidden as a condition and after shooting, an objective's state, S against T, this turn's events, small
+   counts, a save against an attack filter, a lifetime and a trigger (D-178 section 2: PS1, TR1-TR3, HD1, TK1, OB1,
+   CN1-CN3, SV1, DU1, TG1; 37 texts).
+4b. **M174b: moves, transports, actions and weapons** (xhigh; the coordinator's split of M174, 2026-12-20, D-178). A
+   surge move to an objective, a move ending in objective range, MOBILE granted, the objective consolidation mode, no
+   Fall Back; embarking and disembarking by a rule and the transports' data; action eligibility; a bodyguard list
+   widened; weapon abilities removed and granted, effects on some weapons, a Range modifier, a weapon added by an
+   enhancement, a wound as a Critical Wound; re-rolls of random A, hazard and wound rolls of 1-2; stratagem targeting
+   and a rule's shooting (D-178 section 2: MV1-MV5, TP1-TP2, AC1, AT1, WA1-WA5, RR1, ST1-ST2; 51 texts).
 5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
@@ -1065,7 +1095,9 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed.
 
-The milestone count is an estimate: M171's survey may move texts between milestones, as M157 did.
+The milestone count is an estimate: M171's survey may move texts between milestones, as M157 did. M171's survey
+(D-178) split M174 into M174 and M174b and gave the rows their record milestones; texts per record milestone: M175
+92, M176 91, M177 66, M178 118, M179 139, M180 80, M181 14.
 
 **Done when** (batch 4.3), for Space Marines with the chapters, by the roadmap's "a faction is done when":
 - every datasheet of the twelve catalogues loads (Crucible excepted) and has list building, and every datasheet

@@ -140,14 +140,20 @@ TEST(D175_Survey, EveryRuleOfTheMilestoneIsAppliedInTheReport) {
 TEST(D175_Survey, NothingIsNotAppliedInTheTwoCataloguesButTheCrucibles) {
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::set<std::string> not_applied;
+    std::set<std::string> crucible;
     for (const Json& entry : report.at("catalogues")) {
         const std::string c = entry.at("catalogue").get<std::string>();
         if (!has(c, "/chaos_chaos_space_marines.json") && !has(c, "/tyranids.json")) continue;
         for (const Json& r : entry.at("rules")) {
             if (r.at("status") == "not_applied") not_applied.insert(r.at("key").at("name").get<std::string>());
+            // M171 (D-178): the Crucible's two are out by their records, with their reason.
+            if (r.at("status") == "not_in_play" && r.at("reason") == "D-178: out: Crucible content (D-163 section 4)") {
+                crucible.insert(r.at("key").at("name").get<std::string>());
+            }
         }
     }
-    EXPECT_EQ(not_applied, (std::set<std::string>{"Crucible", "Alpha Warrior"}));
+    EXPECT_EQ(not_applied, std::set<std::string>{});
+    EXPECT_EQ(crucible, (std::set<std::string>{"Crucible", "Alpha Warrior"}));
 }
 
 // ==== The record format (D-175) ====

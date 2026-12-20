@@ -1,0 +1,11 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Crucible",
+    "hash": "fnv1a64:71247241fe740d86"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

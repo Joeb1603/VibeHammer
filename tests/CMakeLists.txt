@@ -122,7 +122,8 @@ add_executable(wh40k_tests
     m144_phase3_fixup_test.cpp
     m152_muster_rules_test.cpp
     m153_client_queries_test.cpp
-    m157_batch42_test.cpp)
+    m157_batch42_test.cpp
+    m171_batch43_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)

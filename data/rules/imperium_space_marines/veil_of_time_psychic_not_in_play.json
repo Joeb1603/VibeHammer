@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "0385-0e03-0eac-d91c",
+    "name": "Veil of Time (Psychic)",
+    "hash": "fnv1a64:f7251192279815e9"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

@@ -4346,13 +4346,24 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     r.reads_used = reads_used(j);
     r.reads_destroyed_unit = reads_destroyed_unit(j);  // M164 (D-170)
     // M167 (D-173): a rule not in play: it acts only in an army of another faction (D-163 section 4), so its record has
-    // no effects, only the army faction it needs.
+    // no effects, only the army faction it needs. M171 (D-178): or Crucible content ("crucible": true), out in every
+    // army.
     if (j.contains("not_in_play")) {
         const Json& n = j.at("not_in_play");
-        only_keys(n, {"army_faction"}, where + " not_in_play");
-        if (!n.contains("army_faction")) fail(where, "D-173: \"not_in_play\" names the army faction it needs");
-        r.not_in_play = text(n, "army_faction", where + " not_in_play");
-        if (r.not_in_play.empty()) fail(where, "D-173: \"not_in_play\" names the army faction it needs");
+        only_keys(n, {"army_faction", "crucible"}, where + " not_in_play");
+        if (n.contains("army_faction") && n.contains("crucible")) {
+            fail(where, "D-178: \"not_in_play\" is an army faction's or the Crucible's, not both");
+        }
+        if (n.contains("crucible")) {
+            if (n.at("crucible") != true) fail(where, "D-178: \"crucible\" is true or omitted");
+            r.crucible = true;
+        } else {
+            if (!n.contains("army_faction")) {
+                fail(where, "D-173: \"not_in_play\" names the army faction it needs (D-178: or \"crucible\": true)");
+            }
+            r.not_in_play = text(n, "army_faction", where + " not_in_play");
+            if (r.not_in_play.empty()) fail(where, "D-173: \"not_in_play\" names the army faction it needs");
+        }
         if (j.contains("effects") || j.contains("army_faction") || j.contains("values") || j.contains("muster") ||
             j.contains("any_army_faction")) {
             fail(where, "D-173: a rule not in play has no effects (\"not_in_play\" alone)");

@@ -20,7 +20,8 @@
 namespace wh40k::core {
 
 // M167 (D-173): NotInPlay ("not_in_play"): a rule that acts only in an army of another faction (D-163 section 4), so it
-// is neither applied nor missing; its reason names the army faction it needs.
+// is neither applied nor missing; its reason names the army faction it needs. M171 (D-178): or Crucible content, out
+// (D-163 section 4), its reason saying so.
 enum class RuleStatus : std::uint8_t { Engine, Record, HandWritten, NotApplied, NotInPlay };
 
 // Whether the rule is applied (by the engine, a record or a hand-written rule).

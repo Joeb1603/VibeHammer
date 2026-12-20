@@ -497,7 +497,15 @@ unchanged (nothing "not applied" in the two catalogues but the Crucible's two), 
 detachments and the soak with army rules on all clean, the reader re-measured against batch 4.2's blocks (`--as-of
 m169`: 16% of Space Marines' rules drafted whole, so still no drafting tool), the bot's slowest decisions found (the
 chooser's turn playouts in reaction windows); it proposes batch 4.3 (Space Marines with the chapters, M171-M183),
-planned from the coordinator's rulings (`PLAN.md`). The
+planned from the coordinator's rulings (`PLAN.md`). M171
+started batch 4.3 with its survey and design (D-178, approved by the coordinator): the 587 rule texts not applied in the
+twelve Space Marines catalogues (the allied Agents of the Imperium and Imperial Knights units' included) and the 22 of
+the 11 datasheets that don't load, read by hand into the new block cases each needs and the milestone that writes its
+record (`docs/dev/coverage/batch43_survey.{md,json}`, `D178_Survey`: the batch's checklist; M174 split into M174 and
+M174b), the case vocabulary M173-M174b build (D-178 section 2), the long tail (M181), the coordinator's five rulings
+(M172 drops BSData's stale Templar Vows and Crusader Squad links and corrects Lemartes' Feel No Pain; options BSData
+leaves out come from Wahapedia), the Crucible's records (`"not_in_play": {"crucible": true}`: not in play in every army,
+"D-178: out: Crucible content"), and GCC 13's `-O3` false positive fixed (the reserves limit by reference). The
 finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1055,7 +1063,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   has_shot trigger, read by `triggered_rules`), and a selected_to_fight trigger of enemy units (`triggered_rules`: the
   enemy unit is the trigger's `about`), and a step's `RecordFrom::Unit` (`measured_unit`, every model of the rule's
   unit). Read a stratagem's cost for a use through `stated_cost`, never its
-  stated CP alone; a rule of another faction's army is `"not_in_play"`, never a record with effects.
+  stated CP alone; a rule of another faction's army is `"not_in_play"`, never a record with effects. M171 (D-178):
+  Crucible content is `"not_in_play": {"crucible": true}` (`RuleRecord::crucible`; its reason in `apply_records`).
 - M168's forms (D-174): `model_feel_no_pain` / `unit_feel_no_pain(state, ...)` (`core/rules/core_abilities.hpp`: a
   granted Feel No Pain, "against psychic attacks" too; read them, never the unit's own abilities alone) and
   `feel_no_pain_of` (`engine/internal.hpp`, passed to the damage steps), `allocation_rules` (an attack_allocated grant before the damage), `RecordBlast`

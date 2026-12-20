@@ -6,8 +6,8 @@
     "engine": 733,
     "record": 1684,
     "hand_written": 52,
-    "not_applied": 7992,
-    "not_in_play": 57,
+    "not_applied": 7874,
+    "not_in_play": 175,
     "stale": 0,
     "not_selectable": 4865,
     "empty_links": 74
@@ -20,8 +20,8 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 7,
-          "not_in_play": 0
+          "not_applied": 6,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
@@ -248,8 +248,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Craftworld Warleader [Crucible]",
             "Skyrunner [Crucible]",
@@ -4040,8 +4040,8 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 7,
-          "not_in_play": 0
+          "not_applied": 6,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
@@ -4223,8 +4223,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Archtormentor [Crucible]",
             "Flesh Crafter [Crucible]"
@@ -37707,15 +37707,15 @@
           "engine": 0,
           "record": 5,
           "hand_written": 1,
-          "not_applied": 8,
-          "not_in_play": 0
+          "not_applied": 7,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 22,
           "hand_written": 1,
-          "not_applied": 73,
-          "not_in_play": 0
+          "not_applied": 72,
+          "not_in_play": 1
         },
         "wargear_ability": {
           "engine": 0,
@@ -37959,8 +37959,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Node Organism [Crucible]",
             "Cult Insurrectionist [Crucible]",
@@ -40137,8 +40137,8 @@
             "name": "Alpha Warrior"
           },
           "name": "Alpha Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Node Organism [Crucible]"
           ]
@@ -40682,8 +40682,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 154,
-          "not_in_play": 0
+          "not_applied": 151,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -44097,8 +44097,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -44111,8 +44111,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -44125,8 +44125,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -44658,8 +44658,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 123,
-          "not_in_play": 0
+          "not_applied": 120,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -47946,8 +47946,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -47960,8 +47960,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -47974,8 +47974,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -48551,8 +48551,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 154,
-          "not_in_play": 0
+          "not_applied": 151,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -52138,8 +52138,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -52152,8 +52152,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -52166,8 +52166,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -52798,8 +52798,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 94,
-          "not_in_play": 0
+          "not_applied": 91,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -54909,8 +54909,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -54923,8 +54923,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -54937,8 +54937,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -54987,8 +54987,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 94,
-          "not_in_play": 0
+          "not_applied": 91,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -56539,8 +56539,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -56553,8 +56553,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -56567,8 +56567,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -57730,15 +57730,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 16,
-          "not_in_play": 0
+          "not_applied": 15,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 160,
-          "not_in_play": 0
+          "not_applied": 157,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -57917,8 +57917,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Front-line Commander [Crucible]",
             "Sentinel Commander [Crucible]",
@@ -61632,8 +61632,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -61646,8 +61646,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -61660,8 +61660,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -62329,15 +62329,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 26,
-          "not_in_play": 0
+          "not_applied": 25,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 205,
-          "not_in_play": 0
+          "not_applied": 199,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -62734,8 +62734,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -65517,8 +65517,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -65531,8 +65531,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -65545,8 +65545,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -66522,8 +66522,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -66536,8 +66536,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -66550,8 +66550,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -67988,15 +67988,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 27,
-          "not_in_play": 0
+          "not_applied": 26,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 200,
-          "not_in_play": 0
+          "not_applied": 194,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -68418,8 +68418,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -71174,8 +71174,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -71188,8 +71188,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -71202,8 +71202,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -72166,8 +72166,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -72180,8 +72180,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -72194,8 +72194,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -73632,15 +73632,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 212,
-          "not_in_play": 0
+          "not_applied": 206,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -74036,8 +74036,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -77008,8 +77008,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -77022,8 +77022,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -77036,8 +77036,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -78013,8 +78013,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -78027,8 +78027,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -78041,8 +78041,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -79479,15 +79479,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 182,
-          "not_in_play": 0
+          "not_applied": 176,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -79861,8 +79861,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -82170,8 +82170,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -82184,8 +82184,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -82198,8 +82198,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -83175,8 +83175,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -83189,8 +83189,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -83203,8 +83203,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -84586,15 +84586,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 13,
-          "not_in_play": 0
+          "not_applied": 12,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 129,
-          "not_in_play": 0
+          "not_applied": 126,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -84701,8 +84701,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of Titan [Crucible]",
             "Venerable Daemon Slayer [Crucible]",
@@ -87707,8 +87707,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -87721,8 +87721,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -87735,8 +87735,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -88316,15 +88316,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 186,
-          "not_in_play": 0
+          "not_applied": 180,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -88888,8 +88888,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -90813,8 +90813,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -90827,8 +90827,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -90841,8 +90841,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -92893,8 +92893,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -92907,8 +92907,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -92921,8 +92921,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -93559,8 +93559,8 @@
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 102,
-          "not_in_play": 0
+          "not_applied": 99,
+          "not_in_play": 3
         },
         "wargear_ability": {
           "engine": 0,
@@ -96240,8 +96240,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -96254,8 +96254,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -96268,8 +96268,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -96805,15 +96805,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 187,
-          "not_in_play": 0
+          "not_applied": 181,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -97191,8 +97191,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -99630,8 +99630,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -99644,8 +99644,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -99658,8 +99658,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -100635,8 +100635,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -100649,8 +100649,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -100663,8 +100663,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -102057,15 +102057,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 186,
-          "not_in_play": 0
+          "not_applied": 180,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -102443,8 +102443,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -104869,8 +104869,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -104883,8 +104883,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -104897,8 +104897,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -105874,8 +105874,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -105888,8 +105888,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -105902,8 +105902,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -107296,15 +107296,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 186,
-          "not_in_play": 0
+          "not_applied": 180,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -107682,8 +107682,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -110118,8 +110118,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -110132,8 +110132,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -110146,8 +110146,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -111110,8 +111110,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -111124,8 +111124,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -111138,8 +111138,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -112532,15 +112532,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 182,
-          "not_in_play": 0
+          "not_applied": 176,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -112914,8 +112914,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -115201,8 +115201,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -115215,8 +115215,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -115229,8 +115229,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -116206,8 +116206,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -116220,8 +116220,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -116234,8 +116234,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -117584,15 +117584,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 27,
-          "not_in_play": 0
+          "not_applied": 26,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 215,
-          "not_in_play": 0
+          "not_applied": 209,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -118019,8 +118019,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -121007,8 +121007,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -121021,8 +121021,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -121035,8 +121035,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -121999,8 +121999,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -122013,8 +122013,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -122027,8 +122027,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -123465,15 +123465,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 26,
-          "not_in_play": 0
+          "not_applied": 25,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 199,
-          "not_in_play": 0
+          "not_applied": 193,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -123873,8 +123873,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -126496,8 +126496,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -126510,8 +126510,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -126524,8 +126524,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -127501,8 +127501,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -127515,8 +127515,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -127529,8 +127529,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -128923,15 +128923,15 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 25,
-          "not_in_play": 0
+          "not_applied": 24,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 12,
           "hand_written": 0,
-          "not_applied": 186,
-          "not_in_play": 0
+          "not_applied": 180,
+          "not_in_play": 6
         },
         "wargear_ability": {
           "engine": 0,
@@ -129309,8 +129309,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]",
             "Librarius Adept [Crucible]",
@@ -131731,8 +131731,8 @@
             "name": "Exemplar Warrior"
           },
           "name": "Exemplar Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Champion of the Chapter [Crucible]"
           ]
@@ -131745,8 +131745,8 @@
             "name": "Veil of Time (Psychic)"
           },
           "name": "Veil of Time (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Librarius Adept [Crucible]"
           ]
@@ -131759,8 +131759,8 @@
             "name": "Wisdom of the Ancients [Aura]"
           },
           "name": "Wisdom of the Ancients [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Venerable Battle-Brother [Crucible]"
           ]
@@ -132736,8 +132736,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Martial Agent [Crucible]"
           ]
@@ -132750,8 +132750,8 @@
             "name": "Your Vigil is Not Yet Ended"
           },
           "name": "Your Vigil is Not Yet Ended",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -132764,8 +132764,8 @@
             "name": "High-handed Authority"
           },
           "name": "High-handed Authority",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Deathwatch Agent [Crucible]"
           ]
@@ -138871,8 +138871,8 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 11,
-          "not_in_play": 0
+          "not_applied": 10,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
@@ -139109,8 +139109,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Hordeboss [Crucible]",
             "Warphead [Crucible]",
@@ -141502,8 +141502,8 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 12,
-          "not_in_play": 0
+          "not_applied": 11,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
@@ -141759,8 +141759,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Shas'nel [Crucible]",
             "Battlesuit Veteran [Crucible]",
@@ -143747,15 +143747,15 @@
           "engine": 0,
           "record": 8,
           "hand_written": 2,
-          "not_applied": 1,
-          "not_in_play": 0
+          "not_applied": 0,
+          "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
           "record": 81,
           "hand_written": 1,
-          "not_applied": 1,
-          "not_in_play": 0
+          "not_applied": 0,
+          "not_in_play": 1
         },
         "wargear_ability": {
           "engine": 0,
@@ -144020,8 +144020,8 @@
             "name": "Crucible"
           },
           "name": "Crucible",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Node Organism [Crucible]"
           ]
@@ -146117,8 +146117,8 @@
             "name": "Alpha Warrior"
           },
           "name": "Alpha Warrior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Node Organism [Crucible]"
           ]
