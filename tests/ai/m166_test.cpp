@@ -162,8 +162,8 @@ TEST(D172_Window, ACommandRerollOfferCountsTheOpponentsIncrease) {
 }
 
 // Fire Overwatch is offered on the Legionaries (a target is listed when some cost can be paid, D-167), but its use
-// without Lord of Chaos's change can't be paid: with `stratagem_discounts` off (the default) the bot's policy's Fire
-// Overwatch is declined, without the fallback; with it on the bot uses it with the change.
+// without Lord of Chaos's change can't be paid: with `stratagem_discounts` off (the default until M169, D-176) the bot's
+// policy's Fire Overwatch is declined, without the fallback; with it on the bot uses it with the change.
 TEST(D172_Bot, AStratagemAffordableOnlyWithACostChangeIsDeclinedWithoutTheFallback) {
     GameState gs = overwatch_window();
     ASSERT_TRUE(window_at(gs, WindowTiming::EndOfPhase, Side::A)) << (gs.pending ? describe(gs, *gs.pending) : "");

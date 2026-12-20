@@ -281,6 +281,18 @@ BoardInteraction::BoardInteraction(const core::GameState& state, std::vector<cor
         actor_ = sn->unit;
         actor_fixed_ = true;
         shot_.emplace(state, sn->unit, core::ShootingType::Snap);
+    } else if (const auto* rs = std::get_if<d::RuleShoot>(&kind)) {
+        // M169 (D-176): a rule's shooting (Guns Blazing, D-175) on the board as Fire Overwatch's: the shooter is fixed,
+        // its plan (the first shooting type the engine offers) only at the rule's one target.
+        for (const core::GameAction& act : legal_) {
+            const auto* t = std::get_if<a::Shoot>(&act);
+            if (t == nullptr || t->unit != rs->unit || !t->shots.empty()) continue;
+            mode_ = Mode::Shoot;
+            actor_ = rs->unit;
+            actor_fixed_ = true;
+            shot_.emplace(state, rs->unit, t->type);
+            break;
+        }
     } else if (const auto* e = std::get_if<d::SelectModelAndEnemy>(&kind)) {
         // D-100 (M98): 15.05 / 15.06's selection: click an enemy unit (optionally a model of the unit first).
         mode_ = Mode::PickEffect;
@@ -439,6 +451,12 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
         case Mode::Shoot: {
             const std::string name = unit_name(state, *actor_);
             const auto choices = shot_->choices();
+            if (actor_fixed_ && shot_->type() != core::ShootingType::Snap) {
+                // M169 (D-176): a rule's shooting (Guns Blazing, D-175) at its one target, which it can decline.
+                if (choices.empty()) return name + " has no weapon that can shoot its rule's target: decline the shooting.";
+                return "Click the rule's target for the " + name + ", then pick a weapon (or Custom... to choose per "
+                       "model), or decline the shooting.";
+            }
             if (actor_fixed_) {  // D-159: Fire Overwatch's snap shooting (15.08, 15.09)
                 if (choices.empty()) return name + " has no target it can snap shoot at: its stratagem ends unused.";
                 return "Fire Overwatch: click a target for the " + name + ", then pick a weapon (or Custom... to "
@@ -862,6 +880,11 @@ std::vector<core::GameAction> BoardInteraction::step_buttons() const {
     if (mode_ == Mode::RemoveModel) return out;  // D-042: a model is clicked, then confirmed
     if (mode_ == Mode::PickEffect) return out;   // D-100: the selection's buttons are effect_buttons
     if (mode_ == Mode::Shoot && actor_fixed_) {
+        // M169 (D-176): a rule's shooting (D-175's RuleShoot) keeps its decline ("can"), whatever its targets.
+        for (const core::GameAction& action : legal_) {
+            if (std::holds_alternative<a::DeclineRuleShooting>(action)) out.push_back(action);
+        }
+        if (!out.empty()) return out;
         // D-159: Fire Overwatch with no target the shooter can reach: the snap Shoot with no shots ends it.
         if (shot_ && shot_->choices().empty()) out.push_back(core::action::Shoot{*actor_, shot_->type(), {}});
         return out;

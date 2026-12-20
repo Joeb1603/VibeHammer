@@ -6,11 +6,16 @@
 #include <string>
 
 #include "core/engine/actions.hpp"
+#include "core/engine/engine.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
 
 [[nodiscard]] std::string action_label(const core::GameState& state, const core::GameAction& action);
+
+// D-097: the label of declining a window that follows no roll: "No stratagem"; M169 (D-176, the user's answer 9 of
+// 2026-12-14): "Decline" when it offers only a rule's use (no stratagem), "Use none" when it offers both.
+[[nodiscard]] std::string window_decline_label(const core::WindowInfo& info);
 
 // D-095 (M94): what a roll is called, as the dice pop-up's cards title it: "Hit rolls", "Charge roll", "Attack dice".
 [[nodiscard]] std::string roll_label(core::RollKind roll);

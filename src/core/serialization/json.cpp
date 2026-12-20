@@ -607,11 +607,16 @@ void check_undeployed(const GameState& v) {
         }
         return;
     }
+    // M169 (D-176): during the battle, the unit a rule is setting up (D-175's place_unit: its SetUpByRule decision)
+    // waits there too, so a game saved or replayed from that decision loads.
+    const bool rule_placing = v.flow.rule_running.has_value() && v.flow.rule_running->placing.has_value();
     if (v.flow.stage != Stage::NotStarted && v.flow.stage != Stage::Deploy &&
         v.flow.stage != Stage::DetermineRoles &&      // M126 (D-128): the roles are determined before deployment
-        v.flow.stage != Stage::SelectSecondaries) {  // M127 (D-129): and the secondary missions
+        v.flow.stage != Stage::SelectSecondaries &&   // M127 (D-129): and the secondary missions
+        !rule_placing) {
         throw DataError("state JSON: D-081: units waiting to be set up (\"undeployed\") are only possible before battle "
-                        "round 1 (stage NotStarted, DetermineRoles, SelectSecondaries or Deploy), not in stage " +
+                        "round 1 (stage NotStarted, DetermineRoles, SelectSecondaries or Deploy) or while a rule sets "
+                        "one up (D-176), not in stage " +
                         std::string(stage_name(v.flow.stage)));
     }
     std::vector<std::uint32_t> unit_ids;

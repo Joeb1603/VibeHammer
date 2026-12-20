@@ -17,6 +17,12 @@
 // move) are not weighed: the playouts' material value can't tell them apart (D-156). Each class of answer reaches the
 // chooser only with its key on (Bot::decide's filter: rule_uses, faction_stratagems, stratagem_discounts; and
 // rule_choices here).
+//
+// M169 (D-176): with the `chooser_turn` key on the playouts last to the end of the turn (the phase's end with it off),
+// so a rule whose payoff comes later in the turn shows it: in them every unit that can shoots (the first shooting type
+// offered, every model's own weapons at the enemy unit most of the unit's weapons reach: PlayoutPolicy), a unit selected
+// to fight fights, and (with `rule_positions` on) a rule's surge move is made by the charge's auto move; moves and
+// charges are not made (positional: Remain Stationary, no charge).
 
 #include <cstddef>
 #include <cstdint>
@@ -35,6 +41,7 @@ inline constexpr double kOncePerBattleShare = 0.05;  // a once-per-battle use's 
 inline constexpr double kChooserMinGain = 0.01;      // how much an answer must beat the policy's own (unit shares)
 inline constexpr std::size_t kMaxChooserAnswers = 6;  // answers weighed beside the policy's
 inline constexpr std::size_t kPlayoutSteps = 400;     // the engine steps of one playout, at most
+inline constexpr std::size_t kTurnPlayoutSteps = 2000;  // M169 (D-176): ... of one to the end of the turn
 inline constexpr int kMaxRuleSamples = 32;
 
 // Whether the decision offers the chooser anything to weigh (cheap: a scan of `legal`, the bot's filtered actions).
@@ -52,13 +59,35 @@ inline constexpr int kMaxRuleSamples = 32;
 // The value of a playout's end for `side` (see the file comment); `vp_rate` is vp_share of the decision's state.
 [[nodiscard]] double playout_value(const core::GameState& state, core::Side side, double vp_rate);
 
+// M169 (D-176): how the playouts play: to the end of the turn (`turn`, else of the phase), and whether a rule's surge
+// move is made in them (`rule_surges`: as the bot's rule_positions key makes it).
+struct PlayoutPolicy {
+    bool turn = false;
+    bool rule_surges = false;
+};
+[[nodiscard]] PlayoutPolicy playout_policy(const MoveWeights& weights);
+
+// M169 (D-176): where a playout to the end of the turn (PlayoutPolicy::turn) that started in battle round `round`'s turn
+// `turn` stops: once the next turn has reached its Movement phase (or any later turn has begun). Every answer's playout
+// then stops at the same point, past the turn's end, the next battle round's start and the next Command phase (its CP,
+// Battle-shock tests and scoring), wherever its own next decision falls: stopping at the first decision past the turn
+// would value one answer before that Command phase and another after it (a once-per-battle rule used now has no window
+// there, so its playout ran on through the scoring).
+[[nodiscard]] bool turn_playout_over(const core::GameState& state, int round, int turn);
+
+// M169 (D-176): the playouts' shooting at a Shoot decision (PlayoutPolicy, the turn's): the first unit, in the engine's
+// listed order, whose first offered shooting type makes a shot the engine takes: every model's own weapons (24.07 kept)
+// at the enemy unit most of its options reach (the lowest id on a tie); nullopt when none shoots (the step ends).
+[[nodiscard]] std::optional<core::action::Shoot> playout_shot(const core::GameState& state,
+                                                             const std::vector<core::GameAction>& legal);
+
 // The mean playout_value of answering `state`'s decision for `side` with `answer` (then `follow`, when the same
 // decision is pending again: the policy's Shoot after a stratagem used at the Shoot step), over `samples` playouts
-// seeded from `seed`; nullopt when the engine refuses the answer.
+// seeded from `seed`, played as `policy` says; nullopt when the engine refuses the answer.
 [[nodiscard]] std::optional<double> simulated_value(const core::GameState& state, core::Side side,
                                                     const core::GameAction& answer,
                                                     const std::optional<core::GameAction>& follow, std::uint64_t seed,
-                                                    int samples);
+                                                    int samples, const PlayoutPolicy& policy = {});
 
 struct RuleChoice {
     core::GameAction action;

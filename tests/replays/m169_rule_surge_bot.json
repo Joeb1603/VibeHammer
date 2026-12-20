@@ -1,0 +1,2314 @@
+{
+  "description": "M169 (D-176): a battle with army rules on, the stock lists' records off and a test-only Blood Surge (d166_blood_surge) on side B's Termagants, from its surge move offered once side A's Legionaries have shot them (the state embedded; dice seed 169): the bot at the default weights plays both sides to the end of battle round 1. The Termagants make the rule's surge move (rule_positions), which the M168b bot declined. Replaying it needs only the engine.",
+  "expect": {
+    "battle_round": 2,
+    "models": [
+      {
+        "model": 1,
+        "unit": 1,
+        "wounds_remaining": 2,
+        "x_mm": 522.25,
+        "y_mm": 376.1499938964844
+      },
+      {
+        "model": 2,
+        "unit": 1,
+        "wounds_remaining": 2,
+        "x_mm": 566.9500122070313,
+        "y_mm": 376.1499938964844
+      },
+      {
+        "model": 3,
+        "unit": 1,
+        "wounds_remaining": 2,
+        "x_mm": 611.6500244140625,
+        "y_mm": 376.1499938964844
+      },
+      {
+        "model": 4,
+        "unit": 1,
+        "wounds_remaining": 2,
+        "x_mm": 656.3499755859375,
+        "y_mm": 376.1499938964844
+      },
+      {
+        "model": 5,
+        "unit": 1,
+        "wounds_remaining": 2,
+        "x_mm": 701.0499877929688,
+        "y_mm": 376.1499938964844
+      },
+      {
+        "model": 8,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 612.4673461914063,
+        "y_mm": 838.9869384765625
+      },
+      {
+        "model": 9,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 670.4356079101563,
+        "y_mm": 837.0675048828125
+      },
+      {
+        "model": 11,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 525.5150146484375,
+        "y_mm": 841.8660888671875
+      },
+      {
+        "model": 12,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 554.4991455078125,
+        "y_mm": 840.9063720703125
+      },
+      {
+        "model": 13,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 583.4832153320313,
+        "y_mm": 839.9466552734375
+      },
+      {
+        "model": 14,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 641.4514770507813,
+        "y_mm": 838.0272216796875
+      },
+      {
+        "model": 15,
+        "unit": 2,
+        "wounds_remaining": 1,
+        "x_mm": 699.419677734375,
+        "y_mm": 836.1077880859375
+      }
+    ],
+    "result": null,
+    "stage": "MoveUnits"
+  },
+  "format": 8,
+  "initial": {
+    "state": {
+      "army_rules": {
+        "A": {
+          "army_faction": "Heretic Astartes",
+          "rules": [
+            {
+              "hash": "fnv1a64:d7b233688334a9a9",
+              "key": {
+                "kind": "army_rule",
+                "name": "Dark Pacts"
+              },
+              "name": "Dark Pacts",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Legionaries",
+                "Chaos Lord",
+                "Chaos Terminator Squad",
+                "Havocs"
+              ]
+            },
+            {
+              "hash": "fnv1a64:53c6f4845da5f110",
+              "key": {
+                "kind": "army_rule",
+                "name": "Lord of Chaos"
+              },
+              "name": "Lord of Chaos",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Chaos Lord"
+              ]
+            },
+            {
+              "hash": "fnv1a64:09815609791dc5b2",
+              "key": {
+                "id": "6f2f-8cf6-20e7-4c4c",
+                "kind": "detachment_rule",
+                "name": "Focus of Hatred"
+              },
+              "name": "Focus of Hatred",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:16b6a47f2a2757f2",
+              "key": {
+                "id": "e027-6e15-ddbd-194c",
+                "kind": "detachment_rule",
+                "name": "Empyric Wellspring"
+              },
+              "name": "Empyric Wellspring",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:ac6ed6021066ec51",
+              "key": {
+                "id": "000008961006",
+                "kind": "stratagem",
+                "name": "LET THE GALAXY BURN"
+              },
+              "name": "LET THE GALAXY BURN",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:5d7fd40ae9ec3f76",
+              "key": {
+                "id": "000008961003",
+                "kind": "stratagem",
+                "name": "CONTEMPTUOUS DISREGARD"
+              },
+              "name": "CONTEMPTUOUS DISREGARD",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:39c227905bdaf2dd",
+              "key": {
+                "id": "000008961004",
+                "kind": "stratagem",
+                "name": "BRINGERS OF DESPAIR"
+              },
+              "name": "BRINGERS OF DESPAIR",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:164d310525825bd9",
+              "key": {
+                "id": "000008961002",
+                "kind": "stratagem",
+                "name": "ENDLESS IRE"
+              },
+              "name": "ENDLESS IRE",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:3dd8c55c2eb66c6f",
+              "key": {
+                "id": "000008961007",
+                "kind": "stratagem",
+                "name": "MILLENNIA OF EXPERIENCE"
+              },
+              "name": "MILLENNIA OF EXPERIENCE",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:a7f3415d4ea7a536",
+              "key": {
+                "id": "000008961005",
+                "kind": "stratagem",
+                "name": "BLACK CRUSADE"
+              },
+              "name": "BLACK CRUSADE",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:54ecd3465cacaf7b",
+              "key": {
+                "id": "000010152002",
+                "kind": "stratagem",
+                "name": "INFERNAL VIGOUR"
+              },
+              "name": "INFERNAL VIGOUR",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:06c9c37f9e2c0e55",
+              "key": {
+                "id": "000010152003",
+                "kind": "stratagem",
+                "name": "FLESHY CURSE"
+              },
+              "name": "FLESHY CURSE",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:04e2f0c9baffb5d0",
+              "key": {
+                "id": "000010152004",
+                "kind": "stratagem",
+                "name": "WREATHED IN WARPFLAME"
+              },
+              "name": "WREATHED IN WARPFLAME",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:69384164dcab7c88",
+              "key": {
+                "id": "615-e6bf-cfd2-9384",
+                "kind": "datasheet_ability",
+                "name": "Veterans of the Long War"
+              },
+              "name": "Veterans of the Long War",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Legionaries"
+              ]
+            },
+            {
+              "hash": "fnv1a64:879d2a18fc7573e1",
+              "key": {
+                "kind": "core_ability",
+                "name": "Leader"
+              },
+              "name": "Leader",
+              "reason": "core ability (24.22)",
+              "status": "engine",
+              "units": [
+                "Chaos Lord"
+              ]
+            },
+            {
+              "hash": "fnv1a64:2d329099e6600365",
+              "key": {
+                "id": "e496-5a54-4cb2-4fc1",
+                "kind": "datasheet_ability",
+                "name": "Chance for Glory"
+              },
+              "name": "Chance for Glory",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Chaos Lord"
+              ]
+            },
+            {
+              "hash": "fnv1a64:5f129c861662314c",
+              "key": {
+                "id": "203d-c50f-a438-4982",
+                "kind": "datasheet_ability",
+                "name": "Despoilers"
+              },
+              "name": "Despoilers",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Chaos Terminator Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:ed55a5745dd4127e",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deep Strike"
+              },
+              "name": "Deep Strike",
+              "reason": "core ability (24.09)",
+              "status": "engine",
+              "units": [
+                "Chaos Terminator Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:96de689f81a7e185",
+              "key": {
+                "id": "946c-d784-c8be-f21",
+                "kind": "datasheet_ability",
+                "name": "Stabilisation Talons"
+              },
+              "name": "Stabilisation Talons",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Havocs"
+              ]
+            }
+          ]
+        },
+        "B": {
+          "army_faction": "Tyranids",
+          "rules": [
+            {
+              "hash": "fnv1a64:10076350f76eb3ca",
+              "key": {
+                "kind": "army_rule",
+                "name": "Synapse"
+              },
+              "name": "Synapse",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Termagants",
+                "Genestealers",
+                "Screamer-killer",
+                "Tyrant Guard",
+                "Hive Tyrant",
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:aa5fcf58cf7def6a",
+              "key": {
+                "kind": "army_rule",
+                "name": "Shadow in the Warp"
+              },
+              "name": "Shadow in the Warp",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:3c21cc81774eeede",
+              "key": {
+                "kind": "army_rule",
+                "name": "Will of the Hive Mind"
+              },
+              "name": "Will of the Hive Mind",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:e3c0e6b0b69aaa0e",
+              "key": {
+                "id": "9faa-bec0-9a4e-901e",
+                "kind": "detachment_rule",
+                "name": "Hyper Adaptions"
+              },
+              "name": "Hyper Adaptions",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:24e4eeda4dc198e5",
+              "key": {
+                "id": "1897-c22c-9597-12b1",
+                "kind": "detachment_rule",
+                "name": "Sustained Hits"
+              },
+              "name": "Sustained Hits",
+              "reason": "a core weapon ability's text (24)",
+              "status": "engine"
+            },
+            {
+              "hash": "fnv1a64:2592f01d35e9f740",
+              "key": {
+                "id": "d1d1-611e-5191-1095",
+                "kind": "detachment_rule",
+                "name": "Lethal Hits"
+              },
+              "name": "Lethal Hits",
+              "reason": "a core weapon ability's text (24)",
+              "status": "engine"
+            },
+            {
+              "hash": "fnv1a64:13d9bd98f0aeeded",
+              "key": {
+                "id": "9143-31ae-e0a6-6007",
+                "kind": "detachment_rule",
+                "name": "Precision"
+              },
+              "name": "Precision",
+              "reason": "a core weapon ability's text (24)",
+              "status": "engine"
+            },
+            {
+              "hash": "fnv1a64:978ecab3ecb84a6a",
+              "key": {
+                "id": "000008349003",
+                "kind": "stratagem",
+                "name": "ADRENAL SURGE"
+              },
+              "name": "ADRENAL SURGE",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:6609b522075115f6",
+              "key": {
+                "id": "000008349002",
+                "kind": "stratagem",
+                "name": "RAPID REGENERATION"
+              },
+              "name": "RAPID REGENERATION",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:056afaacd5509f50",
+              "key": {
+                "id": "000008349004",
+                "kind": "stratagem",
+                "name": "DEATH FRENZY"
+              },
+              "name": "DEATH FRENZY",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:2e343e08f2ec4779",
+              "key": {
+                "id": "000008349005",
+                "kind": "stratagem",
+                "name": "OVERRUN"
+              },
+              "name": "OVERRUN",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:4b51b6931448d9ce",
+              "key": {
+                "id": "000008349006",
+                "kind": "stratagem",
+                "name": "PREDATORY IMPERATIVE"
+              },
+              "name": "PREDATORY IMPERATIVE",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:963945e6744d6263",
+              "key": {
+                "id": "000008349007",
+                "kind": "stratagem",
+                "name": "ENDLESS SWARM"
+              },
+              "name": "ENDLESS SWARM",
+              "reason": "D-147: no record yet",
+              "status": "not_applied"
+            },
+            {
+              "hash": "fnv1a64:06c755f650397407",
+              "key": {
+                "id": "359c-db2c-681a-8d62",
+                "kind": "datasheet_ability",
+                "name": "Skulking Horrors"
+              },
+              "name": "Skulking Horrors",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Termagants"
+              ]
+            },
+            {
+              "hash": "fnv1a64:af04bdd4b7e62cc1",
+              "key": {
+                "id": "853e-48b8-4cc5-3704",
+                "kind": "datasheet_ability",
+                "name": "Vanguard Predator"
+              },
+              "name": "Vanguard Predator",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Genestealers"
+              ]
+            },
+            {
+              "hash": "fnv1a64:69b469da60863699",
+              "key": {
+                "kind": "core_ability",
+                "name": "Scouts 8\""
+              },
+              "name": "Scouts 8\"",
+              "reason": "core ability (24.31)",
+              "status": "engine",
+              "units": [
+                "Genestealers"
+              ]
+            },
+            {
+              "hash": "fnv1a64:ba2fb1ae3eb1421c",
+              "key": {
+                "id": "8e53-d4a-a69f-e71d",
+                "kind": "datasheet_ability",
+                "name": "Death Scream"
+              },
+              "name": "Death Scream",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Screamer-killer"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise 1"
+              },
+              "name": "Deadly Demise 1",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Screamer-killer"
+              ]
+            },
+            {
+              "hash": "fnv1a64:2e9b3c229e10b7f1",
+              "key": {
+                "id": "1645-5407-92c8-1441",
+                "kind": "datasheet_ability",
+                "name": "Guardian Organism"
+              },
+              "name": "Guardian Organism",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Tyrant Guard"
+              ]
+            },
+            {
+              "hash": "fnv1a64:45937a5c62ed0210",
+              "key": {
+                "id": "3e96-8098-3401-77af",
+                "kind": "datasheet_ability",
+                "name": "Onslaught (Aura, Psychic)"
+              },
+              "name": "Onslaught (Aura, Psychic)",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:aca8cb9eaa936110",
+              "key": {
+                "kind": "core_ability",
+                "name": "Leader"
+              },
+              "name": "Leader",
+              "reason": "core ability (24.22)",
+              "status": "engine",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise D3"
+              },
+              "name": "Deadly Demise D3",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:00069553daefe4ae",
+              "key": {
+                "id": "1705-379b-330d-36d4",
+                "kind": "datasheet_ability",
+                "name": "Resilient Organism"
+              },
+              "name": "Resilient Organism",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:bf58137c98eff88d",
+              "key": {
+                "id": "1705-379b-330d-36d4",
+                "kind": "datasheet_ability",
+                "name": "Damaged: 1-5 Wounds Remaining"
+              },
+              "name": "Damaged: 1-5 Wounds Remaining",
+              "reason": "D-147: no record yet",
+              "status": "not_applied",
+              "units": [
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise D6"
+              },
+              "name": "Deadly Demise D6",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:d166000000000012",
+              "key": {
+                "id": "d166-test-0012",
+                "kind": "datasheet_ability",
+                "name": "Blood Surge"
+              },
+              "name": "d166_blood_surge",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Termagants"
+              ]
+            }
+          ]
+        },
+        "attachments": [
+          {
+            "models": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "record": 0,
+            "side": "B",
+            "unit": 2
+          }
+        ],
+        "records": [
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "surge": {
+                      "distance": "D6",
+                      "if": "model_destroyed"
+                    }
+                  }
+                ],
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "d166-test-0012",
+              "hash": "fnv1a64:d166000000000012",
+              "kind": "datasheet_ability",
+              "name": "Blood Surge"
+            }
+          }
+        ]
+      },
+      "battle_rounds": 5,
+      "battlefield": {
+        "depth_mm": 1117.5999755859375,
+        "width_mm": 1524.0
+      },
+      "command_points": [
+        1,
+        1
+      ],
+      "dice": {
+        "position": 0,
+        "seed": 169
+      },
+      "first_turn": "A",
+      "flow": {
+        "activation": null,
+        "attack": null,
+        "battle_round": 1,
+        "charge": null,
+        "fight": null,
+        "fight_sequence": null,
+        "forced_fights": [],
+        "move": null,
+        "stage": "Shoot",
+        "step_done": [
+          false,
+          false
+        ],
+        "surges": [
+          {
+            "record": {
+              "block": 0,
+              "effect": 0,
+              "record": 0
+            },
+            "rule": 0,
+            "unit": 2
+          }
+        ],
+        "turn_in_round": 0
+      },
+      "pending": {
+        "kind": "SurgeMove",
+        "side": "B",
+        "unit": 2
+      },
+      "result": null,
+      "scenario_name": "M146 test battle",
+      "sides": [
+        {
+          "deployment_zone": {
+            "depth_mm": 304.79998779296875,
+            "edge": "south"
+          },
+          "name": "Chaos Space Marines"
+        },
+        {
+          "deployment_zone": {
+            "depth_mm": 304.79998779296875,
+            "edge": "north"
+          },
+          "name": "Tyranids"
+        }
+      ],
+      "units": [
+        {
+          "abilities": [
+            {
+              "name": "Veterans of the Long War",
+              "text": "Each time a model in this unit targets an enemy unit with a melee attack, re-roll a Wound roll of 1. If that enemy unit is within range of an objective marker, you can re-roll the Wound roll instead."
+            },
+            {
+              "name": "Dark Pacts",
+              "text": "If your Army Faction is ^^**Heretic Astartes**^^, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of the Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:\n■ [LETHAL HITS]\n■ [SUSTAINED HITS 1]"
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Heretic Astartes"
+          ],
+          "id": 1,
+          "keywords": [
+            "Infantry",
+            "Battleline",
+            "Chaos",
+            "Grenades"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 1,
+              "position": {
+                "x": 522.25,
+                "y": 376.1499938964844,
+                "z": 0.0
+              },
+              "type_name": "Aspiring Champion",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 2,
+              "position": {
+                "x": 566.9500122070313,
+                "y": 376.1499938964844,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 3,
+              "position": {
+                "x": 611.6500244140625,
+                "y": 376.1499938964844,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 4,
+              "position": {
+                "x": 656.3499755859375,
+                "y": 376.1499938964844,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            },
+            {
+              "base": {
+                "diameter_mm": 32.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 6,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 3,
+                "T": 5,
+                "W": 2
+              },
+              "id": 5,
+              "position": {
+                "x": 701.0499877929688,
+                "y": 376.1499938964844,
+                "z": 0.0
+              },
+              "type_name": "Legionary w/ boltgun",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Boltgun",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Boltgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 2
+            }
+          ],
+          "name": "Legionaries",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": true,
+            "selected_to_shoot": true
+          },
+          "side": "A",
+          "starting_strength": 5,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Skulking Horrors",
+              "text": "In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to D6\"."
+            },
+            {
+              "name": "Synapse",
+              "text": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Tyranids"
+          ],
+          "id": 2,
+          "keywords": [
+            "Battleline",
+            "Infantry",
+            "Great Devourer",
+            "Endless Multitude"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 8,
+              "position": {
+                "x": 604.6500244140625,
+                "y": 762.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 9,
+              "position": {
+                "x": 645.8499755859375,
+                "y": 762.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 10,
+              "position": {
+                "x": 687.0499877929688,
+                "y": 762.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 11,
+              "position": {
+                "x": 522.25,
+                "y": 803.2000122070313,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 12,
+              "position": {
+                "x": 563.4500122070313,
+                "y": 803.2000122070313,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 13,
+              "position": {
+                "x": 604.6500244140625,
+                "y": 803.2000122070313,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 14,
+              "position": {
+                "x": 645.8499755859375,
+                "y": 803.2000122070313,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 15,
+              "position": {
+                "x": 687.0499877929688,
+                "y": 803.2000122070313,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            }
+          ],
+          "name": "Termagants",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false,
+            "targeted": true
+          },
+          "side": "B",
+          "starting_strength": 10,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "action": {
+        "kind": "StartSurgeMove",
+        "target": 1,
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Surge",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 8,
+        "path": [
+          {
+            "x": 606.4927368164063,
+            "y": 660.4266967773438,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 9,
+        "path": [
+          {
+            "x": 648.6134643554688,
+            "y": 660.4476318359375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 10,
+        "path": [
+          {
+            "x": 690.7335815429688,
+            "y": 660.476806640625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 11,
+        "path": [
+          {
+            "x": 520.1648559570313,
+            "y": 701.6314086914063,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 12,
+        "path": [
+          {
+            "x": 564.2825927734375,
+            "y": 701.6134033203125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 13,
+        "path": [
+          {
+            "x": 606.3150024414063,
+            "y": 701.6236572265625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 14,
+        "path": [
+          {
+            "x": 648.3470458984375,
+            "y": 701.6406860351563,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 15,
+        "path": [
+          {
+            "x": 690.3786010742188,
+            "y": 701.66455078125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndShootStep"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclareCharge",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Charge",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndChargeStep"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "Advance",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Advance",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 15,
+        "path": [
+          {
+            "x": 699.419677734375,
+            "y": 836.1077880859375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 14,
+        "path": [
+          {
+            "x": 641.4514770507813,
+            "y": 838.0272216796875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 13,
+        "path": [
+          {
+            "x": 583.4832153320313,
+            "y": 839.9466552734375,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 12,
+        "path": [
+          {
+            "x": 554.4991455078125,
+            "y": 840.9063720703125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 11,
+        "path": [
+          {
+            "x": 525.5150146484375,
+            "y": 841.8660888671875,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 10,
+        "path": [
+          {
+            "x": 728.40380859375,
+            "y": 835.1480712890625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 9,
+        "path": [
+          {
+            "x": 670.4356079101563,
+            "y": 837.0675048828125,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ProposeModelMove",
+        "model": 8,
+        "path": [
+          {
+            "x": 612.4673461914063,
+            "y": 838.9869384765625,
+            "z": 0.0
+          }
+        ]
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "CommitUnitMove"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "UseStratagem",
+        "stratagem": "FireOverwatch",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 1,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 2
+          },
+          {
+            "model": 2,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 0
+          },
+          {
+            "model": 3,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 0
+          },
+          {
+            "model": 4,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 0
+          },
+          {
+            "model": 5,
+            "profile_index": 0,
+            "target": 2,
+            "weapon_index": 0
+          }
+        ],
+        "type": "Snap",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          10,
+          15,
+          9,
+          14,
+          8,
+          13,
+          12,
+          11
+        ],
+        "target": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 8,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          },
+          {
+            "model": 9,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          },
+          {
+            "model": 11,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          },
+          {
+            "model": 12,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          },
+          {
+            "model": 13,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          },
+          {
+            "model": 14,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          },
+          {
+            "model": 15,
+            "profile_index": 0,
+            "target": 1,
+            "weapon_index": 0
+          }
+        ],
+        "type": "Assault",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "die": 0,
+        "kind": "UseStratagem",
+        "stratagem": "CommandReroll",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndShootStep"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndChargeStep"
+      },
+      "side": "B"
+    }
+  ]
+}

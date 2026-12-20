@@ -198,7 +198,8 @@ TEST(M149_Picks, AFactionStratagemsWindowHasItsHeadlineHintAndAButtonPerUse) {
     EXPECT_FALSE(picks.offers_core());
     EXPECT_EQ(picks.headline(), "Use ENDLESS SWARM, Shadow in the Warp? (15.01)");  // and the moment's triggered rule
     EXPECT_EQ(picks.hint().rfind("You have 1 CP. ENDLESS SWARM (1CP). WHEN: ", 0), 0u) << picks.hint();
-    EXPECT_EQ(picks.decline_label(), "No stratagem");
+    // M169 (D-176 section 1, the user's answer 9): a window offering a stratagem and a rule's use declines with "Use none".
+    EXPECT_EQ(picks.decline_label(), "Use none");
     const std::vector<ReactionChoice> reactions = picks.reactions(gs);
     ASSERT_FALSE(reactions.empty());
     const UnitId gants = unit_with(const_cast<GameState&>(gs), Side::B, "Termagants").id;

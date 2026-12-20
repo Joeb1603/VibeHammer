@@ -151,6 +151,20 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   fallbacks); decision time p95 18-42 ms per run, max 1.8 s. The bot with every core stratagem key off has its windows
   declined by its session as before (`BotConfig::plays_stratagems` is unchanged), so these keys act in windows only for
   a bot with a core key on, as the default bot.
+  M169 (D-176) adds `chooser_turn` and `rule_positions` (0 or 1 each): `chooser_turn` makes the chooser's playouts last
+  to the end of the turn and through the next Command phase (stopping at the next turn's Movement phase), every unit
+  shooting in them, so a rule whose payoff comes later in the turn shows it; `rule_positions` answers D-175's decisions
+  (a rule's set-up scored as an ingress arrival, a rule's marker farthest from the enemy, a rule's surge move made).
+  Each changes nothing in a game without army rules. Measured as M154's keys (each off alone against the full set of
+  seven, 400 games; `rule_positions` on random Chaos Space Marines against Tyranids rosters at Incursion, the rest on
+  the stock lists): `chooser_turn` 199-201 (-2), `stratagem_discounts` 203-197 (+6), `rule_choices` 201-199 (+2),
+  `rule_positions` 195-205 (-10). The stock lists are too lopsided for 400 games to tell much (the Tyranids win 93-96 of
+  100), so the user's priority (D-162) decides: a key that makes the bot play more of its rules is on unless clearly
+  worse (20 games down in 400), any other keeps D-092's rule. `chooser_turn` 1 (six traced games: 183 rule uses against
+  159, Black Crusade 12 times against none), `stratagem_discounts` 1 (137 stratagems used against 116), `rule_choices`
+  0, `rule_positions` 1. 1,598 of the 1,600 games finished clean (the other two are one game, where the bot's movement
+  code reset a Fall Back with Desperate Escape, D-018, and made it again; the key never came up in it). The turn horizon
+  about doubles the bots' thinking at Strike Force (p95 0.7 s against 0.33 s, max 9.5 s against 5.5 s; D-176 section 6).
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a
@@ -636,3 +650,24 @@ fallbacks, Guns Blazing's shooting aimed by the Shooting phase's plan at another
 the same and the fallbacks are gone. Decision time: p95 465 and 365 ms (the M168 binary 494 and 399 ms), max 14.2 s and
 24.2 s (11.5 s and 10.2 s); the slowest decisions in the pack games' traces are the movement planner's (a Normal move of
 a large Tyranid unit, 25 s), not a rule's answer.
+
+M169 (D-176) changes play with army rules on at its defaults on purpose (`chooser_turn`, `rule_positions` and
+`stratagem_discounts` on). The proof that nothing else changed: the thirteen runs at 40 games and the matrix at 75
+(army rules off) identical, line for line, to the M168b binary (595 of 595 games), and the seven army-rules runs with
+`--weights chooser_turn=0,rule_positions=0,stratagem_discounts=0` identical too (315 of 315 games, the `state` hash
+included). The seven army-rules runs are re-recorded at the M169 defaults (Release, `--per-game 1`; the hash is `grep
+'^game' | sha256sum`'s first 16 hex digits); from M169 on the M169 binary is the reference for all seven, the M156
+binary stays it for the rest:
+
+| Run | Result at the M169 defaults |
+|---|---|
+| ar_stockA | 40 finished, A 1 B 39, 0; p95 92.3 ms, max 1321 ms; `d871962b013c006d` |
+| ar_stockB | 40 finished, A 2 B 38, 0; p95 83.3 ms, max 1784 ms; `f8cd599752f7715e` |
+| ar_random_auto | 40 finished, A 8 B 32, 0; p95 10.5 ms, max 418 ms; `b98659a7ac2d5ecb` |
+| ar_random_hand | 40 finished, A 8 B 32, 0; p95 10.4 ms, max 629 ms; `234c989734321417` |
+| ar_random_terrain_auto | 40 finished, A 13 B 27, 0; p95 15.3 ms, max 490 ms; `59bd3629aaafa096` |
+| ar_random_terrain_hand | 40 finished, A 11 B 29, 0; p95 15.6 ms, max 399 ms; `ebea63e92ae89f6c` |
+| ar_matrix | 75 finished, A 7 B 68, 0; p95 144.1 ms, max 3712 ms; `97bbc4d85989326c` |
+
+Every stock-list and matrix game changes; 4-6 of the 40 random-army games a run change, with the same winners. To
+compare a later binary with a binary older than M169, run it with the same three keys 0.

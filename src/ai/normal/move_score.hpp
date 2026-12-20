@@ -242,12 +242,27 @@ struct MoveWeights {
     // `rule_samples` (1 or more): the chooser's playouts per answer (common random numbers across the answers).
     // Measured head-to-head on the stock Incursion lists with army rules on (D-156, D-092's keep rule, 400 games each):
     // army_rule_odds +36, rule_uses +30, faction_stratagems +32 (on); stratagem_discounts +0, rule_choices +0 (off).
+    // M169 (D-176 section 6) re-measured the last two with the turn horizon: stratagem_discounts +6 (on, by the user's
+    // priority: the bot uses about a fifth more stratagems with it), rule_choices +2 (off, D-092).
     double army_rule_odds = 1.0;
     double rule_uses = 1.0;
     double faction_stratagems = 1.0;
-    double stratagem_discounts = 0.0;
+    double stratagem_discounts = 1.0;
     double rule_choices = 0.0;
     double rule_samples = 8.0;
+    // M169 (D-176), 0 or 1 each; like M154's, each changes nothing in a game without army rules.
+    // - `chooser_turn`: the chooser's playouts (normal/rule_chooser.hpp) last to the end of the turn and through the
+    //   next Command phase, not the phase: every unit that can shoots in them (each at the enemy unit most of its
+    //   weapons can reach), and a rule's surge move is made (with `rule_positions` on), so a rule whose payoff comes
+    //   later in the turn (Black Crusade at the start of the Movement phase, a choice at the start of the battle round)
+    //   shows it.
+    // - `rule_positions`: the army rules' positional answers (normal/rule_positions.hpp): a rule's set-up scored as an
+    //   ingress move's arrival, a rule's marker farthest from the enemy, a rule's surge move made; at 0 the engine's
+    //   proposals and no surge move, as M168b.
+    // Measured with army rules on (D-176 section 6), and on by the user's priority (a bot that plays its army's rules,
+    // D-162): neither measured clearly worse.
+    double chooser_turn = 1.0;
+    double rule_positions = 1.0;
     // M156 (playtest item 6: the bot played to survive; measured in D-162), 0 or more each.
     // - `purpose`: a unit the army plan gives no group and no area set (and that the M83 lone approach skips, its closest
     //   enemy unit outreaching it) still heads somewhere: x the turns saved towards the closer, in turns, of its closest

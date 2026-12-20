@@ -11,9 +11,14 @@
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/state/objectives.hpp"
+#include "core/state/queries.hpp"
 #include "core/state/stratagems.hpp"
+#include "auto_charge_move.hpp"
 #include "fallback.hpp"
+#include "normal/fight.hpp"
+#include "normal/rule_positions.hpp"
 #include "normal/value.hpp"
+#include "shot_plan.hpp"
 #include "simulator.hpp"
 #include "state_hash.hpp"
 #include "unit_style.hpp"
@@ -81,8 +86,10 @@ std::optional<GameAction> first_of(const std::vector<GameAction>& legal) {
 }
 
 // The playouts' answer to a decision: a roll made, a window declined, a unit selected to fight fights, a model returned
-// is returned (the first listed set-up); otherwise the fallback's preferred answer (D-054), else the first legal one.
-std::optional<GameAction> playout_answer(const GameState& s) {
+// is returned (the first listed set-up); M169 (D-176): to the end of the turn, a unit shoots (playout_shot), and with
+// the rule's surges a rule's surge move is started; otherwise the fallback's preferred answer (D-054), else the first
+// legal one.
+std::optional<GameAction> playout_answer(const GameState& s, const PlayoutPolicy& policy) {
     const core::DecisionKind& k = s.pending->kind;
     if (const auto* r = std::get_if<core::decision::RollDice>(&k)) return core::action::RollDice{r->roll, r->unit};
     if (std::holds_alternative<core::decision::UseStratagems>(k)) return core::action::DeclineStratagems{};
@@ -93,6 +100,24 @@ std::optional<GameAction> playout_answer(const GameState& s) {
     if (std::holds_alternative<core::decision::ReturnModel>(k)) {
         if (auto r = first_of<core::action::ReturnModel>(legal)) return r;
     }
+    if (policy.turn && std::holds_alternative<core::decision::Shoot>(k)) {
+        if (auto shot = playout_shot(s, legal)) return GameAction{std::move(*shot)};
+    }
+    if (policy.rule_surges && rule_surge_offered(s)) {
+        // As decide_surge_move (normal/flying.cpp): an offer whose move didn't stand (its roll standing, D-005) and a
+        // unit out of coherency (03.03) make no surge move; restarting one would reset it again and again until the
+        // playout's step cap, short of the turn's end.
+        const auto& d = std::get<core::decision::SurgeMove>(k);
+        const core::Unit* u = s.find_unit(d.unit);
+        const bool retry = s.flow.surges.front().distance_in.has_value();
+        const bool coherent = u != nullptr && [&] {
+            const core::CoherencyResult c = core::unit_coherency(*u);
+            return c.isolated.empty() && c.too_far.empty();
+        }();
+        if (!retry && coherent) {
+            if (auto start = first_of<core::action::StartSurgeMove>(legal)) return start;
+        }
+    }
     if (auto p = preferred_answer(s, legal)) return p;
     for (const GameAction& a : legal) {
         if (!core::is_template(a)) return a;
@@ -100,11 +125,18 @@ std::optional<GameAction> playout_answer(const GameState& s) {
     return std::nullopt;
 }
 
-// One playout from `origin`: the answer (and `follow`) with the answer's dice, then the rest of the phase with the
-// playout's dice (the same for every answer: common random numbers). Its value, or nullopt when the answer is refused.
+// M169 (D-176): a surge move just started (no model moved yet), as the bot makes it with its rule_positions key on.
+bool surge_move_to_make(const GameState& s) {
+    return std::holds_alternative<core::decision::MoveModels>(s.pending->kind) && s.flow.move &&
+           s.flow.move->type == core::MoveType::Surge && s.flow.move->paths.empty();
+}
+
+// One playout from `origin`: the answer (and `follow`) with the answer's dice, then the rest of the phase (M169, D-176:
+// or of the turn and the next turn's Command phase, turn_playout_over) with the playout's dice (the same for every
+// answer: common random numbers). Its value, or nullopt when the answer is refused.
 std::optional<double> run_playout(Simulator& sim, const GameState& origin, core::Side side, const GameAction& answer,
                                   const std::optional<GameAction>& follow, std::uint64_t answer_seed,
-                                  std::uint64_t play_seed, double vp_rate) {
+                                  std::uint64_t play_seed, double vp_rate, const PlayoutPolicy& policy) {
     sim.reset(origin, play_seed);
     core::DiceState answer_dice{answer_seed, 0};
     core::SeededDice dice(answer_dice);
@@ -119,11 +151,31 @@ std::optional<double> run_playout(Simulator& sim, const GameState& origin, core:
     const core::Phase phase = core::phase_of(origin.flow.stage);
     const int round = origin.flow.battle_round;
     const int turn = origin.flow.turn_in_round;
-    for (std::size_t n = 0; n < kPlayoutSteps; ++n) {
+    const std::size_t steps = policy.turn ? kTurnPlayoutSteps : kPlayoutSteps;
+    std::optional<core::UnitId> surged;  // M169 (D-176): the auto move is made once per surge move
+    for (std::size_t n = 0; n < steps; ++n) {
         const GameState& s = sim.state();
         if (!s.pending || s.result) break;
-        if (s.flow.battle_round != round || s.flow.turn_in_round != turn || core::phase_of(s.flow.stage) != phase) break;
-        const std::optional<GameAction> a = playout_answer(s);
+        if (policy.turn) {
+            if (turn_playout_over(s, round, turn)) break;
+        } else if (s.flow.battle_round != round || s.flow.turn_in_round != turn ||
+                   core::phase_of(s.flow.stage) != phase) {
+            break;
+        }
+        if (policy.rule_surges && surge_move_to_make(s) && surged != s.flow.move->unit) {
+            // M169 (D-176): the surge move by the charge's auto move (D-056), as the bot's continue_charge_move; the
+            // commit (or reset) is then the fallback's.
+            surged = s.flow.move->unit;
+            const core::Side mover = s.pending->side;
+            const client::AutoChargeMove am = client::auto_charge_move(move_origin(s));
+            if (am.ok()) {
+                for (const GameAction& m : am.moves) {
+                    if (!sim.step(mover, m).ok()) break;
+                }
+            }
+            continue;
+        }
+        const std::optional<GameAction> a = playout_answer(s, policy);
         if (!a || !sim.step(s.pending->side, *a).ok()) break;
     }
     return playout_value(sim.state(), side, vp_rate);
@@ -160,6 +212,48 @@ double limit_cost(const GameState& state, const GameAction& a) {
 }
 
 }  // namespace
+
+bool turn_playout_over(const GameState& s, int round, int turn) {
+    const int at = s.flow.battle_round * 2 + s.flow.turn_in_round;
+    const int from = round * 2 + turn;
+    if (at <= from) return false;
+    if (at > from + 1) return true;
+    return s.flow.stage >= core::Stage::StartOfMovementPhase && s.flow.stage <= core::Stage::EndOfBattleRound;
+}
+
+PlayoutPolicy playout_policy(const MoveWeights& weights) {
+    return PlayoutPolicy{weights.chooser_turn > 0.0, weights.rule_positions > 0.0};
+}
+
+std::optional<core::action::Shoot> playout_shot(const GameState& state, const std::vector<GameAction>& legal) {
+    if (!state.pending) return std::nullopt;
+    std::vector<core::UnitId> tried;
+    for (const GameAction& a : legal) {
+        const auto* t = std::get_if<core::action::Shoot>(&a);
+        if (t == nullptr || !t->shots.empty()) continue;  // the Shoot templates: a unit and a shooting type
+        if (std::find(tried.begin(), tried.end(), t->unit) != tried.end()) continue;  // its first offered type only
+        tried.push_back(t->unit);
+        if (state.find_unit(t->unit) == nullptr) continue;
+        const client::ShotPlan plan(state, t->unit, t->type);
+        // The enemy unit most of the unit's options reach (the lowest id on a tie: options come in a fixed order).
+        std::vector<std::pair<core::UnitId, int>> counts;
+        for (const client::ShotOption& o : plan.options()) {
+            auto it = std::find_if(counts.begin(), counts.end(),
+                                   [&o](const auto& c) { return c.first == o.declaration.target; });
+            if (it == counts.end()) it = counts.insert(counts.end(), {o.declaration.target, 0});
+            ++it->second;
+        }
+        std::optional<std::pair<core::UnitId, int>> best;
+        for (const auto& c : counts) {
+            if (!best || c.second > best->second || (c.second == best->second && c.first < best->first)) best = c;
+        }
+        if (!best) continue;
+        core::action::Shoot shot = plan.every_weapon_at(best->first);
+        if (shot.shots.empty()) continue;
+        if (core::validate_action(state, state.pending->side, GameAction{shot}).ok()) return shot;
+    }
+    return std::nullopt;
+}
 
 bool chooser_applies(const GameState& state, const std::vector<GameAction>& legal, const MoveWeights& weights) {
     if (!state.pending) return false;
@@ -262,7 +356,8 @@ double playout_value(const GameState& state, core::Side side, double vp_rate) {
 }
 
 std::optional<double> simulated_value(const GameState& state, core::Side side, const GameAction& answer,
-                                      const std::optional<GameAction>& follow, std::uint64_t seed, int samples) {
+                                      const std::optional<GameAction>& follow, std::uint64_t seed, int samples,
+                                      const PlayoutPolicy& policy) {
     if (!state.pending) return std::nullopt;
     const double vp_rate = vp_share(state);
     Simulator sim(state, seed);
@@ -270,7 +365,7 @@ std::optional<double> simulated_value(const GameState& state, core::Side side, c
     for (int i = 0; i < samples; ++i) {
         const auto n = static_cast<std::uint64_t>(i);
         const std::optional<double> v = run_playout(sim, state, side, answer, follow, mix(seed, n, 0x616e73ull),
-                                                    mix(seed, n, 0x706c6179ull), vp_rate);
+                                                    mix(seed, n, 0x706c6179ull), vp_rate, policy);
         if (!v) return std::nullopt;
         total += *v;
     }
@@ -289,11 +384,12 @@ std::optional<RuleChoice> choose_rule_answer(const GameState& state, core::Side 
     if (!std::holds_alternative<core::decision::UseStratagems>(state.pending->kind) && !is_choice_kind(state.pending->kind)) {
         follow = policy;
     }
-    const std::optional<double> stay = simulated_value(state, side, policy, std::nullopt, base, samples);
+    const PlayoutPolicy play = playout_policy(weights);  // M169 (D-176)
+    const std::optional<double> stay = simulated_value(state, side, policy, std::nullopt, base, samples, play);
     if (!stay) return std::nullopt;  // the policy's answer is refused: Bot::decide falls back
     std::optional<RuleChoice> best;
     for (const GameAction& a : answers) {
-        const std::optional<double> v = simulated_value(state, side, a, follow, base, samples);
+        const std::optional<double> v = simulated_value(state, side, a, follow, base, samples, play);
         if (!v) continue;
         const double gain = *v - limit_cost(state, a) - *stay;
         if (gain > kChooserMinGain && (!best || gain > best->gain)) {

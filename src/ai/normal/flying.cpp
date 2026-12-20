@@ -6,6 +6,7 @@
 #include <variant>
 
 #include "core/state/queries.hpp"
+#include "normal/rule_positions.hpp"
 #include "simulator.hpp"
 #include "unit_style.hpp"
 
@@ -47,7 +48,9 @@ std::optional<PolicyResult> decide_surge_move(const core::GameState& state, cons
     if (d == nullptr) return std::nullopt;
     const std::string who = client::unit_display_name(state, d->unit);
     const core::GameAction decline = core::action::DeclineSurgeMove{d->unit};
-    if (!(weights.surge > 0.0)) return single(decline, who + ": no surge move (21.01; the bot's surge key is 0)");
+    // M169 (D-176): a rule's surge move (an army rule's record, D-166 / D-174) is made with the rule_positions key on.
+    const bool rule_surge = rule_surge_offered(state) && weights.rule_positions > 0.0;
+    if (!(weights.surge > 0.0) && !rule_surge) return single(decline, who + ": no surge move (21.01; the bot's surge key is 0)");
     const bool retry = !state.flow.surges.empty() && state.flow.surges.front().distance_in.has_value();
     if (retry) return single(decline, who + ": no surge move: its move didn't stand, and its roll stands (D-005)");
     // 03.03: a unit out of coherency (after its casualties) would have to end the move in coherency: no move stands.

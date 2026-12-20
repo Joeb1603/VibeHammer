@@ -483,8 +483,16 @@ decision, Merciless Pursuit), attacks cancelled or dropped, an arrival denied, t
 quarters (Siege Shield) and the Fortifications' hand-written rules, a stratagem once per battle, a WHEN's battle rounds,
 a source's `"also_hashes"`; the inventory adds the datasheets a record places to the side's list, so their rules are in
 play; the Pink and Blue Horrors' missing model types come from the corrections table (kind `add_model_types`); nothing
-is "not applied" in the two catalogues but the Crucible's two; saves and replays keep format 8. The finished milestones
-are in `docs/plan_archive.md`.
+is "not applied" in the two catalogues but the Crucible's two; saves and replays keep format 8. M169 made the client and
+the bot for batch 4.2 (D-176): every record shipped and test-only worded without raw JSON (`M169_Cards`), a rule's
+shooting offered only at its target on the board, the two slips of the user's answer 9 fixed (a window offering only a
+rule declines with "Decline"; a loaded save's melee pre-roll card says "fighting", army rules off too), the bot's
+answers to D-175's decisions behind `rule_positions` (a rule's set-up scored as an ingress arrival, a marker farthest
+from the enemy, a rule's surge move made) and the chooser's playouts to the end of the turn behind `chooser_turn` (they
+shoot, `playout_shot`, and stop at the next turn's Movement phase, `turn_playout_over`), both on by the user's priority
+(D-162) with `stratagem_discounts` (`rule_choices` stays off), the loop guard reading rule uses, and a game saved at a
+rule's set-up decision loads; saves and replays keep format 8. The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1075,6 +1083,16 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `added_datasheets` (`core/data/rules_inventory.cpp`); attachments changed in play rewrite their unit's grants
   (`rewrite_unit_grants`, `core/data/record_attachments.hpp`). A new rule that adds or sets up a unit or a model is one of these steps, never
   code keyed on a rule's name.
+- The client and the bot for batch 4.2 (M169, D-176): `window_decline_label` (`client_2d/logic/action_text.hpp`), the
+  records' handles in words (`name_words`, `range_words` in `stratagem_picks.cpp`; `M169_Cards` sweeps every record
+  file), `ShotPlan` restricted to a `RuleShoot`'s target and `every_weapon_at`; in the bot `normal/rule_positions.hpp`
+  (`decide_rule_set_up`, `decide_place_marker`, `rule_surge_offered`, behind `MoveWeights::rule_positions`) and the
+  chooser's `PlayoutPolicy` (`playout_policy`, `playout_shot`, `turn_playout_over`, `kTurnPlayoutSteps`, behind
+  `chooser_turn`), and the loop guard's `loop_guard_hash` (`bot.cpp`: rule uses and effects, which `state_hash` doesn't
+  read; `state_hash` seeds the decisions and stays as it was); core's
+  `propose_set_up_near` also scans for a unit a rule is placing, and the state JSON takes a unit a rule is setting up;
+  `tests/support/long_tail_fixtures.hpp` stops a game at each of D-175's decisions. A new positional decision of a rule
+  gets its answer there, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

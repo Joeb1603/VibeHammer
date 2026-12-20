@@ -42,7 +42,16 @@ ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::Shootin
         }
         if (!u.models.empty() && ranged_weapon_names(m) != ranged_weapon_names(u.models.front())) mixed_ = true;
     }
+    // M169 (D-176): a rule's shooting (Guns Blazing, decision::RuleShoot) makes every attack at the rule's one target
+    // (D-175), so the plan offers only that unit.
+    std::optional<core::UnitId> only;
+    if (base.pending) {
+        if (const auto* r = std::get_if<core::decision::RuleShoot>(&base.pending->kind); r != nullptr && r->unit == unit) {
+            only = r->target;
+        }
+    }
     for (const core::ShotDeclaration& d : core::shot_options(state, u, type)) {
+        if (only && d.target != *only) continue;
         const core::Model& m = *std::find_if(u.models.begin(), u.models.end(),
                                              [&](const core::Model& x) { return x.id == d.model; });
         const core::Weapon& w = m.weapons[d.weapon_index];
@@ -168,6 +177,14 @@ core::action::Shoot ShotPlan::expand() const {
     core::action::Shoot a{unit_, type_, {}, firing_deck_};
     for (const core::ModelId m : models_) {
         for (const core::ShotDeclaration& d : declarations_for(m)) a.shots.push_back(d);
+    }
+    return a;
+}
+
+core::action::Shoot ShotPlan::every_weapon_at(core::UnitId target) const {
+    core::action::Shoot a{unit_, type_, {}, firing_deck_};
+    for (const core::ModelId m : models_) {
+        for (const core::ShotDeclaration& d : own_weapons(m, target)) a.shots.push_back(d);
     }
     return a;
 }

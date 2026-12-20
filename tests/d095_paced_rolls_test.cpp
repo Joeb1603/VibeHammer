@@ -684,8 +684,8 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
     // M163 (D-169): m163_chaos_cult.json (Chosen for Glory); M164 (D-170): m164_unholy_bloodshed.json (a Dark Pact and
     // Unholy Bloodshed, each a UseRule); M165 (D-171): m165_swarming_masses.json (Swarming Masses); M168 (D-174):
     // m168_malign_sacrifice.json (Malign Sacrifice, a UseRule); M168b (D-175): m168b_seed_spore_mines.json (Seed Spore
-    // Mines, a UseRule).
-    EXPECT_EQ(with_stratagems, 13);
+    // Mines, a UseRule); M169 (D-176): m169_rule_surge_bot.json (the bot's own stratagems and rules in its round).
+    EXPECT_EQ(with_stratagems, 14);
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 

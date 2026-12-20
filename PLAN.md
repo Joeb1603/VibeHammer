@@ -889,8 +889,82 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
      fetch tool's tests and the data regenerated; the coverage report regenerated with nothing "not applied" in the two
      catalogues but the Crucible; with army rules off every game byte for byte as before (the identity set); the bot
      measured with army rules on; a replay where play changes; the full `ctest`.
-13. **M169: the client and the bot** (xhigh). Words for every new block case, the new positional decisions, the
-    chooser's turn horizon and re-measuring the off keys (answer 7), and the two wording slips (answer 9).
+   - Results: 32 records (18 Chaos Space Marines texts, Split as the Blue and the Pink Horrors' two; 14 Tyranid ones),
+     each tested as `AR_<Rule>` (`tests/m168b_records_test.cpp`) and worded by the client (`M168b_Cards`), the new forms
+     played in `tests/m168b_engine_test.cpp`, the bot's answers in `tests/ai/m168b_test.cpp`. New forms (D-175 section
+     2, `core/engine/long_tail.cpp`): a unit added to the army or set up by a rule (`place_unit`, the `SetUpByRule`
+     decision, the templates built with the game, the inventory's added datasheets), markers (`place_marker`, the
+     `PlaceMarker` decision, `GameState::markers`), Floating Death's detonation, Split's models, Chirurgeon's model set
+     back up (`RollDice{SetBackUp}`), Horrors are Pink's datasheet switch, Falsehood's Leader attached in play, Soul
+     Link's abilities lent, Guns Blazing's shooting (the `RuleShoot` decision) and Merciless Pursuit's charge out of
+     phase, attacks cancelled or dropped, an arrival denied, the enemy units a move passed over, Siege Shield's close
+     quarters, the Fortifications' hand-written rules and a stratagem once per battle. The Pink and Blue Horrors' Blue
+     and Brimstone Horror profiles from the corrections table (kind `add_model_types`, Wahapedia's datasheets 000002584
+     and 000002583; `D175_AddedModelTypes`), the data regenerated. The coverage report: 1,684 rules by records (1,632
+     before), 52 hand-written; nothing "not applied" in the two catalogues but the Crucible and the Alpha Warrior
+     (`D175_Survey`). A replay of Seed Spore Mines (`tests/replays/m168b_seed_spore_mines.json`); every older replay
+     byte for byte. The self-review and the full test run found seven bugs, each fixed with a test (D-175 section 9: a
+     rule's D3 mortal wounds skipped, a rule's set-up refused, a rule's shooting against 10.02, Command Re-roll on a
+     surge move's distance, Mortal Thralls' shooting type and [ONE SHOT], Screaming Descent through a `deny_set_up`
+     aura, the grants of abilities lent, switched or added in play). Codex's seven review rounds (D-175 sections 10-16):
+     the first found five gaps (Split's models within Engagement Range, Soul Link on its bearer's own unit, Aerial
+     Seeding after Rapid Ingress, Guns Blazing when its target was destroyed, Fortification's exception), the second
+     five (Catalytic Biofortification before [DEVASTATING WOUNDS], Malign Cover over the attacking unit, a Tunnel Marker
+     near a rule's set-up, Falsehood only from Reserves, Synaptic Goading's objective marker), the third four (Siege
+     Shield against an engaged MONSTER, Formless Horror and re-targeted attacks, Aerial Seeding with automatic
+     deployment, the rule charge's state), the fourth five (Guns Blazing's one target, Formless Horror in melee, a
+     rule's set-up by hand in the client, Chirurgeon's D6 before the end of the phase's rules, Tunnel Marker areas in the
+     set-up scan), the fifth three (a unit set up from Reserves making no other move, Mortal Thralls' visibility, a
+     Tunnel Marker placed by hand), the sixth three (Aerial Seeding's exemption from the 50% in the battle's and the
+     list's checks, the surge state round-tripped, the markers drawn on the board), and the seventh asked for the rest
+     of the new state round-tripped (added; no code changed); each fixed and tested. The full `ctest`: 4,113 tests green
+     (Linux, GCC Debug; more round-trip tests since). The identity set: all 21 runs line for line as the M168 binary's
+     (595 games with army rules off, 315 with army rules on, the `state` hashes included). The bot with army rules on
+     (Release arena, Strike Force): the stock lists, 4 games, the Tyranids won all 4; 20 random rosters of the two
+     factions (10 on the house mission, 10 on the pack), 4-6 and 3-7; every game clean (no rejected, reverted or fallback
+     answer); the measurement found Guns Blazing's shooting aimed at another unit by the Shooting phase's plan, fixed by
+     the rule's preferred answer (`M168b_Bot`). The Windows build refused the event parser's 128-deep if-else chain
+     (C1061): split in two.
+13. **M169: the client and the bot** (xhigh; batch mode, no plan mode). ✅ Done: D-176. Words for every new block case, the new
+    positional decisions, the chooser's turn horizon and re-measuring the off keys (answer 7), and the two wording slips
+    (answer 9). The user's priority since the playtest holds: a bot that plays its army's rules and makes a fun game
+    over a statistically stronger one (D-162).
+   - Acceptance: every record shipped (`data/rules/**`) and every test-only record (`tests/data/rules/`) worded on its
+     card without raw JSON or a raw key (`M169_Cards`, over the whole vocabulary of M158-M168b); the new positional
+     decisions answered by a human in the client (a rule's set-up, a marker, a rule's shooting at its one target, a
+     rule's surge and charge; a model set back up is placed by the engine) and weighed by the bot where it has a choice;
+     the chooser's playouts to the end of the turn (a key, measured), then `stratagem_discounts` and `rule_choices`
+     re-measured with army rules on; the two slips fixed (a window offering only rules declines with a plain label, a
+     loaded save's melee pre-roll card says "fight"), the off view changing by those words only; with army rules off
+     every game byte for byte as before (the identity set) but those words; the army-rules identity set re-recorded
+     where play changes; a replay where play changes; the full `ctest`.
+   - - Results: the client words all 726 record files (612 shipped, 114 test-only) without raw JSON (`M169_Cards`: a
+     handle reads with spaces, an aura's range given as a record value reads as the value); the two slips fixed (a
+     window offering only rules declines with "Decline", one offering both with "Use none"; a loaded save's melee card
+     reads the attack flow and says "fighting", army rules off too); a rule's shooting opens the shooting editor on its
+     unit with only its target and a Decline button; a game saved at a rule's set-up now loads (the state JSON took no
+     unit waiting to be set up during the battle). The bot (`normal/rule_positions.hpp`, key `rule_positions`): a rule's
+     set-up scored as an ingress arrival over the engine's proposal and a scan towards each enemy unit and objective, a
+     marker farthest from the enemy, a rule's surge move made; a rule's charge was already the charge planner's. The
+     chooser's turn horizon (`chooser_turn`): playouts to the next turn's Movement phase, every unit shooting in them
+     (`playout_shot`). Measured (D-176 section 6; each key off alone against the full set, 400 games, 1,598 clean, the
+     other two one game's reset by the bot's movement code, D-018): `chooser_turn` 199-201, `stratagem_discounts`
+     203-197, `rule_choices` 201-199 on the stock lists, `rule_positions` 195-205 on random Chaos Space Marines and
+     Tyranids rosters; by the user's priority (D-162) a key that makes the bot play more of its rules is on unless
+     clearly worse: `chooser_turn` on (six traced games: 183 rule uses against 159, Black Crusade 12 times against
+     none), `stratagem_discounts` on (137 stratagems against 116), `rule_choices` off (D-092), `rule_positions` on
+     (Spore Mines set up and surge moves made); the turn horizon about doubles the bots' thinking at Strike Force (p95
+     0.7 s, max 9.5 s). The measurement found two faults, fixed before the numbers above (D-176 section 10): turn
+     playouts stopped at different points past the turn (one answer valued after the next Command phase's scoring), and
+     the loop guard took two rules used in a row for a loop (its hash read no rule use). The self-review found four (a
+     playout's surge restarted until its step cap, a rule's shooting with no Decline button and Fire Overwatch's hint,
+     two tests); the full test run found the marker rings drawn with trigonometry (D-054's constant table now) and
+     Skulking Horrors now taken by the default bot (the old test pinned to the M168b bot, `without_m169()`). The
+     identity set: all 21 runs line for line as the M168b binary's (595 games with army rules off; 315 with army rules
+     on and `chooser_turn=0,rule_positions=0,stratagem_discounts=0`); the seven army-rules runs re-recorded at the new
+     defaults (`docs/dev/bot_arena.md`). A replay of the bot making a rule's surge move, which the M168b bot declines
+     (`tests/replays/m169_rule_surge_bot.json`); every older replay byte for byte. The full `ctest`: 4,163 of 4,163
+     passed (106 disabled regeneration and seed-search tests not run).
 14. **M170: the review** (high). Coverage, soaks, the reader re-measured, and batch 4.3 (Space Marines, the next faction
     in the user's order) proposed.
 

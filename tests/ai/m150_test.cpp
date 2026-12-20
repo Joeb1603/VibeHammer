@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bot.hpp"
+#include "bot_configs.hpp"
 #include "core/engine/engine.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
@@ -70,7 +71,10 @@ std::vector<GameEvent> paced(GameState& gs, const GameAction& a) {
 
 }  // namespace
 
-TEST(M150_Bot, ItDeclinesSkulkingHorrorsMove) {
+namespace {
+
+// Side A's Legionaries end a Normal move 12" from the Termagants, and Skulking Horrors' window opens for side B.
+GameState skulking_horrors_window() {
     GameState gs = build(with_stock_rules(small_battle({legionaries()}, {termagants()})));
     Unit& gants = unit_with(gs, Side::B, "Termagants");
     Unit& legion = unit_with(gs, Side::A, "Aspiring Champion");
@@ -85,12 +89,40 @@ TEST(M150_Bot, ItDeclinesSkulkingHorrorsMove) {
     for (const Model& m : gs.find_unit(lid)->models) to.emplace_back(m.id, Position{m.position.x, m.position.y + in(5.0f), 0});
     for (const auto& [id, p] : to) paced(gs, action::ProposeModelMove{id, {p}});
     paced(gs, action::CommitUnitMove{});
+    return gs;
+}
+
+}  // namespace
+
+TEST(M150_Bot, ItDeclinesSkulkingHorrorsMove) {
+    // The M168b bot: its playouts end with the phase (D-156), before the Legionaries shoot, so the move only spends the
+    // use. M169's turn horizon takes it (D176_TurnHorizon below).
+    const GameState gs = skulking_horrors_window();
     ASSERT_TRUE(window_pending(gs)) << describe(gs, *gs.pending);
     ASSERT_EQ(gs.pending->side, Side::B);
-    wh40k::ai::Bot bot;
+    wh40k::ai::Bot bot(without_m169());
     const wh40k::ai::BotChoice c = bot.decide(gs, Side::B);
     ASSERT_FALSE(c.stopped) << c.reason;
     EXPECT_TRUE(std::holds_alternative<action::DeclineStratagems>(c.action)) << c.reason;
+}
+
+TEST(D176_TurnHorizon, TheBotMakesSkulkingHorrorsMoveBeforeTheLegionariesShoot) {
+    // M169 (D-176 section 5): with the playouts to the end of the turn the Legionaries' shooting is in them, and the
+    // Termagants' move before it shows its worth: the default bot uses the rule.
+    const GameState gs = skulking_horrors_window();
+    ASSERT_TRUE(window_pending(gs)) << describe(gs, *gs.pending);
+    wh40k::ai::Bot bot;
+    const wh40k::ai::BotChoice c = bot.decide(gs, Side::B);
+    ASSERT_FALSE(c.stopped) << c.reason;
+    const auto* use = std::get_if<action::UseRule>(&c.action);
+    ASSERT_NE(use, nullptr) << c.reason;
+    EXPECT_TRUE(validate_action(gs, Side::B, c.action).ok()) << c.reason;
+    EXPECT_NE(c.reason.find("Chooser: Skulking Horrors"), std::string::npos) << c.reason;
+    // Only the turn horizon changes the answer: with chooser_turn 0 alone the bot declines.
+    wh40k::ai::BotConfig phase_only;
+    phase_only.move.chooser_turn = 0.0;
+    const wh40k::ai::BotChoice p = wh40k::ai::Bot(phase_only).decide(gs, Side::B);
+    EXPECT_TRUE(std::holds_alternative<action::DeclineStratagems>(p.action)) << p.reason;
 }
 
 TEST(M150_Bot, ItStopsRedeployingAtAlienCunning) {

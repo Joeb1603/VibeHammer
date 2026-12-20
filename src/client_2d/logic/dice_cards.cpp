@@ -866,10 +866,14 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         c.attacker = f.attacker;
         // M153 (D-155): with army rules on, a game loaded mid-attack (no log of its declarations) still names the
         // records' modifiers: the flow's own selections and context.
-        if (c.selections.empty() && core::records_in_play(state)) {
+        // M169 (D-176, the user's answer 9 of 2026-12-14): a game loaded mid-attack has no log of its declarations, so
+        // the flow says whether the attacks are a fight: "fighting", not "shooting" (the log would say), with army rules
+        // off too.
+        const bool unlogged = c.selections.empty();
+        if (unlogged) c.melee = f.context.type == core::AttackType::Fighting;
+        if (unlogged && core::records_in_play(state)) {
             c.selections = f.selections;
             c.context = f.context;
-            c.melee = f.context.type == core::AttackType::Fighting;  // "fighting", not "shooting" (the log would say)
         }
         if (f.rolling) c.batch = f.rolling->batch;
         if (f.current) c.batch = f.current->batch;
