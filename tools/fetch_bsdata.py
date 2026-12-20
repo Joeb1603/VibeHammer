@@ -1915,9 +1915,6 @@ class ListReader:
             self.fail(u.name, f"size brackets {points} don't fit {comp_min}-{comp_max} models")
         if self.unread:
             return None
-        for mt in self.model_types:
-            if mt["name"] in self.min_changes:
-                mt["min"] = self.min_changes[mt["name"]]   # M172 (D-179): read_pools' lowered minimums
         out = {"points": points}
         if surcharge:
             out["copy_surcharge"] = surcharge
@@ -2114,8 +2111,8 @@ class ListReader:
                 conds = m.get("conditions", [])
                 value = float(m.get("value", -1))
                 where = f"{self.unit.name}/{k.name}"
-                if value == 0 and not conds and c.get("type") == "max":
-                    self.dropped.add(k.id)
+                if value == 0 and not conds and c.get("type") == "max" and k.type != "model":
+                    self.dropped.add(k.id)   # a model type is not dropped here (its modifier stays unread)
                 elif value == 0 and len(conds) == 1 and conds[0].get("field") == "selections" and \
                         float(conds[0].get("value", 0)) == 1 and conds[0].get("type") in ("atLeast", "lessThan") and \
                         self.find_lnode(conds[0].get("childId")) is not None:
@@ -2123,9 +2120,12 @@ class ListReader:
                     gone = other if conds[0]["type"] == "atLeast" else k
                     if gone.type == "model":
                         continue
-                    self.dropped.add(gone.id)
-                    print(f"note: D-079: '{where}': '{gone.name}' not offered (an exclusion read strictly, D-179)",
-                          file=sys.stderr)
+                    if gone is not k and k.id in self.dropped:
+                        pass   # this entry is not offered (its mirror's exclusion dropped it): its own never applies
+                    else:
+                        self.dropped.add(gone.id)
+                        print(f"note: D-079: '{where}': '{gone.name}' not offered (an exclusion read strictly, "
+                              "D-179)", file=sys.stderr)
                 elif len(conds) == 1 and conds[0].get("type") == "atLeast" and \
                         (self.idx.by_id.get(conds[0].get("childId")) or {}).get("type") == "upgrade" and \
                         self.find_lnode(conds[0].get("childId")) is None and \
@@ -2871,6 +2871,10 @@ def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: 
         print(f"warning: D-079: '{unit.get('name')}': no list_building written (unrecognised data above)",
               file=sys.stderr)
         return None
+    for mt in model_types:
+        if mt["name"] in reader.min_changes:
+            # M172 (D-179): read_pools' lowered minimums, only with the list_building they belong to (its pool limits)
+            mt["min"] = reader.min_changes[mt["name"]]
     for w in lb["wargear"]:
         for s in w["slots"]:
             for o in s["options"]:

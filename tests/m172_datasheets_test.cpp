@@ -205,6 +205,16 @@ TEST(D179_ListBuilding, TheLoaderRefusesMalformedWargear) {
         s.at("options").push_back(Json{{"name", "Banner"}, {"weapons", Json::array()}, {"wargear", {"Banner"}}});
     }
     EXPECT_TRUE(has(load_error(twin), "give the same weapons")) << load_error(twin);
+    // Across the slots too: another slot's option that gives no weapon would fit the same loadout as the shield.
+    Json across = j;
+    Json& across_slots = across.at("list_building").at("wargear").at(0).at("slots");
+    const auto other_slot = std::find_if(across_slots.begin(), across_slots.end(), [](const Json& s) {
+        return std::none_of(s.at("options").begin(), s.at("options").end(),
+                            [](const Json& o) { return o.at("name") == "Storm Shield"; });
+    });
+    ASSERT_NE(other_slot, across_slots.end());
+    other_slot->at("options").push_back(Json{{"name", "None"}, {"weapons", Json::array()}});
+    EXPECT_TRUE(has(load_error(across), "give the same weapons")) << load_error(across);
 }
 
 TEST(D179_ListBuilding, AUnitLimitCountsTheModelsOfSeveralModelTypes) {
