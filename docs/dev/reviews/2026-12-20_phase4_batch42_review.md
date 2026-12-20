@@ -41,7 +41,7 @@ Batch 4.2's "Done when", item by item:
 - **With army rules on, a bot-against-bot game with each detachment runs to the end clean:** yes, all 27 (section 2).
   `PLAN.md` says 26; the catalogues offer 27 (Chaos Space Marines 17, Tyranids 10; batch 4.1's review left one of the
   two done out of its count).
-- **The soak with army rules on stays clean for every faction:** XX (section 2).
+- **The soak with army rules on stays clean for every faction:** yes: 108 of 108 rows clean, every game on the house mission and the pack clean (section 2).
 - **With army rules off every game plays byte for byte as before; the army-rules identity set re-recorded where play
   changes by design:** yes, by each milestone (M158-M168b: the thirteen runs and the matrix identical line for line,
   and the seven army-rules runs identical with the `state` hash; M169 re-recorded the seven at its defaults,
@@ -88,7 +88,7 @@ milestone (D-177 section 1).
     Soulforge and Prey on the Weak are optional and weren't used. Random rosters under restrictive detachments are
     small: seed 11's Dread Talons and Murdertalon Raiders army at 2,000 points was two Obliterators and a Dark Commune
     (legal: `army_problems` is empty; the detachments' unit limits leave little to draw), a 183-step game.
-- **The soak with army rules on** (`--soak 1 --games 3 --army-rules 1`, Strike Force): XX
+- **The soak with army rules on** (`--soak 1 --games 3 --army-rules 1`, Strike Force): 108 faction rows (36 factions, 3 rosters each), 108 drawn, 108 clean; house mission 108 of 108 games clean, mission pack 108 of 108; 0 rosters with legality unverified; 4 datasheet rows left out for Phase 4 (unreadable Feel No Pain instances, D-144).
 - **The decision times:** section 4.
 
 ## 3. The coverage numbers
