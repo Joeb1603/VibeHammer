@@ -10483,7 +10483,6 @@
       },
       "notes": [
         "note: D-079: 'Krieg Command Squad/Bolt pistol': 'Plasma pistol' not offered (an exclusion read strictly, D-179)",
-        "note: D-079: 'Krieg Command Squad/Plasma pistol': 'Bolt pistol' not offered (an exclusion read strictly, D-179)",
         "warning: D-079: 'Krieg Command Squad/Veteran Guardsman w/ Chainsword': the slots don't cover the weapon options exactly",
         "warning: D-079: Krieg Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLea",
         "warning: D-079: 'Krieg Command Squad': no list_building written (unrecognised data above)"
