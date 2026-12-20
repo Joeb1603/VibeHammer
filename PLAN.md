@@ -1110,11 +1110,13 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      `M173_ArmyBuilder`; the code review's two fixes (an extra selection ends with its rule's models; a bodyguard gains
      its leader's `"leads"` abilities in a custom battle's scenario) and Codex's five (a doctrine read at any depth of a
      doctrine block's filters refused; another friendly unit's use read with the trigger's own facts; a selection that
-     leads grants set-up abilities alone, to every part of the unit it leads; no W in a doctrine). No shipped record changes, so the coverage reports
-     regenerate unchanged (10,671 rules: 733 by the engine, 1,684 by records, 8,007 not applied, 195 not in play). The
-     identity set: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the
-     M172 binary (595 of 595 games); the seven army-rules runs: pending. The full `ctest` (Release, GCC 13): 4,205 of 4,205 (106 disabled
-     regeneration and seed-search tests not run).
+     leads grants set-up abilities alone, to every part of the unit it leads; no W in a doctrine). No shipped record
+     changes, so the coverage reports regenerate unchanged (10,671 rules: 733 by the engine, 1,684 by records, 8,007 not
+     applied, 195 not in play). The identity set: the thirteen runs at 40 games and the matrix at 75 (army rules off)
+     identical, line for line, to the M172 binary (595 of 595 games), and the seven army-rules runs (315 games) too, the
+     `state` hash included (`ar_matrix` still `97bbc4d85989326c`); the arena binary was built before the review's fixes,
+     which reach only forms no shipped record uses (a parse refusal, `"leads"`, another friendly unit's use). The full
+     `ctest` (Release, GCC 13): 4,205 of 4,205 (106 disabled regeneration and seed-search tests not run).
 4. **M174: psychic levels, tokens, terrain and the other conditions** (xhigh). Librarius' levels and the psychic roll,
    the Teleport Homer token set up at the start of the battle, the terrain-area, entrenched and "not set up this turn"
    conditions, hidden as a condition and after shooting, an objective's state, S against T, this turn's events, small
