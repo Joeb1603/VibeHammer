@@ -364,6 +364,13 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
         }
         ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
         const std::vector<const MusterRule*> allies = ally_rules(c);  // M152 (D-154)
+        // M173 (D-180, AS1, AS2): the detachments' "cannot_include" and "allies" parts.
+        const std::vector<MusterPart> parts = [&] {
+            ArmyList with = list;
+            with.roster = roster;
+            return roster_muster_parts(faction, with);
+        }();
+        std::map<const RecordMuster*, int> allied_points;  // each "allies" part's units' points so far
         std::map<std::string, int> copies;  // by file: the points of later copies (unit_points)
         std::map<std::string, int> named;   // by datasheet name: 25.03's unit limit
         int points = 0;
@@ -397,6 +404,15 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             if (!unit) return false;
             const int cost = unit_points(ds, *unit, copies[file]);
             if (points + cost > points_limit || !category_ok(ds, cost)) return false;
+            if (inclusion_problem(parts, ds)) return false;  // M173 (D-180, AS1)
+            for (const MusterPart& p : parts) {
+                // AS2: within the allies' points (enhancements are drawn later, within them too), and the Warlord's unit
+                // (the first drawn) none of theirs with "not_warlord".
+                const RecordMusterAllies* a = p.muster->allies ? &*p.muster->allies : nullptr;
+                if (a == nullptr || !muster_filter_matches(a->units, ds)) continue;
+                if (a->not_warlord && list.units.empty()) return false;
+                if (a->points > 0 && allied_points[p.muster] + cost > a->points) return false;
+            }
             if (!allies.empty()) {
                 // M152 (D-154): the allies rules hold with the unit added (every model's keyword, the options).
                 ArmyList trial = list;
@@ -410,6 +426,9 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             points += cost;
             ++copies[file];
             ++named[ds.name];
+            for (const MusterPart& p : parts) {
+                if (p.muster->allies && muster_filter_matches(p.muster->allies->units, ds)) allied_points[p.muster] += cost;
+            }
             return true;
         };
         if (!try_add(warlords[rng.below(warlords.size())])) continue;
@@ -525,6 +544,21 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                     std::optional<std::string> detachment;
                     for (const std::string& d : e->detachments) {
                         if (!detachment && std::find(chosen.begin(), chosen.end(), d) != chosen.end()) detachment = d;
+                    }
+                    // M173 (D-180, AS2): "Kill Team units can only contain enhancements taken from this detachment", and
+                    // the allies' points with the enhancement's.
+                    const bool refused = std::any_of(parts.begin(), parts.end(), [&](const MusterPart& p) {
+                        const RecordMusterAllies* a = p.muster->allies ? &*p.muster->allies : nullptr;
+                        if (a == nullptr) return false;
+                        if (a->enhancement_units && muster_filter_matches(*a->enhancement_units, ds) &&
+                            detachment != std::optional<std::string>(p.detachment)) {
+                            return true;
+                        }
+                        return a->points > 0 && muster_filter_matches(a->units, ds) && allied_points[p.muster] + e->points > a->points;
+                    });
+                    if (refused) continue;
+                    for (const MusterPart& p : parts) {
+                        if (p.muster->allies && muster_filter_matches(p.muster->allies->units, ds)) allied_points[p.muster] += e->points;
                     }
                     u.enhancement = ArmyEnhancement{e->name, detachment, model};
                     points += e->points;

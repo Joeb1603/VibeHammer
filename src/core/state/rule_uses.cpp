@@ -75,6 +75,7 @@ void to_json(nlohmann::json& j, const TriggeredRule& v) {
     if (v.about) j["about"] = *v.about;  // M159 (D-165)
     if (v.about_model) j["about_model"] = *v.about_model;  // M168 (D-174)
     if (v.count != 0) j["count"] = v.count;                 // M168 (D-174)
+    if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
 }
 void from_json(const nlohmann::json& j, TriggeredRule& v) {
     v = TriggeredRule{};
@@ -87,6 +88,7 @@ void from_json(const nlohmann::json& j, TriggeredRule& v) {
     if (const auto it = j.find("about"); it != j.end()) v.about = it->get<UnitId>();
     if (const auto it = j.find("about_model"); it != j.end()) v.about_model = it->get<Model>();  // M168 (D-174)
     v.count = j.value("count", 0);
+    v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
 }
 
 void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
@@ -99,6 +101,7 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     j["until"] = std::string(to_string(v.until));
     if (v.wounds != 0) j["wounds"] = v.wounds;  // M151 (D-153)
     if (v.armed) j["armed"] = true;              // M158 (D-164)
+    if (v.in_addition) j["in_addition"] = true;  // M173 (D-180)
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -113,6 +116,7 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("selected"); it != j.end()) it->get_to(v.selected);
     if (const auto it = j.find("wounds"); it != j.end()) it->get_to(v.wounds);  // M151 (D-153)
     if (const auto it = j.find("armed"); it != j.end()) it->get_to(v.armed);    // M158 (D-164)
+    if (const auto it = j.find("in_addition"); it != j.end()) it->get_to(v.in_addition);  // M173 (D-180)
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
     v.until = *l;

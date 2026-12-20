@@ -269,7 +269,8 @@ public:
     std::optional<std::string> set_faction(core::Side side, const std::string& faction_id);
     std::optional<std::string> rename(core::Side side, const std::string& name);
     // A new unit of the datasheet with core's playable defaults (default_unit), appended and selected. Refused for a
-    // datasheet of another faction, at the copy limit, or when no playable unit can be made.
+    // datasheet of another faction, at the copy limit, or when no playable unit can be made (M173, D-180: or one a
+    // detachment rule says the army cannot include).
     std::optional<std::string> add_unit(core::Side side, const std::string& unit_file);
     // M107 (D-109): a removed unit's leader and support units are no longer attached; the other attachments keep their
     // bodyguards. A copy is not attached (one leader per bodyguard, 24.22).

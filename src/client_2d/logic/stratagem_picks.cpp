@@ -174,6 +174,11 @@ std::string state_words(const Json& f) {
     }
     if (f.value("moved_over", false)) parts.push_back("it moved over during that move");
     if (f.contains("attached")) parts.push_back(f.at("attached").get<bool>() ? "is an Attached unit" : "is not an Attached unit");
+    // M173 (D-180): a Combat Doctrine active for it (CD4), its army including a unit (AS3).
+    if (f.contains("doctrine")) parts.push_back("has the " + f.at("doctrine").get<std::string>() + " doctrine active");
+    if (f.contains("army_includes")) {
+        parts.push_back("is from an army that includes a " + unit_words(f.at("army_includes")));
+    }
     const auto branch = [](const Json& a) {
         std::string w = state_words(a);
         if (w.rfind(" that ", 0) == 0) w = w.substr(6);
@@ -868,6 +873,25 @@ std::optional<std::string> m168b_block_words(const Json& b) {
         if (x.value("no_embark", false)) s += "; once it has been set up on the battlefield, no units can embark within it";
         return s;
     }
+    // M173 (D-180): the Combat Doctrines' passive parts.
+    if (b.contains("doctrine_active")) {
+        const Json& n = b.at("doctrine_active");
+        return "the " + joined(n, " and ") + (n.size() > 1 ? " doctrines are" : " doctrine is") +
+               " active for it in addition to any other combat doctrine";
+    }
+    if (b.contains("doctrine_never")) {
+        const Json& n = b.at("doctrine_never");
+        return "the " + joined(n, " and ") + (n.size() > 1 ? " doctrines" : " doctrine") + " cannot be active for it";
+    }
+    if (b.contains("doctrine_extra")) {
+        const Json& x = b.at("doctrine_extra");
+        if (x.value("one_of", false)) {
+            return "you can select the " + joined(x.at("doctrines"), " or ") + " doctrine one additional time per battle";
+        }
+        const Json& n = x.at("doctrines");
+        return "you can select the " + joined(n, " and ") + (n.size() > 1 ? " doctrines each" : " doctrine") +
+               " one additional time per battle";
+    }
     if (b.contains("marker_removal")) {
         const Json& x = b.at("marker_removal");
         std::string enemy = "an enemy model";
@@ -1011,6 +1035,27 @@ std::optional<std::string> m168b_block_words(const Json& b) {
     }
     if (b.contains("copy_abilities")) {
         return std::string("replace its datasheet abilities with the datasheet abilities of the selected unit's CHARACTER");
+    }
+    if (b.contains("doctrine") && b.at("doctrine").is_object()) {  // M173 (D-180): the doctrine step
+        const Json& d = b.at("doctrine");
+        const Json units = d.value("units", Json("subject"));
+        const std::string whom = units == "subject" ? "this unit" : units == "trigger" ? "that unit"
+                                 : units == "selected"                ? "the selected units"
+                                                                      : "each " + unit_words(units);
+        const std::string also = d.value("in_addition", false) ? " in addition to any other combat doctrine" : "";
+        if (d.value("copy", false)) return "the combat doctrine that rule made active is active for " + whom + also;
+        if (d.value("all", false)) {
+            return (d.contains("doctrines") ? "the " + joined(d.at("doctrines"), ", ") + " doctrines" : std::string("every combat doctrine")) +
+                   " are active for " + whom + also;
+        }
+        if (!d.value("select", false) && d.contains("doctrines") && d.at("doctrines").size() == 1) {
+            return "the " + d.at("doctrines").front().get<std::string>() + " doctrine is active for " + whom + also;
+        }
+        std::string s = d.value("select", false) ? "select one combat doctrine" : "one combat doctrine";
+        if (d.contains("doctrines")) s += " (" + joined(d.at("doctrines"), " or ") + ")";
+        s += " to be active for " + whom + also;
+        if (d.value("select", false)) s += " (each combat doctrine is selected once per battle, unless a rule allows more)";
+        return s;
     }
     return std::nullopt;
 }
@@ -1643,6 +1688,9 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     if (effect >= effects.size()) return card;
     const Json& e = effects.at(effect);
     card.when = rule_when_words(r.json, e);
+    if (e.contains("doctrine")) {  // M173 (D-180): a Combat Doctrine's own effect
+        card.when = "While the " + e.at("doctrine").get<std::string>() + " doctrine is active for its unit";
+    }
     // M163 (D-169): the effect's own "while" (D-164: a condition on the rule's unit; an army's on each unit).
     if (e.contains("while") && e.at("while").is_object()) {
         Json w = e.at("while");

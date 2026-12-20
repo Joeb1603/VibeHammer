@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d180-test-0010",
+    "name": "Author",
+    "hash": "fnv1a64:d180000000000010"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "all": true,
+            "in_addition": true
+          }
+        }
+      ]
+    }
+  ]
+}

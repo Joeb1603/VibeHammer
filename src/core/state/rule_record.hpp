@@ -31,6 +31,10 @@
 // (no Advance roll and N" more instead, or no Advance near an aura's source), "move_through", "surge" (21.01), "pile_in"
 // and "enemy_fall_back" (app 09.07.01), consolidation's "set", the values "advance" (the Advance roll) and "charge"
 // without a charge target, a move step's "D3+3", "instead", "engaged" and "toward", and a roll's "remain_stationary".
+// M173 (D-180) adds Combat Doctrines: an effect that defines a doctrine ({"doctrine": name, "do": [blocks]}), the step
+// "doctrine" (doctrines made active for units), the blocks "doctrine_active", "doctrine_never" and "doctrine_extra",
+// the filter parts "doctrine" and "army_includes", rule_used's "units" (another friendly unit's use), and the muster
+// parts "cannot_include", "allies" and a datasheet ability's "select" (with "leads").
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <algorithm>
@@ -192,13 +196,20 @@ struct RecordUnitFilter {
     int near_marker_in = 0;
     bool moved_over = false;
     std::optional<bool> attached;
+    // M173 (D-180, CD4): "doctrine": name: that Combat Doctrine is active for the unit ("if the assault doctrine is active
+    // for your unit"); AS3: "army_includes": filter: the unit's side's army includes a unit of that filter, of keywords
+    // and datasheet names only ("if your army includes a Marneus Calgar unit": on the battlefield, in Strategic
+    // Reserves, embarked or destroyed; an attached part's datasheet counts).
+    std::string doctrine;
+    std::vector<RecordUnitFilter> army_includes;  // one filter
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
                objective || opponent_zone_in != 0 || edge_in != 0 || !near.empty() || !in_aura.empty() ||
                !has_models.empty() || at_least_models != 0 || !every_other.empty() || !used.empty() ||
                !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty() ||
-               !near_marker.empty() || moved_over || attached.has_value();
+               !near_marker.empty() || moved_over || attached.has_value() || !doctrine.empty() ||
+               !army_includes.empty();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -752,6 +763,21 @@ struct RecordMarkerRemoval {
 };
 // "overrides" is an effect's key (RecordEffect::overrides), not a block.
 
+// M173 (D-180): the Combat Doctrines' passive parts, each a block of its own: "doctrine_active": [names] (CD3: those
+// doctrines are active for the effect's unit in addition to any other, while the effect holds: "The tactical doctrine
+// is active for this unit in addition to any other combat doctrine"), "doctrine_never": [names] (CD3: they cannot be
+// active for it: "The devastator/tactical doctrine cannot be active for this unit"), and "doctrine_extra":
+// {"doctrines": [names], "one_of": bool} (CD2, an army's: each of those doctrines can be selected one additional time
+// per battle, or with "one_of" one of them can: "You can select the assault doctrine or tactical doctrine one
+// additional time per battle"). One of the three lists is set.
+struct RecordDoctrine {
+    std::vector<std::string> active;
+    std::vector<std::string> never;
+    std::vector<std::string> extra;
+    bool one_of = false;
+    friend bool operator==(const RecordDoctrine&, const RecordDoctrine&) = default;
+};
+
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
@@ -760,7 +786,7 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordRider, RecordLoseRule, RecordOverwatch, RecordAlwaysInAura, RecordBlast,
                                  RecordSelectedUpTo, RecordDeadlyDemise, RecordRetaliate, RecordTally,
                                  RecordCloseQuarters, RecordUseDatasheet, RecordSetBackUp, RecordSurgeOptions,
-                                 RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval>;
+                                 RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -1283,12 +1309,33 @@ struct RecordCopyAbilities {
     friend bool operator==(const RecordCopyAbilities&, const RecordCopyAbilities&) = default;
 };
 
+// M173 (D-180, CD1-CD3): "doctrine": Combat Doctrines made active for units, for the effect's "for": the options
+// ("doctrines": names; absent: every doctrine its side's records define, in their order), "all": true (every option at
+// once: "the assault doctrine, devastator doctrine and tactical doctrine are active for this unit"), "copy": true (the
+// doctrines the rule that triggered this one made active for its unit: "the selected combat doctrine is active for this
+// unit"), otherwise one of them, the rule's player's choice where there are several (ChooseRuleOption); "select": true
+// when the text selects it ("select one combat doctrine"): a selection counts against each doctrine's once per battle
+// (CD2); "in_addition": true (in addition to any other: neither replacing nor replaced); "units": "subject" (the default:
+// the rule's unit, the stratagem's target), "selected" (the effect's select step's), "trigger" (the unit the trigger is
+// about) or a filter of its side's units (keywords, abilities and state: on the battlefield, in Strategic Reserves or
+// embarked: "friendly ADEPTUS ASTARTES units with this ability").
+struct RecordDoctrineStep {
+    std::vector<std::string> doctrines;
+    bool all = false;
+    bool copy = false;
+    bool select = false;
+    bool in_addition = false;
+    RecordUnits units = RecordUnits::Subject;
+    RecordUnitFilter filter;  // with RecordUnits::Filter
+    friend bool operator==(const RecordDoctrineStep&, const RecordDoctrineStep&) = default;
+};
+
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
                                 RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp,
                                 RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
-                                RecordCopyAbilities>;
+                                RecordCopyAbilities, RecordDoctrineStep>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -1398,6 +1445,9 @@ struct RecordEffect {
     // Codex on PR 121 (D-170): "limit_for": "army": the once-per limit is shared by every unit with the rule ("one
     // PSYKER with this ability can use it": Death Hex), where another's is each unit's own.
     bool limit_army = false;
+    // M173 (D-180, CD1): "doctrine": name: the effect is that Combat Doctrine's own ({"doctrine": "assault", "do":
+    // [blocks]}): its blocks hold for a unit of its side while that doctrine is active for it (never otherwise).
+    std::string doctrine;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).
@@ -1516,13 +1566,34 @@ struct RecordMusterSelect {
     std::vector<std::string> keywords;
     std::vector<std::string> abilities;  // core abilities, by name ("Infiltrators")
     bool attached = false;
+    // M173 (D-180, AS4): "leads": true: while the selected unit is leading a unit (19.01), that unit's models gain the
+    // selection (both the leader's and its bodyguard's: "While the selected unit is leading a unit, models in that unit
+    // have the Infiltrators ability"); the selected unit alone gains nothing.
+    bool leads = false;
     friend bool operator==(const RecordMusterSelect&, const RecordMusterSelect&) = default;
+};
+// M173 (D-180, AS2): "allies": units of `units` can be included in the army ("You can include Deathwatch units in your
+// army, even though they do not have the same Chapter faction keyword as other units in your army"; another detachment
+// rule's "cannot_include" waived for them), their points together at most `points` (0: no cap), none the WARLORD's
+// unit with "not_warlord", and units of `enhancement_units` given only enhancements of this rule's detachment ("Kill
+// Team units can only contain enhancements taken from this detachment").
+struct RecordMusterAllies {
+    RecordUnitFilter units;
+    int points = 0;
+    bool not_warlord = false;
+    std::optional<RecordUnitFilter> enhancement_units;
+    friend bool operator==(const RecordMusterAllies&, const RecordMusterAllies&) = default;
 };
 struct RecordMuster {
     std::string rule;  // the detachment rule's name ("name"): what ArmyUnit::selected and a unit's "gains" name
     std::vector<RecordMusterKeywords> keywords;
     std::optional<RecordUnitFilter> warlord;
     std::vector<RecordMusterSelect> select;
+    // M173 (D-180, AS1): "cannot_include": [filters]: the army can't include a unit of any of them (the chapters'
+    // restriction: "it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter"; "your army cannot include
+    // any AGENTS OF THE IMPERIUM DEATHWATCH units").
+    std::vector<RecordUnitFilter> cannot_include;
+    std::optional<RecordMusterAllies> allies;  // M173 (D-180, AS2)
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 
@@ -1552,6 +1623,9 @@ struct RuleRecord {
     // M164 (D-170): whether a filter of the record reads "this_phase": ["destroyed_unit"] (the engine then records
     // UnitPhaseFlags::destroyed_unit).
     bool reads_destroyed_unit = false;
+    // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the
+    // engine then reads the doctrines: record_effects' for_each_effect).
+    bool doctrines = false;
     // M167 (D-173): "not_in_play": {"army_faction": X}: the rule acts only in an army of faction X (D-163 section 4: the
     // allied units' rules that need LEGIONES DAEMONICA): no effects; the inventory's status "not_in_play" elsewhere.
     std::string not_in_play;

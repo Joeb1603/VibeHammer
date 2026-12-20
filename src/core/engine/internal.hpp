@@ -778,6 +778,8 @@ struct Trigger {
     std::vector<Unit> targeted;             // M168b (D-175) has_shot: those units as they were when targeted
     // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.
     std::optional<std::uint32_t> option;
+    // M173 (D-180): rule_used: the Combat Doctrines the used rule made active (TriggeredRule::doctrines).
+    std::vector<std::string> doctrines;
 };
 // The window a trigger's optional rules are offered in.
 [[nodiscard]] WindowTiming trigger_window(RecordTrigger kind);

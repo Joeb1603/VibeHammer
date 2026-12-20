@@ -108,6 +108,10 @@ struct ActiveRuleEffect {
     // M158 (D-164): an end-of lifetime's turn or phase has started (UntilEndOfYourNextFightPhase,
     // UntilEndOfOpponentsNextTurn): its end ends the effect. JSON "armed", omitted when false.
     bool armed = false;
+    // M173 (D-180, CD3): a Combat Doctrine's entry (its record and effect the doctrine's own) made active "in addition to
+    // any other": neither replacing the unit's other doctrines nor replaced by them. JSON "in_addition", omitted when
+    // false.
+    bool in_addition = false;
     friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
 };
 
@@ -134,6 +138,9 @@ struct TriggeredRule {
     std::optional<Model> about_model{};
     // M168 (D-174): a retaliation's dice (a pool "per": "counted"). Omitted from JSON when 0.
     int count = 0;
+    // M173 (D-180, CD1): a rule_used rule's: the Combat Doctrines the used rule made active for its unit (a doctrine
+    // step's "copy": "the selected combat doctrine is active for this unit"). Omitted from JSON when empty.
+    std::vector<std::string> doctrines{};
     friend bool operator==(const TriggeredRule&, const TriggeredRule&) = default;
 };
 

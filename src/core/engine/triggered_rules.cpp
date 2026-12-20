@@ -782,11 +782,138 @@ bool option_spent(const GameState& state, const TriggeredRule& r, std::uint32_t 
     });
 }
 
+// ---- M173 (D-180): the doctrine step ----
+
+// A doctrine step's options: its doctrines, else every doctrine its side's records define (in their order).
+std::vector<std::string> doctrine_options(const GameState& state, const TriggeredRule& r, const RecordDoctrineStep& d) {
+    if (!d.doctrines.empty()) return d.doctrines;
+    std::vector<std::string> out;
+    for (const DoctrineRef& x : side_doctrines(*state.army_rules, r.side)) out.push_back(x.name);
+    return out;
+}
+
+// CD2: an option a selection can't take (each doctrine once per battle, and its extra selections).
+bool doctrine_spent(const GameState& state, const TriggeredRule& r, const RecordDoctrineStep& d, const std::string& name) {
+    return d.select && !doctrine_selectable(state, r.side, name);
+}
+
+std::vector<std::string> doctrine_available(const GameState& state, const TriggeredRule& r, const RecordDoctrineStep& d) {
+    std::vector<std::string> out = doctrine_options(state, r, d);
+    std::erase_if(out, [&](const std::string& n) { return doctrine_spent(state, r, d, n); });
+    return out;
+}
+
+const RecordDoctrineStep* running_doctrine_step(const GameState& state) {
+    if (!state.flow.rule_running) return nullptr;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& e = effect_of(state, res.rule);
+    return res.step < e.steps.size() ? std::get_if<RecordDoctrineStep>(&e.steps[res.step]) : nullptr;
+}
+
+// The units a doctrine step makes its doctrines active for: the subject, the selection or the trigger's unit, or its
+// side's units of its filter on the battlefield, in Strategic Reserves or embarked (in that order); none destroyed.
+std::vector<UnitId> doctrine_units(const GameState& state, const RuleResolution& res, const RecordDoctrineStep& d) {
+    std::vector<UnitId> out;
+    const auto add = [&](std::optional<UnitId> id) {
+        const Unit* u = id ? find_unit_anywhere(state, *id) : nullptr;
+        if (u != nullptr && !is_destroyed(*u) && !contains(out, u->id)) out.push_back(u->id);
+    };
+    switch (d.units) {
+        case RecordUnits::Subject: add(res.rule.unit); break;
+        case RecordUnits::Trigger: add(res.rule.about); break;
+        case RecordUnits::Selected:
+            for (const UnitId u : res.selected) add(u);
+            break;
+        case RecordUnits::Each: break;
+        case RecordUnits::Filter: {
+            const auto of = [&](const Unit& u) {
+                if (u.side == res.rule.side && !is_destroyed(u) &&
+                    record_unit_matches(state, d.filter, res.rule.side, u, res.rule.unit)) {
+                    add(u.id);
+                }
+            };
+            for (const Unit& u : state.units) of(u);
+            for (const Unit& u : state.reserves) of(u);
+            for (const EmbarkedUnit& x : state.embarked) of(x.unit);
+            break;
+        }
+    }
+    return out;
+}
+
+// CD1-CD3: `names` made active for each of the step's units, for the effect's lifetime: a doctrine that cannot be
+// active for a unit is not (and its active doctrine stays, own decision); otherwise one made active replaces the
+// unit's doctrines active before, unless either is "in addition to any other" (an additional one renews its own).
+// A selection counts once against each doctrine's once per battle (CD2), whatever the units.
+void make_doctrines_active(GameState& state, const RuleResolution& res, const RecordDoctrineStep& d,
+                           const std::vector<std::string>& names, Events& events) {
+    const ArmyRulesState& ar = *state.army_rules;
+    const RecordEffect& e = effect_of(state, res.rule);
+    std::vector<DoctrineRef> defs;
+    for (const std::string& n : names) {
+        if (const std::optional<DoctrineRef> x = find_doctrine(ar, res.rule.side, n)) defs.push_back(*x);
+    }
+    if (d.select) {
+        for (const DoctrineRef& x : defs) {
+            state.rule_uses.push_back(RuleUse{x.record, x.effect, res.rule.side, std::nullopt, RuleLimit::OncePerBattle});
+        }
+    }
+    const std::string rule = record_name(state, res.rule.record);
+    for (const UnitId id : doctrine_units(state, res, d)) {
+        const Unit* u = find_unit_anywhere(state, id);
+        if (u == nullptr) continue;
+        std::vector<DoctrineRef> made;
+        for (const DoctrineRef& x : defs) {
+            if (!doctrine_never(state, *u, x.name)) made.push_back(x);
+        }
+        if (made.empty()) continue;
+        const auto doctrine_entry = [&](const ActiveRuleEffect& x) {
+            return x.unit == std::optional<UnitId>(id) && x.side == res.rule.side && x.record < ar.records.size() &&
+                   x.effect < ar.records[x.record].effects.size() && !ar.records[x.record].effects[x.effect].doctrine.empty();
+        };
+        std::erase_if(state.rule_effects, [&](const ActiveRuleEffect& x) {
+            if (!doctrine_entry(x)) return false;
+            if (!d.in_addition) return !x.in_addition;
+            return x.in_addition && std::any_of(made.begin(), made.end(), [&x](const DoctrineRef& m) {
+                       return m.record == x.record && m.effect == x.effect;
+                   });
+        });
+        for (const DoctrineRef& x : made) {
+            ActiveRuleEffect entry{x.record, x.effect, res.rule.side, id, {}, std::nullopt, {}, {}, e.lifetime};
+            entry.in_addition = d.in_addition;
+            state.rule_effects.push_back(std::move(entry));
+            events.push_back(event::DoctrineActive{rule, res.rule.side, id, x.name, d.in_addition});
+        }
+    }
+}
+
+// The doctrine step resolved: its doctrines made active (the one chosen, the only one left, every option, or the used
+// rule's), kept for a rule_used rule's "copy".
+void doctrine_step_progress(GameState& state, RuleResolution& res, const RecordDoctrineStep& d, Events& events) {
+    std::vector<std::string> names;
+    if (res.started) {
+        names = res.doctrines;  // chosen (ChooseRuleOption)
+    } else if (d.copy) {
+        names = res.rule.doctrines;
+    } else if (d.all) {
+        names = doctrine_options(state, res.rule, d);
+    } else if (const std::vector<std::string> left = doctrine_available(state, res.rule, d); left.size() == 1) {
+        names = left;
+    }
+    make_doctrines_active(state, res, d, names, events);
+    res.doctrines = names;
+    next_step(res);
+}
+
 bool running_option_spent(const GameState& state, std::uint32_t option) {
     if (!state.flow.rule_running) return false;
     const RuleResolution& res = *state.flow.rule_running;
     const RecordEffect& e = effect_of(state, res.rule);
     if (res.step >= e.steps.size()) return false;
+    if (const auto* d = std::get_if<RecordDoctrineStep>(&e.steps[res.step])) {  // M173 (D-180, CD2)
+        const std::vector<std::string> opts = doctrine_options(state, res.rule, *d);
+        return option < opts.size() && doctrine_spent(state, res.rule, *d, opts[option]);
+    }
     const auto* c = std::get_if<RecordChoose>(&e.steps[res.step]);
     return c != nullptr && c->once_each && option_spent(state, res.rule, option);
 }
@@ -868,6 +995,7 @@ void finish_rule(GameState& state, Events& events) {
     t.passed = res.test_passed.value_or(false);
     t.result = res.test_result;
     if (const ActiveRuleEffect* x = entry_of(state, res.rule)) t.option = x->option;  // M162 (D-168)
+    t.doctrines = res.doctrines;  // M173 (D-180): a rule_used rule's "copy"
     note_rule_used(state, res);  // M162 (D-168, C3)
     if (t.unit) fire_trigger(state, t, events, true);
 }
@@ -1052,8 +1180,22 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     // trigger's "targets" (Guns Blazing): the rule's own unit hears it, about the enemy unit.
                     const bool enemy_shot = t.kind == RecordTrigger::HasShot && holder != nullptr && o.targets &&
                                             u->side != a.side;
-                    if (!enemy_fights && !enemy_shot) continue;
+                    // M173 (D-180, CD1): "when a friendly CAPTAIN unit uses its Strategic Acumen ability" (Demi-company
+                    // Commander): a rule_used rule whose "units" are friendly hears another friendly unit's use, about
+                    // that unit (its doctrines for a "copy").
+                    const bool friend_used = t.kind == RecordTrigger::RuleUsed && holder != nullptr &&
+                                             u->side == a.side && o.units &&
+                                             o.units->friendly == std::optional<bool>(true);
+                    if (!enemy_fights && !enemy_shot && !friend_used) continue;
                     r.about = u->id;
+                    if (friend_used) {
+                        if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
+                        r.unit = holder->id;
+                        if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
+                        r.doctrines = t.doctrines;
+                        rest(std::move(r));
+                        continue;
+                    }
                     if (enemy_shot) {
                         if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
                         // "Targeted a friendly unit within 3\" of this model": measured as the unit was when targeted
@@ -1079,6 +1221,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 }
                 if (o.units && !record_unit_matches(state, *o.units, a.side, *u)) continue;
                 if (!army) r.unit = u->id;
+                if (t.kind == RecordTrigger::RuleUsed) r.doctrines = t.doctrines;  // M173 (D-180)
                 if (e.who == RecordWho::Models) r.models = sources_in(*u, a.models);
                 // M163 (D-169): "after the bearer has shot": the rule's own models' attacks, whatever its "who".
                 std::vector<ModelId> attackers;
@@ -1726,6 +1869,12 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit,
                                                                          choose->options + markers}};
     }
+    if (const auto* ds = std::get_if<RecordDoctrineStep>(&st)) {
+        // M173 (D-180): the doctrine its player selects, where two or more are left (one: progress makes it active).
+        if (ds->copy || ds->all || res.started || doctrine_available(state, res.rule, *ds).size() < 2) return std::nullopt;
+        const auto n = static_cast<std::uint32_t>(doctrine_options(state, res.rule, *ds).size());
+        return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, n}};
+    }
     if (std::holds_alternative<RecordTest>(st)) {
         if (!res.started || res.owed.empty()) return std::nullopt;
         const Unit* u = state.find_unit(res.owed.front());
@@ -1882,6 +2031,10 @@ void triggered_rule_progress(GameState& state, Events& events) {
         res.mortal_rolled = mw->amount.is_fixed() || mw->counted;
         res.mortal_wounds = mw->counted ? res.rule.count : (res.mortal_rolled ? mw->amount.fixed_value() : 0);
         if (res.mortal_rolled && res.mortal_wounds <= 0) res.wounded.reset();  // none counted: nothing to inflict
+        return;
+    }
+    if (const auto* ds = std::get_if<RecordDoctrineStep>(&st)) {  // M173 (D-180)
+        doctrine_step_progress(state, res, *ds, events);
         return;
     }
     if (const auto* tc = std::get_if<RecordTallyCp>(&st)) {
@@ -2827,6 +2980,12 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ch
                                          rule_option_label(state, d.record, d.effect, a.option) +
                                          ": its restriction excludes the one already selected");
     }
+    if (running_doctrine_step(state) != nullptr && running_option_spent(state, a.option)) {
+        return ValidationResult::failure("D-180: " + record_name(state, d.record) + " can't select " +
+                                         rule_option_label(state, d.record, d.effect, a.option) +
+                                         ": each combat doctrine can be selected once per battle (and once more for "
+                                         "each extra selection)");
+    }
     if (running_option_spent(state, a.option)) {
         return ValidationResult::failure("D-164: " + record_name(state, d.record) + " has already selected " +
                                          rule_option_label(state, d.record, d.effect, a.option) +
@@ -2859,6 +3018,14 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 
 void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource&, Events& events) {
     RuleResolution& res = running(state);
+    if (const auto* ds = std::get_if<RecordDoctrineStep>(&effect_of(state, res.rule).steps.at(res.step))) {
+        // M173 (D-180): the doctrine selected; progress makes it active.
+        events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), side, res.rule.unit, a.option,
+                                                 rule_option_label(state, res.rule.record, res.rule.effect, a.option)});
+        res.doctrines = {doctrine_options(state, res.rule, *ds).at(a.option)};
+        res.started = true;
+        return;
+    }
     if (const auto* d = std::get_if<RecordDestroyModel>(&effect_of(state, res.rule).steps.at(res.step))) {
         // M168 (D-174): the models picked: that one, or the first N (of one filter: alike).
         events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), side, res.rule.unit, a.option,

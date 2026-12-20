@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d180-test-0007",
+    "name": "Fury",
+    "hash": "fnv1a64:d180000000000007"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "doctrine": {
+            "doctrines": [
+              "assault"
+            ],
+            "in_addition": true
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "doctrine_never": [
+            "devastator",
+            "tactical"
+          ]
+        }
+      ]
+    }
+  ]
+}

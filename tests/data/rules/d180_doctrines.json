@@ -1,0 +1,68 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d180-test-0001",
+    "hash": "fnv1a64:d180000000000001"
+  },
+  "effects": [
+    {
+      "doctrine": "assault",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "doctrine": "devastator",
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "doctrine": "tactical",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "army",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "select": true,
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "HERETIC ASTARTES"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
