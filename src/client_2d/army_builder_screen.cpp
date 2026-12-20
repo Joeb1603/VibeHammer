@@ -309,7 +309,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         }
     }
 
-    // M140 (D-142): what of the list the engine doesn't play yet (Phase 4).
+    // M140 (D-142): what of the list the engine doesn't play yet (the rules without a record, D-148).
     {
         const CoverageView c = b.coverage(side);
         ImGui::PushTextWrapPos(0.0f);
@@ -318,9 +318,9 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         if (ImGui::BeginItemTooltip()) {
             ImGui::PushTextWrapPos(em * 34.0f);
             ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken (D-071); the "
-                                   "rules below are listed in the battle's pre-game notice and on the datasheets but "
-                                   "have no effect until a record applies them (Phase 4, D-147).");
-            ImGui::Text("%d rules applied (core abilities).", c.applied);
+                                   "rules below have no record yet, so a battle with army rules on lists them in its "
+                                   "pre-game notice and on the datasheets but doesn't apply them (D-147, D-148).");
+            ImGui::Text("%d rules applied (by the engine or a record).", c.applied);
             const auto section = [](const char* title, const std::vector<std::string>& items) {
                 if (items.empty()) return;
                 ImGui::SeparatorText(title);
@@ -757,8 +757,8 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     bool army_rules = b.army_rules();
     if (ImGui::Checkbox("Army rules", &army_rules)) b.set_army_rules(army_rules);
     ImGui::SetItemTooltip("On: the battle lists each side's army rules, detachment rules, enhancements, datasheet and "
-                          "wargear abilities and stratagems, and says which are applied (core abilities only, until "
-                          "Phase 4's records). Off: only the core rules are played, and nothing is listed.");
+                          "wargear abilities and stratagems, and applies those that have a record (D-148): the pre-game "
+                          "notice says which are applied. Off: only the core rules are played, and nothing is listed.");
 
     const std::optional<std::string> problem = b.start_problem();
     const float start_w = em * 8.0f;
@@ -910,7 +910,10 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
         ImGui::SetNextItemWidth(-FLT_MIN);
         if (ImGui::BeginCombo("##army_faction", r.army_faction.empty() ? "(none)" : r.army_faction.c_str())) {
             for (const std::string& k : r.army_factions) {
-                if (ImGui::Selectable(k.c_str(), k == r.army_faction)) note(b.set_army_faction(side, k));
+                if (ImGui::Selectable(k.c_str(), k == r.army_faction)) {
+                    note(b.set_army_faction(side, k));
+                    if (message_.empty()) message_ = b.take_notice();  // a disposition changed with it
+                }
             }
             ImGui::EndCombo();
         }
@@ -945,14 +948,28 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
                 dispositions += (dispositions.empty() ? "" : ", ") + std::string(core::force_disposition_title(f));
             }
             const std::string label = d.name + "  (" + std::to_string(d.dp) + " DP" + (d.three_dp ? ", 3DP" : "") + ")";
-            if (ImGui::Checkbox(label.c_str(), &on)) note(b.set_detachment(side, d.name, on));
+            if (ImGui::Checkbox(label.c_str(), &on)) {
+                note(b.set_detachment(side, d.name, on));
+                if (message_.empty()) message_ = b.take_notice();  // a disposition changed with it
+            }
             if (ImGui::BeginItemTooltip()) {
                 ImGui::PushTextWrapPos(em * 30.0f);
                 ImGui::Text("%s: %d DP. Force dispositions: %s. %d enhancements.", d.name.c_str(), d.dp,
                             dispositions.empty() ? "none" : dispositions.c_str(), d.enhancements);
-                std::string rules;
-                for (const std::string& x : d.rules) rules += (rules.empty() ? "" : ", ") + x;
-                if (!rules.empty()) ImGui::TextDisabled("Rules (not implemented yet): %s", rules.c_str());
+                // Each rule and stratagem with whether a battle with army rules on applies it (the rules inventory).
+                const auto statuses = [](const char* title, const std::vector<RuleStatusView>& items) {
+                    if (items.empty()) return;
+                    std::string applied;
+                    std::string waiting;
+                    for (const RuleStatusView& x : items) {
+                        std::string& to = x.applied ? applied : waiting;
+                        to += (to.empty() ? "" : ", ") + x.name;
+                    }
+                    if (!applied.empty()) ImGui::Text("%s applied: %s", title, applied.c_str());
+                    if (!waiting.empty()) ImGui::TextDisabled("%s not applied yet: %s", title, waiting.c_str());
+                };
+                statuses("Rules", d.rules);
+                statuses("Stratagems", d.stratagems);
                 if (d.three_dp) ImGui::TextDisabled("25.03: a 3DP detachment can be an Incursion army's only detachment.");
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
@@ -1127,7 +1144,11 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
                 ImGui::PushTextWrapPos(em * 30.0f);
                 if (o.refusal) ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
                 if (!o.text.empty()) ImGui::TextDisabled("%s", o.text.c_str());
-                ImGui::TextDisabled("Its points count (25.04); its effect is not implemented yet.");
+                if (o.record) {
+                    ImGui::TextDisabled("%s", o.applied
+                                                  ? "Its points count (25.04), and its effect is applied with army rules on."
+                                                  : "Its points count (25.04); its effect is not applied yet.");
+                }
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
             }

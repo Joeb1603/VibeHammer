@@ -594,3 +594,49 @@ TEST(M140_Screens, DISABLED_WriteRostersForScreenshots) {
         ASSERT_EQ(b.save(Side::A, fs::path(dir) / file), std::nullopt);
     }
 }
+
+// A detachment change fixes the force disposition that follows it (the Companion's step 1; own decision, D-142's
+// addendum of 2026-12-20): the recorded one none of the detachments gives becomes the one they give, and the notice
+// says what changed.
+TEST(M140_Roster, ADetachmentChangeSetsADispositionTheDetachmentsGiveAndSaysSo) {
+    ArmyBuilder b(repo_root());
+    ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
+    ASSERT_EQ(b.list(Side::A).roster->detachments, std::vector<std::string>{"Veterans of the Long War"});
+    ASSERT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::TakeAndHold);
+    // Veterans of the Long War swapped for Renegade Warband (Priority Assets only).
+    ASSERT_EQ(b.set_detachment(Side::A, "Veterans of the Long War", false), std::nullopt);
+    EXPECT_EQ(b.take_notice(), "");  // no detachment: nothing given, nothing changed
+    ASSERT_EQ(b.set_detachment(Side::A, "Renegade Warband", true), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::PriorityAssets);
+    EXPECT_EQ(b.take_notice(), "Force disposition set to Priority Assets: Take and Hold isn't one your detachments "
+                               "give, and this is the only one.");
+    EXPECT_EQ(b.take_notice(), "");  // taken once
+    EXPECT_FALSE(any_problem(b, Side::A, "force disposition")) << problems_text(b, Side::A);
+    // A detachment that gives the recorded one too changes nothing.
+    ASSERT_EQ(b.set_detachment(Side::A, "Murdertalon Raiders", true), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::PriorityAssets);
+    EXPECT_EQ(b.take_notice(), "");
+    // Several given: the first, with the others named.
+    ASSERT_EQ(b.set_detachment(Side::A, "Renegade Warband", false), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::Reconnaissance);
+    EXPECT_EQ(b.take_notice(), "Force disposition set to Reconnaissance: Priority Assets isn't one your detachments "
+                               "give, and this is the only one.");
+    ASSERT_EQ(b.set_detachment(Side::A, "Murdertalon Raiders", false), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Renegade Raiders", true), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::Reconnaissance);  // Renegade Raiders gives it
+    ASSERT_EQ(b.set_roster_disposition(Side::A, std::nullopt), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Renegade Raiders", false), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Huron's Marauders", true), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::PurgeTheFoe);
+    EXPECT_EQ(b.take_notice(), "Force disposition set to Purge the Foe (you can pick Disruption instead).");
+    // A detachment whose rule gives the Marks of Chaos (M162, D-168): each unit that must gain one gets the first it can.
+    ASSERT_EQ(b.set_detachment(Side::A, "Huron's Marauders", false), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Pactbound Zealots", true), std::nullopt);
+    const std::string notice = b.take_notice();
+    EXPECT_NE(notice.find("Force disposition set to Priority Assets"), std::string::npos) << notice;
+    EXPECT_NE(notice.find("Marks of Chaos given"), std::string::npos) << notice;
+    EXPECT_TRUE(std::any_of(b.list(Side::A).units.begin(), b.list(Side::A).units.end(),
+                            [](const ArmyUnit& u) { return u.mark.has_value(); }));
+    EXPECT_FALSE(any_problem(b, Side::A, "D-168")) << problems_text(b, Side::A);
+    EXPECT_FALSE(any_problem(b, Side::A, "force disposition")) << problems_text(b, Side::A);
+}

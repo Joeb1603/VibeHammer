@@ -51,6 +51,16 @@ struct CatalogueInventory {
 [[nodiscard]] CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const DatasheetResolver& resolve,
                                                      const RuleRecords* records = nullptr);
 
+// The catalogue's view of a part of it, judged as catalogue_inventory judges it (the same statuses and reasons),
+// without resolving every datasheet: one datasheet's rules (its abilities and its weapon entries' abilities; `unit_file`
+// names it in the catalogue's offer, for its id), and the detachments' rules, stratagems and every enhancement. The
+// army builder's labels read them, so they say what a battle with army rules on applies.
+[[nodiscard]] std::vector<InventoryRule> datasheet_inventory(const Catalogue& catalogue, const Datasheet& datasheet,
+                                                             const std::string& unit_file,
+                                                             const RuleRecords* records = nullptr);
+[[nodiscard]] std::vector<InventoryRule> roster_inventory(const Catalogue& catalogue,
+                                                          const RuleRecords* records = nullptr);
+
 // The scenario's "army_rules" block for two lists (custom battles): each side's inventory, with the records of each
 // faction's LoadedCatalogue (M146, D-148): a rule with a fresh record is applied by it, and its record is copied in.
 void add_army_rules(nlohmann::json& scenario, const ArmyList& a, const ArmyList& b, const std::vector<Faction>& factions,

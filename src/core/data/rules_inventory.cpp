@@ -319,6 +319,27 @@ CatalogueInventory catalogue_inventory(const Catalogue& catalogue, const Datashe
     return out;
 }
 
+std::vector<InventoryRule> datasheet_inventory(const Catalogue& catalogue, const Datasheet& datasheet,
+                                              const std::string& unit_file, const RuleRecords* records) {
+    Builder b;
+    add_datasheet(b, datasheet, datasheet_id(&catalogue, unit_file), std::nullopt, false, nullptr, nullptr, nullptr);
+    order_rules(b.rules);
+    apply_records(b.rules, records, std::nullopt, army_faction_keywords(catalogue));
+    return std::move(b.rules);
+}
+
+std::vector<InventoryRule> roster_inventory(const Catalogue& catalogue, const RuleRecords* records) {
+    Builder b;
+    for (const Detachment& d : catalogue.detachments) add_detachment(b, d);
+    for (const Enhancement& e : catalogue.enhancements) {
+        b.add(RuleKey{RuleKind::Enhancement, e.id, e.name, {}}, e.name, e.text, RuleStatus::NotApplied,
+              std::string(kNoRecord), {});
+    }
+    order_rules(b.rules);
+    apply_records(b.rules, records, std::nullopt, army_faction_keywords(catalogue));
+    return std::move(b.rules);
+}
+
 namespace {
 
 // M168b (D-175): the datasheet files the applied records of an inventory add in play (place_unit's new units,
