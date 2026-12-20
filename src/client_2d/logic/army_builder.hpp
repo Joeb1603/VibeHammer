@@ -21,6 +21,7 @@
 #include "core/data/faction_index.hpp"
 #include "core/data/roster_import.hpp"
 #include "core/data/scenario_loader.hpp"
+#include "core/state/army_rules.hpp"
 #include "core/state/game_state.hpp"
 #include "core/types/ids.hpp"
 #include "settings.hpp"
@@ -142,6 +143,15 @@ struct FactionChoice {
     friend bool operator==(const FactionChoice&, const FactionChoice&) = default;
 };
 
+// A rule's name and whether a battle with army rules on applies it (the rules inventory's catalogue view: by the
+// engine, a record or a hand-written rule), with the inventory's rule-cited reason.
+struct RuleStatusView {
+    std::string name;
+    bool applied = false;
+    std::string reason;
+    friend bool operator==(const RuleStatusView&, const RuleStatusView&) = default;
+};
+
 // M140 (D-142): one of the catalogue's detachments in the roster's detachment list (25.04).
 struct DetachmentView {
     std::string name;
@@ -149,7 +159,8 @@ struct DetachmentView {
     std::vector<core::ForceDisposition> dispositions;  // the Companion's step 1
     bool three_dp = false;                             // 25.03: a 3DP detachment
     bool chosen = false;
-    std::vector<std::string> rules;  // its rules' names (shown; Phase 4 applies them)
+    std::vector<RuleStatusView> rules;       // its rules, each with whether it is applied
+    std::vector<RuleStatusView> stratagems;  // its stratagems, each with whether it is applied
     int enhancements = 0;            // the enhancements it offers
 };
 
@@ -191,6 +202,7 @@ struct EnhancementOptionView {
     std::string text;
     std::optional<std::string> refusal;
     bool chosen = false;
+    bool applied = false;  // a battle with army rules on applies its effect (the rules inventory's catalogue view)
 };
 
 // M162 (D-168): a choice of a unit's mark control (the Marks of Chaos, a detachment's muster rule): none, or a mark the
@@ -219,7 +231,7 @@ struct CoverageView {
     std::vector<std::string> detachment_rules;
     std::vector<std::string> enhancements;
     std::vector<std::string> stratagems;  // D-147: the detachments' stratagems
-    int applied = 0;                      // D-147: the inventory's rules applied (core abilities)
+    int applied = 0;                      // D-147: the inventory's rules applied (engine, record or hand-written)
     std::string line;
 };
 
@@ -451,7 +463,12 @@ public:
     std::optional<std::string> set_army_faction(core::Side side, const std::string& keyword);
     // 25.04: select (or deselect) a detachment of the faction's catalogue. Deselecting it drops the enhancements taken
     // from it (own decision). Its DP, its restrictions and the disposition it gives are problems(), not refusals.
+    // A recorded force disposition the detachments no longer give is changed to one they give (the only one, or the
+    // first of several), as is none at all; take_notice says so (fix_dependents). Also after set_army_faction.
     std::optional<std::string> set_detachment(core::Side side, const std::string& name, bool selected);
+    // What the last edit changed for the player beside what they asked for ("Force disposition set to ..."), once:
+    // empty after it is taken, or when nothing changed.
+    [[nodiscard]] std::string take_notice();
     // The Companion's step 1: the disposition the roster records (nullopt: none). With the mission pack on, the side's
     // disposition in the pack follows it (set_disposition), so the two never disagree.
     std::optional<std::string> set_roster_disposition(core::Side side, std::optional<core::ForceDisposition> disposition);
@@ -502,7 +519,7 @@ private:
         bool list_building = false;
         std::optional<int> points;          // its default unit's (nullopt: no playable unit)
         std::vector<std::string> refused;   // "Lascannon (reason)": weapons the engine refuses (D-071)
-        std::vector<std::string> abilities; // abilities without a rule in the engine (no typed core ability)
+        std::vector<std::string> abilities; // no typed core ability (a record may apply one)
         bool aircraft = false;
     };
     [[nodiscard]] const SheetInfo& sheet_info(const std::string& unit_file) const;
@@ -555,6 +572,14 @@ private:
     // M140 (D-142): read once and kept (the copies of a builder share nothing but the resolver's datasheets).
     mutable std::optional<std::vector<core::FactionIndexEntry>> index_;
     mutable std::map<std::string, SheetInfo> sheet_info_;
+    void fix_dependents(core::Side side);
+    std::string notice_;
+    // The rules inventory's catalogue view (core's roster_inventory, datasheet_inventory), by faction id (and
+    // "<faction id>\n<unit file>" for a datasheet's), so the labels say what a battle with army rules on applies.
+    [[nodiscard]] const std::vector<core::InventoryRule>& roster_rules(core::Side side) const;
+    [[nodiscard]] const std::vector<core::InventoryRule>* sheet_rules(core::Side side, const std::string& unit_file) const;
+    mutable std::map<std::string, std::vector<core::InventoryRule>> roster_rules_;
+    mutable std::map<std::string, std::optional<std::vector<core::InventoryRule>>> sheet_rules_;
     mutable std::map<std::string, std::optional<core::Datasheet>> sheets_;
     struct ProblemCache {
         std::array<core::ArmyList, 2> armies;

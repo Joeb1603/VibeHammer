@@ -1115,7 +1115,11 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
-    batch 4.4 (Necrons) proposed.
+    batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
+    builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the
+    builder's labels and tooltips, the add-unit rows, the pre-game notice, the datasheet window and the Stratagems
+    panel) says what the engine applies, each claim read against the rules inventory and the records in play, every
+    stale one fixed or listed in the review.
 
 The milestone count is an estimate: M171's survey may move texts between milestones, as M157 did. M171's survey
 (D-178) split M174 into M174 and M174b and gave the rows their record milestones; texts per record milestone: M175

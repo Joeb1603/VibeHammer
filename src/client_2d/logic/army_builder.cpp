@@ -21,6 +21,17 @@
 namespace wh40k::client {
 namespace {
 
+// A rule of the rules inventory's catalogue view, found by its key's kind, id and name; not found: not applied.
+RuleStatusView rule_status(const std::vector<core::InventoryRule>& rules, core::RuleKind kind, const std::string& id,
+                           const std::string& name) {
+    for (const core::InventoryRule& r : rules) {
+        if (r.key.kind == kind && r.key.id == id && r.key.name == name) {
+            return RuleStatusView{name, core::is_applied(r.status), r.reason};
+        }
+    }
+    return RuleStatusView{name, false, "D-147: not in the rules inventory"};
+}
+
 // D-079 / M116 (D-118): the unit limit's refusal (an Incursion army's as before).
 std::string limit_text(core::BattleSize size, int limit, const std::string& name) {
     return std::string(size == core::BattleSize::Incursion ? "D-079: an Incursion army" : "25.03 (D-118): a Strike Force army") +
@@ -1253,7 +1264,7 @@ const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_fi
             if (const auto why = core::weapon_refusal(sheet, w.name)) info.refused.push_back(w.name + " (" + plain_first(*why) + ")");
         }
         for (const core::AbilityText& a : sheet.abilities) {
-            // Abilities without a rule in the engine: the datasheet's and the faction's own (Phase 4), and a core
+            // Abilities without a typed core ability (a record may apply them: add_view reads the records), and a core
             // ability the engine can't read (D-105).
             if (a.ability && !std::holds_alternative<core::unit_ability::Unknown>(*a.ability)) continue;
             if (std::find(info.abilities.begin(), info.abilities.end(), a.name) == info.abilities.end()) {
@@ -1271,6 +1282,29 @@ const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_fi
     return sheet_info_.emplace(unit_file, std::move(info)).first->second;
 }
 
+const std::vector<core::InventoryRule>& ArmyBuilder::roster_rules(Side side) const {
+    const core::Faction& f = faction(side);
+    if (const auto it = roster_rules_.find(f.id); it != roster_rules_.end()) return it->second;
+    std::vector<core::InventoryRule> rules;
+    if (const core::Catalogue* c = catalogue(side)) rules = core::roster_inventory(*c, f.loaded.records.get());
+    return roster_rules_.emplace(f.id, std::move(rules)).first->second;
+}
+
+const std::vector<core::InventoryRule>* ArmyBuilder::sheet_rules(Side side, const std::string& unit_file) const {
+    const core::Faction& f = faction(side);
+    const std::string key = f.id + "\n" + unit_file;
+    auto it = sheet_rules_.find(key);
+    if (it == sheet_rules_.end()) {
+        std::optional<std::vector<core::InventoryRule>> rules;
+        const core::Catalogue* c = catalogue(side);
+        if (const core::Datasheet* sheet = sheet_ptr(unit_file); c != nullptr && sheet != nullptr) {
+            rules = core::datasheet_inventory(*c, *sheet, unit_file, f.loaded.records.get());
+        }
+        it = sheet_rules_.emplace(key, std::move(rules)).first;
+    }
+    return it->second ? &*it->second : nullptr;
+}
+
 AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const std::string& name) const {
     AddUnitView v;
     v.unit_file = unit_file;
@@ -1281,8 +1315,19 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
     v.keywords = info.keywords;
     std::vector<std::string> parts;
     if (!info.refused.empty()) parts.push_back(counted(info.refused.size(), "weapon refused", "weapons refused"));
-    if (!info.abilities.empty()) {
-        parts.push_back(counted(info.abilities.size(), "ability not implemented", "abilities not implemented"));
+    // The abilities a battle with army rules on doesn't apply: the rules inventory's catalogue view of the datasheet
+    // (its records), or, for a faction without a catalogue, every ability without a typed core ability.
+    std::vector<std::string> unapplied;
+    if (const std::vector<core::InventoryRule>* rules = sheet_rules(side, unit_file)) {
+        for (const core::InventoryRule& r : *rules) {
+            if (r.status != core::RuleStatus::NotApplied || r.key.kind == core::RuleKind::Stratagem) continue;
+            if (std::find(unapplied.begin(), unapplied.end(), r.name) == unapplied.end()) unapplied.push_back(r.name);
+        }
+    } else {
+        unapplied = info.abilities;
+    }
+    if (!unapplied.empty()) {
+        parts.push_back(counted(unapplied.size(), "ability not applied", "abilities not applied"));
     }
     v.coverage = joined(parts);
     if (!info.loads) {
@@ -1397,6 +1442,51 @@ std::optional<std::string> ArmyBuilder::start_roster(Side side) {
     return std::nullopt;
 }
 
+// The roster's choices that follow its detachments and army faction, fixed for the player once those change: a
+// recorded force disposition none of them gives (the Companion's step 1) becomes the one they give, or the first of
+// several, and so does no disposition at all; the notice says what changed (take_notice).
+void ArmyBuilder::fix_dependents(Side side) {
+    const core::Catalogue* c = catalogue(side);
+    if (c == nullptr || !has_roster(side)) return;
+    notice_.clear();
+    const auto add_notice = [this](const std::string& line) { notice_ += (notice_.empty() ? "" : " ") + line; };
+    const core::ArmyRoster& r = *list(side).roster;
+    const std::vector<core::ForceDisposition> given =
+        core::roster_dispositions(*c, r.army_faction, std::span<const std::string>(r.detachments));
+    if (!given.empty() && (!r.disposition || std::find(given.begin(), given.end(), *r.disposition) == given.end())) {
+        const std::optional<core::ForceDisposition> before = r.disposition;
+        (void)set_roster_disposition(side, given.front());
+        const auto title = [](core::ForceDisposition f) { return std::string(core::force_disposition_title(f)); };
+        std::string others;
+        for (std::size_t i = 1; i < given.size(); ++i) others += (i == 1 ? "" : ", ") + title(given[i]);
+        std::string line = "Force disposition set to " + title(given.front());
+        if (before) line += ": " + title(*before) + " isn't one your detachments give";
+        if (given.size() > 1) {
+            line += " (you can pick " + others + " instead).";
+        } else {
+            line += before ? ", and this is the only one." : ", the only one your detachments give.";
+        }
+        add_notice(line);
+    }
+    // M162 (D-168): a unit that must gain a Mark of Chaos and has none gets the first it can gain (the Mark picker
+    // changes it).
+    std::string marked;
+    for (std::size_t i = 0; i < list(side).units.size(); ++i) {
+        if (list(side).units[i].mark) continue;
+        const std::vector<MarkOptionView> options = mark_options(side, i);
+        if (options.empty()) continue;  // no mark to gain
+        const auto pick = std::find_if(options.begin(), options.end(),
+                                       [](const MarkOptionView& o) { return o.mark && !o.refusal; });
+        if (pick == options.end()) continue;
+        list_mut(side).units[i].mark = pick->mark;
+        touched(side);
+        marked += (marked.empty() ? "" : ", ") + unit_label(side, i) + " " + *pick->mark;
+    }
+    if (!marked.empty()) add_notice("Marks of Chaos given (change them with each unit's Mark picker): " + marked + ".");
+}
+
+std::string ArmyBuilder::take_notice() { return std::exchange(notice_, std::string()); }
+
 std::optional<std::string> ArmyBuilder::set_army_faction(Side side, const std::string& keyword) {
     if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
     const core::Catalogue* c = catalogue(side);
@@ -1408,6 +1498,7 @@ std::optional<std::string> ArmyBuilder::set_army_faction(Side side, const std::s
     if (list(side).roster->army_faction == keyword) return std::nullopt;
     list_mut(side).roster->army_faction = keyword;
     touched(side);
+    fix_dependents(side);
     return std::nullopt;
 }
 
@@ -1453,6 +1544,7 @@ std::optional<std::string> ArmyBuilder::set_detachment(Side side, const std::str
         }
     }
     touched(side);
+    fix_dependents(side);
     return std::nullopt;
 }
 
@@ -1640,7 +1732,13 @@ RosterView ArmyBuilder::roster_view(Side side) const {
             dv.three_dp = d.three_dp;
             dv.chosen = std::find(l.roster->detachments.begin(), l.roster->detachments.end(), d.name) !=
                         l.roster->detachments.end();
-            for (const core::NamedText& r : d.rules) dv.rules.push_back(r.name);
+            const std::vector<core::InventoryRule>& known = roster_rules(side);
+            for (const core::NamedText& r : d.rules) {
+                dv.rules.push_back(rule_status(known, core::RuleKind::DetachmentRule, r.id, r.name));
+            }
+            for (const core::StratagemStub& st : d.stratagems) {
+                dv.stratagems.push_back(rule_status(known, core::RuleKind::Stratagem, st.wahapedia, st.name));
+            }
             dv.enhancements = static_cast<int>(core::enhancements_of(*c, d.name).size());
             if (dv.chosen) v.dp += d.dp;
             v.detachments.push_back(std::move(dv));
@@ -1720,7 +1818,8 @@ std::vector<EnhancementOptionView> ArmyBuilder::enhancement_options(Side side, s
     if (!sheet) return out;
     const bool character = has_keyword(sheet->keywords, "Character");
     out.push_back(EnhancementOptionView{std::nullopt, "No enhancement", 0, false, {}, std::nullopt,
-                                        !l.units[unit].enhancement});
+                                        !l.units[unit].enhancement, false});
+    const std::vector<core::InventoryRule>& known = roster_rules(side);
     std::vector<std::string> types;
     for (const core::ArmyModelGroup& g : l.units[unit].models) {
         if (std::find(types.begin(), types.end(), g.type) == types.end()) types.push_back(g.type);
@@ -1752,6 +1851,7 @@ std::vector<EnhancementOptionView> ArmyBuilder::enhancement_options(Side side, s
                 o.text = clean_ability_text(e->text);  // the catalogue's markdown dropped (as a datasheet's)
                 o.refusal = chosen ? std::nullopt : trial_refusal(side, trial, unit);
                 o.chosen = chosen;
+                o.applied = rule_status(known, core::RuleKind::Enhancement, e->id, e->name).applied;
                 out.push_back(std::move(o));
             }
         }

@@ -218,3 +218,44 @@ TEST(M145_Flags, ArmyRulesAndOpenNotice) {
     apply_launch_armies(o, b);
     EXPECT_FALSE(b.army_rules());
 }
+
+// The builder's labels say what a battle with army rules on applies (the rules inventory's catalogue view, with the
+// records), not what the engine applied before Phase 4's records: a detachment's rules and stratagems, an enhancement's
+// effect and an add-unit row's abilities.
+TEST(M145_Builder, TheDetachmentEnhancementAndAddUnitLabelsReadTheRecords) {
+    ArmyBuilder b(repo_root());
+    ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
+    const RosterView r = b.roster_view(Side::A);
+    const auto warband = std::find_if(r.detachments.begin(), r.detachments.end(),
+                                      [](const DetachmentView& d) { return d.name == "Renegade Warband"; });
+    ASSERT_NE(warband, r.detachments.end());
+    ASSERT_FALSE(warband->rules.empty());
+    ASSERT_FALSE(warband->stratagems.empty());
+    for (const RuleStatusView& x : warband->rules) EXPECT_TRUE(x.applied) << x.name << ": " << x.reason;
+    for (const RuleStatusView& x : warband->stratagems) EXPECT_TRUE(x.applied) << x.name << ": " << x.reason;
+    // The stock list's enhancements (Veterans of the Long War) on its CHARACTER: applied.
+    std::size_t lord = 0;
+    while (lord < b.list(Side::A).units.size() && b.enhancement_options(Side::A, lord).size() < 2) ++lord;
+    ASSERT_LT(lord, b.list(Side::A).units.size());
+    const std::vector<EnhancementOptionView> options = b.enhancement_options(Side::A, lord);
+    EXPECT_FALSE(options.front().applied);  // "No enhancement"
+    for (std::size_t i = 1; i < options.size(); ++i) EXPECT_TRUE(options[i].applied) << options[i].label;
+    // An add-unit row counts only the abilities without a record: none for Legionaries.
+    const std::vector<AddUnitView> csm = b.add_list(Side::A, AddUnitFilter{});
+    const auto legionaries =
+        std::find_if(csm.begin(), csm.end(), [](const AddUnitView& v) { return v.name == "Legionaries"; });
+    ASSERT_NE(legionaries, csm.end());
+    EXPECT_EQ(legionaries->coverage.find("not applied"), std::string::npos) << legionaries->coverage;
+    EXPECT_EQ(legionaries->coverage.find("implemented"), std::string::npos) << legionaries->coverage;
+    // Space Marines' rules have no records yet (batch 4.3): their rows say so.
+    ASSERT_EQ(b.set_faction(Side::B, "imperium_space_marines"), std::nullopt);
+    const std::vector<AddUnitView> sm = b.add_list(Side::B, AddUnitFilter{});
+    EXPECT_TRUE(std::any_of(sm.begin(), sm.end(), [](const AddUnitView& v) {
+        return v.coverage.find("not applied") != std::string::npos;
+    }));
+    if (b.start_roster(Side::B) == std::nullopt) {
+        for (const DetachmentView& d : b.roster_view(Side::B).detachments) {
+            for (const RuleStatusView& x : d.rules) EXPECT_FALSE(x.applied) << d.name << ": " << x.name;
+        }
+    }
+}
