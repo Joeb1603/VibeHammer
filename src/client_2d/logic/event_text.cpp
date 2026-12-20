@@ -1,5 +1,7 @@
 #include "event_text.hpp"
 
+#include <cmath>
+#include <cstdlib>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -405,9 +407,16 @@ std::string later_body(const T& x) {
     } else if constexpr (std::is_same_v<T, ev::UnitSetUpByRule>) {
         return x.rule + ": " + side(x.side) + "'s " + unit(x.unit) + " is set up on the battlefield";
     } else if constexpr (std::is_same_v<T, ev::MarkerChanged>) {
-        // "SURPRISE ASSAULT: Side B places a Tunnel Marker" / "... Side B's Tunnel Marker is removed (unit 4 ended
-        // a move near it)".
-        if (!x.removed) return x.rule + ": " + side(x.side) + " places a " + x.name;
+        // "SURPRISE ASSAULT: Side B places a Tunnel Marker at (21.3", 28.0")" / "... Side B's Tunnel Marker is removed
+        // (unit 4 ended a move near it)".
+        if (!x.removed) {
+            const auto one = [](float mm) {
+                const long tenths = std::lround(core::mm_to_inches(mm) * 10.0f);
+                return std::to_string(tenths / 10) + "." + std::to_string(std::labs(tenths % 10));
+            };
+            return x.rule + ": " + side(x.side) + " places a " + x.name + " at (" + one(x.position.x) + "\", " +
+                   one(x.position.y) + "\")";
+        }
         return x.rule + ": " + side(x.side) + "'s " + x.name + " is removed" +
                (x.by ? " (" + unit(*x.by) + " ended a move near it)" : std::string());
     } else if constexpr (std::is_same_v<T, ev::ModelAdded>) {

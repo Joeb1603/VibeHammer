@@ -1375,6 +1375,29 @@ TEST(AR_SiegeShield, TheDemolisherCannonTargetsAnEngagedMonsterInCloseQuartersSh
     EXPECT_FALSE(cannon_at_norn(off));
 }
 
+TEST(AR_AerialSeeding, AListsTyrannocyteInReservesIsUncountedTowardItsFiftyPercent) {
+    // Codex review (D-175 section 15): a format-2 list's Tyrannocyte marked for strategic reserves counts toward no limit
+    // (its datasheet's Aerial Seeding record), so 20.01's 50% reads the list's other units alone; a check that doesn't
+    // read the records (no faction) counts its 80 points.
+    ArmyList list = tyranids_strike_force();
+    for (ArmyUnit& u : list.units) u.reserves = false;
+    ArmyUnit cyte;
+    cyte.unit_file = "data/units/library_tyranids/tyrannocyte.json";
+    cyte.models.push_back(ArmyModelGroup{"Tyrannocyte", 1, {"Flensing Whips", "Tyrannocyte Bio-weapons"}});
+    cyte.reserves = true;
+    list.units.push_back(cyte);
+    const Faction* f = find_faction(stock_factions(), list.faction);
+    ASSERT_NE(f, nullptr);
+    EXPECT_EQ(reserves_points(list, stock_resolver()), 80);
+    const auto over = [](const std::vector<ArmyProblem>& problems) {
+        return std::any_of(problems.begin(), problems.end(), [](const ArmyProblem& p) {
+            return p.reason.find("the units in strategic reserves cost") != std::string::npos;
+        });
+    };
+    EXPECT_TRUE(over(reserves_problems(list, stock_resolver(), 100)));  // 80 > 50
+    EXPECT_FALSE(over(army_problems(list, *f, stock_resolver(), 100)));
+}
+
 // ==== The new state, round-tripped ====
 
 TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
@@ -1448,6 +1471,30 @@ TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
     GameState flagged = gs;
     flagged.units.front().turn_flags.no_charge_bonus = true;
     EXPECT_EQ(Json(flagged).get<GameState>(), flagged);
+    // Codex review (section 15): a surge offer whose makes_surge_move stratagems were offered and that ends towards an
+    // objective marker (Synaptic Goading), and the move in progress towards it.
+    SurgeOffer surge{};
+    surge.unit = t.id;
+    const Json sj = Json(surge);
+    EXPECT_FALSE(sj.contains("offered"));
+    EXPECT_FALSE(sj.contains("objective"));
+    surge.offered = true;
+    surge.objective = 2;
+    const Json sj2 = Json(surge);
+    EXPECT_TRUE(sj2.at("offered").get<bool>());
+    EXPECT_EQ(sj2.at("objective").get<std::size_t>(), 2u);
+    EXPECT_EQ(sj2.get<SurgeOffer>(), surge);
+    MoveInProgress toward{};
+    toward.unit = t.id;
+    EXPECT_FALSE(Json(toward).contains("toward_objective"));
+    toward.toward_objective = 2;
+    EXPECT_EQ(Json(toward).at("toward_objective").get<std::size_t>(), 2u);
+    EXPECT_EQ(Json(toward).get<MoveInProgress>(), toward);
+    GameState surging = plain;
+    surging.flow.surges.push_back(surge);
+    surging.flow.move = toward;
+    EXPECT_EQ(Json(surging).at("flow").at("surges").at(0).at("objective").get<std::size_t>(), 2u);
+    EXPECT_EQ(Json(surging).get<GameState>(), surging);
     // The army rules' templates (built with the game: Split's model types) round-trip too.
     EXPECT_FALSE(gs.army_rules->model_templates.empty());
     EXPECT_EQ(Json(*gs.army_rules).get<ArmyRulesState>(), *gs.army_rules);

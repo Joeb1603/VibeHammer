@@ -1304,3 +1304,18 @@ TEST(AR_AerialSeeding, StartsInStrategicReservesInAScenarioThatSetsUpItsUnitsToo
     const GameState plain = build(fixture_json());
     EXPECT_NE(plain.find_unit(kTransport), nullptr);  // without the record it is set up as before
 }
+
+TEST(AR_AerialSeeding, UncountedTowardTheReservesLimitWhenListedInReserves) {
+    // Codex review (D-175 section 15): the stand-in TRANSPORT listed in strategic reserves with its Intercessors (170
+    // points) and the test copy of Aerial Seeding's start_in_reserves block: they count toward no limit, so a points
+    // limit of 300 (50%: 150) refuses nothing with the record, as it does without it.
+    Json tight = transport_in_reserves();
+    tight["points_limit"] = 300;
+    EXPECT_TRUE(has(load_problem(tight), "more than 50% of the points limit of 300"));
+    tight["army_rules"] = {{"A", {{"rules", Json::array()}}}, {"B", {{"rules", Json::array()}}}};
+    EXPECT_TRUE(has(load_problem(tight), "more than 50% of the points limit of 300"));  // army rules, no record
+    wh40k::test::add_test_record(tight, Side::A, "d175_start_in_reserves", {"Stand-in Transport"});
+    const GameState gs = build(tight);
+    EXPECT_NE(find_in_reserves(gs, kTransport), nullptr);
+    EXPECT_NE(find_embarked(gs, kPassengers), nullptr);
+}

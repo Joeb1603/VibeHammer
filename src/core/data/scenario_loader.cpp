@@ -309,6 +309,39 @@ void check_unengaged(const GameState& gs) {
 GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& resolve, const JsonFileResolver& files,
                                 std::vector<BuiltPart>* parts = nullptr);
 
+// M110 (D-112): 20.01: each side's strategic reserves at most 50% of the points limit (which they need, as their
+// points). M168b (D-175): the units in `uncounted` (Aerial Seeding's), with the units embarked within them, count toward
+// no limit.
+void check_reserves_limit(const GameState& gs, std::optional<int> points_limit, const std::vector<UnitId>& uncounted) {
+    for (const Side side : {Side::A, Side::B}) {
+        long long points = 0;
+        for (const Unit& u : gs.reserves) {
+            if (u.side != side || std::find(uncounted.begin(), uncounted.end(), u.id) != uncounted.end()) continue;
+            // M111 (D-113): with the units embarked within it (20.01).
+            std::vector<const Unit*> counted{&u};
+            for (const EmbarkedUnit& e : gs.embarked) {
+                if (e.transport == u.id) counted.push_back(&e.unit);
+            }
+            for (const Unit* c : counted) {
+                if (c->points <= 0) {
+                    fail("side " + side_name(side) + " unit '" + c->name + "': 20.01 (D-112): a unit in strategic "
+                         "reserves needs its points (the 50% limit counts them)");
+                }
+                points += c->points;
+            }
+        }
+        if (points == 0) continue;
+        if (!points_limit) {
+            fail("root: 20.01 (D-112): side " + side_name(side) + " has units in strategic reserves, so the scenario needs "
+                 "\"points_limit\" (their combined points can't exceed 50% of it)");
+        }
+        if (2 * points > *points_limit) {
+            fail("side " + side_name(side) + ": 20.01 (D-112): its units in strategic reserves cost " + std::to_string(points) +
+                 " points, more than 50% of the points limit of " + std::to_string(*points_limit));
+        }
+    }
+}
+
 // M104 (D-106): a core ability the engine applies must be readable: a unit whose Feel No Pain (24.12) or Deadly Demise
 // (24.08) is an unreadable instance (unit_ability::Unknown, e.g. "Feel No Pain 5+*", "Deadly Demise" without its X) is
 // refused, never played with the ability ignored. M105 (D-107): Fights First (24.13), Lone Operative (24.24) and
@@ -379,6 +412,11 @@ GameState build_game_state(const Json& scenario, const DatasheetResolver& resolv
             attach_records(state, rules, parts);
             state.army_rules = rules;
             build_rule_templates(state, rules, parts, resolve);  // M168b (D-175)
+            // M110 (D-112): 20.01's 50%, Aerial Seeding's units uncounted (M168b, D-175; the limit was read by
+            // build_game_state_impl).
+            const std::optional<int> limit =
+                scenario.contains("points_limit") ? std::optional<int>(scenario.at("points_limit").get<int>()) : std::nullopt;
+            check_reserves_limit(state, limit, uncounted_reserves(rules));
             state.army_rules = std::move(rules);
         }
         return state;
@@ -1410,35 +1448,9 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                      [](const EmbarkedUnit& a, const EmbarkedUnit& b) { return a.unit.id < b.unit.id; });
     check_no_overlap(gs);
     check_unengaged(gs);
-    // M110 (D-112): 20.01: each side's strategic reserves at most 50% of the points limit (which they need, as their
-    // points).
-    for (const Side side : {Side::A, Side::B}) {
-        long long points = 0;
-        for (const Unit& u : gs.reserves) {
-            if (u.side != side) continue;
-            // M111 (D-113): with the units embarked within it (20.01).
-            std::vector<const Unit*> counted{&u};
-            for (const EmbarkedUnit& e : gs.embarked) {
-                if (e.transport == u.id) counted.push_back(&e.unit);
-            }
-            for (const Unit* c : counted) {
-                if (c->points <= 0) {
-                    fail("side " + side_name(side) + " unit '" + c->name + "': 20.01 (D-112): a unit in strategic "
-                         "reserves needs its points (the 50% limit counts them)");
-                }
-                points += c->points;
-            }
-        }
-        if (points == 0) continue;
-        if (!points_limit) {
-            fail("root: 20.01 (D-112): side " + side_name(side) + " has units in strategic reserves, so the scenario needs "
-                 "\"points_limit\" (their combined points can't exceed 50% of it)");
-        }
-        if (2 * points > *points_limit) {
-            fail("side " + side_name(side) + ": 20.01 (D-112): its units in strategic reserves cost " + std::to_string(points) +
-                 " points, more than 50% of the points limit of " + std::to_string(*points_limit));
-        }
-    }
+    // M110 (D-112): 20.01's 50%. M168b (D-175): with army rules, once their records have placed the units that start in
+    // Strategic Reserves (build_game_state), so a record's uncounted unit is known.
+    if (!scenario.contains("army_rules")) check_reserves_limit(gs, points_limit, {});
     check_points_data(gs, "scenario");  // D-076: the bound on the exact count (D-081: units to set up included)
     check_battlefield_roles_data(gs, "scenario");  // M118 (D-120): the map and the Attacker go together
     check_mission_data(gs, "scenario");  // D-084: the mission block and result "mission" go together, in range

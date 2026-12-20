@@ -543,4 +543,20 @@ void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::ve
     rules.next_model = model;
 }
 
+std::vector<UnitId> uncounted_reserves(const ArmyRulesState& rules) {
+    std::vector<UnitId> out;
+    for (const RecordAttachment& a : rules.attachments) {
+        if (!a.unit || a.record >= rules.records.size()) continue;
+        for (const RecordEffect& e : rules.records[a.record].effects) {
+            for (const RecordBlock& b : e.blocks) {
+                const auto* r = std::get_if<RecordStartInReserves>(&b);
+                if (r != nullptr && r->uncounted && std::find(out.begin(), out.end(), *a.unit) == out.end()) {
+                    out.push_back(*a.unit);
+                }
+            }
+        }
+    }
+    return out;
+}
+
 }  // namespace wh40k::core
