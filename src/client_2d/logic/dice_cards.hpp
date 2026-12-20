@@ -77,6 +77,9 @@ struct DiceCard {
     std::vector<DieFace> rerolled_from{};
     std::vector<DieFace> rerolled_to{};
     std::string rule_text{};
+    // The rule's name when exactly one rule re-rolls them: a rule no datasheet carries the text of (a detachment rule,
+    // an enhancement) shows its stored one-sentence summary instead (D-181 section 10).
+    std::string rule_name{};
     // D-181 (item 21): a test's outcome (a Battle-shock or Leadership test, a rule's roll that succeeds or fails), shown
     // in big words once the dice show; nullopt on a card that passes or fails nothing as a whole.
     std::optional<bool> verdict{};

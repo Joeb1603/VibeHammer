@@ -278,7 +278,17 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
                 m.working += " With " + signed_text(applied) + " to the roll, a " + plus(std::clamp(skill - applied, 2, 6)) +
                              " hits.";
             }
-            m.working += " A 1 always fails.";
+            const int need = std::clamp(skill - applied, 2, 6);
+            if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
+                // 10.07: Indirect shooting fails an unmodified roll up to N whatever the BS and its modifiers.
+                m.working += " Indirect shooting: an unmodified roll of " + std::to_string(ap.unmodified_hit_fails_to) +
+                             " or less always fails, so only a " + plus(ap.unmodified_hit_fails_to + 1) + " hits.";
+            } else if (ap.unmodified_hit_fails_to > 1) {
+                m.working += " Indirect shooting: an unmodified roll of " + std::to_string(ap.unmodified_hit_fails_to) +
+                             " or less always fails.";
+            } else {
+                m.working += " A 1 always fails.";
+            }
         }
     } else if (wound) {
         m.working = strength_vs_toughness(ap.strength, toughness);
@@ -439,7 +449,10 @@ void mark_rule_change(const core::GameState& state, DiceCard& card, const core::
     for (const std::string& r : e.rules) rules += (rules.empty() ? "" : ", ") + r;
     card.title = (rules.empty() ? std::string("A rule") : rules) + ": " + card.title;
     card.rule = e.set_to ? "01.05.08" : "01.05.02";
-    if (e.rules.size() == 1) card.rule_text = rule_text_of(state, e.rules.front());
+    if (e.rules.size() == 1) {
+        card.rule_name = e.rules.front();
+        card.rule_text = rule_text_of(state, e.rules.front());
+    }
     mark_rerolled_dice(card, e.before, e.dice);
     const std::string change = became(e.before, e.after, e.dice, e.set_to.has_value());
     if (!change.empty()) {
@@ -1287,7 +1300,10 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.need = std::string(info->dice == 1 ? "This die" : "These " + std::to_string(info->dice) + " dice") +
                         " rolled a 1 and " + (info->dice == 1 ? "is" : "are") +
                         " re-rolled. A die is never re-rolled more than once.";
-            if (info->reroll_rules.size() == 1) card.rule_text = rule_text_of(state, info->reroll_rules.front());
+            if (info->reroll_rules.size() == 1) {
+                card.rule_name = info->reroll_rules.front();
+                card.rule_text = rule_text_of(state, info->reroll_rules.front());
+            }
             for (int i = 0; i < info->dice; ++i) card.rerolled_from.push_back(DieFace{1, false, false, false});
             break;
         }
@@ -1363,18 +1379,23 @@ std::optional<DiceCard> window_card(const core::GameState& state, const std::vec
 
 RollBoxSpot roll_box_spot(float area_x, float area_y, float area_w, float board_x, float board_w, float min_w,
                           float max_w, float margin) {
-    const float left = board_x - area_x - 2.0f * margin;
-    const float right = area_x + area_w - (board_x + board_w) - 2.0f * margin;
+    // The strips beside the board, each cut to the visible area: a board panned partly or wholly out of view leaves
+    // only what is on screen (a strip past the area's edge is no room at all).
+    const float area_r = area_x + area_w;
+    const float left_end = std::clamp(board_x, area_x, area_r);
+    const float right_start = std::clamp(board_x + board_w, area_x, area_r);
+    const float left = left_end - area_x - 2.0f * margin;
+    const float right = area_r - right_start - 2.0f * margin;
     RollBoxSpot spot;
     spot.y = area_y + margin;
     if (std::max(left, right) >= min_w) {
         spot.beside_board = true;
         if (left >= right) {
             spot.width = std::min(left, max_w);
-            spot.x = board_x - margin - spot.width;
+            spot.x = left_end - margin - spot.width;
         } else {
             spot.width = std::min(right, max_w);
-            spot.x = board_x + board_w + margin;
+            spot.x = right_start + margin;
         }
         return spot;
     }

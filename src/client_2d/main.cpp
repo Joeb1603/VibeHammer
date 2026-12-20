@@ -1034,9 +1034,15 @@ private:
         if (!gs.result) round_summary_shown_for_end_ = false;  // an undo back from the battle's end
         const bool ended = gs.result.has_value() && !round_summary_shown_for_end_;
         if (round > round_start_->battle_round || ended) {
-            round_summary_ = round_summary(*round_start_, gs);
+            // The action that ended the round may have gone on into the next one's Command phase and scored there:
+            // those VP are the next round's, not this summary's (and count from the next snapshot on).
+            const std::array<int, 2> next_round_vp = round > round_start_->battle_round
+                                                         ? vp_since_round_started(session_->log(), round)
+                                                         : std::array<int, 2>{};
+            round_summary_ = round_summary(*round_start_, gs, next_round_vp);
             if (ended) round_summary_shown_for_end_ = true;
             round_start_ = round_snapshot(gs);
+            for (std::size_t i = 0; i < 2; ++i) round_start_->vp[i] -= next_round_vp[i];
         }
     }
 

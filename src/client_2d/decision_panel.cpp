@@ -64,6 +64,17 @@ std::string melee_text(const core::GameState& gs, const core::MeleeDeclaration& 
 }
 
 // Buttons laid out left to right, wrapping onto a new line when the next one would not fit (D-030).
+// D-181 (item 14): why Commit move is greyed out, on hover: core's reasons the move can't end where it is.
+void commit_blocked_tooltip(const std::vector<std::string>& problems) {
+    if (!ImGui::BeginItemTooltip()) return;
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+    ImGui::TextUnformatted("The move can't end here yet:");
+    for (const std::string& p : problems) ImGui::BulletText("%s", plain_text(p).c_str());
+    ImGui::TextDisabled("Fix the move, or press Reset move to start again.");
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
+}
+
 class ButtonRow {
 public:
     // D-181 section 10: `hover` gives a button's one-sentence summary (a stratagem's, a rule's), shown on hover.
@@ -417,15 +428,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     const auto blocked = [&commit_problems](const core::GameAction& a) {
         return !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(a);
     };
-    const auto why_greyed = [&commit_problems]() {
-        if (!ImGui::BeginItemTooltip()) return;
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-        ImGui::TextUnformatted("The move can't end here yet:");
-        for (const std::string& p : commit_problems) ImGui::BulletText("%s", plain_text(p).c_str());
-        ImGui::TextDisabled("Fix the move, or press Reset move to start again.");
-        ImGui::PopTextWrapPos();
-        ImGui::EndTooltip();
-    };
+    const auto why_greyed = [&commit_problems]() { commit_blocked_tooltip(commit_problems); };
     if (lone) {
         ImGui::BeginDisabled(blocked(view.buttons.front()));
         if (primary_button(action_label(gs, view.buttons.front()), false)) chosen = view.buttons.front();
@@ -603,11 +606,19 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             });
         }
         hovered_reaction_unit_.reset();
+        // D-181 (item 14): Commit move greyed while the move can't end where it is, here as in the sidebar.
+        const bool moving = gs.pending && std::holds_alternative<core::decision::MoveModels>(gs.pending->kind);
+        const std::vector<std::string> commit_problems = moving ? core::move_end_problems(gs) : std::vector<std::string>{};
         for (std::size_t i = 0; i < steps.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
             const bool default_order = std::holds_alternative<core::action::OrderCasualties>(steps[i]);
+            const bool commit_blocked =
+                !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(steps[i]);
             // D-058 (M47): "Use default order", or "Default order for the rest" after picks (it keeps them).
+            ImGui::BeginDisabled(commit_blocked);
             if (row.button(default_order ? board.default_order_label() : action_label(gs, steps[i]))) chosen = steps[i];
+            ImGui::EndDisabled();
+            if (commit_blocked) commit_blocked_tooltip(commit_problems);
             if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);

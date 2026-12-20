@@ -1,5 +1,7 @@
 #include "phase_track.hpp"
 
+#include "session.hpp"
+
 #include <array>
 #include <cctype>
 
@@ -255,15 +257,15 @@ RoundSnapshot round_snapshot(const core::GameState& state) {
     return snap;
 }
 
-RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& now) {
+RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& now, std::array<int, 2> next_round_vp) {
     RoundSummary out;
     out.battle_round = start.battle_round;
     out.has_vp = now.mission.has_value();
     if (now.mission) {
         const core::VpTally vp = now.result && now.result->vp ? *now.result->vp : core::vp_tally(now);
         for (std::size_t i = 0; i < 2; ++i) {
-            out.vp_total[i] = vp.total[i];
-            out.vp_scored[i] = vp.total[i] - start.vp[i];
+            out.vp_total[i] = vp.total[i] - next_round_vp[i];
+            out.vp_scored[i] = out.vp_total[i] - start.vp[i];
         }
         for (const core::ObjectiveArea& a : now.mission->objectives) {
             if (a.controller) out.objectives_held[core::side_index(*a.controller)].push_back(a.name);
@@ -277,6 +279,24 @@ RoundSummary round_summary(const RoundSnapshot& start, const core::GameState& no
         }
     }
     return out;
+}
+
+std::array<int, 2> vp_since_round_started(const std::vector<LogEntry>& log, int round) {
+    std::array<int, 2> vp{};
+    for (auto it = log.rbegin(); it != log.rend(); ++it) {
+        // Within an entry the events are in order: count those after the round's start, newest entry first.
+        std::array<int, 2> after{};
+        for (auto e = it->events.rbegin(); e != it->events.rend(); ++e) {
+            if (const auto* s = std::get_if<core::event::BattleRoundStarted>(&*e); s != nullptr && s->round == round) {
+                for (std::size_t i = 0; i < 2; ++i) vp[i] += after[i];
+                return vp;
+            }
+            if (const auto* v = std::get_if<core::event::VictoryPointsScored>(&*e)) after[core::side_index(v->side)] += v->vp;
+            if (const auto* v = std::get_if<core::event::MissionVpScored>(&*e)) after[core::side_index(v->side)] += v->vp;
+        }
+        for (std::size_t i = 0; i < 2; ++i) vp[i] += after[i];
+    }
+    return {};
 }
 
 }  // namespace wh40k::client

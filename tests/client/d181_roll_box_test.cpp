@@ -80,6 +80,31 @@ TEST(D181_RollBox, ItGoesInTheWiderStripBesideTheBoard) {
     EXPECT_FALSE(corner.beside_board);
     EXPECT_FLOAT_EQ(corner.x, 8.0f);
     EXPECT_FLOAT_EQ(corner.width, 300.0f);
+    // Codex's review of PR 133: a board panned off to the left leaves no strip there; the box stays on screen.
+    const RollBoxSpot panned = roll_box_spot(0.0f, 0.0f, 1000.0f, -900.0f, 400.0f, 276.0f, 476.0f, 8.0f);
+    EXPECT_TRUE(panned.beside_board);
+    EXPECT_GE(panned.x, 0.0f);
+    EXPECT_LE(panned.x + panned.width, 1000.0f);
+    // A board panned off to the right: the box is to its left, still on screen.
+    const RollBoxSpot off_right = roll_box_spot(0.0f, 0.0f, 1000.0f, 1500.0f, 400.0f, 276.0f, 476.0f, 8.0f);
+    EXPECT_GE(off_right.x, 0.0f);
+    EXPECT_LE(off_right.x + off_right.width, 1000.0f);
+}
+
+// Codex's review of PR 133: in Indirect shooting (10.07) an unmodified roll of 1-5 fails whatever the BS, so the working
+// says only a 6+ hits, not the BS's own number.
+TEST(D181_Matchup, TheHitWorkingCountsIndirectShootingsFailures) {
+    GameState gs = mf::at_side_a_shooting();
+    const action::Shoot shoot{gs.units[mf::kHavocs].id, ShootingType::Normal, lascannons_at(gs, mf::kTyrant)};
+    std::vector<LogEntry> log{LogEntry{"Shoot", apply_action_paced(gs, Side::A, shoot)}};
+    ASSERT_TRUE(roll_pending(gs));
+    ASSERT_TRUE(gs.flow.attack.has_value());
+    for (AttackBatch& b : gs.flow.attack->batches) b.profile.unmodified_hit_fails_to = 5;
+    const std::optional<DiceCard> prompt = roll_prompt(gs, log);
+    ASSERT_TRUE(prompt.has_value());
+    ASSERT_TRUE(prompt->matchup.has_value());
+    EXPECT_TRUE(contains(prompt->matchup->working, "only a 6+ hits")) << prompt->matchup->working;
+    EXPECT_FALSE(contains(prompt->matchup->working, "A 1 always fails")) << prompt->matchup->working;
 }
 
 TEST(D181_Matchup, HitWoundAndSaveCardsShowBothLinesAndTheWorking) {
