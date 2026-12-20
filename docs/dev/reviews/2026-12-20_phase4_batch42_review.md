@@ -72,10 +72,22 @@ milestone (D-177 section 1).
 - **Every detachment, bot against bot, with army rules on** (D-177 section 1: random Chaos Space Marines against
   Tyranids rosters at Strike Force, drawn as the arena draws them, `--army-rules 1`, the default bots):
   - *One game per detachment, on the house mission* (27 seeds, each detachment's first seed not taken: 1-19, 21, 23,
-    24, 25, 29, 32, 52 and 67): XX
+    24, 25, 29, 32, 52 and 67): **27 of 27 finished clean** (0 rejected, 0 reverted, 0 fallbacks), A 13 B 14, 19 to
+    round 5 and 8 ended early by a wipe-out (rounds 3-4); 183-1,753 steps a game.
   - *The 14 seeds that cover all 27 between them* (1, 4, 5, 6, 8, 11, 13, 16, 23, 25, 26, 28, 29, 67), on the house
-    mission and on the mission pack with the rosters' dispositions: XX
-  - *The rules played:* XX
+    mission and on the mission pack with the rosters' dispositions: **14 of 14 clean on each** (house A 7 B 7, pack A 4
+    B 10; 0 rejected, reverted or fallbacks). With the 27 above (43 distinct games), every detachment played in 2 to 19 clean games.
+  - *The rules the bots took* (the trace's decisions in the 27 per-detachment games and the 14 pack games): 514 UseRule, 585 UseStratagem (the core
+    stratagems' too), 311 ChooseRuleOption, 188 SelectRuleTargets, 33 ReturnModel and 7 Redeploy answers. A decision
+    of the detachment's own (its rule's option, its stratagems, its enhancements) was taken in 19 of the 27 detachments
+    (Renegade Warband the most: Twisted Doctrine 29 times, Vendetta 9, four stratagems; Invasion Fleet's Rapid
+    Regeneration 14 and Endless Swarm 8; Infernal Vigour 18). The other eight (Ambush Predators, Deceptors, Devotees of
+    Destruction, Murdertalon Raiders, Nightmare Hunt, Renegade Raiders, Soulforged Warpack, Subterranean Assault) have
+    passive or mandatory detachment rules (Masters of Misdirection, Raiders and Reavers, Rain of Ruin, Terror Made
+    Manifest, ...: applied with no decision to log) and their stratagems weren't taken in those games; Debt to the
+    Soulforge and Prey on the Weak are optional and weren't used. Random rosters under restrictive detachments are
+    small: seed 11's Dread Talons and Murdertalon Raiders army at 2,000 points was two Obliterators and a Dark Commune
+    (legal: `army_problems` is empty; the detachments' unit limits leave little to draw), a 183-step game.
 - **The soak with army rules on** (`--soak 1 --games 3 --army-rules 1`, Strike Force): XX
 - **The decision times:** section 4.
 
@@ -114,7 +126,41 @@ rosters at Incursion (max 16.6 s). The per-detachment games of section 2 are ran
 rosters at Strike Force with every detachment's rules, so they are the widest look so far (D-177 section 1: three or
 four processes on four cores, as D-176 measured).
 
-XX
+**Per game** (the 27 house games): a game's p95 from 16 ms to 3.2 s (median 0.33 s; four games above 1 s), its
+slowest decision from 21 ms to 30 s (median 1.6 s; five games above 5 s), the two bots' thinking from 0.5 s to 11 min
+(median 43 s). The pack's 14 games are alike; the slowest decision of all, 42.6 s, is on the pack. The long games are
+the large armies: seed 5 (Warpstrike Champions and Murdertalon Raiders, a 16-model Cultist Mob and 15 units, against an
+Invasion Fleet of 17 units, three hordes of 11-19 Termagants, Hormagaunts and Neurogaunts) thought 11 min on the house
+mission and 9 min on the pack; seeds 7, 12 and 17 about 4 min each.
+
+**Where the time goes** (the 27 per-detachment games and the 14 pack games, 3,890 s of thinking, by the action the bot answered):
+
+| Decision | Answers | Thinking | Share | Slowest |
+|---|---:|---:|---:|---:|
+| DeclineStratagems (a window declined) | 5,515 | 1,447 s | 37.2% | 41.6 s |
+| UseRule (a rule's optional use in a window) | 514 | 404 s | 10.4% | 42.6 s |
+| UseStratagem | 585 | 223 s | 5.7% | 12.5 s |
+| **Reaction windows (the chooser)** | | **2,074 s** | **53.3%** | |
+| StartMove | 2,710 | 1,123 s | 28.9% | 12.7 s |
+| ProposeModelMove | 9,111 | 191 s | 4.9% | 4.7 s |
+| DeclareCharge, StartChargeMove, DeployUnit | 859 | 202 s | 5.2% | 7.4 s |
+| **Moving (the move planner)** | | **1,516 s** | **39.0%** | |
+| Shoot | 1,168 | 244 s | 6.3% | 3.6 s |
+
+**The slowest decisions are the chooser's.** Of the 24 slowest decisions in the house games, 21 are window answers
+(declining every stratagem, "No Smokescreen", Rapid Regeneration, Shadow in the Warp, a Dark Pact) and 3 the move
+planner's (a Predator's move, a Neurogaunts Advance, a charge move: 5-12 s, as before batch 4.2). The window answers'
+cost is the chooser's turn horizon (D-176 section 5): each legal answer (every stratagem a window offers, on every
+eligible unit, with and without a 15.01.01 cost change) is played out 8 times to the next turn's Movement phase, every
+unit shooting in the playouts (`playout_shot`). The cost grows with the options and with the units the playouts move
+and shoot, so it is worst at the start of the battle (most units alive, most stratagems affordable) with large armies:
+all of the 30-43 s decisions are in battle round 1 of seed 5. A declined window costs as much as a used one: the
+chooser plays out every option before finding none better.
+
+Against D-176's numbers: the stock lists' p95 0.7 s and max 9.5 s are within these games' range; random rosters with
+large armies reach four times the stock lists' slowest. M44's 500 ms p95 budget is met by 20 of the 27 house games. By
+the coordinator's ruling 6, batch 4.3's client-and-bot milestone (M182) bounds the chooser's playouts by a budget,
+measured so the bot uses no fewer rules (the user's priority, D-162).
 
 ## 5. The sentence-form reader, re-measured
 
