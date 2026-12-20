@@ -94,15 +94,24 @@ std::vector<UnitId> retarget_options(const GameState& state, const AttackFlow& f
     const Unit& unit = unit_ref(state, f.attacker);
     const Model* model = find_model(unit, sel.attacker);
     if (model == nullptr) return out;
+    // M168b (D-175, Codex review): a target a rule forbids for the rest of the phase (Formless Horror) is none.
+    const auto forbidden = [&unit](UnitId id) {
+        return std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), id) !=
+               unit.phase_flags.cannot_target.end();
+    };
     if (f.context.type == AttackType::Fighting) {
         for (const UnitId id : enemy_units_engaged_with_model(state, unit, *model, model->position)) {
             const Unit* t = state.find_unit(id);
-            if (t != nullptr && !is_destroyed(*t)) out.push_back(id);
+            if (t != nullptr && !is_destroyed(*t) && !forbidden(id)) out.push_back(id);
         }
         return out;
     }
+    // M168b (D-175, Codex review): a rule's shooting targets only its enemy unit (Guns Blazing), so it gets no other.
+    std::optional<UnitId> only;
+    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker) only = state.flow.rule_shooter->target;
     for (const Unit& t : state.units) {
         if (t.side == unit.side || is_destroyed(t)) continue;
+        if (only && t.id != *only) continue;
         const ShotDeclaration shot{sel.attacker, sel.weapon_index, sel.profile_index, t.id};
         if (shot_problems(state, unit, f.shooting_type, std::span<const ShotDeclaration>(&shot, 1)).empty()) {
             out.push_back(t.id);
@@ -772,6 +781,7 @@ void finish_attacks(GameState& state, Events& events) {
     const UnitId attacker = state.flow.attack->attacker;
     state.flow.attack.reset();
     state.flow.activation.reset();
+    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == attacker) state.flow.rule_shooter.reset();  // D-175
     end_firing_deck(state);  // M111 (D-113): 24.14 step 3, "until this TRANSPORT has resolved all of its attacks"
     if (shot) fire_trigger(state, *shot, events);
     queue_retaliations(state, attacker);  // M168 (D-174)
@@ -1863,8 +1873,8 @@ void check_begin_preconditions(const GameState& state, UnitId attacker, const At
 void start_attacks(GameState& state, UnitId attacker, const AttackContext& context,
                    std::vector<WeaponSelection> selections, Events& events, ShootingType shooting_type) {
     check_begin_preconditions(state, attacker, context, selections);
-    // M168b (D-175): a rule's unit shoots now; its rule's shooting ends with these attacks.
-    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == attacker) state.flow.rule_shooter.reset();
+    // M168b (D-175): a rule's unit shoots now; its rule's shooting (and its only target) lasts until these attacks are
+    // resolved (Codex review: 04.03.03's new targets).
     AttackFlow f;
     f.attacker = attacker;
     f.context = context;

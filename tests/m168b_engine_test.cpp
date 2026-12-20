@@ -364,6 +364,39 @@ TEST(AR_Chirurgeon, OnA1HeStaysDestroyed) {
     EXPECT_TRUE(gs.find_unit(fabius)->models.empty());
 }
 
+TEST(AR_Chirurgeon, TheSetBackUpRollComesBeforeTheEndOfPhaseRulesAndWindow) {
+    // Codex review (D-175 section 13): Fabius Bile is destroyed in his own Movement phase (as by Floating Death): at its
+    // end his D6 is rolled before the phase's other rules, so Side B's Fire Overwatch window follows his set-up.
+    GameState gs = csm_battle({fabius_bile(), legionaries(55.0f)}, {termagants()}, Side::A);
+    Unit& f = unit_with(gs, Side::A, "Fabius Bile");
+    row_at(f, 20, 20);
+    row_at(unit_with(gs, Side::A, "Aspiring Champion"), 55, 4);
+    row_at(unit_with(gs, Side::B, "Termagants"), 18, 20 + 10.0f + 3.5f, +1);
+    const UnitId fabius = f.id;
+    const std::uint32_t chirurgeon = record_index(gs, "Chirurgeon");
+    start_game_paced(gs);
+    gs.command_points = {6, 6};
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    Unit& u = *gs.find_unit(fabius);
+    const auto it = std::find_if(u.models.begin(), u.models.end(), [](const Model& m) { return m.type_name == "Fabius Bile"; });
+    ASSERT_NE(it, u.models.end());
+    gs.flow.set_back_ups.push_back(SetBackUpEntry{chirurgeon, fabius, *it, 2});
+    u.models.erase(it);
+    drive(gs, [](const GameState& g) {
+        return (roll_pending(g) && roll_dice_info(g)->roll == RollKind::SetBackUp) || window_pending(g);
+    });
+    ASSERT_TRUE(roll_pending(gs));
+    EXPECT_EQ(gs.flow.stage, Stage::EndOfMovementPhase);
+    EXPECT_TRUE(gs.flow.phase_end_rules_waiting);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);  // the wait round-trips
+    (void)step(gs, neutral(gs), deadly(2));
+    EXPECT_EQ(models_of(*gs.find_unit(fabius), "Fabius Bile"), 1u);
+    EXPECT_FALSE(gs.flow.phase_end_rules_waiting);
+    // Then the end of the phase's window: Side B may Fire Overwatch at the unit, Fabius Bile back in it.
+    drive(gs, [](const GameState& g) { return window_at(g, WindowTiming::EndOfPhase, Side::B) || g.flow.stage != Stage::EndOfMovementPhase; });
+    EXPECT_TRUE(window_at(gs, WindowTiming::EndOfPhase, Side::B));
+}
+
 // ==== Floating Death: a detonation at the end of any move ====
 
 namespace {
@@ -555,6 +588,52 @@ TEST(AR_GunsBlazing, OfferedWhenTheTargetedUnitWithin3InchesIsDestroyed) {
     drive(gs, [blazing](const GameState& g) { return !rule_uses_of(g, Side::A, blazing).empty(); }, deadly(4));
     EXPECT_TRUE(is_destroyed(*gs.find_unit(legion)));
     EXPECT_FALSE(rule_uses_of(gs, Side::A, blazing).empty());
+}
+
+TEST(AR_GunsBlazing, ItsAttacksTakeNoNewTargetOnceTheEnemyUnitIsDestroyed) {
+    // Codex review (D-175 section 13): the Cypher's rule shooting targets only the enemy unit that shot; its bolt pistol
+    // destroys that one Termagant, and its plasma pistol's attacks are lost though other Termagants are in range
+    // (04.03.03 gives them no new target: the rule's "only that enemy unit" lasts until its attacks are resolved).
+    GameState gs = csm_battle({legionaries(), cypher()}, {termagants(), termagants(30.0f)}, Side::B);
+    Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+    row_at(l, 20, 20);
+    row_at(unit_with(gs, Side::A, "Cypher"), 20, 22.5f);
+    std::vector<UnitId> gants;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::B) gants.push_back(u.id);
+    }
+    ASSERT_EQ(gants.size(), 2u);
+    Unit& shooter = *gs.find_unit(gants[0]);
+    shooter.models.resize(1);  // the one Termagant that shoots
+    row_at(shooter, 18, 31.0f, +1);
+    row_at(*gs.find_unit(gants[1]), 24, 31.0f, +1);  // in range of both pistols too
+    const UnitId legion = l.id;
+    const UnitId cid = unit_with(gs, Side::A, "Cypher").id;
+    const std::uint32_t blazing = record_index(gs, "Guns Blazing");
+    const std::size_t others = gs.find_unit(gants[1])->models.size();
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    (void)step(gs, shots(gs, gants[0], "Fleshborer", legion, 1));
+    drive(gs, [blazing](const GameState& g) { return !rule_uses_of(g, Side::A, blazing).empty(); }, deadly(4));
+    (void)step(gs, rule_uses_of(gs, Side::A, blazing).front());
+    drive(gs, [](const GameState& g) { return deciding<decision::RuleShoot>(g, Side::A); });
+    action::Shoot fire = shots(gs, cid, "Cypher's bolt pistol", gants[0]);
+    const action::Shoot plasma = shots(gs, cid, "Cypher's plasma pistol", gants[0]);
+    fire.shots.insert(fire.shots.end(), plasma.shots.begin(), plasma.shots.end());
+    ASSERT_EQ(fire.shots.size(), 2u);
+    ASSERT_TRUE(validate_action(gs, Side::A, fire).ok()) << validate_action(gs, Side::A, fire).reasons.front();
+    (void)step(gs, fire);
+    bool offered = false;
+    drive(gs,
+          [&offered](const GameState& g) {
+              offered = offered || deciding<decision::RetargetAttacks>(g, Side::A);
+              return offered || deciding<decision::Shoot>(g, Side::B) || phase_of(g.flow.stage) != Phase::Shooting;
+          },
+          deadly(4));
+    EXPECT_FALSE(offered);
+    EXPECT_TRUE(is_destroyed(*gs.find_unit(gants[0])));
+    EXPECT_EQ(gs.find_unit(gants[1])->models.size(), others);  // no attack reached the other Termagants
+    EXPECT_FALSE(gs.flow.rule_shooter.has_value());           // the rule's shooting ended with its attacks
 }
 
 // ==== Mortal Thralls: an attack's wound roll replaced by the DAMNED unit's mortal wounds ====
@@ -917,6 +996,38 @@ TEST(AR_ScreamingDescent, TheUnitSetUpFromReservesKeepsOutOfAPsychostaticDisrupt
     EXPECT_TRUE(far.ok()) << (far.reasons.empty() ? std::string() : far.reasons.front());
 }
 
+TEST(AR_SurpriseAssault, TheEnginesSetUpFromReservesFindsATunnelMarkersArea) {
+    // Codex review (D-175 section 13): the Termagants (no Deep Strike) arrive from Strategic Reserves; the engine's
+    // proposal near Side A's Tunnel Marker at the battlefield's centre (the scan the client and the bot use) finds the
+    // marker's area: every model wholly within 9" of it, not the edges' strips.
+    Json gants = termagants(10.0f);
+    gants.erase("formation");
+    gants["reserves"] = true;
+    gants["points"] = 100;
+    ArmyList a = with_units(tyranids_strike_force(), {termagants(50.0f), gants});
+    a.roster->detachments = {"Subterranean Assault"};
+    ArmyList b = with_units(csm_strike_force(), {legionaries(50.0f)});
+    Json scenario = small_battle({termagants(50.0f), gants}, {legionaries(50.0f)});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), a, b));
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    const UnitId arriving = gs.reserves.front().id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return g.flow.battle_round == 2 && deciding<decision::MoveUnits>(g, Side::A); }, {}, 4000);
+    const Position marker{0.5f * gs.battlefield.width_mm, 0.5f * gs.battlefield.depth_mm, 0.0f};
+    gs.markers.push_back(RuleMarker{Side::A, "Tunnel Marker", marker, 40.0f});
+    const std::optional<action::DeployUnit> d = propose_set_up_near(gs, arriving, marker);
+    ASSERT_TRUE(d.has_value());
+    const BasePose at{marker, Base{BaseShape::Round, 40.0f, 0.0f}, 0.0f};
+    const Unit& r = *find_in_reserves(gs, arriving);
+    for (const ModelPlacement& p : d->models) {
+        const Model* m = find_model(r, p.model);
+        ASSERT_NE(m, nullptr);
+        EXPECT_LE(base_distance(BasePose{p.position, m->base, p.facing_deg}, at) + m->base.diameter_mm, in(9.0f) + 0.1f);
+    }
+    EXPECT_TRUE(validate_action(gs, Side::A, *d).ok()) << validate_action(gs, Side::A, *d).reasons.front();
+}
+
 TEST(AR_SurpriseAssault, ATunnelMarkerIsRemovedWhenARuleSetsAnEnemyUnitUpFromReservesWithin3InchesOfIt) {
     // Codex review (D-175 section 10): a unit Screaming Descent sets up from Strategic Reserves ends a move as an
     // ingress move's set-up does, so a Tunnel Marker within 3" of it is removed.
@@ -1120,6 +1231,7 @@ TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
     EXPECT_FALSE(pj.contains("markers"));
     EXPECT_FALSE(pj.at("flow").contains("set_back_ups"));
     EXPECT_FALSE(pj.at("flow").contains("rule_shooter"));
+    EXPECT_FALSE(pj.at("flow").contains("phase_end_rules_waiting"));
     const RuleResolution running_plain{};
     for (const char* k : {"placing", "destroyed_at", "engage", "markers_before", "detonating", "adding"}) {
         EXPECT_FALSE(Json(running_plain).contains(k)) << k;

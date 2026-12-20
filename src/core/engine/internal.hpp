@@ -36,6 +36,9 @@ void enter_stage(GameState& state, Stage stage, DiceSource& dice, Events& events
 [[nodiscard]] std::optional<PendingDecision> stage_decision(const GameState& state);
 // Entry work for a stage, after state.flow.stage is set to it.
 void on_enter_stage(GameState& state, DiceSource& dice, Events& events);
+// The end of the phase's records' rules "at the end of the phase" and its window (D-150, D-097); M168b (D-175): run when
+// the phase end stage is entered, or once its set back up rolls are made.
+void end_of_phase_rules(GameState& state, Events& events);
 // Exit work for the current stage, before the next stage is set.
 void on_leave_stage(GameState& state, Events& events);
 // The End of Turn step's rules once its decisions are made (16.01's completions, the turn's flags, 23.02, the mission

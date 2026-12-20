@@ -63,6 +63,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.deferred_shooting.reset();
     state.flow.ended_move.reset();  // D-152
     state.flow.set_back_ups.clear();  // D-175
+    state.flow.phase_end_rules_waiting = false;
     state.flow.rule_shooter.reset();
     end_firing_deck(state);
     state.pending.reset();
@@ -344,8 +345,11 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             triggered_rule_progress(state, events);
             continue;
         }
-        if (state.flow.rule_shooter) {
-            // M168b (D-175): a rule's unit shoots now, once its rule is resolved "as if it were your Shooting phase" (Guns Blazing).
+        const bool rule_attacks = state.flow.attack && state.flow.rule_shooter &&
+                                  state.flow.attack->attacker == state.flow.rule_shooter->unit;
+        if (state.flow.rule_shooter && !rule_attacks) {
+            // M168b (D-175): a rule's unit shoots now, once its rule is resolved "as if it were your Shooting phase" (Guns
+            // Blazing); once its attacks have begun, the rule's shooting lasts until they are resolved.
             if (auto d = rule_shoot_decision(state)) {
                 state.pending = std::move(d);
                 return;
@@ -468,6 +472,12 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
                 return;
             }
             set_back_up_lapses(state);
+            continue;
+        }
+        if (state.flow.phase_end_rules_waiting) {
+            // M168b (D-175, Codex review): the set back up rolls are made; the end of the phase's other rules now.
+            state.flow.phase_end_rules_waiting = false;
+            end_of_phase_rules(state, events);
             continue;
         }
         if (auto d = stage_decision(state)) {

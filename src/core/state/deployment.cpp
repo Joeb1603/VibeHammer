@@ -597,6 +597,18 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
     return check_placed(v, unit, placed, boxes_of(placed), where, out);
 }
 
+// M168b (D-175, Codex review): whether a formation's box (x0, y0)-(x1, y1) fits within the square round one of the
+// ingress markers that holds every base wholly within its range of it (the scan's cheap filter before check_placed).
+bool near_ingress_marker(const Where& where, float x0, float y0, float x1, float y1) {
+    for (const BasePose& k : where.ingress_markers) {
+        const float r = where.ingress_marker_mm + 0.5f * std::max(k.base.diameter_mm, k.base.length_mm) + EPS_MM;
+        if (x0 >= k.position.x - r && x1 <= k.position.x + r && y0 >= k.position.y - r && y1 <= k.position.y + r) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool marker_area_holds(const SetUpView& v, const std::vector<PosedModel>& placed, const std::vector<BasePose>& markers,
                        float mm, float keep_mm) {
     const bool marker = std::any_of(markers.begin(), markers.end(), [&](const BasePose& k) {
@@ -1162,9 +1174,12 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
                 if (where.ingress && !where.deep_strike) {
                     const bool strip = y1 <= e + EPS_MM || y0 >= field.depth_mm - e - EPS_MM || x1 <= e + EPS_MM ||
                                        x0 >= field.width_mm - e - EPS_MM;
-                    if (!strip) continue;
-                    if (where.enemy_zone_barred && !map && x0 < enemy.max_x && enemy.min_x < x1 && y0 < enemy.max_y &&
-                        enemy.min_y < y1) {
+                    // M168b (D-175, Codex review): or a marker's area (Surprise Assault's Tunnel Markers), which
+                    // replaces 20.04's: a block wholly within its range of a marker fits the marker's box round it.
+                    const bool marker = !strip && near_ingress_marker(where, x0, y0, x1, y1);
+                    if (!strip && !marker) continue;
+                    if (!marker && where.enemy_zone_barred && !map && x0 < enemy.max_x && enemy.min_x < x1 &&
+                        y0 < enemy.max_y && enemy.min_y < y1) {
                         continue;
                     }
                 }

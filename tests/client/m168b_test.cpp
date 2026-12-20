@@ -15,10 +15,14 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/data/army_list.hpp"
 #include "core/engine/engine.hpp"
+#include "core/engine/replay.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/stratagems.hpp"
+#include "deploy_plan.hpp"
 #include "stratagem_picks.hpp"
+#include "support/engine_helpers.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -132,4 +136,98 @@ TEST(M168b_Cards, EveryRecordOfM168bIsWordedWithoutRawJson) {
           "replace its datasheet abilities"}) {
         EXPECT_TRUE(has(lower(all), lower(words))) << words << "\n" << all;  // a sentence's first word capitalised
     }
+}
+
+namespace {
+
+Json biovores() {
+    return unit_json("tyranids/biovores.json", {{"Biovore", 3, {"Spore mine launcher", "Chitin-barbed limbs"}}}, 30.0f);
+}
+
+ArmyList with_units(ArmyList list, const std::vector<Json>& units) {
+    for (const Json& u : units) {
+        ArmyUnit au;
+        au.unit_file = u.at("unit_file").get<std::string>();
+        for (const Json& m : u.at("models")) {
+            au.models.push_back(ArmyModelGroup{m.at("type").get<std::string>(), m.at("count").get<int>(),
+                                               m.at("weapons").get<std::vector<std::string>>()});
+        }
+        list.units.push_back(au);
+    }
+    return list;
+}
+
+// Plays every decision with a neutral answer (rolls made, windows declined, units remaining stationary) until `stop`.
+template <typename Stop>
+void play_until(GameState& gs, Stop stop) {
+    for (int i = 0; i < 1500 && gs.pending && !stop(gs); ++i) {
+        const DecisionKind& k = gs.pending->kind;
+        GameAction a = neutral_action(gs);
+        if (const auto* r = std::get_if<decision::RollDice>(&k)) a = action::RollDice{r->roll, r->unit};
+        if (std::holds_alternative<decision::UseStratagems>(k)) a = action::DeclineStratagems{};
+        if (std::holds_alternative<decision::PreBattleAbilities>(k)) a = unrecorded_pre_battle_answer(gs).value();
+        if (std::holds_alternative<decision::MoveUnits>(k)) {
+            for (const GameAction& x : legal_actions(gs, decider(gs))) {
+                const auto* m = std::get_if<action::StartMove>(&x);
+                if (m != nullptr && m->move_type == MoveType::RemainStationary) a = x;
+            }
+        }
+        (void)apply_action_paced(gs, decider(gs), a);
+    }
+    ASSERT_TRUE(stop(gs));
+}
+
+}  // namespace
+
+TEST(M168b_Editor, AUnitARuleSetsUpIsPlacedByHandWithTheRulesChecks) {
+    // Codex review (D-175 section 13): Seed Spore Mines' new Spore Mines unit (SetUpByRule) can be placed by hand: the
+    // placement editor starts at core's proposal, and a spot within 8" of an enemy unit shows the rule's reason.
+    Json scenario = small_battle({biovores(), termagants()}, {legionaries()});
+    scenario["points_limit"] = 2000;
+    GameState gs = build(with_stock_rules(std::move(scenario), with_units(tyranids_strike_force(), {biovores(), termagants()}),
+                                          with_units(csm_strike_force(), {legionaries()})));
+    Unit& b = unit_with(gs, Side::A, "Biovore");
+    row_at(b, 20, 6);
+    row_at(unit_with(gs, Side::A, "Termagants"), 50, 4);
+    Unit& l = unit_with(gs, Side::B, "Aspiring Champion");
+    row_at(l, 20, 36, +1);
+    const UnitId bio = b.id;
+    const UnitId legion = l.id;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) {
+        return g.pending && g.pending->side == Side::A && std::holds_alternative<decision::Shoot>(g.pending->kind);
+    });
+    action::Shoot fire{bio, ShootingType::Normal, {}};
+    for (const Model& m : gs.find_unit(bio)->models) {
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == "Spore mine launcher") fire.shots.push_back(ShotDeclaration{m.id, i, 0, legion});
+        }
+    }
+    (void)apply_action_paced(gs, Side::A, fire);
+    const auto seed_use = [](const GameState& g) -> std::optional<GameAction> {
+        if (!window_pending(g) || g.pending->side != Side::A) return std::nullopt;
+        for (const GameAction& a : legal_actions(g, Side::A)) {
+            if (std::holds_alternative<action::UseRule>(a)) return a;
+        }
+        return std::nullopt;
+    };
+    play_until(gs, [&seed_use](const GameState& g) { return seed_use(g).has_value(); });
+    (void)apply_action_paced(gs, Side::A, *seed_use(gs));
+    play_until(gs, [](const GameState& g) {
+        return g.pending && g.pending->side == Side::A && std::holds_alternative<decision::SetUpByRule>(g.pending->kind);
+    });
+    const UnitId mines = std::get<decision::SetUpByRule>(gs.pending->kind).unit;
+    // The decision's template is the by-hand set-up the editor opens from.
+    const std::vector<GameAction> legal = legal_actions(gs, Side::A);
+    EXPECT_NE(std::find(legal.begin(), legal.end(), GameAction{action::DeployUnit{mines, {}}}), legal.end());
+    std::optional<DeployPlan> plan = DeployPlan::start(gs, mines);
+    ASSERT_TRUE(plan);
+    EXPECT_TRUE(plan->from_proposal());
+    EXPECT_TRUE(plan->problems(gs).empty());
+    EXPECT_TRUE(validate_action(gs, Side::A, plan->action()).ok());
+    // Next to the Legionaries: refused by the rule's own set-up rules.
+    const Position target = gs.find_unit(legion)->models.front().position;
+    const Position centre = plan->centre();
+    plan->translate(target.x - centre.x, target.y - centre.y - in(3.0f));
+    EXPECT_FALSE(plan->problems(gs).empty());
 }

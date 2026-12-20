@@ -52,12 +52,18 @@ std::vector<UnitId> engaged_units_selected(const GameState& state, const Unit& u
     return out;
 }
 
+// M168b (D-175, Codex review): a rule forbids `unit` to target `target` for the rest of the phase (Formless Horror).
+bool rule_forbids_target(const Unit& unit, UnitId target) {
+    return std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), target) !=
+           unit.phase_flags.cannot_target.end();
+}
+
 // M114 (D-116): 04.02 While Fighting with 23.04: the enemy units engaged with `model` that it may make melee attacks at.
 std::vector<UnitId> melee_targets_of(const GameState& state, const Unit& unit, const Model& model) {
     std::vector<UnitId> out = enemy_units_engaged_with_model(state, unit, pose_of(model));
     std::erase_if(out, [&](UnitId id) {
         const Unit* e = state.find_unit(id);
-        return e != nullptr && aircraft_melee_problem(unit, model, *e).has_value();
+        return (e != nullptr && aircraft_melee_problem(unit, model, *e).has_value()) || rule_forbids_target(unit, id);
     });
     return out;
 }
@@ -162,6 +168,9 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         }
         if (!contains(engaged, t.unit)) {
             return "04.02: " + unit_label(t.unit) + " is not an enemy unit engaged with " + model_label(d.model);
+        }
+        if (rule_forbids_target(unit, t.unit)) {  // M168b (D-175, Codex review): Formless Horror
+            return "D-175: " + unit_label(unit.id) + " cannot target " + unit_label(t.unit) + " this phase (a rule)";
         }
         if (const Unit* target = state.find_unit(t.unit)) {
             if (auto p = aircraft_melee_problem(unit, *model, *target)) return p;  // M114 (D-116): 23.04
