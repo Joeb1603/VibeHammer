@@ -283,6 +283,12 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         s.objective = t.deny + t.score;
         s.total += s.objective;
     }
+    // D-182 (card_positions): the cards that score where the unit stands (added only then, as the objective terms).
+    if (CardPositions* c = ctx.card_positions()) {
+        const double survive = us_now > 0.0 ? us_left / us_now : 0.0;
+        s.cards = ctx.card_rate() * c->vp(plan.positions, survive);
+        s.total += s.cards;
+    }
     return s;
 }
 
@@ -384,7 +390,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
     if (plan == nullptr) {
         const PlanTerrain terrain{decision_sight.get(), weights_.plan_terrain};
         own_plan = army_plan(cache_, origin, us_.side, plan_terrain_on(origin, weights_) ? &terrain : nullptr,
-                             weights_.mission_forecast > 0.0);
+                             weights_.mission_forecast > 0.0, weights_.hold_denial);
         plan = &*own_plan;
     }
     focus = followed_focus(*plan, origin, us_, weights_.follow);
@@ -507,6 +513,11 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             objectives_ = objective_outlook(origin, us_, *plan, turns_, weights_.objective);
             if (objectives_ && weights_.secured > 0.0) objectives_->secured = true;  // M109 (D-111)
             area_spots_ = true;
+            // D-182: the cards that score where a unit stands (Beacon, Behind Enemy Lines, ...).
+            if (weights_.card_positions > 0.0 && cards_on(origin, weights_) && cards_read_positions(origin)) {
+                card_rate_ = vp_share(origin) * weights_.card_positions;
+                if (card_rate_ > 0.0) card_positions_.emplace(origin, us_);
+            }
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;
         if (focus != nullptr) {

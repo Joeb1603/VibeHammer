@@ -83,6 +83,7 @@
 #include "core/rules/shooting_types.hpp"
 #include "core/state/game_state.hpp"
 #include "normal/army_plan.hpp"
+#include "normal/mission_values.hpp"
 #include "normal/objectives.hpp"
 #include "normal/value.hpp"
 
@@ -278,6 +279,21 @@ struct MoveWeights {
     // opponent over a statistically stronger one, 2026-12-13), not D-092's 10-game margin.
     double purpose = 0.2;
     double aggression = 0.5;
+    // D-182 (playtest 2: the bot's objective play), 0 or 1 each unless said; each changes nothing in a game without a
+    // mission's cards (`shooter_charge`: outside a mission-pack game). Measured head-to-head in D-182.
+    // - `card_picks`: a mission card's selection (SelectCardItems) by the scoring forecast of each listed answer
+    //   (normal/card_picks.hpp); at 0 the first listed (D-124).
+    // - `card_positions` (0 or more): the move score's card term: the VP the active cards (both players') would score
+    //   for where the moving unit ends (Beacon, Behind Enemy Lines, Display of Might, ...: the rows that count units by
+    //   where they stand, and a guard within range), x the VP rate x card_positions; at 0 none.
+    // - `hold_denial` (0 or more): the army plan's area sets also count the opponent's VP for an area they hold through
+    //   the enemy's turn (what the move score's objective terms already count), x hold_denial; at 0 our VP only (D-086).
+    // - `shooter_charge`: a unit whose best shooting (at any enemy unit) is worth more than its fighting against the
+    //   charge's target declares the charge only when it beats holding by more than that shooting; at 0 as before.
+    double card_picks = 1.0;
+    double card_positions = 1.0;
+    double hold_denial = 0.0;     // off: no measured gain (D-182 section 6)
+    double shooter_charge = 0.0;  // off: no measured gain (D-182 section 6)
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
@@ -303,6 +319,7 @@ struct MoveScore {
     double approach = 0.0;   // D-083 part 2 (M80): a unit with partners only
     double cohesion = 0.0;
     double objective = 0.0;  // M87 (D-086): the objective terms (the enemy scoring denied, ours held), under a mission
+    double cards = 0.0;      // D-182 (card_positions): the cards' VP for where the unit ends, in shares
     double total = 0.0;
     // What the reason says.
     float gap_mm = 0.0f;               // edge to edge, the closest pair after the move
@@ -531,6 +548,10 @@ public:
     // ahead), and whether the candidates add spots on the areas (objectives_on).
     [[nodiscard]] const std::optional<ObjectiveOutlook>& objectives() const noexcept { return objectives_; }
     [[nodiscard]] bool area_spots() const noexcept { return area_spots_; }
+    // D-182 (card_positions): the cards' VP for where the unit ends, and its rate in shares (null: off, or no card reads
+    // where a unit stands).
+    [[nodiscard]] CardPositions* card_positions() noexcept { return card_positions_ ? &*card_positions_ : nullptr; }
+    [[nodiscard]] double card_rate() const noexcept { return card_rate_; }
     // M89 (D-090): the terrain terms are on (cover_on), so the candidates add cover and hidden spots and detours.
     [[nodiscard]] bool cover_spots() const noexcept { return sight_ != nullptr; }
     // M91 (D-092, hold_fire): our unit ending at `positions` could hide in the enemy's turn if it held fire (13.09: it
@@ -700,6 +721,8 @@ private:
     void make_area_approach(const ArmyPlan& plan, const AreaSet& set);
     std::optional<ObjectiveOutlook> objectives_;
     bool area_spots_ = false;
+    std::optional<CardPositions> card_positions_;  // D-182
+    double card_rate_ = 0.0;
 };
 
 // The whole-turn score of ending the move at `plan` (cheap: every candidate gets one).

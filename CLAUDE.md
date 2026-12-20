@@ -526,7 +526,13 @@ unit" and `"army_includes"` "if your army includes a X unit"; a `rule_used` rule
 friendly unit's use; the muster parts `"cannot_include"` (the chapters' restriction) and `"allies"` (Deathwatch Allies:
 points, Warlord, enhancements) in `army_problems`, the builder's add-unit list, random rosters and the importer, and a
 datasheet ability's selection that `"leads"`; no shipped record uses them yet (tests on `tests/data/rules/d180_*.json`),
-so every game plays as before; saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
+so every game plays as before; saves and replays keep format 8. M156b (the second playtest, D-182) improved the bot's
+objective play in mission-pack games behind four `MoveWeights` keys, each measured alone against the current bot: a
+card's selection by forecast (`card_picks`, `normal/card_picks.hpp`), the cards that count units by where they stand in
+the move score (`card_positions`, `CardPositions`), the VP an area denies in the area sets (`hold_denial`) and a shooting
+unit charging only when the charge pays more (`shooter_charge`), the first two on (+13 of 400, +3.6 VP a game) and the
+last two off (no measured gain); tests pin the older bot with
+`wh40k::test::without_d182`. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

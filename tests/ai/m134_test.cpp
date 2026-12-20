@@ -295,7 +295,8 @@ M134Game play_m134_bot_game() {
     g.replay.initial.seed = kM134Seed;
     wh40k::client::GameSession session(replay_initial_state(g.replay, repo_root()));
     // M156 (D-162): the M134 bot (purpose and aggression on by default since M156).
-    g.record = play_bot_session(session, wh40k::test::without_m156(), wh40k::test::without_m156(), 40000);
+    g.record = play_bot_session(session, wh40k::test::without_d182(wh40k::test::without_m156()),
+                                wh40k::test::without_d182(wh40k::test::without_m156()), 40000);
     g.replay.steps = session.history();
     g.replay.format = kReplayFormatCurrent;
     g.replay.expect = replay_expectation(session.state());

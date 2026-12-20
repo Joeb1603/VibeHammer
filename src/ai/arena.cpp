@@ -426,6 +426,7 @@ GameRecord play_bot_session(client::GameSession& session, BotConfig a, BotConfig
         const core::VpTally vp = core::vp_tally(end);
         rec.objective_vp = vp.objectives;
         rec.kill_vp = vp.kills;
+        rec.total_vp = vp.total;
     }
     if (end.result_rule == core::ResultRule::PointsDestroyed || end.result_rule == core::ResultRule::Mission) {  // M68 (D-077): the points destroyed by the end
         const core::PointsTally tally = core::points_destroyed(end);
@@ -572,7 +573,7 @@ PerGameReport run_per_game(const ScenarioForSeed& scenario_for, int games, std::
         std::snprintf(buf, sizeof buf,
                       "game %llu: finished %d winner %s round %d steps %zu surviving %d/%d wounds lost %d/%d coherency "
                       "%d/%d fight steps %d/%d fight moves %d/%d rejected %zu reverted %zu fallbacks %zu "
-                      "actions %016llx state %016llx trace %016llx idle %d/%d\n",
+                      "actions %016llx state %016llx trace %016llx idle %d/%d vp %d/%d\n",
                       static_cast<unsigned long long>(s), g.finished ? 1 : 0,
                       g.winner ? (*g.winner == core::Side::A ? "A" : "B") : "none", g.end_round, g.steps,
                       g.surviving_models[0], g.surviving_models[1], g.wounds_lost[0], g.wounds_lost[1],
@@ -580,7 +581,8 @@ PerGameReport run_per_game(const ScenarioForSeed& scenario_for, int games, std::
                       g.fight_moves[0], g.fight_moves[1], g.rejected, g.reverted, g.fallbacks,
                       hash_text(nlohmann::json(session.history()).dump()),
                       hash_text(nlohmann::json(session.state()).dump()), hash_text(trace),
-                      g.teamwork.idle_unit_turns[0], g.teamwork.idle_unit_turns[1]);  // M156
+                      g.teamwork.idle_unit_turns[0], g.teamwork.idle_unit_turns[1],  // M156
+                      g.total_vp[0], g.total_vp[1]);  // D-182
         out.text += buf;
         out.clean = out.clean && g.finished && g.rejected == 0 && g.reverted == 0;
     }

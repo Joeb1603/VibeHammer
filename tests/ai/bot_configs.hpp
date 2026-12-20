@@ -55,4 +55,19 @@ inline wh40k::ai::BotConfig without_m169(wh40k::ai::BotConfig c = {}) {
     return c;
 }
 
+// M156b (D-182): the bot as it was before M156b: card selections by the first listed answer, no card scored by where a
+// unit stands, the objective plan reading only its own cards, and a shooting unit charging as any other. The pins of
+// the mission-pack bot games written before M156b are played with it.
+inline wh40k::ai::normal::MoveWeights without_d182(wh40k::ai::normal::MoveWeights w) {
+    w.card_picks = 0.0;
+    w.card_positions = 0.0;
+    w.hold_denial = 0.0;
+    w.shooter_charge = 0.0;
+    return w;
+}
+inline wh40k::ai::BotConfig without_d182(wh40k::ai::BotConfig c = {}) {
+    c.move = without_d182(c.move);
+    return c;
+}
+
 }  // namespace wh40k::test

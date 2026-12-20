@@ -382,7 +382,7 @@ std::optional<ShootingChoice> choose_shooting(analysis::OddsCache& cache, const 
                     const PlanTerrain with{terrain->sight.get(), terrain->weights.plan_terrain};
                     hold_plan = army_plan(cache, state, u->side,
                                           plan_terrain_on(state, terrain->weights) ? &with : nullptr,
-                                          terrain->weights.mission_forecast > 0.0);
+                                          terrain->weights.mission_forecast > 0.0, terrain->weights.hold_denial);
                 }
                 MoveScoreContext ctx(cache, state, id, terrain->weights, &*hold_plan, terrain->sight);
                 PlannedEnd stay;
@@ -439,7 +439,8 @@ ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& stat
         aim_weight_ = std::clamp(terrain->weights.aim_terrain, 0.0, 1.0);
     }
     const ArmyPlan plan = army_plan(cache, state, side, plan_terrain ? &plan_with : nullptr,
-                                    terrain == nullptr || terrain->weights.mission_forecast > 0.0);
+                                    terrain == nullptr || terrain->weights.mission_forecast > 0.0,
+                                    terrain == nullptr ? 0.0 : terrain->weights.hold_denial);
     for (const PlanGroup& g : plan.groups) {
         if (std::find(focus_.begin(), focus_.end(), g.target) == focus_.end()) focus_.push_back(g.target);
     }

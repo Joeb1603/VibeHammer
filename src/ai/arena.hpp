@@ -121,6 +121,7 @@ struct GameRecord {
     bool on_vp = false;
     std::array<int, 2> objective_vp{};
     std::array<int, 2> kill_vp{};
+    std::array<int, 2> total_vp{};  // D-182: every source's VP by the game's end (a mission-pack game's cards too)
     int end_round = 0;
     std::array<int, 2> surviving_models{};  // indexed by side_index
     std::array<int, 2> wounds_lost{};       // M41: wounds each side's models lost (destroyed models count all theirs)

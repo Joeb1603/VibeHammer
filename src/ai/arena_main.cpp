@@ -185,6 +185,12 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
                 throw std::invalid_argument("rule_samples is a whole number, 1 or more");
             }
             w.rule_samples = d;
+        } else if (key == "card_picks" || key == "shooter_charge") {  // D-182: 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "card_picks" ? w.card_picks : w.shooter_charge) = d;
+        } else if (key == "card_positions" || key == "hold_denial") {  // D-182: 0 or more
+            if (!(d >= 0.0)) throw std::invalid_argument(key + " is 0 or more");
+            (key == "card_positions" ? w.card_positions : w.hold_denial) = d;
         } else if (key == "purpose") {  // M156 (D-162): 0 or more
             if (!(d >= 0.0)) throw std::invalid_argument("purpose is 0 or more");
             w.purpose = d;

@@ -720,6 +720,7 @@ std::string position_text(const GameState& gs, core::UnitId unit, const MoveScor
     }
     if (s.p_charge > 0.0) out += ", charge odds " + percent(s.p_charge);
     if (s.objective != 0.0) out += ", objectives " + signed_value(s.objective);  // M87 (D-086)
+    if (s.cards != 0.0) out += ", cards " + signed_value(s.cards);  // D-182
     return out;
 }
 
@@ -1364,7 +1365,7 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
     if (plan == nullptr) {
         const PlanTerrain terrain{sight.get(), weights.plan_terrain};
         own_plan = army_plan(cache, gs, side, plan_terrain_on(gs, weights) ? &terrain : nullptr,
-                             weights.mission_forecast > 0.0);
+                             weights.mission_forecast > 0.0, weights.hold_denial);
         plan = &*own_plan;
     }
     MoveScoreContext ctx(cache, gs, *unit, weights, plan, sight);

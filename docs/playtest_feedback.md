@@ -116,8 +116,9 @@ are the clarity batch (D-181); item 16 is the bot's and has its own thread.
 13. [x] Re-rolls: the rule's text, the dice before and after, no die indices (section 13).
 14. [x] Grey out Commit while the move isn't legal (section 14).
 15. [x] Why a unit can't shoot or be targeted, on hover (section 15; the Plunder part was a misunderstanding).
-16. [ ] The bot: objectives, the beacon card and idle units, each change beating the current bot first (its own
-    thread).
+16. [x] The bot: objectives, the beacon card and idle units, each change beating the current bot first (M156b,
+    D-182: card selections and the cards that score where a unit stands kept on; the VP an area denies and shooting
+    units' charges measured no gain and left off; which unit holds an area is open).
 17. [x] Attack batch buttons named after their weapons (section 17).
 18. [x] Random attack rolls in plain words (section 18).
 19. [x] Make turning models easier to find (section 19).
