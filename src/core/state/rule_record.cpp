@@ -3257,6 +3257,9 @@ void check_doctrine_parts(const RecordEffect& e, bool stratagem, const std::stri
                 fail(where, "D-180 (own decision): a doctrine grants no core ability or keyword (written when the game is "
                             "built)");
             }
+            if (const auto* w = std::get_if<RecordModify>(&b); w != nullptr && w->value == ModifiedValue::Wounds) {
+                fail(where, "D-180 (own decision): a doctrine adds no W (added when the game is built)");
+            }
             // The blocks read for a unit through the effects that hold for it (for_each_effect), so a doctrine's hold
             // only while it is active: a characteristic, roll or attack's modifier (not an aura's range, read from the
             // rule's own models), a weapon ability granted, a critical, cover, Ignore Modifiers, a re-roll or roll

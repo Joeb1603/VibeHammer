@@ -302,6 +302,9 @@ TEST(D180_Records, MalformedDoctrineFormsAreRefusedWithTheirReason) {
          "D-180: a doctrine's effect is blocks"},
         {Json::array({{{"doctrine", "assault"}, {"do", {{{"grant", {{"keyword", "FLY"}}}}}}}}),
          "a doctrine grants no core ability or keyword"},
+        // W is added when the game is built (Codex's review of PR 131).
+        {Json::array({{{"doctrine", "assault"}, {"do", {{{"modify", {{"value", "W"}, {"add", 1}}}}}}}}),
+         "D-180 (own decision): a doctrine adds no W"},
         {Json::array({{{"doctrine", "assault"}, {"do", {{{"no_cover", Json::object()}}}}}}),
          "a doctrine's blocks are \"modify\""},
         {Json::array({{{"doctrine", "assault"}, {"who", "unit"}, {"do", {assault_grant}}}}), "who"},
@@ -906,6 +909,28 @@ TEST(D180_Muster, ASelectionThatLeadsGrantsItsAbilitiesWhileLeading) {
             ASSERT_TRUE(units.at(i).contains("gains")) << i;
             EXPECT_EQ(units.at(i).at("gains").at("abilities"), Json::array({"Deep Strike"})) << i;
         }
+    }
+    {
+        // Another part attached to the same bodyguard (19.01: one unit, as a leader's and a support unit's) gains it
+        // too, in the battle's scenario as well (Codex's review of PR 131).
+        ArmyList two = list;
+        two.units.erase(two.units.begin() + 8);  // a Havocs unit, so the support unit fits within 2,000 points
+        two.units.push_back(ArmyUnit{"data/units/chaos_chaos_space_marines/master_of_executions.json",
+                                     {{"Master of Executions", 1, {"Axe of dismemberment", "Bolt pistol"}}},
+                                     0});
+        const std::size_t support = two.units.size() - 1;
+        std::vector<Datasheet> keep_two;
+        const std::vector<const Datasheet*> sheets_two = sheets_of(two, keep_two);
+        EXPECT_EQ(muster_gains(muster, two, support, sheets_two).abilities, std::vector<std::string>{"Deep Strike"});
+        EXPECT_EQ(muster_gains(muster, two, 0, sheets_two).abilities, std::vector<std::string>{"Deep Strike"});
+        std::vector<Faction> factions = stock_factions();
+        for (Faction& x : factions) {
+            if (x.id == f.id) x = f;
+        }
+        const Json scenario = custom_battle_scenario(two, tyranids_strike_force(), Side::A, factions, army_resolver());
+        const Json& units = scenario.at("sides").at("A").at("units");
+        ASSERT_TRUE(units.at(support).contains("gains"));
+        EXPECT_EQ(units.at(support).at("gains").at("abilities"), Json::array({"Deep Strike"}));
     }
     // Leading no unit, it gains nothing.
     list.units[1].attached_to.reset();

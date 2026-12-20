@@ -1541,11 +1541,15 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         std::vector<const Datasheet*> sheets(list.units.size(), nullptr);
         sheets[i] = &sheet;
         if (const std::optional<std::size_t> b = list.units[i].attached_to; b && *b < sheets.size()) sheets[*b] = bodyguard;
-        // M173 (D-180, AS4): the leaders attached to it, whose "leads" selection the bodyguard unit gains too.
+        // M173 (D-180, AS4): the leaders attached to it, whose "leads" selection the bodyguard unit gains too, and the
+        // other parts attached to its own bodyguard (19.01: one unit, so a leader's selection is the support unit's
+        // too).
+        const std::optional<std::size_t> own_body = list.units[i].attached_to;
         std::vector<Datasheet> leaders;
         leaders.reserve(list.units.size());
         for (std::size_t j = 0; j < list.units.size(); ++j) {
-            if (j == i || list.units[j].attached_to != std::optional<std::size_t>(i)) continue;
+            const std::optional<std::size_t> to = list.units[j].attached_to;
+            if (j == i || !to || (*to != i && to != own_body)) continue;
             leaders.push_back(resolve(list.units[j].unit_file));
             sheets[j] = &leaders.back();
         }

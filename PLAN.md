@@ -1108,9 +1108,9 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (`M169_Cards`); the identity sets unchanged; the full `ctest`.
    - Results: the forms of CD1-CD4 and AS1-AS4 (D-180) on 11 test-only records; 22 `D180_*` tests and
      `M173_ArmyBuilder`; the code review's two fixes (an extra selection ends with its rule's models; a bodyguard gains
-     its leader's `"leads"` abilities in a custom battle's scenario) and Codex's three (a doctrine read at any depth of a
+     its leader's `"leads"` abilities in a custom battle's scenario) and Codex's five (a doctrine read at any depth of a
      doctrine block's filters refused; another friendly unit's use read with the trigger's own facts; a selection that
-     leads grants set-up abilities alone). No shipped record changes, so the coverage reports
+     leads grants set-up abilities alone, to every part of the unit it leads; no W in a doctrine). No shipped record changes, so the coverage reports
      regenerate unchanged (10,671 rules: 733 by the engine, 1,684 by records, 8,007 not applied, 195 not in play). The
      identity set: the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the
      M172 binary (595 of 595 games); the seven army-rules runs: pending. The full `ctest` (Release, GCC 13): 4,205 of 4,205 (106 disabled
