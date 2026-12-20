@@ -972,8 +972,8 @@ the full `ctest` and both identity sets, and a PR merged into `main` after Codex
 - every datasheet loads (Crucible excepted) and every datasheet ability, army rule, detachment rule, enhancement and
   stratagem the faction's catalogue offers is applied, by a record or a hand-written rule, and tested; for Chaos Space
   Marines that includes the allied units' rules (answer 2);
-- with army rules on, a bot-against-bot game with each detachment (26) runs to the end clean, and the soak with army
-  rules on stays clean for every faction;
+- with army rules on, a bot-against-bot game with each detachment (26; the catalogues offer 27, all played by M170:
+  D-177) runs to the end clean, and the soak with army rules on stays clean for every faction;
 - with army rules off every game plays byte for byte as before (the identity set), and the army-rules identity set is
   re-recorded where play changes by design;
 - the coverage table shows both factions' rules with nothing "not applied" but Crucible and the rules not in play in
@@ -990,6 +990,82 @@ Open for the user (batch 4.2):
   Titanicus Traitoris keyword swap applied to records' filters, the Traitor Enforcer's keywords corrected through the
   table rather than by reading model entries' categories (its HERETIC ASTARTES faction keyword left unread), one record
   for a text on several datasheets, and the detachments' split between M162 and M163.
+- M170's review (D-177; `docs/dev/reviews/2026-12-20_phase4_batch42_review.md` section 6): the twelve hull footprints
+  awaiting the user's spot-check (the Rhino, the four Titans, the Chaos Land Raider, Predators, Vindicator and
+  Noctilith Crown, the Harridan, Hierophant and Sporocyst) and the hulls still without a source (the Khorne Lord of
+  Skulls, the one own datasheet of the two factions that doesn't load; among the allies the Chaos Acastus Knights, the
+  Feculent Gnarlmaw, the Skull Altar, the Sentry Gun and the Breaching Robot); the manual mouse checks of batch 4.2 on
+  Windows (its section 6.3); the own decisions of D-164 to D-176 it lists (section 6.1).
+
+### Batch 4.3: Space Marines with the chapters (M171 onwards)
+
+Proposed by the batch 4.2 review (M170, D-177, `docs/dev/reviews/2026-12-20_phase4_batch42_review.md` section 7) and
+planned from the coordinator's rulings on its eight questions (2026-12-20), under the project's standing rule (Phase 4
+runs without waiting for the user; the coordinator answers batch-review questions and each answer is recorded as a
+ruling here). Space Marines are second in the user's faction order (2026-12-08): "Space Marines, with the chapters".
+
+**The coordinator's rulings on the review's eight questions (2026-12-20).**
+1. **Scope:** the twelve Space Marines catalogues (Space Marines and the eleven chapters) in one batch, block cases
+   first.
+2. **Allied units:** in, as batch 4.2 included Chaos Space Marines' (the user's answer 2 of 2026-12-14): the rules of the
+   Agents of the Imperium and Imperial Knights library datasheets the catalogues offer (about 90 texts; M180).
+3. **Datasheets:** M172 covers the 11 Space Marines datasheets that don't load, the 70 that load without list building,
+   and the ten Chaos Space Marines ones without list building (the review's section 6.4).
+4. **Crucible:** stays out (batch 4.2's answer 5), its reason in the coverage report fixed in M171.
+5. **The sentence-form reader:** triage only (no drafting tool); re-run at batch 4.3's review.
+6. **The bot's time at Strike Force:** M182 bounds the chooser's playouts by a budget, measured so the bot uses no fewer
+   rules (D-162's priority).
+7. **The own decisions of D-163 to D-176:** accepted; the shortlist stays open for the user ("Open for the user").
+8. **M171 fixes** GCC 13's `-O3` false positive in `scenario_loader.cpp` and the Crucible's reason, with its full
+   `ctest`.
+
+The batch keeps 4.2's way of working: batch mode (each milestone starts from the previous one's handoff; a rule the
+text leaves open is decided conservatively and marked "own decision" in its decision file, D-178 onwards), records
+written by hand, each milestone with its full section here when it starts, tests (`AR_<Rule>_*` for records), a replay
+where play changes, the full `ctest` and both identity sets, and a PR merged into `main` after Codex's review.
+
+1. **M171: the survey and the design of batch 4.3** (xhigh, plan mode). Every text left (about 490 Space Marines texts
+   and about 90 allied ones) classified by block, case and milestone (the reader's triage checked by hand); the new
+   cases' vocabulary fixed (Combat Doctrines, the army's selections and the chapters' restriction, psychic levels,
+   tokens and terrain conditions, weapon abilities changed, moves); the long tail named. With it, ruling 8's two fixes.
+2. **M172: the datasheets** (high). List building for the 70 Space Marines and the ten Chaos Space Marines datasheets
+   without it (the fetch tool's forms), the nine hulls' footprints from sourced sizes for the user's spot-check, the
+   Captain on Bike's and Kaius Konorius' bases, the Wolf Guard Headtakers' Hunting Wolves.
+3. **M173: Combat Doctrines and the army's selections** (xhigh). A doctrine active per unit, each selected once per
+   battle, extra uses, a unit's own, always active, the condition "if the X doctrine is active for your unit"; Templar
+   Vows; the chapters' restriction as a muster part (the builder, the checks, random rosters, the importer).
+4. **M174: psychic levels, tokens, terrain and the other cases** (xhigh). Librarius' levels, a token set up at the start
+   of the battle, the terrain-area and "not set up this turn" conditions, hidden after shooting, weapon abilities
+   changed, a surge move to an objective, moves that needn't end closer, a bodyguard list widened; what else M171 names.
+5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
+6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
+7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
+   Salamanders, White Scars, Deathwatch.
+8. **M178: the shared datasheet abilities and army rules** (high).
+9. **M179: the chapters' datasheet abilities** (high).
+10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2).
+11. **M181: the long tail** (xhigh), split as M168 was if it runs long.
+12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
+    the bot's answers to the new decisions, and the chooser's budget (ruling 6).
+13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
+    batch 4.4 (Necrons) proposed.
+
+The milestone count is an estimate: M171's survey may move texts between milestones, as M157 did.
+
+**Done when** (batch 4.3), for Space Marines with the chapters, by the roadmap's "a faction is done when":
+- every datasheet of the twelve catalogues loads (Crucible excepted) and has list building, and every datasheet
+  ability, army rule, detachment rule, enhancement and stratagem they offer is applied, by a record or a hand-written
+  rule, and tested, the allied units' rules included (ruling 2);
+- with army rules on, a bot-against-bot game with each of the 35 detachments runs to the end clean, and the soak with
+  army rules on stays clean for every faction;
+- with army rules off every game plays byte for byte as before (the identity set), and the army-rules identity set is
+  re-recorded where play changes by design;
+- the coverage table shows nothing "not applied" in the twelve catalogues but the Crucible and the rules not in play;
+- the review has proposed batch 4.4.
+
+Risks (the review's section 7.5): volume like batch 4.2's; Combat Doctrines touch about 47 texts, so M173 is on the
+critical path; twelve catalogues sharing records but with per-catalogue muster checks; the bot's time at Strike Force;
+BSData and Wahapedia texts differ in places; nine hulls need the user's spot-check; build time and disk.
 
 ---
 
