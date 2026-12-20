@@ -7,9 +7,12 @@
 // phase bar (D-030): the decision on the left, its buttons on the right, per-model editors in popups.
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "board_interaction.hpp"
@@ -41,6 +44,8 @@ public:
     void reset() { synced_step_.reset(); }
     // D-039: offer "Undo last step" next to Commit / Reset in the next draw; whether it was clicked (once).
     void set_undo_step_available(bool available) noexcept { undo_step_available_ = available; }
+    // D-181 section 10: where a button's hover summary comes from (a stratagem's, a rule's).
+    void set_hover(std::function<std::string(std::string_view)> hover) { hover_ = std::move(hover); }
     // D-041: the Cancel button for picking a shooting target was clicked (once); the app clears its selection.
     [[nodiscard]] bool take_cancel_request() noexcept {
         const bool requested = cancel_requested_;
@@ -82,6 +87,7 @@ public:
                               const std::vector<core::SetUpProblem>& problems);
 
 private:
+    std::function<std::string(std::string_view)> hover_;  // D-181 section 10
     int deploy_ranks_ = 1;  // D-181 (item 2): the ranks the last Ranks request asked for
     std::optional<core::GameAction> draw_shot_editor(const GameSession& session, const core::action::Shoot& tmpl,
                                                      std::optional<core::ModelId> selected_model);

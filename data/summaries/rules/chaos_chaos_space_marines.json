@@ -1,0 +1,906 @@
+{
+  "kind": "vibehammer-rule-summaries",
+  "note": "One plain sentence per army rule, detachment rule, enhancement and stratagem record of this catalogue, shown on hover (D-181 section 10). Written once by hand from each rule's text; a summary whose hash no longer matches its record's is stale and not shown (D181_Summaries).",
+  "summaries": [
+    {
+      "record": "akshurs_binding_runes",
+      "hash": "fnv1a64:4134225ca5f78fe0",
+      "summary": "The bearer's unit can Deep Strike from the first battle round."
+    },
+    {
+      "record": "amulet_of_tainted_vigour",
+      "hash": "fnv1a64:76bfe7adefd12697",
+      "summary": "In your Command phase, bring back up to D3 destroyed Damned models to the bearer's unit."
+    },
+    {
+      "record": "armour_of_corruption",
+      "hash": "fnv1a64:0b7391c69c84f811",
+      "summary": "When a Terminator, Obliterator or Mutilator unit is targeted in melee, attacks against it lose 1 Damage this turn."
+    },
+    {
+      "record": "at_the_tyrants_command",
+      "hash": "fnv1a64:ae3efa1932a2e20e",
+      "summary": "A unit (not a Monster or Vehicle) can shoot and charge this turn even though it Advanced."
+    },
+    {
+      "record": "autostimulants",
+      "hash": "fnv1a64:3301f54d148e6c96",
+      "summary": "An infantry unit can charge this turn even though it Advanced."
+    },
+    {
+      "record": "balefire_boon",
+      "hash": "fnv1a64:a6f426795ca909ef",
+      "summary": "A Soul Forge unit's attacks get +1 AP this phase."
+    },
+    {
+      "record": "bastion_plate",
+      "hash": "fnv1a64:bc9134fca50e4b7d",
+      "summary": "Once per battle round, when a save fails for the bearer's unit, that attack does no damage."
+    },
+    {
+      "record": "biomechanoid_regeneration",
+      "hash": "fnv1a64:99a9af2ec8ad9e04",
+      "summary": "One model heals up to D3 wounds (3 for a Soul Forge unit)."
+    },
+    {
+      "record": "black_crusade",
+      "hash": "fnv1a64:a7f3415d4ea7a536",
+      "summary": "An infantry or mounted unit can shoot after Advancing or Falling Back, and its bolt weapons get [DEVASTATING WOUNDS] for up to 6 wounds."
+    },
+    {
+      "record": "bloody_example",
+      "hash": "fnv1a64:c3a676f0fc79a1a3",
+      "summary": "When your unit kills a Character in melee, every enemy unit within 12\" that it can see takes a Battle-shock test."
+    },
+    {
+      "record": "bringers_of_despair",
+      "hash": "fnv1a64:39c227905bdaf2dd",
+      "summary": "A unit engaged with your focus of hatred fights first this phase."
+    },
+    {
+      "record": "brutal_attrition",
+      "hash": "fnv1a64:f48834301b5556b6",
+      "summary": "When an infantry unit is targeted in melee, roll a D6 for each attack allocated to it (up to six): each 4+ is a mortal wound on the attacker."
+    },
+    {
+      "record": "chosen_for_glory",
+      "hash": "fnv1a64:a87485cdae6d70b0",
+      "summary": "A Damned unit makes a Desperate Pact to re-roll hits (and wounds too if it passes the test)."
+    },
+    {
+      "record": "coils_of_deception",
+      "hash": "fnv1a64:048b1bf40ca64a01",
+      "summary": "A unit that just Fell Back can still shoot this turn."
+    },
+    {
+      "record": "conduit_of_chaos",
+      "hash": "fnv1a64:e94bf356b2396e7f",
+      "summary": "This model's melee attacks get [LANCE]: +1 to wound after it charges."
+    },
+    {
+      "record": "contemptuous_disregard",
+      "hash": "fnv1a64:5d7fd40ae9ec3f76",
+      "summary": "When targeted, attacks against your unit get 1 less AP."
+    },
+    {
+      "record": "corrupted_munitions",
+      "hash": "fnv1a64:e3031e91590d7b4c",
+      "summary": "A unit just selected to shoot gets +1 AP on its ranged attacks."
+    },
+    {
+      "record": "crazed_focus",
+      "hash": "fnv1a64:141de87ef6384cac",
+      "summary": "A Damned unit makes a Desperate Pact for +1 AP when shooting (and +1 S too if it passes the test)."
+    },
+    {
+      "record": "creations_of_bile",
+      "hash": "fnv1a64:d431ab76d01b3800",
+      "summary": "At the start of the battle your infantry get one chosen augmentation, or two rolled at random, such as +1 Attacks or +1 Toughness."
+    },
+    {
+      "record": "crown_of_worms",
+      "hash": "fnv1a64:811979564deef360",
+      "summary": "The bearer's Warpsmith-style abilities reach 3\" further."
+    },
+    {
+      "record": "cultists_brand",
+      "hash": "fnv1a64:8054779732c00d0f",
+      "summary": "If the rest of the bearer's unit is Damned, it can re-roll Advance and charge rolls."
+    },
+    {
+      "record": "cursed_fang",
+      "hash": "fnv1a64:a69670df119e382d",
+      "summary": "The bearer's melee weapons get +1 AP and [PRECISION], so they can pick out characters."
+    },
+    {
+      "record": "cybinfernal_font",
+      "hash": "fnv1a64:e596cff34dd45740",
+      "summary": "Models in the bearer's unit gain the Soul Forge keyword."
+    },
+    {
+      "record": "daemonic_possession",
+      "hash": "fnv1a64:3c9ea0e0c3a5cbfc",
+      "summary": "A Vehicle gains the Daemon keyword for the rest of the battle."
+    },
+    {
+      "record": "dark_pacts",
+      "hash": "fnv1a64:d7b233688334a9a9",
+      "summary": "When selected to shoot or fight, the unit can take a Leadership test (D3 mortal wounds if failed) to give its weapons Lethal Hits or Sustained Hits 1."
+    },
+    {
+      "record": "debt_to_the_soulforge",
+      "hash": "fnv1a64:c66db80ae5d94cf2",
+      "summary": "A Daemon Vehicle can invoke its contract on a Dark Pact: -1 to the test, but +1 to wound when shooting and +2 melee Attacks."
+    },
+    {
+      "record": "delayed_mutations",
+      "hash": "fnv1a64:df5610d7d089bc81",
+      "summary": "An infantry unit suffers D3 mortal wounds to gain an extra augmentation until your next Command phase."
+    },
+    {
+      "record": "depthless_cruelty",
+      "hash": "fnv1a64:117101b351dabfd6",
+      "summary": "An infantry unit gets +1 AP against units that are Battle-shocked or below half strength."
+    },
+    {
+      "record": "desperate_devotion",
+      "hash": "fnv1a64:8c13ae451ce8ae13",
+      "summary": "A Damned unit can make a Desperate Pact when moving or charging for +2\" Move and +2 to charge."
+    },
+    {
+      "record": "desperate_pledge",
+      "hash": "fnv1a64:2a25d15f221003a8",
+      "summary": "A Daemon Vehicle that invokes its contract gets +1 AP on its attacks this phase."
+    },
+    {
+      "record": "despots_claim",
+      "hash": "fnv1a64:abc63024f6eea340",
+      "summary": "At the start of your Command phase roll a D6 (+1 near the enemy zone): on a 5+ you gain 1CP."
+    },
+    {
+      "record": "detonator",
+      "hash": "fnv1a64:387c9e33c9e197f3",
+      "summary": "When an enemy model with Deadly Demise dies near your Character, its Deadly Demise goes off without rolling for it."
+    },
+    {
+      "record": "diabolic_regeneration",
+      "hash": "fnv1a64:58e68001b538783c",
+      "summary": "Bring back one destroyed model to an infantry unit (D3 for Battleline)."
+    },
+    {
+      "record": "dread_reaver",
+      "hash": "fnv1a64:777d2fccc2eb335a",
+      "summary": "Wholly within 12\" of the enemy zone, the bearer re-rolls melee hit and wound rolls."
+    },
+    {
+      "record": "dread_reputation",
+      "hash": "fnv1a64:e02623693e4c0303",
+      "summary": "When the bearer's unit is set up, enemy units within 6\" (12\" after Deep Strike) take a Battle-shock test."
+    },
+    {
+      "record": "eager_for_bloodshed",
+      "hash": "fnv1a64:4341330f8d2a6508",
+      "summary": "The bearer's unit has Infiltrators: it can deploy anywhere more than 8\" from the enemy."
+    },
+    {
+      "record": "eager_for_vengeance",
+      "hash": "fnv1a64:fcc8429ef3b0daa3",
+      "summary": "The bearer's unit can shoot and charge after Falling Back, with +1 to hit and charge against your focus of hatred."
+    },
+    {
+      "record": "eater_of_dread",
+      "hash": "fnv1a64:ff25f3e7754d9d2f",
+      "summary": "At the start of your Command phase roll a D6, +1 per Battle-shocked enemy unit: on a 5+ you gain 1CP."
+    },
+    {
+      "record": "empyric_dislocation",
+      "hash": "fnv1a64:1c44537c1e94f169",
+      "summary": "When targeted, attacks against your unit get 1 less AP."
+    },
+    {
+      "record": "empyric_symbiote",
+      "hash": "fnv1a64:3e50b88bf3afdef9",
+      "summary": "The bearer's unit adds 1 to Advance and charge rolls."
+    },
+    {
+      "record": "empyric_wellspring",
+      "hash": "fnv1a64:16b6a47f2a2757f2",
+      "summary": "Psykers that make a Dark Pact get +1 S when shooting; Daemon Princes get +2 S and +1 AP in melee."
+    },
+    {
+      "record": "encircling_surge",
+      "hash": "fnv1a64:4301a03fa3c55811",
+      "summary": "At the end of the opponent's Fight phase, a unit near a battlefield edge goes back into Strategic Reserves."
+    },
+    {
+      "record": "endless_ire",
+      "hash": "fnv1a64:164d310525825bd9",
+      "summary": "When your focus of hatred dies, pick a new enemy unit within 12\" as your focus."
+    },
+    {
+      "record": "eternal_hate",
+      "hash": "fnv1a64:2b5648d3f3d80302",
+      "summary": "Models killed in melee before fighting can, on a 4+ (3+ for Khorne), fight back before they are removed."
+    },
+    {
+      "record": "eye_of_abaddon",
+      "hash": "fnv1a64:73c4e6700c2fbf68",
+      "summary": "Each time your focus of hatred is destroyed, roll a D6: on a 4+ you gain 1CP."
+    },
+    {
+      "record": "eye_of_oblivion",
+      "hash": "fnv1a64:573017030af471c4",
+      "summary": "When this unit shoots, one enemy unit within 24\" becomes easier to spot (+6\" detection range)."
+    },
+    {
+      "record": "eye_of_the_gods",
+      "hash": "fnv1a64:59b4da112f0b957f",
+      "summary": "A Character that destroys a unit in melee gets +1 Move, Toughness, Wounds, and melee Attacks, Strength and Damage for the battle."
+    },
+    {
+      "record": "eye_of_the_warp",
+      "hash": "fnv1a64:0203caca01eb1c5c",
+      "summary": "The bearer's unit can re-roll charge rolls in the turn it is set up."
+    },
+    {
+      "record": "eye_of_tzeentch",
+      "hash": "fnv1a64:ab393bbc98908fc1",
+      "summary": "Passing a Dark Pact's test with 8 or more gains you 1CP."
+    },
+    {
+      "record": "eyes_of_the_hunter",
+      "hash": "fnv1a64:2ac85ba754134445",
+      "summary": "The bearer's unit's ranged weapons ignore cover."
+    },
+    {
+      "record": "falsehood",
+      "hash": "fnv1a64:8a3d707054fd4902",
+      "summary": "The bearer can start in Reserves and later take the place of a Legionary or Chosen model, joining that unit as its Leader."
+    },
+    {
+      "record": "feeding_frenzy",
+      "hash": "fnv1a64:390c590c5782945b",
+      "summary": "Enemy units falling back from your Daemon Vehicle must take Desperate Escape tests (at -1 if Battle-shocked)."
+    },
+    {
+      "record": "festering_miasma",
+      "hash": "fnv1a64:ac6fe62fd702bc1a",
+      "summary": "When targeted by shooting, your unit gets Stealth; a Nurgle unit can only be shot from within 18\"."
+    },
+    {
+      "record": "fleshy_curse",
+      "hash": "fnv1a64:06c9c37f9e2c0e55",
+      "summary": "A Psyker picks a visible enemy within 12\" and rolls a D6 for 1, D3 or 2D3 psychic mortal wounds."
+    },
+    {
+      "record": "focus_of_hatred",
+      "hash": "fnv1a64:09815609791dc5b2",
+      "summary": "Each Command phase pick an enemy unit as your focus of hatred: your units re-roll hit rolls against it."
+    },
+    {
+      "record": "forge_fire_surge",
+      "hash": "fnv1a64:4ab2253130ba5d3a",
+      "summary": "A unit that just Advanced can still shoot (and charge, if Soul Forge) this turn."
+    },
+    {
+      "record": "forges_blessing",
+      "hash": "fnv1a64:fe3182c69b94840a",
+      "summary": "In your Command phase, give a Vehicle within 12\" Feel No Pain 6+ until your next Command phase."
+    },
+    {
+      "record": "fortification",
+      "hash": "fnv1a64:e89073b72822b484",
+      "summary": "Enemy units engaged only with this fortification can still be shot (at -1 to hit) and fall back without hazard rolls."
+    },
+    {
+      "record": "fratricidal_trophies",
+      "hash": "fnv1a64:7ac5cd291ba54126",
+      "summary": "In a turn the bearer's unit Defaults to Doctrine, it can re-roll hit rolls."
+    },
+    {
+      "record": "from_all_sides",
+      "hash": "fnv1a64:549a90cadc4f350d",
+      "summary": "A unit gets +1 to charge for each other unit that charged this phase (up to +3)."
+    },
+    {
+      "record": "glut_of_souls",
+      "hash": "fnv1a64:4cb473410a3488b5",
+      "summary": "A Daemon Vehicle that invokes its contract heals 1 wound on a 5+ for each model it kills this fight (up to 6)."
+    },
+    {
+      "record": "greyveil_hex",
+      "hash": "fnv1a64:2e1ad190439faa67",
+      "summary": "The bearer's unit has Stealth, and on an objective you control it can only be shot from within 18\"."
+    },
+    {
+      "record": "hardened_killers",
+      "hash": "fnv1a64:8e368f438521a463",
+      "summary": "A Damned unit picks +1 BS, +1 Rapid Fire attacks or +1 save until your next turn."
+    },
+    {
+      "record": "helm_of_all_seeing",
+      "hash": "fnv1a64:27da0dfe5ea0fedf",
+      "summary": "Enemy reserves can't be set up within 12\" of the bearer."
+    },
+    {
+      "record": "horrific_incursion",
+      "hash": "fnv1a64:cc307ef05f618cb6",
+      "summary": "A unit that arrived from Reserves this turn makes one enemy unit within 12\" take a Battle-shock test at -1."
+    },
+    {
+      "record": "huntmaster",
+      "hash": "fnv1a64:7c2642ab42064b7a",
+      "summary": "War Dogs within 6\" of this model get [ASSAULT] on their ranged weapons."
+    },
+    {
+      "record": "incendiary_goad",
+      "hash": "fnv1a64:503cb6bce39d5355",
+      "summary": "Damned models in the bearer's unit get +1 melee Strength once below Starting Strength, and +1 Attacks below half."
+    },
+    {
+      "record": "infernal_fulgurite",
+      "hash": "fnv1a64:55ad72693fe63b67",
+      "summary": "Once per battle, use Rapid Ingress on the bearer's unit for 0CP, even if it was already used this phase."
+    },
+    {
+      "record": "infernal_sacrifice",
+      "hash": "fnv1a64:78b7364379a2c4a6",
+      "summary": "A Damned unit suffers D3 mortal wounds in a Desperate Pact for +1 melee Attacks (and +1 Strength if it passes)."
+    },
+    {
+      "record": "infernal_vigour",
+      "hash": "fnv1a64:54ecd3465cacaf7b",
+      "summary": "A Psyker or Daemon unit heals D3+1 wounds."
+    },
+    {
+      "record": "intoxicating_elixir",
+      "hash": "fnv1a64:2b7874c9fd1832a1",
+      "summary": "The bearer has Feel No Pain 5+, and after a successful Dark Pact one enemy unit it hit takes a Battle-shock test."
+    },
+    {
+      "record": "invigorated_mechatendrils",
+      "hash": "fnv1a64:89098c11d5715e8d",
+      "summary": "The bearer moves 4\" further."
+    },
+    {
+      "record": "invulnerable_save_chaos_knights",
+      "hash": "fnv1a64:6d71c7f7dda3e64e",
+      "summary": "This model has a 5+ invulnerable save against ranged attacks."
+    },
+    {
+      "record": "iron_artifice",
+      "hash": "fnv1a64:8175bdda5d970b9f",
+      "summary": "The bearer's weapons get [ANTI-VEHICLE 4+] and [ANTI-FORTIFICATION 4+]."
+    },
+    {
+      "record": "iron_fortitude",
+      "hash": "fnv1a64:be0397954aea7800",
+      "summary": "Ranged attacks with Strength higher than your unit's Toughness get -1 to wound."
+    },
+    {
+      "record": "ironbound_enmity",
+      "hash": "fnv1a64:c5bfed33af51502f",
+      "summary": "The bearer gets +1 to wound while it is within range of an objective."
+    },
+    {
+      "record": "let_the_galaxy_burn",
+      "hash": "fnv1a64:ac6ed6021066ec51",
+      "summary": "A unit's ranged weapons ignore cover this phase, and its Torrent weapons make 6 attacks."
+    },
+    {
+      "record": "living_carapace",
+      "hash": "fnv1a64:30f2b6ff869f71c9",
+      "summary": "The Chaos Lord gets +1 Wound and Feel No Pain 5+."
+    },
+    {
+      "record": "lord_of_chaos",
+      "hash": "fnv1a64:53c6f4845da5f110",
+      "summary": "Once per battle round, a stratagem used on this unit costs 1CP less."
+    },
+    {
+      "record": "malicious_surge",
+      "hash": "fnv1a64:769f5026be2f389d",
+      "summary": "An infantry unit can charge this phase even though it Advanced."
+    },
+    {
+      "record": "mark_of_legend",
+      "hash": "fnv1a64:ba0abdfa14a5c749",
+      "summary": "Once per turn, re-roll one hit, wound or save roll for the bearer."
+    },
+    {
+      "record": "mark_of_the_hound",
+      "hash": "fnv1a64:2da5da8463e34272",
+      "summary": "Models in the bearer's unit have Scouts 6\"."
+    },
+    {
+      "record": "mark_of_the_soul_forges",
+      "hash": "fnv1a64:0db8dbf49121ad29",
+      "summary": "The bearer scores critical hits on unmodified 5+ hit rolls."
+    },
+    {
+      "record": "marks_of_chaos",
+      "hash": "fnv1a64:7b78f918e603f63d",
+      "summary": "Each unit takes a Mark of Chaos when you build the army, and gains its bonus after a Dark Pact whose test it passes."
+    },
+    {
+      "record": "masters_are_watching",
+      "hash": "fnv1a64:7cc94b6801a1875a",
+      "summary": "Infantry models killed in melee before fighting can, on a 4+ (-1 for Damned), fight back before they are removed."
+    },
+    {
+      "record": "masters_of_misdirection",
+      "hash": "fnv1a64:4a3fbbb603c54715",
+      "summary": "Choose a few Legionaries and Cultist Mob units to have Infiltrators for the battle."
+    },
+    {
+      "record": "merciless_pursuit",
+      "hash": "fnv1a64:1f772d948c14f118",
+      "summary": "At the end of the opponent's Movement phase, an infantry unit can charge an enemy that Fell Back within 6\"."
+    },
+    {
+      "record": "millennia_of_experience",
+      "hash": "fnv1a64:3dd8c55c2eb66c6f",
+      "summary": "When an enemy ends a move within 8\", an infantry or mounted unit can make a 6\" Normal move."
+    },
+    {
+      "record": "monstrous_visages",
+      "hash": "fnv1a64:e74ed8250ad191fb",
+      "summary": "When an infantry unit is targeted, attacks against it get -1 to hit this phase."
+    },
+    {
+      "record": "mortal_thralls",
+      "hash": "fnv1a64:0d9f3ffefaa24886",
+      "summary": "A nearby Damned unit takes the wounds meant for your unit as mortal wounds, instead of a wound roll."
+    },
+    {
+      "record": "never_outgunned",
+      "hash": "fnv1a64:4f6f828ccd1e48e4",
+      "summary": "A unit just selected to shoot or fight gets [LETHAL HITS] or [SUSTAINED HITS 1] this phase."
+    },
+    {
+      "record": "nights_shroud",
+      "hash": "fnv1a64:520dc9c1911a25b4",
+      "summary": "Models in the bearer's unit have Stealth."
+    },
+    {
+      "record": "opportunistic_raiders",
+      "hash": "fnv1a64:3552809dc606b9a5",
+      "summary": "At the end of the Fight phase, a unit makes a 6\" Normal move (12\" if mounted), or Falls Back if engaged."
+    },
+    {
+      "record": "orbs_of_unlife",
+      "hash": "fnv1a64:ba6b5a0f2b272287",
+      "summary": "At the end of the Fight phase, roll a D6 for each enemy unit within 3\": on a 4+ it suffers D3 mortal wounds."
+    },
+    {
+      "record": "pact_of_cursed_pinions",
+      "hash": "fnv1a64:3c52d4b577c8b9eb",
+      "summary": "This model gains the Daemon keyword and +1 melee Attacks."
+    },
+    {
+      "record": "pact_of_destruction",
+      "hash": "fnv1a64:3236f62ff6639eaa",
+      "summary": "This unit re-rolls its Dark Pact tests, and heals 3 wounds after a Dark Pact shot kills a model."
+    },
+    {
+      "record": "persistent_assailants",
+      "hash": "fnv1a64:64d7fb60de8503f3",
+      "summary": "A unit that was attacked this phase re-rolls hits in the fight (and wounds below half strength)."
+    },
+    {
+      "record": "pick_them_off",
+      "hash": "fnv1a64:b238e1e76d76149b",
+      "summary": "A unit re-rolls hits against damaged units, and wounds too against units below half strength."
+    },
+    {
+      "record": "pitiless_cannonade",
+      "hash": "fnv1a64:64024a098eb4f87c",
+      "summary": "A unit scores critical hits on 5+ against units below half strength."
+    },
+    {
+      "record": "pitiless_hunters",
+      "hash": "fnv1a64:843d7e53106c1557",
+      "summary": "An infantry unit re-rolls hits and wounds against Battle-shocked or below-half-strength units."
+    },
+    {
+      "record": "plunging_talons",
+      "hash": "fnv1a64:a441f4db394954de",
+      "summary": "A flying infantry unit that charged gets [LANCE] on its melee attacks."
+    },
+    {
+      "record": "point_blank_destruction",
+      "hash": "fnv1a64:78b603c8d2547f91",
+      "summary": "An engaged unit's ranged weapons (not Blast) get [PISTOL] this phase, so it can shoot into combat."
+    },
+    {
+      "record": "portal_of_spite",
+      "hash": "fnv1a64:1d0be258d2b93243",
+      "summary": "A unit that arrived by Deep Strike this turn gets +2 to its charge roll."
+    },
+    {
+      "record": "predatory_pursuit",
+      "hash": "fnv1a64:79c5b8142e632556",
+      "summary": "When an enemy ends a move within 8\", a Daemon Vehicle can move up to 6\" toward it."
+    },
+    {
+      "record": "prey_on_the_weak",
+      "hash": "fnv1a64:d574cab23be8b272",
+      "summary": "Flying infantry re-roll hit rolls of 1 against weakened units, and weakened enemies get -1 to hit them."
+    },
+    {
+      "record": "prey_on_the_weak_stratagem",
+      "hash": "fnv1a64:c7d28a92b32827a9",
+      "summary": "An infantry unit re-rolls hits against Battle-shocked or below-half-strength units."
+    },
+    {
+      "record": "prime_test_subject",
+      "hash": "fnv1a64:865b0809bcb48088",
+      "summary": "The bearer gets +1 melee Damage and re-rolls its melee hit rolls."
+    },
+    {
+      "record": "profane_zeal",
+      "hash": "fnv1a64:a0b7a88f5e26fd10",
+      "summary": "A Chaos Undivided unit re-rolls wound rolls this phase."
+    },
+    {
+      "record": "raid_leader",
+      "hash": "fnv1a64:a37ac5d1a79409ed",
+      "summary": "The bearer's unit can still charge after disembarking from a Transport that made a Normal move."
+    },
+    {
+      "record": "raiders_and_reavers",
+      "hash": "fnv1a64:c54144e1f21da254",
+      "summary": "Your ranged weapons have [ASSAULT], and attacks at units on an objective get +1 AP."
+    },
+    {
+      "record": "rain_of_ruin",
+      "hash": "fnv1a64:0aaca61b348556f4",
+      "summary": "Havocs and Obliterators get [HEAVY] on their ranged attacks."
+    },
+    {
+      "record": "raking_pass",
+      "hash": "fnv1a64:805d38371141d2ee",
+      "summary": "A flying infantry unit can still charge after Falling Back."
+    },
+    {
+      "record": "reavers_flurry",
+      "hash": "fnv1a64:2c19150d16406e42",
+      "summary": "A unit that charged this turn gets +1 melee Attacks."
+    },
+    {
+      "record": "reavers_haste",
+      "hash": "fnv1a64:eef3b081c431fb68",
+      "summary": "An infantry or mounted unit can charge after Advancing, +1 to the charge if it targets a unit on an objective."
+    },
+    {
+      "record": "reavers_reaction",
+      "hash": "fnv1a64:440f004576e65333",
+      "summary": "When your unit is hit by shooting, it can make a Normal move of up to D6\"."
+    },
+    {
+      "record": "reckless_haste",
+      "hash": "fnv1a64:0ce6719bc131f05e",
+      "summary": "A Damned unit can charge this turn even though it Advanced."
+    },
+    {
+      "record": "relentless_pursuit",
+      "hash": "fnv1a64:da7fe30369582799",
+      "summary": "When an enemy ends a move within 8\", an infantry or mounted unit can make a 6\" Normal move."
+    },
+    {
+      "record": "relentless_terror_dread_talons",
+      "hash": "fnv1a64:2ad33c3137c66047",
+      "summary": "An infantry unit that just Fell Back can still charge this turn."
+    },
+    {
+      "record": "relentless_terror_nightmare_hunt",
+      "hash": "fnv1a64:71d8e7d8f4f8bafc",
+      "summary": "An infantry unit that just Fell Back can still shoot and charge this turn."
+    },
+    {
+      "record": "renegade_claim",
+      "hash": "fnv1a64:fea3f63e192235d7",
+      "summary": "A unit on an objective you control secures it, so it stays yours until the opponent takes it."
+    },
+    {
+      "record": "ruinations_bounty",
+      "hash": "fnv1a64:ed9601d6f27a0151",
+      "summary": "Havocs or Obliterators that make a Dark Pact get both Lethal Hits and Sustained Hits 1."
+    },
+    {
+      "record": "ruinous_raid",
+      "hash": "fnv1a64:9f2a8ba1716a547f",
+      "summary": "A unit that disembarked this turn re-rolls hits and wounds against targets on an objective."
+    },
+    {
+      "record": "sadistic_display",
+      "hash": "fnv1a64:29c324980b7a0b69",
+      "summary": "When your unit destroys an enemy in melee, enemy units within 6\" that it can see (not Monsters or Vehicles) take Battle-shock tests."
+    },
+    {
+      "record": "scour_and_seize",
+      "hash": "fnv1a64:542fd9d6b268e997",
+      "summary": "A unit's melee attacks get [PRECISION] against units on an objective."
+    },
+    {
+      "record": "scrambled_coordinates",
+      "hash": "fnv1a64:6ac256ef76683a95",
+      "summary": "Enemy reserves can't arrive within 12\" of your unit this phase."
+    },
+    {
+      "record": "screaming_descent",
+      "hash": "fnv1a64:57c343aa1bfa94a2",
+      "summary": "A Jump Pack unit in Reserves arrives more than 6\" from the enemy (but can't charge) and makes a nearby enemy take a Battle-shock test."
+    },
+    {
+      "record": "scuttling_walker_soul_grinder",
+      "hash": "fnv1a64:5265cdd1d070474e",
+      "summary": "This model can move through friendly Monsters, Vehicles and terrain up to 4\" tall."
+    },
+    {
+      "record": "seize_the_prize",
+      "hash": "fnv1a64:ee7225e9b9c5a05d",
+      "summary": "A unit that Advances adds 6\" to its Move instead of rolling."
+    },
+    {
+      "record": "selfless_demise",
+      "hash": "fnv1a64:3e88270520c21dbe",
+      "summary": "Each Damned model killed in melee does a mortal wound to the attacker on a 6."
+    },
+    {
+      "record": "shadowcowl_talisman",
+      "hash": "fnv1a64:94272cbc5a8c2f13",
+      "summary": "The bearer's unit has a 5+ invulnerable save."
+    },
+    {
+      "record": "shroud_of_obfuscation",
+      "hash": "fnv1a64:80361325490f9d1a",
+      "summary": "The bearer has Stealth and Lone Operative: enemies more than 12\" away can't see it."
+    },
+    {
+      "record": "siegebreaker_strike",
+      "hash": "fnv1a64:2c81e2f1a8944b19",
+      "summary": "Up to two units that arrived by Deep Strike this turn ignore cover when shooting."
+    },
+    {
+      "record": "siegecraft",
+      "hash": "fnv1a64:29b3644a2d2a13df",
+      "summary": "Enemy units charging your unit this phase get -2 to their charge roll."
+    },
+    {
+      "record": "skinshift",
+      "hash": "fnv1a64:c48652531adf137f",
+      "summary": "One model heals up to 3 wounds, and a damaged Tzeentch unit also gets a destroyed model back."
+    },
+    {
+      "record": "slaves_to_none",
+      "hash": "fnv1a64:04dcc4c34e31c598",
+      "summary": "Your units lose Dark Pacts, but their ranged weapons all have [ASSAULT]."
+    },
+    {
+      "record": "snare_of_fire",
+      "hash": "fnv1a64:5eb425cec6b2a4be",
+      "summary": "When an enemy ends a move within 8\" of your Havocs, they can move up to D3+3\"."
+    },
+    {
+      "record": "sorrowscent_vulture",
+      "hash": "fnv1a64:a00d6bfdac557596",
+      "summary": "Models in the bearer's unit have Scouts 6\"."
+    },
+    {
+      "record": "soul_forge_boons",
+      "hash": "fnv1a64:71761a4285dcfde9",
+      "summary": "Your Vehicles become Daemons and Soul Forge units, which have a 5+ invulnerable save."
+    },
+    {
+      "record": "soul_harvester",
+      "hash": "fnv1a64:48e1c09f78cf48ed",
+      "summary": "Each time an enemy unit within 12\" of the bearer is destroyed, roll a D6: on a 5+ you gain 1CP."
+    },
+    {
+      "record": "soul_link",
+      "hash": "fnv1a64:ea011dfdb5248854",
+      "summary": "Each Command phase the bearer copies the abilities of another of your infantry Characters and becomes a Psyker."
+    },
+    {
+      "record": "soul_tally_offering",
+      "hash": "fnv1a64:fdc4407d68e477a1",
+      "summary": "A Soul Forge unit re-rolls wound rolls against Characters, Monsters and Vehicles."
+    },
+    {
+      "record": "specimens_for_the_spider",
+      "hash": "fnv1a64:83d2634346d94356",
+      "summary": "An infantry unit re-rolls melee wounds against Characters, and killing one forces a Battle-shock test nearby."
+    },
+    {
+      "record": "steadfast_determination",
+      "hash": "fnv1a64:e7ee8bfa7202ba81",
+      "summary": "When targeted by shooting, your unit's models get Feel No Pain 5+ this phase."
+    },
+    {
+      "record": "surgical_precision",
+      "hash": "fnv1a64:b89bc0c466e4431c",
+      "summary": "The bearer's melee weapons get [PRECISION], so they can pick out characters."
+    },
+    {
+      "record": "talisman_of_burning_blood",
+      "hash": "fnv1a64:384421698bcae6e2",
+      "summary": "The bearer gets +1 melee Attacks and Strength, or +D3 after a Dark Pact whose test it passes."
+    },
+    {
+      "record": "talons_sunk_deep",
+      "hash": "fnv1a64:18367d13750ac1e1",
+      "summary": "An infantry unit gets +1 AP against Battle-shocked or below-half-strength units."
+    },
+    {
+      "record": "tempting_addendum",
+      "hash": "fnv1a64:9bf4b97bf0dba14b",
+      "summary": "A Daemon Vehicle near the bearer that invokes its contract re-rolls its hits but takes 1 more mortal wound if the pact backfires."
+    },
+    {
+      "record": "terror_descends",
+      "hash": "fnv1a64:56bb0391ce7fe67d",
+      "summary": "Damaged enemy units within 12\" of your army take Battle-shock tests in their Command phase, at -1."
+    },
+    {
+      "record": "terror_made_manifest",
+      "hash": "fnv1a64:4ebb74b5effd58c8",
+      "summary": "Damaged enemies near your army take Battle-shock tests at -1, and your attacks get bonuses against weakened or Battle-shocked units."
+    },
+    {
+      "record": "terrorglut_parasite",
+      "hash": "fnv1a64:9330384248aee68a",
+      "summary": "At the start of the Fight phase, each enemy unit engaged with the bearer takes a Battle-shock test at -1."
+    },
+    {
+      "record": "to_the_favoured_the_spoils",
+      "hash": "fnv1a64:00436edb88073be6",
+      "summary": "When enemy shooting wounds your unit, it can surge up to D6\" toward the enemy."
+    },
+    {
+      "record": "torpefying_refrain",
+      "hash": "fnv1a64:bddab05db99b01d1",
+      "summary": "A unit can charge after Falling Back this turn (Slaanesh units can also shoot and charge after Advancing)."
+    },
+    {
+      "record": "touch_of_the_arkifane",
+      "hash": "fnv1a64:372d29014ca9f5b6",
+      "summary": "A unit's next Dark Pact this phase grants both Lethal Hits and Sustained Hits 1."
+    },
+    {
+      "record": "touched_by_the_warp",
+      "hash": "fnv1a64:0a4dafc4818e8e2b",
+      "summary": "This model becomes a Psyker and its weapons get [PSYCHIC]."
+    },
+    {
+      "record": "twisted_doctrine",
+      "hash": "fnv1a64:ebaf070ab965287e",
+      "summary": "A unit about to move can Default to Doctrine: take a Battle-shock test, then pick a bonus such as shooting and charging after Falling Back."
+    },
+    {
+      "record": "tyrannical_motivation",
+      "hash": "fnv1a64:47113bf4aa9d7b02",
+      "summary": "Each Command phase pick +1 to hit or shooting and charging after Falling Back for your infantry; near Huron they get both."
+    },
+    {
+      "record": "tyrants_lash",
+      "hash": "fnv1a64:9b05feffe8c53139",
+      "summary": "The bearer's unit re-rolls Advance rolls and can shoot after Falling Back."
+    },
+    {
+      "record": "tzagulla",
+      "hash": "fnv1a64:a1a3b0d8d17f34e1",
+      "summary": "The bearer's weapons get +1 Attacks, Strength and AP, and +1 Damage in the turn it arrives from Reserves."
+    },
+    {
+      "record": "undying_hatred_devotees",
+      "hash": "fnv1a64:11677c404bc9be56",
+      "summary": "Shooting at your Havocs or Obliterators with Strength above their Toughness gets -1 to wound."
+    },
+    {
+      "record": "undying_hatred_warband",
+      "hash": "fnv1a64:64bccd214831cccf",
+      "summary": "Models killed in melee before fighting can, on a 4+, fight back before they are removed."
+    },
+    {
+      "record": "unfailingly_obdurate",
+      "hash": "fnv1a64:d176a56862b32b87",
+      "summary": "When targeted, attacks against your unit get 1 less AP."
+    },
+    {
+      "record": "unholy_fortitude",
+      "hash": "fnv1a64:1f2660a827b73124",
+      "summary": "When a Soul Forge unit is targeted by shooting, its models get +1 Toughness this phase."
+    },
+    {
+      "record": "unstoppable_rampage",
+      "hash": "fnv1a64:479f879cbfb43d02",
+      "summary": "A Daemon Vehicle moves and charges through terrain as if it were not there this phase."
+    },
+    {
+      "record": "vendetta",
+      "hash": "fnv1a64:31f1fa95eb2a19c3",
+      "summary": "Each Command phase pick an enemy unit as your Vendetta target: your units re-roll hit rolls against it."
+    },
+    {
+      "record": "vengeful_destruction",
+      "hash": "fnv1a64:c9316c663a86fc11",
+      "summary": "A unit gets +1 to wound against your Vendetta target this phase."
+    },
+    {
+      "record": "voice_of_the_tyrant",
+      "hash": "fnv1a64:5d91071f51576685",
+      "summary": "The bearer's unit has both Tyrannical Motivation abilities."
+    },
+    {
+      "record": "warmasters_gift",
+      "hash": "fnv1a64:5c543539e3dbfe06",
+      "summary": "The bearer scores critical wounds on 5+ against your focus of hatred."
+    },
+    {
+      "record": "warp_flicker",
+      "hash": "fnv1a64:dbde1d226e5217ed",
+      "summary": "A Terminator, Obliterator or Mutilator unit can shoot and charge after Advancing this turn."
+    },
+    {
+      "record": "warp_fuelled_thrusters_dread_talons",
+      "hash": "fnv1a64:77062593f5a01aff",
+      "summary": "At the end of the opponent's turn, the bearer's unit can go back into Strategic Reserves if it is not engaged."
+    },
+    {
+      "record": "warp_fuelled_thrusters_nightmare_hunt",
+      "hash": "fnv1a64:9326c1bc4e43e0e7",
+      "summary": "At the end of the opponent's Fight phase, the bearer's unit can go back into Strategic Reserves if it is not engaged."
+    },
+    {
+      "record": "warp_portals",
+      "hash": "fnv1a64:5af594fbf2e29286",
+      "summary": "At the end of the opponent's turn, put a few unengaged Terminator, Obliterator or Mutilator units back into Strategic Reserves."
+    },
+    {
+      "record": "warp_tainted",
+      "hash": "fnv1a64:1bbeffe496027203",
+      "summary": "A Terminator, Obliterator or Mutilator unit on an objective you control secures it, so it stays yours until the opponent takes it."
+    },
+    {
+      "record": "warp_tracer",
+      "hash": "fnv1a64:5b5af601debc11bd",
+      "summary": "After the bearer shoots, one enemy unit it hit loses the benefit of cover this phase."
+    },
+    {
+      "record": "warp_twisted_terrors",
+      "hash": "fnv1a64:51a4b4e9dd4c200a",
+      "summary": "After Warp Talons move, a visible enemy within 9\" (not a Monster or Vehicle) takes a Battle-shock test at -1."
+    },
+    {
+      "record": "warpcharged_engines",
+      "hash": "fnv1a64:45a6ee535342766e",
+      "summary": "A Transport or mounted unit that Advances adds 6\" to its Move instead of rolling."
+    },
+    {
+      "record": "warped_foresight",
+      "hash": "fnv1a64:6bb8f87cd25839fa",
+      "summary": "Leading a unit with Scouts 6\", every model in the bearer's unit has Scouts 6\"."
+    },
+    {
+      "record": "weaponised_hatred",
+      "hash": "fnv1a64:304483b9c27656e6",
+      "summary": "Once per battle round, when your Vendetta target dies, pick a new one the bearer can see."
+    },
+    {
+      "record": "willbreaker",
+      "hash": "fnv1a64:24a25a783dfe0ffc",
+      "summary": "After the bearer fights, one enemy unit it hit takes a Battle-shock test."
+    },
+    {
+      "record": "wreathed_in_warpflame",
+      "hash": "fnv1a64:04e2f0c9baffb5d0",
+      "summary": "A Psyker unit's ranged attacks ignore cover this phase."
+    },
+    {
+      "record": "wyredjinn",
+      "hash": "fnv1a64:64b3035c56fd2e1b",
+      "summary": "At the start of your Command phase roll a D6 (+1 on an objective you control): on a 4+ you gain 1CP."
+    }
+  ]
+}

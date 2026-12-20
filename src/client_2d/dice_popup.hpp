@@ -9,7 +9,11 @@
 #include <raylib.h>
 
 #include <deque>
+#include <functional>
 #include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "core/engine/actions.hpp"
@@ -42,6 +46,9 @@ struct CardPlacement {
     Rectangle board{0.0f, 0.0f, 0.0f, 0.0f};
     std::optional<ImVec2> moved;  // set once the player drags the box; kept for the rest of the run
     ImVec2 placed{0.0f, 0.0f};    // where it was put this frame
+    // D-181 section 10: the one-sentence summary of a name the card shows (a rule, ability, keyword or stratagem),
+    // empty when there is none; unset: no hover summaries.
+    std::function<std::string(std::string_view)> hover;
 };
 
 // D-096 (M95): how a human's pre-roll card with Insane Bravery's window before it was answered.
@@ -52,6 +59,8 @@ public:
     void push(std::vector<DiceCard> cards);
     // D-181 (item 4): the board's rectangle on screen this frame (the box goes beside it).
     void set_board(Rectangle board) { placement_.board = board; }
+    // D-181 section 10: where hover summaries come from.
+    void set_hover(std::function<std::string(std::string_view)> hover) { placement_.hover = std::move(hover); }
     void clear();
     [[nodiscard]] bool active() const noexcept { return !queue_.empty(); }
     // Show the current card's faces at once (the --dice 2 screenshot flag).

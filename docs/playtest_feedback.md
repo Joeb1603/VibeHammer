@@ -109,8 +109,8 @@ are the clarity batch (D-181); item 16 is the bot's and has its own thread.
 7. [x] Each side's OC on every objective of the mission pack, in place of "0/0" (section 7).
 8. [x] Only offer stratagems the unit can use (section 8).
 9. [x] An end-of-round summary (section 9).
-10. [ ] Hover any rule, ability, keyword, stratagem or card for a one-line summary; fix truncated button text (the
-    batch's second pull request).
+10. [x] Hover any rule, ability, keyword, stratagem or card for a one-line summary; fix truncated button text
+    (section 10).
 11. [x] An arrow from the attacker to its target, both highlighted while the dice roll (section 11).
 12. [x] Both lines in the roll box, the deciding stats highlighted, the working in words (section 12).
 13. [x] Re-rolls: the rule's text, the dice before and after, no die indices (section 13).
