@@ -211,8 +211,10 @@ void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, const core::Position&
 void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_positive) {
     if (models_.empty()) return;
     const int n = static_cast<int>(models_.size());
+    // Exactly `rows` nonempty ranks, the front ones one model longer where the count doesn't divide evenly.
     const int rows = std::clamp(ranks, 1, n);
-    const int per_row = (n + rows - 1) / rows;
+    const int base_row = n / rows;
+    const int longer_rows = n % rows;
     // Every model gets the widest and deepest footprint's room, so ranks line up whatever the bases.
     float width = 0.0f;
     float depth = 0.0f;
@@ -226,10 +228,10 @@ void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_posit
     const float step_across = width + gap_mm;
     const float step_back = (depth + gap_mm) * (front_positive ? -1.0f : 1.0f);  // ranks go back from the front
     const float front = front_positive ? 1.0f : -1.0f;
+    int row = 0;
+    int col = 0;
     for (int i = 0; i < n; ++i) {
-        const int row = i / per_row;
-        const int in_row = std::min(per_row, n - row * per_row);
-        const int col = i % per_row;
+        const int in_row = base_row + (row < longer_rows ? 1 : 0);
         Placed& p = models_[static_cast<std::size_t>(i)];
         const float across = (static_cast<float>(col) - static_cast<float>(in_row - 1) * 0.5f) * step_across;
         const float back =
@@ -238,7 +240,15 @@ void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_posit
         p.position.y = along_x ? c.y + across : c.y + back;
         p.position.z = 0.0f;
         p.facing_deg = along_x && p.base.shape != core::BaseShape::Round ? core::footprint_facing_deg(90.0f) : 0.0f;
+        if (++col == in_row) {
+            col = 0;
+            ++row;
+        }
     }
+    // Uneven ranks put more models at the front: move the formation so its centre is where the unit's was, so pressing
+    // the same button again leaves it where it is.
+    const core::Position now = centre();
+    translate(c.x - now.x, c.y - now.y);
 }
 
 std::optional<core::ModelId> DeployPlan::model_at(const core::Position& p) const {
