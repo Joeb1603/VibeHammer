@@ -46,7 +46,7 @@
   "model_types": [
     {
       "name": "Sanguinary Guard w/ Angelus Boltgun",
-      "min": 3,
+      "min": 2,
       "max": 6,
       "stats": {
         "M": 12,
@@ -151,5 +151,55 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 135
+      },
+      {
+        "min_models": 4,
+        "points": 275
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sanguinary Guard w/ Angelus Boltgun",
+        "fixed": [
+          "Angelus Boltgun",
+          "Encarmine Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sanguinary Guard w/ Inferno Pistol",
+        "fixed": [
+          "Inferno pistol",
+          "Encarmine Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Sanguinary Guard w/ Inferno Pistol",
+        "max": 2,
+        "below_models": {
+          "models": 6,
+          "max": 1
+        }
+      }
+    ]
   }
 }

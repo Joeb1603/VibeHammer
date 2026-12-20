@@ -157,5 +157,45 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 185
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Archaeopter Stratoraptor",
+        "fixed": [
+          "Cognis heavy stubber",
+          "Heavy phosphor blaster",
+          "Twin cognis lascannon",
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "Replace command uplink",
+            "default": "Command Uplink",
+            "options": [
+              {
+                "name": "Command Uplink",
+                "weapons": [],
+                "wargear": [
+                  "Command Uplink"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

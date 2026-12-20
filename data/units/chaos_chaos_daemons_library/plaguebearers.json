@@ -117,5 +117,36 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 115
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Plagueridden",
+        "fixed": [
+          "Plaguesword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plaguebearer",
+        "fixed": [
+          "Plaguesword"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -207,5 +207,81 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Corvus Blackstar",
+        "fixed": [
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "Hurricane bolter",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hurricane bolter",
+                "weapons": [
+                  "Hurricane bolter"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Centreline weapon",
+            "default": "Twin assault cannon",
+            "options": [
+              {
+                "name": "Twin assault cannon",
+                "weapons": [
+                  "Twin assault cannon"
+                ]
+              },
+              {
+                "name": "Twin lascannon",
+                "weapons": [
+                  "Twin lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Missile choice",
+            "default": "2 Blackstar rocket launchers",
+            "options": [
+              {
+                "name": "2 Blackstar rocket launchers",
+                "weapons": [
+                  "Blackstar rocket launcher"
+                ]
+              },
+              {
+                "name": "2 Stormstrike missile launchers",
+                "weapons": [
+                  "Stormstrike missile launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

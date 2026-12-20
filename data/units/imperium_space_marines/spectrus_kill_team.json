@@ -57,7 +57,7 @@
   "model_types": [
     {
       "name": "Kill Team Infiltrator w/ Marksman Bolt Carbine",
-      "min": 4,
+      "min": 3,
       "max": 4,
       "stats": {
         "M": 8,
@@ -141,7 +141,7 @@
     },
     {
       "name": "Kill Team Infiltrator w/ combat knife",
-      "min": 2,
+      "min": 0,
       "max": 2,
       "stats": {
         "M": 8,
@@ -251,7 +251,7 @@
     },
     {
       "name": "Kill Team Infiltrator w/ bolt sniper rifle",
-      "min": 2,
+      "min": 0,
       "max": 2,
       "stats": {
         "M": 8,
@@ -472,5 +472,126 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 185
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kill Team Infiltrator w/ Marksman Bolt Carbine",
+        "fixed": [
+          "Deathwatch marksman bolt carbine",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ occulus bolt carbine",
+        "fixed": [
+          "Deathwatch occulus bolt carbine",
+          "Paired combat blades",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ helix gauntlet",
+        "fixed": [
+          "Deathwatch marksman bolt carbine",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ combat knife",
+        "fixed": [
+          "Combat knife",
+          "Special-issue bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ bolt carbine",
+        "fixed": [
+          "Deathwatch bolt carbine",
+          "Special-issue bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ instigator bolt carbine",
+        "fixed": [
+          "Instigator bolt carbine",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ las fusil",
+        "fixed": [
+          "Bolt pistol",
+          "Ceramite Fists",
+          "Las fusil"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Infiltrator w/ bolt sniper rifle",
+        "fixed": [
+          "Bolt sniper rifle",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Kill Team Infiltrator w/ Marksman Bolt Carbine",
+          "Kill Team Infiltrator w/ helix gauntlet"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Kill Team Infiltrator w/ combat knife",
+          "Kill Team Infiltrator w/ bolt carbine"
+        ],
+        "max": 2
+      },
+      {
+        "model_types": [
+          "Kill Team Infiltrator w/ bolt sniper rifle",
+          "Kill Team Infiltrator w/ instigator bolt carbine",
+          "Kill Team Infiltrator w/ las fusil"
+        ],
+        "max": 2
+      }
+    ]
   }
 }

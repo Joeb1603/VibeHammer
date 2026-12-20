@@ -592,10 +592,10 @@ TEST(D079_Defaults, NewUnitsSkipRefusedWeapons) {
     ASSERT_TRUE(real_lord.has_value());
     EXPECT_EQ(real_lord->models, (std::vector<ArmyModelGroup>{group("Chaos Lord", 1, {"Daemon hammer", "Plasma pistol"})}));
     EXPECT_EQ(unit_points(sheet("chaos_lord"), *real_lord, 0), 95);
-    // No list data: no new unit.
-    EXPECT_EQ(default_unit(army_resolver()("data/units/imperium_space_marines/intercessor_squad.json"),
-                           "data/units/imperium_space_marines/intercessor_squad.json"),
-              std::nullopt);
+    // No list data: no new unit (M172, D-179: the frozen copy the V1 scenarios play; the live file has list data).
+    constexpr const char* kFrozenIntercessors =
+        "data/frozen/0f9035541630/units/imperium_space_marines/intercessor_squad.json";
+    EXPECT_EQ(default_unit(army_resolver()(kFrozenIntercessors), kFrozenIntercessors), std::nullopt);
 }
 
 TEST(D079_Defaults, UnavailableModelTypes) {

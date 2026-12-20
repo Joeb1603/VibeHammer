@@ -187,5 +187,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 60
+      },
+      {
+        "min_models": 4,
+        "points": 105
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Serberys Raider Alpha",
+        "fixed": [
+          "Galvanic carbine",
+          "Cavalry sabre & clawed limbs",
+          "Mechanicus pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Serberys Raider",
+        "fixed": [
+          "Cavalry sabre & clawed limbs",
+          "Galvanic carbine"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Serberys Raider w/ data-tether",
+        "fixed": [
+          "Cavalry sabre & clawed limbs",
+          "Galvanic carbine"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

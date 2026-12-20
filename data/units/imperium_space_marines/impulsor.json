@@ -244,5 +244,89 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 70
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Impulsor",
+        "fixed": [
+          "Armoured Hull"
+        ],
+        "slots": [
+          {
+            "name": "Option",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Ironhail Skytalon Array",
+                "weapons": [
+                  "Ironhail Skytalon Array"
+                ]
+              },
+              {
+                "name": "Bellicatus Missile Array",
+                "weapons": [
+                  "Bellicatus Missile Array"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sponsons",
+            "default": "Fragstorm Grenade Launchers",
+            "options": [
+              {
+                "name": "Fragstorm Grenade Launchers",
+                "weapons": [
+                  "Fragstorm Grenade Launchers"
+                ]
+              },
+              {
+                "name": "Storm Bolters",
+                "weapons": [
+                  "Storm Bolters"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ironhail Heavy Stubber",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Ironhail Heavy Stubber",
+                "weapons": [
+                  "Ironhail Heavy Stubber"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

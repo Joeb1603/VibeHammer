@@ -257,5 +257,103 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 6,
+        "points": 160
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Nob",
+        "fixed": [
+          "Choppa"
+        ],
+        "slots": [
+          {
+            "name": "Wargear 1",
+            "default": "Rokkit Pistol",
+            "options": [
+              {
+                "name": "Rokkit Pistol",
+                "weapons": [
+                  "Rokkit Pistol"
+                ]
+              },
+              {
+                "name": "Smash Hammer",
+                "weapons": [
+                  "Smash Hammer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wargear 2",
+            "default": "Rokkit Pistol",
+            "options": [
+              {
+                "name": "Rokkit Pistol",
+                "weapons": [
+                  "Rokkit Pistol"
+                ]
+              },
+              {
+                "name": "Smash Hammer",
+                "weapons": [
+                  "Smash Hammer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          {
+            "weapons": [
+              "Smash Hammer"
+            ],
+            "max": 1
+          }
+        ]
+      },
+      {
+        "model_type": "Tankbusta w/ Busta Rokkit Launcha",
+        "fixed": [
+          "Busta Rokkit Launcha",
+          "Gitstikka"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tankbusta w/ Two Busta Rokkit Launchas",
+        "fixed": [
+          "Busta Rokkit Launcha",
+          "Gitstikka"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tankbusta w/ Pulsa rokkit",
+        "fixed": [
+          "Gitstikka",
+          "Busta Rokkit Launcha"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

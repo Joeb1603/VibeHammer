@@ -72,7 +72,7 @@
     },
     {
       "name": "Heavy Intercessor w/ assault bolter",
-      "min": 4,
+      "min": 0,
       "max": 4,
       "stats": {
         "M": 10,
@@ -124,7 +124,7 @@
     },
     {
       "name": "Intercessor w/ heavy bolt pistol and Jump Pack",
-      "min": 5,
+      "min": 3,
       "max": 5,
       "stats": {
         "M": 12,
@@ -355,5 +355,130 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 280
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kill Team Sergeant w/ Jump Pack",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Pistol option",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee option",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Heavy Intercessor w/ assault bolter",
+        "fixed": [
+          "Assault bolters",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Heavy Intercessor w/ plasma exterminators",
+        "fixed": [
+          "Plasma exterminators",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Intercessor w/ heavy bolt pistol and Jump Pack",
+        "fixed": [
+          "Chainsword",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Intercessor w/ plasma pistol and Jump Pack",
+        "fixed": [
+          "Chainsword",
+          "Plasma pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Heavy Intercessor w/ assault bolter",
+          "Heavy Intercessor w/ plasma exterminators"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Intercessor w/ heavy bolt pistol and Jump Pack",
+          "Intercessor w/ plasma pistol and Jump Pack"
+        ],
+        "max": 5
+      }
+    ]
   }
 }

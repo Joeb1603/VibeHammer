@@ -425,5 +425,123 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Traitor Sergeant",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee weapon",
+            "default": "Close combat weapon",
+            "options": [
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Close combat weapon",
+                "weapons": [
+                  "Close combat weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged weapon",
+            "default": "Corrupted pistol",
+            "options": [
+              {
+                "name": "Corrupted pistol",
+                "weapons": [
+                  "Corrupted pistol"
+                ]
+              },
+              {
+                "name": "Boltgun",
+                "weapons": [
+                  "Boltgun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Guardsman w/ lasgun",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Guardsman w/ flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Guardsman w/ plasma gun",
+        "fixed": [
+          "Plasma gun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Guardsman w/ meltagun",
+        "fixed": [
+          "Meltagun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Guardsman w/ Cultist sniper rifle",
+        "fixed": [
+          "Cultist sniper rifle",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Guardsman w/ Cultist grenade launcher",
+        "fixed": [
+          "Cultist grenade launcher",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

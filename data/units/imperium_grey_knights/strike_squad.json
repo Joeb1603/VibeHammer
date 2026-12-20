@@ -228,5 +228,75 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 125
+      },
+      {
+        "min_models": 6,
+        "points": 250
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Grey Knight",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Grey Knight with Heavy Weapon",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Heavy Weapon",
+            "default": "Incinerator",
+            "options": [
+              {
+                "name": "Incinerator",
+                "weapons": [
+                  "Incinerator"
+                ]
+              },
+              {
+                "name": "Psycannon",
+                "weapons": [
+                  "Psycannon"
+                ]
+              },
+              {
+                "name": "Psilencer",
+                "weapons": [
+                  "Psilencer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Justicar",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

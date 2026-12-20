@@ -256,5 +256,120 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Seraphim Superior",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "2 Bolt Pistols",
+            "options": [
+              {
+                "name": "2 Bolt Pistols",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Bolt Pistol and Plasma Pistol",
+                "weapons": [
+                  "Bolt pistol",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Plasma Pistol and Power Weapon",
+                "weapons": [
+                  "Power Weapon",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt Pistol and Power Weapon",
+                "weapons": [
+                  "Power Weapon",
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Bolt Pistol and Chainsword",
+                "weapons": [
+                  "Chainsword",
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma Pistol and Chainsword",
+                "weapons": [
+                  "Chainsword",
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Seraphim",
+        "fixed": [
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Seraphim with Special Weapons",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Special Weapon",
+            "default": "2x Ministorum Hand Flamers",
+            "options": [
+              {
+                "name": "2x Ministorum Hand Flamers",
+                "weapons": [
+                  "Ministorum hand flamer"
+                ]
+              },
+              {
+                "name": "2x Inferno Pistols",
+                "weapons": [
+                  "Inferno Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -192,5 +192,76 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 95
+      },
+      {
+        "min_models": 6,
+        "points": 175
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Obsessionist",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee weapon",
+            "default": "Power sword",
+            "options": [
+              {
+                "name": "Rapture lash",
+                "weapons": [
+                  "Rapture lash"
+                ]
+              },
+              {
+                "name": "Power sword",
+                "weapons": [
+                  "Power sword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Infractor",
+        "fixed": [
+          "Duelling sabre",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

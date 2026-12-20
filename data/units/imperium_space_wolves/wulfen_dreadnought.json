@@ -169,5 +169,70 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wulfen Dreadnought",
+        "fixed": [
+          "Great wolf claw"
+        ],
+        "slots": [
+          {
+            "name": "Ranged weapon",
+            "default": "Storm bolter",
+            "options": [
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              },
+              {
+                "name": "Heavy Flamer",
+                "weapons": [
+                  "Heavy Flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Axe or shield",
+            "default": "Fenrisian great axe",
+            "options": [
+              {
+                "name": "Fenrisian great axe",
+                "weapons": [
+                  "Fenrisian great axe"
+                ]
+              },
+              {
+                "name": "Blizzard shield",
+                "weapons": [],
+                "wargear": [
+                  "Blizzard shield"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

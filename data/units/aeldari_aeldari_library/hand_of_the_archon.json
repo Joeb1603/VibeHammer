@@ -574,5 +574,178 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 115
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kabalite Archsybarite",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Ranged Weapon",
+            "default": "Splinter Rifle",
+            "options": [
+              {
+                "name": "Blast Pistol",
+                "weapons": [
+                  "Blast Pistol"
+                ]
+              },
+              {
+                "name": "Splinter Pistol",
+                "weapons": [
+                  "Splinter Pistol"
+                ]
+              },
+              {
+                "name": "Splinter Rifle",
+                "weapons": [
+                  "Splinter Rifle"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Weapon",
+            "default": "Close Combat Weapon",
+            "options": [
+              {
+                "name": "Close Combat Weapon",
+                "weapons": [
+                  "Close Combat Weapon"
+                ]
+              },
+              {
+                "name": "Power Weapon",
+                "weapons": [
+                  "Power Weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with stinger pistol",
+        "fixed": [
+          "Stinger pistol",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent",
+        "fixed": [
+          "Splinter rifle",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with special weapon",
+        "fixed": [
+          "Close Combat Weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Choice",
+            "default": "Blaster",
+            "options": [
+              {
+                "name": "Blaster",
+                "weapons": [
+                  "Blaster"
+                ]
+              },
+              {
+                "name": "Shredder",
+                "weapons": [
+                  "Shredder"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with heavy weapon",
+        "fixed": [
+          "Close Combat Weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Choice",
+            "default": "Dark lance",
+            "options": [
+              {
+                "name": "Dark lance",
+                "weapons": [
+                  "Dark lance"
+                ]
+              },
+              {
+                "name": "Splinter cannon",
+                "weapons": [
+                  "Splinter cannon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with shardcarbine",
+        "fixed": [
+          "Shardcarbine",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with pain sculptors",
+        "fixed": [
+          "Pain sculptors",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with razorflail",
+        "fixed": [
+          "Razorflail",
+          "Splinter Pistol",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kabalite Agent with stimm-needler",
+        "fixed": [
+          "Splinter rifle",
+          "Close Combat Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

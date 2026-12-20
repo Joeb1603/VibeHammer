@@ -274,5 +274,83 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 115
+      },
+      {
+        "min_models": 6,
+        "points": 210
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Aspiring Sorcerer",
+        "fixed": [
+          "Force weapon",
+          "Malefic Curse"
+        ],
+        "slots": [
+          {
+            "name": "Pistol",
+            "default": "Inferno bolt pistol",
+            "options": [
+              {
+                "name": "Inferno bolt pistol",
+                "weapons": [
+                  "Inferno bolt pistol"
+                ]
+              },
+              {
+                "name": "Warpflame pistol",
+                "weapons": [
+                  "Warpflame pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Rubric Marine w/ inferno boltgun",
+        "fixed": [
+          "Inferno boltgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Rubric Marine w/ warpflamer",
+        "fixed": [
+          "Warpflamer",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Rubric Marine w/ soulreaper cannon",
+        "fixed": [
+          "Close combat weapon",
+          "Soulreaper cannon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

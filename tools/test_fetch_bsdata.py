@@ -686,7 +686,8 @@ class D138_ListBuilding(unittest.TestCase):
         self.assertIn("list_building", out, err)
 
     def test_a_nested_slot_whose_default_gives_nothing_is_reported_not_a_crash(self):
-        inner = {"id": "inner", "name": "Replace", "defaultSelectionEntryId": "nowhere", "constraints": [
+        # M172 (D-179): a default that is an entry, but not of this slot (a default no entry has reads as the first)
+        inner = {"id": "inner", "name": "Replace", "defaultSelectionEntryId": "pack", "constraints": [
             {"type": "min", "field": "selections", "scope": "parent", "value": 1},
             {"type": "max", "field": "selections", "scope": "parent", "value": 1}],
             "selectionEntries": [weapon_entry("w3", "Bolter", lo=0)]}
@@ -1140,6 +1141,8 @@ class D145_Swap(unittest.TestCase):
         cls.root = repo_copy(tmp)
         cls.new = synthetic_set(tmp)
         cls.older = {p.relative_to(cls.root).as_posix(): p.read_bytes() for p in fb.older_files(cls.root)}
+        # M172 (D-179): the copies data/frozen/ already holds (the V1 Intercessor Squad as M171 played it), kept by a swap.
+        cls.kept = {p.relative_to(cls.root).as_posix(): p.read_bytes() for p in (cls.root / fb.FROZEN).rglob("*.json")}
         cls.out, cls.changes = quiet_swap(cls.new, cls.root, None)
 
     @classmethod
@@ -1172,14 +1175,15 @@ class D145_Swap(unittest.TestCase):
     def test_every_older_file_reads_back_byte_for_byte_once_unfrozen(self):
         for rel, data in self.older.items():
             now = (self.root / rel).read_bytes()
-            self.assertEqual(fb.unfreeze_paths(now.decode("utf-8")).encode("utf-8"), data, rel)
+            # M172 (D-179): an older file that already named a frozen copy reads back as it did, unfrozen too.
+            self.assertEqual(fb.unfreeze_paths(now.decode("utf-8")), fb.unfreeze_paths(data.decode("utf-8")), rel)
         self.assertIn("data/factions.json", self.changes["frozen"]["rewritten"])
         self.assertIn("data/armies/tyranids_strike_force.json", self.changes["frozen"]["rewritten"])
         self.assertIn("tests/data/scenarios/m107_attached_24x24.json", self.changes["frozen"]["rewritten"])
 
     def test_the_frozen_copies_are_the_old_files_with_their_paths_rewritten(self):
         frozen = sorted((self.root / "data/frozen/0f9035541630").rglob("*.json"))
-        self.assertEqual(len(frozen), self.changes["frozen"]["files"])
+        self.assertEqual(len(frozen), self.changes["frozen"]["files"] + len(self.kept))
         rels = {p.relative_to(self.root / "data/frozen/0f9035541630").as_posix() for p in frozen}
         for must in ("units/tyranids/termagants.json", "units/chaos_chaos_space_marines/legionaries.json",
                      "units/imperium_space_marines/intercessor_squad.json", "units/orks/gorkanaut.json",
@@ -1187,6 +1191,10 @@ class D145_Swap(unittest.TestCase):
                      "units/tyranids/pyrovores.json"):   # a frozen catalogue's own datasheets too
             self.assertIn(must, rels)
         for p in frozen:
+            rel = p.relative_to(self.root).as_posix()
+            if rel in self.kept:   # a copy already there is kept byte for byte (D-145)
+                self.assertEqual(p.read_bytes(), self.kept[rel], p)
+                continue
             orig = fb.ROOT / "data" / p.relative_to(self.root / "data/frozen/0f9035541630")
             self.assertEqual(fb.unfreeze_paths(p.read_text(encoding="utf-8")), orig.read_text(encoding="utf-8"), p)
         self.assertEqual(self.changes["frozen"]["missing"], [])
@@ -1440,8 +1448,9 @@ class D146_Corrections(unittest.TestCase):
 
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
-        # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more; M168b (D-175): the Horrors' model types
-        self.assertEqual(len(shipped.items), 136)
+        # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more; M168b (D-175): the Horrors' model types;
+        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases
+        self.assertEqual(len(shipped.items), 141)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
@@ -2027,6 +2036,172 @@ class D172_ListBuilding(unittest.TestCase):
         self.assertEqual(out["list_building"]["max_copies"], {"default": 3, "incursion": 2})
         self.assertIn("read without its detachment's exception (D-172)", err)
         self.assertIn("left to its muster rule (D-172)", err)
+
+
+# ---- D-179 (M172): the Space Marines datasheets' forms ----
+
+def slot_group(gid: str, name: str, *entries: dict, lo=1, hi=1, default=None) -> dict:
+    g = {"id": gid, "name": name, "constraints": [
+        {"type": "min", "field": "selections", "scope": "parent", "value": lo},
+        {"type": "max", "field": "selections", "scope": "parent", "value": hi}], "selectionEntries": list(entries)}
+    if default:
+        g["defaultSelectionEntryId"] = default
+    return g
+
+
+def gear(eid: str, name: str, *, lo=0, hi=1, pts=0, **kw) -> dict:
+    """A non-weapon upgrade (no weapon profile)."""
+    cons = [{"id": f"{eid}-max", "type": "max", "field": "selections", "scope": "parent", "value": hi}]
+    if lo:
+        cons.append({"id": f"{eid}-min", "type": "min", "field": "selections", "scope": "parent", "value": lo})
+    return {"id": eid, "name": name, "type": "upgrade", "constraints": cons,
+            "costs": [{"typeId": PTS, "value": pts}] if pts else [], **kw}
+
+
+class D179_ListBuilding(unittest.TestCase):
+    def test_crusade_content_is_skipped(self):
+        honours = {"id": "th", "name": "Terminator Honours", "type": "upgrade", "comment": "Crusade content"}
+        out, err = convert(hero(weapon_entry("w1", "Sword"), honours))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Terminator Honours", json.dumps(out["list_building"]))
+
+    def test_a_non_weapon_option_told_apart_by_its_weapons_is_offered_with_its_wargear(self):
+        g = slot_group("g", "Weapon", weapon_entry("w1", "Bolter", lo=0), gear("rs", "Relic Shield"),
+                       gear("bn", "Banner"), default="w1")
+        out, err = convert(hero(g))
+        self.assertIn("list_building", out, err)
+        slot = out["list_building"]["wargear"][0]["slots"][0]
+        self.assertEqual(slot["options"], [{"name": "Bolter", "weapons": ["Bolter"]},
+                                           {"name": "Relic Shield", "weapons": [], "wargear": ["Relic Shield"]}])
+        self.assertIn("option 'Banner' gives non-weapon wargear (Banner) and the weapons of another option; not "
+                      "offered (D-179)", err)
+
+    def test_non_weapon_wargear_every_model_carries_is_not_listed(self):
+        out, err = convert(hero(weapon_entry("w1", "Sword"), gear("ss", "Storm Shield", lo=1)))
+        self.assertIn("list_building", out, err)
+        w = out["list_building"]["wargear"][0]
+        self.assertEqual(w["fixed"], ["Sword"])
+        self.assertNotIn("fixed_wargear", w)
+        self.assertIn("carries 'Storm Shield', no weapon; not listed (D-179)", err)
+
+    def test_an_optional_unit_level_upgrade_is_not_offered(self):
+        beast = {"id": "b1", "name": "Beast", "type": "model", "profiles": [profile("Beast", **STATS, Base="60mm")],
+                 "selectionEntries": [weapon_entry("w1", "Claws")],
+                 "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 2},
+                                 {"type": "max", "field": "selections", "scope": "parent", "value": 2}]}
+        copies = {"id": "u-copies", "type": "max", "field": "selections", "scope": "roster", "value": 3}
+        u = unit("u", "Beasts", constraints=[copies], costs=[{"typeId": PTS, "value": 50}],
+                 selectionEntries=[beast, gear("icon", "Icon")])
+        out, err = convert(u)
+        self.assertIn("list_building", out, err)
+        self.assertIn("an optional unit-level upgrade, not offered (D-179)", err)
+
+    def test_a_copy_limit_raised_by_a_detachment_alone_is_left_to_its_muster_rule(self):
+        raised = {"field": "u-copies", "type": "set", "value": 6, "conditions": [
+            {"childId": "det-x", "field": "selections", "scope": "roster", "type": "atLeast", "value": 1}]}
+        out, err = convert(D172_ListBuilding.beasts(modifiers=[raised]), D172_ListBuilding.DETACHMENTS)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["max_copies"]["default"], 3)
+
+    def test_a_copy_limit_doubled_with_a_detachment_is_left_to_its_muster_rule(self):
+        doubled = {"field": "u-copies", "type": "multiply", "value": 2, "conditions": [
+            {"childId": "det-x", "field": "selections", "scope": "roster", "type": "atLeast", "value": 1}]}
+        out, err = convert(D172_ListBuilding.beasts(modifiers=[doubled]), D172_ListBuilding.DETACHMENTS)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["max_copies"]["default"], 3)
+        self.assertIn("a copy limit times 2 with a detachment", err)
+
+    def test_a_model_type_only_from_n_models_is_a_unit_limit_below_n(self):
+        def model(eid: str, name: str, lo: int, hi: int, **kw) -> dict:
+            return {"id": eid, "name": name, "type": "model", "profiles": [profile(name, **STATS, Base="32mm")],
+                    "selectionEntries": [weapon_entry(f"{eid}-w", "Claws")],
+                    "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": lo},
+                                    {"type": "max", "field": "selections", "scope": "parent", "value": hi}], **kw}
+        error = {"field": "error", "type": "add", "value": "Unit must have 10 models to include a {this}",
+                 "conditionGroups": [{"type": "and", "conditions": [
+                     {"childId": "model", "field": "selections", "scope": "g-legion", "type": "lessThan", "value": 9},
+                     {"childId": "m-heavy", "field": "selections", "scope": "parent", "type": "atLeast", "value": 1}]}]}
+        legion = {"id": "g-legion", "name": "4-9 Legionaries", "selectionEntries": [
+            model("m-leg", "Legionary", 3, 9), model("m-heavy", "Heavy Legionary", 0, 1, modifiers=[error])]}
+        copies = {"id": "u-copies", "type": "max", "field": "selections", "scope": "roster", "value": 3}
+        bracket = {"field": PTS, "type": "set", "value": 160, "conditions": [
+            {"childId": "model", "field": "selections", "scope": "u", "type": "atLeast", "value": 6}]}
+        u = unit("u", "Claw", constraints=[copies], costs=[{"typeId": PTS, "value": 85}], modifiers=[bracket],
+                 selectionEntries=[model("m-champ", "Champion", 1, 1)], selectionEntryGroups=[legion])
+        out, err = convert(u)
+        self.assertIn("list_building", out, err)
+        self.assertIn({"model_type": "Heavy Legionary", "max": 1, "below_models": {"models": 10, "max": 0}},
+                      out["list_building"]["unit_limits"])
+
+    def test_a_links_own_unit_profile_is_the_model_types(self):
+        wolf = {"id": "wolf", "name": "Wolf", "type": "model", "selectionEntries": [weapon_entry("w1", "Teeth")]}
+        hound = link("l-wolf", "wolf", constraints=[{"type": "min", "field": "selections", "scope": "parent", "value": 1},
+                                                    {"type": "max", "field": "selections", "scope": "parent", "value": 1}],
+                     profiles=[profile("Wolf", **STATS, Base="60x35.5mm")])
+        u = unit("u", "Pack", costs=[{"typeId": PTS, "value": 50}], entryLinks=[hound])
+        out, err = convert(u, wolf)
+        self.assertEqual(out["model_types"][0]["stats"]["T"], 4, err)
+        self.assertEqual(out["model_types"][0]["base"], {"shape": "oval", "diameter_mm": 35.5, "length_mm": 60.0})
+
+
+class D179_Corrections(unittest.TestCase):
+    def quiet(self):
+        return contextlib.redirect_stderr(io.StringIO())
+
+    def tree(self) -> dict:
+        rule = {"id": "r-vows", "name": "Vows"}
+        a = unit("u-a", "Squad A", infoLinks=[{"id": "la", "targetId": "r-vows", "type": "rule", "name": "Vows"}])
+        b = unit("u-b", "Squad B", infoLinks=[{"id": "lb", "targetId": "r-vows", "type": "rule", "name": "Vows"},
+                                              {"id": "fnp", "targetId": "r-fnp", "type": "rule", "name": "Feel No Pain",
+                                               "modifiers": [{"field": "name", "type": "append", "value": "6+"}]}],
+                 profiles=[profile("Squad B", **STATS, Base="-")])
+        return {"f": {"sharedRules": [rule, {"id": "r-fnp", "name": "Feel No Pain"}], "sharedSelectionEntries": [a, b],
+                      "infoLinks": [{"id": "lc", "targetId": "r-vows", "type": "rule", "name": "Vows"}]}}
+
+    def test_drop_links_removes_every_link_to_its_target(self):
+        nodes = self.tree()
+        c = fb.Corrections({"corrections": [correction("drop_links", "r-vows", "Vows", None)]})
+        with self.quiet():
+            fb.apply_tree_corrections(nodes, c)
+        self.assertEqual(c.status["r-vows"], {"status": "applied", "links": 3})
+        self.assertNotIn("r-vows", json.dumps([e.get("infoLinks") for e in nodes["f"]["sharedSelectionEntries"]]))
+
+    def test_drop_links_in_some_entries_only(self):
+        nodes = self.tree()
+        c = fb.Corrections({"corrections": [correction("drop_links", "r-vows", "Vows", None, **{"in": ["u-a"]})]})
+        with self.quiet():
+            fb.apply_tree_corrections(nodes, c)
+        a, b = nodes["f"]["sharedSelectionEntries"]
+        self.assertEqual(a["infoLinks"], [])
+        self.assertEqual([l["id"] for l in b["infoLinks"]], ["lb", "fnp"])
+
+    def test_drop_links_of_another_target_name_is_stale(self):
+        nodes = self.tree()
+        c = fb.Corrections({"corrections": [correction("drop_links", "r-vows", "Oaths", None)]})
+        with self.quiet():
+            fb.apply_tree_corrections(nodes, c)
+        self.assertEqual(c.status["r-vows"]["status"], "stale")
+        self.assertEqual(len(nodes["f"]["infoLinks"]), 1)
+
+    def test_a_rule_name_and_a_unit_characteristic(self):
+        nodes = self.tree()
+        c = fb.Corrections({"corrections": [correction("rule_name", "fnp", "Feel No Pain", "Feel No Pain 6+"),
+                                            correction("unit_characteristic", "u-b-prof", "-", "40mm",
+                                                       characteristic="Base")]})
+        nodes["f"]["sharedSelectionEntries"][1]["profiles"][0]["id"] = "u-b-prof"
+        with self.quiet():
+            fb.apply_tree_corrections(nodes, c)
+        b = nodes["f"]["sharedSelectionEntries"][1]
+        self.assertEqual(b["infoLinks"][1]["name"], "Feel No Pain 6+")
+        self.assertEqual(b["infoLinks"][1]["modifiers"], [{"field": "name", "type": "set", "value": "Feel No Pain 6+"}])
+        self.assertEqual(fb.chars(b["profiles"][0])["Base"], "40mm")
+        self.assertEqual({v["status"] for v in c.status.values()}, {"applied"})
+
+    def test_the_new_kinds_are_checked(self):
+        for bad in (correction("drop_links", "x", "Vows", "y"), correction("rule_name", "x", "A", ""),
+                    correction("unit_characteristic", "x", "-", "40mm")):   # names no characteristic
+            with self.assertRaises(ValueError):
+                fb.Corrections({"corrections": [bad]})
 
 
 if __name__ == "__main__":

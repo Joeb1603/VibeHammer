@@ -333,5 +333,75 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Big Mek in Mega Armour",
+        "fixed": [
+          "Power Klaw"
+        ],
+        "slots": [
+          {
+            "name": "Additional Options",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Tellyport Blasta",
+                "weapons": [
+                  "Tellyport Blasta"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Kustom Shoota",
+            "default": "Kustom Shoota",
+            "options": [
+              {
+                "name": "Kustom Shoota",
+                "weapons": [
+                  "Kustom Shoota"
+                ]
+              },
+              {
+                "name": "Kombi-weapon",
+                "weapons": [
+                  "Kombi-weapon"
+                ]
+              },
+              {
+                "name": "Kustom Mega-blasta",
+                "weapons": [
+                  "Kustom Mega-blasta"
+                ]
+              },
+              {
+                "name": "Killsaw",
+                "weapons": [
+                  "Killsaw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

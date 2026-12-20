@@ -222,5 +222,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Chaos Lord in Terminator Armour",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Combi-bolter",
+            "default": "Combi-bolter",
+            "options": [
+              {
+                "name": "Combi-bolter",
+                "weapons": [
+                  "Combi-bolter"
+                ]
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Exalted weapon",
+            "default": "Exalted weapon",
+            "options": [
+              {
+                "name": "Exalted weapon",
+                "weapons": [
+                  "Exalted weapon"
+                ]
+              },
+              {
+                "name": "Chainfist",
+                "weapons": [
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

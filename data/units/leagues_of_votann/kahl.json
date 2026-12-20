@@ -163,5 +163,76 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kâhl",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Crest",
+            "default": "Rampart crest",
+            "options": [
+              {
+                "name": "Rampart crest",
+                "weapons": [],
+                "wargear": [
+                  "Rampart crest"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee weapon",
+            "default": "Forgewrought plasma axe",
+            "options": [
+              {
+                "name": "Mass gauntlet",
+                "weapons": [
+                  "Mass gauntlet"
+                ]
+              },
+              {
+                "name": "Forgewrought plasma axe",
+                "weapons": [
+                  "Forgewrought plasma axe"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged weapon",
+            "default": "Autoch-pattern combi-bolter",
+            "options": [
+              {
+                "name": "Autoch-pattern combi-bolter",
+                "weapons": [
+                  "Autoch-pattern combi-bolter"
+                ]
+              },
+              {
+                "name": "Volkanite disintegrator",
+                "weapons": [
+                  "Volkanite disintegrator"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

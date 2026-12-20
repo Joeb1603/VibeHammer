@@ -125,5 +125,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Crimson Hunter",
+        "fixed": [
+          "Pulse Laser",
+          "Wraithbone Hull"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "2 Starcannons",
+            "options": [
+              {
+                "name": "2 Starcannons",
+                "weapons": [
+                  "Starcannon"
+                ]
+              },
+              {
+                "name": "2 Bright Lances",
+                "weapons": [
+                  "Bright Lance"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

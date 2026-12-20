@@ -238,5 +238,47 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 150
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Pink Horror",
+        "fixed": [
+          "Coruscating Pink flames",
+          "Pink claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Blue Horror",
+        "fixed": [
+          "Coruscating Blue flames",
+          "Blue claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Brimstone Horror",
+        "fixed": [
+          "Coruscating Yellow flames",
+          "Yellow claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

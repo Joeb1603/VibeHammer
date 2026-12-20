@@ -457,5 +457,184 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 85
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tempestus Scion",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Hot-shot Lasgun",
+            "default": "Hot-shot lasgun",
+            "options": [
+              {
+                "name": "Flamer",
+                "weapons": [
+                  "Flamer"
+                ]
+              },
+              {
+                "name": "Grenade launcher",
+                "weapons": [
+                  "Grenade launcher"
+                ]
+              },
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Hot-shot volley gun",
+                "weapons": [
+                  "Hot-shot volley gun"
+                ]
+              },
+              {
+                "name": "Plasma gun",
+                "weapons": [
+                  "Plasma gun"
+                ]
+              },
+              {
+                "name": "Hot-shot lasgun",
+                "weapons": [
+                  "Hot-shot lasgun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Regimental Standard",
+        "fixed": [
+          "Hot-shot lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Master Vox",
+        "fixed": [
+          "Hot-shot laspistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Medi-pack",
+        "fixed": [
+          "Close combat weapon",
+          "Hot-shot laspistol"
+        ],
+        "slots": [
+          {
+            "name": "Hot-shot lasgun",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hot-shot lasgun",
+                "weapons": [
+                  "Hot-shot lasgun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestor Prime",
+        "fixed": [
+          "Tempestus dagger"
+        ],
+        "slots": [
+          {
+            "name": "Bolt Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Command rod",
+                "weapons": [],
+                "wargear": [
+                  "Command rod"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Flamer"
+        ],
+        "max": 1
+      },
+      {
+        "weapons": [
+          "Grenade launcher"
+        ],
+        "max": 1
+      },
+      {
+        "weapons": [
+          "Meltagun"
+        ],
+        "max": 1
+      },
+      {
+        "weapons": [
+          "Hot-shot volley gun"
+        ],
+        "max": 1
+      },
+      {
+        "weapons": [
+          "Plasma gun"
+        ],
+        "max": 1
+      }
+    ]
   }
 }

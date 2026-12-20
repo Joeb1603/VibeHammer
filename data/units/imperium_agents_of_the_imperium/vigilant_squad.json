@@ -383,5 +383,88 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 11,
+        "points": 85
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Proctor-Vigilant",
+        "fixed": [
+          "Close combat weapon",
+          "Arbites combat shotgun",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Cyber-mastiff",
+        "fixed": [
+          "Mechanical bite"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vigilant w/ shotgun",
+        "fixed": [
+          "Arbites combat shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vigilant w/ grenade launcher",
+        "fixed": [
+          "Arbites grenade launcher",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vigilant w/ executioner shotgun",
+        "fixed": [
+          "Executioner shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vigilant w/ heavy stubber",
+        "fixed": [
+          "Heavy stubber",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vigilant w/ webber",
+        "fixed": [
+          "Webber",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

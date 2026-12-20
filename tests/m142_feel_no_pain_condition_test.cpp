@@ -24,6 +24,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
+#include "core/geometry/units.hpp"
 #include "core/rules/attack_sequence.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/mortal_wounds.hpp"
@@ -377,10 +378,10 @@ TEST(D144_FeelNoPainCondition, TheFetchToolNamesItFromTheDatasheetsOwnText) {
     // A bare "Feel No Pain" named from "This model has a 5+ Feel No Pain".
     EXPECT_EQ(fnp_of("data/units/genestealer_cults/abominant.json"),
               (std::vector<UnitAbility>{ua::FeelNoPain{5}, fnp(5)}));
-    // Left as BSData has them, and refused: no text gives the X (Lemartes, the Datasmith), or the statement is no plain
-    // restriction ("While this model is leading a unit, models in that unit have ...", the Primaris Psyker).
-    for (const char* file : {"data/units/imperium_blood_angels/lemartes.json",
-                             "data/units/imperium_adeptus_mechanicus/cybernetica_datasmith.json",
+    // Left as BSData has them, and refused: no text gives the X (the Datasmith; Lemartes' is corrected to 6+ since M172,
+    // D-179), or the statement is no plain restriction ("While this model is leading a unit, models in that unit have
+    // ...", the Primaris Psyker).
+    for (const char* file : {"data/units/imperium_adeptus_mechanicus/cybernetica_datasmith.json",
                              "data/units/imperium_astra_militarum_library/primaris_psyker.json"}) {
         SCOPED_TRACE(file);
         const Datasheet ds = load_datasheet(repo_root() / file);
@@ -427,6 +428,7 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
     int refused = 0;
     int refused_ability = 0;
     int over_points = 0;  // M144 (D-146)
+    int too_big = 0;      // M172 (D-179)
     for (const FactionIndexEntry& e : faction_index(root, load_factions(root))) {
         const Faction catalogue = catalogue_faction(root, e);
         if (catalogue.loaded.data == nullptr) continue;
@@ -483,6 +485,16 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
                 ++over_points;
                 continue;
             }
+            // M172 (D-179): a model wider than this scenario's 12" zone is deep (the Thunderhawk Gunship's 480 x 440 mm
+            // hull) can't be set up in it alone, which is this scenario's limit, not the army's (D-081).
+            float widest_mm = 0.0f;
+            for (const ModelTypeSheet& mt : ds.model_types) {
+                widest_mm = std::max({widest_mm, mt.base.diameter_mm, mt.base.length_mm});
+            }
+            if (widest_mm > 12.0f * MM_PER_INCH && error->find("even alone") != std::string::npos) {
+                ++too_big;
+                continue;
+            }
             ++refused;
             bool reported = false;
             for (const std::string& p : own_problems) {
@@ -500,4 +512,5 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
     EXPECT_GT(refused_ability, 0);  // the three Feel No Pain datasheets and the other unreadable ones
     EXPECT_GE(refused, refused_ability);
     EXPECT_EQ(over_points, 3);  // the Reaver, Warbringer Nemesis and Warlord Titans (D-146 and its follow-up)
+    EXPECT_EQ(too_big, 1);      // the Thunderhawk Gunship (D-179)
 }

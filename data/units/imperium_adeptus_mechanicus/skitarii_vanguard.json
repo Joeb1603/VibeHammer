@@ -81,7 +81,7 @@
     },
     {
       "name": "Skitarii Vanguard w/ radium carbine",
-      "min": 9,
+      "min": 4,
       "max": 9,
       "stats": {
         "M": 6,
@@ -366,5 +366,129 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 85
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Skitarii Vanguard Alpha",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Alpha combat weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Alpha combat weapon",
+                "weapons": [
+                  "Alpha combat weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged weapon",
+            "default": "Radium carbine",
+            "options": [
+              {
+                "name": "Radium carbine",
+                "weapons": [
+                  "Radium carbine"
+                ]
+              },
+              {
+                "name": "Mechanicus pistol",
+                "weapons": [
+                  "Mechanicus pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Skitarii Vanguard w/ radium carbine",
+        "fixed": [
+          "Radium carbine",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skitarii Vanguard w/ transuranic arquebus",
+        "fixed": [
+          "Transuranic arquebus",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skitarii Vanguard w/ arc rifle",
+        "fixed": [
+          "Arc rifle",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skitarii Vanguard w/ plasma caliver",
+        "fixed": [
+          "Plasma caliver",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skitarii Vanguard w/ omnispex",
+        "fixed": [
+          "Radium carbine",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skitarii Vanguard w/ data-tether",
+        "fixed": [
+          "Radium carbine",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Skitarii Vanguard w/ radium carbine",
+          "Skitarii Vanguard w/ arc rifle",
+          "Skitarii Vanguard w/ data-tether",
+          "Skitarii Vanguard w/ omnispex",
+          "Skitarii Vanguard w/ plasma caliver",
+          "Skitarii Vanguard w/ transuranic arquebus"
+        ],
+        "max": 9
+      }
+    ]
   }
 }

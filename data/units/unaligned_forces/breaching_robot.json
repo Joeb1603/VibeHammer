@@ -85,5 +85,49 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 35
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Breaching Robot",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear Options",
+            "default": "Cutting blade and cutting gear",
+            "options": [
+              {
+                "name": "Bomb Kit",
+                "weapons": [],
+                "wargear": [
+                  "Bomb Kit"
+                ]
+              },
+              {
+                "name": "Cutting blade and cutting gear",
+                "weapons": [
+                  "Cutting blade"
+                ],
+                "wargear": [
+                  "Cutting gear"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -278,5 +278,68 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 215
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wazbom Blastajet",
+        "fixed": [
+          "Smasha Gun",
+          "Armoured Impact"
+        ],
+        "slots": [
+          {
+            "name": "Dual Wazbom Mega-kannon",
+            "default": "Dual Wazbom Mega-kannon",
+            "options": [
+              {
+                "name": "Dual Wazbom Mega-kannon",
+                "weapons": [
+                  "Dual Wazbom Mega-kannon"
+                ]
+              },
+              {
+                "name": "Dual Tellyport Mega-blasta",
+                "weapons": [
+                  "Dual Tellyport Mega-blasta"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Dual Supa-shoota",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Dual Supa-shoota",
+                "weapons": [
+                  "Dual Supa-shoota"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

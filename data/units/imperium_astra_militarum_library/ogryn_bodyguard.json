@@ -181,5 +181,72 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 40
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ogryn Bodyguard",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Huge Knife",
+            "default": "Huge knife",
+            "options": [
+              {
+                "name": "Slabshield",
+                "weapons": [],
+                "wargear": [
+                  "Slabshield"
+                ]
+              },
+              {
+                "name": "Huge knife",
+                "weapons": [
+                  "Huge knife"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ripper Gun",
+            "default": "Ripper gun",
+            "options": [
+              {
+                "name": "Bullgryn maul",
+                "weapons": [
+                  "Bullgryn maul"
+                ]
+              },
+              {
+                "name": "Ripper gun",
+                "weapons": [
+                  "Ripper gun"
+                ]
+              },
+              {
+                "name": "Grenadier gauntlet",
+                "weapons": [
+                  "Grenadier gauntlet"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

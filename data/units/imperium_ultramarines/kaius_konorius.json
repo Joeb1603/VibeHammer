@@ -68,7 +68,10 @@
         "Ld": 6,
         "OC": 1
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 40.0
+      },
       "default_weapons": [
         "Severance and Rebuke",
         "Heavy Bolt Pistol"

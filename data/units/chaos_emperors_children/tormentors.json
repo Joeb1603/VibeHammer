@@ -68,7 +68,7 @@
     },
     {
       "name": "Tormentor",
-      "min": 4,
+      "min": 2,
       "max": 9,
       "stats": {
         "M": 7,
@@ -306,5 +306,111 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 85
+      },
+      {
+        "min_models": 6,
+        "points": 170
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Obsessionist",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Bolt Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Power Sword",
+            "default": "Power sword",
+            "options": [
+              {
+                "name": "Rapture lash",
+                "weapons": [
+                  "Rapture lash"
+                ]
+              },
+              {
+                "name": "Power sword",
+                "weapons": [
+                  "Power sword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Tormentor",
+        "fixed": [
+          "Boltgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tormentor w/ plasma gun",
+        "fixed": [
+          "Plasma gun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tormentor w/ meltagun",
+        "fixed": [
+          "Meltagun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Tormentor w/ plasma gun",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Tormentor w/ meltagun",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

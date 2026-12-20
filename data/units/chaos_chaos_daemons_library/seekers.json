@@ -150,5 +150,42 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 85
+      },
+      {
+        "min_models": 6,
+        "points": 155
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Seeker",
+        "fixed": [
+          "Lashing tongues",
+          "Slashing claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Heartseeker",
+        "fixed": [
+          "Lashing tongues",
+          "Slashing claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

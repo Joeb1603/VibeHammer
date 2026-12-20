@@ -276,5 +276,42 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 240
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Ri'Lantar",
+        "fixed": [
+          "Fusion eliminator",
+          "Shardstorm burst system",
+          "Twin pulse blaster",
+          "XV pulse pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ri'Locai",
+        "fixed": [
+          "Ion scattercannon",
+          "Shardstorm burst system",
+          "Twin pulse blaster",
+          "XV pulse pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

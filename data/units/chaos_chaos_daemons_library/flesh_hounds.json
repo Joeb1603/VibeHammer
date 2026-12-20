@@ -156,5 +156,41 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 80
+      },
+      {
+        "min_models": 6,
+        "points": 150
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Flesh Hound",
+        "fixed": [
+          "Gore-drenched fangs"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Gore Hound",
+        "fixed": [
+          "Burning roar",
+          "Gore-drenched fangs"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

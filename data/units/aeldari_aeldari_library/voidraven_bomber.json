@@ -156,5 +156,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 245
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Voidraven Bomber",
+        "fixed": [
+          "Bladed wings"
+        ],
+        "slots": [
+          {
+            "name": "Voidraven Missiles",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Voidraven Missiles",
+                "weapons": [
+                  "Voidraven Missiles"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapon Option",
+            "default": "2 Void Lances",
+            "options": [
+              {
+                "name": "2 Void Lances",
+                "weapons": [
+                  "Void Lance"
+                ]
+              },
+              {
+                "name": "2 Dark Scythes",
+                "weapons": [
+                  "Dark Scythe"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

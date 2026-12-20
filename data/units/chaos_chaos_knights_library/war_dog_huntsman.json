@@ -155,5 +155,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 135
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "War Dog Huntsman",
+        "fixed": [
+          "Daemonbreath spear",
+          "Reaper chaintalon"
+        ],
+        "slots": [
+          {
+            "name": "Carapace weapon",
+            "default": "Diabolus heavy stubber",
+            "options": [
+              {
+                "name": "Diabolus heavy stubber",
+                "weapons": [
+                  "Diabolus heavy stubber"
+                ]
+              },
+              {
+                "name": "Daemonbreath meltagun",
+                "weapons": [
+                  "Daemonbreath meltagun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -209,5 +209,81 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Grey Hunter Pack Leader",
+        "fixed": [
+          "Bolt Carbine"
+        ],
+        "slots": [
+          {
+            "name": "Replace Chainsword",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace bolt pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Grey Hunter",
+        "fixed": [
+          "Bolt Carbine",
+          "Bolt pistol",
+          "Chainsword"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -259,5 +259,99 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 280
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 1,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Stormraven Gunship",
+        "fixed": [
+          "Armoured hull",
+          "Stormstrike missile launcher"
+        ],
+        "slots": [
+          {
+            "name": "2 Hurricane bolters",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "2 Hurricane bolters",
+                "weapons": [
+                  "Hurricane bolter"
+                ],
+                "points": 10
+              }
+            ]
+          },
+          {
+            "name": "Twin Assault Cannon",
+            "default": "Twin assault cannon",
+            "options": [
+              {
+                "name": "Twin heavy plasma cannon",
+                "weapons": [
+                  "Twin heavy plasma cannon"
+                ]
+              },
+              {
+                "name": "Twin assault cannon",
+                "weapons": [
+                  "Twin assault cannon"
+                ]
+              },
+              {
+                "name": "Twin lascannon",
+                "weapons": [
+                  "Twin lascannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Typhoon missile launcher",
+            "default": "Typhoon missile launcher",
+            "options": [
+              {
+                "name": "Twin multi-melta",
+                "weapons": [
+                  "Twin multi-melta"
+                ]
+              },
+              {
+                "name": "Twin heavy bolter",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              },
+              {
+                "name": "Typhoon missile launcher",
+                "weapons": [
+                  "Typhoon missile launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

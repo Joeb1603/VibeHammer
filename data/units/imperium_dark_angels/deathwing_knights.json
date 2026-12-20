@@ -161,5 +161,74 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 255
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Deathwing Knight",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Unit Weapon Options",
+            "default": "Mace of Absolution",
+            "options": [
+              {
+                "name": "Mace of Absolution",
+                "weapons": [
+                  "Mace of Absolution"
+                ]
+              },
+              {
+                "name": "Power Weapon",
+                "weapons": [
+                  "Power Weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Knight Master",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Master Weapon Option",
+            "default": "Great Weapon of the Unforgiven",
+            "options": [
+              {
+                "name": "Great Weapon of the Unforgiven",
+                "weapons": [
+                  "Great Weapon of the Unforgiven"
+                ]
+              },
+              {
+                "name": "Relic Weapon",
+                "weapons": [
+                  "Relic Weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

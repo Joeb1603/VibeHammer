@@ -1065,12 +1065,31 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      nothing not applied; the report: 7,854 rules not applied, 195 not in play. GCC 13's `-O3` Release build with
      `-Werror` is green. The full `ctest` (Release, GCC 13): 4,171 of 4,171 passed (106 disabled regeneration and
      seed-search tests not run).
-2. **M172: the datasheets** (high). List building for the 70 Space Marines and the ten Chaos Space Marines datasheets
-   without it (the fetch tool's forms), the eight hulls' footprints from sourced sizes for the user's spot-check, the
-   Captain on Bike's and Kaius Konorius' bases, the Wolf Guard Headtakers' Hunting Wolves. With D-178's data rows: the
-   stale Templar Vows and Crusader Squad Attached Unit links dropped by a sourced correction (X5), Lemartes' Feel No
-   Pain 6+ (X6), the 22 texts of the datasheets made to load checked against the survey's rows (X7), and Leader of
-   Astartes read as Roboute Guilliman's own ability, not an unreadable core ability (X8).
+2. **M172: the datasheets** (high). ✅ Done: D-179. List building for the 70 Space Marines and the ten Chaos Space
+   Marines datasheets without it (the fetch tool's forms), the eight hulls' footprints from sourced sizes for the user's
+   spot-check, the Captain on Bike's and Kaius Konorius' bases, the Wolf Guard Headtakers' Hunting Wolves. With D-178's
+   data rows: the stale Templar Vows and Crusader Squad Attached Unit links dropped by a sourced correction (X5),
+   Lemartes' Feel No Pain 6+ (X6), the 22 texts of the datasheets made to load checked against the survey's rows (X7),
+   and Leader of Astartes read as Roboute Guilliman's own ability, not an unreadable core ability (X8).
+   - Rules: 02.06 and 02.07 (D-079's list building), 17.02 (hull footprints, D-117), 24.01 and 24.12 (D-105's typing,
+     Feel No Pain), 25.03-25.04 (copy limits left to a detachment's muster rule, D-172).
+   - Acceptance: each new fetch-tool form tested on synthetic BSData (`D179_*` in `tools/test_fetch_bsdata.py`), every
+     datasheet that had list building read exactly as before; the engine's new forms (an option's non-weapon wargear,
+     a unit limit over several model types) loaded, checked and refused when malformed (`D179_*` in
+     `tests/m172_datasheets_test.cpp`); the hull kits sourced and marked for the spot-check; the corrections sourced
+     and applied at the pin (`D146_Corrections`); Roboute Guilliman builds; the coverage reports regenerated
+     (`D137_Datasheets`, `D139_RosterData`, `D147_ArmyRulesReport`, `D178_Survey`); the full `ctest`.
+   - Results: 1,003 of 1,086 datasheets load (was 991) and 739 have list building (was 600:
+     139 gain it, 54 of them in the Space Marines catalogues and Chaos Space Marines; none that had it changes). Of the
+     77 the ruling names, 46 have list building (40 of 67 Space Marines, 6 of 10 Chaos Space Marines); the other 31 keep
+     their reason in the report and go to M181 (D-179 section 1). Of the 11 that didn't load, 8 load with list building
+     (the three Land Raiders, the Baal Predator, the Astraeus and the Thunderhawk Gunship from sourced kit sizes awaiting
+     the user's spot-check; the Captain on Bike and Kaius Konorius by a base correction) and the Wolf Guard Headtakers
+     load without it; the Drop Pod and the Invader ATVs still have no sourced footprint. Corrections: 113 Templar Vows
+     links and the Crusader Squad's Attached Unit dropped, Lemartes' Feel No Pain 6+, the two bases (141 in the table);
+     unreadable core abilities 3 (was 14). The V1 scenarios and fixtures play a frozen copy of the Intercessor Squad as
+     M171 left it (D-145's mechanism, D-179 section 7), so every replay, save and arena line is unchanged. Tests: 13
+     `D179_*` tool tests (158 in all) and 11 `D179_*` engine tests; the full `ctest` 4,182 of 4,182.
 3. **M173: Combat Doctrines and the army's selections** (xhigh). A doctrine active per unit, each selected once per
    battle, extra uses, a unit's own, always active, the condition "if the X doctrine is active for your unit"; Templar
    Vows; the chapters' restriction as a muster part (the builder, the checks, random rosters, the importer).

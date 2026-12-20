@@ -124,7 +124,7 @@ std::string limit_what(const WargearLimit& l) {
         case LimitCounts::Option:
             return "model(s) with the option '" + l.names.front() + "'";
         case LimitCounts::ModelType:
-            return "'" + l.names.front() + "' model(s)";
+            return l.names.size() == 1 ? "'" + l.names.front() + "' model(s)" : quoted_list(l.names) + " models in all";
     }
     return "";
 }
@@ -198,7 +198,9 @@ int count_in_unit(const WargearLimit& l, const std::vector<CountedModels>& model
     int n = 0;
     for (const CountedModels& m : models) {
         const int per_model = l.counts == LimitCounts::ModelType
-                                  ? (m.wargear->model_type == l.names.front() ? 1 : 0)
+                                  ? (std::find(l.names.begin(), l.names.end(), m.wargear->model_type) != l.names.end()
+                                         ? 1
+                                         : 0)
                                   : count_in_model(l, *m.weapons, *m.option_names);
         n += per_model * m.count;
     }

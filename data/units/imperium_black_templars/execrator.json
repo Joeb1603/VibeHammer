@@ -148,5 +148,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 65
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Execrator",
+        "fixed": [
+          "Crozius arcanum"
+        ],
+        "slots": [
+          {
+            "name": "Master-crafted Power Weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Master-crafted Power Weapon",
+                "weapons": [
+                  "Master-crafted Power Weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistol",
+            "default": "Absolvor bolt pistol",
+            "options": [
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              },
+              {
+                "name": "Absolvor bolt pistol",
+                "weapons": [
+                  "Absolvor bolt pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

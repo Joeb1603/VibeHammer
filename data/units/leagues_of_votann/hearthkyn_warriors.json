@@ -519,5 +519,150 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Theyn",
+        "fixed": [
+          "Close combat weapon",
+          "Autoch-pattern bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Theyn's melee weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Theyn's melee weapon",
+                "weapons": [
+                  "Theyn's melee weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapon",
+            "default": "Autoch-pattern bolter",
+            "options": [
+              {
+                "name": "Autoch-pattern bolter",
+                "weapons": [
+                  "Autoch-pattern bolter"
+                ]
+              },
+              {
+                "name": "Ion blaster",
+                "weapons": [
+                  "Ion blaster"
+                ]
+              },
+              {
+                "name": "Theyn's pistol",
+                "weapons": [
+                  "Theyn's pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ bolter",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "Autoch-pattern bolter"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ ion blaster",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "Ion blaster"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ plasma knife",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ HYLas rotary cannon",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "HYLas rotary cannon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ HYLas auto rifle",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "HYLas auto rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ L7 missile launcher",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "L7 missile launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ magna-rail rifle",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "Magna-rail rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hearthkyn Warrior w/ EtaCarn plasma beamer",
+        "fixed": [
+          "Autoch-pattern bolt pistol",
+          "Close combat weapon",
+          "EtaCarn plasma beamer"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

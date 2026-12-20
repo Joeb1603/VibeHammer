@@ -1,7 +1,9 @@
 #include "core/model/unit_ability.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cctype>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -92,6 +94,14 @@ std::optional<int> inches(std::string_view s) {
         }
     }
     return std::nullopt;
+}
+
+// M172 (D-179): `s` begins with a word: two letters or more, up to a space or the end.
+bool starts_with_word(std::string_view s) {
+    const std::string_view first = s.substr(0, s.find(' '));
+    return first.size() >= 2 && std::all_of(first.begin(), first.end(), [](char c) {
+               return std::isalpha(static_cast<unsigned char>(c)) != 0;
+           });
 }
 
 // The ability `base` with X `x` (already normalised, empty when the name has none); nullopt when unreadable.
@@ -191,6 +201,10 @@ std::optional<UnitAbility> parse_unit_ability(std::string_view name) {
         if (!exact && !prefixed) continue;
         const std::string_view x = exact ? std::string_view{} : std::string_view{norm}.substr(b.normalised.size() + 1);
         if (exact && b.has_x) return Unknown{std::string(b.display), std::string(name)};  // the X is missing
+        // M172 (D-179): a core ability that takes no X followed by a word ("Leader of Astartes", "Support Artillery",
+        // "Stealth Drones") is a datasheet's own ability whose name begins with a core ability's, not that ability. A
+        // word is two letters or more, so a placeholder ("Lone Operative X\"") stays unreadable.
+        if (!b.has_x && starts_with_word(x)) return std::nullopt;
         if (std::optional<UnitAbility> a = with_x(b.normalised, x)) return a;
         return Unknown{std::string(b.display), std::string(name)};
     }

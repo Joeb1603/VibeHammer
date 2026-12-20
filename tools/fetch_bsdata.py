@@ -176,6 +176,11 @@ class Index:
             return node
         merged = dict(tgt)
         merged["constraints"] = node.get("constraints", []) + tgt.get("constraints", [])
+        own = [p for p in node.get("profiles", []) if p.get("typeName") == "Unit"]
+        if own:
+            # M172 (D-179): a link's own Unit profile too (the Wolf Guard Headtakers' Hunting Wolves: the model type's
+            # profile is on the link, not on the shared model entry); a link's other profiles stay unread, as before
+            merged["profiles"] = tgt.get("profiles", []) + own
         merged["_link_id"] = node.get("id")
         return merged
 
@@ -363,8 +368,10 @@ CORRECTIONS = Path(__file__).resolve().parent / "bsdata_corrections.json"
 CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enhancement_upgrade",
                     "enhancement_bearer",   # M152 (D-154): an enhancement's bearer (the file's expression form)
                     "datasheet_keywords", "hidden_for_catalogues",   # M157 (D-163): keywords, a link's catalogues
-                    "add_model_types")   # M168b (D-175): model types a rule adds in play, missing from BSData
-TREE_KINDS = ("weapon_keywords", "drop_model", "datasheet_keywords", "hidden_for_catalogues")
+                    "add_model_types",   # M168b (D-175): model types a rule adds in play, missing from BSData
+                    "drop_links", "rule_name", "unit_characteristic")   # M172 (D-179)
+TREE_KINDS = ("weapon_keywords", "drop_model", "datasheet_keywords", "hidden_for_catalogues", "drop_links", "rule_name",
+              "unit_characteristic")
 LIST_KINDS = ("datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): `expect` and `value` are lists of names
 
 
@@ -388,6 +395,15 @@ class Corrections:
                 raise ValueError(f"correction {c['id']}: {c['kind']} replaces one list of names with another")
             if c["kind"] == "add_model_types":
                 check_added_model_types(c)
+            if c["kind"] == "drop_links" and (c["value"] is not None or not isinstance(c["expect"], str) or not all(
+                    isinstance(x, str) and x for x in c.get("in", ["-"]))):
+                raise ValueError(f"correction {c['id']}: drop_links expects the target's name, value null and "
+                                 "\"in\" a list of entry ids")
+            if c["kind"] in ("rule_name", "unit_characteristic") and not (
+                    isinstance(c["expect"], str) and isinstance(c["value"], str) and c["value"]):
+                raise ValueError(f"correction {c['id']}: {c['kind']} replaces one text with another")
+            if c["kind"] == "unit_characteristic" and not c.get("characteristic"):
+                raise ValueError(f"correction {c['id']}: unit_characteristic names its characteristic")
             if c["id"] in seen:
                 raise ValueError(f"correction {c['id']}: twice")
             seen.add(c["id"])
@@ -560,6 +576,25 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
         entry["categoryLinks"] = [by_name[n] if n in by_name else
                                   {"name": n, "id": f"{c['id']}:{category_ids[n]}", "primary": False,
                                    "targetId": category_ids[n]} for n in c["value"]]
+    for c in corrections.of_kind("drop_links"):
+        drop_links(nodes, by_id, c, corrections)
+    for c in corrections.of_kind("rule_name"):
+        # M172 (D-179): a rule link's name (Lemartes' Feel No Pain: BSData appends its X under a roster condition the
+        # datasheet can't evaluate, D-105): its name modifiers replaced by one that sets the corrected name (the
+        # ability's name is the rule's, after the link's modifiers)
+        hit = by_id.get(c["id"])
+        if hit is not None and corrections.check(c, hit[0].get("name")):
+            hit[0]["name"] = c["value"]
+            hit[0]["modifiers"] = [m for m in hit[0].get("modifiers", []) if m.get("field") != "name"] + [
+                {"field": "name", "type": "set", "value": c["value"]}]
+    for c in corrections.of_kind("unit_characteristic"):
+        # M172 (D-179): a Unit profile's characteristic (the Captain on Bike's and Kaius Konorius' bases, "-" in BSData)
+        hit = by_id.get(c["id"])
+        if hit is None:
+            continue
+        chars_ = [ch for ch in hit[0].get("characteristics", []) if ch.get("name") == c["characteristic"]]
+        if corrections.check(c, chars_[0].get("$text", "") if chars_ else None):
+            chars_[0]["$text"] = c["value"]
     for c in corrections.of_kind("hidden_for_catalogues"):
         hit = by_id.get(c["id"])
         if hit is None:
@@ -569,6 +604,39 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
             continue
         form = group["conditions"][0]
         group["conditions"] = [{**form, "childId": cid} for cid in c["value"]]
+
+
+def drop_links(nodes: dict[str, dict], by_id: dict, c: dict, corrections: Corrections) -> None:
+    """M172 (D-179): drop_links: every info link to a rule or profile (`id`: the target; `expect`: its name), in the
+    catalogues or only inside the entries `"in"` names (by id), removed (the Templar Vows army rule BSData still links
+    on 50 datasheets, the Crusader Squad's Attached Unit: both lost in the app's data version 963)."""
+    scopes = list(nodes.values()) if "in" not in c else [by_id[e][0] for e in c["in"] if e in by_id]
+    found: list[tuple[list, dict]] = []
+    seen: set[int] = set()
+
+    def walk(x) -> None:
+        if isinstance(x, dict):
+            if id(x) in seen:
+                return
+            seen.add(id(x))
+            for l in x.get("infoLinks", []) or []:
+                if isinstance(l, dict) and l.get("targetId") == c["id"]:
+                    found.append((x["infoLinks"], l))
+            for v in x.values():
+                if isinstance(v, (list, dict)):
+                    walk(v)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y)
+    for s in scopes:
+        walk(s)
+    target = by_id.get(c["id"])
+    stale = target is None or not found or "in" in c and len(c["in"]) != len(scopes)
+    if not corrections.check(c, None if stale else target[0].get("name")):
+        return
+    for links, l in found:
+        links.remove(l)
+    corrections.status[c["id"]]["links"] = len(found)
 
 
 def correct_bearer(corrections: Corrections | None, rec: dict) -> None:
@@ -1525,6 +1593,13 @@ def lb_skipped(name: str) -> bool:
     return key in SKIPPED_SUBTREES or key in NON_WEAPON_SUBTREES or key in LB_ENHANCEMENTS
 
 
+def crusade_content(node: "LNode") -> bool:
+    """M172 (D-179): an upgrade BSData marks "Crusade content" (the Terminator Honours upgrade on 64 Space Marines
+    entries): another game mode, skipped like the "Crusade" subtrees once checked to cost no points."""
+    return node.type == "upgrade" and any(str(src.get("comment", "")).startswith("Crusade content")
+                                          for src in (node.raw, node.link))
+
+
 def joined(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
@@ -1616,6 +1691,12 @@ class ListReader:
                            if isinstance(o, dict) and "defaultCostLimit" in o and o.get("id")}
         self.unit_limits: list[dict] = []
         self.per_model: dict[str, list[dict]] = {}
+        self.handled: set[int] = set()         # M172 (D-179): modifiers and groups read_pools has read
+        self.min_changes: dict[str, int] = {}  # M172 (D-179): model types' minimums lowered, applied on success
+        self.dropped: set[str] = set()         # M172 (D-179): entries not offered (an exclusion read strictly)
+        # M172 (D-179): read_pools and read_exclusions run only in a second pass, for a datasheet the reader can't read
+        # without them, so a datasheet read before M172 is read exactly as before
+        self.second_pass = False
         self.carriers: dict[str, set[str]] = {}
         self._index_carriers(self.unit, 0)
 
@@ -1630,7 +1711,7 @@ class ListReader:
         """Every weapon entry in the unit, by weapon name (a unit limit counts a weapon by name only when
         every carrier of that name is the same BSData entry)."""
         for k in node.kids():
-            if lb_skipped(k.name):
+            if lb_skipped(k.name) or crusade_content(k):
                 continue
             if k.missing:
                 self.fail(f"{self.unit.name}/{k.name}", "an entry link to a missing target")
@@ -1677,8 +1758,10 @@ class ListReader:
         return all(any(c.get("childId") in dets and c.get("type") == "atLeast" and c.get("scope") in ("force", "roster")
                        for c in flat_conditions(m) + flat_conditions(g)) for m in mods)
 
-    def check_modgroups(self, node: LNode, where: str) -> None:
+    def check_modgroups(self, node: LNode, where: str, skip: set[int] | frozenset = frozenset()) -> None:
         for g in node.modgroups:
+            if id(g) in skip:
+                continue
             if self.detachment_group(g):
                 print(f"note: D-079: '{where}': a detachment's modifier group, left to its muster rule (D-172)",
                       file=sys.stderr)
@@ -1701,7 +1784,7 @@ class ListReader:
     def skipped_ok(self, node: LNode, where: str) -> bool:
         """D-079: True for a skipped subtree, after checking that it costs no points (Enhancements: only
         when optional) and, for a non-weapon subtree, that it holds no weapon."""
-        if not lb_skipped(node.name):
+        if not lb_skipped(node.name) and not crusade_content(node):
             return False
         key = node.name.strip().lower()
         pts, weapons, seen = [], [], set()
@@ -1770,7 +1853,8 @@ class ListReader:
             c = conds[0] if plain else {}
             # M136 (D-138): a size bracket scoped to the unit or to "self" (the same selection); "equalTo" the
             # composition's maximum is the top bracket.
-            if (plain and m.get("field") == PTS and m.get("type") == "set" and c.get("childId") == "model"
+            if (plain and m.get("field") == PTS and m.get("type") == "set"
+                    and (c.get("childId") == "model" or self.models_group(c.get("childId")))
                     and c.get("field") == "selections" and c.get("scope") in (self.uid, "self")
                     and c.get("type") in ("atLeast", "greaterThan", "equalTo")):
                 n = int(float(c["value"])) + (1 if c["type"] == "greaterThan" else 0)
@@ -1791,9 +1875,11 @@ class ListReader:
                 incursion = int(float(m["value"]))
                 print(f"note: D-079: {u.name}: Incursion's copy limit {incursion} read without its detachment's "
                       "exception (D-172)", file=sys.stderr)
-            elif copies_id and m.get("field") == copies_id and m.get("type") == "set" and self.detachment_exception(m):
-                print(f"note: D-079: {u.name}: a copy limit of {m.get('value')} with a detachment, left to its muster "
-                      "rule (D-172)", file=sys.stderr)
+            elif copies_id and m.get("field") == copies_id and (m.get("type") == "set" and self.detachment_exception(m)
+                                                                 or m.get("type") == "multiply" and self.detachment_only(m)):
+                how = "times" if m.get("type") == "multiply" else "of"
+                print(f"note: D-079: {u.name}: a copy limit {how} {m.get('value')} with a detachment, left to its "
+                      "muster rule (D-172)", file=sys.stderr)
             elif (plain and copies_id and m.get("field") == copies_id and m.get("type") == "set"
                     and c.get("childId") == STRIKE_FORCE and c.get("scope") in ("roster", "force")
                     and c.get("type") == "atLeast" and float(c.get("value", 0)) == 1):
@@ -1810,6 +1896,9 @@ class ListReader:
         if not self.single:
             self.check_unit_children(u)
 
+        if self.second_pass:
+            self.read_pools(comp_min, comp_max)
+            self.read_exclusions(self.unit, 0)
         wargear = [self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
         # M164 (D-170): a bracket for more models than the composition allows can't be reached (Obliterators' 3 models
         # at 360, the unit now 2 models): left out, with a note.
@@ -1826,6 +1915,9 @@ class ListReader:
             self.fail(u.name, f"size brackets {points} don't fit {comp_min}-{comp_max} models")
         if self.unread:
             return None
+        for mt in self.model_types:
+            if mt["name"] in self.min_changes:
+                mt["min"] = self.min_changes[mt["name"]]   # M172 (D-179): read_pools' lowered minimums
         out = {"points": points}
         if surcharge:
             out["copy_surcharge"] = surcharge
@@ -1835,6 +1927,218 @@ class ListReader:
         out["wargear"] = wargear
         out["unit_limits"] = self.unit_limits
         return out
+
+    def find_lnode(self, node_id, node: "LNode | None" = None, depth: int = 0) -> "LNode | None":
+        """The entry or group of this unit with BSData id (or link id) `node_id`."""
+        node = node or self.unit
+        for k in node.kids():
+            if node_id in (k.id, k.link_id):
+                return k
+            if depth < 32 and (found := self.find_lnode(node_id, k, depth + 1)) is not None:
+                return found
+        return None
+
+    def models_group(self, group_id) -> bool:
+        """M172 (D-179): a size bracket counting a group of the unit (the Intercessors of an Intercessor Squad, with
+        their child selections) rather than "model": read as a count of models when the group holds every model type
+        of the unit and nothing but model types and groups of them."""
+        g = self.find_lnode(group_id) if group_id else None
+        if g is None or not g.is_group:
+            return False
+        found: set[str] = set()
+
+        def walk(n: LNode, depth: int) -> bool:
+            for k in n.kids():
+                if k.type == "model":
+                    found.add(k.id)
+                elif not k.is_group or depth > 32 or not walk(k, depth + 1):
+                    return False
+            return True
+        return walk(g, 0) and found == {m.id for m in self.model_nodes}
+
+    def pool_members(self, child_id) -> list[str] | None:
+        """M172 (D-179): the model types a count of `child_id` counts: one model type, or a group of model types."""
+        for n in self.model_nodes:
+            if child_id in (n.id, n.link_id):
+                return [n.name]
+        g = self.find_lnode(child_id) if child_id else None
+        if g is None or not g.is_group:
+            return None
+        out: list[str] = []
+
+        def walk(x: LNode, depth: int) -> bool:
+            for k in x.kids():
+                if k.type == "model":
+                    out.append(k.name)
+                elif self.skipped_ok(k, k.name):
+                    continue
+                elif not k.is_group or depth > 32 or not walk(k, depth + 1):
+                    return False
+            return True
+        return out if walk(g, 0) and out else None
+
+    def pool_counts(self, m: dict, extra_repeats=(), extra_conds=()) -> tuple[list[str], bool] | None:
+        """M172 (D-179): what a decrement counts: per selection of model types ("repeats", each one a time) or once when
+        at least one is selected (one "atLeast 1" condition); the model types and whether it is per selection."""
+        reps = list(m.get("repeats", [])) + list(extra_repeats)
+        conds = list(m.get("conditions", [])) + list(extra_conds)
+        if m.get("conditionGroups") or float(m.get("value", 0)) != 1 or (reps and conds) or not (reps or conds):
+            return None
+        names: list[str] = []
+        for c in reps or conds:
+            if c.get("field") != "selections" or not (self.unit_like_scope(c.get("scope")) or c.get("scope") == "parent"):
+                return None
+            if reps and (c.get("roundUp") or int(c.get("repeats", 1)) != 1 or float(c.get("value", 0)) != 1):
+                return None
+            if conds and not (c.get("type") == "atLeast" and float(c.get("value", 0)) == 1):
+                return None
+            members = self.pool_members(c.get("childId"))
+            if members is None:
+                return None
+            names += [x for x in members if x not in names]
+        if conds and len(conds) != 1:
+            return None
+        return names, bool(reps)
+
+    def read_pools(self, comp_min: int, comp_max: int) -> None:
+        """M172 (D-179): a model type's own minimum or maximum decremented by other model types of the unit (the
+        Intercessors less one per Intercessor with a grenade launcher: those models take its places), with a floor.
+        A maximum: a unit limit on the model types together, left out where the composition's maximum already holds
+        it. A minimum: written lowered (by the others' most, or by 1 when it is once), where the composition's minimum
+        then holds the rest; else the datasheet is not read."""
+        types = {mt["name"]: mt for mt in self.model_types}
+        reads: list[tuple[str, dict, dict]] = []
+        for node in self.model_nodes:
+            mt = types.get(node.name)
+            cons = {c.get("id"): c.get("type") for c in node.cons
+                    if c.get("field") == "selections" and c.get("scope") == "parent" and c.get("type") in ("min", "max")}
+            if mt is None or not cons:
+                continue
+            found: dict[str, list] = {"min": [], "max": []}
+            floors: dict[str, float] = {}
+            claimed: list[int] = []
+            candidates = [(m, (), ()) for m in node.mods]
+            for g in node.modgroups:
+                gm = g.get("modifiers", [])
+                if g.get("modifierGroups") or g.get("conditionGroups") or g.get("localConditionGroups") or not gm or \
+                        not all(m.get("field") in cons and m.get("type") == "decrement" for m in gm):
+                    continue
+                if any(m.get("repeats") or m.get("conditions") for m in gm):
+                    continue
+                candidates += [(m, g.get("repeats", []), g.get("conditions", [])) for m in gm]
+                claimed.append(id(g))
+            ok = True
+            for m, reps, conds in candidates:
+                f = m.get("field")
+                if f not in cons or self.dropped_modifier(m):
+                    continue
+                if m.get("type") == "floor" and not m.get("conditions") and not m.get("repeats"):
+                    floors[cons[f]] = float(m.get("value", 0))
+                    claimed.append(id(m))
+                elif m.get("type") == "decrement":
+                    counted = self.pool_counts(m, reps, conds)
+                    if counted is None:
+                        ok = False
+                        continue
+                    names, per = counted
+                    if not per and sum(types[x]["max"] or 0 for x in names if x in types) <= 1:
+                        per = True   # once when at least one is selected, of model types of one model at most
+                    found[cons[f]].append((names, per))
+                    claimed.append(id(m))
+            if not ok or not (found["min"] or found["max"]):
+                continue
+            reads.append((node.name, found, floors))
+            self.handled.update(claimed)
+        # The pools' maximums first (written as unit limits, or held by the composition's maximum with the minimums as
+        # lowered), then the minimums, held by the composition's minimum less the most the other model types and pools
+        # can have.
+        lowered = {}
+        for name, found, floors in reads:
+            mt = types[name]
+            decs = found["min"]
+            if decs:
+                others = sorted({x for names, _ in decs for x in names} - {name})
+                less = sum(types[o]["max"] or 0 for o in others) if all(per for _, per in decs) else len(decs)
+                lowered[name] = (max(int(floors.get("min", 0)), int(mt["min"]) - less, 0), others)
+        mins = {t["name"]: lowered.get(t["name"], (t["min"], None))[0] for t in self.model_types}
+        caps: list[tuple[set, int]] = []
+        for name, found, floors in reads:
+            decs = found["max"]
+            if not decs:
+                continue
+            where = f"{self.unit.name}/{name}"
+            others = sorted({x for names, _ in decs for x in names} - {name})
+            pool = [name] + others
+            cap = int(types[name]["max"])
+            if sum(mins[t] for t in mins if t not in pool) + cap >= comp_max:
+                print(f"note: D-079: '{where}': its maximum less the {', '.join(others)} is the composition's "
+                      "(D-179)", file=sys.stderr)
+                caps.append((set(pool), cap))
+            elif "max" not in floors and all(per for _, per in decs):
+                self.add_unit_limit({"model_types": pool, "max": cap})
+                caps.append((set(pool), cap))
+            else:
+                self.fail(where, f"its maximum decremented by {', '.join(others)} with a floor or once")
+        for name, (low, others) in lowered.items():
+            where = f"{self.unit.name}/{name}"
+            pool = {name, *others}
+            most, counted = 0, set(pool)
+            for members, cap in caps:
+                if not members & counted:
+                    most += cap
+                    counted |= members
+            most += sum(t["max"] or 0 for t in self.model_types if t["name"] not in counted)
+            if comp_min - most < int(types[name]["min"]):
+                self.fail(where, f"its minimum decremented by {', '.join(others)}, which the composition doesn't hold")
+                continue
+            self.min_changes[name] = low
+            print(f"note: D-079: '{where}': its minimum {types[name]['min']} read as {low}, the {', '.join(others)} "
+                  "taking its places (D-179)", file=sys.stderr)
+
+    def read_exclusions(self, node: LNode, depth: int) -> None:
+        """M172 (D-179): an entry's or group's own maximum (with its minimum, or alone) set to 0 when another entry of the
+        unit is selected (a Chaos Lord's ranged weapon gone with paired accursed weapons): read strictly, the other
+        entry not offered; when the entry needs the other one ("set to 0 when fewer than 1"), the entry itself not
+        offered. Unconditional, the entry is not offered. Either way a legal list (own decision). And a model type's
+        maximum set higher under conditions (the Terminators' second heavy weapon at 10 models): read without it, as
+        D-172 reads a raise."""
+        for k in node.kids():
+            if depth < 32 and not lb_skipped(k.name) and not crusade_content(k):
+                self.read_exclusions(k, depth + 1)
+            cons = {c.get("id"): c for c in k.cons if c.get("field") == "selections" and c.get("type") in ("min", "max")}
+            for m in k.mods:
+                c = cons.get(m.get("field"))
+                if c is None or m.get("type") != "set" or m.get("repeats") or m.get("conditionGroups") or \
+                        self.dropped_modifier(m):
+                    continue
+                conds = m.get("conditions", [])
+                value = float(m.get("value", -1))
+                where = f"{self.unit.name}/{k.name}"
+                if value == 0 and not conds and c.get("type") == "max":
+                    self.dropped.add(k.id)
+                elif value == 0 and len(conds) == 1 and conds[0].get("field") == "selections" and \
+                        float(conds[0].get("value", 0)) == 1 and conds[0].get("type") in ("atLeast", "lessThan") and \
+                        self.find_lnode(conds[0].get("childId")) is not None:
+                    other = self.find_lnode(conds[0].get("childId"))
+                    gone = other if conds[0]["type"] == "atLeast" else k
+                    if gone.type == "model":
+                        continue
+                    self.dropped.add(gone.id)
+                    print(f"note: D-079: '{where}': '{gone.name}' not offered (an exclusion read strictly, D-179)",
+                          file=sys.stderr)
+                elif len(conds) == 1 and conds[0].get("type") == "atLeast" and \
+                        (self.idx.by_id.get(conds[0].get("childId")) or {}).get("type") == "upgrade" and \
+                        self.find_lnode(conds[0].get("childId")) is None and \
+                        conds[0].get("scope") not in ("force", "roster", "primary-catalogue"):
+                    # M172 (D-179): a condition on wargear the unit doesn't have (a stale link): it never holds
+                    print(f"note: D-079: '{where}': a modifier on '{conds[0].get('childId')}', which the unit can't "
+                          "select; never applied (D-179)", file=sys.stderr)
+                elif k.type == "model" and c.get("type") == "max" and conds and value > float(c.get("value", 0)):
+                    print(f"note: D-079: '{where}': its maximum raised to {m.get('value')} under conditions; read "
+                          "without it (D-179)", file=sys.stderr)
+                else:
+                    continue
+                self.handled.add(id(m))
 
     def per_model_points(self, comp_min: int, comp_max: int) -> int | None:
         """M166 (D-172): a unit entry with no pts cost whose only model type has one (BSData's Carnifexes, Mucolid
@@ -1854,7 +2158,17 @@ class ListReader:
         """M166 (D-172): a set conditioned on a battle size and a detachment chosen in the force (the Tyranid Warriors'
         6 and 4 in Warrior Bioform Onslaught): that detachment's muster rule (M168), dropped."""
         return (self.size_and_detachment(m, INCURSION, "atLeast", "atLeast")
-                or self.size_and_detachment(m, INCURSION, "lessThan", "atLeast"))
+                or self.size_and_detachment(m, INCURSION, "lessThan", "atLeast")
+                or self.detachment_only(m))
+
+    def detachment_only(self, m: dict) -> bool:
+        """M172 (D-179): a set (or a multiply) conditioned only on a detachment chosen (the Outriders' 6 in Darkflight
+        Pursuit, the Traitor Guardsmen's limit doubled in Chaos Cult): that detachment's muster rule, dropped as D-172's."""
+        conds = m.get("conditions", [])
+        return (not m.get("conditionGroups") and not m.get("repeats") and len(conds) == 1
+                and conds[0].get("childId") in self.idx.detachment_entries()
+                and conds[0].get("scope") in ("roster", "force") and conds[0].get("type") == "atLeast"
+                and float(conds[0].get("value", 0)) == 1)
 
     def size_and_detachment(self, m: dict, size: str, size_type: str, det_type: str) -> bool:
         if m.get("conditions") or m.get("repeats") or len(m.get("conditionGroups", [])) != 1:
@@ -1923,6 +2237,8 @@ class ListReader:
             if k.type == "model" or self.skipped_ok(k, where):
                 continue
             if not k.is_group:
+                if self.unit_upgrade_not_offered(k, where):
+                    continue
                 self.fail(where, "a unit-level entry")
                 continue
             for c in k.cons:
@@ -1935,6 +2251,20 @@ class ListReader:
             if not any(x.type == "model" for x in k.kids()):
                 self.fail(where, "a unit-level group without model types")
             self.check_unit_children(k)
+
+    def unit_upgrade_not_offered(self, k: LNode, where: str) -> bool:
+        """M172 (D-179): an optional unit-level upgrade that costs nothing and is no weapon (Watcher in the Dark, an
+        icon, Grapnel Launchers): the unit's list building doesn't offer it, a legal subset of the unit's options."""
+        if not self.wargear_entry(k) or k.pts() != 0 or (k.bound("min") or 0) > 0:
+            return False
+        if any(c.get("field") != "selections" or c.get("type") != "max" for c in k.cons
+               if not self.dropped_constraint(c)):
+            return False
+        if any(not self.dropped_modifier(m) for m in k.mods) or k.raw.get("modifierGroups") or \
+                k.link.get("modifierGroups"):
+            return False
+        print(f"note: D-079: '{where}': an optional unit-level upgrade, not offered (D-179)", file=sys.stderr)
+        return True
 
     # -- one model type ---------------------------------------------------------------------------
     def read_model(self, m: LNode, mt: dict) -> dict:
@@ -1949,6 +2279,8 @@ class ListReader:
                     self.fail(where, f"constraint {c}")
             own_max = {c.get("id") for c in m.cons if c.get("type") == "max" and c.get("scope") == "parent"}
             for mod in m.mods:
+                if id(mod) in self.handled:
+                    continue
                 if mod.get("field") in own_max and mod.get("type") == "increment" and \
                         float(mod.get("value", 0)) > 0 and not self.dropped_modifier(mod):
                     # M166 (D-172): a model type's maximum raised by another count (the Neurogaunts' second
@@ -1957,10 +2289,12 @@ class ListReader:
                           "without it (D-172)", file=sys.stderr)
                     continue
                 if not self.dropped_modifier(mod) and not self.model_error_group(mod, m, mt["max"]) \
-                        and not self.per_models_error(mod, m, None, where):
+                        and not self.per_models_error(mod, m, None, where) \
+                        and not self.below_models_error(mod, m):
                     self.fail(where, f"modifier {mod}")
-            self.check_modgroups(m, where)
+            self.check_modgroups(m, where, skip=self.handled)
         fixed, slots, places = [], [], []   # places: per fixed weapon or slot, the entries each choice gives
+        self.fixed_wargear = []             # M172 (D-179): non-weapon wargear every model of the type carries
         self.visit(m, m, where, fixed, slots, places)
         n_of_defaults(slots, mt["default_weapons"])
         limits = self.model_limits(m, places)
@@ -1973,12 +2307,19 @@ class ListReader:
         defaults = fixed + [w for s in slots for o in s["options"] if o["name"] == s["default"] for w in o["weapons"]]
         if sorted(defaults) != sorted(mt["default_weapons"]):
             print(f"warning: D-079: '{where}': the slot defaults differ from default_weapons", file=sys.stderr)
-        return {"model_type": m.name, "fixed": fixed, "slots": slots, "limits": limits}
+        out = {"model_type": m.name, "fixed": fixed}
+        if self.fixed_wargear:
+            out["fixed_wargear"] = self.fixed_wargear   # M172 (D-179): left out by offer_weapons_only
+        return {**out, "slots": slots, "limits": limits}
 
     def visit(self, model: LNode, node: LNode, where: str, fixed, slots, places) -> None:
         for k in node.kids():
             kw = f"{where}/{k.name}"
             if k.type == "model" or self.skipped_ok(k, kw):
+                continue
+            if k.id in self.dropped:
+                if (k.bound("min") or 0) >= 1:
+                    self.fail(kw, "a required entry an exclusion would leave out")
                 continue
             if self.detachment_upgrade(k):
                 print(f"note: D-079: '{kw}': a detachment's upgrade, left to its muster rule (D-172)", file=sys.stderr)
@@ -2021,9 +2362,24 @@ class ListReader:
                 self.check_entry(model, k, kw, in_composite=False)
                 self.only_skipped_kids(k, kw)
                 slot = optional_slot({"name": k.name, "default": k.name, "options": [
-                    {"name": k.name, "weapons": [self.wname(model, k)], "points": int(k.pts()), "_entries": [k]}]})
+                    {"name": k.name, "weapons": [self.wname(model, k)], "wargear": [], "points": int(k.pts()),
+                     "_entries": [k]}]})
                 slots.append(slot)
                 places.append([o["_entries"] for o in slot["options"]])
+            elif not k.weapon() and (k.bound("min") or 0) >= 1 and k.bound("max") == 1 and k.pts() == 0 and \
+                    self.fixed_parts(model, k, kw, fixed, places):
+                pass                       # M172 (D-179): non-weapon wargear, or a composite of parts, every model has
+            elif not k.weapon() and not k.bound("min") and k.bound("max") == 1 and k.pts() >= 0 and not any(
+                    m.get("field") == PTS for m in k.mods):
+                # M172 (D-179): optional non-weapon wargear or an optional composite (at most one, none by default): a
+                # slot of "None" and its choices.
+                combos, _ = self.option_combos(model, k, kw, in_composite=False)
+                if combos:
+                    slot = optional_slot({"name": k.name, "default": combos[0][0], "options": [
+                        {"name": n, "weapons": w, "wargear": g, "points": p, "_entries": e}
+                        for n, w, g, p, e in combos]})
+                    slots.append(slot)
+                    places.append([o["_entries"] for o in slot["options"]])
             elif not k.weapon() or (k.bound("min") or 0) < 1 or k.pts() != 0:
                 self.fail(kw, "an entry outside a slot that is not a required weapon without points")
             else:
@@ -2037,9 +2393,24 @@ class ListReader:
             if not (c.get("field") == "selections" and c.get("scope") == "parent"):
                 self.fail(where, f"constraint {c}")
         for m in g.mods:
-            if not self.dropped_modifier(m):
+            if id(m) not in self.handled and not self.dropped_modifier(m):
                 self.fail(where, f"modifier {m}")
         self.check_modgroups(g, where)
+
+    def fixed_parts(self, model: LNode, k: LNode, where: str, fixed: list, places: list) -> bool:
+        """M172 (D-179): a required entry outside a slot that is no weapon: non-weapon wargear every model carries
+        (a storm shield), or a composite of required parts (a master-crafted power weapon and storm shield). False when
+        it isn't one (its parts aren't all required weapons and wargear)."""
+        unread = len(self.unread)
+        combos, _ = self.option_combos(model, k, where, in_composite=False)
+        if len(self.unread) > unread or len(combos) != 1 or combos[0][3] != 0:
+            del self.unread[unread:]
+            return False
+        _, weapons, wargear, _, ents = combos[0]
+        fixed.extend(weapons)
+        self.fixed_wargear.extend(g for g in wargear if g not in self.fixed_wargear)
+        places.append([ents])
+        return True
 
     def only_skipped_kids(self, node: LNode, where: str) -> None:
         for k in node.kids():
@@ -2051,6 +2422,8 @@ class ListReader:
         for k in g.kids():
             if self.skipped_ok(k, f"{where}/{k.name}"):
                 continue
+            if k.id in self.dropped:
+                continue   # M172 (D-179): not offered (read_exclusions)
             if k.is_group or k.hidden:
                 self.fail(where, f"'{k.name}' in slot '{g.name}'")
             else:
@@ -2060,13 +2433,21 @@ class ListReader:
             dnode = entries[0] if entries else None   # D-070: BSData names none: the first entry
         else:
             dnode = next((e for e in entries if dflt in (e.id, e.link_id)), None)
+            if dnode is None and entries and self.find_lnode(dflt) is not None and self.find_lnode(dflt).id in self.dropped:
+                dnode = entries[0]   # M172 (D-179): the default is not offered: the first entry offered
+            if dnode is None and entries and not self.idx.by_id.get(dflt):
+                # M172 (D-179): a default id no entry of the catalogues has (a stale id): the first entry, as when
+                # BSData names none (D-070).
+                print(f"note: D-079: '{where}': slot '{g.name}': its default {dflt} is no entry; the first entry "
+                      "(D-179)", file=sys.stderr)
+                dnode = entries[0]
             if dnode is None:
                 self.fail(where, f"slot '{g.name}': its default {dflt} is not one of its entries")
         options, default = [], None
         for e in entries:
             combos, d = self.option_combos(model, e, f"{where}/{e.name}", in_composite)
-            for i, (name, weapons, pts, ents) in enumerate(combos):
-                options.append({"name": name, "weapons": weapons, "points": pts, "_entries": ents})
+            for i, (name, weapons, wargear, pts, ents) in enumerate(combos):
+                options.append({"name": name, "weapons": weapons, "wargear": wargear, "points": pts, "_entries": ents})
                 if e is dnode and i == d:
                     default = name
         names = [o["name"] for o in options]
@@ -2086,7 +2467,9 @@ class ListReader:
         if any(m.get("field") == PTS for m in e.mods):
             self.fail(where, "a points modifier on an option")
         self.check_entry(model, e, where, in_composite)
-        weapons, ents, nested = ([self.wname(model, e)], [e], []) if e.weapon() else ([], [], [])
+        weapons, ents, nested = ([self.wname(model, e)], [e], []) if e.weapon() else ([], [e], [])
+        # M172 (D-179): an option that is non-weapon wargear itself (a Relic Shield in place of a pistol)
+        wargear = [e.name] if self.wargear_entry(e) else []
         pts = e.pts()
         for k in e.kids():
             kw = f"{where}/{k.name}"
@@ -2107,22 +2490,38 @@ class ListReader:
                 weapons.append(self.wname(model, k))
                 ents.append(k)
                 pts += k.pts()
+            elif self.wargear_entry(k) and (k.bound("min") or 0) >= 1:
+                # M172 (D-179): a non-weapon part of a composite (the Relic Shield of "Thunder Hammer and Relic Shield")
+                if any(m.get("field") == PTS for m in k.mods):
+                    self.fail(kw, "a points modifier on a composite part")
+                self.check_entry(model, k, kw, in_composite=True)
+                wargear.append(k.name)
+                ents.append(k)
+                pts += k.pts()
             else:
                 self.fail(kw, f"'{k.name}' inside option '{e.name}'")
-        if nested and weapons:
+        if nested and (weapons or wargear):
             self.fail(where, f"option '{e.name}' mixes weapons and nested groups")
             return [], 0
         if not nested:
-            if not weapons:
+            if not weapons and not wargear:
                 self.fail(where, f"option '{e.name}' gives no weapon")
                 return [], 0
-            return [(e.name, weapons, int(pts), ents)], 0
+            return [(e.name, weapons, wargear, int(pts), ents)], 0
         combos = []
         for pick in itertools.product(*[s["options"] for s in nested]):
             combos.append((joined([p["name"] for p in pick]), [w for p in pick for w in p["weapons"]],
-                           int(pts) + sum(p["points"] for p in pick), [x for p in pick for x in p["_entries"]]))
+                           [g for p in pick for g in p["wargear"]],
+                           int(pts) + sum(p["points"] for p in pick), [e] + [x for p in pick for x in p["_entries"]]))
         default_name = joined([s["default"] for s in nested])
         return combos, next((i for i, c in enumerate(combos) if c[0] == default_name), 0)
+
+    def wargear_entry(self, k: LNode) -> bool:
+        """M172 (D-179): non-weapon wargear: an entry (not a group or a model) with no weapon profile and nothing in it
+        but skipped subtrees (Weapon Modifications)."""
+        if k.is_group or k.type == "model" or k.weapon() or k.hidden:
+            return False
+        return all(self.skipped_ok(x, f"{k.name}/{x.name}") for x in k.kids())
 
     # -- constraints and modifiers on a wargear entry --------------------------------------------------
     def check_entry(self, model: LNode, e: LNode, where: str, in_composite: bool) -> None:
@@ -2132,7 +2531,7 @@ class ListReader:
             if self.dropped_constraint(c):
                 continue
             scope, kind = c.get("scope"), c.get("type")
-            mods = [m for m in e.mods if m.get("field") == c.get("id")]
+            mods = [m for m in e.mods if m.get("field") == c.get("id") and id(m) not in self.handled]
             if c.get("field") != "selections":
                 self.fail(where, f"constraint {c}")
             elif kind == "min":
@@ -2151,6 +2550,8 @@ class ListReader:
             else:
                 self.fail(where, f"constraint {c}")
         for m in e.mods:
+            if id(m) in self.handled:
+                continue
             if m.get("field") not in handled and not self.dropped_modifier(m) \
                     and not self.per_models_error(m, e, model, where):
                 self.fail(where, f"modifier {m}")
@@ -2172,10 +2573,8 @@ class ListReader:
                 rec["excludes"] = conds[0].get("childId")  # D-079: a mutual exclusion, read with its mirror
             elif not self.dropped_modifier(m):
                 self.fail(where, f"modifier {m} on a per-model maximum")
-        if not e.weapon():
-            self.fail(where, "a per-model maximum on an entry that is not a weapon")
-        else:
-            self.per_model.setdefault(model.id, []).append(rec)
+        rec["option"] = not e.weapon()   # M172 (D-179): an option counted by its entry (a composite or wargear)
+        self.per_model.setdefault(model.id, []).append(rec)
 
     def unit_max(self, e: LNode, c: dict, mods: list[dict], where: str) -> None:
         value = int(float(c["value"]))
@@ -2238,7 +2637,7 @@ class ListReader:
     def unit_like_scope(self, scope) -> bool:
         """M164 (D-170): the unit itself, by its id, "unit", or an entry or link of the same name (BSData scopes a
         count to the shared entry or to the link that reaches it)."""
-        if self.unit_scope(scope):
+        if self.unit_scope(scope) or scope == "unit-self":
             return True
         n = self.idx.by_id.get(scope)
         return isinstance(n, dict) and n.get("name") == self.unit.name and n.get("type") not in ("model", "upgrade")
@@ -2249,12 +2648,14 @@ class ListReader:
         models on <x>, the model type or the weapon `target` is. Any other wording or count is not read."""
         if m.get("field") != "error" or m.get("type") != "add" or m.get("conditions") or m.get("repeats"):
             return False
-        words = re.fullmatch(r"Max (\d+) .+ per (\d+) models", str(m.get("value", "")))
+        # M172 (D-179): also "Max {this} per M models" (one) and "Max N per M models"
+        words = re.fullmatch(r"Max (?:(\d+) )?(?:.+ )?per (\d+) models", str(m.get("value", "")))
         groups = m.get("conditionGroups", [])
         if not words or len(groups) != 1:
             return False
-        n, per = int(words.group(1)), int(words.group(2))
+        n, per = int(words.group(1) or 1), int(words.group(2))
         g = groups[0]
+        counted: set = set()
         ands = [g] if g.get("type") == "and" else g.get("conditionGroups", []) if g.get("type") == "or" else []
         if not ands or (g.get("type") == "or" and g.get("conditions")):
             return False
@@ -2262,16 +2663,34 @@ class ListReader:
             conds = a.get("conditions", [])
             if a.get("type") != "and" or a.get("conditionGroups") or a.get("localConditionGroups") or len(conds) != 2:
                 return False
-            lt = [c for c in conds if c.get("type") == "lessThan" and c.get("childId") == "model"
+            lt = [c for c in conds if c.get("type") == "lessThan"
+                  and (c.get("childId") == "model" or self.models_group(c.get("childId")))
                   and self.unit_like_scope(c.get("scope")) and c.get("field") == "selections"]
-            gt = [c for c in conds if c.get("type") == "greaterThan" and c.get("childId") == target.id
+            gt = [c for c in conds if c.get("type") in ("greaterThan", "atLeast") and c.get("childId") not in (None, "model")
                   and self.unit_like_scope(c.get("scope")) and c.get("field") == "selections"]
             if len(lt) != 1 or len(gt) != 1:
                 return False
-            t, k = int(float(lt[0]["value"])), int(float(gt[0]["value"]))
+            # M172 (D-179): "at least K + 1" is "more than K"
+            t = int(float(lt[0]["value"]))
+            k = int(float(gt[0]["value"])) - (1 if gt[0]["type"] == "atLeast" else 0)
             if k != n * ((t - 1) // per):
                 return False
-        if target.type == "model":
+            counted.add(gt[0]["childId"])
+        if counted != {target.id}:
+            # M172 (D-179): the condition counts another entry of the unit than the one the error is on (a model
+            # type's error counting its plasma pistols): a model type, a group of model types, or a weapon
+            node = self.find_lnode(next(iter(counted))) if len(counted) == 1 else None
+            members = self.pool_members(next(iter(counted))) if len(counted) == 1 else None
+            if node is not None and node.type == "model":
+                limit = {"model_type": node.name}
+            elif members:
+                limit = {"model_types": members} if len(members) > 1 else {"model_type": members[0]}
+            elif node is not None and not node.is_group and node.weapon() and not any(
+                    key[1] == node.id for key in self.renames) and not self.carriers.get(node.name, set()) - {node.id}:
+                limit = {"weapons": [node.name]}
+            else:
+                return False
+        elif target.type == "model":
             limit = {"model_type": target.name}
         elif target.weapon() and model is not None:
             name = self.wname(model, target)
@@ -2284,8 +2703,46 @@ class ListReader:
         self.add_unit_limit(limit)
         return True
 
+    def below_models_error(self, m: dict, target: LNode) -> bool:
+        """M172 (D-179): 'add error' worded "Unit must have N models to include a {this}" on a model type, its one
+        condition group "fewer than N models and at least 1 of {this}": a unit limit of none of the model type below N
+        models (the model type's own maximum from N). The count may be of a group of the unit's model types (the Nemesis
+        Claw's "fewer than 9" of its 4-9 Legionaries): the model types outside it, each of a fixed number, make up N."""
+        if m.get("field") != "error" or m.get("type") != "add" or m.get("conditions") or m.get("repeats"):
+            return False
+        words = re.fullmatch(r"Unit must have (\d+) models to include a \{this\}", str(m.get("value", "")))
+        groups = m.get("conditionGroups", [])
+        if not words or target.type != "model" or len(groups) != 1:
+            return False
+        g, n = groups[0], int(words.group(1))
+        conds = g.get("conditions", [])
+        if g.get("type") != "and" or g.get("conditionGroups") or g.get("localConditionGroups") or len(conds) != 2:
+            return False
+        lt = [c for c in conds if c.get("type") == "lessThan" and c.get("childId") == "model"
+              and c.get("field") == "selections" and float(c["value"]) + self.outside_fixed(c.get("scope")) == n]
+        has = [c for c in conds if c.get("type") == "atLeast" and c.get("childId") == target.id
+               and (self.unit_like_scope(c.get("scope")) or c.get("scope") == "parent") and c.get("field") == "selections" and float(c["value"]) == 1]
+        mt = next((t for t in self.model_types if t["name"] == target.name), None)
+        if len(lt) != 1 or len(has) != 1 or mt is None:
+            return False
+        self.add_unit_limit({"model_type": target.name, "max": mt["max"], "below_models": {"models": n, "max": 0}})
+        return True
+
+    def outside_fixed(self, scope) -> float:
+        """M172 (D-179): for a count scoped to the unit, 0; to a group of its model types, the models outside the group
+        when each model type outside it has a fixed number (min = max); otherwise NaN (never equal)."""
+        if self.unit_like_scope(scope):
+            return 0
+        members = self.pool_members(scope)
+        if not members:
+            return float("nan")
+        outside = [t for t in self.model_types if t["name"] not in members]
+        if any(t["min"] != t["max"] for t in outside):
+            return float("nan")
+        return sum(t["min"] for t in outside)
+
     def add_unit_limit(self, limit: dict) -> None:
-        order = ("weapons", "option", "model_type", "max", "below_models", "per_models")
+        order = ("weapons", "option", "model_type", "model_types", "max", "below_models", "per_models")
         limit = {k: limit[k] for k in order if k in limit}
         if limit not in self.unit_limits:     # read once although BSData repeats it on several links
             self.unit_limits.append(limit)
@@ -2305,12 +2762,18 @@ class ListReader:
                 by_key = occurrences(lambda x: (x.id if r["shared"] else x.link_id) == r["key"])
                 if by_key <= r["max"]:
                     continue                                   # implied by the slots
+                if r["option"]:
+                    self.fail(r["where"], f"a binding maximum on '{r['weapon']}', which is not a weapon")
+                    continue
                 if not r["shared"] or occurrences(lambda x: x.name == r["weapon"]) != by_key:
                     self.fail(r["where"], f"a binding maximum on '{r['weapon']}' that can't be counted by name")
                     continue
                 limits.append({"weapons": [r["weapon"]], "max": r["max"]})
             else:
                 other = r["excludes"]
+                if r["option"]:
+                    self.fail(r["where"], f"an exclusion on '{r['weapon']}', which is not a weapon")
+                    continue
                 if other not in names or not any(x["excludes"] == r["id"] and x["id"] == other for x in recs):
                     self.fail(r["where"], f"a one-sided exclusion with {other}")
                     continue
@@ -2388,10 +2851,23 @@ def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: 
     if comp_min is None or comp_max is None or [n.name for n in nodes] != [m["name"] for m in model_types]:
         reader.fail(unit.get("name", "?"), "the model types or the composition were not read")
     else:
-        lb = reader.read(comp_min, comp_max)
+        first = io.StringIO()
+        with contextlib.redirect_stderr(first):
+            lb = reader.read(comp_min, comp_max)
+        if lb is None:
+            # M172 (D-179): the second pass, with the unit's pools of model types and its exclusions
+            reader = ListReader(idx, unit, nodes, model_types, renames or {})
+            reader.second_pass = True
+            lb = reader.read(comp_min, comp_max)
+        else:
+            sys.stderr.write(first.getvalue())
     if lb is None:
         for u in reader.unread:
             print(f"warning: D-079: {u}", file=sys.stderr)
+        print(f"warning: D-079: '{unit.get('name')}': no list_building written (unrecognised data above)",
+              file=sys.stderr)
+        return None
+    if not offer_weapons_only(lb, unit.get("name", "?")):
         print(f"warning: D-079: '{unit.get('name')}': no list_building written (unrecognised data above)",
               file=sys.stderr)
         return None
@@ -2402,6 +2878,57 @@ def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: 
                 if o["points"] == 0:
                     del o["points"]   # D-079: option points only when not 0
     return lb
+
+
+def offer_weapons_only(lb: dict, name: str) -> bool:
+    """M172 (D-179): a model's loadout is its weapons. Non-weapon wargear a model always carries (a storm shield) is left
+    out of its list (no choice). An option that gives non-weapon wargear (a Relic Shield, a Shield Dome) keeps it as the
+    option's "wargear" when its weapons tell it apart in its slot (the core matches a loadout by weapons); otherwise it
+    is not offered, a legal subset of the unit's options, with the limits counting it, and a slot left with nothing but
+    "None" is dropped. False when a slot's default can't be told apart."""
+    dropped = set()
+    for w in lb["wargear"]:
+        for g in w.pop("fixed_wargear", []):
+            print(f"note: D-079: '{name}/{w['model_type']}': carries '{g}', no weapon; not listed (D-179)",
+                  file=sys.stderr)
+        slots = []
+        for s in w["slots"]:
+            def key(o):
+                return tuple(sorted(o["weapons"]))
+            order = sorted(s["options"], key=lambda o: (o["name"] != s["default"], bool(o.get("wargear"))))
+            weapon_keys, gear_keys, keep = set(), set(), set()
+            for o in order:
+                if not o.get("wargear"):
+                    if key(o) in gear_keys:   # a kept default that gives wargear has these weapons too
+                        print(f"warning: D-079: {name}/{w['model_type']}: slot '{s['name']}': its default gives the "
+                              f"weapons of '{o['name']}' and non-weapon wargear", file=sys.stderr)
+                        return False
+                    weapon_keys.add(key(o))
+                    keep.add(o["name"])
+                elif key(o) not in weapon_keys and key(o) not in gear_keys:
+                    gear_keys.add(key(o))
+                    keep.add(o["name"])
+                elif o["name"] == s["default"]:
+                    print(f"warning: D-079: {name}/{w['model_type']}: slot '{s['name']}': its default gives the "
+                          f"weapons of another option and non-weapon wargear", file=sys.stderr)
+                    return False
+                else:
+                    dropped.add(o["name"])
+                    print(f"note: D-079: '{name}/{w['model_type']}': option '{o['name']}' gives non-weapon wargear "
+                          f"({joined(o['wargear'])}) and the weapons of another option; not offered (D-179)",
+                          file=sys.stderr)
+            kept = [o for o in s["options"] if o["name"] in keep]
+            for o in kept:
+                if not o.get("wargear"):
+                    o.pop("wargear", None)
+            if [o["name"] for o in kept] != ["None"]:
+                slots.append({**s, "options": kept})
+        w["slots"] = slots
+        w["limits"] = [l for l in w["limits"] if l.get("option") not in dropped]
+    options = {o["name"] for w in lb["wargear"] for s in w["slots"] for o in s["options"]}
+    if "unit_limits" in lb:
+        lb["unit_limits"] = [l for l in lb["unit_limits"] if "option" not in l or l["option"] in options]
+    return True
 
 
 # ---------------------------------------------------------------------------------------------------

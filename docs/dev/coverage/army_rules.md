@@ -15,7 +15,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|---|
-| 10518 | 733 | 1684 | 52 | 7854 | 195 | 0 | 4865 | 74 |
+| 10671 | 733 | 1684 | 52 | 8007 | 195 | 0 | 4878 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -26,7 +26,7 @@ Applied / rules, by kind (the rules not in play counted in neither).
 
 | Catalogue | Army rules | Datasheet abilities | Wargear abilities | Detachment rules | Enhancements | Stratagems | Core abilities |
 |---|---|---|---|---|---|---|---|
-| `data/catalogues/aeldari_craftworlds.json` | 1 / 7 | 0 / 125 | 0 / 4 | 1 / 22 | 0 / 52 | 0 / 78 | 14 / 16 |
+| `data/catalogues/aeldari_craftworlds.json` | 1 / 9 | 0 / 125 | 0 / 4 | 1 / 22 | 0 / 52 | 0 / 78 | 14 / 14 |
 | `data/catalogues/aeldari_drukhari.json` | 0 / 6 | 0 / 80 | 0 / 2 | 0 / 10 | 0 / 30 | 0 / 45 | 12 / 12 |
 | `data/catalogues/chaos_chaos_daemons.json` | 6 / 18 | 192 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
 | `data/catalogues/chaos_chaos_knights.json` | 5 / 6 | 172 / 172 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
@@ -43,22 +43,22 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/imperium_adeptus_titanicus.json` | 1 / 10 | 12 / 102 | 0 / 11 | 0 / 0 | 0 / 0 | 0 / 0 | 19 / 19 |
 | `data/catalogues/imperium_agents_of_the_imperium.json` | 1 / 10 | 12 / 102 | 0 / 11 | 0 / 5 | 0 / 16 | 0 / 30 | 19 / 19 |
 | `data/catalogues/imperium_astra_militarum.json` | 1 / 16 | 12 / 168 | 0 / 15 | 1 / 16 | 0 / 38 | 0 / 57 | 21 / 22 |
-| `data/catalogues/imperium_black_templars.json` | 1 / 26 | 12 / 210 | 0 / 11 | 0 / 19 | 0 / 41 | 0 / 64 | 25 / 25 |
-| `data/catalogues/imperium_blood_angels.json` | 1 / 27 | 12 / 205 | 0 / 11 | 0 / 19 | 0 / 41 | 0 / 64 | 25 / 26 |
-| `data/catalogues/imperium_dark_angels.json` | 1 / 25 | 12 / 217 | 0 / 14 | 0 / 19 | 0 / 41 | 0 / 64 | 28 / 28 |
-| `data/catalogues/imperium_deathwatch.json` | 1 / 25 | 12 / 187 | 0 / 11 | 0 / 16 | 0 / 36 | 0 / 54 | 25 / 25 |
-| `data/catalogues/imperium_grey_knights.json` | 1 / 13 | 12 / 137 | 0 / 11 | 0 / 9 | 0 / 30 | 0 / 45 | 20 / 20 |
-| `data/catalogues/imperium_imperial_fists.json` | 1 / 25 | 12 / 191 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
+| `data/catalogues/imperium_black_templars.json` | 1 / 25 | 12 / 222 | 0 / 11 | 0 / 19 | 0 / 41 | 0 / 64 | 25 / 25 |
+| `data/catalogues/imperium_blood_angels.json` | 1 / 27 | 12 / 218 | 0 / 11 | 0 / 19 | 0 / 41 | 0 / 64 | 25 / 25 |
+| `data/catalogues/imperium_dark_angels.json` | 1 / 25 | 12 / 229 | 0 / 14 | 0 / 19 | 0 / 41 | 0 / 64 | 28 / 28 |
+| `data/catalogues/imperium_deathwatch.json` | 1 / 25 | 12 / 199 | 0 / 11 | 0 / 16 | 0 / 36 | 0 / 54 | 25 / 25 |
+| `data/catalogues/imperium_grey_knights.json` | 1 / 13 | 12 / 143 | 0 / 11 | 0 / 9 | 0 / 30 | 0 / 45 | 20 / 20 |
+| `data/catalogues/imperium_imperial_fists.json` | 1 / 25 | 12 / 203 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
 | `data/catalogues/imperium_imperial_knights.json` | 1 / 12 | 12 / 110 | 0 / 11 | 2 / 17 | 0 / 26 | 0 / 39 | 20 / 20 |
-| `data/catalogues/imperium_iron_hands.json` | 1 / 25 | 12 / 192 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
-| `data/catalogues/imperium_raven_guard.json` | 1 / 25 | 12 / 191 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
-| `data/catalogues/imperium_salamanders.json` | 1 / 25 | 12 / 191 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
-| `data/catalogues/imperium_space_marines.json` | 1 / 25 | 12 / 187 | 0 / 11 | 0 / 16 | 0 / 33 | 0 / 52 | 25 / 25 |
-| `data/catalogues/imperium_space_wolves.json` | 1 / 27 | 12 / 220 | 0 / 13 | 0 / 19 | 0 / 41 | 0 / 64 | 26 / 26 |
-| `data/catalogues/imperium_ultramarines.json` | 1 / 26 | 12 / 204 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 26 |
-| `data/catalogues/imperium_white_scars.json` | 1 / 25 | 12 / 191 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
+| `data/catalogues/imperium_iron_hands.json` | 1 / 25 | 12 / 204 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
+| `data/catalogues/imperium_raven_guard.json` | 1 / 25 | 12 / 203 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
+| `data/catalogues/imperium_salamanders.json` | 1 / 25 | 12 / 203 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
+| `data/catalogues/imperium_space_marines.json` | 1 / 25 | 12 / 199 | 0 / 11 | 0 / 16 | 0 / 33 | 0 / 52 | 25 / 25 |
+| `data/catalogues/imperium_space_wolves.json` | 1 / 29 | 12 / 232 | 0 / 13 | 0 / 19 | 0 / 41 | 0 / 64 | 26 / 26 |
+| `data/catalogues/imperium_ultramarines.json` | 1 / 26 | 12 / 219 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
+| `data/catalogues/imperium_white_scars.json` | 1 / 25 | 12 / 203 | 0 / 11 | 0 / 17 | 0 / 37 | 0 / 58 | 25 / 25 |
 | `data/catalogues/leagues_of_votann.json` | 0 / 3 | 0 / 35 | 0 / 3 | 0 / 10 | 0 / 34 | 0 / 51 | 9 / 9 |
 | `data/catalogues/necrons.json` | 0 / 5 | 0 / 83 | 0 / 2 | 0 / 12 | 0 / 38 | 0 / 63 | 16 / 16 |
-| `data/catalogues/orks.json` | 0 / 10 | 0 / 75 | 0 / 0 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 17 |
-| `data/catalogues/tau_empire.json` | 1 / 12 | 0 / 69 | 0 / 0 | 3 / 13 | 0 / 23 | 0 / 31 | 14 / 16 |
+| `data/catalogues/orks.json` | 0 / 10 | 0 / 76 | 0 / 0 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 16 |
+| `data/catalogues/tau_empire.json` | 1 / 12 | 0 / 71 | 0 / 0 | 3 / 13 | 0 / 23 | 0 / 31 | 14 / 14 |
 | `data/catalogues/tyranids.json` | 10 / 10 | 82 / 82 | 1 / 1 | 17 / 17 | 34 / 34 | 51 / 51 | 13 / 13 |

@@ -1,5 +1,5 @@
 {
-  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found). M166 (D-172): the Harridan, Hierophant and Sporocyst from the bases other editions gave them (Wahapedia's 10th and 9th edition pages, fetched on 2026-12-16) and a retailer's lead, for a spot-check.",
+  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found). M166 (D-172): the Harridan, Hierophant and Sporocyst from the bases other editions gave them (Wahapedia's 10th and 9th edition pages, fetched on 2026-12-16) and a retailer's lead, for a spot-check. M172 (D-179): the Space Marines' Land Raiders and Baal Predator from the Chaos kits' hulls (the same plastic hulls), the Astraeus and the Thunderhawk Gunship from retailers' figures (search summaries, for a spot-check); the Drop Pod and the Invader ATV have none (no footprint found: Wahapedia's 10th edition pages give \"Use model\", and a retailer's 200 mm length for the ATV comes with no width).",
   "kits": [
     {
       "kit": "Rhino (the plastic Rhino hull: Rhino, Chaos Rhino, Sororitas Rhino, Imperial Rhino, Anathema Psykana Rhino)",
@@ -124,6 +124,48 @@
       "spot_check": true,
       "profiles": [
         "Sporocyst"
+      ]
+    },
+    {
+      "kit": "Land Raider (the plastic Land Raider hull with its sponsons: Land Raider, Crusader, Redeemer)",
+      "length_mm": 165,
+      "width_mm": 152,
+      "source": "The Chaos Land Raider kit's footprint (the same plastic hull and sponsons: see that entry's sources), own decision (M172, D-179): the Crusader's and Redeemer's sponsons differ in their weapons, not found measured on their own.",
+      "spot_check": true,
+      "profiles": [
+        "Land Raider",
+        "Land Raider Crusader",
+        "Land Raider Redeemer"
+      ]
+    },
+    {
+      "kit": "Baal Predator (the plastic Rhino hull with a turret and sponsons)",
+      "length_mm": 116,
+      "width_mm": 97,
+      "source": "The Chaos Predator kit's footprint (the same Rhino/Predator chassis with turret and sponsons: see that entry's source), own decision (M172, D-179).",
+      "spot_check": true,
+      "profiles": [
+        "Baal Predator"
+      ]
+    },
+    {
+      "kit": "Astraeus (super-heavy grav tank)",
+      "length_mm": 292,
+      "width_mm": 203,
+      "source": "https://www.adeptusars.com/miniatures/astraeus-super-heavy-tank (a retailer: \"approximately 11.5 x 8 x 4 inches (LxWxH)\", varying with the turret's position); read through a web search summary on 2026-12-20 (M172, D-179), the page itself not fetched.",
+      "spot_check": true,
+      "profiles": [
+        "Astraeus"
+      ]
+    },
+    {
+      "kit": "Thunderhawk Gunship (Forge World resin)",
+      "length_mm": 480,
+      "width_mm": 440,
+      "source": "A kit listing on miniset.net (\"19 inches/480mm long and 17 inches/440mm wide\", the manufacturer not named; read through a web search summary on 2026-12-20, M172, D-179, the host not reachable from the session); a 2009 Tapatalk forum estimate of \"nearly 50cm long\" and a wingspan \"around 44cm\" agrees.",
+      "spot_check": true,
+      "profiles": [
+        "Thunderhawk Gunship"
       ]
     }
   ],

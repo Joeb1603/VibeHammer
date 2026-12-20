@@ -154,5 +154,30 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 195
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Nekrosor Ammentar",
+        "fixed": [
+          "Blade tail and whip coils",
+          "Enmitic disintegrators",
+          "Unmaker gauntlet"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -251,5 +251,67 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 100
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Big Mek",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Power Klaw",
+            "default": "Drilla",
+            "options": [
+              {
+                "name": "Drilla",
+                "weapons": [
+                  "Drilla"
+                ]
+              },
+              {
+                "name": "Power Klaw",
+                "weapons": [
+                  "Power Klaw"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Kustom Mega-blasta",
+            "default": "Kustom mega-blasta",
+            "options": [
+              {
+                "name": "Kustom mega-blasta",
+                "weapons": [
+                  "Kustom mega-blasta"
+                ]
+              },
+              {
+                "name": "Traktor Blasta",
+                "weapons": [
+                  "Traktor Blasta"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }
