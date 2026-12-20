@@ -1495,6 +1495,60 @@ TEST(D175_State, EveryNewFieldRoundTripsAndIsOmittedWhenUnset) {
     surging.flow.move = toward;
     EXPECT_EQ(Json(surging).at("flow").at("surges").at(0).at("objective").get<std::size_t>(), 2u);
     EXPECT_EQ(Json(surging).get<GameState>(), surging);
+    // Codex review (section 16): the consumed mortal-wound window (Catalytic Biofortification), the arrival and
+    // targeting prohibitions (Psychostatic Disruption, Formless Horror), the units a move passed over (Flying Horror)
+    // and a swap of abilities in effect (Soul Link), each omitted when unset and kept by a save when set.
+    PendingFeelNoPain fnp{};
+    fnp.unit = h.id;
+    fnp.mortal_wounds = 2;
+    GameState rolling = plain;
+    rolling.flow.feel_no_pain = fnp;
+    EXPECT_FALSE(Json(rolling).at("flow").at("feel_no_pain").contains("offered"));
+    fnp.offered = true;
+    UnitTurnFlags arrive{};
+    EXPECT_FALSE(Json(arrive).contains("cannot_arrive"));
+    arrive.cannot_arrive = true;
+    EXPECT_TRUE(Json(arrive).at("cannot_arrive").get<bool>());
+    EXPECT_EQ(Json(arrive).get<UnitTurnFlags>(), arrive);
+    UnitPhaseFlags target{};
+    EXPECT_FALSE(Json(target).contains("cannot_target"));
+    target.cannot_target = {t.id};
+    EXPECT_EQ(Json(target).at("cannot_target").size(), 1u);
+    EXPECT_EQ(Json(target).get<UnitPhaseFlags>(), target);
+    EndedMove ended{};
+    ended.unit = h.id;
+    ended.type = MoveType::Normal;
+    GameState ending = plain;
+    ending.flow.ended_move = ended;
+    EXPECT_FALSE(Json(ending).at("flow").at("ended_move").contains("moved_over"));
+    ended.moved_over = {t.id};
+    GameState held = plain;
+    held.flow.feel_no_pain = fnp;
+    held.flow.ended_move = ended;
+    held.units.front().turn_flags.cannot_arrive = true;
+    held.units.front().phase_flags.cannot_target = {t.id};
+    ArmyRulesState swapped = *held.army_rules;
+    EXPECT_FALSE(Json(swapped).contains("swaps"));
+    swapped.swaps.push_back(AbilitySwap{0, Side::A, h.id, h.models.front().id,
+                                        {RecordAttachment{1, Side::A, h.id, {h.models.front().id}}},
+                                        {RecordAttachment{2, Side::A, h.id, {h.models.front().id}}}});
+    swapped.next_unit = 40;
+    swapped.next_model = 400;
+    held.army_rules = swapped;
+    held.flow.phase_end_rules_waiting = true;
+    const Json hj = Json(held);
+    EXPECT_TRUE(hj.at("flow").at("feel_no_pain").at("offered").get<bool>());
+    EXPECT_EQ(hj.at("flow").at("ended_move").at("moved_over").size(), 1u);
+    EXPECT_EQ(hj.at("army_rules").at("swaps").size(), 1u);
+    EXPECT_EQ(hj.at("army_rules").at("next_unit").get<std::uint32_t>(), 40u);
+    EXPECT_EQ(hj.at("army_rules").at("next_model").get<std::uint32_t>(), 400u);
+    EXPECT_TRUE(hj.at("flow").at("phase_end_rules_waiting").get<bool>());
+    const GameState back = hj.get<GameState>();
+    EXPECT_EQ(back, held);
+    EXPECT_TRUE(back.units.front().turn_flags.cannot_arrive);
+    EXPECT_EQ(back.units.front().phase_flags.cannot_target, std::vector<UnitId>{t.id});
+    EXPECT_EQ(back.flow.ended_move->moved_over, std::vector<UnitId>{t.id});
+    EXPECT_EQ(back.army_rules->swaps, swapped.swaps);
     // The army rules' templates (built with the game: Split's model types) round-trip too.
     EXPECT_FALSE(gs.army_rules->model_templates.empty());
     EXPECT_EQ(Json(*gs.army_rules).get<ArmyRulesState>(), *gs.army_rules);
