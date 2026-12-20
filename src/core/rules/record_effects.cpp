@@ -2552,7 +2552,8 @@ std::vector<std::vector<std::string>> doctrine_extras(const GameState& state, Si
         if (a.side != side || a.record >= ar.records.size() || !ar.records[a.record].doctrines) continue;
         if (a.unit) {
             const Unit* u = find_unit_anywhere(state, *a.unit);
-            if (u == nullptr || is_destroyed(*u)) continue;
+            // Its source models still in the unit (as own_effect_holds): a leader's rule ends with the leader.
+            if (u == nullptr || is_destroyed(*u) || !any_source_in(*u, a)) continue;
         }
         const RuleRecord& r = ar.records[a.record];
         for (std::uint32_t ei = 0; ei < r.effects.size(); ++ei) {
