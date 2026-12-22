@@ -602,6 +602,7 @@ tools/package.ps1         Release build -> VibeHammer.zip for sending the game t
 src/core/                 wh40k_core: headless rules library
 src/tools/                wh40k_datasheet_check: the engine's verdict on datasheet files, for the coverage report
 src/client_2d/            wh40k_client_2d: raylib + Dear ImGui executable (hotseat play + replay viewer)
+  app.hpp, app_*.cpp      the window's App class (app.hpp) and its methods by area; main.cpp only starts it
   logic/                  wh40k_client_logic: the client's raylib-free code (GameSession, editors) (D-024)
 src/ai/                   wh40k_ai: the bot opponent, headless (D-054); wh40k_bot_arena exe (bot vs bot stats)
 tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest

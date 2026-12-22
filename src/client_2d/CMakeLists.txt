@@ -2,6 +2,16 @@
 
 add_executable(wh40k_client_2d
     main.cpp
+    app_board.cpp
+    app_builder.cpp
+    app_datasheets.cpp
+    app_deploy.cpp
+    app_frame.cpp
+    app_input.cpp
+    app_layout.cpp
+    app_panels.cpp
+    app_session.cpp
+    app_tooltips.cpp
     army_builder_screen.cpp
     board_view.cpp
     camera.cpp
