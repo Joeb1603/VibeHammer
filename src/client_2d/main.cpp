@@ -231,6 +231,11 @@ struct Measure {
     Vector2 grab_screen{0, 0};
 };
 
+// The fixed layout's windows (D-028): placed by the client, not the player.
+constexpr ImGuiWindowFlags kFixed = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
+                                    ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+                                    ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoBringToFrontOnFocus;
+
 class App {
 public:
     // M38 (D-055): `settings` are the saved ones (persist: written back when they change) or, in a scripted run,
@@ -2638,30 +2643,45 @@ private:
         }
     }
 
+    // The selected and highlighted units, the move in progress and the drag preview (draw_selection_and_moves's parts).
     void draw_selection_and_moves() {
         const core::GameState& gs = state();
         draw_attack_lines();  // D-159
-        auto outline = [&](core::UnitId id, Color colour) {
-            if (const core::Unit* u = gs.find_unit(id)) {
-                for (const core::Model& m : u->models) {
-                    if (m.base.shape != core::BaseShape::Round) {  // D-074 part 3: round the oval at its facing
-                        draw_base_outline(camera_, core::pose_of(m), 3.25f * ui_scale(), 2.5f * ui_scale(), colour);
-                        continue;
-                    }
-                    const float r = camera_.to_px(m.base.diameter_mm * 0.5f) + 3.0f * ui_scale();
-                    DrawRing(camera_.to_screen(m.position), r - ui_scale(), r + 1.5f * ui_scale(), 0.0f, 360.0f, 48,
-                             colour);
+        draw_highlights(gs);
+        draw_target_line(gs);
+        for (const core::UnitId id : board_.chosen_targets()) outline_unit(gs, id, Color{255, 90, 90, 255});
+        draw_chosen_models(gs);
+        draw_casualty_marks(gs);
+        draw_selection(gs);
+        draw_move_in_progress(gs);
+        draw_drag_preview(gs);
+    }
+
+    // A unit's models outlined in a colour.
+    void outline_unit(const core::GameState& gs, core::UnitId id, Color colour) {
+        if (const core::Unit* u = gs.find_unit(id)) {
+            for (const core::Model& m : u->models) {
+                if (m.base.shape != core::BaseShape::Round) {  // D-074 part 3: round the oval at its facing
+                    draw_base_outline(camera_, core::pose_of(m), 3.25f * ui_scale(), 2.5f * ui_scale(), colour);
+                    continue;
                 }
+                const float r = camera_.to_px(m.base.diameter_mm * 0.5f) + 3.0f * ui_scale();
+                DrawRing(camera_.to_screen(m.position), r - ui_scale(), r + 1.5f * ui_scale(), 0.0f, 360.0f, 48,
+                         colour);
             }
-        };
-        if (board_.actor() && !moving_unit()) outline(*board_.actor(), YELLOW);
+        }
+    }
+
+    // The acting unit, and the units a human's window or a hovered button offers.
+    void draw_highlights(const core::GameState& gs) {
+        if (board_.actor() && !moving_unit()) outline_unit(gs, *board_.actor(), YELLOW);
         // M96 (D-097): a human's window that follows no roll: the units its buttons offer, outlined in gold (the hovered
         // button's brighter), so "Termagants 2" can be found on the board.
         if (human_window_waiting()) {
             if (StratagemPicks* picks = panel_.stratagem_picks(*session_); picks != nullptr && picks->reaction_window()) {
                 const std::optional<core::UnitId> hovered = panel_.hovered_reaction_unit();
                 for (const ReactionChoice& c : picks->reactions(gs)) {
-                    outline(c.unit, hovered == c.unit ? Color{255, 215, 0, 255} : Color{255, 215, 0, 120});
+                    outline_unit(gs, c.unit, hovered == c.unit ? Color{255, 215, 0, 255} : Color{255, 215, 0, 120});
                 }
             }
         } else if (session_ && session_->pending() && !bot_deciding()) {
@@ -2669,17 +2689,20 @@ private:
             // M97 (D-099): an Explosives button hovered at the Shoot step: its unit in gold.
             if (const auto hovered = panel_.hovered_reaction_unit();
                 hovered && std::holds_alternative<core::decision::Shoot>(kind)) {
-                outline(*hovered, Color{255, 215, 0, 255});
+                outline_unit(gs, *hovered, Color{255, 215, 0, 255});
             }
             // M97 (D-099): the selection's button hovered: the enemy unit in gold, and the model with a gold ring.
             if (const auto& e = panel_.hovered_effect(); e && std::holds_alternative<core::decision::SelectModelAndEnemy>(kind)) {
-                outline(e->enemy, Color{255, 215, 0, 255});
+                outline_unit(gs, e->enemy, Color{255, 215, 0, 255});
                 if (const core::Model* m = core::find_model(gs, e->model)) {
                     draw_base_outline(camera_, core::pose_of(*m), 3.75f * ui_scale(), 3.5f * ui_scale(),
                                       Color{255, 215, 0, 255});
                 }
             }
         }
+    }
+
+    void draw_target_line(const core::GameState& gs) {
         // D-029: while picking a target, a line from the acting unit to the cursor.
         if (board_.picking_target() && board_.actor()) {
             if (const core::Unit* u = gs.find_unit(*board_.actor()); u != nullptr && !u->models.empty()) {
@@ -2700,7 +2723,10 @@ private:
                 }
             }
         }
-        for (const core::UnitId id : board_.chosen_targets()) outline(id, Color{255, 90, 90, 255});
+    }
+
+    // The model chosen at 15.05 / 15.06's selection, and the model chosen for removal.
+    void draw_chosen_models(const core::GameState& gs) {
         // D-100 (M98): the model chosen at 15.05 / 15.06's selection: filled and ringed in gold, outside the unit's
         // selection rings (D-042's red ring and cross mean removal).
         if (const auto chosen = board_.effect_model()) {
@@ -2729,6 +2755,9 @@ private:
                            3.0f * ui_scale(), Color{255, 90, 90, 230});
             }
         }
+    }
+
+    void draw_casualty_marks(const core::GameState& gs) {
         // D-051: what the casualty picks so far do: a red ring and cross for a model that dies, an orange ring
         // for one that only loses wounds, with the wounds lost beside it.
         if (const CasualtyPicks* picks = board_.casualty_picks()) {
@@ -2773,23 +2802,27 @@ private:
                 DrawText(text.c_str(), tx, ty, size, colour);
             }
         }
-        // Selection.
-        if (selected_unit_) {
-            if (const core::Unit* u = gs.find_unit(*selected_unit_)) {
-                for (const core::Model& m : u->models) {
-                    const bool chosen = selected_model_ == m.id;
-                    if (m.base.shape != core::BaseShape::Round) {  // D-074 part 3: at its facing
-                        draw_base_outline(camera_, core::pose_of(m), 3.0f, 1.0f, chosen ? YELLOW : WHITE);
-                        if (chosen) draw_base_outline(camera_, core::pose_of(m), 5.0f, 1.0f, YELLOW);
-                        continue;
-                    }
-                    const float r = camera_.to_px(m.base.diameter_mm * 0.5f) + 3.0f;
-                    DrawCircleLinesV(camera_.to_screen(m.position), r, chosen ? YELLOW : WHITE);
-                    if (chosen) DrawCircleLinesV(camera_.to_screen(m.position), r + 2.0f, YELLOW);
+    }
+
+    void draw_selection(const core::GameState& gs) {
+        if (!selected_unit_) return;
+        if (const core::Unit* u = gs.find_unit(*selected_unit_)) {
+            for (const core::Model& m : u->models) {
+                const bool chosen = selected_model_ == m.id;
+                if (m.base.shape != core::BaseShape::Round) {  // D-074 part 3: at its facing
+                    draw_base_outline(camera_, core::pose_of(m), 3.0f, 1.0f, chosen ? YELLOW : WHITE);
+                    if (chosen) draw_base_outline(camera_, core::pose_of(m), 5.0f, 1.0f, YELLOW);
+                    continue;
                 }
+                const float r = camera_.to_px(m.base.diameter_mm * 0.5f) + 3.0f;
+                DrawCircleLinesV(camera_.to_screen(m.position), r, chosen ? YELLOW : WHITE);
+                if (chosen) DrawCircleLinesV(camera_.to_screen(m.position), r + 2.0f, YELLOW);
             }
         }
-        // The move in progress: ghost markers at the start positions and the proposed paths.
+    }
+
+    // The move in progress (ghost markers at the start positions and the proposed paths) and the unit's handle.
+    void draw_move_in_progress(const core::GameState& gs) {
         if (const core::Unit* u = gs.flow.move ? gs.find_unit(gs.flow.move->unit) : nullptr) {  // M76 audit: checked
             for (const core::Model& m : u->models) {
                 const std::vector<core::Position> path = model_path(gs, m.id);
@@ -2814,68 +2847,70 @@ private:
             DrawPoly(h, 4, kHandlePx * ui_scale(), 45.0f, Color{255, 220, 80, 230});
             DrawPolyLines(h, 4, kHandlePx * ui_scale(), 45.0f, BLACK);
         }
-        // The drag preview and the live ruler.
-        if (drag_) {
-            const Vector2 cursor = camera_.to_screen(drag_->current);
-            const Vector2 dropped = camera_.to_screen(drag_->drop);
-            // D-052: a red ghost when the fix found no spot for a refused drop.
-            const Color ghost = drag_->refused ? Color{230, 60, 60, 110} : Color{255, 255, 255, 70};
-            if (drag_->whole_unit) {
-                const float dx = drag_->drop.x - drag_->grab.x;
-                const float dy = drag_->drop.y - drag_->grab.y;
-                const core::Unit* u = gs.find_unit(drag_->unit);
-                std::optional<Ruler> worst;
-                for (const core::Model& m : u != nullptr ? u->models : std::vector<core::Model>{}) {  // M76 audit
-                    const core::Position to{m.position.x + dx, m.position.y + dy, 0.0f};
-                    draw_path_to(gs, m, camera_.to_screen(to), Color{255, 255, 255, 160});
-                    fill_base(camera_, core::BasePose{to, m.base, m.facing_deg}, Color{255, 255, 255, 60});
-                    const auto r = ruler(gs, m.id, to);
-                    if (r && (!worst || r->moved_mm > worst->moved_mm)) worst = r;
-                }
-                draw_ruler(cursor, worst);
-            } else {
-                const core::Model* m = nullptr;
-                if (const core::Unit* u = gs.find_unit(drag_->unit)) {  // M76 audit: checked
-                    for (const core::Model& x : u->models) {
-                        if (x.id == drag_->model) m = &x;
-                    }
-                }
-                if (m != nullptr) {
-                    // D-075: the model keeps its grab offset; the raw drop (before a fix) is there, not at the cursor.
-                    const core::Position target = drag_drop(drag_->model_at_grab, drag_->grab, drag_->current);
-                    const Vector2 aimed = camera_.to_screen(target);
-                    draw_path_to(gs, *m, dropped, YELLOW);
-                    const core::BasePose ghost_pose{drag_->drop, m->base, drag_->can_turn ? drag_->facing : 0.0f};
-                    if (drag_->turned()) {
-                        // D-074 part 3 (03.01): the turn preview: the area the turn sweeps where it is made (at the
-                        // line's start, or at its end when only move-then-turn is accepted), and the footprint at the
-                        // new facing.
-                        const TurnedDrop how = turned_drop(gs, m->id, drag_->drop, drag_->facing);
-                        const core::Position pivot = how.how == TurnedDrop::How::MoveThenTurn ? drag_->drop : m->position;
-                        draw_world_loop(camera_,
-                                        turn_swept_outline(m->base, pivot, drag_->start_facing, drag_->facing),
-                                        1.5f * ui_scale(), Color{255, 220, 80, 150});
-                        draw_base_outline(camera_, core::BasePose{pivot, m->base, drag_->start_facing}, 0.0f, 1.0f,
-                                          Color{255, 255, 255, 90});
-                    }
-                    fill_base(camera_, ghost_pose, ghost);
-                    if (drag_->can_turn) draw_base_outline(camera_, ghost_pose, 0.0f, 1.5f * ui_scale(), YELLOW);
-                    draw_ruler(cursor, ruler(gs, m->id, drag_->drop,
-                                             drag_->can_turn ? std::optional<float>(drag_->facing) : std::nullopt));
-                    if (drag_->can_turn) draw_turn_hint(cursor);  // D-181 (item 19)
-                    if (drag_->fixed) {
-                        draw_base_outline(camera_, core::BasePose{target, m->base, ghost_pose.facing_deg}, 0.0f, 1.0f,
-                                          kFixCue);
-                        DrawLineEx(aimed, dropped, 1.5f * ui_scale(), kFixCue);
-                        DrawCircleLinesV(aimed, 4.0f * ui_scale(), kFixCue);
-                    }
+    }
+
+    // The drag preview and the live ruler.
+    void draw_drag_preview(const core::GameState& gs) {
+        if (!drag_) return;
+        const Vector2 cursor = camera_.to_screen(drag_->current);
+        const Vector2 dropped = camera_.to_screen(drag_->drop);
+        // D-052: a red ghost when the fix found no spot for a refused drop.
+        const Color ghost = drag_->refused ? Color{230, 60, 60, 110} : Color{255, 255, 255, 70};
+        if (drag_->whole_unit) {
+            const float dx = drag_->drop.x - drag_->grab.x;
+            const float dy = drag_->drop.y - drag_->grab.y;
+            const core::Unit* u = gs.find_unit(drag_->unit);
+            std::optional<Ruler> worst;
+            for (const core::Model& m : u != nullptr ? u->models : std::vector<core::Model>{}) {  // M76 audit
+                const core::Position to{m.position.x + dx, m.position.y + dy, 0.0f};
+                draw_path_to(gs, m, camera_.to_screen(to), Color{255, 255, 255, 160});
+                fill_base(camera_, core::BasePose{to, m.base, m.facing_deg}, Color{255, 255, 255, 60});
+                const auto r = ruler(gs, m.id, to);
+                if (r && (!worst || r->moved_mm > worst->moved_mm)) worst = r;
+            }
+            draw_ruler(cursor, worst);
+        } else {
+            const core::Model* m = nullptr;
+            if (const core::Unit* u = gs.find_unit(drag_->unit)) {  // M76 audit: checked
+                for (const core::Model& x : u->models) {
+                    if (x.id == drag_->model) m = &x;
                 }
             }
-            // D-052: the cursor and where the fixed drop will go (the whole unit's handle).
-            if (drag_->fixed && drag_->whole_unit) {
-                DrawLineEx(cursor, dropped, 1.5f * ui_scale(), kFixCue);
-                DrawCircleLinesV(cursor, 4.0f * ui_scale(), kFixCue);
+            if (m != nullptr) {
+                // D-075: the model keeps its grab offset; the raw drop (before a fix) is there, not at the cursor.
+                const core::Position target = drag_drop(drag_->model_at_grab, drag_->grab, drag_->current);
+                const Vector2 aimed = camera_.to_screen(target);
+                draw_path_to(gs, *m, dropped, YELLOW);
+                const core::BasePose ghost_pose{drag_->drop, m->base, drag_->can_turn ? drag_->facing : 0.0f};
+                if (drag_->turned()) {
+                    // D-074 part 3 (03.01): the turn preview: the area the turn sweeps where it is made (at the
+                    // line's start, or at its end when only move-then-turn is accepted), and the footprint at the
+                    // new facing.
+                    const TurnedDrop how = turned_drop(gs, m->id, drag_->drop, drag_->facing);
+                    const core::Position pivot = how.how == TurnedDrop::How::MoveThenTurn ? drag_->drop : m->position;
+                    draw_world_loop(camera_,
+                                    turn_swept_outline(m->base, pivot, drag_->start_facing, drag_->facing),
+                                    1.5f * ui_scale(), Color{255, 220, 80, 150});
+                    draw_base_outline(camera_, core::BasePose{pivot, m->base, drag_->start_facing}, 0.0f, 1.0f,
+                                      Color{255, 255, 255, 90});
+                }
+                fill_base(camera_, ghost_pose, ghost);
+                if (drag_->can_turn) draw_base_outline(camera_, ghost_pose, 0.0f, 1.5f * ui_scale(), YELLOW);
+                draw_ruler(cursor, ruler(gs, m->id, drag_->drop,
+                                         drag_->can_turn ? std::optional<float>(drag_->facing) : std::nullopt));
+                if (drag_->can_turn) draw_turn_hint(cursor);  // D-181 (item 19)
+                if (drag_->fixed) {
+                    draw_base_outline(camera_, core::BasePose{target, m->base, ghost_pose.facing_deg}, 0.0f, 1.0f,
+                                      kFixCue);
+                    DrawLineEx(aimed, dropped, 1.5f * ui_scale(), kFixCue);
+                    DrawCircleLinesV(aimed, 4.0f * ui_scale(), kFixCue);
+                }
             }
+        }
+        // D-052: the cursor and where the fixed drop will go (the whole unit's handle).
+        if (drag_->fixed && drag_->whole_unit) {
+            DrawLineEx(cursor, dropped, 1.5f * ui_scale(), kFixCue);
+            DrawCircleLinesV(cursor, 4.0f * ui_scale(), kFixCue);
         }
     }
 
@@ -2958,91 +2993,9 @@ private:
         const float w = static_cast<float>(GetScreenWidth());
         const float h = static_cast<float>(GetScreenHeight());
         if (has_view()) draw_unit_menu();
-        constexpr ImGuiWindowFlags kFixed = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-                                            ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
-                                            ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoBringToFrontOnFocus;
         if (has_view()) {
-            const ImGuiStyle& style = ImGui::GetStyle();
-            const float bar = ImGui::GetFrameHeightWithSpacing() * 2.0f + style.WindowPadding.y * 2.0f;
-            if (bar != bar_height_) {
-                bar_height_ = bar;
-                fit_pending_ = true;
-            }
-            ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
-            ImGui::SetNextWindowSize(ImVec2(w - panel_width(), bar_height_));
-            ImGui::Begin("##phasebar", nullptr, kFixed | ImGuiWindowFlags_NoScrollbar);
-            draw_phase_bar();
-            ImGui::End();
-
-            // D-030: the action bar under the phase bar. A fixed height (long content goes in popups and
-            // tooltips) so the board never refits while a decision is made. M70: four rows (three and a half
-            // before), measured to hold the casualty decision at the default window size: the 1.25x headline, a
-            // three-line hint and the "Damage left to allocate" box.
-            const float action = ImGui::GetFrameHeightWithSpacing() * 4.0f + style.WindowPadding.y * 2.0f;
-            if (action != action_height_) {
-                action_height_ = action;
-                fit_pending_ = true;
-            }
-            ImGui::SetNextWindowPos(ImVec2(0.0f, bar_height_));
-            const bool grows = mode_ == Mode::Play && board_.custom_editor();
-            ImGuiWindowFlags action_flags = kFixed;
-            if (grows) {
-                // D-031, D-032: a custom shot or fight may need more rows; the bar then overlays the board's top
-                // instead of resizing it, so the board doesn't refit.
-                ImGui::SetNextWindowSizeConstraints(ImVec2(w - panel_width(), action_height_),
-                                                    ImVec2(w - panel_width(), h * 0.45f));
-                action_flags |= ImGuiWindowFlags_AlwaysAutoResize;
-            } else {
-                ImGui::SetNextWindowSize(ImVec2(w - panel_width(), action_height_));
-            }
-            // D-030: outlined and tinted in the colour of the side that must act now (01.03), so it is
-            // obvious whose input the game is waiting for.
-            ImVec4 bg(0.13f, 0.14f, 0.17f, 1.0f);
-            // While dice show, the side rolling them (so the bar matches the pop-up, D-033).
-            std::optional<core::Side> acting;
-            if (mode_ == Mode::Play) {
-                if (const DiceCard* card = dice_.current()) {
-                    acting = card->roller;
-                } else if (state().pending) {
-                    acting = state().pending->side;  // D-095: a pre-roll card's roller is the pending side
-                }
-            }
-            const bool deciding = acting.has_value();
-            if (deciding) {
-                const ImVec4 c = to_imvec(side_color(*acting));
-                constexpr float kTint = 0.22f;
-                bg = ImVec4(bg.x + (c.x - bg.x) * kTint, bg.y + (c.y - bg.y) * kTint, bg.z + (c.z - bg.z) * kTint, 1.0f);
-                ImGui::PushStyleColor(ImGuiCol_Border, c);
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f * ui_scale());
-            }
-            ImGui::PushStyleColor(ImGuiCol_WindowBg, bg);
-            ImGui::Begin("##actionbar", nullptr, action_flags);
-            ImGui::PopStyleColor();
-            if (deciding) {
-                ImGui::PopStyleVar();
-                ImGui::PopStyleColor();
-            }
-            if (mode_ == Mode::Play) {
-                if (watching()) draw_watch_bar();  // M45: always there in bot vs bot
-                if (const DiceCard* card = dice_.current()) {
-                    // D-033: the next decision waits for the dice pop-ups. D-096: the last card may carry a window.
-                    draw_rolling(*card, card_has_window(*card)
-                                            ? "Keep the roll, or pick a die and use Command Re-roll, in the pop-up."
-                                            : nullptr);
-                } else if (const std::optional<DiceCard> prompt = roll_prompt_card()) {
-                    draw_rolling(*prompt);  // D-095: the roll waits for the Roll button on its card
-                } else if (const std::optional<DiceCard> before = window_prompt_card()) {
-                    draw_rolling(*before, "Roll, or use Insane Bravery, in the pop-up.");  // D-096
-                } else if (bot_deciding()) {
-                    draw_bot_thinking();  // D-054
-                } else {
-                    draw_decision();
-                }
-            } else {
-                draw_replay_controls();
-            }
-            action_drawn_height_ = ImGui::GetWindowHeight();
-            ImGui::End();
+            draw_phase_window(w);
+            draw_action_window(w, h);
             if (!reasons_.empty()) draw_reasons(w - panel_width());
         }
         ImGui::SetNextWindowPos(ImVec2(w - panel_width(), 0.0f));
@@ -3059,6 +3012,124 @@ private:
             const Vector2 b = camera_.to_screen(state().battlefield.width_mm, state().battlefield.depth_mm);
             dice_.set_board(Rectangle{std::min(a.x, b.x), std::min(a.y, b.y), std::abs(b.x - a.x), std::abs(b.y - a.y)});
         }
+        set_up_hover();
+        // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
+        // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
+        const bool asking = leaving_.has_value();
+        draw_dice_popups(asking);
+        draw_window_prompts(asking);
+        draw_twin_linked_popup(asking);
+        if (mode_ == Mode::Play && !asking) {
+            draw_end_warning();  // D-038
+            draw_victory();
+            if (!dice_.active() && round_summary_) {
+                draw_round_summary();  // D-181 (item 9): before the next round's first notice
+            } else if (!dice_.active()) {
+                draw_phase_notice();  // D-181 (item 5): after the last card of the phase before
+            }
+        }
+        draw_leave_warning();  // D-183: from a replay too, while a game waits behind it
+    }
+
+    void draw_phase_window(float w) {
+        const ImGuiStyle& style = ImGui::GetStyle();
+        const float bar = ImGui::GetFrameHeightWithSpacing() * 2.0f + style.WindowPadding.y * 2.0f;
+        if (bar != bar_height_) {
+            bar_height_ = bar;
+            fit_pending_ = true;
+        }
+        ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
+        ImGui::SetNextWindowSize(ImVec2(w - panel_width(), bar_height_));
+        ImGui::Begin("##phasebar", nullptr, kFixed | ImGuiWindowFlags_NoScrollbar);
+        draw_phase_bar();
+        ImGui::End();
+    }
+
+    // D-030: the action bar under the phase bar.
+    void draw_action_window(float w, float h) {
+        const ImGuiStyle& style = ImGui::GetStyle();
+        // D-030: the action bar under the phase bar. A fixed height (long content goes in popups and
+        // tooltips) so the board never refits while a decision is made. M70: four rows (three and a half
+        // before), measured to hold the casualty decision at the default window size: the 1.25x headline, a
+        // three-line hint and the "Damage left to allocate" box.
+        const float action = ImGui::GetFrameHeightWithSpacing() * 4.0f + style.WindowPadding.y * 2.0f;
+        if (action != action_height_) {
+            action_height_ = action;
+            fit_pending_ = true;
+        }
+        ImGui::SetNextWindowPos(ImVec2(0.0f, bar_height_));
+        const bool grows = mode_ == Mode::Play && board_.custom_editor();
+        ImGuiWindowFlags action_flags = kFixed;
+        if (grows) {
+            // D-031, D-032: a custom shot or fight may need more rows; the bar then overlays the board's top
+            // instead of resizing it, so the board doesn't refit.
+            ImGui::SetNextWindowSizeConstraints(ImVec2(w - panel_width(), action_height_),
+                                                ImVec2(w - panel_width(), h * 0.45f));
+            action_flags |= ImGuiWindowFlags_AlwaysAutoResize;
+        } else {
+            ImGui::SetNextWindowSize(ImVec2(w - panel_width(), action_height_));
+        }
+        // D-030: outlined and tinted in the colour of the side that must act now (01.03), so it is
+        // obvious whose input the game is waiting for.
+        ImVec4 bg(0.13f, 0.14f, 0.17f, 1.0f);
+        const std::optional<core::Side> acting = action_side();
+        const bool deciding = acting.has_value();
+        if (deciding) {
+            const ImVec4 c = to_imvec(side_color(*acting));
+            constexpr float kTint = 0.22f;
+            bg = ImVec4(bg.x + (c.x - bg.x) * kTint, bg.y + (c.y - bg.y) * kTint, bg.z + (c.z - bg.z) * kTint, 1.0f);
+            ImGui::PushStyleColor(ImGuiCol_Border, c);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f * ui_scale());
+        }
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, bg);
+        ImGui::Begin("##actionbar", nullptr, action_flags);
+        ImGui::PopStyleColor();
+        if (deciding) {
+            ImGui::PopStyleVar();
+            ImGui::PopStyleColor();
+        }
+        draw_action_content();
+        action_drawn_height_ = ImGui::GetWindowHeight();
+        ImGui::End();
+    }
+
+    // The side that must act now: while dice show, the side rolling them (so the bar matches the pop-up, D-033).
+    std::optional<core::Side> action_side() const {
+        std::optional<core::Side> acting;
+        if (mode_ == Mode::Play) {
+            if (const DiceCard* card = dice_.current()) {
+                acting = card->roller;
+            } else if (state().pending) {
+                acting = state().pending->side;  // D-095: a pre-roll card's roller is the pending side
+            }
+        }
+        return acting;
+    }
+
+    // The action bar's content: the dice, the bot, the decision or the replay controls.
+    void draw_action_content() {
+        if (mode_ == Mode::Play) {
+            if (watching()) draw_watch_bar();  // M45: always there in bot vs bot
+            if (const DiceCard* card = dice_.current()) {
+                // D-033: the next decision waits for the dice pop-ups. D-096: the last card may carry a window.
+                draw_rolling(*card, card_has_window(*card)
+                                        ? "Keep the roll, or pick a die and use Command Re-roll, in the pop-up."
+                                        : nullptr);
+            } else if (const std::optional<DiceCard> prompt = roll_prompt_card()) {
+                draw_rolling(*prompt);  // D-095: the roll waits for the Roll button on its card
+            } else if (const std::optional<DiceCard> before = window_prompt_card()) {
+                draw_rolling(*before, "Roll, or use Insane Bravery, in the pop-up.");  // D-096
+            } else if (bot_deciding()) {
+                draw_bot_thinking();  // D-054
+            } else {
+                draw_decision();
+            }
+        } else {
+            draw_replay_controls();
+        }
+    }
+
+    void set_up_hover() {
         if (!hover_set_) {  // D-181 section 10: one-sentence summaries on hover
             auto hover = [this](std::string_view text) {
                 return session_ ? summaries_.for_name(state(), text) : std::string();
@@ -3067,9 +3138,10 @@ private:
             panel_.set_hover(hover);
             hover_set_ = true;
         }
-        // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
-        // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
-        const bool asking = leaving_.has_value();
+    }
+
+    // asking: "Leave this game?" is open (D-183), and holds back every other pop-up.
+    void draw_dice_popups(bool asking) {
         // D-033: the dice pop-up, over everything else.
         if (has_view() && mode_ == Mode::Play && !asking) {
             // D-096 (M95): the rolled card of a roll a human's window waits after carries the window's buttons.
@@ -3085,6 +3157,9 @@ private:
                 }
             }
         }
+    }
+
+    void draw_window_prompts(bool asking) {
         // D-096 (M95): a human's window. Before a roll (Insane Bravery), on the roll's face-down card; after a roll whose
         // card isn't showing, in the window's pop-up.
         if (has_view() && mode_ == Mode::Play && session_ && !end_warning_ && !asking && !bot_deciding()) {
@@ -3111,6 +3186,9 @@ private:
                 }
             }
         }
+    }
+
+    void draw_twin_linked_popup(bool asking) {
         // M61 (D-072): the [TWIN-LINKED] re-roll pop-up, once the dice have been shown, for a human's decision.
         if (has_view() && mode_ == Mode::Play && session_ && !dice_.active() && !bot_deciding() && !end_warning_ && !asking) {
             if (RerollPicks* picks = panel_.reroll_picks(*session_)) {
@@ -3119,16 +3197,6 @@ private:
                 if (const auto chosen = draw_reroll_popup(board_area(), ui_scale(), state(), *picks)) submit(*chosen);
             }
         }
-        if (mode_ == Mode::Play && !asking) {
-            draw_end_warning();  // D-038
-            draw_victory();
-            if (!dice_.active() && round_summary_) {
-                draw_round_summary();  // D-181 (item 9): before the next round's first notice
-            } else if (!dice_.active()) {
-                draw_phase_notice();  // D-181 (item 5): after the last card of the phase before
-            }
-        }
-        draw_leave_warning();  // D-183: from a replay too, while a game waits behind it
     }
 
     static ImVec4 to_imvec(Color c, float alpha = 1.0f) {
@@ -3356,8 +3424,19 @@ private:
         if (!status_.empty()) ImGui::TextWrapped("%s", status_.c_str());
     }
 
+    // The sidebar's game information: the mission, the units, and the display and play options.
     void draw_game_info() {
         const core::GameState& s = state();
+        draw_mission_info(s);
+        draw_points_and_terrain(s);
+        draw_unit_list(s);
+        draw_bot_pause();
+        draw_play_options();
+        draw_view_controls();
+    }
+
+    // The deployment map, VP, secured objectives and the rules that secure objectives or allow a surge move.
+    void draw_mission_info(const core::GameState& s) {
         if (const std::optional<std::string> dep = deployment_text(s)) {  // M118 (D-120): the deployment map
             ImGui::TextWrapped("%s", dep->c_str());
             ImGui::SetItemTooltip("D-120: the deployment map's zones are drawn in each side's colour, the dashed line "
@@ -3405,6 +3484,9 @@ private:
                 ImGui::EndTooltip();
             }
         }
+    }
+
+    void draw_points_and_terrain(const core::GameState& s) {
         if (const std::optional<std::string> points = points_destroyed_text(s)) {  // D-076 (M67): the running totals
             ImGui::TextUnformatted(points->c_str());
             ImGui::SetItemTooltip("D-076: unless a side is wiped out, the side that has destroyed more points wins "
@@ -3426,6 +3508,10 @@ private:
             ImGui::PopStyleColor();
             ImGui::Spacing();
         }
+    }
+
+    // The units on the battlefield, not set up yet, in strategic reserves and embarked.
+    void draw_unit_list(const core::GameState& s) {
         // D-081: the units set up so far (in id order, as before; a unit that couldn't be set up is among them, with no
         // models).
         for (const core::Unit& u : s.units) {
@@ -3472,6 +3558,9 @@ private:
                 }
             }
         }
+    }
+
+    void draw_bot_pause() {
         if (mode_ == Mode::Play && (bot_sides_[0] || bot_sides_[1])) {  // M48 (D-059): the bot block, near the top
             ImGui::Spacing();
             bool paused = watch_.paused();
@@ -3481,6 +3570,10 @@ private:
                                   "the board skips the wait). Step (in the bar above the board, key N) still does "
                                   "one action. Not kept between games.");
         }
+    }
+
+    // The rings shown on the board and the play options (the dice pop-ups, stratagems, automatic answers).
+    void draw_play_options() {
         ImGui::Spacing();
         ImGui::TextDisabled("Rings, shown when relevant (hover for details):");
         overlay_toggle(RingKind::MoveRange, &overlays_.move_range);
@@ -3524,6 +3617,10 @@ private:
                               kDefaultCasualtyOrderText);
         ImGui::Checkbox("Warn before ending shooting with shots left", &settings_.warn_end_shooting);
         ImGui::SetItemTooltip("Ask before ending the Shooting phase while a unit still has a target it can shoot.");
+    }
+
+    // Fit board, the UI scale and the controls' reminder.
+    void draw_view_controls() {
         ImGui::Spacing();
         if (ImGui::Button("Fit board")) fit_pending_ = true;
         ImGui::SameLine();
