@@ -6,6 +6,10 @@
 namespace wh40k::client::app {
 
 void App::frame() {
+    // D-184: plain_text names "unit 11" and "model 58" as the board names them, from the game shown and its start
+    // (read as each text is named: a game can be loaded or replaced during the frame).
+    const PlayerNames names([this]() -> const core::GameState* { return has_view() ? &state() : nullptr; },
+                            [this]() -> const core::GameState* { return shown_start(); });
     if (menu_requested_) {  // M38: asked for while the last frame was drawn
         menu_requested_ = false;
         open_menu();
@@ -121,6 +125,12 @@ void App::frame() {
 bool App::has_view() const {
     if (mode_ == Mode::Menu || mode_ == Mode::Builder) return false;
     return mode_ == Mode::Play ? session_.has_value() : timeline_.size() > 0;
+}
+
+const core::GameState* App::shown_start() const {
+    if (!has_view()) return nullptr;
+    if (mode_ == Mode::Play) return &session_->initial();
+    return &timeline_.frame(0).state;
 }
 
 const core::GameState& App::state() const {
