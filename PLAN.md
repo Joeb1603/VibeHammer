@@ -1184,6 +1184,19 @@ Tyranids rosters at Strike Force on the mission pack (400 games each), and kept 
 (D-182's table; the coordinator's rule: measurably more wins, not noticeably slower); the identity set unchanged; the
 mission-pack bot-game replay (M134) pinned with `wh40k::test::without_d182`; the full `ctest` green.
 
+### Speed-up: undo and the bot's slow decisions (D-184)
+
+From the code review of 2026-12-22 (undo replayed the whole game, about 1 s late in a 2,000-point game; the bot's
+slowest decision 12.6 s) and the user's ask the same day to do the bigger fixes. Outside batch 4.3: client logic, core
+queries and `core::Match::rewind` only; no rule, action, event, state field or file format changes.
+
+**Scope.** Undo rewinds from a checkpoint the session keeps every 32 steps; the army-rule queries skip work whose answer
+can't matter (objective control's range first, a conditional grant read once per unit, an aura's conditional source
+after its range, effects with no block of interest not read). M182's chooser budget stays M182's.
+
+**Done when:** every undo gives the game a rebuild from the initial state gives (`D184_Undo`); the bot's decisions
+identical before and after (the identity set and army-rules runs, D-184 section 4); the full `ctest` green.
+
 ---
 
 ## Later (post-V1, rough order)
