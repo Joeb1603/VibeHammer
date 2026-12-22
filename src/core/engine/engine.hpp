@@ -172,8 +172,10 @@ struct WindowInfo {
 // The player whose turn it is (07.02). Meaningful once the game has started.
 [[nodiscard]] Side turn_side(const GameState& state);
 
-// What the engine would wait for in this state; after every apply_action this equals
-// state.pending (an invariant the tests check).
+// What the engine would wait for in this state, from the state alone; after an apply_action this equals state.pending
+// (an invariant the tests check) but for three decisions, whose answer it doesn't work out: a triggered rule's step
+// (FlowState::rule_running, D-150), a roll-off (FlowState::roll_off, D-128) and a redeploy (Stage::Redeploy, D-152).
+// The game always reads state.pending; only tests that build a state by hand call this.
 [[nodiscard]] std::optional<PendingDecision> compute_decision(const GameState& state);
 
 }  // namespace wh40k::core

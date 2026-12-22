@@ -156,6 +156,7 @@ void check_secondary_data(const GameState& state, std::string_view where) {
     if (s.deck.empty()) fail(dwhere, "the secondary deck has cards");
     GameState scratch = state;
     scratch.mission->cards.clear();
+    scratch.mission->selections_due.clear();  // D-183: they index the game's own cards, checked with those (M122)
     for (std::size_t i = 0; i < s.deck.size(); ++i) {
         const SecondaryCard& c = s.deck[i];
         const std::string cwhere = dwhere + ".deck[" + std::to_string(i) + "]";

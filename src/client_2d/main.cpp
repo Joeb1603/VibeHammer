@@ -290,6 +290,7 @@ public:
                 status_ = "New game: " + initial.scenario_name + ", seed " + std::to_string(settings_.seed) + ". " +
                           players_text();
                 auto_actions_as_group();  // D-036
+                kept_steps_ = session_->history();  // D-183: nothing played yet
                 return;
             }
             const fs::path scenario = scenario_path();
@@ -299,6 +300,7 @@ public:
             status_ = "New game: " + scenario_info(scenario).name + ", seed " + std::to_string(settings_.seed) + ". " +
                       players_text();
             auto_actions_as_group();  // D-036
+            kept_steps_ = session_->history();  // D-183: nothing played yet
         } catch (const std::exception& e) {
             status_ = std::string("Could not load the scenario: ") + e.what();
         }
@@ -428,6 +430,8 @@ public:
         undo_groups_.clear();
         victory_pending_ = false;
         end_warning_.reset();
+        leaving_.reset();
+        kept_steps_.clear();
         menu_.clear();
         board_ = BoardInteraction();
         board_key_.reset();
@@ -471,6 +475,8 @@ public:
 
     void start_session(GameSession session) {
         session_.emplace(std::move(session));
+        kept_steps_ = session_->history();  // D-183: a loaded game is as its file
+        leaving_.reset();
         mode_ = Mode::Play;
         panel_.reset();  // the editors belong to the old session
         ++generation_;
@@ -631,6 +637,7 @@ public:
         if (!session_) return;
         try {
             save_game_file(save_path_, *session_, SavePlayers{bot_sides_});  // M39: and its players
+            kept_steps_ = session_->history();  // D-183
             status_ = std::string("Saved to ") + save_path_;
         } catch (const std::exception& e) {
             status_ = std::string("Could not save: ") + e.what();
@@ -978,7 +985,7 @@ private:
             in.bot_sides = bot_sides_;
             // D-181 (items 5, 9): the phase notice and the round summary hold the bot too.
             in.popup_open = dice_.active() || end_warning_.has_value() || phase_notice_.has_value() ||
-                            round_summary_.has_value();
+                            round_summary_.has_value() || leaving_.has_value();
             in.paused = watch_.paused();
             in.step_once = watch_.step_requested();
             std::optional<ai::BotChoice> c = driver_.tick(GetTime(), in);
@@ -3060,14 +3067,17 @@ private:
             panel_.set_hover(hover);
             hover_set_ = true;
         }
+        // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
+        // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
+        const bool asking = leaving_.has_value();
         // D-033: the dice pop-up, over everything else.
-        if (has_view() && mode_ == Mode::Play) {
+        if (has_view() && mode_ == Mode::Play && !asking) {
             // D-096 (M95): the rolled card of a roll a human's window waits after carries the window's buttons.
             StratagemPicks* picks = card_window_picks();
             if (const auto answer = dice_.draw(board_area(), ui_scale(), bot_dice_pace(), picks)) submit_window_answer(*answer);
         }
         // D-095 (M94): a human's roll before it is made: its card face down, with the Roll button.
-        if (has_view() && !end_warning_) {
+        if (has_view() && !end_warning_ && !asking) {
             if (const std::optional<DiceCard> prompt = roll_prompt_card()) {
                 if (dice_.draw_prompt(board_area(), ui_scale(), *prompt)) {
                     const auto& d = std::get<core::decision::RollDice>(session_->pending()->kind);
@@ -3077,7 +3087,7 @@ private:
         }
         // D-096 (M95): a human's window. Before a roll (Insane Bravery), on the roll's face-down card; after a roll whose
         // card isn't showing, in the window's pop-up.
-        if (has_view() && mode_ == Mode::Play && session_ && !end_warning_ && !bot_deciding()) {
+        if (has_view() && mode_ == Mode::Play && session_ && !end_warning_ && !asking && !bot_deciding()) {
             if (const std::optional<DiceCard> before = window_prompt_card()) {
                 if (StratagemPicks* picks = panel_.stratagem_picks(*session_)) {
                     const WindowPromptChoice choice = dice_.draw_window_prompt(board_area(), ui_scale(), *before, *picks);
@@ -3102,14 +3112,14 @@ private:
             }
         }
         // M61 (D-072): the [TWIN-LINKED] re-roll pop-up, once the dice have been shown, for a human's decision.
-        if (has_view() && mode_ == Mode::Play && session_ && !dice_.active() && !bot_deciding() && !end_warning_) {
+        if (has_view() && mode_ == Mode::Play && session_ && !dice_.active() && !bot_deciding() && !end_warning_ && !asking) {
             if (RerollPicks* picks = panel_.reroll_picks(*session_)) {
                 for (const std::size_t i : cli_dice_picks_) picks->toggle(i);  // --pick-dice: once, as clicks
                 cli_dice_picks_.clear();
                 if (const auto chosen = draw_reroll_popup(board_area(), ui_scale(), state(), *picks)) submit(*chosen);
             }
         }
-        if (mode_ == Mode::Play) {
+        if (mode_ == Mode::Play && !asking) {
             draw_end_warning();  // D-038
             draw_victory();
             if (!dice_.active() && round_summary_) {
@@ -3118,6 +3128,7 @@ private:
                 draw_phase_notice();  // D-181 (item 5): after the last card of the phase before
             }
         }
+        draw_leave_warning();  // D-183: from a replay too, while a game waits behind it
     }
 
     static ImVec4 to_imvec(Color c, float alpha = 1.0f) {
@@ -3321,10 +3332,10 @@ private:
     }
 
     void draw_toolbar() {
-        if (ImGui::Button("Main menu")) menu_requested_ = true;  // M38: this game is discarded
-        ImGui::SetItemTooltip("Back to the start screen. This game is discarded: save it first (Files) to keep it.");
+        if (ImGui::Button("Main menu")) leave_game(Leave::MainMenu);  // M38: this game is discarded
+        ImGui::SetItemTooltip("Back to the start screen. Asks first if you have played since the game was last saved.");
         ImGui::SameLine();
-        if (ImGui::Button("New game")) new_game();
+        if (ImGui::Button("New game")) leave_game(Leave::NewGame);
         ImGui::SameLine();
         ImGui::SetNextItemWidth(ImGui::GetFontSize() * 8.0f);
         ImGui::InputScalar("seed", ImGuiDataType_U64, &settings_.seed);
@@ -3673,7 +3684,7 @@ private:
         ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.6f);
         ImGui::AlignTextToFramePadding();
         if (driver_.stopped()) {
-            ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.5f, 1.0f), "has stopped: it found no legal action");
+            ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.5f, 1.0f), "has stopped");
         } else {
             ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", watch_.paused() ? "is paused" : "is thinking...");
         }
@@ -3829,6 +3840,50 @@ private:
         ImGui::Checkbox("Warn me about this", &settings_.warn_end_shooting);
         if (close || !end_warning_) ImGui::CloseCurrentPopup();
         ImGui::EndPopup();
+    }
+
+    // D-183: "Main menu" and "New game" ask first when the game would lose play that isn't saved.
+    enum class Leave { MainMenu, NewGame };
+    void leave_game(Leave to) {
+        if (session_ && would_lose_play(*session_, kept_steps_)) {
+            leaving_ = to;
+            open_leave_warning_ = true;
+        } else {
+            leave_now(to);
+        }
+    }
+    void leave_now(Leave to) {
+        leaving_.reset();
+        if (to == Leave::MainMenu) menu_requested_ = true;
+        else new_game();
+    }
+
+    void draw_leave_warning() {
+        if (open_leave_warning_) {
+            ImGui::OpenPopup("Leave this game?");
+            open_leave_warning_ = false;
+        }
+        if (leaving_ && !ImGui::IsPopupOpen("Leave this game?")) leaving_.reset();  // closed unanswered: keep playing
+        const ImVec2 centre(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f);
+        ImGui::SetNextWindowPos(centre, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+        if (!ImGui::BeginPopupModal("Leave this game?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+        ImGui::TextUnformatted("What you played since the last save will be lost.");
+        ImGui::Spacing();
+        const std::optional<Leave> to = leaving_;
+        bool leave = false;
+        if (ImGui::Button("Save and leave")) {
+            save_game();
+            leave = session_ && !would_lose_play(*session_, kept_steps_);  // a failed save stays (the status says why)
+            leaving_.reset();
+        }
+        ImGui::SetItemTooltip("Saves to %s first.", save_path_);
+        ImGui::SameLine();
+        if (ImGui::Button("Leave without saving")) leave = true;
+        ImGui::SameLine();
+        if (ImGui::Button("Keep playing") || ImGui::IsKeyPressed(ImGuiKey_Escape)) leaving_.reset();
+        if (leave || !leaving_) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+        if (leave && to) leave_now(*to);
     }
 
     // D-038: the game ended while it was played: who won and why, once the last dice pop-up is closed.
@@ -4093,6 +4148,9 @@ private:
     UndoGroups undo_groups_;            // D-039: the player's inputs, for Undo and "Undo last step"
     std::optional<std::vector<core::GameAction>> end_warning_;  // D-038: the end-phase actions waiting on it
     bool open_end_warning_ = false;
+    std::vector<core::ReplayStep> kept_steps_;  // D-183: the game's steps when it was last saved, loaded or started
+    std::optional<Leave> leaving_;              // D-183: what "Leave this game?" leaves for
+    bool open_leave_warning_ = false;
     bool victory_pending_ = false;      // D-038: the game ended while played; show the pop-up
     int scale_percent_ = 100;           // D-038: the UI scale slider's value while dragged
     bool scale_slider_active_ = false;

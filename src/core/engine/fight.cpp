@@ -129,7 +129,8 @@ void clear_next_to_fight(GameState& state, Side side) {
 
 }  // namespace
 
-// Every non-empty subset of `ids` (at most 2^10 - 1), in bit order.
+// Every non-empty subset of the first 10 of `ids` (at most 2^10 - 1), in bit order; D-183: then, with more than 10, each
+// further one alone and in a pair with each one before it, so every unit is in a set listed.
 std::vector<std::vector<UnitId>> nonempty_subsets(const std::vector<UnitId>& ids) {
     std::vector<std::vector<UnitId>> out;
     const std::size_t n = std::min<std::size_t>(ids.size(), 10);
@@ -139,6 +140,10 @@ std::vector<std::vector<UnitId>> nonempty_subsets(const std::vector<UnitId>& ids
             if ((mask >> i) & 1u) s.push_back(ids[i]);
         }
         out.push_back(std::move(s));
+    }
+    for (std::size_t i = n; i < ids.size(); ++i) {
+        out.push_back({ids[i]});
+        for (std::size_t j = 0; j < i; ++j) out.push_back({ids[j], ids[i]});
     }
     return out;
 }
@@ -342,6 +347,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Forced
     std::vector<GameAction> out;
     for (const UnitId id : state.flow.forced_fights) {
         const Unit& u = *state.find_unit(id);
+        if (state.pending && u.side != state.pending->side) continue;  // D-183: another player's (app 05.04.05's) waits
         for (const FightType t : {FightType::Normal, FightType::Overrun}) {
             if (!fight_type_problem(state, u, t)) out.push_back(action::SelectToFight{u.id, t});
         }
@@ -695,6 +701,22 @@ void rule_move_instead_of_consolidation(GameState& state, UnitId unit, Events&) 
 }
 
 // ---- 12.08 forced fights ----
+
+bool drop_impossible_forced_fights(GameState& state, Events& events) {
+    bool dropped = false;
+    const std::vector<UnitId> forced = state.flow.forced_fights;
+    for (const UnitId id : forced) {
+        const Unit* u = state.find_unit(id);
+        if (u != nullptr && !is_destroyed(*u) &&
+            (!fight_type_problem(state, *u, FightType::Normal) || !fight_type_problem(state, *u, FightType::Overrun))) {
+            continue;
+        }
+        std::erase(state.flow.forced_fights, id);
+        remove_fighting_dead(state, id, events);  // app 05.04.05: a destroyed model kept in play for this fight
+        dropped = true;
+    }
+    return dropped;
+}
 
 std::optional<PendingDecision> forced_fight_decision(const GameState& state) {
     const Unit& u = *state.find_unit(state.flow.forced_fights.front());

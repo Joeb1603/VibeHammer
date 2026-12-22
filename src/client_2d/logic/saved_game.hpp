@@ -38,4 +38,8 @@ struct LoadedGame {
 void save_game_file(const std::filesystem::path& path, const GameSession& session, const SavePlayers& players);
 [[nodiscard]] LoadedGame load_game_file(const std::filesystem::path& path);
 
+// D-183: whether leaving this game now would lose play: it isn't over, and its steps are not `kept`, those it had when it
+// was last saved, loaded or started.
+[[nodiscard]] bool would_lose_play(const GameSession& session, const std::vector<core::ReplayStep>& kept);
+
 }  // namespace wh40k::client

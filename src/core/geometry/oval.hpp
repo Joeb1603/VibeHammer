@@ -126,6 +126,11 @@ struct RotationCheck {
 // where its major axis lies along x (facing 90 mod 180), and along y at the ends or facing 0 mod 180.
 [[nodiscard]] RotationCheck rotation_against_edge(const Rect& battlefield, const BasePose& start, float to_deg);
 
+// D-183: the point `radius_mm` from `centre` at `deg` degrees (0 along +x, 90 along +y), from the same + - * / sine and
+// cosine as an oval's facing (sin_cos_deg below), so a spot the engine searches for round a point is the same on every
+// platform.
+[[nodiscard]] Position point_around(const Position& centre, float radius_mm, double deg) noexcept;
+
 // ---- Building blocks, exposed for tests and the pose-aware model-level overloads ----
 namespace oval_detail {
 

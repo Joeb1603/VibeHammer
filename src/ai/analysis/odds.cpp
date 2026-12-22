@@ -389,6 +389,14 @@ const std::vector<double>& OddsCache::value_pmf(const core::DiceExpr& expr) {
         }
         std::vector<double> shifted(static_cast<std::size_t>(std::max(0, static_cast<int>(expr.modifier))), 0.0);
         shifted.insert(shifted.end(), pmf.begin(), pmf.end());
+        if (expr.num_dice > 0 && expr.modifier < 0) {
+            // D-183: a random value a rule subtracts from ("D6-1"), at least 1 once rolled (02.02.01), as core rolls it
+            // (characteristic_from_faces).
+            shifted.assign(static_cast<std::size_t>(std::max(1, static_cast<int>(pmf.size()) - 1 + expr.modifier)) + 1, 0.0);
+            for (std::size_t v = 0; v < pmf.size(); ++v) {
+                if (pmf[v] != 0.0) shifted[static_cast<std::size_t>(std::max(1, static_cast<int>(v) + expr.modifier))] += pmf[v];
+            }
+        }
         if (expr.divide > 1) {
             // M161 (D-167, G5): a random value halved once rolled (DiceExpr::divided, rounding up).
             std::vector<double> divided(static_cast<std::size_t>(expr.divided(static_cast<int>(shifted.size()) - 1)) + 1,

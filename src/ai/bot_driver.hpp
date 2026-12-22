@@ -99,6 +99,9 @@ private:
         bool delivered = false;
     };
 
+    // Bot::decide, but an exception out of it is a stopped choice that says so (D-183): the game stays open. Runs on the
+    // worker thread, so nothing of the driver but bot_ is touched.
+    [[nodiscard]] BotChoice decide_or_stop(const core::GameState& state, core::Side side);
     void start_job(double now, const core::GameState& state, core::Side side, std::uint64_t key);
     void apply_deferred();  // forget / reconfigure the bot (only while no worker is running)
 

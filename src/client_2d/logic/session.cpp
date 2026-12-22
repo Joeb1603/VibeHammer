@@ -6,6 +6,7 @@
 #include <variant>
 
 #include "core/data/load_error.hpp"
+#include "core/data/text_file.hpp"
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 
@@ -102,9 +103,7 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
 
 void GameSession::save(const std::filesystem::path& path) const {
     if (path.has_parent_path()) std::filesystem::create_directories(path.parent_path());
-    std::ofstream out(path, std::ios::binary);
-    if (!out) throw core::DataError("cannot write '" + path.string() + "'");
-    out << to_save_json().dump(2) << '\n';
+    core::write_text_file(path, to_save_json().dump(2) + '\n');  // D-183: whole or not at all
 }
 
 GameSession GameSession::load(const std::filesystem::path& path) {

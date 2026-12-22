@@ -167,14 +167,13 @@ bool end_game_if_side_wiped_out(GameState& state, Events& events) {
         return false;
     }
     if (!a && !b) {
-        // M110 (D-112): only when both sides' last units are destroyed in strategic reserves at once (20.03): the game
-        // ends at once, decided as after the last battle round.
-        if (state.flow.stage != Stage::EndOfBattleRound) {
-            throw std::logic_error("D-007: both sides lost their last models at once (not possible in V1)");
-        }
+        // M110 (D-112): both sides' last units destroyed in strategic reserves at once (20.03), or (D-183) in play (two
+        // Deadly Demises, a rule's mortal wounds on both): the game ends at once, decided as after the last battle round.
         end_game_as_last_round(state, events,
-                               "has ended with neither side on the battlefield (their last units, in strategic reserves, "
-                               "were destroyed: 20.03, D-112)");
+                               state.flow.stage == Stage::EndOfBattleRound
+                                   ? "has ended with neither side on the battlefield (their last units, in strategic "
+                                     "reserves, were destroyed: 20.03, D-112)"
+                                   : "was cut short: both sides lost their last models at once (D-183)");
         return true;
     }
     const Side winner = a ? Side::A : Side::B;
@@ -453,6 +452,7 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             return;
         }
         if (!state.flow.forced_fights.empty()) {
+            if (drop_impossible_forced_fights(state, events)) continue;  // D-183
             state.pending = forced_fight_decision(state);  // 12.08: the opponent selects each unit
             return;
         }

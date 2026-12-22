@@ -2,10 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 #include <vector>
 
 #include "core/geometry/distance.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/geometry/units.hpp"
 
 namespace wh40k::core {
@@ -143,8 +143,11 @@ void common_tangents(const Circle& a, const Circle& b, std::vector<Line>& out) {
 std::vector<Vec> sample_points(const Circle& c) {
     std::vector<Vec> out{c.c};
     for (int k = 0; k < kSamplesPerBase; ++k) {
-        const double angle = 2.0 * std::numbers::pi * k / kSamplesPerBase;
-        out.push_back(Vec{c.c.x + c.r * std::cos(angle), c.c.y + c.r * std::sin(angle)});
+        // D-183: D-074's own sine and cosine, the same on every compiler.
+        double s = 0.0;
+        double co = 1.0;
+        oval_detail::sin_cos_deg(360.0 * k / kSamplesPerBase, s, co);
+        out.push_back(Vec{c.c.x + c.r * co, c.c.y + c.r * s});
     }
     return out;
 }

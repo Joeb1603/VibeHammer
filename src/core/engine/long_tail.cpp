@@ -264,8 +264,7 @@ std::optional<Position> nearest_spot(const GameState& state, UnitId unit, Model 
         const float r = static_cast<float>(ring) * step;
         const int points = ring == 0 ? 1 : std::max(8, static_cast<int>(std::ceil(6.2831853f * r / step)));
         for (int k = 0; k < points; ++k) {
-            const float a = 6.2831853f * static_cast<float>(k) / static_cast<float>(points);
-            model.position = Position{near.x + r * std::cos(a), near.y + r * std::sin(a), 0.0f};
+            model.position = point_around(near, r, 360.0 * k / points);
             model.facing_deg = 0.0f;
             if (set_back_up_problem(state, unit, model)) continue;
             if (unengaged) {
@@ -514,8 +513,7 @@ std::optional<Position> marker_spot(const GameState& state, const RuleResolution
         const float r = static_cast<float>(ring) * step;
         const int points = ring == 0 ? 1 : std::max(8, static_cast<int>(std::ceil(6.2831853f * r / step)));
         for (int k = 0; k < points; ++k) {
-            const float a = 6.2831853f * static_cast<float>(k) / static_cast<float>(points);
-            const Position at{c.x + r * std::cos(a), c.y + r * std::sin(a), 0.0f};
+            const Position at = point_around(c, r, 360.0 * k / points);
             if (!marker_problem(state, res, p, at)) return at;
         }
     }

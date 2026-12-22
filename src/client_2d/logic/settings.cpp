@@ -7,6 +7,8 @@
 #include <system_error>
 #include <utility>
 
+#include "core/data/text_file.hpp"
+
 namespace wh40k::client {
 namespace {
 
@@ -183,10 +185,8 @@ bool save_settings(const fs::path& path, const AppSettings& s) {
     try {
         std::error_code ec;
         if (path.has_parent_path()) fs::create_directories(path.parent_path(), ec);
-        std::ofstream out(path, std::ios::trunc);
-        if (!out) return false;
-        out << settings_to_json(s).dump(2) << '\n';
-        return static_cast<bool>(out);
+        core::write_text_file(path, settings_to_json(s).dump(2) + '\n');  // D-183: whole or not at all
+        return true;
     } catch (const std::exception&) {
         return false;
     }

@@ -1197,6 +1197,9 @@ The long-range map from here to a full game with any army on any mission (phases
   1-15 and 17-21, client display only, D-181) and the bot's item 16 in M156b (D-182;
   which unit holds an area, a cheap one, is open: D-182 section 7).
 
+- **Code review (2026-12-22):** the whole-codebase review's eight bugs and its smaller points are fixed (D-183). Undo's
+  speed, the bot's slow decisions and splitting the very long functions are separate work.
+
 - **Dice pop-up polish:** done in M95 (a shown critical die has a gold border).
 - **Engine-paced dice rolls (Option 2 of M20):** done in M94 (D-095).
 0. **Deployment step:** done in M74 (engine), M76 (client) and M77 (the bots' heuristic), in the custom-battles batch

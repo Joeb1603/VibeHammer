@@ -8,6 +8,7 @@
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
 #include "core/data/rule_records.hpp"
+#include "core/data/unit_files.hpp"
 #include "core/serialization/json.hpp"
 #include "core/model/weapon.hpp"
 
@@ -57,10 +58,8 @@ bool repeats_core_weapon_ability(const std::string& name) {
 
 std::string datasheet_id(const Catalogue* c, const std::string& unit_file) {
     if (c == nullptr) return {};
-    for (const CatalogueDatasheet& d : c->datasheets) {
-        if (d.path && *d.path == unit_file) return d.id;
-    }
-    return {};
+    const CatalogueDatasheet* d = offered_at(*c, unit_file);  // D-145: a frozen copy is the datasheet it was copied from
+    return d != nullptr ? d->id : std::string();
 }
 
 // The inventory being built: one entry per key, the datasheets that have it added in order.
@@ -347,8 +346,9 @@ namespace {
 std::vector<std::string> added_datasheets(const SideInventory& inventory, const RuleRecords& records, const ArmyList& list) {
     std::vector<std::string> out;
     const auto add = [&](const std::string& path) {
-        const bool listed = std::any_of(list.units.begin(), list.units.end(),
-                                        [&path](const ArmyUnit& u) { return u.unit_file == path; });
+        const bool listed = std::any_of(list.units.begin(), list.units.end(), [&path](const ArmyUnit& u) {
+            return unfrozen_path(canonical_unit_file(u.unit_file)) == unfrozen_path(path);  // D-145
+        });
         if (!listed && std::find(out.begin(), out.end(), path) == out.end()) out.push_back(path);
     };
     for (const InventoryRule& r : inventory.rules) {

@@ -31,6 +31,8 @@ std::optional<int> parse_uint(std::string_view s, std::size_t& pos) {
     throw DataError("01.05: malformed dice expression '" + std::string(text) + "'");
 }
 
+DiceExpr parse(std::string_view text, bool subtracted);
+
 }  // namespace
 
 int DiceExpr::fixed_value() const {
@@ -42,7 +44,14 @@ int DiceExpr::fixed_value() const {
     return modifier;
 }
 
-DiceExpr parse_dice_expr(std::string_view text) {
+DiceExpr parse_dice_expr(std::string_view text) { return parse(text, false); }
+
+DiceExpr parse_modified_dice_expr(std::string_view text) { return parse(text, true); }
+
+namespace {
+
+// `subtracted`: "D6-1" is read too (D-183).
+DiceExpr parse(std::string_view text, bool subtracted) {
     // Strip surrounding whitespace.
     while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front())) != 0) {
         text.remove_prefix(1);
@@ -60,7 +69,7 @@ DiceExpr parse_dice_expr(std::string_view text) {
         std::string_view inner = text.substr(0, slash);
         if (!inner.empty() && inner.front() == '(' && inner.back() == ')') inner = inner.substr(1, inner.size() - 2);
         if (!by || p != text.size() || *by < 2 || *by > 255) malformed(text);
-        DiceExpr out = parse_dice_expr(inner);
+        DiceExpr out = parse(inner, subtracted);
         if (out.is_fixed() || out.divide != 0) malformed(text);
         out.divide = static_cast<std::uint8_t>(*by);
         return out;
@@ -85,7 +94,8 @@ DiceExpr parse_dice_expr(std::string_view text) {
     }
     int modifier = 0;
     if (pos < text.size()) {
-        if (text[pos] != '+') {
+        const bool minus = subtracted && text[pos] == '-';
+        if (text[pos] != '+' && !minus) {
             malformed(text);
         }
         ++pos;
@@ -93,11 +103,13 @@ DiceExpr parse_dice_expr(std::string_view text) {
         if (!mod || pos != text.size()) {
             malformed(text);
         }
-        modifier = *mod;
+        modifier = minus ? -*mod : *mod;
     }
     return DiceExpr{static_cast<std::uint8_t>(num_dice), static_cast<std::uint8_t>(*sides),
                     static_cast<std::int16_t>(modifier)};
 }
+
+}  // namespace
 
 std::string to_string(const DiceExpr& expr) {
     if (expr.is_fixed()) {
@@ -112,9 +124,11 @@ std::string to_string(const DiceExpr& expr) {
     if (expr.modifier > 0) {
         out += '+';
         out += std::to_string(expr.modifier);
+    } else if (expr.modifier < 0) {  // D-183: a random value a rule subtracts from ("D6-1")
+        out += std::to_string(expr.modifier);
     }
     if (expr.divide > 1) {  // M161 (D-167)
-        if (expr.modifier > 0) out = "(" + out + ")";
+        if (expr.modifier != 0) out = "(" + out + ")";
         out += '/';
         out += std::to_string(expr.divide);
     }

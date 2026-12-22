@@ -38,10 +38,14 @@ struct DiceExpr {
     friend bool operator==(const DiceExpr&, const DiceExpr&) = default;
 };
 
-// Throws DataError on malformed input.
+// Throws DataError on malformed input. A random value less something ("D6-1") is no datasheet's, so it is malformed too.
 [[nodiscard]] DiceExpr parse_dice_expr(std::string_view text);
 
-// Inverse of parse_dice_expr: "3", "D3", "2D6+1".
+// D-183: parse_dice_expr that also reads "D6-1", "(D6-1)/2": a random value a rule subtracts from, as a game's state
+// holds it (Armour of Corruption's D, Paroxysm's A). For the state JSON only.
+[[nodiscard]] DiceExpr parse_modified_dice_expr(std::string_view text);
+
+// Inverse of parse_modified_dice_expr: "3", "D3", "2D6+1", "D6-1".
 [[nodiscard]] std::string to_string(const DiceExpr& expr);
 
 }  // namespace wh40k::core

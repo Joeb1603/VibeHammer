@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <fstream>
 #include <map>
 #include <memory>
 #include <set>
@@ -18,6 +17,7 @@
 #include "core/data/muster.hpp"
 #include "core/data/random_unit.hpp"
 #include "core/data/rules_inventory.hpp"
+#include "core/data/text_file.hpp"
 #include "core/data/unit_files.hpp"
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/units.hpp"
@@ -627,10 +627,7 @@ ArmyList load_army(const std::filesystem::path& path) {
 }
 
 void save_army(const ArmyList& list, const std::filesystem::path& path) {
-    std::ofstream out(path, std::ios::binary);
-    if (!out) throw DataError("army: cannot write " + path.string());
-    out << army_file_text(list);
-    if (!out) throw DataError("army: cannot write " + path.string());
+    write_text_file(path, army_file_text(list));  // D-183: whole or not at all
 }
 
 std::vector<Faction> load_factions(const std::filesystem::path& repo_root) {
@@ -752,11 +749,9 @@ namespace {
 // datasheet's BSData id, the ability's name, its text's hash).
 bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
     if (!faction.loaded.data || !faction.loaded.records) return false;
-    std::string id;
-    for (const CatalogueDatasheet& d : faction.loaded.data->datasheets) {
-        if (d.path && *d.path == unit_file) id = d.id;
-    }
-    if (id.empty()) return false;
+    const CatalogueDatasheet* offered = offered_at(*faction.loaded.data, unit_file);  // D-145: a frozen copy too
+    if (offered == nullptr) return false;
+    const std::string& id = offered->id;
     try {
         const Datasheet sheet = resolve(unit_file);
         for (const AbilityText& a : sheet.abilities) {

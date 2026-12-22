@@ -35,7 +35,7 @@ inline constexpr std::int64_t kPointsLimit = std::int64_t{1} << 59;
 [[nodiscard]] int wounds_lost(const Unit& unit);
 
 // D-076: refuses (DataError, naming `where`) points or starting wounds out of range, a unit with one but not the
-// other, a PointsDestroyed game with a unit without points, and a set of units whose denominator breaks the bound.
+// other, a PointsDestroyed game with a unit without points (but for a unit a rule added in play, D-183), and a set of units whose denominator breaks the bound.
 void check_points_data(const GameState& state, std::string_view where);
 
 // D-076: the common denominator, the lcm of the starting wounds of every unit with points (1 when none has any).

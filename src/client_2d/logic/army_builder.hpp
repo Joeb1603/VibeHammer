@@ -353,6 +353,9 @@ public:
     std::optional<std::string> save(core::Side side, const std::filesystem::path& path);
     // <data root>/armies/<the list's name as a file name>.json, the folder created: the user's lists.
     std::optional<std::string> save_user(core::Side side);
+    // D-183: the file save_user would replace (repo-relative) when it holds a list other than the one the side's list was
+    // loaded from or last saved to (another army of the same name): the screen asks first. nullopt: nothing is lost.
+    [[nodiscard]] std::optional<std::string> save_user_replaces(core::Side side) const;
     [[nodiscard]] std::filesystem::path user_army_path(core::Side side) const;
 
     void set_first_turn(core::Side side) { first_turn_ = side; }

@@ -1,6 +1,7 @@
 #include "bot_driver.hpp"
 
 #include <chrono>
+#include <exception>
 #include <utility>
 #include <variant>
 
@@ -88,7 +89,24 @@ void BotDriver::apply_deferred() {
 
 BotChoice BotDriver::decide_now(const core::GameState& state, core::Side side) {
     apply_deferred();
-    return bot_.decide(state, side);
+    return decide_or_stop(state, side);
+}
+
+BotChoice BotDriver::decide_or_stop(const core::GameState& state, core::Side side) {
+    const auto failed = [](const std::string& what) {
+        BotChoice c;
+        c.stopped = true;
+        c.reason = "the bot failed";
+        c.problems = {"the bot failed (" + what + "); the game is as it was: save it, or undo and play on"};
+        return c;
+    };
+    try {
+        return bot_.decide(state, side);
+    } catch (const std::exception& e) {
+        return failed(e.what());
+    } catch (...) {
+        return failed("an unknown error");
+    }
 }
 
 void BotDriver::start_job(double now, const core::GameState& state, core::Side side, std::uint64_t key) {
@@ -99,11 +117,11 @@ void BotDriver::start_job(double now, const core::GameState& state, core::Side s
     job.side = side;
     job.seen_at = now;
     if (threading_ == Threading::Synchronous) {
-        job.result = bot_.decide(state, side);
+        job.result = decide_or_stop(state, side);
     } else {
         // A copy of the state for the worker; the bot is only touched by one worker at a time (a new job
         // starts only once the previous one has finished).
-        job.future = std::async(std::launch::async, [this, copy = state, side] { return bot_.decide(copy, side); });
+        job.future = std::async(std::launch::async, [this, copy = state, side] { return decide_or_stop(copy, side); });
     }
     job_ = std::move(job);
 }

@@ -131,6 +131,9 @@ bool fight_stage_progress(GameState& state, Events& events);
 void fight_progress(GameState& state, Events& events);
 // 12.08: the player who must select the next forced unit to fight.
 [[nodiscard]] std::optional<PendingDecision> forced_fight_decision(const GameState& state);
+// D-183: drops the units of FlowState::forced_fights that can't be selected to fight any more (destroyed since they were
+// engaged, by a Deadly Demise say): whether it dropped any.
+bool drop_impossible_forced_fights(GameState& state, Events& events);
 // Called by the movement sub-machine when a pile-in or consolidation move ends (After Moving).
 void fight_move_committed(GameState& state, const MoveInProgress& mv, Events& events);
 
@@ -966,7 +969,8 @@ void deny_arrival(GameState& state, UnitId unit, const std::string& rule, Events
 [[nodiscard]] std::vector<UnitId> engaged_with_model(const GameState& state, const Model& m, Side side);
 
 // ---- helpers ----
-// Every non-empty subset of `ids` (at most 2^10 - 1), in bit order: the target sets legal_actions lists
+// Every non-empty subset of `ids` in bit order (with more than 10, D-183: of the first 10, then each further one alone
+// and in a pair with each one before it): the target sets legal_actions lists
 // for charges (11.04), pile-ins (12.03) and consolidations (12.08). Defined in fight.cpp.
 [[nodiscard]] std::vector<std::vector<UnitId>> nonempty_subsets(const std::vector<UnitId>& ids);
 [[nodiscard]] std::string side_label(Side side);  // "Side A"

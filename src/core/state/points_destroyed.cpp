@@ -9,6 +9,7 @@
 #include "core/data/load_error.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
+#include "core/state/army_rules.hpp"
 
 namespace wh40k::core {
 
@@ -60,6 +61,19 @@ int wounds_lost(const Unit& unit) {
     return static_cast<int>(std::clamp<std::int64_t>(lost, 0, unit.starting_wounds));
 }
 
+namespace {
+
+// D-183: whether `u` (or a part of an attached unit) is of a unit a rule can add in play (D-175's templates), worth no
+// points. Only once the game has started: every unit of the initial state is its army's.
+bool added_by_rule(const GameState& state, const Unit& u) {
+    if (state.flow.stage == Stage::NotStarted || !state.army_rules) return false;
+    const std::vector<UnitTemplate>& templates = state.army_rules->templates;
+    return std::any_of(templates.begin(), templates.end(),
+                       [&u](const UnitTemplate& t) { return t.side == u.side && t.unit.name == u.name; });
+}
+
+}  // namespace
+
 void check_points_data(const GameState& state, std::string_view where) {
     std::int64_t total = 0;
     std::int64_t denominator = 1;
@@ -77,6 +91,7 @@ void check_points_data(const GameState& state, std::string_view where) {
         for (const PointsPart& p : points_parts(*unit)) {
             Unit part;
             part.id = unit->id;
+            part.side = unit->side;
             part.name = p.name;
             part.points = p.points;
             part.starting_wounds = p.starting_wounds;
@@ -102,6 +117,7 @@ void check_points_data(const GameState& state, std::string_view where) {
                             std::to_string(u.starting_wounds) + "; a unit has both or neither");
         }
         if (u.points == 0) {
+            if (added_by_rule(state, u)) continue;  // D-183: worth no points (D-175)
             if (state.result_rule == ResultRule::PointsDestroyed) {
                 fail(where, unit_label(u) + " has no points; result \"points_destroyed\" needs the points of every unit");
             }
