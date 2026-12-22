@@ -1,0 +1,217 @@
+// App's board tooltips. D-024: the client reads core and changes the game only through GameSession.
+
+#include "app.hpp"
+
+namespace wh40k::client::app {
+
+void App::draw_aura_marks() {
+    if (auras_.empty()) return;
+    const Color colour = ring_color(RingKind::Aura);
+    for (const core::Unit& u : state().units) {
+        if (!in_an_aura(auras_, u.id)) continue;
+        for (const core::Model& m : u.models) {
+            const Vector2 at = camera_.to_screen(m.position.x, m.position.y);
+            DrawCircleV(at, 3.0f * ui_scale(), colour);
+        }
+    }
+}
+
+void App::draw_ring_tooltip(const core::Position& at) {
+    std::vector<RingKind> kinds;
+    for (const Circle& c : ring_circles_) {
+        const bool inside = ring_contains(c, at);  // D-074 part 3: an oval's ring by its own outline
+        if (inside && std::find(kinds.begin(), kinds.end(), c.kind) == kinds.end()) kinds.push_back(c.kind);
+    }
+    const std::vector<std::string> terrain = terrain_tooltip(state(), at);  // M88 (D-087)
+    std::vector<std::string> objectives = objective_tooltip(state(), at);  // M109 (D-111)
+    for (std::string& line : mission_tooltip(state(), at)) objectives.push_back(std::move(line));  // M133 (D-135)
+    const std::vector<std::string> auras = aura_tooltip(state(), auras_, at);  // M153 (D-155)
+    if (kinds.empty() && terrain.empty() && objectives.empty() && auras.empty()) return;
+    ImGui::BeginTooltip();
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+    for (const RingKind k : kinds) {
+        ImGui::TextColored(to_imvec(ring_color(k)), "%s", std::string(ring_name(k)).c_str());
+        ImGui::TextUnformatted(std::string(ring_meaning(k)).c_str());
+    }
+    for (const std::string& line : auras) {  // M153 (D-155): each aura's name, what it does and who is in it
+        if (line.rfind("  ", 0) == 0) {
+            ImGui::TextUnformatted(line.c_str());
+        } else {
+            ImGui::TextColored(to_imvec(ring_color(RingKind::Aura)), "%s", line.c_str());
+        }
+    }
+    for (const std::string& line : objectives) {
+        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", line.c_str());
+    }
+    for (std::size_t i = 0; i < terrain.size(); ++i) {
+        if (i == 0 || terrain[i].rfind("  ", 0) != 0) {
+            ImGui::TextColored(ImVec4(0.85f, 0.8f, 0.6f, 1.0f), "%s", terrain[i].c_str());
+        } else {
+            ImGui::TextUnformatted(terrain[i].c_str());
+        }
+    }
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
+}
+
+AttackForecaster App::forecaster() { return [](const core::GameState& gs, const core::GameAction& a) {
+    return ai::forecast_attack(gs, a);
+}; }
+
+// D-160: a choice's weapon with its profile, as the weapon menus word it ("Bolt Rifle - Focused Fire").
+template <class Choice, class Option>
+static std::string weapon_label(const Choice& c, const std::vector<Option>& options) {
+    std::string profile;
+    for (const Option& o : options) {
+        if (o.weapon == c.weapon && o.declaration.profile_index == c.profile_index) profile = o.profile;
+    }
+    if (profile.rfind(c.weapon, 0) == 0) return profile;
+    return profile.empty() ? c.weapon : c.weapon + " (" + profile + ")";
+}
+
+std::optional<std::string> App::best_weapon_text(core::UnitId target) {
+    if (!board_.picking_target() || board_.custom_editor() || !board_.clickable(target) || target == board_.actor()) {
+        return std::nullopt;
+    }
+    // The key names the attacker and its shooting type too: a shooter can be switched without an action.
+    const ShotPlan* shot = board_.shot_plan();
+    const MeleePlan* fight = shot ? nullptr : board_.melee_plan();
+    const BestWeaponKey key{target.v, shot ? shot->unit().v : (fight ? fight->unit().v : 0u),
+                            shot ? static_cast<int>(shot->type()) : -1,
+                            session_ ? session_->history().size() : std::size_t{0}, generation_};
+    if (best_weapon_cache_ && best_weapon_cache_->first == key) return best_weapon_cache_->second;
+    std::vector<core::GameAction> choices;
+    std::vector<std::string> names;
+    if (const ShotPlan* plan = board_.shot_plan()) {
+        for (const ShotChoice& c : plan->choices()) {
+            if (c.target != target) continue;
+            ShotPlan p = *plan;
+            p.set_default(c);
+            choices.emplace_back(p.expand());
+            names.push_back(weapon_label(c, plan->options()));
+        }
+    } else if (const MeleePlan* melee = board_.melee_plan()) {
+        for (const MeleeChoice& c : melee->choices()) {
+            if (c.target != target) continue;
+            MeleePlan p = *melee;
+            p.set_default(c);
+            choices.emplace_back(p.expand());
+            names.push_back(weapon_label(c, melee->options()));
+        }
+    }
+    std::optional<std::string> text;
+    if (const std::optional<BestChoice> best = best_choice(choices, target, state(), forecaster())) {
+        text = "Best here: " + names[best->index] + ", " + forecast_short(best->forecast);
+    }
+    best_weapon_cache_ = std::make_pair(key, text);
+    return text;
+}
+
+std::optional<std::string> App::refused_target_text(core::UnitId target) {
+    if (board_.picking_effect()) return board_.effect_refusal(state(), target);  // D-100 (M98): the selection's
+    if (!board_.picking_target() || board_.clickable(target)) return std::nullopt;
+    const ShotPlan* plan = board_.shot_plan();
+    if (plan == nullptr) return std::nullopt;
+    const core::Unit* shooter = state().find_unit(plan->unit());
+    const core::Unit* t = state().find_unit(target);
+    if (shooter == nullptr || t == nullptr || t->side == shooter->side) return std::nullopt;
+    return target_refusal_text(state(), plan->unit(), plan->type(), target);
+}
+
+std::optional<std::string> App::cant_shoot_text(core::UnitId unit) {
+    if (!session_ || board_.picking_target() || board_.picking_effect()) return std::nullopt;
+    const std::tuple<std::uint32_t, std::size_t, std::uint64_t> key{unit.v, session_->history().size(), generation_};
+    if (cant_shoot_cache_ && cant_shoot_cache_->first == key) return cant_shoot_cache_->second;
+    cant_shoot_cache_ = std::pair{key, shooter_refusal_text(state(), unit)};
+    return cant_shoot_cache_->second;
+}
+
+void App::draw_tooltip(const HoveredModel& h) {
+    const core::Model& m = *h.model;
+    ImGui::BeginTooltip();
+    unit_swatch(h.unit->id);  // D-065
+    ImGui::Text("%s (unit %u, %s)", unit_display_name(state(), h.unit->id).c_str(), h.unit->id.v,
+                side_name(h.unit->side).c_str());
+    ImGui::Text("Model %u: %s", m.id.v, m.type_name.c_str());
+    if (m.base.shape == core::BaseShape::Round) {
+        ImGui::Text("Wounds %d/%d, base %.1f mm", m.wounds_remaining, m.characteristics.wounds, m.base.diameter_mm);
+    } else {  // D-074 part 3
+        ImGui::Text("Wounds %d/%d, base %.0f x %.0f mm oval, facing %.0f\u00b0", m.wounds_remaining,
+                    m.characteristics.wounds, m.base.diameter_mm, m.base.length_mm, m.facing_deg);
+    }
+    ImGui::TextUnformatted(stat_line(m.characteristics).c_str());  // D-034
+    ImGui::Text("Position (%.2f\", %.2f\")", core::mm_to_inches(m.position.x), core::mm_to_inches(m.position.y));
+    if (h.unit->battle_shocked) ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
+    if (const std::optional<std::string> doing = performing_text(state(), *h.unit)) {  // M108 (D-110)
+        ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", doing->c_str());
+    }
+    for (const std::string& tag : unit_tag_lines(state(), h.unit->id)) {  // M133 (D-135): the cards' tags
+        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "Tag: %s", tag.c_str());
+    }
+    if (const std::optional<std::string> secures = secure_rules_text(state(), *h.unit)) {  // M109 (D-111)
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+        ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", secures->c_str());
+        ImGui::PopTextWrapPos();
+    }
+    if (const std::optional<std::string> best = best_weapon_text(h.unit->id)) {  // D-160
+        ImGui::TextColored(ImVec4(0.55f, 0.95f, 0.55f, 1.0f), "%s", best->c_str());
+    }
+    if (const std::optional<std::string> refused = refused_target_text(h.unit->id)) {  // M88
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "%s: %s",
+                           board_.picking_effect() ? "Can't be picked" : "Can't be targeted",
+                           plain_text(*refused).c_str());  // D-181: no rule codes
+        ImGui::PopTextWrapPos();
+    }
+    if (const std::optional<std::string> cant = cant_shoot_text(h.unit->id)) {  // D-181 (item 15)
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "Can't shoot: %s", plain_text(*cant).c_str());
+        ImGui::PopTextWrapPos();
+    }
+    ImGui::TextDisabled("Right-click: datasheet");
+    ImGui::EndTooltip();
+}
+
+void App::draw_not_set_up(const core::GameState& s) {
+    // M150 (D-152): and a unit redeployed in the Redeploy stage (app 03.02.03).
+    const bool deploying = (s.flow.stage == core::Stage::Deploy || s.flow.stage == core::Stage::Redeploy) && s.pending &&
+                           std::holds_alternative<core::decision::DeployUnits>(s.pending->kind);
+    const core::Side now = deploying ? s.pending->side : core::Side::A;
+    ImGui::Spacing();
+    if (deploying) {
+        ImGui::TextColored(to_imvec(side_color(now)), "%s sets up a unit (03.02, D-081)", side_name(now).c_str());
+        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+        ImGui::TextWrapped("%zu of %zu units set up. The sides take turns, the side taking the second turn first; "
+                           "once one is done, the other sets up the rest.",
+                           s.units.size(), s.units.size() + s.undeployed.size());
+        ImGui::PopStyleColor();
+    }
+    for (const core::Side side : {now, core::opponent(now)}) {
+        const bool pickable = deploying && side == now && deploying_human();
+        bool header = false;
+        for (const core::Unit& u : s.undeployed) {  // in id order (D-081)
+            if (u.side != side) continue;
+            if (!header) {
+                header = true;
+                const std::string title = side_name(side) + " not set up yet" +
+                                          (pickable ? " (click one to place it):" : ":");
+                ImGui::TextColored(to_imvec(side_color(side), pickable ? 1.0f : 0.7f), "%s", title.c_str());
+            }
+            unit_swatch(u.id);  // D-065: the shade and number it will have on the board
+            const std::string text =
+                unit_display_name(s, u.id) + " (" + std::to_string(u.id.v) + "): " + models_and_points_text(u);
+            if (pickable) {
+                ImGui::PushID(static_cast<int>(u.id.v));
+                if (ImGui::Selectable(text.c_str(), deploy_plan_ && deploy_plan_->unit() == u.id)) {
+                    choose_deploy_unit(u.id);
+                }
+                ImGui::SetItemTooltip("Place %s (unit %u) by hand.", unit_display_name(s, u.id).c_str(), u.id.v);
+                ImGui::PopID();
+            } else {
+                ImGui::TextDisabled("%s", text.c_str());
+            }
+        }
+    }
+}
+
+}  // namespace wh40k::client::app
