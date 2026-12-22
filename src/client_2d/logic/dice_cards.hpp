@@ -5,6 +5,7 @@
 // is the card of a roll still waiting to be made (a RollDice decision), its dice face down. No rendering.
 
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -125,14 +126,18 @@ struct RollBoxSpot {
 // these states. Scopes nest; the innermost wins. Client display only: core never sees it.
 class PlayerNames {
 public:
+    // The states are read as each text is named, not when the scope opens: the client's frame can load or replace the
+    // game it shows while the scope is open. A source that gives nullptr names nothing (`now`) or has no start.
+    using Source = std::function<const core::GameState*()>;
     explicit PlayerNames(const core::GameState& now, const core::GameState* start = nullptr);
+    PlayerNames(Source now, Source start);
     ~PlayerNames();
     PlayerNames(const PlayerNames&) = delete;
     PlayerNames& operator=(const PlayerNames&) = delete;
 
 private:
-    const core::GameState* now_;
-    const core::GameState* start_;
+    Source now_;
+    Source start_;
     const PlayerNames* outer_;
     friend std::string plain_text(std::string_view text);
 };

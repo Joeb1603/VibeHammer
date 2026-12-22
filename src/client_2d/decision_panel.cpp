@@ -33,9 +33,9 @@ const ImVec4 kHighlight{1.0f, 0.85f, 0.3f, 1.0f};
 const ImVec4 kWarning{1.0f, 0.75f, 0.3f, 1.0f};
 
 std::string unit_name(const core::GameState& gs, core::UnitId id) {
-    // D-065: the same numbered name as the board label; D-184: without the id the board never shows.
-    const core::Unit* u = gs.find_unit(id);
-    return u != nullptr ? unit_display_name(gs, id) : "unit " + std::to_string(id.v);
+    // D-065: the same numbered name as the board label; D-184: without the id the board never shows (a mirror match's
+    // side instead, unit_player_name).
+    return unit_player_name(gs, id);
 }
 
 std::string shot_text(const core::GameState& gs, const ShotOption& o) {

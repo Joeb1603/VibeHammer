@@ -4,6 +4,7 @@
 #include <optional>
 #include <type_traits>
 #include <variant>
+#include <utility>
 
 #include "army_rules_view.hpp"
 #include "core/rules/record_effects.hpp"
@@ -1418,7 +1419,9 @@ thread_local const PlayerNames* t_names = nullptr;  // D-184: the innermost open
 }  // namespace
 
 PlayerNames::PlayerNames(const core::GameState& now, const core::GameState* start)
-    : now_(&now), start_(start), outer_(t_names) {
+    : PlayerNames([p = &now] { return p; }, [start] { return start; }) {}
+
+PlayerNames::PlayerNames(Source now, Source start) : now_(std::move(now)), start_(std::move(start)), outer_(t_names) {
     t_names = this;
 }
 
@@ -1431,14 +1434,28 @@ std::string name_ids(std::string_view text, const core::GameState& now, const co
     };
     const auto unit_name_of = [&](std::uint32_t v) -> std::optional<std::string> {
         for (const core::GameState* s : {&now, start}) {
-            if (s != nullptr && unit_style(*s, core::UnitId{v})) return unit_display_name(*s, core::UnitId{v});
+            if (s != nullptr && unit_style(*s, core::UnitId{v})) return unit_player_name(*s, core::UnitId{v});
         }
         return std::nullopt;
+    };
+    // A model of a unit anywhere: on the battlefield, not yet set up, in strategic reserves or embarked (a unit's
+    // set-up reasons and a Firing Deck's model name them too; core::find_model reads the battlefield only).
+    const auto model_in = [](const core::GameState& s, core::ModelId id) -> const core::Model* {
+        const auto in = [&](const core::Unit& u) { return core::find_model(u, id); };
+        for (const std::vector<core::Unit>* list : {&s.units, &s.undeployed, &s.reserves}) {
+            for (const core::Unit& u : *list) {
+                if (const core::Model* m = in(u)) return m;
+            }
+        }
+        for (const core::EmbarkedUnit& e : s.embarked) {
+            if (const core::Model* m = in(e.unit)) return m;
+        }
+        return nullptr;
     };
     const auto model_name_of = [&](std::uint32_t v) -> std::optional<std::string> {
         for (const core::GameState* s : {&now, start}) {
             if (s == nullptr) continue;
-            if (const core::Model* m = core::find_model(*s, core::ModelId{v}); m != nullptr && !m->type_name.empty()) {
+            if (const core::Model* m = model_in(*s, core::ModelId{v}); m != nullptr && !m->type_name.empty()) {
                 return m->type_name;
             }
         }
@@ -1479,8 +1496,10 @@ std::string name_ids(std::string_view text, const core::GameState& now, const co
 
 std::string plain_text(std::string_view text) {
     const std::string stripped = plain_text_codes(text);
-    if (t_names == nullptr) return stripped;
-    return name_ids(stripped, *t_names->now_, t_names->start_);
+    if (t_names == nullptr || !t_names->now_) return stripped;
+    const core::GameState* now = t_names->now_();
+    if (now == nullptr) return stripped;
+    return name_ids(stripped, *now, t_names->start_ ? t_names->start_() : nullptr);
 }
 
 std::string plain_text_codes(std::string_view text) {

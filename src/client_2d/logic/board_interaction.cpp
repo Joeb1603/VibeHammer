@@ -639,20 +639,23 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 for (const core::ModelId m : unit_models(state, plan.unit())) {
                     const std::vector<core::ShotDeclaration> ds = plan.declarations_for(m);
                     if (ds.empty()) continue;
-                    const ShotOption* first = nullptr;
-                    const bool chosen = std::any_of(ds.begin(), ds.end(), [&](const core::ShotDeclaration& d) {
-                        for (const ShotOption& o : plan.options()) {
-                            if (o.declaration == d) {
-                                if (first == nullptr) first = &o;
-                                return o.weapon == c.weapon && d.profile_index == c.profile_index && d.target == c.target;
-                            }
+                    // Every declaration of the model: a model without the chosen weapon fires each of its own
+                    // (ShotPlan::own_weapons), each possibly at another unit, and every one of them is named.
+                    bool chosen = false;
+                    std::vector<std::pair<std::string, core::UnitId>> mine;  // this model's other shots, once each
+                    for (const core::ShotDeclaration& d : ds) {
+                        const auto o = std::find_if(plan.options().begin(), plan.options().end(),
+                                                    [&](const ShotOption& x) { return x.declaration == d; });
+                        if (o == plan.options().end()) continue;
+                        if (o->weapon == c.weapon && d.profile_index == c.profile_index && d.target == c.target) {
+                            chosen = true;
+                            continue;
                         }
-                        return false;
-                    });
-                    if (chosen) {
-                        ++at;
-                    } else if (first != nullptr) {
-                        const std::pair<std::string, core::UnitId> key{first->weapon, first->declaration.target};
+                        const std::pair<std::string, core::UnitId> key{o->weapon, d.target};
+                        if (std::find(mine.begin(), mine.end(), key) == mine.end()) mine.push_back(key);
+                    }
+                    if (chosen) ++at;
+                    for (const auto& key : mine) {
                         const auto it = std::find_if(elsewhere.begin(), elsewhere.end(),
                                                      [&](const auto& e) { return e.first == key; });
                         if (it == elsewhere.end()) {
@@ -668,7 +671,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 std::string rest;
                 for (const auto& [key, n] : elsewhere) {
                     rest += (rest.empty() ? "" : "; ") + std::string("+") + std::to_string(n) + " with " + key.first +
-                            " at " + (key.second == unit ? std::string("the same unit") : unit_display_name(state, key.second));
+                            " at " + (key.second == unit ? std::string("the same unit") : unit_player_name(state, key.second));
                 }
                 if (!rest.empty()) label += " (" + rest + ")";
                 MenuEntry entry{label, shoot};

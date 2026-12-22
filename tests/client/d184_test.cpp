@@ -97,6 +97,35 @@ TEST(D184_Names, AMirrorMatchsSameNameSaysItsSide) {
               "Declare charge: " + unit_display_name(gs, gs.units[0].id) + " (Side A)");
 }
 
+TEST(D184_Names, AMirrorMatchCountsEmbarkedUnitsAndNamesInsideAScope) {
+    // Side B's twin is embarked: it still has the same board name, so Side A's unit says its side.
+    GameState gs = wh40k::test::shoot_step_state();
+    Unit twin = gs.units[0];
+    twin.side = Side::B;
+    twin.id = gs.units[1].id;
+    for (std::size_t i = 0; i < twin.models.size(); ++i) twin.models[i].id = ModelId{900 + static_cast<std::uint32_t>(i)};
+    gs.units.erase(gs.units.begin() + 1);
+    gs.embarked.push_back(EmbarkedUnit{UnitId{77}, twin});
+    const UnitId marines = gs.units[0].id;
+    ASSERT_EQ(unit_display_name(gs, twin.id), unit_display_name(gs, marines));
+    EXPECT_EQ(unit_player_name(gs, marines), unit_display_name(gs, marines) + " (Side A)");
+    EXPECT_EQ(unit_player_name(gs, twin.id), unit_display_name(gs, twin.id) + " (Side B)");
+    // plain_text's naming (the client's frame scope) tells them apart the same way.
+    const PlayerNames names(gs);
+    EXPECT_EQ(plain_text("unit " + std::to_string(marines.v) + " is hit"), unit_player_name(gs, marines) + " is hit");
+}
+
+TEST(D184_Names, AScopeReadsItsStatesWhenATextIsNamed) {
+    // The client's frame scope: the game shown can change (or go) while the scope is open.
+    const GameState gs = wh40k::test::shoot_step_state();
+    const GameState* shown = nullptr;
+    const PlayerNames names([&] { return shown; }, [] { return static_cast<const GameState*>(nullptr); });
+    const UnitId gants = gs.units[1].id;
+    EXPECT_EQ(plain_text("unit " + std::to_string(gants.v)), "unit " + std::to_string(gants.v));
+    shown = &gs;
+    EXPECT_EQ(plain_text("unit " + std::to_string(gants.v)), unit_display_name(gs, gants));
+}
+
 // ---- roles ----
 
 TEST(D184_Roles, TheRolesAreUndecidedUntilTheRollOff) {

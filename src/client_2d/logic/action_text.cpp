@@ -81,16 +81,9 @@ std::string unit_name(const core::GameState& state, core::UnitId id) {
     if (u == nullptr) u = core::find_in_reserves(state, id);  // M110 (D-112)
     if (u == nullptr) u = core::find_unit_anywhere(state, id);  // M111 (D-113): embarked within a TRANSPORT
     // D-184: the board's name alone ("Termagants 2"), without the unit id the board never shows; a name another unit of
-    // the other side also has (a mirror match) says its side.
+    // the other side also has (a mirror match) says its side (unit_player_name).
     if (u == nullptr) return "Unit " + std::to_string(id.v);
-    const std::string name = unit_display_name(state, id);
-    const auto same_name = [&](const core::Unit& other) {
-        return other.id != id && other.side != u->side && unit_display_name(state, other.id) == name;
-    };
-    const bool clash = std::any_of(state.units.begin(), state.units.end(), same_name) ||
-                       std::any_of(state.undeployed.begin(), state.undeployed.end(), same_name) ||
-                       std::any_of(state.reserves.begin(), state.reserves.end(), same_name);
-    return clash ? name + (u->side == core::Side::A ? " (Side A)" : " (Side B)") : name;
+    return unit_player_name(state, id);
 }
 
 std::string units(const core::GameState& state, const std::vector<core::UnitId>& ids) {
