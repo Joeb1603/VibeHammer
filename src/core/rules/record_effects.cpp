@@ -365,15 +365,46 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     return true;
 }
 
+// D-184: conditional grants already read during one query (an aura's reach), by unit: grant_holds_now reads a grant's
+// record, effect and sources with the unit (never the model), so the same grant on another model, or read again for
+// another source model of the same unit, has the same answer. Keyed by the unit object, not its id: a query's unit may
+// be a copy that differs from the state's unit of the same id. Scratch for one call on one const state only.
+struct GrantMemo {
+    struct Entry {
+        const Unit* unit = nullptr;
+        const GrantedRule* grant = nullptr;
+        bool holds = false;
+    };
+    std::vector<Entry> entries;
+    static bool same(const GrantedRule& a, const GrantedRule& b) {
+        return a.record == b.record && a.effect == b.effect && a.sources == b.sources;
+    }
+    // grant_holds_now(s, unit, g), read once per unit and grant.
+    bool holds(const GameState& s, const Unit& unit, const GrantedRule& g) {
+        for (const Entry& e : entries) {
+            if (e.unit == &unit && same(*e.grant, g)) return e.holds;
+        }
+        const bool h = grant_holds_now(s, unit, g);
+        entries.push_back(Entry{&unit, &g, h});
+        return h;
+    }
+};
+
 // M168 (D-174): the keyword `k` a conditional grant gives a model of `unit` (`model` alone when given) now (Neurocytes:
-// SYNAPSE while within Synapse Range), read by the filters that take the state.
-bool conditional_keyword(const GameState& s, const Unit& unit, const Model* model, std::string_view k) {
-    return std::any_of(unit.models.begin(), unit.models.end(), [&](const Model& m) {
-        if (model != nullptr && m.id != model->id) return false;
-        return std::any_of(m.granted.begin(), m.granted.end(), [&](const GrantedRule& g) {
-            return g.effect && !g.keyword.empty() && same_name(g.keyword, k) && grant_holds_now(s, unit, g);
-        });
-    });
+// SYNAPSE while within Synapse Range), read by the filters that take the state. D-184: each grant read once (`memo`,
+// a local one when none is given).
+bool conditional_keyword(const GameState& s, const Unit& unit, const Model* model, std::string_view k,
+                         GrantMemo* memo = nullptr) {
+    GrantMemo local;
+    GrantMemo& read = memo != nullptr ? *memo : local;
+    for (const Model& m : unit.models) {
+        if (model != nullptr && m.id != model->id) continue;
+        for (const GrantedRule& g : m.granted) {
+            if (!g.effect || g.keyword.empty() || !same_name(g.keyword, k)) continue;
+            if (read.holds(s, unit, g)) return true;
+        }
+    }
+    return false;
 }
 
 bool has_conditional_keyword(const Unit& unit) {
@@ -384,10 +415,11 @@ bool has_conditional_keyword(const Unit& unit) {
 }
 
 // The filter's keywords with the conditional ones read now (only for a unit that has one).
-bool keywords_match_now(const GameState& s, const RecordUnitFilter& f, const Unit& unit, const Model* model) {
+bool keywords_match_now(const GameState& s, const RecordUnitFilter& f, const Unit& unit, const Model* model,
+                        GrantMemo* memo = nullptr) {
     const auto has = [&](const std::string& k) {
         return (model != nullptr ? model_record_keyword(unit, *model, k) : record_keyword(unit, k)) ||
-               conditional_keyword(s, unit, model, k);
+               conditional_keyword(s, unit, model, k, memo);
     };
     for (const std::string& k : f.keywords) {
         if (!has(k)) return false;
@@ -425,7 +457,8 @@ bool state_holds_and_matches(const GameState& s, const RecordUnitFilter& f, Side
 
 // M158 (D-164): a model filter with the unit's state (an aura's "from", an attacker, an effect's "models"); its
 // "any_of" branches are model filters too (each its model's own keywords and type, 19.03).
-bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit, const Model& m) {
+bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit, const Model& m,
+                 GrantMemo* memo) {
     if (!model_matches(f, unit, m)) {
         // M168 (D-174): or with a conditional keyword of this model's (Neurocytes' SYNAPSE: a source of Synapse).
         if (!has_conditional_keyword(unit)) return false;
@@ -433,14 +466,18 @@ bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
         rest.keywords.clear();
         rest.not_keywords.clear();
         rest.any_keywords.clear();
-        if (!model_matches(rest, unit, m) || !keywords_match_now(s, f, unit, &m)) return false;
+        if (!model_matches(rest, unit, m) || !keywords_match_now(s, f, unit, &m, memo)) return false;
     }
     if (f.any_of.empty()) return state_holds(s, f, side, unit, {});
     RecordUnitFilter rest = f;
     rest.any_of.clear();
     return state_holds(s, rest, side, unit, {}) &&
            std::any_of(f.any_of.begin(), f.any_of.end(),
-                       [&](const RecordUnitFilter& x) { return model_holds(s, x, side, unit, m); });
+                       [&](const RecordUnitFilter& x) { return model_holds(s, x, side, unit, m, memo); });
+}
+
+bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const Unit& unit, const Model& m) {
+    return model_holds(s, f, side, unit, m, nullptr);
 }
 
 bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) {
@@ -776,6 +813,7 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     const RuleRecord& r = ar.records[ri];
     // M166 (D-172): always within it (Neuroloids).
     if (unit.side == side && always_in_aura(s, ar, side, r.key.name, unit)) return true;
+    GrantMemo memo;  // D-184: a source unit's conditional keywords read once
     const auto reaches_from = [&](const RecordAttachment& a, const Unit& su) {
         // M168 (D-174): not from a unit with a keyword of `not_from` (read first, its keywords as written: a source's
         // conditional keywords are not read here).
@@ -786,6 +824,16 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
         if (!while_holds(s, e, side, &su, a.models)) return false;  // M158 (D-164): on the source unit
         for (const Model& m : su.models) {
             if (!a.models.empty() && !contains(a.models, m.id)) continue;
+            if (aura.from && !model_matches(*aura.from, su, m)) {
+                // D-184: a source only by a conditional keyword (Neurocytes' SYNAPSE while within Synapse Range) is
+                // read after the range, which is cheaper: the same answer (both pure), far fewer conditions read.
+                if (!has_conditional_keyword(su)) continue;
+                if (source_reaches(s, ar, r, side, aura, su, m, unit, model) &&
+                    model_holds(s, *aura.from, side, su, m, &memo)) {
+                    return true;
+                }
+                continue;
+            }
             if (aura.from && !model_holds(s, *aura.from, side, su, m)) continue;
             if (source_reaches(s, ar, r, side, aura, su, m, unit, model)) return true;
         }
@@ -1025,11 +1073,15 @@ bool army_includes_holds(const GameState& s, Side side, const RecordUnitFilter& 
 // Calls f(record index, effect index, effect, option, owner) for each effect that holds for `unit` (and `model`):
 // for_each_plain_effect's, and (M173, D-180) each Combat Doctrine active for it once (D-180: its entries, then the
 // doctrines active in addition; none that cannot be active for it).
-template <typename F>
-void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
+// D-184: `pre` picks the effects worth reading (the caller's f would do nothing with the others), so that an effect
+// with no block of interest never has its conditions (an aura's reach, a "while") read. With doctrines in play every
+// effect is read, as before (a doctrine's effects count once each: one skipped would change which is read).
+template <typename Pre, typename F>
+void for_each_effect_of(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, Pre&& pre,
+                        F&& f) {
     const auto every = [](const RecordEffect&) { return true; };
     if (!doctrines_in_play(ar)) {
-        for_each_plain_effect(s, ar, unit, model, every, f);
+        for_each_plain_effect(s, ar, unit, model, pre, f);
         return;
     }
     const DoctrineParts parts = doctrine_parts(s, ar, unit);
@@ -1054,6 +1106,11 @@ void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& u
     }
 }
 
+template <typename F>
+void for_each_effect(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
+    for_each_effect_of(s, ar, unit, model, [](const RecordEffect&) { return true; }, f);
+}
+
 // Calls f(record index, owner, block) for each block of each effect that holds for `unit` (and `model`).
 template <typename F>
 void for_each_owned_block(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
@@ -1070,6 +1127,28 @@ void for_each_owned_block(const GameState& s, const ArmyRulesState& ar, const Un
 template <typename F>
 void for_each_block(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, F&& f) {
     for_each_owned_block(s, ar, unit, model, [&f](std::uint32_t ri, Side, const RecordBlock& b) { f(ri, b); });
+}
+
+// D-184: for_each_owned_block for the blocks `relevant` picks only: an effect with none of them is not read at all
+// (its conditions never evaluated; f would do nothing with its blocks).
+template <typename R, typename F>
+void for_each_owned_block_of(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model,
+                             R&& relevant, F&& f) {
+    const auto pre = [&relevant](const RecordEffect& e) { return std::any_of(e.blocks.begin(), e.blocks.end(), relevant); };
+    for_each_effect_of(s, ar, unit, model, pre,
+                       [&](std::uint32_t ri, std::uint32_t, const RecordEffect& e, std::optional<std::uint32_t> chosen,
+                           Side owner) {
+                           for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+                               if (block_holds(e, bi, chosen)) f(ri, owner, e.blocks[bi]);
+                           }
+                       });
+}
+
+// D-184: for_each_block for the blocks `relevant` picks only.
+template <typename R, typename F>
+void for_each_block_of(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, R&& relevant,
+                       F&& f) {
+    for_each_owned_block_of(s, ar, unit, model, relevant, [&f](std::uint32_t ri, Side, const RecordBlock& b) { f(ri, b); });
 }
 
 // M147 (D-149): the roll a re-roll or set block is of.
@@ -1234,7 +1313,15 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
     RecordValueEffects out;
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return out;
-    for_each_block(state, *ar, unit, &model, [&](std::uint32_t ri, const RecordBlock& b) {
+    // D-184: only the effects with a block about this value are read.
+    const auto relevant = [value](const RecordBlock& b) {
+        if (const auto* m = std::get_if<RecordModify>(&b)) return m->value == value;
+        if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
+            return std::find(ig->values.begin(), ig->values.end(), value) != ig->values.end();
+        }
+        return false;
+    };
+    for_each_block_of(state, *ar, unit, &model, relevant, [&](std::uint32_t ri, const RecordBlock& b) {
         if (const auto* m = std::get_if<RecordModify>(&b); m != nullptr && m->value == value) {
             if (m->attacks.type && m->attacks.type != attack) return;  // M161 (D-167, G3)
             out.modifiers.push_back(sourced(m->modifier, ri));
@@ -1561,7 +1648,11 @@ void add_record_weapon_abilities(const GameState& state, const Unit& unit, const
                                  const WeaponProfile& profile, WeaponAbilities& out) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return;
-    for_each_owned_block(state, *ar, unit, &model, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+    const auto relevant = [](const RecordBlock& b) {  // D-184: only the effects that grant a weapon ability are read
+        const auto* g = std::get_if<RecordGrant>(&b);
+        return g != nullptr && g->weapon_ability.has_value();
+    };
+    for_each_owned_block_of(state, *ar, unit, &model, relevant, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
         const auto* g = std::get_if<RecordGrant>(&b);
         if (g == nullptr || !g->weapon_ability || (g->weapons && *g->weapons != profile.kind)) return;
         // M151 (D-153): a grant for some targets only is decided with its target (record_attack_effects).
@@ -1595,7 +1686,10 @@ bool record_cover(const GameState& state, const Unit& unit) {
     if (ar == nullptr) return false;
     bool cover = false;
     bool none = false;
-    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+    const auto relevant = [](const RecordBlock& b) {  // D-184: only the effects about cover are read
+        return std::holds_alternative<RecordCover>(b) || std::holds_alternative<RecordNoCover>(b);
+    };
+    for_each_block_of(state, *ar, unit, nullptr, relevant, [&](std::uint32_t, const RecordBlock& b) {
         cover = cover || std::holds_alternative<RecordCover>(b);
         none = none || std::holds_alternative<RecordNoCover>(b);  // M161 (D-167, G4)
     });

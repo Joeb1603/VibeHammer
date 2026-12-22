@@ -1,5 +1,6 @@
 #include "core/state/objectives.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -81,9 +82,11 @@ std::array<int, 2> level_of_control(const GameState& state, const ObjectiveArea&
     std::array<int, 2> levels{};
     for (const Unit& u : state.units) {
         for (const Model& m : u.models) {
+            // D-184: the range first (cheap); a model's OC reads the records in play (auras, conditional keywords).
+            if (!model_within_objective(m, area)) continue;
             const std::optional<int> oc = objective_control(state, u, m);  // 01.07: '-' while battle-shocked
             if (!oc || *oc <= 0) continue;                         // 02.02: '-' cannot control objectives
-            if (model_within_objective(m, area)) levels[side_index(u.side)] += *oc;
+            levels[side_index(u.side)] += *oc;
         }
     }
     return levels;
@@ -114,14 +117,14 @@ std::vector<UnitId> controlling_units(const GameState& state, std::size_t index)
     if (!area.controller) return out;
     for (const Unit& u : state.units) {
         if (u.side != *area.controller) continue;
-        bool in_range = false;
-        bool has_oc = false;
-        for (const Model& m : u.models) {
-            if (model_within_objective(m, area)) in_range = true;
+        const bool in_range =
+            std::any_of(u.models.begin(), u.models.end(), [&area](const Model& m) { return model_within_objective(m, area); });
+        if (!in_range) continue;  // D-184: the range first (cheap); a model's OC reads the records in play
+        const bool has_oc = std::any_of(u.models.begin(), u.models.end(), [&state, &u](const Model& m) {
             const std::optional<int> oc = objective_control(state, u, m);
-            if (oc && *oc >= 1) has_oc = true;
-        }
-        if (in_range && has_oc) out.push_back(u.id);
+            return oc && *oc >= 1;
+        });
+        if (has_oc) out.push_back(u.id);
     }
     return out;
 }
