@@ -310,7 +310,7 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
                     "(not ending on them, 17.01). Can be shot at while engaged, at -1 to hit (17.03). Can fire "
                     "all its ranged weapons while engaged (close-quarters shooting, at -1 to hit, 10.06), and "
                     "suffers 3 mortal wounds instead of 1 from a failed hazard roll (06.03). Just after it ends a "
-                    "charge move in your Charge phase, it can use the Crushing Impact Stratagem (15.06, 1CP): a D6 per "
+                    "charge move in your Charge phase, it can use the Crushing Impact Stratagem (15.06, 1 CP): a D6 per "
                     "point of a model's T, each 5+ a mortal wound on an enemy unit engaged with it, each 1 one on it "
                     "(at most 6 each).";
         h.rule = "17.01";
@@ -326,7 +326,7 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         h.in_this_game = true;
     } else if (h.title == "CHARACTER") {
         // M112 (D-114): 15.03 Epic Challenge (and the rules that already read it: 06.02, 24.28, 19).
-        h.summary = "Lets the unit use the Epic Challenge core Stratagem (1CP). " + epic_challenge_help().summary +
+        h.summary = "Lets the unit use the Epic Challenge core Stratagem (1 CP). " + epic_challenge_help().summary +
                     " Mortal wounds go to a unit's non-CHARACTER models first (06.02), [PRECISION] attacks can pick a "
                     "visible CHARACTER's allocation group (24.28), and a leader's CHARACTER models are their own "
                     "allocation group, resolved last (05.03, 19).";
@@ -357,7 +357,7 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         h.in_this_game = true;
     } else if (h.title == "EXPLOSIVES" || h.title == "GRENADES") {
         // D-099 (M97): in the game.
-        h.summary = "Lets the unit use the Explosives core Stratagem (1CP) in your Shooting phase, when it is "
+        h.summary = "Lets the unit use the Explosives core Stratagem (1 CP) in your Shooting phase, when it is "
                     "unengaged, eligible to shoot and didn't Advance: one of its models throws at an unengaged enemy "
                     "unit within 8\" that it can see, six D6, each 4+ a mortal wound. The unit can still shoot "
                     "afterwards.";

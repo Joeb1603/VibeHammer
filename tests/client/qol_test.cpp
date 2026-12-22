@@ -108,11 +108,11 @@ TEST(M25_AutoAllocate, OffLeavesTheDecisionsToThePlayer) {
 TEST(M25_Victory, TheTextNamesTheWinnerAndTheReason) {
     GameState gs = wh40k::test::load_v1_scenario();
     EXPECT_FALSE(game_over_text(gs).has_value());
-    gs.result = GameResult{Side::B, "D-007: every enemy unit has been destroyed"};
+    gs.result = GameResult{Side::B, "every enemy unit has been destroyed"};
     const auto win = game_over_text(gs);
     ASSERT_TRUE(win.has_value());
     EXPECT_EQ(win->title, "Side B (" + gs.side(Side::B).name + ") wins!");
-    EXPECT_EQ(win->reason, "D-007: every enemy unit has been destroyed");
+    EXPECT_EQ(win->reason, "every enemy unit has been destroyed");
     EXPECT_EQ(win->winner, Side::B);
     gs.result = GameResult{std::nullopt, "D-007: the last battle round ended"};
     const auto draw = game_over_text(gs);

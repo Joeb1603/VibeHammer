@@ -121,7 +121,7 @@ std::string Summaries::for_name(const core::GameState& state, std::string_view t
     }
     // A mission card, by its name as written, or as a secondary's button names it ("Discard Behind Enemy Lines").
     if (std::string s = card_summary(std::string(text)); !s.empty()) return s;
-    for (const std::string_view prefix : {"Spend 1CP: discard ", "Discard ", "Redraw ", "Achieve "}) {
+    for (const std::string_view prefix : {"Spend 1 CP: discard ", "Discard ", "Redraw ", "Achieve "}) {
         if (!text.starts_with(prefix)) continue;
         std::string card(text.substr(prefix.size()));
         for (const std::string_view end : {" (", ": ", " and draw"}) {

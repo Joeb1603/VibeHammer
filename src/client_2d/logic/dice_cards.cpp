@@ -1413,11 +1413,102 @@ std::vector<DiceCard> drop_empty_steps(std::vector<DiceCard> cards) {
     return cards;
 }
 
+namespace {
+thread_local const PlayerNames* t_names = nullptr;  // D-184: the innermost open scope
+}  // namespace
+
+PlayerNames::PlayerNames(const core::GameState& now, const core::GameState* start)
+    : now_(&now), start_(start), outer_(t_names) {
+    t_names = this;
+}
+
+PlayerNames::~PlayerNames() { t_names = outer_; }
+
+std::string name_ids(std::string_view text, const core::GameState& now, const core::GameState* start) {
+    const auto is_digit = [](char ch) { return ch >= '0' && ch <= '9'; };
+    const auto is_word = [&](char ch) {
+        return is_digit(ch) || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch == '_' || ch == '-';
+    };
+    const auto unit_name_of = [&](std::uint32_t v) -> std::optional<std::string> {
+        for (const core::GameState* s : {&now, start}) {
+            if (s != nullptr && unit_style(*s, core::UnitId{v})) return unit_display_name(*s, core::UnitId{v});
+        }
+        return std::nullopt;
+    };
+    const auto model_name_of = [&](std::uint32_t v) -> std::optional<std::string> {
+        for (const core::GameState* s : {&now, start}) {
+            if (s == nullptr) continue;
+            if (const core::Model* m = core::find_model(*s, core::ModelId{v}); m != nullptr && !m->type_name.empty()) {
+                return m->type_name;
+            }
+        }
+        return std::nullopt;
+    };
+    // The id named at `i` ("unit 11"), and the length it replaces; nullopt when `i` starts none we can name.
+    const auto named_at = [&](std::size_t i, std::string_view out) -> std::optional<std::pair<std::string, std::size_t>> {
+        if (i > 0 && is_word(text[i - 1])) return std::nullopt;
+        for (const std::string_view word : {"unit ", "Unit ", "model ", "Model "}) {
+            if (text.substr(i, word.size()) != word) continue;
+            std::size_t j = i + word.size();
+            std::uint32_t v = 0;
+            while (j < text.size() && is_digit(text[j]) && v < 100000000u) {
+                v = v * 10u + static_cast<std::uint32_t>(text[j++] - '0');
+            }
+            if (j == i + word.size() || (j < text.size() && is_word(text[j]) && text[j] != '-')) return std::nullopt;
+            const bool model = word[0] == 'm' || word[0] == 'M';
+            const std::optional<std::string> name = model ? model_name_of(v) : unit_name_of(v);
+            if (!name) return std::nullopt;
+            // Mid-sentence a model reads "the Havoc w/ lascannon"; at the start of a line or sentence the type alone.
+            const bool lead = word[0] == 'M' || out.empty();
+            return std::pair{(model && !lead ? "the " : "") + *name, j - i};
+        }
+        return std::nullopt;
+    };
+    std::string out;
+    std::size_t i = 0;
+    while (i < text.size()) {
+        if (const auto named = named_at(i, out)) {
+            out += named->first;
+            i += named->second;
+        } else {
+            out += text[i++];
+        }
+    }
+    return out;
+}
+
 std::string plain_text(std::string_view text) {
+    const std::string stripped = plain_text_codes(text);
+    if (t_names == nullptr) return stripped;
+    return name_ids(stripped, *t_names->now_, t_names->start_);
+}
+
+std::string plain_text_codes(std::string_view text) {
     // A code: "05.01", "05.04.05", "D-069". Removed: "(code)", "(code, code)", ", code" inside brackets, "[code] ", and
-    // a trailing " code" right before ")" (", D-011)").
+    // a trailing " code" right before ")" (", D-011)"). D-184: also "app 05.01", "FAQ Q57" and "M77".
     const auto is_digit = [](char ch) { return ch >= '0' && ch <= '9'; };
     const auto code_at = [&](std::string_view t, std::size_t i) -> std::size_t {  // the code's length at i, or 0
+        if (i + 4 <= t.size() && t.substr(i, 4) == "app ") {
+            if (i + 4 < t.size() && is_digit(t[i + 4])) {
+                std::size_t n = 4;
+                while (i + n < t.size() && (is_digit(t[i + n]) || t[i + n] == '.')) ++n;
+                if (t[i + n - 1] == '.') --n;  // a sentence's full stop
+                return n;
+            }
+            return 0;
+        }
+        if (i + 6 <= t.size() && t.substr(i, 5) == "FAQ Q" && is_digit(t[i + 5])) {
+            std::size_t n = 5;
+            while (i + n < t.size() && is_digit(t[i + n])) ++n;
+            return n;
+        }
+        if (i + 2 <= t.size() && t[i] == 'M' && is_digit(t[i + 1]) && (i == 0 || t[i - 1] == '(' || t[i - 1] == ' ')) {
+            std::size_t n = 1;
+            while (i + n < t.size() && is_digit(t[i + n])) ++n;
+            if (i + n < t.size() && t[i + n] == 'b') ++n;  // "M168b"
+            if (i + n < t.size() && (t[i + n] == ')' || t[i + n] == ',' || t[i + n] == ':' || t[i + n] == ';')) return n;
+            return 0;
+        }
         if (i + 5 <= t.size() && t[i] == 'D' && t[i + 1] == '-' && is_digit(t[i + 2]) && is_digit(t[i + 3]) &&
             is_digit(t[i + 4])) {
             return 5;

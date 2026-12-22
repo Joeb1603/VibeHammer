@@ -431,7 +431,7 @@ TEST(M153_Stratagems, ASidesListHasItsFactionStratagemsThenTheCoreTenEachUsableO
     for (const StratagemRow& r : rows) {
         EXPECT_FALSE(r.card.when.empty()) << r.card.name;
         EXPECT_FALSE(r.why.empty()) << r.card.name;
-        if (r.card.name == "Counteroffensive") EXPECT_EQ(r.why, "15.01: it costs 2CP; you have 1CP");
+        if (r.card.name == "Counteroffensive") EXPECT_EQ(r.why, "15.01: it costs 2 CP; you have 1 CP");
     }
     // Side A, waiting: nothing is usable now; each says why.
     for (const StratagemRow& r : stratagem_list(gs, Side::A)) EXPECT_FALSE(r.usable) << r.card.name;

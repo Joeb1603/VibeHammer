@@ -125,7 +125,7 @@ TEST(M67_EndPanel, TheResultTheReasonAndBothTotals) {
     EXPECT_EQ(t->title, "Side A (Chaos Space Marines) wins!");
     EXPECT_EQ(t->winner, Side::A);
     EXPECT_EQ(t->reason,
-              "D-076: battle round 1 has ended with both sides on the battlefield; points destroyed: Side A 113.5, Side B "
+              "battle round 1 has ended with both sides on the battlefield; points destroyed: Side A 113.5, Side B "
               "19; Side A wins on points destroyed");
     ASSERT_TRUE(t->points.has_value());
     EXPECT_EQ(*t->points, "Points destroyed: Side A (Chaos Space Marines) 113.5, Side B (Tyranids) 19");
@@ -152,7 +152,7 @@ TEST(M67_EndPanel, ADrawOnPointsAndAWipeOutShowTheTotalsToo) {
     const auto w = game_over_text(wiped);
     ASSERT_TRUE(w.has_value());
     EXPECT_EQ(w->title, "Side A (Chaos Space Marines) wins!");
-    EXPECT_EQ(w->reason, "D-007: Side B has no models on the battlefield; Side A wins");
+    EXPECT_EQ(w->reason, "Side B has no models on the battlefield; Side A wins");
     EXPECT_EQ(*w->points, "Points destroyed: Side A (Chaos Space Marines) 955, Side B (Tyranids) 37");
     // Nothing changes for a scenario without the option.
     GameState v1 = wh40k::test::load_v1_scenario();

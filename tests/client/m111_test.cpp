@@ -101,9 +101,9 @@ TEST(M111_Decision, TheButtonsOfAnEmbarkedUnitAndItsSetUp) {
     ASSERT_TRUE(at_move_units(s.state()));
     const GameState& gs = s.state();
     EXPECT_EQ(action_label(gs, action::StartMove{kPassengers, MoveType::RemainStationary, std::nullopt}),
-              "Stay embarked: Intercessor Squad 2 (2) (in Stand-in Transport 1 (1))");
+              "Stay embarked: Intercessor Squad 2 (in Stand-in Transport 1)");
     EXPECT_EQ(action_label(gs, action::StartDisembark{kPassengers, DisembarkMode::Tactical}),
-              "Disembark (Tactical): Intercessor Squad 2 (2)");
+              "Disembark (Tactical): Intercessor Squad 2");
     // They are step buttons of the board mode (the embarked unit has no place on the board).
     const BoardInteraction board(gs, legal_actions(gs, Side::A));
     const std::vector<GameAction> steps = board.step_buttons();
@@ -113,12 +113,12 @@ TEST(M111_Decision, TheButtonsOfAnEmbarkedUnitAndItsSetUp) {
     const GameState& now = s.state();
     const std::vector<GameAction> legal = legal_actions(now, Side::A);
     ASSERT_EQ(legal.size(), 3u);
-    EXPECT_EQ(action_label(now, legal[0]), "Disembark: Intercessor Squad 2 (2) (auto-place)");
-    EXPECT_EQ(action_label(now, legal[1]), "Disembark: Intercessor Squad 2 (2) (by hand)");
-    EXPECT_EQ(action_label(now, legal[2]), "Cancel the disembark: Intercessor Squad 2 (2) stays embarked");
+    EXPECT_EQ(action_label(now, legal[0]), "Disembark: Intercessor Squad 2 (auto-place)");
+    EXPECT_EQ(action_label(now, legal[1]), "Disembark: Intercessor Squad 2 (by hand)");
+    EXPECT_EQ(action_label(now, legal[2]), "Cancel the disembark: Intercessor Squad 2 stays embarked");
     EXPECT_EQ(action_label(now, action::Embark{UnitId{3}, kTransport}),
-              "Embark within Stand-in Transport 1 (1): Intercessor Squad 3 (3)");
-    EXPECT_EQ(action_label(now, action::DeclineEmbark{UnitId{3}}), "Don't embark: Intercessor Squad 3 (3)");
+              "Embark within Stand-in Transport 1: Intercessor Squad 3");
+    EXPECT_EQ(action_label(now, action::DeclineEmbark{UnitId{3}}), "Don't embark: Intercessor Squad 3");
 }
 
 TEST(M111_Editor, ADisembarkByHand) {
@@ -149,7 +149,7 @@ TEST(M111_Panel, TheEmbarkedUnitsAndTheirNumbers) {
     const GameState gs = fixture();
     const std::vector<std::string> a = embarked_lines(gs, Side::A);
     ASSERT_EQ(a.size(), 1u);
-    EXPECT_EQ(a[0], "Intercessor Squad 2 (2): 5 models, 90 pts, embarked within Stand-in Transport 1 (1)");
+    EXPECT_EQ(a[0], "Intercessor Squad 2: 5 models, 90 pts, embarked within Stand-in Transport 1");
     EXPECT_TRUE(embarked_lines(gs, Side::B).empty());
     // D-065: the embarked unit has its number and shade among its side's units.
     EXPECT_EQ(unit_display_name(gs, kPassengers), "Intercessor Squad 2");

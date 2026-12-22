@@ -186,7 +186,7 @@ TEST(M150_Text, TheNormalMoveInsteadOfAConsolidationIsAPanelButton) {
     action::StartConsolidation instead{gants, {}, std::nullopt};
     instead.normal_move = true;
     EXPECT_EQ(action_label(gs, instead),
-              "Normal move instead of consolidating: " + unit_display_name(gs, gants) + " (" + std::to_string(gants.v) + ")");
+              "Normal move instead of consolidating: " + unit_display_name(gs, gants));
     EXPECT_FALSE(board_unit(instead).has_value());
     EXPECT_EQ(board_unit(action::StartConsolidation{gants, {}}), std::optional<UnitId>(gants));
 }
@@ -200,7 +200,7 @@ TEST(M150_Text, AlienCunningsRedeployHasItsHintButtonsAndEvents) {
     drive(gs, [](const GameState& g) { return std::holds_alternative<decision::Redeploy>(g.pending->kind); });
     ASSERT_TRUE(gs.pending && std::holds_alternative<decision::Redeploy>(gs.pending->kind));
     const std::string hint = decision_hint(gs).value_or("");
-    EXPECT_EQ(hint.rfind("Alien Cunning: redeploy up to 3 more unit(s)", 0), 0u) << hint;
+    EXPECT_EQ(hint.rfind("Alien Cunning: redeploy up to 3 more units", 0), 0u) << hint;
     EXPECT_TRUE(has(hint, "app 03.02.03")) << hint;
     EXPECT_TRUE(has(hint, "strategic reserves")) << hint;
     const std::vector<GameAction> legal = legal_actions(gs, Side::B);

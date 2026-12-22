@@ -379,7 +379,7 @@ std::vector<StratagemRow> stratagem_list(const core::GameState& state, core::Sid
         if (row.usable) {
             row.why = "Usable now";
         } else if (cp < cost) {
-            row.why = "15.01: it costs " + std::to_string(cost) + "CP; you have " + std::to_string(cp) + "CP";
+            row.why = "15.01: it costs " + std::to_string(cost) + " CP; you have " + std::to_string(cp) + " CP";
         } else if (window_for_side && row.faction) {
             // The window's own checks (15.01's limits, its WHEN and TARGET), as core words them.
             core::StratagemMoment moment;

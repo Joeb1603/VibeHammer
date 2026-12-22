@@ -167,10 +167,10 @@ TEST(M62_DiceCards, TheDamageCardShowsEachRollWithItsModel) {
 TEST(M62_ClientText, TheNewEventsAreLoggedAsRolls) {
     const event::AttackDiceRolled rolled{
         0, {AttackDiceRoll{0, ModelId{61}, DiceExpr{1, 6, 3}, CharacteristicRoll{{4}, 7}, 2}}, 9};
-    EXPECT_EQ(format_event(rolled), "[04.03] Attack dice (batch 0, random A): model 61 D6+3 -> 4+3 = 7, +2 = 9 -> 9 attack dice");
+    EXPECT_EQ(format_event(rolled), "[04.03] Attack dice (group 1, random A): model 61 D6+3 -> 4+3 = 7, +2 = 9 -> 9 attack dice");
     EXPECT_TRUE(is_roll_event(rolled));
     const event::AttackDiceRolled d3{0, {AttackDiceRoll{0, ModelId{6}, DiceExpr{1, 3, 0}, CharacteristicRoll{{5}, 3}, 1}}, 4};
-    EXPECT_EQ(format_event(d3), "[04.03] Attack dice (batch 0, random A): model 6 D3 -> 3[5] = 3, +1 = 4 -> 4 attack dice");
+    EXPECT_EQ(format_event(d3), "[04.03] Attack dice (group 1, random A): model 6 D3 -> 3[5] = 3, +1 = 4 -> 4 attack dice");
 
     InflictDamageResult r;
     SaveStep step;
@@ -180,7 +180,7 @@ TEST(M62_ClientText, TheNewEventsAreLoggedAsRolls) {
     step.damage_roll = CharacteristicRoll{{4}, 5};
     r.steps = {step};
     const event::SavesResolved saves{UnitId{2}, r};
-    EXPECT_EQ(format_event(saves), "[05.04] 1 failed save(s), 0 destroyed; damage rolls: 5 (rolled 4) on model 6");
+    EXPECT_EQ(format_event(saves), "[05.04] 1 failed save, 0 destroyed; damage rolls: 5 (rolled 4) on model 6");
     // D-096 (M95): the damage rolls are in the dice log as their own DamageRolled events; SavesResolved repeats them.
     EXPECT_FALSE(is_roll_event(saves));
     const event::DamageRolled rolled_d{UnitId{1}, UnitId{2}, ModelId{6}, DiceExpr{1, 6, 1}, CharacteristicRoll{{4}, 5}};

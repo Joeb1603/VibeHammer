@@ -16,6 +16,7 @@
 #include "core/state/points_destroyed.hpp"
 #include "core/state/transports.hpp"
 #include "unit_style.hpp"
+#include "dice_cards.hpp"
 
 namespace wh40k::client {
 
@@ -64,7 +65,7 @@ std::string round_text(const PhaseTrack& t) {
 std::optional<GameOverText> game_over_text(const core::GameState& state) {
     if (!state.result) return std::nullopt;
     GameOverText t;
-    t.reason = state.result->reason;
+    t.reason = plain_text_codes(state.result->reason);  // D-184: no rule code ("D-007: every enemy unit ...")
     t.winner = state.result->winner;
     if (t.winner) {
         t.title = std::string(*t.winner == core::Side::A ? "Side A" : "Side B") + " (" + state.side(*t.winner).name +

@@ -46,8 +46,8 @@ GameSession at_shoot_step() {
 
 TEST(M108_ActionText, TheStartButtonNamesTheActionAndTheUnit) {
     const GameState gs = fixture();
-    EXPECT_EQ(action_label(gs, action::StartAction{UnitId{1}, 0}), "Start action Test Beacon: Intercessor Squad (1)");
-    EXPECT_EQ(action_label(gs, action::StartAction{UnitId{1}, 1}), "Start action Test Flare: Intercessor Squad (1)");
+    EXPECT_EQ(action_label(gs, action::StartAction{UnitId{1}, 0}), "Start action Test Beacon: Intercessor Squad");
+    EXPECT_EQ(action_label(gs, action::StartAction{UnitId{1}, 1}), "Start action Test Flare: Intercessor Squad");
 }
 
 TEST(M108_EventText, TheLogLines) {

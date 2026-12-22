@@ -180,9 +180,9 @@ TEST(M145_DatasheetLabels, CoreAbilitiesAreAppliedAndTheRestSayWhyNot) {
         if (a.help) {
             core = true;
             EXPECT_TRUE(a.applied) << a.name;
-            EXPECT_EQ(a.label.rfind("Applied: core ability (24.", 0), 0u) << a.label;
+            EXPECT_EQ(a.label, "Applied: core ability") << a.label;  // D-184: no rule code
         } else if (a.applied) {
-            EXPECT_EQ(a.label, "Applied: D-148: by its record") << a.name;  // M146
+            EXPECT_EQ(a.label, "Applied") << a.name;  // M146; D-184: no reason code
         } else {
             EXPECT_FALSE(a.applied) << a.name;
             EXPECT_EQ(a.label.rfind("Not applied: ", 0), 0u) << a.label;
@@ -192,7 +192,7 @@ TEST(M145_DatasheetLabels, CoreAbilitiesAreAppliedAndTheRestSayWhyNot) {
     const DatasheetAbility* synapse = find_ability(v, "Synapse");
     ASSERT_NE(synapse, nullptr);
     EXPECT_TRUE(synapse->applied);
-    EXPECT_EQ(synapse->label, "Applied: D-148: by its record");  // M146 (D-148)
+    EXPECT_EQ(synapse->label, "Applied");  // M146 (D-148); D-184
 }
 
 TEST(M145_DatasheetLabels, WithArmyRulesOffTheyAreOff) {

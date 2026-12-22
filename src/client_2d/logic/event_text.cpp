@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <variant>
 
@@ -13,6 +14,12 @@
 namespace wh40k::client {
 
 namespace {
+
+// D-184: "1 wound", "3 wounds": a count and its noun, singular or plural.
+template <typename N>
+std::string counted(N n, std::string_view noun) {
+    return std::to_string(n) + " " + std::string(noun) + (n == 1 ? "" : "s");
+}
 
 namespace ev = core::event;
 
@@ -98,7 +105,7 @@ std::string not_lost_text(const std::vector<const core::DamageResult*>& results)
         lost += d->wounds_lost;
     }
     if (damage == 0) return {};
-    return "; Feel No Pain rolled for " + std::to_string(damage) + " wound(s), " + std::to_string(lost) + " lost";
+    return "; Feel No Pain rolled for " + counted(damage, "wound") + ", " + std::to_string(lost) + " lost";
 }
 
 std::string body(const core::GameEvent& e);
@@ -305,7 +312,7 @@ std::string later_body(const T& x) {
             case core::SecondaryDiscard::ShuffledBack:
                 return side(x.side) + " will shuffle " + x.card + " back into their deck (WHEN DRAWN)";
             case core::SecondaryDiscard::Swap:
-                return side(x.side) + " spends 1CP to discard " + x.card + " (" + std::to_string(x.cp) + " CP left)";
+                return side(x.side) + " spends 1 CP to discard " + x.card + " (" + std::to_string(x.cp) + " CP left)";
             case core::SecondaryDiscard::EndOfTurn:
                 return side(x.side) + " discards " + x.card + " (" + std::to_string(x.cp) + " CP)";
         }
@@ -363,15 +370,15 @@ std::string later_body(const T& x) {
         }
         if (x.heal > 0) {
             return x.rule + ": rolled " + dice + " -> " +
-                   (x.return_models ? "up to " + std::to_string(x.heal) + " model(s) return"
-                                    : std::to_string(x.heal) + " wound(s) healed") +
+                   (x.return_models ? "up to " + counted(x.heal, "model") + " return"
+                                    : counted(x.heal, "wound") + " healed") +
                    (x.unit ? std::string(x.return_models ? " to " : " on ") + unit(*x.unit) : std::string());
         }
         if (x.on > 0) {
             return x.rule + ": rolled " + dice + " (" + std::to_string(x.on) + "+ " +
                    (x.success ? "succeeds)" : "fails)");
         }
-        return x.rule + ": " + dice + " -> " + std::to_string(x.mortal_wounds) + " mortal wound(s)" +
+        return x.rule + ": " + dice + " -> " + counted(x.mortal_wounds, "mortal wound") +
                (x.unit ? " on " + unit(*x.unit) : std::string());
     } else if constexpr (std::is_same_v<T, ev::ModelHealed>) {
         // M149 (D-151): "INFERNAL VIGOUR: model 4 of unit 2 heals 1 wound (3 W left)" (app 02.02.04).
@@ -478,12 +485,11 @@ std::string body(const core::GameEvent& e) {
             } else if constexpr (std::is_same_v<T, ev::AdvanceRolled>) {
                 return "Advance roll: " + std::to_string(x.roll) + (x.reused ? " (kept from earlier, D-005)" : "");
             } else if constexpr (std::is_same_v<T, ev::HazardRollsMade>) {
-                return "Hazard rolls: " + ints(x.rolls.rolls) + " -> " + std::to_string(x.rolls.mortal_wounds) +
-                       " mortal wound(s)";
+                return "Hazard rolls: " + ints(x.rolls.rolls) + " -> " + counted(x.rolls.mortal_wounds, "mortal wound");
             } else if constexpr (std::is_same_v<T, ev::MortalWoundsInflicted>) {
                 std::vector<const core::DamageResult*> results;
                 for (const auto& d : x.result.steps) results.push_back(&d);
-                return std::to_string(x.result.steps.size()) + " mortal wound(s) on " + unit(x.unit) + ", " +
+                return counted(x.result.steps.size(), "mortal wound") + " on " + unit(x.unit) + ", " +
                        std::to_string(x.result.models_destroyed) + " destroyed" + not_lost_text(results);
             } else if constexpr (std::is_same_v<T, ev::ModelMoveProposed>) {
                 // D-074 part 3: "turns 45° then moves 3.00\"" when the path turns the model (no facings: as before).
@@ -501,7 +507,7 @@ std::string body(const core::GameEvent& e) {
                        (x.roll.becomes_battle_shocked ? "battle-shocked" : "passed");
             } else if constexpr (std::is_same_v<T, ev::ShootingStarted>) {
                 return unit(x.unit) + " shoots (" + std::string(core::shooting_type_name(x.type)) + " shooting, " +
-                       std::to_string(x.selections.size()) + " weapon(s))";
+                       counted(x.selections.size(), "weapon") + ")";
             } else if constexpr (std::is_same_v<T, ev::ChargeDeclared>) {
                 return unit(x.unit) + " declares a charge";
             } else if constexpr (std::is_same_v<T, ev::ChargeRolled>) {
@@ -532,8 +538,8 @@ std::string body(const core::GameEvent& e) {
                 return side(x.side) + " passes";
             } else if constexpr (std::is_same_v<T, ev::MeleeAttacksDeclared>) {
                 return x.selections.empty() ? unit(x.unit) + " has no model that can make melee attacks"
-                                            : unit(x.unit) + " fights with " + std::to_string(x.selections.size()) +
-                                                  " weapon(s)";
+                                            : unit(x.unit) + " fights with " +
+                                                  counted(x.selections.size(), "weapon");
             } else if constexpr (std::is_same_v<T, ev::FightStepEnded>) {
                 return "Fight step ends: " + x.reason;
             } else if constexpr (std::is_same_v<T, ev::ConsolidationStarted>) {
@@ -557,10 +563,11 @@ std::string body(const core::GameEvent& e) {
                     dice += b.attack_dice;
                     random.insert(random.end(), b.random_attacks.begin(), b.random_attacks.end());
                 }
-                return unit(x.attacker) + " attacks: " + std::to_string(x.batches.size()) + " batch(es), " +
-                       attack_count_text(dice, random) + " attack dice";
+                // D-184: "batch" is the engine's word; a player reads the groups of attacks by weapon and target.
+                return unit(x.attacker) + " attacks: " + attack_count_text(dice, random) + " attack dice in " +
+                       counted(x.batches.size(), "group");
             } else if constexpr (std::is_same_v<T, ev::AttackBatchSelected>) {
-                return "Batch " + std::to_string(x.batch) + ": " + std::to_string(x.attack_dice) + " dice at " +
+                return "Group " + std::to_string(x.batch + 1) + ": " + std::to_string(x.attack_dice) + " dice at " +
                        unit(x.target);
             } else if constexpr (std::is_same_v<T, ev::HitRollsMade>) {
                 std::string text = "Hit rolls: " + hit_rolls(x.rolls) + " -> " + std::to_string(x.rolls.hits()) + " hits";
@@ -575,8 +582,7 @@ std::string body(const core::GameEvent& e) {
                        (x.rolls.automatic > 0 ? ", " + std::to_string(x.rolls.automatic) + " automatic (Lethal Hits)"
                                               : std::string());
             } else if constexpr (std::is_same_v<T, ev::AllocationOrderDeclared>) {
-                return "Allocation order declared for " + unit(x.target) + " (" + std::to_string(x.groups.size()) +
-                       " group(s))";
+                return "Allocation order declared for " + unit(x.target) + " (" + counted(x.groups.size(), "group") + ")";
             } else if constexpr (std::is_same_v<T, ev::SaveRollsMade>) {
                 return "Save rolls for " + unit(x.target) + ": " + ints(x.rolls);
             } else if constexpr (std::is_same_v<T, ev::SavesResolved>) {
@@ -593,7 +599,7 @@ std::string body(const core::GameEvent& e) {
                 for (const auto& s : x.result.steps) {
                     if (s.damage) results.push_back(&*s.damage);
                 }
-                return std::to_string(failed) + " failed save(s), " + std::to_string(x.result.models_destroyed) +
+                return counted(failed, "failed save") + ", " + std::to_string(x.result.models_destroyed) +
                        " destroyed" + not_lost_text(results) +
                        (x.result.attacks_lost > 0 ? ", " + std::to_string(x.result.attacks_lost) + " attacks lost"
                                                   : std::string()) +
@@ -658,7 +664,7 @@ std::string body(const core::GameEvent& e) {
                     if (r.bonus > 0) rolls += ", +" + std::to_string(r.bonus);
                     if (r.bonus > 0 || r.rapid_fire) rolls += " = " + std::to_string(r.total());
                 }
-                return "Attack dice (batch " + std::to_string(x.batch) + ", random A): " + rolls + " -> " +
+                return "Attack dice (group " + std::to_string(x.batch + 1) + ", random A): " + rolls + " -> " +
                        std::to_string(x.attack_dice) + " attack dice";
             } else if constexpr (std::is_same_v<T, ev::DeploymentStarted>) {
                 return "Deployment starts: " + side(x.first) + " sets up first, then the sides alternate";
@@ -738,13 +744,13 @@ std::string body(const core::GameEvent& e) {
                 if (!x.character) return "Precision: " + unit(x.attacker) + " selects no CHARACTER of " + unit(x.target);
                 return "Precision: " + unit(x.attacker) + " selects " + model(*x.character) + " of " + unit(x.target);
             } else if constexpr (std::is_same_v<T, ev::SustainedHitsRolled>) {
-                // M102 (D-104): "Sustained hits (batch 0, [SUSTAINED HITS D3]): 2[3], 3[6] -> 5 additional hits".
+                // M102 (D-104): "Sustained hits (group 1, [SUSTAINED HITS D3]): 2[3], 3[6] -> 5 additional hits".
                 std::string rolls;
                 for (const core::CharacteristicRoll& r : x.rolls) {
                     std::string one = characteristic_roll_text(x.x, r);
                     rolls += (rolls.empty() ? "" : "; ") + one.substr(one.find("-> ") + 3);
                 }
-                return "Sustained hits (batch " + std::to_string(x.batch) + ", [SUSTAINED HITS " +
+                return "Sustained hits (group " + std::to_string(x.batch + 1) + ", [SUSTAINED HITS " +
                        core::to_string(x.x) + "]): " + rolls + " -> " + std::to_string(x.sustained_hits) +
                        " additional hit" + (x.sustained_hits == 1 ? "" : "s");
             } else if constexpr (std::is_same_v<T, ev::AutomaticWoundsChosen>) {

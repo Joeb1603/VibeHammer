@@ -75,7 +75,7 @@ TEST(M30_KeptAdvanceRoll, AdvancingAgainAfterAResetShowsNoNewRoll) {
     GameSession session(wh40k::test::load_v1_scenario());
     const UnitId marines = session.state().units[0].id;
     const action::StartMove advance{marines, MoveType::Advance, std::nullopt};
-    EXPECT_EQ(action_label(session.state(), advance), "Advance: Intercessor Squad (1)");
+    EXPECT_EQ(action_label(session.state(), advance), "Advance: Intercessor Squad");
     std::size_t from = session.log().size();
     ASSERT_TRUE(session.submit(advance).ok());
     ASSERT_EQ(dice_cards(session.state(), session.log(), from).size(), 1u);  // the roll
@@ -85,7 +85,7 @@ TEST(M30_KeptAdvanceRoll, AdvancingAgainAfterAResetShowsNoNewRoll) {
 
     // The menu says the roll is kept (D-005) before it is picked again.
     EXPECT_EQ(action_label(session.state(), advance),
-              "Advance: Intercessor Squad (1) (advance roll kept: +" + std::to_string(roll) + "\")");
+              "Advance: Intercessor Squad (advance roll kept: +" + std::to_string(roll) + "\")");
     from = session.log().size();
     ASSERT_TRUE(session.submit(advance).ok());
     EXPECT_TRUE(dice_cards(session.state(), session.log(), from).empty());  // nothing rolled again

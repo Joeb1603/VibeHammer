@@ -197,7 +197,7 @@ TEST(M149_Picks, AFactionStratagemsWindowHasItsHeadlineHintAndAButtonPerUse) {
     EXPECT_TRUE(picks.offers_faction());
     EXPECT_FALSE(picks.offers_core());
     EXPECT_EQ(picks.headline(), "Use ENDLESS SWARM, Shadow in the Warp? (15.01)");  // and the moment's triggered rule
-    EXPECT_EQ(picks.hint().rfind("You have 1 CP. ENDLESS SWARM (1CP). WHEN: ", 0), 0u) << picks.hint();
+    EXPECT_EQ(picks.hint().rfind("You have 1 CP. ENDLESS SWARM (1 CP). WHEN: ", 0), 0u) << picks.hint();
     // M169 (D-176 section 1, the user's answer 9): a window offering a stratagem and a rule's use declines with "Use none".
     EXPECT_EQ(picks.decline_label(), "Use none");
     const std::vector<ReactionChoice> reactions = picks.reactions(gs);
@@ -238,7 +238,7 @@ TEST(M149_Text, EndlessSwarmsRollAndItsReturnedModelsHaveWords) {
     EXPECT_EQ(prompt->need, "D3+3: up to that many destroyed models return (app 01.02.03)");
     const auto rolled = roll(gs, {1});  // D3: 1, so up to 4
     const std::string roll_line = format_event(the_one<event::RuleDiceRolled>(rolled));
-    EXPECT_TRUE(has(roll_line, "ENDLESS SWARM: rolled 1 -> up to 4 model(s) return to ")) << roll_line;
+    EXPECT_TRUE(has(roll_line, "ENDLESS SWARM: rolled 1 -> up to 4 models return to ")) << roll_line;
     log.push_back(LogEntry{"roll", rolled});
     const std::vector<DiceCard> cards = dice_cards(gs, log, 1);
     const DiceCard* card = card_titled(cards, roll_label(RollKind::RuleRoll));
@@ -282,7 +282,7 @@ TEST(M149_Text, InfernalVigoursHealHasWords) {
     ASSERT_TRUE(prompt.has_value());
     EXPECT_EQ(prompt->need, "D3+1: the wounds the unit heals (app 02.02.04)");
     const auto rolled = roll(gs, {6});  // D3: 3, so 4 wounds
-    EXPECT_TRUE(has(format_event(the_one<event::RuleDiceRolled>(rolled)), "INFERNAL VIGOUR: rolled 6 -> 4 wound(s) healed on "));
+    EXPECT_TRUE(has(format_event(the_one<event::RuleDiceRolled>(rolled)), "INFERNAL VIGOUR: rolled 6 -> 4 wounds healed on "));
     const std::vector<event::ModelHealed> healed = events_of<event::ModelHealed>(rolled);
     ASSERT_FALSE(healed.empty());
     const std::string line = format_event(healed.front());

@@ -1187,7 +1187,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   full `ctest`, arena runs and `--per-game` checks once, when the milestone is otherwise done.
 - For milestones marked "plan mode" in `PLAN.md`, propose the design (types, files, decision flow) and wait for approval before writing code.
 - Commit at the end of each green milestone with a message naming the milestone and rule numbers covered, then push. In cloud sessions the environment's stop hook requires uncommitted work to be committed and pushed. Before opening the
-  pull request, review the milestone's own diff yourself (since 2026-12-16, the user's ruling, D-172): run the built-in
+  pull request, review its own diff yourself (since 2026-12-16 for a milestone, the user's ruling, D-172; since
+  2026-12-22 for every pull request, milestone or not, the user's ruling): run the built-in
   `/code-review high --fix` on it (the diff against `main`), with `AGENTS.md`'s Code Review Rules as extra guidance;
   then rerun the tests the fixes touch (the full `ctest` if a fix touched code), commit the fixes and push. Then open a
   pull request. `main` is protected (since 2026-12-11, the user's setup): every change reaches it through a pull request that Codex reviews (the user's ChatGPT Codex code review, automatic on each new pull request; its review rules are in `AGENTS.md`), and it merges only once every review conversation is resolved:
