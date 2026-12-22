@@ -1790,9 +1790,8 @@ std::vector<Position> returned_model_positions(const GameState& state, UnitId un
         if (std::find(partners.begin(), partners.end(), p.id) == partners.end()) continue;
         const float reach = circumscribed_radius(p.base) + circumscribed_radius(model.base) + gap;
         for (int step = 0; step < 12; ++step) {
-            const float a = static_cast<float>(step) * 0.5235988f;
             Model c = model;
-            c.position = Position{p.position.x + reach * std::cos(a), p.position.y + reach * std::sin(a), 0.0f};
+            c.position = point_around(p.position, reach, 30.0 * step);
             c.facing_deg = 0.0f;
             if (returned_model_problem(state, unit, c, partners)) continue;
             out.push_back(c.position);

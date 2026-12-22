@@ -2,7 +2,6 @@
 
 #include "core/state/reserves.hpp"
 
-#include <fstream>
 #include <stdexcept>
 #include <utility>
 #include <variant>
@@ -10,6 +9,7 @@
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/scenario_loader.hpp"
+#include "core/data/text_file.hpp"
 #include "core/engine/engine.hpp"
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
@@ -71,11 +71,7 @@ Replay load_replay(const std::filesystem::path& path) {
 }
 
 void save_replay(const Replay& replay, const std::filesystem::path& path) {
-    std::ofstream out(path, std::ios::binary);
-    if (!out) {
-        throw DataError("cannot write replay '" + path.string() + "'");
-    }
-    out << Json(replay).dump(2) << '\n';
+    write_text_file(path, Json(replay).dump(2) + '\n');  // D-183: whole or not at all
 }
 
 // ---- running ----

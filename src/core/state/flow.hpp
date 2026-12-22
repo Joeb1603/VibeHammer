@@ -81,12 +81,13 @@ enum class Stage : std::uint8_t {
 
 inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::Redeploy) + 1;
 
-// D-081, D-108: before the battle: not started, the armies being set up (Deploy) or the Resolve Pre-battle Abilities
+// D-081, D-108: before the battle: not started, the armies being set up (Deploy, Redeploy) or the Resolve Pre-battle Abilities
 // step (PreBattle). No battle round has started.
 [[nodiscard]] constexpr bool is_before_battle(Stage stage) noexcept {
     return stage == Stage::NotStarted || stage == Stage::Deploy || stage == Stage::PreBattle ||
            stage == Stage::DetermineRoles || stage == Stage::DetermineFirstTurn ||  // M126 (D-128)
-           stage == Stage::SelectSecondaries;                                         // M127 (D-129)
+           stage == Stage::SelectSecondaries ||                                      // M127 (D-129)
+           stage == Stage::Redeploy;                                                 // M150 (D-152), D-183
 }
 
 [[nodiscard]] Phase phase_of(Stage stage);

@@ -649,9 +649,8 @@ std::vector<const RecordMuster*> roster_muster(const Catalogue& c, const RuleRec
     // M173 (D-180, AS4): the datasheet abilities' selections of the list's units.
     std::vector<std::string> ids;
     for (const ArmyUnit& u : list.units) {
-        for (const CatalogueDatasheet& d : c.datasheets) {
-            if (d.path && *d.path == u.unit_file && std::find(ids.begin(), ids.end(), d.id) == ids.end()) ids.push_back(d.id);
-        }
+        const CatalogueDatasheet* d = offered_by_path(c, u.unit_file);  // D-145: a frozen copy too
+        if (d != nullptr && std::find(ids.begin(), ids.end(), d->id) == ids.end()) ids.push_back(d->id);
     }
     for (const RuleRecord& r : records->records) {
         if (r.key.kind != RuleKind::DatasheetAbility || !r.muster) continue;

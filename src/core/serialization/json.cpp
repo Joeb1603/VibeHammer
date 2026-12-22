@@ -89,7 +89,7 @@ void from_json(const Json& j, DiceExpr& v) {
     if (j.is_number_integer()) {
         v = DiceExpr::fixed(j.get<int>());
     } else {
-        v = parse_dice_expr(j.get<std::string>());
+        v = parse_modified_dice_expr(j.get<std::string>());  // D-183: "D6-1" too
     }
 }
 
@@ -1366,6 +1366,9 @@ void from_json(const Json& j, GameState& v) {
     if (j.contains("embarked")) j.at("embarked").get_to(v.embarked);  // D-113 (M111)
     check_reserves(v);
     check_embarked(v);
+    // D-183: before the points check, which reads the units a rule can add (their templates).
+    v.army_rules.reset();
+    if (j.contains("army_rules")) v.army_rules = j.at("army_rules").get<ArmyRulesState>();  // M145 (D-147)
     check_points_data(v, "state JSON");  // D-076: the points and their bounds (undeployed units included, D-081)
     // M118 (D-120): the deployment map (its geometry rebuilt) and the Attacker, before the mission reads the zones.
     v.deployment_map.reset();
@@ -1375,8 +1378,6 @@ void from_json(const Json& j, GameState& v) {
     }
     v.attacker.reset();
     if (j.contains("attacker")) v.attacker = j.at("attacker").get<Side>();
-    v.army_rules.reset();
-    if (j.contains("army_rules")) v.army_rules = j.at("army_rules").get<ArmyRulesState>();  // M145 (D-147)
     v.rule_uses.clear();
     if (const auto it = j.find("rule_uses"); it != j.end()) it->get_to(v.rule_uses);  // M147 (D-149)
     v.rule_effects.clear();

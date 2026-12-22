@@ -362,13 +362,33 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     ImGui::SameLine();
     draw_import(b, side);
     ImGui::SameLine();
-    if (ImGui::Button("Save")) {
+    const auto save = [&] {
         const auto refused = b.save_user(side);
         message_ = refused ? plain_first(*refused) : std::string("Saved ") + side_name(side) + "'s list to " +
                                                          b.user_army_path(side).generic_string() + ".";
+    };
+    if (ImGui::Button("Save")) {
+        if (b.save_user_replaces(side)) {
+            ImGui::OpenPopup("Replace the saved list?");  // D-183: another list of the same name
+        } else {
+            save();
+        }
     }
     ImGui::SetItemTooltip("Save this list to %s (named after the army; the stock lists are never overwritten).",
                           b.user_army_path(side).generic_string().c_str());
+    if (ImGui::BeginPopupModal("Replace the saved list?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::Text("Another list named \"%s\" is already saved (%s).", b.list(side).name.c_str(),
+                    b.user_army_path(side).filename().string().c_str());
+        ImGui::TextUnformatted("Replace it? To keep both, cancel and rename this army.");
+        ImGui::Spacing();
+        if (ImGui::Button("Replace")) {
+            save();
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
     ImGui::SameLine();
     const bool has_stock = !b.faction(side).default_army.empty();  // M140 (D-142): a catalogue faction has none
     if (ImGui::Button(has_stock ? "Reset to stock" : "New list")) b.reset_to_stock(side);

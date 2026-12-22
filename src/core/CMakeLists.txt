@@ -17,6 +17,7 @@ add_library(wh40k_core STATIC
     data/rules_inventory.cpp
     data/scenario_loader.cpp
     data/secondary_cards.cpp
+    data/text_file.cpp
     data/unit_files.cpp
     data/unit_loader.cpp
     data/xml_reader.cpp

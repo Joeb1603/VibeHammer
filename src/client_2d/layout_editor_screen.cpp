@@ -16,6 +16,7 @@
 
 #include "battlefield_view.hpp"
 #include "camera.hpp"
+#include "core/data/text_file.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/mission.hpp"
 #include "core/state/terrain.hpp"
@@ -417,12 +418,12 @@ private:
 
     void save() {
         const std::string text = editor_.save_text();
-        std::ofstream out(options_.file, std::ios::binary);
-        if (!out) {
-            message_ = "Could not write " + options_.file;
+        try {
+            core::write_text_file(options_.file, text);  // D-183: whole or not at all
+        } catch (const std::exception& e) {
+            message_ = std::string("Could not save: ") + e.what();
             return;
         }
-        out << text;
         saved_text_ = text;
         message_ = "Saved " + options_.file;
     }

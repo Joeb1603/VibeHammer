@@ -4,6 +4,7 @@
 #include <string>
 
 #include "core/data/load_error.hpp"
+#include "core/data/text_file.hpp"
 
 namespace wh40k::client {
 
@@ -45,9 +46,7 @@ LoadedGame load_game_json(const nlohmann::json& save) {
 
 void save_game_file(const std::filesystem::path& path, const GameSession& session, const SavePlayers& players) {
     if (path.has_parent_path()) std::filesystem::create_directories(path.parent_path());
-    std::ofstream out(path, std::ios::binary);
-    if (!out) throw core::DataError("cannot write '" + path.string() + "'");
-    out << save_json(session, players).dump(2) << '\n';
+    core::write_text_file(path, save_json(session, players).dump(2) + '\n');  // D-183: whole or not at all
 }
 
 LoadedGame load_game_file(const std::filesystem::path& path) {
@@ -60,6 +59,10 @@ LoadedGame load_game_file(const std::filesystem::path& path) {
         throw core::DataError("'" + path.string() + "' is not valid JSON: " + e.what());
     }
     return load_game_json(j);
+}
+
+bool would_lose_play(const GameSession& session, const std::vector<core::ReplayStep>& kept) {
+    return !session.state().result && session.history() != kept;
 }
 
 }  // namespace wh40k::client

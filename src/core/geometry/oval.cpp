@@ -646,6 +646,13 @@ SignedDistance pose_signed_distance(const BasePose& a, const BasePose& b) noexce
 
 using namespace oval_detail;
 
+Position point_around(const Position& centre, float radius_mm, double deg) noexcept {
+    double s = 0.0;
+    double c = 1.0;
+    sin_cos_deg(deg, s, c);
+    return Position{centre.x + radius_mm * static_cast<float>(c), centre.y + radius_mm * static_cast<float>(s), 0.0f};
+}
+
 namespace {
 
 constexpr double kEps = static_cast<double>(EPS_MM);

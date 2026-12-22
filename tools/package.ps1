@@ -42,11 +42,19 @@ Copy-Item -Recurse "$root\data\missions\primaries" "$stage\data\missions"  # M12
 Copy-Item -Recurse "$root\data\missions\secondaries" "$stage\data\missions"  # M128: the secondary cards (D-130)
 Copy-Item "$root\data\layouts\*.json" "$stage\data\layouts"         # M130-M132: the 45 layouts (D-132)
 Copy-Item "$root\data\factions.json" "$stage\data"
+Copy-Item -Recurse "$root\data\rules" "$stage\data"       # D-183: the army rules' records (D-148)
 Copy-Item -Recurse "$root\data\summaries" "$stage\data"   # D-181: the one-sentence summaries shown on hover
 Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
 # The test-only scenarios, missions, layouts, lists and stand-in datasheets some replays start from (our own fixtures,
 # no GW text), so every example replay loads in the replay viewer.
 Copy-Item -Recurse "$root\tests\data" "$stage\tests"
+# D-183: every file of every data folder must be in the package (data\bsdata is the fetch tool's alone): without
+# data\rules a game starts but plays almost no army rules.
+$missing = @(Get-ChildItem "$root\data" -Directory | Where-Object Name -ne 'bsdata' | ForEach-Object {
+    Get-ChildItem $_.FullName -Recurse -File -Filter *.json } | ForEach-Object {
+    $rel = $_.FullName.Substring($root.Length)
+    if (-not (Test-Path -LiteralPath "$stage$rel")) { $rel } })
+if ($missing.Count -gt 0) { throw "The package lacks $($missing.Count) data files, first: $($missing[0])" }
 foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
     Copy-Item (Join-Path $crt.FullName $dll) $stage
 }

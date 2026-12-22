@@ -964,6 +964,15 @@ fs::path ArmyBuilder::user_army_path(Side side) const {
 
 std::optional<std::string> ArmyBuilder::save_user(Side side) { return save(side, user_army_path(side)); }
 
+std::optional<std::string> ArmyBuilder::save_user_replaces(Side side) const {
+    const fs::path path = user_army_path(side);
+    std::error_code ec;
+    if (!fs::exists(path, ec)) return std::nullopt;
+    const std::string& from = source_[core::side_index(side)];
+    if (!from.empty() && same_path(data_root_ / from, path)) return std::nullopt;  // an absolute `from` stands alone
+    return path.lexically_relative(data_root_).generic_string();
+}
+
 void ArmyBuilder::select(Side side, std::optional<std::size_t> unit) {
     selected_side_ = side;
     selected_unit_ = unit && *unit < list(side).units.size() ? unit : std::nullopt;
