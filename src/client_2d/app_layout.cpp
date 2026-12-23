@@ -166,7 +166,9 @@ void App::draw_top_bar_end() {
     const float menu_w = ImGui::CalcTextSize("Menu").x + style.FramePadding.x * 2.0f;
     const float settings_w = ImGui::CalcTextSize("Settings").x + style.FramePadding.x * 2.0f + style.ItemSpacing.x;
     const float right = ImGui::GetWindowWidth() - style.WindowPadding.x;
-    ImGui::SameLine(std::max(ImGui::GetCursorPosX(), right - cp_w - undo_w - settings_w - menu_w));
+    ImGui::SameLine();  // the end of the line so far (after an item the cursor is at the next line's start)
+    const float line_end = ImGui::GetCursorPosX();
+    ImGui::SameLine(std::max(line_end, right - cp_w - undo_w - settings_w - menu_w));
     if (!cp.empty()) {
         const theme::FontScope mono(theme::fonts().mono);
         ImGui::AlignTextToFramePadding();
@@ -245,7 +247,7 @@ void App::draw_action_window(float w, float h) {
         ImGui::PopStyleVar();
         ImGui::PopStyleColor();
     }
-    if (mode_ == Mode::Play) draw_step_line();
+    draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
     draw_action_content();
     draw_selected_unit();
@@ -826,7 +828,9 @@ void App::draw_army(const core::GameState& s, core::Side side) {
         const theme::FontScope mono(theme::fonts().mono, 0.9f);
         const float tags_w = tags.empty() ? 0.0f : ImGui::CalcTextSize(tags.c_str()).x;
         const float count_w = ImGui::CalcTextSize(count.c_str()).x;
-        ImGui::SameLine(std::max(ImGui::GetCursorPosX(), right - count_w - tags_w - ImGui::GetStyle().ItemSpacing.x));
+        ImGui::SameLine();  // the name's end (after an item the cursor is at the next line's start)
+        const float name_end = ImGui::GetCursorPosX();
+        ImGui::SameLine(std::max(name_end, right - count_w - tags_w - ImGui::GetStyle().ItemSpacing.x));
         if (!tags.empty()) {
             ImGui::TextColored(u.battle_shocked ? theme::kBad : theme::kAmber, "%s", tags.c_str());
             ImGui::SameLine(0.0f, 0.0f);

@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -97,7 +98,9 @@ void draw_side(const SideMissionView& s, const std::vector<CardForecast>& foreca
     {
         const theme::FontScope mono(theme::fonts().mono, 1.3f);
         const std::string vp = std::to_string(s.total_vp) + " VP";
-        ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(vp.c_str()).x);
+        ImGui::SameLine();  // the title's end, so a long title is never drawn over
+        const float title_end = ImGui::GetCursorPosX();
+        ImGui::SameLine(std::max(title_end, ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(vp.c_str()).x));
         ImGui::TextColored(theme::kBone, "%s", vp.c_str());
     }
     ImGui::SetItemTooltip("Primary %d + secondary %d%s VP", s.primary_vp, s.secondary_vp,

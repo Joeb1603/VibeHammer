@@ -35,7 +35,11 @@ std::string unit_status_text(const core::GameState& state, const UnitStatus& sta
         return "In combat with " + names;
     }
     if (!status.nearest_enemy || !status.nearest_mm) return "No enemy units on the battlefield";
-    const double hundredths = std::floor(static_cast<double>(*status.nearest_mm / core::MM_PER_INCH) * 100.0 + 1e-6);
+    // Rounded down with the tolerance policy's EPS_MM (01.04), so a float distance a hair under its true value (2.08"
+    // held as 2.0799999") still reads its own hundredth.
+    const double gap_in = (static_cast<double>(*status.nearest_mm) + static_cast<double>(core::EPS_MM)) /
+                          static_cast<double>(core::MM_PER_INCH);
+    const double hundredths = std::floor(gap_in * 100.0);
     char inches[32];
     std::snprintf(inches, sizeof(inches), "%.2f", hundredths / 100.0);
     return "Not in combat: the nearest enemy, " + unit_display_name(state, *status.nearest_enemy) + ", is " + inches +
