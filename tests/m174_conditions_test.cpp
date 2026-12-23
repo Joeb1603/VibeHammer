@@ -25,7 +25,9 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/terrain_shape.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/attack_sequence.hpp"
+#include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
@@ -583,6 +585,9 @@ TEST(D187_State, EveryNewFieldRoundTrips) {
     feature_entry.feature = std::pair<std::uint32_t, std::uint32_t>{0, 1};
     b.gs.rule_effects.push_back(objective_entry);
     b.gs.rule_effects.push_back(feature_entry);
+    RuleResolution running;  // Codex on PR 141: an end step's objectives, kept as the rule starts
+    running.state_objectives = {1};
+    b.gs.flow.rule_running = running;
     const Json j = b.gs;
     EXPECT_EQ(j.get<GameState>(), b.gs);
 }
@@ -646,6 +651,36 @@ TEST(D187_Saves, AnInvulnerableSaveAgainstPsychicAttacksAndSomeAttackers) {
     const std::vector<AllocationGroup> groups =
         create_allocation_groups(b.gs, legion, SaveAgainst{WeaponKind::Ranged, true, {}, {}});
     ASSERT_FALSE(groups.empty());
+}
+
+// Codex on PR 141: an attack by a MONSTER model and one by another model are not identical (their saves differ), so
+// they are two batches even with the same profile.
+TEST(D187_Saves, AttacksWhoseSavesDifferByTheirAttackerAreNotOneBatch) {
+    Battle b = battle({on("d187_wardings", "Legionaries")});
+    const Unit& legion = unit_of(b.gs, b.legion);
+    Unit& gants = unit_with(b.gs, Side::B, "Termagants");
+    ASSERT_GE(gants.models.size(), 2u);
+    GrantedRule monster_keyword;
+    monster_keyword.keyword = "MONSTER";
+    gants.models[0].granted.push_back(monster_keyword);
+    const std::vector<bool> monster = attacker_save_key(b.gs, legion, gants, gants.models[0]);
+    const std::vector<bool> other = attacker_save_key(b.gs, legion, gants, gants.models[1]);
+    ASSERT_EQ(monster.size(), legion.models.size());  // one attacker-dependent modifier per model
+    EXPECT_NE(monster, other);
+    std::vector<WeaponSelection> selections;
+    for (std::size_t i = 0; i < 2; ++i) {
+        WeaponSelection sel;
+        sel.attacker = gants.models[i].id;
+        sel.weapon_index = 0;
+        sel.target = b.legion;
+        sel.target_models_at_selection = static_cast<int>(legion.models.size());
+        selections.push_back(sel);
+    }
+    const AttackContext context{};
+    EXPECT_EQ(gather_attack_batches(b.gs, selections, context).size(), 2u);
+    // Without the keyword both are one batch, as before.
+    gants.models[0].granted.clear();
+    EXPECT_EQ(gather_attack_batches(b.gs, selections, context).size(), 1u);
 }
 
 // ---- DU1: until the end of the opponent's next Movement phase ----
@@ -720,3 +755,66 @@ TEST(D187_Objectives, AStratagemPutsTheObjectivesItsUnitControlsInAStateForItsLi
     EXPECT_TRUE(record_unit_matches(b.gs, f, Side::A, unit_of(b.gs, b.gants)));
 }
 
+// Codex on PR 141: the reaction's mortal wounds destroy the enemy unit that ended its move on the snared objective,
+// and the snare still ends (its objectives are read as the rule starts).
+TEST(D187_Objectives, TheSnareEndsWhenItsMortalWoundsDestroyTheUnit) {
+    Battle b = battle({army("d187_snare")});
+    Unit& gants = unit_with(b.gs, Side::B, "Termagants");
+    gants.models.resize(1);
+    const Position centre = unit_of(b.gs, b.legion).models.front().position;
+    gants.models.front().position = Position{centre.x, centre.y + in(8)};
+    // A second Termagant unit far away, so side B still has models once the first is destroyed (D-007).
+    Unit other = gants;
+    std::uint32_t top_unit = 0;
+    std::uint32_t top_model = 0;
+    for (const Unit& u : b.gs.units) {
+        top_unit = std::max(top_unit, u.id.v);
+        for (const Model& m : u.models) top_model = std::max(top_model, m.id.v);
+    }
+    other.id = UnitId{top_unit + 1};
+    other.models.front().id = ModelId{top_model + 1};
+    other.models.front().position = Position{centre.x + in(20), centre.y + in(14)};
+    b.gs.units.push_back(other);
+    Mission mission;
+    // Its range circle: a 40 mm marker and 3" round it (14.01.01).
+    mission.objectives.push_back(objective_area("Snare", centre, 40.0f / MM_PER_INCH + 6.0f));
+    b.gs.mission = mission;
+    b.gs.result_rule = ResultRule::Mission;
+    for (Unit& u : b.gs.units) {
+        u.points = u.side == Side::A ? 80 : 55;
+        u.starting_wounds = 0;
+        for (const Model& m : u.models) u.starting_wounds += m.characteristics.wounds;
+    }
+    drive(b.gs, [](const GameState& g) {
+        return g.flow.battle_round == 1 && window_at(g, WindowTiming::EndOfPhase, Side::A) &&
+               phase_of(g.flow.stage) == Phase::Command;
+    });
+    std::optional<GameAction> use;
+    for (const GameAction& a : legal_actions(b.gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && stratagem_label(b.gs, u->stratagem) == "d187_snare" && u->unit == b.legion) use = a;
+    }
+    ASSERT_TRUE(use.has_value());
+    (void)paced(b.gs, *use);
+    const auto snared = [](const GameState& g) {
+        return std::count_if(g.rule_effects.begin(), g.rule_effects.end(),
+                             [](const ActiveRuleEffect& x) { return x.objective.has_value() && x.name == "snared"; });
+    };
+    SCOPED_TRACE("the snare in place");
+    drive(b.gs, [&](const GameState& g) { return snared(g) == 1 && !g.flow.rule_running; });
+    // Side B's Movement phase: the Termagant moves 4.3" onto the objective (within range, not engaged).
+    SCOPED_TRACE("side B's Move Units step");
+    drive(b.gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::B); });
+    const UnitId gid = b.gants;
+    (void)paced(b.gs, action::StartMove{gid, MoveType::Normal, std::nullopt});
+    const ModelId model = unit_of(b.gs, gid).models.front().id;
+    (void)paced(b.gs, action::ProposeModelMove{model, {Position{centre.x, centre.y + in(3.7f)}}});
+    ASSERT_TRUE(validate_action(b.gs, Side::B, action::CommitUnitMove{}).ok());
+    (void)paced(b.gs, action::CommitUnitMove{});
+    SCOPED_TRACE("the reaction resolved");
+    drive(b.gs, [gid](const GameState& g) {
+        const Unit* u = g.find_unit(gid);
+        return (u == nullptr || is_destroyed(*u)) && !g.flow.rule_running;
+    });
+    EXPECT_EQ(snared(b.gs), 0);
+}

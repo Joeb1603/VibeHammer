@@ -1585,6 +1585,26 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
     return out;
 }
 
+std::vector<bool> attacker_save_key(const GameState& state, const Unit& target, const Unit& attacker,
+                                    const Model& model) {
+    std::vector<bool> out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    const auto relevant = [](const RecordBlock& b) {
+        const auto* m = std::get_if<RecordModify>(&b);
+        return m != nullptr && (m->value == ModifiedValue::Save || m->value == ModifiedValue::InvulnSave) &&
+               m->attacks.attacker.has_value();
+    };
+    for (const Model& t : target.models) {
+        for_each_block_of(state, *ar, target, &t, relevant, [&](std::uint32_t, const RecordBlock& b) {
+            const auto* m = std::get_if<RecordModify>(&b);
+            if (m == nullptr || !relevant(b)) return;
+            out.push_back(model_holds(state, *m->attacks.attacker, target.side, attacker, model));
+        });
+    }
+    return out;
+}
+
 namespace {
 // The words of option `option` of the effect's choice step.
 std::string choice_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,
