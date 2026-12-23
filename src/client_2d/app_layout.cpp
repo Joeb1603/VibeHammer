@@ -466,7 +466,7 @@ void App::draw_phase_bar() {
     ImGui::TextUnformatted(round_text(t).c_str());  // D-081, D-108
     if (t.result) {
         ImGui::SameLine(0.0f, gap);
-        ImGui::TextColored(theme::kGood, "Game over: %s", t.result->c_str());
+        ImGui::TextColored(theme::kGood, "Game over: %s", plain_text(*t.result).c_str());
         return;
     }
     if (t.turn) {

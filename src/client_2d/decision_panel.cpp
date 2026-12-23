@@ -299,7 +299,7 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
                                                   BoardInteraction* board) {
     const core::GameState& gs = session.state();
     if (!session.pending()) {
-        ImGui::TextWrapped("%s", gs.result ? gs.result->reason.c_str() : "Nothing to decide.");
+        ImGui::TextWrapped("%s", gs.result ? sentence(plain_text(gs.result->reason)).c_str() : "Nothing to decide.");
         return {};
     }
     sync(session);

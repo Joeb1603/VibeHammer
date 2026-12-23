@@ -7,11 +7,15 @@
 
 #include "core/engine/actions.hpp"
 #include "core/engine/engine.hpp"
+#include "core/rules/move_types.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
 
 [[nodiscard]] std::string action_label(const core::GameState& state, const core::GameAction& action);
+// Look A (D-190, part 4): a move type as the player reads it ("Remain stationary", "Fall back", "Pile-in"; core's
+// names are identifiers such as "RemainStationary").
+[[nodiscard]] std::string move_type_words(core::MoveType type);
 
 // D-185 (the playability review's item 3): a log step's heading in words, from the state before it: the side's army
 // name and the action as its button reads ("Tyranids: Declare charge: Termagants 2").

@@ -19,8 +19,10 @@
 #include "timeline.hpp"
 #include "datasheet_view.hpp"
 #include "head_to_head.hpp"
+#include "action_text.hpp"
 #include "board_interaction.hpp"
 #include "choice_groups.hpp"
+#include "dice_cards.hpp"
 #include "unit_status.hpp"
 #include "wound_table.hpp"
 #include "core/rules/attack_sequence.hpp"
@@ -322,4 +324,20 @@ TEST(D190_ChoiceGroups, ALongListGroupsByHeadingAndKeepsTheRestAsTheyWere) {
     ASSERT_EQ(short_list.size(), 2u);
     EXPECT_EQ(short_list[0].heading, "");
     EXPECT_EQ(short_list[0].items.front(), "A: x");
+}
+
+// Look A (D-190, part 4): no rule codes or Appendix tags in what the player reads, and a reason reads as a sentence.
+TEST(D190_PlainText, TheAppendixTagAndARuleCodePrefixGo) {
+    EXPECT_EQ(plain_text_codes("[Appendix: Destroyed] the Legionary of Legionaries 1"), "the Legionary of Legionaries 1");
+    EXPECT_EQ(plain_text_codes("D-084: battle round 5 has ended"), "battle round 5 has ended");
+    EXPECT_EQ(sentence(plain_text_codes("D-084: battle round 5 has ended")), "Battle round 5 has ended");
+    EXPECT_EQ(sentence(""), "");
+}
+
+// Look A (D-190, part 4): a move type in the player's words, never core's identifier.
+TEST(D190_PlainText, MoveTypesReadAsWords) {
+    EXPECT_EQ(move_type_words(MoveType::RemainStationary), "Remain stationary");
+    EXPECT_EQ(move_type_words(MoveType::FallBack), "Fall back");
+    EXPECT_EQ(move_type_words(MoveType::PileIn), "Pile-in");
+    EXPECT_EQ(move_type_words(MoveType::Normal), "Normal");
 }

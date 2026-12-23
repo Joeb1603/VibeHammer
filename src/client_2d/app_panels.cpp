@@ -47,7 +47,7 @@ void App::draw_watch_bar() {
     draw_watch_buttons();
     ImGui::SameLine();
     chip("Watching bot vs bot", ImVec4(0.30f, 0.33f, 0.40f, 1.0f));
-    ImGui::SameLine();
+    // Look A (D-190, part 4): the status on its own line, so the column doesn't cut it off.
     const std::string status =
         session_->state().result ? std::string("Game over") : watch_status(watch_, settings_.bot_speed);
     if (watch_.paused()) {
@@ -286,19 +286,23 @@ void App::draw_victory() {
     }
     const std::optional<GameOverText> text = session_ ? game_over_text(session_->state()) : std::nullopt;
     if (text) {
-        const ImVec4 colour = text->winner ? to_imvec(side_color(*text->winner)) : ImVec4(0.9f, 0.9f, 0.9f, 1.0f);
-        ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 2.2f);
-        ImGui::TextColored(colour, "%s", text->title.c_str());
-        ImGui::PopFont();
+        const ImVec4 colour = text->winner ? to_imvec(side_color(*text->winner)) : theme::kText;
+        theme::section("END OF THE BATTLE");  // look A (D-190, part 4)
+        theme::heading(text->title.c_str(), 2.2f, colour);
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
         if (text->vp) ImGui::TextUnformatted(text->vp->c_str());          // D-084 (M86): both sides' VP
         if (text->points) ImGui::TextUnformatted(text->points->c_str());  // D-076 (M67): both totals
-        ImGui::TextDisabled("%s", text->reason.c_str());
+        ImGui::TextDisabled("%s", sentence(plain_text(text->reason)).c_str());
         ImGui::PopTextWrapPos();
     }
     ImGui::Spacing();
     bool new_one = false;
+    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.74f, 0.34f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
     if (ImGui::Button("New game")) new_one = true;
+    ImGui::PopStyleColor(4);
     ImGui::SameLine();
     bool to_menu = false;
     if (ImGui::Button("Main menu")) to_menu = true;  // M38

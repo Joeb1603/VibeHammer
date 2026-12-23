@@ -1515,7 +1515,26 @@ std::string plain_text(std::string_view text) {
     return name_ids(stripped, *now, t_names->start_ ? t_names->start_() : nullptr);
 }
 
+std::string sentence(std::string text) {
+    if (!text.empty() && text.front() >= 'a' && text.front() <= 'z') text.front() = static_cast<char>(text.front() - 'a' + 'A');
+    return text;
+}
+
 std::string plain_text_codes(std::string_view text) {
+    // Look A (D-190, part 4): the Rules Appendix's tag ("[Appendix: Destroyed] ", the log's rule of an event) goes too.
+    std::string untagged;
+    for (std::size_t at = 0;;) {
+        const std::size_t open = text.find("[Appendix", at);
+        const std::size_t close = open == std::string_view::npos ? open : text.find(']', open);
+        if (close == std::string_view::npos) {
+            untagged += text.substr(at);
+            break;
+        }
+        untagged += text.substr(at, open - at);
+        at = close + 1;
+        if (at < text.size() && text[at] == ' ') ++at;
+    }
+    if (untagged.size() != text.size()) return plain_text_codes(untagged);
     // A code: "05.01", "05.04.05", "D-069". Removed: "(code)", "(code, code)", ", code" inside brackets, "[code] ", and
     // a trailing " code" right before ")" (", D-011)"). D-185: also "app 05.01", "FAQ Q57" and "M77".
     const auto is_digit = [](char ch) { return ch >= '0' && ch <= '9'; };
