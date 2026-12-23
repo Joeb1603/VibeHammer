@@ -11,9 +11,11 @@
 #include "army_rules_view.hpp"
 #include "base_shape.hpp"
 #include "battlefield_view.hpp"
+#include "board_font.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/queries.hpp"
 #include "mission_view.hpp"
+#include "unit_status.hpp"
 #include "phase_track.hpp"
 #include "terrain_view.hpp"
 
@@ -64,15 +66,15 @@ void draw_wound_bar(const WoundDisplay& w, Vector2 c, float half_width_px) {
     DrawRectangleRec(back, Color{60, 20, 20, 255});
     DrawRectangleRec(Rectangle{back.x, back.y, back.width * w.fraction(), back.height}, Color{120, 230, 120, 255});
     const int size = 10 * std::max(1, static_cast<int>(std::lround(std::clamp(half_width_px * 0.4f, 10.0f, 30.0f) / 10.0f)));
-    const int tw = MeasureText(w.text.c_str(), size);
+    const int tw = board_text_width(w.text.c_str(), size);
     const int tx = static_cast<int>(std::lround(c.x)) - tw / 2;
     const int ty = static_cast<int>(std::lround(back.y + back.height)) + 2;
     for (int dx = -1; dx <= 1; ++dx) {
         for (int dy = -1; dy <= 1; ++dy) {
-            if (dx != 0 || dy != 0) DrawText(w.text.c_str(), tx + dx, ty + dy, size, BLACK);
+            if (dx != 0 || dy != 0) board_text(w.text.c_str(), tx + dx, ty + dy, size, BLACK);
         }
     }
-    DrawText(w.text.c_str(), tx, ty, size, RAYWHITE);
+    board_text(w.text.c_str(), tx, ty, size, RAYWHITE);
 }
 
 void draw_model(const core::Model& model, Color tint, const BoardCamera& cam, bool dimmed, float bold_px) {
@@ -128,16 +130,42 @@ void draw_label(Vector2 c, float radius_px, const std::string& label, bool dimme
     // raylib's default font is a 10 px bitmap: whole multiples of 10 stay crisp.
     const float wanted = std::clamp(radius_px * 1.6f, 16.0f * ui_scale, 30.0f * ui_scale);
     const int size = 10 * std::max(1, static_cast<int>(std::lround(wanted / 10.0f)));
-    const int w = MeasureText(label.c_str(), size);
+    const int w = board_text_width(label.c_str(), size);
     const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
     const int ty = static_cast<int>(std::lround(c.y)) - size / 2;
     const int o = std::max(1, size / 10);
     for (int dx = -o; dx <= o; dx += o) {
         for (int dy = -o; dy <= o; dy += o) {
-            if (dx != 0 || dy != 0) DrawText(label.c_str(), tx + dx, ty + dy, size, BLACK);
+            if (dx != 0 || dy != 0) board_text(label.c_str(), tx + dx, ty + dy, size, BLACK);
         }
     }
-    DrawText(label.c_str(), tx, ty, size, dimmed ? Color{185, 185, 190, 255} : RAYWHITE);
+    board_text(label.c_str(), tx, ty, size, dimmed ? Color{185, 185, 190, 255} : RAYWHITE);
+}
+
+// Look A (D-190): a unit in combat (03.04) says so under its number, in the rust of a fight, so it can be told at a
+// glance from one standing just out of Engagement Range (Joe's playtest of 2026-12-22).
+void draw_in_combat_tag(const core::GameState& state, const core::Unit& unit, const BoardCamera& cam, float ui_scale) {
+    if (unit.models.empty() || !core::is_engaged(state, unit)) return;
+    float x = 0.0f;
+    float y = 0.0f;
+    float radius_mm = 0.0f;
+    for (const core::Model& m : unit.models) {
+        x += m.position.x;
+        y += m.position.y;
+        radius_mm = std::max(radius_mm, m.base.diameter_mm * 0.5f);
+    }
+    const float n = static_cast<float>(unit.models.size());
+    const Vector2 c = cam.to_screen(x / n, y / n);
+    const float r = cam.to_px(radius_mm);
+    if (r < 4.0f) return;  // zoomed far out, as the number
+    const char* text = "IN COMBAT";
+    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
+    const int w = board_text_width(text, size);
+    const int pad = static_cast<int>(std::lround(3.0f * ui_scale));
+    const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
+    const int ty = static_cast<int>(std::lround(c.y + std::clamp(r * 0.8f, 10.0f * ui_scale, 18.0f * ui_scale)));
+    DrawRectangle(tx - pad, ty - 1, w + 2 * pad, size + 2, Color{208, 88, 60, 235});
+    board_text(text, tx, ty, size, Color{17, 18, 20, 255});
 }
 
 // D-065: the unit's per-side number at the centre of its models.
@@ -192,13 +220,13 @@ void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, fl
         }
         const std::string text = m.marker ? (m.count > 1 ? std::to_string(m.count) + " markers" : std::string("marker"))
                                           : m.text;
-        const int w = MeasureText(text.c_str(), size);
+        const int w = board_text_width(text.c_str(), size);
         const float x = m.marker ? c.x - 10.0f * ui_scale : c.x - static_cast<float>(w) * 0.5f;
         const Rectangle plate{x - 3.0f * ui_scale, y - static_cast<float>(size) * 0.5f - 2.0f * ui_scale,
                               static_cast<float>(w) + 6.0f * ui_scale, static_cast<float>(size) + 4.0f * ui_scale};
         DrawRectangleRec(plate, Color{20, 20, 24, 200});
         DrawRectangleLinesEx(plate, 1.5f * ui_scale, owner);
-        DrawText(text.c_str(), static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)) - size / 2, size,
+        board_text(text.c_str(), static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)) - size / 2, size,
                  RAYWHITE);
     }
 }
@@ -213,8 +241,8 @@ void draw_rule_markers(const core::GameState& state, const BoardCamera& cam, flo
         const Color tint = side_color(m.side);
         DrawCircleV(c, r, ColorAlpha(tint, 0.55f));
         DrawRing(c, std::max(0.0f, r - 2.0f * ui_scale), r, 0.0f, 360.0f, 48, BLACK);
-        const int w = MeasureText(m.label.c_str(), size);
-        DrawText(m.label.c_str(), static_cast<int>(std::lround(c.x - 0.5f * static_cast<float>(w))),
+        const int w = board_text_width(m.label.c_str(), size);
+        board_text(m.label.c_str(), static_cast<int>(std::lround(c.x - 0.5f * static_cast<float>(w))),
                  static_cast<int>(std::lround(c.y + r + 3.0f * ui_scale)), size, RAYWHITE);
     }
 }
@@ -238,7 +266,7 @@ void draw_centre(const core::GameState& state, const BoardCamera& cam, float ui_
             DrawRing(c, std::max(0.0f, r - 1.5f * ui_scale), r, a0, a0 + 360.0f / kDashes, 4, Color{255, 225, 120, 200});
         }
         const std::string text = std::to_string(static_cast<int>(std::lround(mm / core::MM_PER_INCH))) + "\" of centre";
-        DrawText(text.c_str(), static_cast<int>(std::lround(c.x + r * 0.71f + 4.0f * ui_scale)),
+        board_text(text.c_str(), static_cast<int>(std::lround(c.x + r * 0.71f + 4.0f * ui_scale)),
                  static_cast<int>(std::lround(c.y - r * 0.71f)) - size, size, Color{255, 225, 120, 230});
     }
 }
@@ -252,19 +280,18 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         const float r = cam.to_px(m.radius_mm);
         const Color tint = m.controller ? side_color(*m.controller) : Color{200, 200, 205, 255};
         const float thick = (m.secured ? 4.0f : 2.0f) * ui_scale;
-        float label_top = c.y - r;  // the label goes just above the area
+        float below_centre = 0.0f;  // Look A (D-190): the label goes inside the area, under its marker
         if (m.shape) {
             // M129 (D-131): a terrain objective: its polygon.
             fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
             draw_world_loop(cam, m.shape->vertices, thick, ColorAlpha(tint, 0.9f));
-            for (const core::Position& v : m.shape->vertices) label_top = std::min(label_top, cam.to_screen(v).y);
-            label_top = std::max(label_top, c.y - r);
         } else {
             DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
             DrawRing(c, std::max(0.0f, r - thick), r, 0.0f, 360.0f, 96, ColorAlpha(tint, 0.9f));
         }
         if (m.marker_radius_mm > 0.0f) {  // M93 (D-094): the 40 mm marker itself, inside its 3" range
             const float mr = cam.to_px(m.marker_radius_mm);
+            below_centre = std::max(below_centre, mr);
             DrawCircleV(c, mr, ColorAlpha(tint, 0.85f));
             DrawRing(c, std::max(0.0f, mr - 1.5f * ui_scale), mr, 0.0f, 360.0f, 48, BLACK);
         }
@@ -275,12 +302,14 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
                                  : m.kind == core::ObjectiveKind::Central ? "C"
                                                                           : "E";
             const float ir = cam.to_px(m.marker_radius_mm > 0.0f ? m.marker_radius_mm : 20.0f);
+            below_centre = std::max(below_centre, ir);
             if (m.home_of) {
                 DrawRing(c, ir + 1.0f * ui_scale, ir + 4.0f * ui_scale, 0.0f, 360.0f, 48, side_color(*m.home_of));
+                below_centre = std::max(below_centre, ir + 4.0f * ui_scale);
             }
             const int ls = 10 * std::max(1, static_cast<int>(std::lround(1.4f * ui_scale)));
-            const int lw = MeasureText(letter, ls);
-            DrawText(letter, static_cast<int>(std::lround(c.x)) - lw / 2, static_cast<int>(std::lround(c.y)) - ls / 2,
+            const int lw = board_text_width(letter, ls);
+            board_text(letter, static_cast<int>(std::lround(c.x)) - lw / 2, static_cast<int>(std::lround(c.y)) - ls / 2,
                      ls, BLACK);
         }
         if (m.consolidating) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
@@ -290,12 +319,21 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
                 DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, Color{240, 200, 60, 230});
             }
         }
-        const int size = 10 * std::max(1, static_cast<int>(std::lround(1.6f * ui_scale)));
-        const int w = MeasureText(m.label.c_str(), size);
-        const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
-        const int ty = static_cast<int>(std::lround(label_top)) - size - 2;
-        DrawText(m.label.c_str(), tx + 1, ty + 1, size, BLACK);
-        DrawText(m.label.c_str(), tx, ty, size, RAYWHITE);
+        // Look A (D-190): the name inside the objective's own area, under its marker, so two areas close together never
+        // carry each other's names (Joe's playtest: South centre's name was drawn over North centre). The text shrinks
+        // to the area's width, and is left out when the area is too small on screen to hold it.
+        int size = static_cast<int>(std::lround(15.0f * ui_scale));
+        const float room = 2.0f * r * 0.9f;
+        while (size > 9 && static_cast<float>(board_text_width(m.label.c_str(), size)) > room) --size;
+        const int w = board_text_width(m.label.c_str(), size);
+        if (static_cast<float>(w) <= room || m.shape) {
+            const float gap = 3.0f * ui_scale;
+            const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
+            const int ty = below_centre > 0.0f ? static_cast<int>(std::lround(c.y + below_centre + gap))
+                                               : static_cast<int>(std::lround(c.y)) - size / 2;
+            DrawRectangle(tx - 3, ty - 1, w + 6, size + 2, ColorAlpha(BLACK, 0.55f));
+            board_text(m.label.c_str(), tx, ty, size, RAYWHITE);
+        }
     }
 }
 
@@ -367,11 +405,11 @@ void draw_terrain_features(const core::GameState& state, const BoardCamera& cam,
         if (a.objective) continue;
         const core::Rect b = core::shape_bounds(a.shape);
         const Vector2 top = cam.to_screen(0.5f * (b.min_x + b.max_x), b.max_y);
-        const int w = MeasureText(a.name.c_str(), size);
+        const int w = board_text_width(a.name.c_str(), size);
         const int tx = static_cast<int>(std::lround(top.x)) - w / 2;
         const int ty = static_cast<int>(std::lround(top.y)) + 2;
-        DrawText(a.name.c_str(), tx + 1, ty + 1, size, ColorAlpha(BLACK, 0.8f));
-        DrawText(a.name.c_str(), tx, ty, size, ColorAlpha(kAreaEdge, 0.95f));
+        board_text(a.name.c_str(), tx + 1, ty + 1, size, ColorAlpha(BLACK, 0.8f));
+        board_text(a.name.c_str(), tx, ty, size, ColorAlpha(kAreaEdge, 0.95f));
     }
 }
 
@@ -499,17 +537,19 @@ void draw_role_labels(const core::GameState& state, const BoardCamera& cam, floa
             case core::BattlefieldEdge::West: at.x += inset; break;
         }
         const Vector2 c = cam.to_screen(at);
-        const int w = MeasureText(l.text.c_str(), size);
+        const int w = board_text_width(l.text.c_str(), size);
         int tx = static_cast<int>(std::lround(c.x)) - w / 2;
         if (l.edge == core::BattlefieldEdge::West) tx = static_cast<int>(std::lround(c.x));
         if (l.edge == core::BattlefieldEdge::East) tx = static_cast<int>(std::lround(c.x)) - w;
         const int ty = static_cast<int>(std::lround(c.y)) - size / 2;
-        DrawText(l.text.c_str(), tx + 1, ty + 1, size, BLACK);
-        DrawText(l.text.c_str(), tx, ty, size, l.decided ? side_color(l.side) : Color{225, 225, 215, 255});
+        board_text(l.text.c_str(), tx + 1, ty + 1, size, BLACK);
+        board_text(l.text.c_str(), tx, ty, size, l.decided ? side_color(l.side) : Color{225, 225, 215, 255});
     }
 }
 
 }  // namespace
+
+void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale);  // below (D-190)
 
 void draw_board(const core::GameState& state, const BoardCamera& cam,
                 const std::function<bool(core::UnitId)>& dimmed, std::optional<core::UnitId> emphasised,
@@ -551,12 +591,46 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             draw_model(model, tint, cam, model_grey, emphasised == unit.id && !model_grey ? 3.0f * ui_scale : 0.0f);
         }
     }
+    draw_busy_unit(state, cam, ui_scale);         // Look A (D-190)
     for (const core::Unit& unit : state.units) {  // labels on top of every base
         if (const auto style = unit_style(state, unit.id)) {
             draw_unit_label(unit, style->label, cam, dimmed && dimmed(unit.id), ui_scale);
+            draw_in_combat_tag(state, unit, cam, ui_scale);
         }
     }
     draw_mission_marks(state, cam, ui_scale);  // M133 (D-135): over everything
+}
+
+// Look A (D-190): the unit the game is busy with (either side's: Joe's ask, to see which unit the enemy selected), each
+// base ringed in amber and "Moving", "Charging", "Shooting" ... above the unit.
+void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+    const std::optional<BusyUnit> busy = busy_unit(state);
+    if (!busy) return;
+    const core::Unit* unit = state.find_unit(busy->unit);
+    if (unit == nullptr || unit->models.empty()) return;
+    const Color amber{227, 166, 60, 255};
+    const float ring = 3.0f * ui_scale;
+    float top = 1e9f;
+    float x = 0.0f;
+    for (const core::Model& m : unit->models) {
+        const Vector2 c = cam.to_screen(m.position);
+        const float r = cam.to_px(m.base.diameter_mm * 0.5f);
+        if (m.base.shape == core::BaseShape::Round) {
+            DrawRing(c, r + ring * 0.5f, r + ring * 1.5f, 0.0f, 360.0f, 48, amber);
+        } else {
+            draw_base_outline(cam, core::pose_of(m), ring * 0.5f, ring, amber);
+        }
+        top = std::min(top, c.y - cam.to_px(std::max(m.base.diameter_mm, m.base.length_mm) * 0.5f));
+        x += c.x;
+    }
+    x /= static_cast<float>(unit->models.size());
+    const int size = static_cast<int>(std::lround(14.0f * ui_scale));
+    const int w = board_text_width(busy->doing.c_str(), size);
+    const int pad = static_cast<int>(std::lround(4.0f * ui_scale));
+    const int tx = static_cast<int>(std::lround(x)) - w / 2;
+    const int ty = static_cast<int>(std::lround(top - ring * 2.0f)) - size - pad;
+    DrawRectangle(tx - pad, ty - pad / 2, w + 2 * pad, size + pad, amber);
+    board_text(busy->doing.c_str(), tx, ty, size, Color{17, 18, 20, 255});
 }
 
 void draw_ghost_unit(const BoardCamera& cam, const std::vector<GhostBase>& bases, Color tint, const std::string& label,

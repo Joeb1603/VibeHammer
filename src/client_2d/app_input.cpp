@@ -2,6 +2,7 @@
 // game only through GameSession.
 
 #include "app.hpp"
+#include "board_font.hpp"
 
 namespace wh40k::client::app {
 
@@ -333,7 +334,7 @@ void App::draw_measure() {
     DrawCircleV(from, 4.0f * s, colour);
     DrawCircleV(to, 4.0f * s, colour);
     const std::string text = measure_label(measure_->start, camera_.to_world(to));
-    DrawText(text.c_str(), static_cast<int>(to.x + 14.0f * s), static_cast<int>(to.y - 22.0f * s),
+    board_text(text.c_str(), static_cast<int>(to.x + 14.0f * s), static_cast<int>(to.y - 22.0f * s),
              static_cast<int>(kRulerText * s), colour);
 }
 

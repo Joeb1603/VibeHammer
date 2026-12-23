@@ -614,6 +614,7 @@ private:
     // weapon (the batch resolved now bright, the rest faint), and a banner over the board naming the attacker, its
     // targets and the weapon now; kept up while the attack's dice cards still show (the bot's too).
     void draw_attack_lines();
+    void draw_fire_preview(const core::GameState& gs);  // D-190: the hovered weapon choice's shots
 
     // The selected and highlighted units, the move in progress and the drag preview (draw_selection_and_moves's parts).
     void draw_selection_and_moves();
@@ -643,7 +644,7 @@ private:
 
     // D-037: one menu choice: its label, then a weapon's stats and what its abilities do to this volley
     // (green: applies, grey: doesn't), with the abilities' help on hover. True if it was clicked.
-    static bool menu_entry(const MenuEntry& e);
+    static bool menu_entry(const MenuEntry& e, bool* hovered = nullptr);
 
     // D-029: the menu a board click offers (move types, weapons, fight types).
     void draw_unit_menu();
@@ -848,6 +849,7 @@ private:
     BoardInteraction board_;            // D-029: clicks on the board for the current decision
     std::optional<BoardKey> board_key_;  // the decision board_ was built for
     std::vector<MenuEntry> menu_;        // the open click menu's entries
+    std::optional<std::size_t> menu_hovered_;  // D-190: the entry under the mouse last frame, drawn on the board
     bool open_menu_ = false;
     std::optional<core::UnitId> menu_unit_;  // D-043: the unit whose click opened the menu
     bool board_built_ = false;               // D-043: the first board (keeps a --select selection)

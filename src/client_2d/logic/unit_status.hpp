@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "core/engine/actions.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
@@ -27,5 +28,27 @@ struct UnitStatus {
 // an inch, rounded down, so a unit just out of Engagement Range's 2" reads 2.0x", not 2.1"); "No enemy units on the
 // battlefield" when there are none.
 [[nodiscard]] std::string unit_status_text(const core::GameState& state, const UnitStatus& status);
+
+// Look A (D-190): the unit the game is busy with now, whichever side it belongs to, and what it is doing ("Moving",
+// "Advancing", "Falling back", "Charging", "Shooting", "Fighting"), so the board can mark it (Joe's ask of 2026-12-22:
+// see which unit the enemy selected). Read from the engine's flow (the attacks, fight, charge, move or activation in
+// progress, in that order); nullopt between units.
+struct BusyUnit {
+    core::UnitId unit;
+    std::string doing;
+    friend bool operator==(const BusyUnit&, const BusyUnit&) = default;
+};
+[[nodiscard]] std::optional<BusyUnit> busy_unit(const core::GameState& state);
+
+// Look A (D-190): where a Shoot or Fight would send each model's attacks, so a hovered weapon choice can be drawn on the
+// board before it is picked (the review's finding 5: no shot goes where the player didn't look). One line per model
+// and target, in declaration order, with the weapon's name; empty for any other action.
+struct FireLine {
+    core::ModelId model;
+    core::UnitId target;
+    std::string weapon;
+    friend bool operator==(const FireLine&, const FireLine&) = default;
+};
+[[nodiscard]] std::vector<FireLine> fire_lines(const core::GameState& state, const core::GameAction& action);
 
 }  // namespace wh40k::client
