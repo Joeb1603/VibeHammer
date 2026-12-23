@@ -587,7 +587,7 @@ data/missions/matrix.json the mission pack: its mission file, each disposition's
 data/rules/<catalogue>/*.json  the army rules' records, hand-written: structure only, with the source key and its text's
                           hash (M146, D-148)
 data/factions.json        the custom battles' factions and their datasheets (D-079)
-data/fonts/               the client's fonts (Barlow, Barlow Condensed, JetBrains Mono; SIL OFL 1.1, licences beside them; D-187)
+data/fonts/               the client's fonts (Barlow, Barlow Condensed, JetBrains Mono; SIL OFL 1.1, licences beside them; D-190)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)

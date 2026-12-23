@@ -340,7 +340,7 @@ ShownCard App::shown_card() const {
 }
 
 Rectangle App::board_area() const {
-    // Look A (D-187): between the left column and the action panel, under the top bar.
+    // Look A (D-190): between the left column and the action panel, under the top bar.
     const float top = bar_height_;
     const float right = has_view() ? right_width() : 0.0f;
     return Rectangle{panel_width(), top, std::max(1.0f, static_cast<float>(GetScreenWidth()) - panel_width() - right),
@@ -348,7 +348,7 @@ Rectangle App::board_area() const {
 }
 
 Rectangle App::action_area() const {
-    // Look A (D-187): the action panel, the right column under the top bar; the dice cards fill it.
+    // Look A (D-190): the action panel, the right column under the top bar; the dice cards fill it.
     const float top = bar_height_;
     return Rectangle{static_cast<float>(GetScreenWidth()) - right_width(), top, right_width(),
                      std::max(1.0f, static_cast<float>(GetScreenHeight()) - top)};

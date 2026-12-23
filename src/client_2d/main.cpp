@@ -85,7 +85,7 @@ int main(int argc, char** argv) {
     const int monitor = GetCurrentMonitor();
     const float dpi = GetWindowScaleDPI().y;
     const float by_height = static_cast<float>(GetMonitorHeight(monitor)) / 1080.0f;
-    // Look A (D-187): the theme and its fonts (data/fonts/; ImGui's own font where they are missing).
+    // Look A (D-190): the theme and its fonts (data/fonts/; ImGui's own font where they are missing).
     theme::apply_style(ImGui::GetStyle());
     theme::load_fonts(kRepoRoot, kFontSize);
 

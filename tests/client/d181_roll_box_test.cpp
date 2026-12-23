@@ -164,8 +164,8 @@ TEST(D181_EmptySteps, NoHitsMeansNoWoundOrSaveCard) {
     EXPECT_EQ(hit->result, "0 hits, so there is nothing to wound or save");
 }
 
-// Look A (D-187): the wound roll's card carries 05.02's table with the row for its S and T lit; the other cards don't.
-TEST(D187_WoundTable, OnTheWoundCardOnlyWithItsRowLit) {
+// Look A (D-190): the wound roll's card carries 05.02's table with the row for its S and T lit; the other cards don't.
+TEST(D190_WoundTable, OnTheWoundCardOnlyWithItsRowLit) {
     GameState gs = mf::at_side_a_shooting();
     ScriptedDice dice{4, 4, 4, 4, 6, 6, 6, 6, 1, 1, 1, 1};
     const action::Shoot shoot{gs.units[mf::kHavocs].id, ShootingType::Normal, lascannons_at(gs, mf::kTyrant)};

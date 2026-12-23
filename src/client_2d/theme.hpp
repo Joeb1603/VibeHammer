@@ -1,6 +1,6 @@
 #pragma once
 
-// Look A (D-187): the client's flat dark theme. One palette, square corners and thin lines, three fonts. Every colour
+// Look A (D-190): the client's flat dark theme. One palette, square corners and thin lines, three fonts. Every colour
 // a screen draws with comes from here, so the look stays one system.
 
 #include <filesystem>

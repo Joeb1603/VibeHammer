@@ -43,7 +43,7 @@ std::optional<core::GameAction> draw_reroll_popup(Rectangle area, float ui_scale
     const float die = 40.0f * ui_scale;
     const float gap = 10.0f * ui_scale;
     const int count = static_cast<int>(picks.dice().size());
-    // Look A (D-187): the choice fills the action panel (`area`), as the dice cards do.
+    // Look A (D-190): the choice fills the action panel (`area`), as the dice cards do.
     const float width = area.width;
     ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
     ImGui::SetNextWindowSizeConstraints(ImVec2(width, area.height), ImVec2(width, area.height));

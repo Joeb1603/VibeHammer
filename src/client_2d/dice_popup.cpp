@@ -276,7 +276,7 @@ void draw_matchup(const Matchup& m, const CardPlacement& placement) {
         ImGui::PopTextWrapPos();
         ImGui::PopFont();
     }
-    // Look A (D-187): a wound roll's table (05.02), the row for this S against this T lit.
+    // Look A (D-190): a wound roll's table (05.02), the row for this S against this T lit.
     if (!m.wound_table.empty() &&
         ImGui::BeginTable("##wound_table", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
         ImGui::TableSetupColumn("##when", ImGuiTableColumnFlags_WidthStretch);
@@ -324,7 +324,7 @@ void draw_rerolled(const DiceCard& card, Look look, float die, float gap, int ti
     if (after) ImGui::TextDisabled("All the dice now:");
 }
 
-// A card's window, in the action panel (Look A, D-187; else beside the board, D-181 item 4), in the roller's colour: who rolls,
+// A card's window, in the action panel (Look A, D-190; else beside the board, D-181 item 4), in the roller's colour: who rolls,
 // `counter`, the title, what the roll is for and needs, the rule's text, the matchup, the weapon's notes, then the dice
 // in `look`, in rows of up to ten. Rule codes are left out of what it shows (D-181), and the card's rule is the
 // counter's tooltip. The window is left open for the caller's buttons (ImGui::End is the caller's). `focus_pending`:
@@ -354,7 +354,7 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     const float width = spot.width;
     const float max_h = in_panel ? placement.panel.height : area.height;
     ImGui::SetNextWindowPos(ImVec2(spot.x, spot.y), ImGuiCond_Always);
-    // Look A (D-187): in the action panel the card takes its whole height, so the panel's own content stays hidden.
+    // Look A (D-190): in the action panel the card takes its whole height, so the panel's own content stays hidden.
     ImGui::SetNextWindowSizeConstraints(ImVec2(width, in_panel ? max_h : 0.0f), ImVec2(width, max_h));
     if (focus_pending && !ImGui::IsAnyItemActive()) {
         ImGui::SetNextWindowFocus();

@@ -1,6 +1,6 @@
 #pragma once
 
-// Look A (D-187): whether a unit is in combat, and how far the nearest enemy unit is, for the action panel's selected
+// Look A (D-190): whether a unit is in combat, and how far the nearest enemy unit is, for the action panel's selected
 // unit and the board's hover. Display only (D-024): core's own queries (03.04's engaged_enemy_units, D-009's
 // unit_distance), read, never changed. No raylib.
 

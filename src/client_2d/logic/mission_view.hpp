@@ -65,7 +65,7 @@ struct MissionPanelView {
 // cards is shown too).
 [[nodiscard]] std::optional<MissionPanelView> mission_panel_view(const core::GameState& state);
 
-// Look A (D-187): what each active card would score were the turn in progress to end with the battlefield as it is now
+// Look A (D-190): what each active card would score were the turn in progress to end with the battlefield as it is now
 // (core's read-only forecast, D-136: the scorings after this turn, scorings_after_turn), so the Mission panel can say
 // "+3 VP now" beside a card. One entry per active card of either side, in Mission::cards order; empty before the first
 // battle round, after the battle, or without cards.

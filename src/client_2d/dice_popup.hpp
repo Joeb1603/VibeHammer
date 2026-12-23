@@ -40,11 +40,11 @@ struct DicePace {
     bool wait_for_continue = false;
 };
 
-// D-181 (item 4): where the roll box is: in the action panel (Look A, D-187), else beside the board (the board's
+// D-181 (item 4): where the roll box is: in the action panel (Look A, D-190), else beside the board (the board's
 // rectangle on screen, set each frame).
 struct CardPlacement {
     Rectangle board{0.0f, 0.0f, 0.0f, 0.0f};
-    // Look A (D-187): the action panel's rectangle on screen this frame; when set, every card fills it (no drag: Joe's
+    // Look A (D-190): the action panel's rectangle on screen this frame; when set, every card fills it (no drag: Joe's
     // decision of 2026-12-22), else the box goes beside the board (D-181 item 4).
     Rectangle panel{0.0f, 0.0f, 0.0f, 0.0f};
     // D-181 section 10: the one-sentence summary of a name the card shows (a rule, ability, keyword or stratagem),

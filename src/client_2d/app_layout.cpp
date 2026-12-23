@@ -79,7 +79,7 @@ void App::draw_ui() {
     const float w = static_cast<float>(GetScreenWidth());
     const float h = static_cast<float>(GetScreenHeight());
     if (has_view()) draw_unit_menu();
-    // Look A (D-187): a top bar across the window, the battle's column on the left (mission, army, stratagems, log),
+    // Look A (D-190): a top bar across the window, the battle's column on the left (mission, army, stratagems, log),
     // the board in the middle and the action panel on the right (the decision, the dice, the bot, the replay).
     draw_top_bar(w);
     const float top = bar_height_;
@@ -103,7 +103,7 @@ void App::draw_ui() {
         const Vector2 a = camera_.to_screen(0.0f, 0.0f);
         const Vector2 b = camera_.to_screen(state().battlefield.width_mm, state().battlefield.depth_mm);
         dice_.set_board(Rectangle{std::min(a.x, b.x), std::min(a.y, b.y), std::abs(b.x - a.x), std::abs(b.y - a.y)});
-        dice_.set_panel(action_area());  // Look A (D-187): the cards fill the action panel
+        dice_.set_panel(action_area());  // Look A (D-190): the cards fill the action panel
     }
     set_up_hover();
     // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
@@ -225,7 +225,7 @@ void App::draw_menu_popups() {
 }
 
 void App::draw_action_window(float w, float h) {
-    // D-030, look A (D-187): the action panel, the window's right column, tinted and outlined in the colour of the side
+    // D-030, look A (D-190): the action panel, the window's right column, tinted and outlined in the colour of the side
     // that must act now (01.03), so it is obvious whose input the game is waiting for. Long content scrolls.
     const float top = bar_height_;
     ImGui::SetNextWindowPos(ImVec2(w - right_width(), top));
@@ -256,7 +256,7 @@ void App::draw_action_window(float w, float h) {
 }
 
 void App::draw_selected_unit() {
-    // Look A (D-187): the selected unit under the decision: its name, models and wounds, in combat or how far the
+    // Look A (D-190): the selected unit under the decision: its name, models and wounds, in combat or how far the
     // nearest enemy is, its profile, and its datasheet a click away.
     if (!selected_unit_) return;
     const core::Unit* u = state().find_unit(*selected_unit_);
@@ -541,7 +541,7 @@ void App::draw_sidebar() {
 }
 
 const std::vector<CardForecast>& App::card_forecasts_now() {
-    // Look A (D-187): core's forecast copies the state once, so it is made again only when the game has moved on.
+    // Look A (D-190): core's forecast copies the state once, so it is made again only when the game has moved on.
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
     const ForecastKey key{generation_, mode_ == Mode::Play, step};
     if (forecast_key_ != key) {
@@ -645,7 +645,7 @@ void App::draw_toolbar() {
     ImGui::SameLine();
     if (ImGui::Button("New game")) leave_game(Leave::NewGame);
     // D-185 (the playability review's items 2 and 9): Save beside the game buttons, with its key, and the controls.
-    // Look A (D-187): Undo is on the top bar, and this row is in the Menu.
+    // Look A (D-190): Undo is on the top bar, and this row is in the Menu.
     if (mode_ == Mode::Play && session_.has_value()) {
         ImGui::SameLine();
         if (ImGui::Button("Save")) save_game();
@@ -767,7 +767,7 @@ void App::draw_points_and_terrain(const core::GameState& s) {
                               s.battle_rounds);
         ImGui::Spacing();
     }
-    // M88 (D-087): the terrain areas are described on the board's hover (look A, D-187: the list here was dropped by
+    // M88 (D-087): the terrain areas are described on the board's hover (look A, D-190: the list here was dropped by
     // Joe's decision of 2026-12-22).
 }
 
@@ -775,7 +775,7 @@ void App::draw_unit_list(const core::GameState& s) {
     // M76 (D-082 part 2): the units not set up yet are listed, never left out: the side setting one up now first (a
     // click on one starts placing it, for a human), then the other side's, greyed.
     if (!s.undeployed.empty()) draw_not_set_up(s);
-    // Look A (D-187): each side's army on its own tab: its units on the battlefield (a click opens the datasheet), then
+    // Look A (D-190): each side's army on its own tab: its units on the battlefield (a click opens the datasheet), then
     // those in strategic reserves and embarked.
     ImGui::Spacing();
     if (!ImGui::BeginTabBar("##armies")) return;

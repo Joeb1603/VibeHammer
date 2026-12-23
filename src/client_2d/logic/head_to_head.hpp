@@ -1,6 +1,6 @@
 #pragma once
 
-// Look A (D-187): the head-to-head between one of your units and an enemy unit, shown while one is selected and the
+// Look A (D-190): the head-to-head between one of your units and an enemy unit, shown while one is selected and the
 // other hovered: what each does to the other shooting from where they stand, and in a charge either way, with a
 // verdict on which trade pays. The numbers come from a forecaster the client is given (the client exe's is the bot's
 // exact odds, wh40k_ai's `head_to_head`: core's own roll functions, the records in play), as D-160's attack forecast;

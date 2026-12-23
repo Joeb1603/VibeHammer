@@ -1,6 +1,6 @@
 #pragma once
 
-// Look A (D-187): the wound roll's table (05.02) for a wound roll's card, its five rows in words with the row that
+// Look A (D-190): the wound roll's table (05.02) for a wound roll's card, its five rows in words with the row that
 // applies to this Strength and Toughness lit (Joe's ask of 2026-12-22). The row is core's own (required_wound_roll),
 // so the card can never disagree with the roll. Display only (D-024). No raylib.
 

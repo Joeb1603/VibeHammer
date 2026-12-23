@@ -70,7 +70,7 @@ add_executable(wh40k_client_tests
     d181_summaries_test.cpp
     d183_test.cpp
     d184_test.cpp
-    d187_look_a_test.cpp
+    d190_look_a_test.cpp
     m139_test.cpp
     m140_test.cpp
     m145_test.cpp

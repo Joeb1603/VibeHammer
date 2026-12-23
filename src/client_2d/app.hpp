@@ -343,7 +343,7 @@ public:
     // D-028: the UI scale is the screen's scale times the user's "UI scale" slider.
     void set_auto_scale(float scale) { auto_scale_ = scale; }
     float ui_scale() const { return std::clamp(auto_scale_ * settings_.ui_scale, 0.75f, 3.0f); }
-    // Look A (D-187): the left column's width (the mission, the army, the log) and the action panel's on the right.
+    // Look A (D-190): the left column's width (the mission, the army, the log) and the action panel's on the right.
     float panel_width() const { return kPanelWidth * ui_scale(); }
     float right_width() const { return kRightWidth * ui_scale(); }
 
@@ -399,7 +399,7 @@ private:
     ShownCard shown_card() const;
 
     Rectangle board_area() const;
-    Rectangle action_area() const;  // Look A (D-187): the right column, where the dice cards go
+    Rectangle action_area() const;  // Look A (D-190): the right column, where the dice cards go
 
     // D-028: while dragging, the dragged models' rings are drawn at their preview positions.
     PositionOverrides drag_overrides() const;
@@ -550,7 +550,7 @@ private:
     // 13.11 terrain, range...), from the engine's own reasons.
     // D-160 (playtest item 7): the expected outcome of an attack, from the bot's exact odds (read-only).
     static AttackForecaster forecaster();
-    // Look A (D-187): the head-to-head of the selected unit with a hovered enemy unit, in its hover.
+    // Look A (D-190): the head-to-head of the selected unit with a hovered enemy unit, in its hover.
     void draw_head_to_head(core::UnitId hovered);
     const std::optional<HeadToHead>& head_to_head_now(core::UnitId yours, core::UnitId theirs);
 
@@ -639,7 +639,7 @@ private:
 
     void draw_ui();
 
-    // Look A (D-187): the top bar across the window: the phase bar, CP, Undo, Settings and the menu.
+    // Look A (D-190): the top bar across the window: the phase bar, CP, Undo, Settings and the menu.
     void draw_top_bar(float w);
     void draw_top_bar_end();
     // The Settings window (rings, play options, view), opened from the top bar.
@@ -688,7 +688,7 @@ private:
     // M153 (D-155): a side's faction stratagems and the core ten, each usable now (green) or why not; the card on hover.
     void draw_stratagem_list();
 
-    // Look A (D-187): the Mission panel's forecast per card, made again only when the game has moved on.
+    // Look A (D-190): the Mission panel's forecast per card, made again only when the game has moved on.
     const std::vector<CardForecast>& card_forecasts_now();
 
     static void draw_card_tooltip(const StratagemCard& card, const std::string& summary = {});
@@ -714,7 +714,7 @@ private:
 
     // The units on the battlefield, not set up yet, in strategic reserves and embarked.
     void draw_unit_list(const core::GameState& s);
-    // Look A (D-187): one side's tab of the army list.
+    // Look A (D-190): one side's tab of the army list.
     void draw_army(const core::GameState& s, core::Side side);
 
     void draw_bot_pause();
@@ -887,7 +887,7 @@ private:
     bool scale_slider_active_ = false;
     bool fit_pending_ = true;
     bool scroll_log_ = true;
-    bool settings_open_ = false;  // look A (D-187): the Settings window
+    bool settings_open_ = false;  // look A (D-190): the Settings window
     struct ForecastKey {
         std::uint64_t generation = 0;
         bool play = false;

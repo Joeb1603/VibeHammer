@@ -1,6 +1,6 @@
 # Fonts
 
-The client's fonts (look A, D-187), each under the SIL Open Font License 1.1 (its text beside it):
+The client's fonts (look A, D-190), each under the SIL Open Font License 1.1 (its text beside it):
 
 - Barlow Regular and SemiBold, Barlow Condensed SemiBold: Copyright 2017 The Barlow Project Authors
   (`OFL_Barlow.txt`), from https://github.com/google/fonts/tree/main/ofl/barlow and `ofl/barlowcondensed`.

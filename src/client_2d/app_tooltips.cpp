@@ -131,11 +131,11 @@ void App::draw_tooltip(const HoveredModel& h) {
     ImGui::BeginTooltip();
     unit_swatch(h.unit->id);  // D-065
     ImGui::Text("%s (%s)", unit_display_name(state(), h.unit->id).c_str(), side_name(h.unit->side).c_str());
-    // Look A (D-187): the model's id, position, base size and facing are left out (Joe's decision of 2026-12-22; the
+    // Look A (D-190): the model's id, position, base size and facing are left out (Joe's decision of 2026-12-22; the
     // base size is on the datasheet).
     ImGui::Text("%s: wounds %d/%d", m.type_name.c_str(), m.wounds_remaining, m.characteristics.wounds);
     ImGui::TextUnformatted(stat_line(m.characteristics).c_str());  // D-034
-    if (const std::optional<UnitStatus> status = unit_status(state(), h.unit->id)) {  // D-187: in combat, or how far
+    if (const std::optional<UnitStatus> status = unit_status(state(), h.unit->id)) {  // D-190: in combat, or how far
         ImGui::TextColored(status->engaged() ? theme::kAmber : theme::kTextDim, "%s",
                            unit_status_text(state(), *status).c_str());
     }
@@ -173,13 +173,13 @@ void App::draw_tooltip(const HoveredModel& h) {
             ImGui::PopTextWrapPos();
         }
     }
-    draw_head_to_head(h.unit->id);  // D-187
+    draw_head_to_head(h.unit->id);  // D-190
     ImGui::TextDisabled("Right-click: datasheet");
     ImGui::EndTooltip();
 }
 
 const std::optional<HeadToHead>& App::head_to_head_now(core::UnitId yours, core::UnitId theirs) {
-    // D-187: the bot's odds take a moment, so the answer is kept until the units or the game change.
+    // D-190: the bot's odds take a moment, so the answer is kept until the units or the game change.
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
     const HeadToHeadKey key{yours.v, theirs.v, generation_, step};
     if (head_to_head_key_ != key) {
@@ -190,7 +190,7 @@ const std::optional<HeadToHead>& App::head_to_head_now(core::UnitId yours, core:
 }
 
 void App::draw_head_to_head(core::UnitId hovered) {
-    // Look A (D-187): with a unit selected, an enemy unit's hover shows how the two trade, and what pays.
+    // Look A (D-190): with a unit selected, an enemy unit's hover shows how the two trade, and what pays.
     if (!selected_unit_) return;
     const core::Unit* mine = state().find_unit(*selected_unit_);
     const core::Unit* theirs = state().find_unit(hovered);

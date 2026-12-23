@@ -1,6 +1,6 @@
 #pragma once
 
-// Look A (D-187): the client's head-to-head forecaster (client::HeadToHeadForecaster), from the bot's exact odds
+// Look A (D-190): the client's head-to-head forecaster (client::HeadToHeadForecaster), from the bot's exact odds
 // (analysis::unit_ranged_volley / unit_melee_volley and expected_outcome: core's own roll functions, D-054), with the
 // army rules' records in play read as the bot reads them (records_view, D-156). Read-only: it never changes the state,
 // and it uses no dice.

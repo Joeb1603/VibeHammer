@@ -1,4 +1,4 @@
-// Look A (D-187): the client's head-to-head forecaster, head_to_head: what one unit does to another shooting from where
+// Look A (D-190): the client's head-to-head forecaster, head_to_head: what one unit does to another shooting from where
 // they stand and in a charge either way, from the bot's exact odds, read-only.
 
 #include <gtest/gtest.h>
@@ -30,7 +30,7 @@ GameState v1_with_gap(float gap_in) {
 
 }  // namespace
 
-TEST(D187_HeadToHead, ShootingInRangeMatchesTheBotsOddsBothWays) {
+TEST(D190_HeadToHead, ShootingInRangeMatchesTheBotsOddsBothWays) {
     const GameState gs = v1_with_gap(8.0f);
     const std::optional<client::HeadToHead> h = ai::head_to_head(gs, gs.units[0].id, gs.units[1].id);
     ASSERT_TRUE(h.has_value());
@@ -50,7 +50,7 @@ TEST(D187_HeadToHead, ShootingInRangeMatchesTheBotsOddsBothWays) {
     EXPECT_GT(h->you_shoot.value, 0.0);
 }
 
-TEST(D187_HeadToHead, OutOfRangeIsNotPossible) {
+TEST(D190_HeadToHead, OutOfRangeIsNotPossible) {
     const GameState gs = v1_with_gap(20.0f);  // past the Termagants' fleshborers, within the bolt rifles
     const std::optional<client::HeadToHead> h = ai::head_to_head(gs, gs.units[0].id, gs.units[1].id);
     ASSERT_TRUE(h.has_value());
@@ -59,7 +59,7 @@ TEST(D187_HeadToHead, OutOfRangeIsNotPossible) {
     EXPECT_EQ(h->they_shoot.models_destroyed, 0.0);
 }
 
-TEST(D187_HeadToHead, AChargesSurvivorsFightBackWithLess) {
+TEST(D190_HeadToHead, AChargesSurvivorsFightBackWithLess) {
     const GameState gs = v1_with_gap(8.0f);
     const std::optional<client::HeadToHead> h = ai::head_to_head(gs, gs.units[0].id, gs.units[1].id);
     ASSERT_TRUE(h.has_value());
@@ -71,7 +71,7 @@ TEST(D187_HeadToHead, AChargesSurvivorsFightBackWithLess) {
     EXPECT_GT(h->they_hit_back.models_destroyed, 0.0);
 }
 
-TEST(D187_HeadToHead, NoneForOneSideOrAMissingUnitAndTheStateUnchanged) {
+TEST(D190_HeadToHead, NoneForOneSideOrAMissingUnitAndTheStateUnchanged) {
     const GameState gs = v1_with_gap(8.0f);
     const GameState before = gs;
     EXPECT_FALSE(ai::head_to_head(gs, gs.units[0].id, gs.units[0].id).has_value());

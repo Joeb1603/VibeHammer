@@ -80,7 +80,7 @@ add_executable(wh40k_ai_tests
     d183_test.cpp
     m156_test.cpp
     m157_test.cpp
-    d187_test.cpp)
+    d190_test.cpp)
 
 target_link_libraries(wh40k_ai_tests PRIVATE wh40k_ai GTest::gtest_main)
 wh40k_test_pch(wh40k_ai_tests "${PROJECT_SOURCE_DIR}/src/client_2d/logic/session.hpp"

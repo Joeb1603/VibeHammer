@@ -1,4 +1,4 @@
-// Look A (D-187): the client's logic behind the new layout. The Mission panel's forecast per card: what each active
+// Look A (D-190): the client's logic behind the new layout. The Mission panel's forecast per card: what each active
 // card would score were the turn in progress to end now, read from core's forecast (D-136).
 
 #include <gtest/gtest.h>
@@ -42,13 +42,13 @@ int alone(const GameState& gs, std::size_t i) {
 
 }  // namespace
 
-TEST(D187_CardForecasts, NoneBeforeTheFirstBattleRound) {
+TEST(D190_CardForecasts, NoneBeforeTheFirstBattleRound) {
     const Timeline t = m134_timeline();
     ASSERT_TRUE(t.error().empty()) << t.error();
     EXPECT_TRUE(card_forecasts(t.frame(0).state).empty());
 }
 
-TEST(D187_CardForecasts, EachActiveCardOnceWithCoresForecastOfItAlone) {
+TEST(D190_CardForecasts, EachActiveCardOnceWithCoresForecastOfItAlone) {
     const Timeline t = m134_timeline();
     ASSERT_TRUE(t.error().empty()) << t.error();
     bool some_vp = false;
@@ -74,7 +74,7 @@ TEST(D187_CardForecasts, EachActiveCardOnceWithCoresForecastOfItAlone) {
     EXPECT_TRUE(some_vp);  // the bot game holds objectives: some card scores at some point
 }
 
-TEST(D187_CardForecasts, TheGameStateIsNotChanged) {
+TEST(D190_CardForecasts, TheGameStateIsNotChanged) {
     const Timeline t = m134_timeline();
     ASSERT_TRUE(t.error().empty()) << t.error();
     const GameState gs = t.frame(t.size() / 2).state;
@@ -102,7 +102,7 @@ GameState v1_with_gap(float gap_in) {
 
 }  // namespace
 
-TEST(D187_UnitStatus, NotInCombatGivesTheNearestEnemyRoundedDown) {
+TEST(D190_UnitStatus, NotInCombatGivesTheNearestEnemyRoundedDown) {
     const GameState gs = v1_with_gap(5.06f);
     const std::optional<UnitStatus> s = unit_status(gs, gs.units[0].id);
     ASSERT_TRUE(s.has_value());
@@ -114,7 +114,7 @@ TEST(D187_UnitStatus, NotInCombatGivesTheNearestEnemyRoundedDown) {
               "Not in combat: the nearest enemy, " + unit_display_name(gs, gs.units[1].id) + ", is 5.06\" away");
 }
 
-TEST(D187_UnitStatus, AJustOutOfReachUnitReadsItsHundredths) {
+TEST(D190_UnitStatus, AJustOutOfReachUnitReadsItsHundredths) {
     const GameState gs = v1_with_gap(2.08f);  // more than 2": not engaged (03.04)
     const std::optional<UnitStatus> s = unit_status(gs, gs.units[0].id);
     ASSERT_TRUE(s.has_value());
@@ -122,7 +122,7 @@ TEST(D187_UnitStatus, AJustOutOfReachUnitReadsItsHundredths) {
     EXPECT_NE(unit_status_text(gs, *s).find("2.08\" away"), std::string::npos);
 }
 
-TEST(D187_UnitStatus, InCombatNamesTheUnitsAsCoreSees_0304) {
+TEST(D190_UnitStatus, InCombatNamesTheUnitsAsCoreSees_0304) {
     const GameState gs = v1_with_gap(1.0f);
     const std::optional<UnitStatus> s = unit_status(gs, gs.units[0].id);
     ASSERT_TRUE(s.has_value());
@@ -131,7 +131,7 @@ TEST(D187_UnitStatus, InCombatNamesTheUnitsAsCoreSees_0304) {
     EXPECT_EQ(unit_status_text(gs, *s), "In combat with " + unit_display_name(gs, gs.units[1].id));
 }
 
-TEST(D187_UnitStatus, NoneForAUnitNotOnTheBattlefield) {
+TEST(D190_UnitStatus, NoneForAUnitNotOnTheBattlefield) {
     GameState gs = v1_with_gap(5.0f);
     gs.units[0].models.clear();
     EXPECT_FALSE(unit_status(gs, gs.units[0].id).has_value());
@@ -153,7 +153,7 @@ Exchange ex(double models, double value, bool possible = true) {
 
 }  // namespace
 
-TEST(D187_HeadToHead, TheVerdictFollowsTheBetterTrade) {
+TEST(D190_HeadToHead, TheVerdictFollowsTheBetterTrade) {
     HeadToHead h;
     h.you_shoot = ex(3, 30);
     h.they_shoot = ex(1, 10);
@@ -172,7 +172,7 @@ TEST(D187_HeadToHead, TheVerdictFollowsTheBetterTrade) {
     EXPECT_EQ(head_to_head_verdict(HeadToHead{}), "Neither can hurt the other from here");
 }
 
-TEST(D187_HeadToHead, TheLinesSayOutOfReachAndWoundsOnlyWhenTheyDiffer) {
+TEST(D190_HeadToHead, TheLinesSayOutOfReachAndWoundsOnlyWhenTheyDiffer) {
     HeadToHead h;
     h.you_shoot = ex(3.14, 30);
     h.they_shoot = ex(0, 0, false);
@@ -185,7 +185,7 @@ TEST(D187_HeadToHead, TheLinesSayOutOfReachAndWoundsOnlyWhenTheyDiffer) {
     EXPECT_EQ(lines[1], "You charge: you kill 2.0 of 10 (4.3 wounds); they can't hit back");
 }
 
-TEST(D187_WoundTable, TheRowThatAppliesIsCoresForEachStrengthAndToughness_0502) {
+TEST(D190_WoundTable, TheRowThatAppliesIsCoresForEachStrengthAndToughness_0502) {
     for (int s = 1; s <= 24; ++s) {
         for (int t = 1; t <= 24; ++t) {
             const std::vector<WoundTableRow> rows = wound_table(s, t);
@@ -202,7 +202,7 @@ TEST(D187_WoundTable, TheRowThatAppliesIsCoresForEachStrengthAndToughness_0502) 
     }
 }
 
-TEST(D187_WoundTable, TheRowsReadAsTheRulebookOrdersThem_0502) {
+TEST(D190_WoundTable, TheRowsReadAsTheRulebookOrdersThem_0502) {
     const std::vector<WoundTableRow> rows = wound_table(8, 4);
     EXPECT_EQ(rows[0].when, "S twice T or more");
     EXPECT_TRUE(rows[0].applies);

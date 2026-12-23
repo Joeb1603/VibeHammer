@@ -50,7 +50,7 @@ struct Matchup {
     StatBlock attacker;
     StatBlock target;
     std::string working;
-    // Look A (D-187): a wound roll's table (05.02), the row that applies lit; empty on every other roll.
+    // Look A (D-190): a wound roll's table (05.02), the row that applies lit; empty on every other roll.
     std::vector<WoundTableRow> wound_table{};
     friend bool operator==(const Matchup&, const Matchup&) = default;
 };
