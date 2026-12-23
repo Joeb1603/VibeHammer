@@ -1203,7 +1203,24 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (`D191_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D191_*`); every
      record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
      pre-M175 binary on `main` (7bf12e4), the army-rules set re-recorded where play changes by design; the full `ctest`.
-   - Results: RESULTS_PENDING
+   - Results: 108 records in `data/rules/imperium_space_marines/` (the 16 detachments' rules, 33 enhancements and 59
+     stratagems, one per Wahapedia id; the nine texts several detachments list are the same record each time,
+     `D191_Stratagems`), each tested as `AR_<Rule>` (94 tests), with the forms F1-F7 (D-191 section 2) on a test-only
+     record (`tests/data/rules/d191_end_of_phase.json`) and the catalogue's own (13 `D191_*` tests). Two keys wait:
+     Tactical Focus for M181 (a consolidation of D3+3" is no move step's) and Thief of Secrets for M177; Imperium's
+     Sword and Venator Omni-Auspex are written from Wahapedia's text (BSData's is empty); the doctrines' definitions are
+     M178's, so the records that read a doctrine are tested on D-180's test-only doctrines. Three older tests follow the
+     data: `D148_Reader` counts 728 records, D-166's refusal names M175's `"M"`, and `M145_Builder` sees the Space
+     Marines detachment rules applied. Found by the tests on the way: the Captain has no list building in BSData, so the
+     tests muster a Chaplain. The code review's fixes: a record's roll set is always the roller's optional decision
+     (Sudden Onslaught's was never offered; Altered Reality's three were already optional), and Point-Blank Brutality's
+     TARGET is an engaged unit. The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,887 by records,
+     6,804 not applied, 195 not in play (from 1,684 and 8,007). The identity sets against the pre-M175 binary on `main`
+     (7bf12e4): the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line (595 of 595
+     games), and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`'s lines
+     `bf59a7b875e4a40b`): the stock and matrix lists are Chaos Space Marines and Tyranids, and format-1 random armies
+     have no detachment, so no run plays a Space Marines detachment. The full `ctest` (Release, GCC 13), after the
+     review's fixes: 4,489 of 4,489.
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch.
