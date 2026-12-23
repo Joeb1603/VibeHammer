@@ -53,7 +53,7 @@ void complete_action(GameState& state, Unit& unit, Events& events, std::optional
 // condition met).
 bool completes_now(const GameState& state, const Unit& u) {
     return u.performing && state.actions.at(u.performing->action).completes == ActionCompletes::EndOfTurn &&
-           !is_destroyed(u) && !u.battle_shocked && !completion_problem(state, u);
+           !is_destroyed(u) && !battle_shock_ends_action(state, u) && !completion_problem(state, u);
 }
 
 }  // namespace
@@ -140,8 +140,9 @@ void action_after_move(GameState& state, UnitId unit, MoveType type, Events& eve
 }
 
 void action_after_battle_shock(GameState& state, Unit& unit, Events& events) {
-    if (!unit.performing || !unit.battle_shocked) return;
-    // 01.07: "any action it has started cannot be completed"; FAQ Q16: it stops performing it.
+    if (!unit.performing || !battle_shock_ends_action(state, unit)) return;
+    // 01.07: "any action it has started cannot be completed"; FAQ Q16: it stops performing it (M174b, D-189: unless a
+    // record lets it start one while battle-shocked, FAQ Q17).
     end_action(state, unit, "01.07: " + unit_label(unit.id) + " is battle-shocked", events);
 }
 
@@ -152,7 +153,7 @@ void complete_actions_at_end_of_turn(GameState& state, Events& events) {
         if (def.completes != ActionCompletes::EndOfTurn) continue;
         if (is_destroyed(u)) {
             end_action(state, u, "16.01: " + unit_label(u.id) + " left the battlefield", events);
-        } else if (u.battle_shocked) {
+        } else if (battle_shock_ends_action(state, u)) {
             end_action(state, u, "01.07: " + unit_label(u.id) + " is battle-shocked", events);
         } else if (auto problem = completion_problem(state, u)) {
             end_action(state, u, std::move(*problem), events);  // M120 (D-122): COMPLETES' condition is not met

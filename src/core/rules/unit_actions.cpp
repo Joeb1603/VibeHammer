@@ -384,6 +384,10 @@ bool move_ends_action(MoveType type) {
 
 bool action_bars_shooting(const Unit& unit) { return unit.turn_flags.started_action && !has_keyword(unit, "TITANIC"); }
 
+bool battle_shock_ends_action(const GameState& state, const Unit& unit) {
+    return unit.battle_shocked && !record_eligibility(state, unit).action_battle_shocked;
+}
+
 bool action_bars_shooting(const GameState& state, const Unit& unit) {
     // M174b (D-189, AC1): "that action does not prevent this unit from being eligible to shoot" (Tactical Mainstay).
     return action_bars_shooting(unit) && !record_eligibility(state, unit).shoot_after_action;
