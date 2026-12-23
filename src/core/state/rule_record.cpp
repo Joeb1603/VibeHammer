@@ -4839,7 +4839,8 @@ bool reads_event(const Json& j, std::string_view event) {
         for (const char* list : {"this_turn", "this_phase"}) {
             if (const auto it = j.find(list); it != j.end() && it->is_array()) {
                 for (const Json& e : *it) {
-                    if (e == event) return true;
+                    // A string compared as a string (MSVC finds Json == std::string_view ambiguous).
+                    if (e.is_string() && e.get_ref<const std::string&>() == event) return true;
                 }
             }
         }

@@ -93,7 +93,10 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             events.push_back(event::BattleRoundStarted{state.flow.battle_round});  // 07.01
             // M174 (D-187, PS1): "In a battle round, a ... PSYKER unit can use a number of psychic abilities whose total
             // psychic level does not exceed that PSYKER unit's psyker level": a new battle round's count starts at 0.
+            // Every unit's: those in Strategic Reserves or embarked too (they use their abilities once back).
             for (Unit& u : state.units) u.psychic_levels = 0;
+            for (Unit& u : state.reserves) u.psychic_levels = 0;
+            for (EmbarkedUnit& e : state.embarked) e.unit.psychic_levels = 0;
             if (state.flow.battle_round == 1) {
                 // M122 (D-124): the cards' "START OF THE BATTLE" rules, as the first battle round starts, the player
                 // who takes the first turn first (own decision).
@@ -241,6 +244,7 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.rules_used.clear();    // M162 (D-168): "this phase" (set only with a record reading it)
             u.phase_flags.rules_passed.clear();
             u.phase_flags.destroyed_unit = false;  // M164 (D-170): "this phase" (set only with a record reading it)
+            u.phase_flags.destroyed_model = false;  // M174 (D-187, CN2): "this phase" (set only with a record reading it)
             // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
             if (records_in_play(state)) u.phase_flags.made_normal_move = false;
         }

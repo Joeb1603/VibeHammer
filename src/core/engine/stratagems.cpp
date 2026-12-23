@@ -349,9 +349,10 @@ std::optional<std::string> crushing_impact_problem(const GameState& state, const
 
 // M110 (D-112): 15.07 RESTRICTIONS (not in the first battle round), TARGET (one friendly unit in strategic reserves,
 // excluding AIRCRAFT), 15.01's one-stratagem-per-unit record, 01.07, and D-097's ruling extended: the engine finds a
-// legal set-up for its ingress move (20.04), so the effect can do something.
+// legal set-up for its ingress move (20.04), so the effect can do something. M174 (D-187, TK1): a use with its unit's
+// token (`by_token`) is set up within the token's range instead, a set-up `discount_problem` has found.
 std::optional<std::string> rapid_ingress_problem(const GameState& state, Side side, UnitId target,
-                                                 const StratagemRecord& rec) {
+                                                 const StratagemRecord& rec, bool by_token = false) {
     if (state.flow.battle_round < kFirstIngressRound) {
         return std::string("15.07: Rapid Ingress can't be used during the first battle round");
     }
@@ -370,17 +371,18 @@ std::optional<std::string> rapid_ingress_problem(const GameState& state, Side si
     if (std::any_of(u->models.begin(), u->models.end(), [u](const Model& m) { return model_has_keyword(*u, m, "AIRCRAFT"); })) {
         return "15.07: Rapid Ingress can't target an AIRCRAFT unit (" + unit_label(target) + ")";
     }
-    if (!propose_set_up(state, target)) {
+    if (!by_token && !propose_set_up(state, target)) {
         return "15.07: the engine finds no legal set-up for " + unit_label(target) + "'s ingress move (20.04, D-112)";
     }
     return std::nullopt;
 }
 
 // D-097: the stratagems used at the windows that follow no roll (15.08, 15.11, 15.12; D-099: 15.06), their target
-// `target` (the player's pick) in `mode`.
+// `target` (the player's pick) in `mode`; `discount`, the use's 15.01.01 change (M174, D-187: a token's set-up).
 std::optional<std::string> reaction_problem(const GameState& state, Side side, Stratagem s, const StratagemWindow& w,
                                             UnitId target, std::optional<StratagemMode> mode,
-                                            std::optional<int> use_cost = std::nullopt, bool regardless = false) {
+                                            std::optional<int> use_cost = std::nullopt, bool regardless = false,
+                                            std::optional<RuleBlockRef> discount = std::nullopt) {
     if (auto p = reaction_when(state, side, s, w)) return p;
     const std::string name = named(s, mode);
     const std::string rule(stratagem_rule(s));
@@ -395,7 +397,9 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
     if (!regardless && contains(rec.used_this_phase, s)) {
         return "15.01: " + side_label(side) + " has already used " + std::string(stratagem_name(s)) + " this phase";
     }
-    if (s == Stratagem::RapidIngress) return rapid_ingress_problem(state, side, target, rec);  // its unit is in reserves
+    if (s == Stratagem::RapidIngress) {  // its unit is in reserves
+        return rapid_ingress_problem(state, side, target, rec, discount_uses_token(state, discount));
+    }
     const Unit* u = state.find_unit(target);
     if (u == nullptr || u->side != side || is_destroyed(*u)) {
         return rule + ": " + std::string(stratagem_name(s)) + " targets one of " + side_label(side) + "'s units (" +
@@ -441,12 +445,13 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
 std::optional<std::string> problem(const GameState& state, Side side, Stratagem s, const StratagemWindow& w,
                                    std::optional<UnitId> target = std::nullopt,
                                    std::optional<StratagemMode> mode = std::nullopt,
-                                   std::optional<int> cost = std::nullopt, bool regardless = false) {
+                                   std::optional<int> cost = std::nullopt, bool regardless = false,
+                                   std::optional<RuleBlockRef> discount = std::nullopt) {
     if (is_roll_stratagem(s) != is_roll_window(w)) return when_text(s);
     if (is_roll_stratagem(s)) return roll_problem(state, side, s, w, cost);
     if (!target) return std::string(stratagem_rule(s)) + ": select the friendly unit " + std::string(stratagem_name(s)) +
                         " targets";
-    return reaction_problem(state, side, s, w, *target, mode, cost, regardless);
+    return reaction_problem(state, side, s, w, *target, mode, cost, regardless, discount);
 }
 
 // M149 (D-151): the lowest cost a use of `s` (in `mode`) by `side` can have now (15.01.01's unspent changes): a cheap
@@ -470,7 +475,7 @@ int cheapest_cost(const GameState& state, Side side, Stratagem s, int base, cons
 }
 
 // M161 (D-167, S2): `side` can use `s` (in `mode`) on `target` in `w`: at its own cost, or with a 15.01.01 change (one
-// that lets it ignore 15.01's once per phase too).
+// that lets it ignore 15.01's once per phase too; M174, D-187: one that sets it up by its token).
 bool reaction_usable(const GameState& state, Side side, Stratagem s, const StratagemWindow& w, UnitId target,
                      std::optional<StratagemMode> mode, int base) {
     if (!reaction_problem(state, side, s, w, target, mode, cheapest_cost(state, side, s, base, {target}))) return true;
@@ -478,9 +483,10 @@ bool reaction_usable(const GameState& state, Side side, Stratagem s, const Strat
     const int own = stated_cost(state, side, base, {target});  // M167 (D-173): Striding Colossus
     const int increased = own + stratagem_increase(state, side, {target});
     for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {target}, s)) {
-        if (discount_regardless(state, d) &&
+        const bool regardless = discount_regardless(state, d);
+        if ((regardless || discount_uses_token(state, d)) &&
             !reaction_problem(state, side, s, w, target, mode,
-                              capped_stratagem_cost(own, discounted_cost(state, increased, d)), true)) {
+                              capped_stratagem_cost(own, discounted_cost(state, increased, d)), regardless, d)) {
             return true;
         }
     }
@@ -754,7 +760,7 @@ void add_core_uses(const GameState& state, Side side, const StratagemWindow& w, 
     for (const RuleBlockRef& d : stratagem_discounts(state, side, base, {a.unit}, a.stratagem)) {
         if (problem(state, side, a.stratagem, w, target, a.mode,
                     capped_stratagem_cost(own, discounted_cost(state, base, d)),
-                    discount_regardless(state, d))) {
+                    discount_regardless(state, d), d)) {
             continue;
         }
         action::UseStratagem x = a;
@@ -1383,7 +1389,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         if (a.model && !selects_model(a.stratagem)) {
             return ValidationResult::failure(rule + ": " + name + " selects no model with the stratagem");
         }
-        if (auto p = problem(state, side, a.stratagem, w, a.unit, a.mode, cost, regardless)) {
+        if (auto p = problem(state, side, a.stratagem, w, a.unit, a.mode, cost, regardless, a.discount)) {
             return ValidationResult::failure(std::move(*p));
         }
         if (selects_model(a.stratagem)) {

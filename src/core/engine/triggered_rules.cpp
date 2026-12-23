@@ -2532,6 +2532,11 @@ std::optional<std::string> triggered_use_problem(const GameState& state, Side si
         return "D-150: " + name + " can be used " + std::string(limit_words(effect_of(state, *it).limit)) +
                " (app 01.03.01), and " + side_label(side) + " has used it";
     }
+    // M174 (D-187, PS1): a psychic ability whose level would take its unit past its psyker level this battle round.
+    if (psychic_spent(state, *it)) {
+        return "D-187: " + name + " would take " + unit_label(*it->unit) +
+               "'s psychic levels this battle round past its psyker level";
+    }
     if (!a.dice.empty() || a.block != 0) return "D-150: a triggered rule's use names no dice or block";
     return std::nullopt;
 }
