@@ -93,7 +93,8 @@ void App::draw_datasheets() {
         if (visible) {
             draw_datasheet(datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr),
                            army_rule_lines(state(), *u),  // M153 (D-155)
-                           [this](std::string_view name) { return summaries_.for_name(state(), name); });  // D-190
+                           [this](std::string_view name) { return summaries_.for_name(state(), name); },  // D-190
+                           scores_of(*u));
         }
         ImGui::End();
         if (open) keep.push_back(id);
@@ -101,11 +102,30 @@ void App::draw_datasheets() {
     open_sheets_ = std::move(keep);
 }
 
+const std::optional<UnitScores>& App::scores_of(const core::Unit& unit) {
+    auto it = scores_.find(unit.id.v);
+    if (it == scores_.end() || !(it->second.first == unit)) {
+        it = scores_.insert_or_assign(unit.id.v, std::pair{unit, ai::unit_scores(unit)}).first;
+    }
+    return it->second.second;
+}
+
 void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect,
-                         const std::function<std::string(std::string_view)>& summary_of) {
+                         const std::function<std::string(std::string_view)>& summary_of,
+                         const std::optional<UnitScores>& scores) {
     ImGui::Text("%s, %s", v.side.c_str(), v.models.c_str());
+    // Look A (D-190, part 5): the rough scores, with what they measure on the hover.
+    if (scores) {
+        ImGui::TextColored(theme::kBone, "%s", unit_scores_line(*scores).c_str());
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
+            ImGui::TextUnformatted(unit_scores_explained().c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    }
     // M107 (D-109): an attached unit's parts (19.01).
-    if (!v.parts.empty()) ImGui::TextDisabled("Attached unit (19.01):");
+    if (!v.parts.empty()) ImGui::TextDisabled("Attached unit:");
     for (const std::string& p : v.parts) {
         ImGui::Bullet();
         ImGui::TextUnformatted(p.c_str());

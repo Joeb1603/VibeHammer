@@ -22,4 +22,8 @@ namespace wh40k::ai {
 [[nodiscard]] std::optional<client::HeadToHead> head_to_head(const core::GameState& state, core::UnitId yours,
                                                              core::UnitId theirs);
 
+// Look A (D-190, part 5): the unit's rough scores (client::UnitScores) against three typical units built here (D-190
+// section 12), from its datasheet values (no records: a rough guide). nullopt for a unit without models.
+[[nodiscard]] std::optional<client::UnitScores> unit_scores(const core::Unit& unit);
+
 }  // namespace wh40k::ai

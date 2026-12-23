@@ -54,4 +54,21 @@ using HeadToHeadForecaster =
 // where a model has more than one.
 [[nodiscard]] std::vector<std::string> head_to_head_lines(const HeadToHead& h);
 
+// Look A (D-190, part 5): a datasheet's rough scores out of 10, from the bot's odds against three typical units (D-190
+// section 12). Shooting and Melee: the share of a typical target's wounds the unit is expected to take in one round,
+// averaged over the three, times 10. Toughness: 10 times the share of the unit's wounds left after one round from each
+// of three typical attackers, averaged. A rough guide: the head-to-head is the forecast for two real units.
+struct UnitScores {
+    std::optional<int> shooting;  // nullopt: no ranged weapon
+    std::optional<int> melee;     // nullopt: no melee weapon
+    int toughness = 0;
+    friend bool operator==(const UnitScores&, const UnitScores&) = default;
+};
+using UnitScorer = std::function<std::optional<UnitScores>(const core::Unit&)>;
+
+// "Shooting 4/10 · Melee 2/10 · Toughness 6/10" ("Shooting -" without a ranged weapon).
+[[nodiscard]] std::string unit_scores_line(const UnitScores& s);
+// What the scores measure, for the line's hover.
+[[nodiscard]] std::string unit_scores_explained();
+
 }  // namespace wh40k::client

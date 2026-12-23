@@ -86,7 +86,7 @@ void App::draw_preview() {
                 rules.reset();
             }
         }
-        draw_datasheet(datasheet_view(*preview_, rules ? &*rules : nullptr));
+        draw_datasheet(datasheet_view(*preview_, rules ? &*rules : nullptr), {}, {}, scores_of(*preview_));
     }
     ImGui::End();
     if (!open) preview_.reset();

@@ -341,3 +341,10 @@ TEST(D190_PlainText, MoveTypesReadAsWords) {
     EXPECT_EQ(move_type_words(MoveType::PileIn), "Pile-in");
     EXPECT_EQ(move_type_words(MoveType::Normal), "Normal");
 }
+
+// Look A (D-190, part 5): the scores' line.
+TEST(D190_UnitScores, TheLineNamesEachScoreOutOfTen) {
+    EXPECT_EQ(unit_scores_line(UnitScores{4, std::nullopt, 7}),
+              "Shooting 4/10  \u00b7  Melee -  \u00b7  Toughness 7/10");
+    EXPECT_NE(unit_scores_explained().find("out of 10"), std::string::npos);
+}
