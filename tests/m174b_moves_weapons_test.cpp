@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -66,7 +67,7 @@ const std::vector<std::string> kRecords{
     "d189_flexible",     "d189_attached",  "d189_walking",     "d189_fray",      "d189_patterns",    "d189_forged",
     "d189_throttle",     "d189_forgefather", "d189_kraken",    "d189_sword",     "d189_shieldbreaker", "d189_battery",
     "d189_eye",          "d189_rites",     "d189_inner_circle", "d189_susurrant", "d189_gheistskull", "d189_snap",
-    "d189_patterns_strong", "d189_patterns_weak"};
+    "d189_patterns_strong", "d189_patterns_weak", "d189_ordnance"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -984,6 +985,56 @@ TEST(D189_Weapons, HeavyIsRemovedFromTheUnitsRangedWeapons) {
     Battle plain = battle({});
     const Unit& pl = *plain.gs.find_unit(plain.legion);
     EXPECT_TRUE(weapon_abilities(plain.gs, pl, pl.models.front(), heavy).has<ability::Heavy>());
+}
+
+TEST(D189_Weapons, ABlastGrantedAgainstSomeTargetsIsCheckedWhenTheyAreSelected) {
+    // Codex on PR 150: a [BLAST] a record grants only for attacks at MONSTER units makes the weapon a [BLAST] weapon when
+    // that target is selected: the Legionaries' boltguns cannot target a Norn Assimilator engaged with their Helbrute
+    // (17.03's Rules Appendix FAQ), as boltguns without the grant can; at the unengaged Norn Assimilator they can.
+    const Json assimilator = unit_json("tyranids/norn_assimilator.json",
+                                       {{"Norn Assimilator", 1, {"Monstrous scything talons", "Toxinjecter harpoon"}}},
+                                       30.0f);
+    const auto game = [&](bool record, bool engaged) {
+        std::vector<Rec> records;
+        if (record) records.push_back(A("d189_ordnance"));
+        GameState gs = build(scenario_with({legionaries(), helbrute()}, {assimilator}, records));
+        Model& n = unit_with(gs, Side::B, "Norn Assimilator").models.front();
+        Model& h = unit_with(gs, Side::A, "Helbrute").models.front();
+        n.position = Position{in(30.0f), in(30.0f), 0.0f};
+        h.position = Position{in(5.0f), in(5.0f), 0.0f};
+        for (float y = 30.0f; engaged && y > 10.0f; y -= 0.1f) {
+            h.position = Position{in(30.0f), in(y), 0.0f};
+            if (base_distance(pose_of(h), pose_of(n)) <= in(1.0f)) break;
+        }
+        row_at(unit_with(gs, Side::A, "Aspiring Champion"), 10.0f, 30.0f);
+        return gs;
+    };
+    const auto boltgun_at_norn = [](GameState& gs) {
+        const Unit& l = unit_with(gs, Side::A, "Aspiring Champion");
+        const UnitId norn = unit_with(gs, Side::B, "Norn Assimilator").id;
+        int n = 0;
+        for (const ShotDeclaration& d : shot_options(gs, l, ShootingType::Normal)) {
+            const Model& m = *std::find_if(l.models.begin(), l.models.end(), [&d](const Model& x) { return x.id == d.model; });
+            if (d.target == norn && m.weapons.at(d.weapon_index).name == "Boltgun") ++n;
+        }
+        return n;
+    };
+    GameState with = game(true, true);
+    const Unit& norn = unit_with(with, Side::B, "Norn Assimilator");
+    ASSERT_TRUE(is_engaged(with, norn));
+    EXPECT_EQ(boltgun_at_norn(with), 0);
+    const Unit& l = unit_with(with, Side::A, "Aspiring Champion");
+    const Model& champion = l.models.front();
+    const ShotDeclaration shot{champion.id, weapon_index(champion, "Boltgun"), 0, norn.id};
+    const std::vector<std::string> problems = shot_problems(with, l, ShootingType::Normal, std::span(&shot, 1));
+    EXPECT_TRUE(std::any_of(problems.begin(), problems.end(), [](const std::string& p) {
+        return has(p, "17.03") && has(p, "[BLAST]");
+    }));
+    GameState without = game(false, true);
+    EXPECT_EQ(boltgun_at_norn(without), 5);
+    GameState apart = game(true, false);
+    ASSERT_FALSE(is_engaged(apart, unit_with(apart, Side::B, "Norn Assimilator")));
+    EXPECT_EQ(boltgun_at_norn(apart), 5);
 }
 
 TEST(D189_Weapons, CleaveIsGrantedToMeleeAttacks) {
