@@ -574,6 +574,9 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     ImGui::TableNextColumn();
     bool back = false;
     bool undo_pick = false;
+    // D-185 (item 9): at a casualty decision on the board, Enter or Space confirms the picks once they are complete,
+    // else uses the default order (the sidebar's bar does the same).
+    std::optional<core::GameAction> key_casualties;
     {
         ButtonRow row(&hover_);
         if ((custom != nullptr || custom_fight != nullptr) && row.button("Back")) back = true;
@@ -586,7 +589,10 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             // D-042: a clicked model's removal for coherency is confirmed here; D-051: the picked casualties.
             std::string label = action_label(gs, *confirm);
             if (std::holds_alternative<core::action::RemoveModelForCoherency>(*confirm)) label = "Confirm: " + label;
-            if (std::holds_alternative<core::action::OrderCasualties>(*confirm)) label = "Confirm casualties";
+            if (std::holds_alternative<core::action::OrderCasualties>(*confirm)) {
+                label = "Confirm casualties";
+                key_casualties = *confirm;
+            }
             if (row.button(label)) chosen = *confirm;
         }
         // D-051: take back the last casualty pick.
@@ -628,6 +634,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             ImGui::EndDisabled();
             if (commit_blocked) commit_blocked_tooltip(commit_problems);
             if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
+            if (default_order && !key_casualties) key_casualties = steps[i];
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {
@@ -685,6 +692,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     if (custom_fight != nullptr && (primary_button("Fight", true) || (key && custom == nullptr))) {
         chosen = custom_fight->expand();
     }
+    if (key && !chosen && end_actions.empty() && key_casualties) chosen = *key_casualties;
     ImGui::EndTable();
     if (back) board.cancel();  // after drawing: the plans being edited belong to the board
     if (undo_pick) board.undo_pick(gs);

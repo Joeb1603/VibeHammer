@@ -205,6 +205,28 @@ TEST(M61_ClientText, TheReRollIsLoggedAndHasItsDiceCard) {
         << wound->need;
 }
 
+// D-185 (Codex's review of PR 139): a re-rolled 6 whose critical wound changes nothing still wounds, and says so.
+TEST(M61_ClientText, AReRolledSixThatChangesNothingWounds) {
+    std::vector<LogEntry> full{LogEntry{"Step 0", {}}};
+    GameState again = twin_linked_rifles(0);
+    ScriptedDice first{3, 3, 3, 4, 1, 6};
+    const action::Shoot one{again.units[kMarines].id, ShootingType::Normal,
+                            {ShotDeclaration{again.units[kMarines].models[0].id, 0, 1, again.units[kGants].id}}};
+    full.push_back(LogEntry{"Shoot", apply_action(again, Side::A, one, first)});
+    ASSERT_TRUE(again.pending && std::holds_alternative<decision::RerollWoundRolls>(again.pending->kind));
+    ScriptedDice second{6, 6, 6, 6};
+    full.push_back(LogEntry{"Re-roll", apply_action(again, Side::A, action::RerollWoundRolls{{1}}, second)});
+    const auto cards = dice_cards(again, full, 2);
+    ASSERT_FALSE(cards.empty());
+    const DiceCard& c = cards.front();
+    ASSERT_EQ(c.title, "Wound re-rolls");
+    ASSERT_EQ(c.dice.size(), 1u);
+    EXPECT_EQ(c.dice[0], (DieFace{6, true, false, false}));
+    EXPECT_NE(c.result.find("a 1 became a 6 (wounds)"), std::string::npos) << c.result;
+    EXPECT_EQ(c.result.find("fails"), std::string::npos) << c.result;
+    EXPECT_EQ(c.result.find("critical"), std::string::npos) << c.result;
+}
+
 TEST(M61_ClientText, KeepIsLoggedButHasNoCard) {
     GameState gs = scripted_decision();
     ScriptedDice dice{6, 6};

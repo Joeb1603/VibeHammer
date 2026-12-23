@@ -566,8 +566,9 @@ DiceCard reroll_card(const core::GameState& state, const AttackContext& c, const
                 "modifiers)";
     if (matter) card.need += "; an unmodified 6 is a critical wound";
     const auto outcome = [matter](const core::WoundRoll& r) -> std::string {
-        if (matter && r.outcome == core::WoundOutcome::CriticalWound) return "critical wound";
-        return r.outcome == core::WoundOutcome::Wound ? "wounds" : "fails";
+        if (r.outcome == core::WoundOutcome::Fail) return "fails";
+        // D-185: a 6 whose critical wound changes nothing is reported as a plain wound.
+        return matter && r.outcome == core::WoundOutcome::CriticalWound ? "critical wound" : "wounds";
     };
     std::string before;
     std::string after;
