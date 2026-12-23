@@ -169,6 +169,13 @@ public:
     [[nodiscard]] const std::vector<ReplayStep>& steps() const noexcept { return steps_; }
     [[nodiscard]] const std::vector<GameEvent>& events() const noexcept { return events_; }
 
+    // D-184: takes the match back to an earlier point of its own: the first `steps` steps and `events` events kept,
+    // with `state` the state after them (a copy the caller kept when the match was there: a checkpoint). Undo then
+    // replays only the steps after the checkpoint instead of the whole game. Precondition: `steps` and `events` are at
+    // most the current counts and `state` is what the match was after its first `steps` steps (a programmer error
+    // otherwise: std::logic_error when a count is too large).
+    void rewind(std::size_t steps, GameState state, std::size_t events);
+
     // A replay of this match from its initial state, with the current state as its expectation: format 1 for an
     // Inline match, format 7 for a Paced one (D-095, D-096, D-097, D-099, D-108, D-114).
     [[nodiscard]] Replay to_replay(std::string description) const;

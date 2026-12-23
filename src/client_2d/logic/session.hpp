@@ -65,7 +65,9 @@ public:
     // The game so far as a replay (initial state form, D-014), with the current state as its expectation.
     [[nodiscard]] core::Replay to_replay(std::string description) const;
 
-    // Undo (hotseat): rebuild from the initial state without the last step. D-095: a roll is never taken back on its
+    // Undo (hotseat): rebuild without the last step. D-184: from the latest checkpoint at or before the point undone
+    // to (the state the session kept every kCheckpointSteps steps), not from the initial state: the same game, step
+    // for step, as a rebuild from the initial state (the engine is deterministic: the dice are part of GameState). D-095: a roll is never taken back on its
     // own: the last step that isn't a roll goes, with every roll after it. D-096: nor is a declined window (a decline
     // goes with the input that led to it; a stratagem used is an input of its own). False if there is no step.
     [[nodiscard]] bool can_undo() const noexcept { return !history().empty(); }
@@ -141,8 +143,24 @@ public:
     [[nodiscard]] const std::vector<LogEntry>& log() const noexcept { return log_; }
     [[nodiscard]] const std::vector<core::ReplayStep>& history() const noexcept { return match_.steps(); }
 
+    // D-184: how often (in steps) the session keeps a checkpoint for undo.
+    static constexpr std::size_t kCheckpointSteps = 32;
+    // The step counts of the checkpoints kept (ascending; 0 first), for tests.
+    [[nodiscard]] std::vector<std::size_t> checkpoint_steps() const;
+
 private:
     struct NoAutoRoll {};
+    // D-184: the match as it was after its first `steps` steps, with the number of events it had then.
+    struct Checkpoint {
+        std::size_t steps = 0;
+        std::size_t events = 0;
+        core::GameState state;
+    };
+    // Keeps a checkpoint when the history's size is a multiple of kCheckpointSteps (and none is kept there yet).
+    void note_checkpoint();
+    // Takes the game back to its first `n` steps (n at most the history's size): rewinds to the latest checkpoint at or
+    // before n and submits the steps after it again. No automatic roll or decline is made.
+    void rewind_to(std::size_t n);
     GameSession(core::GameState initial, NoAutoRoll);
     // Validates and applies one action (no automatic roll after it); its log entry.
     core::ValidationResult submit_one(const core::GameAction& action);
@@ -153,6 +171,7 @@ private:
     std::array<bool, 2> auto_decline_{true, true};  // D-096
     std::array<std::vector<core::Stratagem>, 2> declined_{};  // D-097
     std::array<bool, 2> auto_skip_scouts_{false, false};       // D-108
+    std::vector<Checkpoint> checkpoints_;                      // D-184: ascending by steps, the first at 0
 };
 
 }  // namespace wh40k::client

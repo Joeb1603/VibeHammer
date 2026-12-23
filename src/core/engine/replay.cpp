@@ -392,6 +392,15 @@ ValidationResult Match::submit(Side side, const GameAction& action) {
     return v;
 }
 
+void Match::rewind(std::size_t steps, GameState state, std::size_t events) {
+    if (steps > steps_.size() || events > events_.size()) {
+        throw std::logic_error("Match::rewind: past the match's end");
+    }
+    steps_.erase(steps_.begin() + static_cast<std::ptrdiff_t>(steps), steps_.end());
+    events_.erase(events_.begin() + static_cast<std::ptrdiff_t>(events), events_.end());
+    state_ = std::move(state);
+}
+
 Replay Match::to_replay(std::string description) const {
     Replay r;
     r.format = mode_ == RollMode::Paced ? kReplayFormatCurrent : kReplayFormatRollsInline;

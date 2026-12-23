@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <stdexcept>
 #include <utility>
 #include <variant>
 
@@ -21,11 +22,13 @@ std::string side_name(core::Side s) { return s == core::Side::A ? "Side A" : "Si
 GameSession::GameSession(core::GameState initial, std::array<bool, 2> auto_roll, std::array<bool, 2> auto_decline)
     : match_(std::move(initial), core::RollMode::Paced), auto_roll_(auto_roll), auto_decline_(auto_decline) {
     log_.push_back(LogEntry{"Start", match_.events()});  // Match starts the game if it hasn't started
+    note_checkpoint();                                     // D-184: step 0
     roll_automatically();                                  // D-095
 }
 
 GameSession::GameSession(core::GameState initial, NoAutoRoll) : match_(std::move(initial), core::RollMode::Paced) {
     log_.push_back(LogEntry{"Start", match_.events()});
+    note_checkpoint();  // D-184: step 0
 }
 
 GameSession GameSession::new_game(core::GameState scenario, std::optional<std::uint64_t> seed,
@@ -137,17 +140,36 @@ void GameSession::truncate(std::size_t n) {
                (std::holds_alternative<core::action::SkipScoutMove>(step.action) && auto_skip_scouts(step.side));
     };
     while (n > 0 && automatic(h[n])) --n;
-    const std::vector<core::ReplayStep> kept(h.begin(), h.begin() + static_cast<std::ptrdiff_t>(n));
-    const std::array<bool, 2> auto_roll = auto_roll_;
-    const std::array<bool, 2> auto_decline = auto_decline_;
-    const std::array<std::vector<core::Stratagem>, 2> declined = declined_;
-    const std::array<bool, 2> auto_skip = auto_skip_scouts_;
-    *this = from_steps(initial(), kept);  // deterministic: the dice state is part of GameState
-    auto_roll_ = auto_roll;
-    auto_decline_ = auto_decline;
-    declined_ = declined;
-    auto_skip_scouts_ = auto_skip;
+    rewind_to(n);  // D-184: from the latest checkpoint, the session's settings kept
     roll_automatically();
+}
+
+std::vector<std::size_t> GameSession::checkpoint_steps() const {
+    std::vector<std::size_t> out;
+    out.reserve(checkpoints_.size());
+    for (const Checkpoint& c : checkpoints_) out.push_back(c.steps);
+    return out;
+}
+
+void GameSession::note_checkpoint() {
+    const std::size_t steps = history().size();
+    if (steps % kCheckpointSteps != 0) return;
+    if (!checkpoints_.empty() && checkpoints_.back().steps >= steps) return;
+    checkpoints_.push_back(Checkpoint{steps, match_.events().size(), state()});
+}
+
+void GameSession::rewind_to(std::size_t n) {
+    if (n >= history().size()) return;
+    while (checkpoints_.size() > 1 && checkpoints_.back().steps > n) checkpoints_.pop_back();
+    const Checkpoint c = checkpoints_.back();  // step 0's at least (the first is kept at construction)
+    const std::vector<core::ReplayStep> again(history().begin() + static_cast<std::ptrdiff_t>(c.steps),
+                                              history().begin() + static_cast<std::ptrdiff_t>(n));
+    match_.rewind(c.steps, c.state, c.events);
+    log_.erase(log_.begin() + static_cast<std::ptrdiff_t>(c.steps + 1), log_.end());  // "Start", then one per step
+    for (const core::ReplayStep& step : again) {
+        // Deterministic: each step was accepted from this very state before, so none is refused.
+        if (!submit_one(step.action).ok()) throw std::logic_error("GameSession: a step was refused on undo");
+    }
 }
 
 bool GameSession::declines_window() const {
@@ -231,16 +253,7 @@ core::ValidationResult GameSession::submit(const core::GameAction& action) {
         // An automatic answer failed (an engine error): take the action and its answers back, as if it had been refused.
         const core::ValidationResult failed = core::ValidationResult::failure(
             "Engine error (the action was not applied): a roll after it could not be made");
-        const std::array<bool, 2> auto_roll = auto_roll_;
-        const std::array<bool, 2> auto_decline = auto_decline_;
-        const std::array<std::vector<core::Stratagem>, 2> declined = declined_;
-        const std::array<bool, 2> auto_skip = auto_skip_scouts_;
-        *this = from_steps(initial(), std::vector<core::ReplayStep>(history().begin(),
-                                                                    history().begin() + static_cast<std::ptrdiff_t>(before)));
-        auto_roll_ = auto_roll;
-        auto_decline_ = auto_decline;
-        declined_ = declined;
-        auto_skip_scouts_ = auto_skip;
+        rewind_to(before);  // D-184: from the latest checkpoint
         return failed;
     }
     return v;
@@ -265,6 +278,7 @@ core::ValidationResult GameSession::submit_one(const core::GameAction& action) {
     }
     entry.events.assign(match_.events().begin() + static_cast<std::ptrdiff_t>(before), match_.events().end());
     log_.push_back(std::move(entry));
+    note_checkpoint();  // D-184
     return v;
 }
 
