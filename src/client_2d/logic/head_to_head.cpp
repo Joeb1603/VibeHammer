@@ -56,4 +56,18 @@ std::vector<std::string> head_to_head_lines(const HeadToHead& h) {
     return out;
 }
 
+std::string unit_scores_line(const UnitScores& s) {
+    const auto score = [](const std::optional<int>& v) { return v ? std::to_string(*v) + "/10" : std::string("-"); };
+    return "Shooting " + score(s.shooting) + "  \u00b7  Melee " + score(s.melee) + "  \u00b7  Toughness " +
+           std::to_string(s.toughness) + "/10";
+}
+
+std::string unit_scores_explained() {
+    return "Rough scores out of 10, from the odds the bot uses. Shooting and Melee: how much of a typical target the unit "
+           "is expected to destroy in one round (10: a whole one), averaged over 10 light infantry, 5 elite infantry "
+           "and a battle tank. Toughness: how much of the unit is expected to be left after one round from 10 riflemen, "
+           "5 heavy weapons and 10 elite fighters (10: all of it). Shooting assumes 12\" range, no cover and no move. "
+           "For two real units, hover an enemy unit for the head-to-head.";
+}
+
 }  // namespace wh40k::client

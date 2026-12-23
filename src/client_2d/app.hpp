@@ -14,6 +14,7 @@
 #include <exception>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <optional>
 #include <random>
 #include <variant>
@@ -329,6 +330,8 @@ public:
     void open_notice(bool open);
     // --open-stratagems (M153, D-155): the sidebar's Stratagems panel open on that side's list.
     void open_stratagems(std::optional<core::Side> side);
+    // D-190 part 5: --open-sheet: the unit's datasheet open from the first frame.
+    void cli_open_sheet(core::UnitId unit) { open_sheets_.push_back(unit); }
     // --open-add, --open-detachments (M140): open a side's add-unit list or detachment list in the builder.
     void open_builder_lists(const std::optional<std::pair<core::Side, std::string>>& add,
                             std::optional<core::Side> detachments);
@@ -592,8 +595,12 @@ private:
 
     // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
     // `summary`: an ability's one-sentence summary by its name (D-190), empty when it has none; none in the builder.
+    // `scores`: the unit's rough scores (D-190 part 5), shown under its models when given.
     static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {},
-                               const std::function<std::string(std::string_view)>& summary = {});
+                               const std::function<std::string(std::string_view)>& summary = {},
+                               const std::optional<UnitScores>& scores = std::nullopt);
+    // D-190 part 5: a unit's rough scores, kept while the unit is unchanged.
+    const std::optional<UnitScores>& scores_of(const core::Unit& unit);
 
     static void weapon_table(const char* title, const char* skill, const std::vector<DatasheetWeaponRow>& rows);
 
@@ -924,6 +931,7 @@ private:
     };
     std::optional<HeadToHeadKey> head_to_head_key_;
     std::optional<HeadToHead> head_to_head_;
+    std::map<std::uint32_t, std::pair<core::Unit, std::optional<UnitScores>>> scores_;  // D-190 part 5, by unit id
     std::vector<CardForecast> forecasts_;
     float bar_height_ = 0.0f;     // the top bar's height, measured each frame
     float auto_scale_ = 1.0f;     // the screen's scale (D-028)

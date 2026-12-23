@@ -96,3 +96,34 @@ TEST(D190_HeadToHead, EngagedUnitsShootOnlyAtCloseQuarters_1006) {
     EXPECT_EQ(h->they_shoot.possible, !theirs.empty());
     if (theirs.empty()) EXPECT_EQ(h->they_shoot.models_destroyed, 0.0);
 }
+
+// Look A (D-190, part 5): the rough scores. The V1 units: Intercessors (bolt rifles, T4 Sv3+ W2) score above
+// Termagants (fleshborers, T3 Sv5+ W1) for shooting and toughness; each is out of 10; a unit with no ranged weapon has
+// no Shooting score; the scores don't depend on where the unit stands.
+TEST(D190_UnitScores, IntercessorsOutscoreTermagantsAndEachIsOutOfTen) {
+    const GameState gs = v1_with_gap(8.0f);
+    const std::optional<client::UnitScores> a = ai::unit_scores(gs.units[0]);
+    const std::optional<client::UnitScores> b = ai::unit_scores(gs.units[1]);
+    ASSERT_TRUE(a && b);
+    ASSERT_TRUE(a->shooting && b->shooting && a->melee && b->melee);
+    for (const int s : {*a->shooting, *a->melee, a->toughness, *b->shooting, *b->melee, b->toughness}) {
+        EXPECT_GE(s, 0);
+        EXPECT_LE(s, 10);
+    }
+    EXPECT_GT(*a->shooting, *b->shooting);
+    EXPECT_GT(a->toughness, b->toughness);
+    EXPECT_GT(*a->shooting, 0);
+    EXPECT_EQ(ai::unit_scores(v1_with_gap(20.0f).units[0]), a);
+
+    Unit melee_only = gs.units[0];
+    for (Model& m : melee_only.models) {
+        std::erase_if(m.weapons, [](const Weapon& w) { return w.kind == WeaponKind::Ranged; });
+    }
+    const std::optional<client::UnitScores> c = ai::unit_scores(melee_only);
+    ASSERT_TRUE(c.has_value());
+    EXPECT_FALSE(c->shooting.has_value());
+    EXPECT_EQ(c->melee, a->melee);
+    Unit empty = gs.units[0];
+    empty.models.clear();
+    EXPECT_FALSE(ai::unit_scores(empty).has_value());
+}

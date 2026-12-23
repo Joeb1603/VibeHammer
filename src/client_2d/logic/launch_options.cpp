@@ -186,6 +186,8 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
             } else if (key == "--open-stratagems") {  // M153 (D-155)
                 if (value != "A" && value != "B") throw std::invalid_argument("expected A or B");
                 o.open_stratagems = value == "A" ? core::Side::A : core::Side::B;
+            } else if (key == "--open-sheet") {  // D-190 part 5
+                o.open_sheet = static_cast<std::uint32_t>(std::stoul(value));
             } else if (key == "--open-detachments") {
                 if (value != "A" && value != "B") throw std::invalid_argument("expected A or B");
                 o.open_detachments = value == "A" ? core::Side::A : core::Side::B;

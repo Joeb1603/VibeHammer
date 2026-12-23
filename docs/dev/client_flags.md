@@ -133,6 +133,7 @@ Added in M153 (the client for army rules, D-155):
 - `--open-stratagems A|B` opens the sidebar's Stratagems panel on that side (the Game section folded so the list
   shows): each faction stratagem, then the core ten, "Usable now" in green or why not. The panel exists only with army
   rules on.
+- `--open-sheet <unit id>` opens that unit's datasheet window from the first frame (D-190 part 5: its rough scores).
 - `M153_Screens.DISABLED_WriteSavesWithArmyRules` writes seven saves with the stock lists' rules (run it with
   `WH40K_SCREEN_DIR=<dir> wh40k_client_tests --gtest_also_run_disabled_tests --gtest_filter=M153_Screens.*`), each
   shown by `--load <save> --screenshot <png>`: `m153_start.json` (with `--open-notice 1`: the pre-game notice; without:

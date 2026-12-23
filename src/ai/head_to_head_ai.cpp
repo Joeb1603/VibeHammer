@@ -1,10 +1,13 @@
 #include "head_to_head_ai.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <optional>
 #include <vector>
 
 #include "analysis/odds.hpp"
+#include "core/geometry/units.hpp"
 #include "core/state/queries.hpp"
 #include "normal/value.hpp"
 
@@ -77,7 +80,111 @@ double survivors(const core::Unit& unit, const client::Exchange& losses) {
     return n > 0.0 ? std::clamp((n - losses.models_destroyed) / n, 0.0, 1.0) : 0.0;
 }
 
+// D-190 section 12: the typical units the scores measure against, on the other side from `of`. Each model's base is a
+// plain 32 mm round; only the profiles and the keywords are read.
+core::Model typical_model(std::uint32_t id, int toughness, int save, std::optional<int> invuln, int wounds) {
+    core::Model m;
+    m.id = core::ModelId{id};
+    m.type_name = "Typical";
+    m.characteristics.toughness = toughness;
+    m.characteristics.save = save;
+    m.characteristics.invuln_save = invuln;
+    m.characteristics.wounds = wounds;
+    m.characteristics.move_mm = 6.0f * core::MM_PER_INCH;
+    m.base.diameter_mm = 32.0f;
+    m.wounds_remaining = wounds;
+    return m;
+}
+
+core::Unit typical_unit(const core::Unit& of, std::uint32_t id, const char* keyword, int count, int toughness, int save,
+                        std::optional<int> invuln, int wounds, std::vector<core::Weapon> weapons = {}) {
+    core::Unit u;
+    u.id = core::UnitId{id};
+    u.side = core::opponent(of.side);
+    u.name = "Typical";
+    u.keywords = {keyword};
+    for (int i = 0; i < count; ++i) {
+        core::Model m = typical_model(id * 100u + static_cast<std::uint32_t>(i), toughness, save, invuln, wounds);
+        m.weapons = weapons;
+        u.models.push_back(std::move(m));
+    }
+    u.starting_strength = count;
+    return u;
+}
+
+core::Weapon typical_weapon(core::WeaponKind kind, int attacks, int skill, int strength, int ap, int damage) {
+    core::WeaponProfile p;
+    p.name = "Typical";
+    p.kind = kind;
+    if (kind == core::WeaponKind::Ranged) p.range_mm = 24.0f * core::MM_PER_INCH;
+    p.attacks = core::DiceExpr::fixed(attacks);
+    p.skill = skill;
+    p.strength = strength;
+    p.armour_penetration = ap;
+    p.damage = core::DiceExpr::fixed(damage);
+    core::Weapon w;
+    w.name = "Typical";
+    w.kind = kind;
+    w.profiles = {p};
+    return w;
+}
+
+// The expected share (0 to 1) of `target`'s wounds `volley` takes.
+double share_taken(analysis::OddsCache& cache, const analysis::Volley& volley, const core::Unit& target) {
+    const int w = wounds_left(target);
+    if (volley.empty() || w <= 0) return 0.0;
+    const analysis::AttackOutcome o = analysis::expected_outcome(cache, volley, analysis::snapshot_of(target));
+    return std::clamp(o.damage / static_cast<double>(w), 0.0, 1.0);
+}
+
+int out_of_ten(double share) { return static_cast<int>(std::lround(std::clamp(share, 0.0, 1.0) * 10.0)); }
+
 }  // namespace
+
+std::optional<client::UnitScores> unit_scores(const core::Unit& unit) {
+    if (unit.models.empty()) return std::nullopt;
+    analysis::OddsCache cache;
+    constexpr std::uint32_t kFirst = 0xFFFF0000u;  // ids no game uses
+    const std::vector<core::Unit> targets{
+        typical_unit(unit, kFirst, "INFANTRY", 10, 3, 5, std::nullopt, 1),  // light infantry
+        typical_unit(unit, kFirst + 1, "INFANTRY", 5, 5, 3, 4, 3),          // elite infantry
+        typical_unit(unit, kFirst + 2, "VEHICLE", 1, 10, 3, std::nullopt, 12),  // a battle tank
+    };
+    analysis::ShotContext ctx;
+    ctx.gap_mm = 12.0f * core::MM_PER_INCH;
+    client::UnitScores s;
+    double ranged = 0.0;
+    double melee = 0.0;
+    bool any_ranged = false;
+    bool any_melee = false;
+    for (const core::Unit& t : targets) {
+        const analysis::Volley r = analysis::unit_ranged_volley(cache, unit, t, ctx);
+        const analysis::Volley m = analysis::unit_melee_volley(cache, unit, t);
+        any_ranged = any_ranged || !r.empty();
+        any_melee = any_melee || !m.empty();
+        ranged += share_taken(cache, r, t);
+        melee += share_taken(cache, m, t);
+    }
+    if (any_ranged) s.shooting = out_of_ten(ranged / 3.0);
+    if (any_melee) s.melee = out_of_ten(melee / 3.0);
+    using core::WeaponKind;
+    const std::vector<core::Unit> attackers{
+        typical_unit(unit, kFirst + 3, "INFANTRY", 10, 4, 3, std::nullopt, 2,
+                     {typical_weapon(WeaponKind::Ranged, 2, 3, 4, 0, 1)}),  // riflemen
+        typical_unit(unit, kFirst + 4, "INFANTRY", 5, 4, 3, std::nullopt, 2,
+                     {typical_weapon(WeaponKind::Ranged, 2, 3, 9, -2, 3)}),  // heavy weapons
+        typical_unit(unit, kFirst + 5, "INFANTRY", 10, 5, 3, std::nullopt, 2,
+                     {typical_weapon(WeaponKind::Melee, 3, 3, 5, -1, 1)}),  // elite fighters
+    };
+    double kept = 0.0;
+    for (std::size_t i = 0; i < attackers.size(); ++i) {
+        const analysis::Volley v = i < 2 ? analysis::unit_ranged_volley(cache, attackers[i], unit, ctx)
+                                         : analysis::unit_melee_volley(cache, attackers[i], unit);
+        kept += 1.0 - share_taken(cache, v, unit);
+    }
+    s.toughness = out_of_ten(kept / 3.0);
+    return s;
+}
 
 std::optional<client::HeadToHead> head_to_head(const core::GameState& state, core::UnitId yours, core::UnitId theirs) {
     const core::Unit* a = state.find_unit(yours);

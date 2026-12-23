@@ -136,6 +136,7 @@ int main(int argc, char** argv) {
     app.open_builder_lists(options.open_add, options.open_detachments);  // M140
     app.open_notice(options.open_notice);  // M145
     app.open_stratagems(options.open_stratagems);  // M153
+    if (options.open_sheet) app.cli_open_sheet(wh40k::core::UnitId{*options.open_sheet});  // D-190 part 5
 
     // --screenshot: render a few frames (ImGui needs them for layout), save the last one, exit.
     int frames_left = options.screenshot ? 4 : -1;

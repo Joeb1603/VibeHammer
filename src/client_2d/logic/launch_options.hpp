@@ -116,6 +116,7 @@ struct LaunchOptions {
     bool open_notice = false;
     // M153 (D-155): --open-stratagems <A|B> opens the sidebar's Stratagems panel on that side's list (screenshots).
     std::optional<core::Side> open_stratagems;
+    std::optional<std::uint32_t> open_sheet;  // D-190 part 5: --open-sheet <unit id> opens that unit's datasheet
     // M129 (D-131): --layout-editor <file> opens the terrain editor on a layout file (made on Save when it does not
     // exist); --reference <png> draws a layout image under it, --reference-board x0,y0,x1,y1 the battlefield's pixels in
     // the image (inclusive); --select <n> selects its n-th item (screenshots).
