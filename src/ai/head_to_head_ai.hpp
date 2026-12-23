@@ -9,7 +9,8 @@
 // their edge-to-edge distance, as if it hadn't moved ([HEAVY] applies), with no cover and every model seeing the target
 // (the bot's hypothesis, analysis::ShotContext's defaults). A charge: the charging unit's every model fights with its
 // best melee weapon (D-021), first (12.04); the other unit's survivors fight back, its expected losses taken off in
-// proportion (Fights First and the like aren't priced).
+// proportion (Fights First and the like aren't priced). A charge 23.04 forbids (by an AIRCRAFT unit, or at one by a
+// unit that can't FLY) is not possible, nor its fighting back.
 
 #include <optional>
 

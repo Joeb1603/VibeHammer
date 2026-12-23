@@ -80,6 +80,25 @@ TEST(D190_CardForecasts, EachActiveCardOnceWithCoresForecastOfItAlone) {
     EXPECT_TRUE(some_vp);  // the bot game holds objectives: some card scores at some point
 }
 
+// D-084's house card (objectives with VP of their own) is no card's: a card's forecast leaves its VP out.
+TEST(D190_CardForecasts, TheHouseCardsVpIsNoCards) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    bool house_scores = false;
+    for (std::size_t f = 0; f < t.size(); f += 25) {
+        GameState gs = t.frame(f).state;
+        if (gs.flow.battle_round < 1 || gs.result) continue;
+        const std::vector<CardForecast> before = card_forecasts(gs);
+        for (ObjectiveArea& o : gs.mission->objectives) o.vp = {5, 5};
+        EXPECT_EQ(card_forecasts(gs), before) << "frame " << f;
+        GameState none = gs;  // the house card alone
+        for (ScoringCard& c : none.mission->cards) c.active = false;
+        const std::vector<ScoringPoint> points = scorings_after_turn(none, turn_side(none), none.flow.battle_round);
+        if (forecast_vp(none, Side::A, points) + forecast_vp(none, Side::B, points) > 0) house_scores = true;
+    }
+    EXPECT_TRUE(house_scores);  // the house card scores at some point: the check above is not vacuous
+}
+
 TEST(D190_CardForecasts, TheGameStateIsNotChanged) {
     const Timeline t = m134_timeline();
     ASSERT_TRUE(t.error().empty()) << t.error();

@@ -139,3 +139,17 @@ TEST(D190_UnitScores, IntercessorsOutscoreTermagantsAndEachIsOutOfTen) {
     empty.models.clear();
     EXPECT_FALSE(ai::unit_scores(empty).has_value());
 }
+
+// 23.04: an AIRCRAFT unit can't charge, and only a FLYING unit can select one as its charge target: neither charge is a
+// trade then (the verdict never says to charge an aircraft).
+TEST(D190_HeadToHead, NoChargeTo_OrBy_Aircraft_2304) {
+    GameState gs = v1_with_gap(8.0f);
+    gs.units[1].keywords.push_back("AIRCRAFT");
+    const std::optional<client::HeadToHead> h = ai::head_to_head(gs, gs.units[0].id, gs.units[1].id);
+    ASSERT_TRUE(h.has_value());
+    EXPECT_FALSE(h->you_charge.possible);     // the Intercessors can't FLY
+    EXPECT_FALSE(h->they_hit_back.possible);
+    EXPECT_FALSE(h->they_charge.possible);    // an AIRCRAFT unit never charges
+    EXPECT_FALSE(h->you_hit_back.possible);
+    EXPECT_NE(client::head_to_head_verdict(*h).rfind("Charge them", 0), 0u);
+}
