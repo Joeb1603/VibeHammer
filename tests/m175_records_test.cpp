@@ -1091,6 +1091,17 @@ TEST(AR_PointBlankBrutality, RangedWeaponsWithoutBlastHaveCloseQuartersAndIgnore
     ASSERT_EQ(e.blocks.size(), 2u);
     EXPECT_EQ(block<RecordGrant>(e, 0).attacks.without.size(), 1u);
     EXPECT_EQ(block<RecordGrant>(e, 1).attacks.without.size(), 1u);
+    // "when a friendly engaged Tacticus unit is selected to shoot": an unengaged one is no TARGET.
+    GameState gs = at(battle("Tacticus Firestorm Force", {intercessors()}), Stage::Shoot, Side::A);
+    const UnitId i = id_of(gs, Side::A, "Intercessor Sergeant");
+    const StratagemMoment m = moment(WindowTiming::AfterSelectedToShoot, i);
+    EXPECT_NE(use_problem(gs, Side::A, "POINT-BLANK BRUTALITY", m, i), "");
+    const Model& sergeant = gs.find_unit(i)->models.front();
+    for (Unit& u : gs.units) {
+        if (u.side != Side::B) continue;
+        for (Model& t : u.models) t.position = {sergeant.position.x + 30.0f, sergeant.position.y};
+    }
+    EXPECT_EQ(use_problem(gs, Side::A, "POINT-BLANK BRUTALITY", m, i), "");
 }
 
 TEST(AR_ForTheEmperor, ATacticusUnitOnAnObjectiveHasPlusOneOcThisTurn) {
@@ -1297,6 +1308,14 @@ TEST(D191_SetRoll, AStratagemMaySetARoll) {
     const RuleRecord r = parsed("sudden_onslaught");
     ASSERT_TRUE(r.stratagem.has_value());
     EXPECT_EQ(block<RecordSetRoll>(r.effects.front()).value, 6);
+    // Used on its unit, the set is offered just after the Advance roll (D-149: setting a die is the roller's decision,
+    // a UseRule in the AfterRoll window; a mandatory set is never offered).
+    GameState gs = at(battle("Stormlance Task Force", {outriders()}), Stage::MoveUnits, Side::A);
+    const UnitId o = id_of(gs, Side::A, "Outrider Sergeant");
+    use(gs, "SUDDEN ONSLAUGHT", {o});
+    const std::vector<RuleBlockRef> refs = record_roll_rules(gs, *gs.find_unit(o), nullptr, RecordRoll::Advance);
+    ASSERT_EQ(refs.size(), 1u);
+    EXPECT_TRUE(roll_rule_optional(gs, refs.front()));
 }
 
 // F5: 15.12's EFFECT as a step (Transhuman Swiftness): Fights First, and the next unit its player selects to fight.

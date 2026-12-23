@@ -460,7 +460,7 @@ TEST(D166_Reader, MalformedBlocksAreRefusedWithTheirReason) {
                      {"who", "unit"},
                      {"decision", "optional"},
                      {"do", Json::array({{{"move", {{"type", "normal"}, {"up_to", "2D6"}}}}})}}),
-         "D-152: a move is of 1\" or more, or D6\" (M160: or D3+3\")"},
+         "D-152: a move is of 1\" or more, or D6\" (M160: or D3+3\"; M175: or \"M\")"},
         {one_effect({{"when", {{"on", "end_of_phase"}, {"phase", "fight"}, {"player", "any"}}},
                      {"who", "unit"},
                      {"decision", "optional"},

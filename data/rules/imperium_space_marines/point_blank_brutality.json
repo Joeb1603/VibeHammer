@@ -22,7 +22,13 @@
       "side": "friendly",
       "keywords": [
         "TACTICUS"
-      ]
+      ],
+      "near": {
+        "engaged": true,
+        "units": {
+          "side": "enemy"
+        }
+      }
     },
     "the_trigger_unit": true
   },
