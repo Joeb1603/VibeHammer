@@ -106,8 +106,7 @@ BuilderRequest ArmyBuilderScreen::draw(ArmyBuilder& b, AppSettings& s, const std
     if (b.mission_pack()) {
         // M133 (D-135): the mission pack's sequence.
         ImGui::TextDisabled("%s: up to %d points a side on the mission pack: roll-offs for the roles and the first "
-                            "turn, set up by hand, primary and secondary missions, %d battle rounds, the most VP wins "
-                            ".",
+                            "turn, set up by hand, primary and secondary missions, %d battle rounds, the most VP wins.",
                             std::string(core::battle_size_name(b.battle_size())).c_str(),
                             core::battle_size_points(b.battle_size()), core::kCustomBattleRounds);
     } else {
@@ -519,8 +518,8 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
     ImGui::TextDisabled("%s, %d model%s, %d pts", side_name(side), models, models == 1 ? "" : "s", b.unit_points(side, unit));
     if (ImGui::Button("Datasheet")) out.datasheet = std::pair{side, unit};
     ImGui::SetItemTooltip("The unit's datasheet: profiles, weapons, abilities and keywords.");
-    ImGui::SameLine();
-    if (ImGui::Button("Close")) b.select(side, std::nullopt);
+    // No Close button: the column always shows a unit while a list has one (D-190, part 4), so closing would only
+    // reselect the first unit.
     const std::vector<std::string> own = of_unit(problems_[si], unit);
     ImGui::PushTextWrapPos(0.0f);
     for (const std::string& p : own) {
@@ -591,8 +590,8 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
         ImGui::BeginDisabled(attached);
         if (ImGui::Checkbox("Strategic reserves", &reserves)) note(b.set_reserves(side, unit, reserves));
         ImGui::EndDisabled();
-        ImGui::SetItemTooltip("%s", attached ? "An attached unit goes into strategic reserves with its bodyguard unit "
-                                               ": mark the bodyguard."
+        ImGui::SetItemTooltip("%s", attached ? "An attached unit goes into strategic reserves with its bodyguard unit: "
+                                               "mark the bodyguard."
                                              : "Strategic reserves: not set up during deployment; it arrives by "
                                                "an ingress move from battle round 2 (wholly within 6\" of a battlefield "
                                                "edge, more than 8\" from the enemy; Deep Strike anywhere more than 8\" "
@@ -825,7 +824,7 @@ void ArmyBuilderScreen::draw_mission_options(ArmyBuilder& b) {
         note(b.set_mission_pack(std::nullopt));
     }
     ImGui::SetItemTooltip("%s", b.mission() != nullptr
-                                    ? "The house objective mission: VP for objectives and kills, then points destroyed "
+                                    ? "The house objective mission: VP for objectives and kills, then points destroyed"
                                       ", on the 44\" x 60\" battlefield with 12\" zones."
                                     : "Decided on points destroyed.");
     ImGui::SameLine();

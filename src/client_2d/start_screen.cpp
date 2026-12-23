@@ -53,6 +53,8 @@ void StartScreen::refresh(const fs::path& data_root) {
     const std::string selected = replay_index_ < replays_.size() ? replays_[replay_index_] : std::string();
     scenarios_ = list_scenarios(data_root);
     replays_ = list_replays(data_root);
+    // The exported games too (the client's export folder, "replays/", beside the examples in tests/replays).
+    for (std::string& r : list_json_files(data_root, "replays")) replays_.push_back(std::move(r));
     // Look A (D-190, part 4): the newest first, so a game just saved is at the top rather than among the examples.
     std::vector<std::pair<fs::file_time_type, std::string>> dated;
     for (const std::string& r : replays_) {
