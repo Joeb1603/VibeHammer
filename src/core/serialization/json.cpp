@@ -496,6 +496,7 @@ void to_json(Json& j, const Unit& v) {
     if (!v.destroyed_models.empty()) j["destroyed_models"] = v.destroyed_models;  // D-151 (M149): omitted when empty
     if (v.psychic_levels != 0) j["psychic_levels"] = v.psychic_levels;  // D-187 (M174): omitted at 0
     if (!v.controlled_objectives.empty()) j["controlled_objectives"] = v.controlled_objectives;  // D-187: omitted when empty
+    if (!v.controlling_objectives.empty()) j["controlling_objectives"] = v.controlling_objectives;  // D-187
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -548,6 +549,8 @@ void from_json(const Json& j, Unit& v) {
     v.psychic_levels = j.value("psychic_levels", 0);  // D-187 (M174)
     v.controlled_objectives.clear();
     if (j.contains("controlled_objectives")) j.at("controlled_objectives").get_to(v.controlled_objectives);  // D-187
+    v.controlling_objectives.clear();
+    if (j.contains("controlling_objectives")) j.at("controlling_objectives").get_to(v.controlling_objectives);  // D-187
 }
 
 // M111 (D-113): a unit embarked within a TRANSPORT.

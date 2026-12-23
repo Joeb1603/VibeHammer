@@ -48,6 +48,12 @@ void end_of_turn_rules(GameState& state, Events& events);
 // 14.02 (D-084, M86; objectives.cpp): determine control of every objective, at the end of a phase (`end_of_phase`)
 // or of a turn; an ObjectiveControlChanged event for each change. No-op without a mission.
 void update_objective_control(GameState& state, bool end_of_phase, Events& events);
+// M174 (D-187, OB1): the end of phase check's Unit::controlling_objectives become controlled_objectives as the phase
+// end step is left.
+void publish_controlled_objectives(GameState& state);
+// M174 (D-187; shooting.cpp): with a record in play that reads "hidden" and terrain, the unit makes ranged attacks this
+// turn (13.09), recorded as its attacks start rather than as it is selected to shoot (Codex on PR 141).
+void note_ranged_attacks(GameState& state, UnitId unit);
 // M121 (D-123; scoring.cpp): the mission's scoring at `moment` (07.02, 07.03, 08.01, 08.05): D-084's house card (each
 // objective the turn's player controls at the start of their Command phase, VictoryPointsScored, as since M86) and
 // every mission card whose block is due (MissionVpScored), the turn's player first. No-op without a mission.

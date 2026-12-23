@@ -250,6 +250,7 @@ void on_leave_stage(GameState& state, Events& events) {
         }
         // M121 (D-123): 08.05: the mission rules at the end of the Command phase, after the other rules there.
         if (stage == Stage::EndOfCommandPhase) score_mission(state, ScoringMoment::EndOfCommandPhase, events);
+        publish_controlled_objectives(state);  // M174 (D-187, OB1): the phase has ended
         events.push_back(event::PhaseEnded{phase_of(stage), side});
     }
     switch (stage) {
