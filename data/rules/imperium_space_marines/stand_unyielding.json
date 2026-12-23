@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011217003",
+    "hash": "fnv1a64:547f843e708a36cb"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "GRAVIS"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

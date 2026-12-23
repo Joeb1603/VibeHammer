@@ -335,6 +335,10 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     }
     // M168 (D-174): "that lost one or more wounds as a result of those attacks".
     if (t.wounded && !contains(moment.wounded, target)) return not_target + " (it lost no wounds to those attacks)";
+    // M175 (D-191, F3): "if those attacks destroyed a model in a friendly ... unit".
+    if (t.lost_models && !contains(moment.lost_models, target)) {
+        return not_target + " (those attacks destroyed none of its models)";
+    }
     // M162 (D-168): "that was eligible to fight this phase" (12.01's Fight phase: eligible when its steps started).
     if (t.was_eligible_to_fight && !u->phase_flags.eligible_to_fight_this_phase) {
         return not_target + " (it was not eligible to fight this phase)";

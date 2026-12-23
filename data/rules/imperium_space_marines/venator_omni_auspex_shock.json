@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "07e5-917e-6e81-036a",
+    "hash": "fnv1a64:cbf29ce484222325"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "none_of": [
+          {
+            "doctrine": "assault"
+          }
+        ]
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "hidden": true
+            }
+          }
+        }
+      ],
+      "decision": "optional"
+    },
+    {
+      "who": "unit",
+      "while": {
+        "doctrine": "assault"
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones_and_twos",
+            "attacks": {
+              "hidden": true
+            }
+          }
+        }
+      ],
+      "decision": "optional"
+    }
+  ]
+}

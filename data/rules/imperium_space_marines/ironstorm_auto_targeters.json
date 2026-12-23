@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "feb7-0eb3-c8b1-d047",
+    "hash": "fnv1a64:42e1577bfe40a6a0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "one",
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "keywords": [
+                  "ADEPTUS ASTARTES",
+                  "VEHICLE"
+                ],
+                "not_keywords": [
+                  "WALKER"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "one",
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "keywords": [
+                  "ADEPTUS ASTARTES",
+                  "VEHICLE"
+                ],
+                "not_keywords": [
+                  "WALKER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

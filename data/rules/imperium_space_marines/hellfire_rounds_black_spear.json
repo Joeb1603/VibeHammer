@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008523004",
+    "hash": "fnv1a64:ccfe0d518f0b5ade"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "KILL TEAM"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "KILL TEAM"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Anti-non-Vehicle 4+",
+            "attacks": {
+              "type": "ranged",
+              "without": [
+                "Devastating Wounds"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

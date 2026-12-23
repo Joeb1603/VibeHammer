@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011229004",
+    "hash": "fnv1a64:cdc51328ae8fafe9"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TACTICUS"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TACTICUS"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Close-Quarters",
+            "attacks": {
+              "type": "ranged",
+              "without": [
+                "Blast"
+              ]
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "attacks": {
+              "type": "ranged",
+              "without": [
+                "Blast"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

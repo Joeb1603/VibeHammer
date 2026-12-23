@@ -1,0 +1,64 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011221004",
+    "hash": "fnv1a64:c8af0c3525422c47"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "moves": [
+      "normal",
+      "advance",
+      "fall_back"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ]
+    },
+    "near_trigger_unit": 8,
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "unless": {
+            "doctrine": "tactical"
+          },
+          "move": {
+            "type": "normal",
+            "up_to": "D6"
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "if": {
+            "doctrine": "tactical"
+          },
+          "move": {
+            "type": "normal",
+            "up_to": 6
+          }
+        }
+      ]
+    }
+  ]
+}

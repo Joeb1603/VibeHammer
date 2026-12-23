@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011225004",
+    "hash": "fnv1a64:288dff71fc46647a"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_move",
+      "declares_charge"
+    ],
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DREADNOUGHT"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DREADNOUGHT"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "keyword": "MOBILE"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "fe18-a419-ace5-df4a",
+    "hash": "fnv1a64:51cebb9e4ddf1857"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 5
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": 1
+          }
+        }
+      ]
+    }
+  ]
+}

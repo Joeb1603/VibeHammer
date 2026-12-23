@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "cd83-ab05-5a76-b92b",
+    "hash": "fnv1a64:5f45c02f8c0fc9f5"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Deep Strike"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "KILL TEAM"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "RapidIngress"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

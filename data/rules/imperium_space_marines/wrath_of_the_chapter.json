@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "08f8-05fb-3139-34f4",
+    "hash": "fnv1a64:01554aa9b0604418"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TACTICUS"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

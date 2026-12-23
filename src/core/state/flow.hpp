@@ -300,6 +300,10 @@ struct MoveInProgress {
     // that move as close as possible to that enemy unit"). Each omitted from JSON when false or absent.
     bool rule_fall_back = false;
     std::optional<UnitId> toward{};
+    // M175 (D-191, F1): a rule's Normal move of up to M ("your unit can make a normal move": Wind-swift Evasion), out of
+    // its Movement phase as a rule's Normal move of up to X" (09.05: M is its maximum distance). JSON "rule_normal",
+    // omitted when false.
+    bool rule_normal = false;
     // M168b (D-175): a surge move that ends as close as possible to this objective marker instead of the surge target
     // (Synaptic Goading's surge_options): each moved model ends closer to it. JSON omitted when absent.
     std::optional<std::size_t> toward_objective{};
@@ -318,7 +322,7 @@ struct MoveInProgress {
         return mode == FallBackMode::DesperateEscape &&
                (!spared || std::find(crossing.begin(), crossing.end(), model) != crossing.end());
     }
-    [[nodiscard]] bool rule_move() const { return rule_move_in.has_value() || rule_fall_back; }
+    [[nodiscard]] bool rule_move() const { return rule_move_in.has_value() || rule_fall_back || rule_normal; }
     friend bool operator==(const MoveInProgress&, const MoveInProgress&) = default;
 };
 
@@ -462,6 +466,9 @@ struct FightOnDeathEntry {
     Model model;               // the model as it was when destroyed
     int on = 4;                // the D6's success
     std::optional<int> roll{};  // the D6, once rolled
+    // M175 (D-191, F2): the model stays with its unit, which is not made to fight next: it is removed once its unit has
+    // fought or at the end of the phase (RecordFightOnDeath::with_unit).
+    bool with_unit = false;
     friend bool operator==(const FightOnDeathEntry&, const FightOnDeathEntry&) = default;
 };
 

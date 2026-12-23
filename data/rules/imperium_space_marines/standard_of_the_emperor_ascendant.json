@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "3635-6f41-c807-71c2",
+    "hash": "fnv1a64:b7a1051d6994f1bb"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        },
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "selected_to_fight"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

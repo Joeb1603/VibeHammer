@@ -389,6 +389,9 @@ void begin_rule_move(GameState& state, UnitId unit, int inches, bool instead_of_
 // M160 (D-166, M4): a rule's Fall Back move of up to M (09.07) by the engaged `unit`, out of its Movement phase as a
 // rule's Normal move (MoveInProgress::rule_fall_back): Ordered Retreat, or Desperate Escape where it must.
 void begin_rule_fall_back(GameState& state, UnitId unit, Events& events);
+// 15.12's EFFECT (D-097): Fights First until the end of the phase, and the next unit its player selects to fight. M175
+// (D-191, F5): a record's "fight_next" step too.
+void counteroffensive(GameState& state, UnitId unit);
 // M160 (D-166, M6): a record's roll succeeded: `unit`, selected to Fall Back, must Remain Stationary instead (09.04).
 void remain_stationary_instead(GameState& state, UnitId unit, Events& events);
 // M150 (D-152): `unit` ended a move in the Movement phase (`type`: none for a set-up): ends_move fires once the move's

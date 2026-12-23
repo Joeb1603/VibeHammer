@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "b77e-8b26-5dc1-70d0",
+    "hash": "fnv1a64:dd1a0955286f7111"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TACTICUS"
+        ]
+      },
+      "do": [
+        {
+          "rapid_fire": {
+            "full_range": true,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

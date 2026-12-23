@@ -1272,10 +1272,12 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             // M159 (D-165): an army's rule (its subject the army, once) reads its trigger's unit and conditions as a
             // unit's rule does: only a moment (the start of a phase, ...) is the army's alone.
             const bool army = e.who == RecordWho::Army;
-            if (o.units && t.kind == RecordTrigger::CommandPhase && holder == nullptr) {
+            if (o.units && (t.kind == RecordTrigger::CommandPhase || t.kind == RecordTrigger::EndOfPhase) &&
+                holder == nullptr) {
                 // M165 (D-171): "In your Command phase, each HARVESTER unit from your army can ..." (Feed the Swarm): an
                 // army's rule whose Command phase trigger names units is made for each unit of its side on the
-                // battlefield of the filter, as that unit's rule.
+                // battlefield of the filter, as that unit's rule. M175 (D-191, F6): an end_of_phase trigger's too
+                // (Vanguard Ambushers: "if a friendly PHOBOS unit is hidden").
                 for (const Unit& u : state.units) {
                     if (u.side != a.side || is_destroyed(u) || !record_unit_matches(state, *o.units, a.side, u)) continue;
                     TriggeredRule each = r;
@@ -1487,6 +1489,20 @@ std::vector<UnitId> window_wounded(const GameState& state, const Trigger& t) {
     return out;
 }
 
+// M175 (D-191, F3): a has_shot window's units that lost models to the attacks (their victims' units, in unit order), kept
+// only for a faction stratagem in play whose TARGET reads them ("lost_models").
+std::vector<UnitId> window_lost_models(const GameState& state, const Trigger& t) {
+    if (t.kind != RecordTrigger::HasShot || !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.lost_models; })) {
+        return {};
+    }
+    std::vector<UnitId> out;
+    for (const AttackVictim& v : t.destroyed) {
+        if (std::find(out.begin(), out.end(), v.unit) == out.end()) out.push_back(v.unit);
+    }
+    std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+    return out;
+}
+
 std::optional<UnitId> window_victim(const GameState& state, const Trigger& t) {
     if (t.kind != RecordTrigger::DestroysUnit ||
         !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.victim.has_value(); })) {
@@ -1574,6 +1590,7 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         moment.hit = window_hit(state, t);
         moment.last_model = window_last_model(state, t);  // M168 (D-174)
         moment.wounded = window_wounded(state, t);
+        moment.lost_models = window_lost_models(state, t);  // M175 (D-191, F3)
         stratagem = can_use_faction_stratagem(state, Side::A, moment) || can_use_faction_stratagem(state, Side::B, moment);
     }
     if (found.empty() && !stratagem) return false;
@@ -1592,6 +1609,7 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         w.hit = window_hit(state, t);
         w.last_model = window_last_model(state, t);  // M168 (D-174)
         w.wounded = window_wounded(state, t);
+        w.lost_models = window_lost_models(state, t);  // M175 (D-191, F3)
         for (const TriggeredRule& r : found) {
             if (r.side != side) continue;
             if (effect_of(state, r).optional) {
@@ -1719,6 +1737,8 @@ bool records_read_victims(const GameState& state) {
         return std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
             return e.trigger && (e.trigger->destroyed_units || e.trigger->destroyed_models);
         });
+    }) || std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) {
+        return r.stratagem && r.stratagem->target.lost_models;  // M175 (D-191, F3): a TARGET's "lost_models"
     });
 }
 
@@ -2257,6 +2277,12 @@ void triggered_rule_progress(GameState& state, Events& events) {
         next_step(res);
         return;
     }
+    if (std::holds_alternative<RecordFightNext>(st)) {
+        // M175 (D-191, F5): "Your unit has Fights First and must be the next unit you select to fight" (15.12's EFFECT).
+        if (res.rule.unit && state.find_unit(*res.rule.unit) != nullptr) counteroffensive(state, *res.rule.unit);
+        next_step(res);
+        return;
+    }
     if (std::holds_alternative<RecordKeepHidden>(st)) {
         // M174 (D-187, HD1): "Those attacks do not prevent your unit from being hidden" (13.09): its ranged attacks
         // this turn as they were before those attacks.
@@ -2371,6 +2397,13 @@ void triggered_rule_progress(GameState& state, Events& events) {
             return;
         }
         if (rule_move_problem(state, *u)) return;
+        if (mv->up_to_m) {
+            // M175 (D-191, F1): a Normal move of up to M (09.05).
+            begin_rule_move(state, u->id, 0, false, events);
+            state.flow.move->rule_move_in.reset();
+            state.flow.move->rule_normal = true;
+            return;
+        }
         const int inches = move_step_fixed_in(state, res, *mv, *u).value_or(res.distance.value_or(0));
         // M160 (D-166, M4): "must end that move as close as possible to that enemy unit" (the trigger's).
         const std::optional<UnitId> toward = mv->toward_trigger ? res.rule.about : std::nullopt;

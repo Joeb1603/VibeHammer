@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008479004",
+    "hash": "fnv1a64:68b8c7deab2681dd"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "VEHICLE"
+      ],
+      "not_keywords": [
+        "DEDICATED TRANSPORT",
+        "FLY",
+        "WALKER"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "VEHICLE"
+      ],
+      "not_keywords": [
+        "DEDICATED TRANSPORT",
+        "FLY",
+        "WALKER"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

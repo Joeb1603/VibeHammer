@@ -1,0 +1,57 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "02de-d5dd-3ed8-87a1",
+    "hash": "fnv1a64:e980548813720d4c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "any_keywords": [
+            "PHOBOS",
+            "SCOUT SQUAD"
+          ]
+        }
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [
+                {
+                  "ineligible": {
+                    "charge": true
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Not prevented from being hidden",
+              "A Normal move of up to D6\""
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "keep_hidden": true
+        },
+        {
+          "if_option": 2,
+          "move": {
+            "type": "normal",
+            "up_to": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

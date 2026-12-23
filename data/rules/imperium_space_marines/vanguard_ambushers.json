@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "4740-bb90-46bb-346c",
+    "hash": "fnv1a64:92ff0a43ad772865"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "PHOBOS"
+          ],
+          "hidden": true
+        }
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

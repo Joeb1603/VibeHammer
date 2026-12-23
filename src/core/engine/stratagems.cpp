@@ -759,6 +759,7 @@ StratagemMoment moment_of(const StratagemWindow& w) {
     m.hit = w.hit;
     m.last_model = w.last_model;  // M168 (D-174)
     m.wounded = w.wounded;
+    m.lost_models = w.lost_models;  // M175 (D-191, F3)
     return m;
 }
 
@@ -1026,8 +1027,11 @@ void command_reroll(GameState& state, std::optional<std::size_t> die, DiceSource
     events.push_back(std::move(e));
 }
 
+}  // namespace
+
 // 15.12 EFFECT: Fights First until the end of the phase, and the next unit its player selects to fight. Used in the
 // Resolve Remaining Combats step, play returns to Resolve Fights First Combats at once (D-097, the user's ruling).
+// M175 (D-191, F5): a record's "fight_next" step too.
 void counteroffensive(GameState& state, UnitId unit) {
     state.find_unit(unit)->phase_flags.fights_first = true;
     if (!state.flow.fight_sequence) return;
@@ -1035,8 +1039,6 @@ void counteroffensive(GameState& state, UnitId unit) {
     seq.next_to_fight = unit;
     if (seq.sub_step == FightSubStep::Remaining) seq.sub_step = FightSubStep::FightsFirst;
 }
-
-}  // namespace
 
 // D-099 (M97): 15.05 Explosives, used at the Shoot decision (10.02) of the player's own turn: its WHEN, 15.01's cost and
 // records, 01.07, its TARGET (one friendly unengaged EXPLOSIVES/GRENADES unit that is eligible to shoot and did not make

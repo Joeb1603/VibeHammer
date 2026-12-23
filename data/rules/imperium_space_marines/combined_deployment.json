@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "518b-fe87-0821-dc60",
+    "hash": "fnv1a64:6625ff9cedf9948d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ADEPTUS ASTARTES",
+            "TRANSPORT"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1,
+            "as": "assailed"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "ADEPTUS ASTARTES"
+                ],
+                "this_turn": [
+                  "disembarked"
+                ]
+              },
+              "target": {
+                "selected": "assailed"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011201004",
+    "hash": "fnv1a64:094fe5dff813e794"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "TERMINATOR"
+      ]
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

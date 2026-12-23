@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "1d72-b644-b4b5-3f98",
+    "hash": "fnv1a64:0c480eb15fcf8490"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ADEPTUS ASTARTES"
+            ],
+            "any_keywords": [
+              "INFANTRY",
+              "MOUNTED"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

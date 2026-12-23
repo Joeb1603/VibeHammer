@@ -995,6 +995,7 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
     if (detail::awaits_skies_declaration(state, mv)) return std::nullopt;
     // 09.05 / 09.07: M (D-147: in play). M150 (D-152): a rule's Normal move "of up to X\"" (app 03.01.04: X is its
     // maximum distance).
+    // M175 (D-191, F1): a rule's Normal move of up to M reads M.
     float max = mv.rule_move_in ? inches_to_mm(static_cast<float>(*mv.rule_move_in)) : *move_mm(state, *u, *m);
     if (mv.type == MoveType::Advance) {
         if (const std::optional<RecordAdvanceInstead> instead =

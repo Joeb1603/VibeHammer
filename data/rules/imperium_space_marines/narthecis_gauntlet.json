@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "9687-b4cf-a130-0857",
+    "hash": "fnv1a64:4faa295e528c8bf2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3+1"
+          }
+        }
+      ]
+    }
+  ]
+}

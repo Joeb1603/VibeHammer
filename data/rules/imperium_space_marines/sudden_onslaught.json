@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008487003",
+    "hash": "fnv1a64:cfab6e60e08c92ad"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_move",
+    "phase": "movement",
+    "player": "self",
+    "moves": [
+      "advance"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "any_keywords": [
+        "MOUNTED",
+        "SPEEDER"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "any_keywords": [
+        "MOUNTED",
+        "SPEEDER"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "roll_change": {
+            "roll": "advance",
+            "set": 6
+          }
+        }
+      ]
+    }
+  ]
+}

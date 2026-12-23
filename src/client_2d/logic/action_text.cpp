@@ -854,6 +854,11 @@ std::optional<std::string> move_note(const core::GameState& state) {
                (mv.mode == core::FallBackMode::DesperateEscape ? ", a Desperate Escape" : ", an Ordered Retreat") +
                ": the unit must end it unengaged.";
     }
+    if (mv.rule_normal) {
+        // M175 (D-191, F1): a rule's Normal move of up to M.
+        return std::string("A rule's Normal move of up to M (09.05): the unit must end it unengaged, and it makes one "
+                           "Normal move a phase (app 09.05.01).");
+    }
     if (mv.rule_move_in) {
         // M150 (D-152): a rule's Normal move (Skulking Horrors, Millennia of Experience, Overrun).
         return "A rule's Normal move of up to " + std::to_string(*mv.rule_move_in) + "\" (app 03.01.04)" +

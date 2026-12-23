@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011205004",
+    "hash": "fnv1a64:ee87ec2668890b80"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true,
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "doctrine": "assault"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

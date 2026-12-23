@@ -363,7 +363,7 @@ bool queue_fight_on_death(GameState& state, const Unit& before, const Model& mod
     // model, so a bearer's rule ("this_model") holds for its own death.
     const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, before, by_melee, &model);
     if (!rule) return false;
-    state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt});
+    state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt, rule->with_unit});
     return true;
 }
 
@@ -424,6 +424,9 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
     FightOnDeathEntry staying = e;
     staying.roll = roll;
     state.flow.fighting_dead.push_back(std::move(staying));
+    // M175 (D-191, F2): "When your unit has fought, or at the end of the phase (whichever comes first), that model is
+    // removed": it stays with its unit, which fights in its turn (12.04) if it is eligible, and is not made to fight next.
+    if (e.with_unit) return;
     u->phase_flags.forced_to_fight = true;
     u->phase_flags.eligible_to_fight_this_phase = true;
     const bool can_fight = !fight_type_problem(state, *u, FightType::Normal) || !fight_type_problem(state, *u, FightType::Overrun);

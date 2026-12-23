@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "342a-2485-9ec0-b0a3",
+    "hash": "fnv1a64:cbf29ce484222325"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "weapon": {
+            "name": "Imperium's Sword",
+            "type": "melee",
+            "profiles": [
+              {
+                "name": "Imperium's Sword",
+                "range_in": null,
+                "A": 6,
+                "skill": 2,
+                "S": 7,
+                "AP": -3,
+                "D": 3,
+                "abilities": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
