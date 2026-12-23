@@ -1447,6 +1447,7 @@ void to_json(Json& j, const RuleResolution& v) {
     if (!v.detonating.empty()) j["detonating"] = v.detonating;
     if (!v.adding.empty()) j["adding"] = v.adding;
     if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
+    if (!v.state_objectives.empty()) j["state_objectives"] = v.state_objectives;  // M174 (D-187)
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1479,6 +1480,7 @@ void from_json(const Json& j, RuleResolution& v) {
     v.detonating = j.value("detonating", std::vector<ModelId>{});
     v.adding = j.value("adding", std::vector<std::string>{});
     v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
+    v.state_objectives = j.value("state_objectives", std::vector<std::uint32_t>{});  // M174 (D-187)
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

@@ -1132,15 +1132,21 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    - Acceptance: each form read strictly and refused when malformed with its reason (`D187_Records`), each played on
      test-only records (`D187_*`); every new record form worded by the client (`M169_Cards`); the identity sets
      unchanged against the pre-M174 binary (latest `main`); the full `ctest`.
-   - Results: the forms of PS1, TR1-TR3, HD1, TK1, OB1, CN1-CN3, SV1, DU1 and TG1 (D-187) on 19 test-only records; 21
+   - Results: the forms of PS1, TR1-TR3, HD1, TK1, OB1, CN1-CN3, SV1, DU1 and TG1 (D-187) on 19 test-only records; 23
      `D187_*` tests; D-167's reader case of a save's `"attacks"` now refuses `"closest"` (SV1 allows `"psychic"` and an
      attacker). The code review's six fixes: a phase's `destroyed_model` cleared as the phase ends; psychic levels reset
      and objectives dropped for units in Strategic Reserves or embarked; a spent psychic level refused at validation;
      Rapid Ingress by its unit's token offered and accepted when 20.04's area has no set-up; a JSON string compared as a
      string (MSVC); round-trip tests of every new state field. No shipped record changes, so the coverage reports
      regenerate unchanged (10,671 rules: 733 by the engine, 1,684 by records, 8,007 not applied, 195 not in play).
-     RESULTS_IDENTITY The full `ctest` (Release, GCC 13): 4,301 of 4,301 (106 disabled regeneration and seed-search
-     tests not run).
+     Codex's first round: a snare's end step reads the objectives as its rule starts (its mortal wounds may destroy the
+     unit first), and attacks whose saves differ by their attacking model are split into batches (04.03); the
+     `"destroyed_model"` credit stays D-170's (its wording in D-187 corrected). The identity sets: the thirteen runs at
+     40 games and the matrix at 75 (army rules off) identical, line for line, to the pre-M174 binary on `main` (1c5b571;
+     595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`
+     `8a9be3a3ec25dc70`); the arena binary was built before Codex's fixes, which reach only forms no shipped record uses
+     (a save against some attackers, an objective state's end step). The full `ctest` (Release, GCC 13): 4,301 of 4,301
+     (106 disabled regeneration and seed-search tests not run).
 4b. **M174b: moves, transports, actions and weapons** (xhigh; the coordinator's split of M174, 2026-12-20, D-178). A
    surge move to an objective, a move ending in objective range, MOBILE granted, the objective consolidation mode, no
    Fall Back; embarking and disembarking by a rule and the transports' data; action eligibility; a bodyguard list

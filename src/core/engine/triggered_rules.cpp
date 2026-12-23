@@ -298,16 +298,40 @@ void secure_objective(GameState& state, const RuleResolution& res, std::uint32_t
 // OB1: "that objective is snared": each objective the subject is controlling (its player controls it, the unit within
 // range of it: own decision) is put in the state for the effect's lifetime (an entry of its own); "end": each objective
 // in that state (its side's) the trigger's unit is within range of is no longer.
+// Codex on PR 141: an end step reads the objectives as the rule started (`objectives_in_state`), as its unit stood.
+std::vector<std::uint32_t> objectives_in_state(const GameState& state, Side side, const Unit& u, const std::string& name) {
+    std::vector<std::uint32_t> out;
+    if (!state.mission || is_destroyed(u)) return out;
+    for (std::uint32_t i = 0; i < state.mission->objectives.size(); ++i) {
+        const ObjectiveArea& area = state.mission->objectives[i];
+        const bool in_state = std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+            return x.side == side && x.objective == std::optional<std::uint32_t>(i) && x.name == name;
+        });
+        if (in_state && std::any_of(u.models.begin(), u.models.end(),
+                                    [&area](const Model& m) { return model_within_objective(m, area); })) {
+            out.push_back(i);
+        }
+    }
+    return out;
+}
+
 void objective_state_progress(GameState& state, const RuleResolution& res, const RecordObjectiveState& os, Events& events) {
     if (!state.mission) return;
     const RecordEffect& e = effect_of(state, res.rule);
     const std::string rule = record_name(state, res.rule.record);
-    const Unit* u = nullptr;
     if (os.end) {
-        u = res.rule.about ? state.find_unit(*res.rule.about) : nullptr;
-    } else {
-        u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        for (const std::uint32_t i : res.state_objectives) {
+            const auto in_state = [&](const ActiveRuleEffect& x) {
+                return x.side == res.rule.side && x.objective == std::optional<std::uint32_t>(i) && x.name == os.name;
+            };
+            if (std::none_of(state.rule_effects.begin(), state.rule_effects.end(), in_state)) continue;
+            std::erase_if(state.rule_effects, in_state);
+            events.push_back(event::ObjectiveStateChanged{rule, res.rule.side, i, state.mission->objectives.at(i).name,
+                                                          os.name, true});
+        }
+        return;
     }
+    const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
     if (u == nullptr || is_destroyed(*u)) return;
     for (std::uint32_t i = 0; i < state.mission->objectives.size(); ++i) {
         const ObjectiveArea& area = state.mission->objectives[i];
@@ -318,12 +342,6 @@ void objective_state_progress(GameState& state, const RuleResolution& res, const
             return x.side == res.rule.side && x.objective == std::optional<std::uint32_t>(i) && x.name == os.name;
         };
         const bool already = std::any_of(state.rule_effects.begin(), state.rule_effects.end(), in_state);
-        if (os.end) {
-            if (!already) continue;
-            std::erase_if(state.rule_effects, in_state);
-            events.push_back(event::ObjectiveStateChanged{rule, res.rule.side, i, area.name, os.name, true});
-            continue;
-        }
         if (area.controller != res.rule.side || already) continue;
         ActiveRuleEffect entry{res.rule.record, res.rule.effect, res.rule.side, std::nullopt, {}, std::nullopt, os.name,
                                {}, e.lifetime};
@@ -1042,6 +1060,16 @@ void start_rule(GameState& state, const TriggeredRule& r, Events& events) {
     begin_effect(state, r, e);
     RuleResolution res;
     res.rule = r;
+    // M174 (D-187, OB1): an objective_state end step's objectives, as the trigger's unit stands now.
+    for (const RecordStep& step : e.steps) {
+        const auto* os = std::get_if<RecordObjectiveState>(&step);
+        if (os == nullptr || !os->end || !r.about) continue;
+        if (const Unit* about = state.find_unit(*r.about)) {
+            for (const std::uint32_t i : objectives_in_state(state, r.side, *about, os->name)) {
+                if (!contains(res.state_objectives, i)) res.state_objectives.push_back(i);
+            }
+        }
+    }
     state.flow.rule_running = std::move(res);
 }
 

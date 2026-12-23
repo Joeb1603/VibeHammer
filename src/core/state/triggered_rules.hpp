@@ -87,6 +87,10 @@ struct RuleResolution {
     // M173 (D-180): a doctrine step's doctrine chosen (`started` once chosen), then the doctrines the rule made active
     // (a rule_used trigger's: TriggeredRule::doctrines). Omitted from JSON when empty.
     std::vector<std::string> doctrines;
+    // M174 (D-187, OB1): an "objective_state" end step's objectives, those in its state the trigger's unit was within
+    // range of as the rule started (Codex on PR 141: its other steps may destroy the unit first). Omitted from JSON
+    // when empty.
+    std::vector<std::uint32_t> state_objectives;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

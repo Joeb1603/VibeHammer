@@ -109,6 +109,11 @@ struct RecordValueEffects {
 [[nodiscard]] RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit,
                                                                const Model& model, ModifiedValue value,
                                                                const SaveAgainst& against);
+// M174 (D-187, SV1; Codex on PR 141): for each model of `target`, whether each of its Sv and InSv modifiers "against
+// attacks made by X models" holds against an attack by `model` of `attacker`, in a fixed order: two attacks whose keys
+// differ are not identical (04.03: their saves differ), so they are not one batch. Empty without such a modifier.
+[[nodiscard]] std::vector<bool> attacker_save_key(const GameState& state, const Unit& target, const Unit& attacker,
+                                                  const Model& model);
 
 // What the records give one attack, decided when its batch is gathered (04.03; the batch's AttackProfile keeps the
 // result, so a save is self-contained): the weapon abilities granted, the modifiers of its BS/WS, S, AP, D and of its

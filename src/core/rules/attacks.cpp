@@ -3,6 +3,7 @@
 #include "core/rules/record_effects.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -646,6 +647,7 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
                                                std::span<const WeaponSelection> selections,
                                                const AttackContext& context) {
     std::vector<AttackBatch> batches;
+    std::vector<std::vector<bool>> save_keys;  // per batch (attacker_save_key)
     std::vector<UnitId> target_order;  // 04.03 Select Enemy Unit: batches grouped per target
     for (std::size_t i = 0; i < selections.size(); ++i) {
         const WeaponSelection& sel = selections[i];
@@ -674,13 +676,24 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         if (std::find(target_order.begin(), target_order.end(), sel.target) == target_order.end()) {
             target_order.push_back(sel.target);
         }
-        auto it = std::find_if(batches.begin(), batches.end(), [&](const AttackBatch& b) {
-            return b.target == sel.target && b.profile == profile;
-        });
-        if (it == batches.end()) {
-            batches.push_back(AttackBatch{sel.target, profile, {}, 0, {}});
-            it = std::prev(batches.end());
+        // M174 (D-187, SV1; Codex on PR 141): a save against the attacks of some models splits the batch by attacker.
+        std::vector<bool> save_key;
+        if (records_in_play(state)) {
+            if (const Unit* t = state.find_unit(sel.target)) {
+                save_key = attacker_save_key(state, *t, *find_unit_of_model(state, sel.attacker),
+                                             require_model(state, sel.attacker));
+            }
         }
+        std::size_t at = 0;
+        while (at < batches.size() &&
+               !(batches[at].target == sel.target && batches[at].profile == profile && save_keys[at] == save_key)) {
+            ++at;
+        }
+        if (at == batches.size()) {
+            batches.push_back(AttackBatch{sel.target, profile, {}, 0, {}});
+            save_keys.push_back(save_key);
+        }
+        const auto it = batches.begin() + static_cast<std::ptrdiff_t>(at);
         it->selections.push_back(i);
         if (dice.random) {
             // D-069: rolled for this model and weapon when the batch is gathered for resolution (04.03).
