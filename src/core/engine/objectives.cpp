@@ -39,6 +39,9 @@ void update_objective_control(GameState& state, bool end_of_phase, Events& event
                 }
             }
         }
+        // A unit not on the battlefield controls nothing (14.02): none kept from before it left.
+        for (Unit& u : state.reserves) u.controlled_objectives.clear();
+        for (EmbarkedUnit& e : state.embarked) e.unit.controlled_objectives.clear();
     }
 }
 

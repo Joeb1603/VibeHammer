@@ -582,6 +582,12 @@ bool discount_regardless(const GameState& state, std::optional<RuleBlockRef> dis
     return discount->effect < effects.size() && effects[discount->effect].cost_regardless;
 }
 
+bool discount_uses_token(const GameState& state, std::optional<RuleBlockRef> discount) {
+    if (!discount || !state.army_rules || discount->record >= state.army_rules->records.size()) return false;
+    const std::vector<RecordEffect>& effects = state.army_rules->records[discount->record].effects;
+    return discount->effect < effects.size() && !effects[discount->effect].cost_marker.empty();
+}
+
 std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side, const std::vector<UnitId>& targets) {
     std::vector<RuleBlockRef> out;
     if (!records_in_play(state)) return out;

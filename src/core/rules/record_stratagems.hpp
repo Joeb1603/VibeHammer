@@ -95,6 +95,9 @@ struct StratagemMoment {
                                                           std::optional<Stratagem> s = std::nullopt);
 // M161 (D-167, S2): the change `discount` lets its use ignore 15.01's once per phase ("regardless").
 [[nodiscard]] bool discount_regardless(const GameState& state, std::optional<RuleBlockRef> discount);
+// M174 (D-187, TK1): the change `discount` uses its unit's token ("you can use that token": Rapid Ingress set up within
+// its range instead of 20.04's area; `discount_problem` checks that set-up).
+[[nodiscard]] bool discount_uses_token(const GameState& state, std::optional<RuleBlockRef> discount);
 // M161 (D-167, S1): the opponent's rules that increase the cost of `side`'s use on `targets` (each unspent, applied
 // whenever it can be: own decision), and the CP they add.
 [[nodiscard]] std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side,

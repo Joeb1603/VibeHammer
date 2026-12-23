@@ -13,6 +13,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <utility>
@@ -451,6 +452,64 @@ TEST(D187_Token, TheTokenIsSetUpAnywhereForItsUnitAndRapidIngressSetsItUpNearIt)
     EXPECT_FALSE(v.ok());
 }
 
+// The code review's case: with every strip of 20.04's area within 8" of an enemy model, Rapid Ingress is still offered
+// and used with the token's cost change (the token's area instead of 20.04's), and the token is removed.
+TEST(D187_Token, RapidIngressIsOfferedByTheTokenWhenEveryEdgeIsBlocked) {
+    Json scenario = scenario_with({on("d187_homer", "Legionaries")}, {}, true);
+    scenario["first_turn"] = "B";
+    GameState gs = build(scenario);
+    const UnitId legion = gs.reserves.front().id;
+    drive(gs, [](const GameState& g) {
+        return g.flow.battle_round == 1 && window_pending(g) && g.pending->side == Side::A &&
+               window_info(g)->timing == WindowTiming::StartOfBattleRound;
+    });
+    ASSERT_TRUE(offered(gs, "d187_homer"));
+    (void)paced(gs, *offered(gs, "d187_homer"));
+    ASSERT_TRUE(deciding<decision::PlaceMarker>(gs, Side::A)) << describe(gs, *gs.pending);
+    const Position token{in(30), in(20)};
+    ASSERT_TRUE(validate_action(gs, Side::A, action::PlaceMarker{token}).ok());
+    (void)paced(gs, action::PlaceMarker{token});
+    drive(gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 && window_at(g, WindowTiming::EndOfPhase, Side::A);
+    });
+    // Then the Termagants along the south edge and the east and west edges outside side B's zone (north, 12" deep);
+    // they are used at once, before 03.03's coherency check at the end of the turn.
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    const std::vector<std::pair<float, float>> spots{{4, 3},  {18, 3}, {32, 3},  {46, 3},  {57, 3},
+                                                     {3, 15}, {3, 28}, {57, 15}, {57, 28}, {30, 40}};
+    ASSERT_EQ(t.models.size(), spots.size());
+    for (std::size_t i = 0; i < spots.size(); ++i) t.models[i].position = Position{in(spots[i].first), in(spots[i].second)};
+    EXPECT_FALSE(propose_set_up(gs, legion).has_value());  // 20.04's area is blocked
+    const std::optional<WindowInfo> info = window_info(gs);
+    ASSERT_TRUE(info.has_value());
+    EXPECT_TRUE(std::any_of(info->options.begin(), info->options.end(), [&](const StratagemOption& o) {
+        return o.stratagem == Stratagem::RapidIngress && std::find(o.targets.begin(), o.targets.end(), legion) != o.targets.end();
+    }));
+    std::optional<action::UseStratagem> use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u == nullptr || u->stratagem != Stratagem::RapidIngress) continue;
+        EXPECT_TRUE(u->discount.has_value());  // never without the token
+        if (u->discount) use = *u;
+    }
+    ASSERT_TRUE(use.has_value());
+    action::UseStratagem plain = *use;
+    plain.discount.reset();
+    EXPECT_FALSE(validate_action(gs, Side::A, plain).ok());
+    (void)paced(gs, *use);
+    drive(gs, [](const GameState& g) { return g.pending && g.pending->side == Side::A && !legal_actions(g, Side::A).empty() &&
+                                              std::holds_alternative<action::DeployUnit>(legal_actions(g, Side::A).front()); });
+    const std::optional<action::DeployUnit> spot = propose_set_up(gs, legion);
+    ASSERT_TRUE(spot.has_value());
+    for (const ModelPlacement& m : spot->models) {
+        EXPECT_LT(std::hypot(m.position.x - token.x, m.position.y - token.y), in(3) + in(1) + 20.0f + 16.0f);
+    }
+    (void)paced(gs, *spot);
+    EXPECT_NE(gs.find_unit(legion), nullptr);
+    EXPECT_TRUE(gs.markers.empty());
+    EXPECT_FALSE(gs.flow.ingress_marker.has_value());
+}
+
 // ---- OB1: an objective's state, a secure step's selection ----
 
 TEST(D187_Objectives, TheSecureStepSelectsAnObjectiveWithNoEnemyUnitInRange) {
@@ -493,6 +552,39 @@ TEST(D187_Conditions, ANormalMoveRemainingStationaryAndAModelDestroyedThisPhase)
     drive(play.gs, [&play](const GameState& g) {
         return g.flow.battle_round == 1 && unit_of(g, play.legion).turn_flags.remained_stationary;
     });
+}
+
+TEST(D187_Conditions, AModelDestroyedThisPhaseEndsWithThePhase) {
+    Battle b = battle({on("d187_events", "Legionaries")});
+    drive(b.gs, [](const GameState& g) {
+        return g.flow.battle_round == 1 && g.flow.turn_in_round == 0 && phase_of(g.flow.stage) == Phase::Shooting;
+    });
+    unit_of(b.gs, b.legion).phase_flags.destroyed_model = true;
+    drive(b.gs, [](const GameState& g) {
+        return g.flow.battle_round == 1 && g.flow.turn_in_round == 0 && phase_of(g.flow.stage) == Phase::Charge;
+    });
+    EXPECT_FALSE(unit_of(b.gs, b.legion).phase_flags.destroyed_model);
+}
+
+TEST(D187_State, EveryNewFieldRoundTrips) {
+    Battle b = battle({on("d187_events", "Legionaries")});
+    Unit& u = unit_of(b.gs, b.legion);
+    u.psychic_levels = 2;
+    u.controlled_objectives = {0, 2};
+    u.ranged_attacks.before = true;
+    u.turn_flags.made_normal_move = true;
+    u.phase_flags.destroyed_model = true;
+    b.gs.flow.ingress_marker = RuleBlockRef{0, 0, 0};
+    b.gs.markers.push_back(RuleMarker{Side::A, "Homer Token", Position{in(10), in(10), 0.0f}, 40.0f, b.legion});
+    ActiveRuleEffect objective_entry;
+    objective_entry.name = "snared";
+    objective_entry.objective = 1;
+    ActiveRuleEffect feature_entry;
+    feature_entry.feature = std::pair<std::uint32_t, std::uint32_t>{0, 1};
+    b.gs.rule_effects.push_back(objective_entry);
+    b.gs.rule_effects.push_back(feature_entry);
+    const Json j = b.gs;
+    EXPECT_EQ(j.get<GameState>(), b.gs);
 }
 
 // ---- CN3: small counts ----
