@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0025",
+    "name": "Throttle",
+    "hash": "fnv1a64:d189000000000025"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "melee",
+              "weapons": [
+                "Close combat weapon"
+              ]
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 1,
+            "attacks": {
+              "type": "melee",
+              "not_weapons": [
+                "Close combat weapon"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

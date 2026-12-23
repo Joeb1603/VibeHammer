@@ -86,7 +86,11 @@ inline constexpr float kPassRangeInches = 5.0f;              // Appendix: Eligib
 [[nodiscard]] std::vector<UnitId> consolidation_target_options(const GameState& state, const Unit& unit);
 // M90 (D-091): the objectives Objective Consolidation selects one from (indices into the mission's objectives, those
 // within 3" of the unit, 14.01 measuring to the closest part of the area); empty in the other modes.
+// M174b (D-189, MV4): and, by a rule, those of a unit whose mode is Ongoing or Engaging (objective_mode_regardless).
 [[nodiscard]] std::vector<std::size_t> consolidation_objective_options(const GameState& state, const Unit& unit);
+// M174b (D-189, MV4): `unit` meets another mode's conditions and a record lets it select the objective consolidation
+// mode regardless of its Before Moving restrictions (Establish Supremacy).
+[[nodiscard]] bool objective_mode_regardless(const GameState& state, const Unit& unit);
 
 // 12.08 Eligible If (was eligible to fight this phase), not consolidated this step, and a mode applies.
 [[nodiscard]] bool eligible_to_consolidate(const GameState& state, const Unit& unit);

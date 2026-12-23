@@ -5,6 +5,7 @@
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/record_effects.hpp"
@@ -60,7 +61,12 @@ const Unit* find_unit_anywhere(const GameState& state, UnitId id) {
 
 // ---- 18.01 ----
 
-int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model) {
+int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model, const GameState* state) {
+    // M174b (D-189, TP2): "takes up 0 transport capacity", "takes up the space of 2 models" (a record's, own decision:
+    // instead of the TRANSPORT's own count).
+    if (state != nullptr && records_in_play(*state)) {
+        if (const std::optional<int> s = record_transport_spaces(*state, unit, model)) return *s;
+    }
     int spaces = 1;
     for (const TransportCost& c : capacity.costs) {
         if (model_has_keyword(unit, model, c.keyword)) spaces = std::max(spaces, c.models);
@@ -68,9 +74,9 @@ int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Mode
     return spaces;
 }
 
-int unit_spaces(const TransportCapacity& capacity, const Unit& unit) {
+int unit_spaces(const TransportCapacity& capacity, const Unit& unit, const GameState* state) {
     int spaces = 0;
-    for (const Model& m : unit.models) spaces += model_spaces(capacity, unit, m);
+    for (const Model& m : unit.models) spaces += model_spaces(capacity, unit, m, state);
     return spaces;
 }
 
@@ -78,11 +84,11 @@ int spaces_used(const GameState& state, UnitId transport) {
     const Unit* t = find_unit_anywhere(state, transport);
     if (t == nullptr || !t->transport) return 0;
     int used = 0;
-    for (const Unit* u : embarked_units(state, transport)) used += unit_spaces(*t->transport, *u);
+    for (const Unit* u : embarked_units(state, transport)) used += unit_spaces(*t->transport, *u, &state);
     return used;
 }
 
-std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, int used) {
+std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, int used, const GameState* state) {
     const std::string who = unit_text(unit.id);
     const std::string where = unit_text(transport.id);
     if (transport.side != unit.side) return "18.01: " + where + " is not a friendly TRANSPORT of " + who;
@@ -95,7 +101,24 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
         return "18.01 (D-113): " + who + " is a TRANSPORT and can't embark within another";
     }
     const TransportCapacity& cap = *transport.transport;
+    const bool records = state != nullptr && records_in_play(*state);
+    // M174b (D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that its Bodyguard unit
+    // can embark within" (Authority of the Inquisition): checked once the bodyguard part's models are.
+    bool bodyguard_eligible = true;
+    if (records && is_attached(unit)) {
+        for (const Model& m : unit.models) {
+            if (!is_bodyguard_model(unit, m.id)) continue;
+            for (const std::string& k : cap.keywords) bodyguard_eligible = bodyguard_eligible && model_has_keyword(unit, m, k);
+            for (const std::string& k : cap.excluded_keywords) {
+                bodyguard_eligible = bodyguard_eligible && !model_has_keyword(unit, m, k);
+            }
+        }
+    }
     for (const Model& m : unit.models) {
+        if (records && is_attached(unit) && bodyguard_eligible && !is_bodyguard_model(unit, m.id) &&
+            record_embarks_as_bodyguard(*state, unit, m)) {
+            continue;
+        }
         for (const std::string& k : cap.keywords) {
             if (!model_has_keyword(unit, m, k)) {
                 return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where +
@@ -109,7 +132,7 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
             }
         }
     }
-    const int need = unit_spaces(cap, unit);
+    const int need = unit_spaces(cap, unit, state);
     const int left = std::max(0, cap.capacity - used);
     if (need > left) {
         return "18.01: " + who + " takes up the space of " + std::to_string(need) + " models, and " + where + " has " +
@@ -121,6 +144,12 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
 // ---- 18.02 ----
 
 std::optional<std::string> embark_problem(const GameState& state, UnitId unit, UnitId transport) {
+    // M174b (D-189, TP1): a rule's embark step: wholly within its range instead of within 3".
+    const int rule_in = state.flow.embark == std::optional<UnitId>(unit) ? state.flow.embark_rule_in : 0;
+    return rule_embark_problem(state, unit, transport, rule_in);
+}
+
+std::optional<std::string> rule_embark_problem(const GameState& state, UnitId unit, UnitId transport, int rule_in) {
     if (is_before_battle(state.flow.stage) || state.flow.battle_round < 1) {
         return "18.02: a unit embarks only once the first battle round has started";
     }
@@ -133,6 +162,12 @@ std::optional<std::string> embark_problem(const GameState& state, UnitId unit, U
         if (const auto ad = record_arrival_disembark(state, *t); ad && ad->no_embark) {
             return "D-175: no unit can embark within " + unit_text(transport) + " (a rule)";
         }
+        // M174b (D-189, TP2): "units cannot embark within this TRANSPORT" (Deployment Complete).
+        if (record_no_embark(state, *t)) return "D-189: no unit can embark within " + unit_text(transport) + " (a rule)";
+        // M174b (D-189, MV2): "not eligible to ... embark within a TRANSPORT until the end of the turn" (Purgation Push).
+        if (record_cannot_embark(state, *u)) {
+            return "18.02 (D-189): " + unit_text(unit) + " is not eligible to embark within a TRANSPORT (a rule)";
+        }
     }
     if (u->turn_flags.set_up_this_turn) {
         return "18.02: " + unit_text(unit) + " was set up on the battlefield this turn";
@@ -140,6 +175,13 @@ std::optional<std::string> embark_problem(const GameState& state, UnitId unit, U
     if (!is_transport(*t) || t->models.empty()) return "18.01: " + unit_text(transport) + " is not a TRANSPORT";
     const Model& tm = t->models.front();
     for (const Model& m : u->models) {
+        if (rule_in > 0) {
+            if (!wholly_within_of(pose_of(m), pose_of(tm), inches_to_mm(static_cast<float>(rule_in)))) {
+                return "D-189: " + model_text(m.id) + " of " + unit_text(unit) + " is not wholly within " +
+                       std::to_string(rule_in) + "\" of " + unit_text(transport);
+            }
+            continue;
+        }
         if (!within(base_distance(pose_of(m), pose_of(tm)), kEmbarkRangeMm)) {
             return "18.02: " + model_text(m.id) + " of " + unit_text(unit) + " is not within 3\" of " + unit_text(transport);
         }
@@ -155,7 +197,7 @@ std::optional<std::string> embark_problem(const GameState& state, UnitId unit, U
                    " share no mark, so it can't embark within it (the Marks of Chaos)";
         }
     }
-    return capacity_problem(*t, *u, spaces_used(state, transport));
+    return capacity_problem(*t, *u, spaces_used(state, transport), &state);
 }
 
 std::vector<UnitId> transports_to_embark(const GameState& state, UnitId unit) {
@@ -216,7 +258,50 @@ std::optional<DisembarkMode> required_disembark_mode(const GameState& state, Uni
     return DisembarkMode::Tactical;
 }
 
+std::vector<DisembarkMode> rule_disembark_modes(const GameState& state, UnitId unit) {
+    std::vector<DisembarkMode> out;
+    if (!records_in_play(state)) return out;
+    const EmbarkedUnit* e = find_embarked(state, unit);
+    if (e == nullptr) return out;
+    const Unit* t = state.find_unit(e->transport);
+    if (t == nullptr || is_destroyed(*t)) return out;
+    // Drop Pod Assault: an assault disembark move as the TRANSPORT arrives ("When this unit is set up, all units embarked
+    // within this unit must make a disembark/assault disembark move").
+    if (const auto ad = record_arrival_disembark(state, *t); ad && ad->assault && made_ingress_move_this_phase(state, *t)) {
+        out.push_back(DisembarkMode::Assault);
+    }
+    for (const RecordDisembark& d : record_disembark_modes(state, *t)) {
+        // App 18.06: "That TRANSPORT has not made an advance/fall-back move this phase" (it ended a normal move); app
+        // 18.07: none (it ended an advance move).
+        const bool moved = d.after == MoveType::Normal
+                               ? t->phase_flags.made_normal_move && !t->turn_flags.advanced && !t->turn_flags.fell_back
+                               : t->turn_flags.advanced;
+        if (moved && std::find(out.begin(), out.end(), *d.mode) == out.end()) out.push_back(*d.mode);
+    }
+    return out;
+}
+
 std::optional<std::string> disembark_mode_problem(const GameState& state, UnitId unit, DisembarkMode mode) {
+    if (mode == DisembarkMode::Assault || mode == DisembarkMode::Shock) {
+        // M174b (D-189, TP1): app 18.06 / 18.07, by the TRANSPORT's rule: embarked within it on the battlefield, not
+        // embarked this phase (selected to move: it moved, then embarked), in its player's Move Units step.
+        const EmbarkedUnit* e = find_embarked(state, unit);
+        if (e == nullptr) return "18.04: " + unit_text(unit) + " is not embarked within a TRANSPORT";
+        if (state.flow.stage != Stage::MoveUnits || turn_side_of(state) != e->unit.side) {
+            return "18.03: " + unit_text(unit) + " can disembark only in its player's Movement phase (the Move Units step)";
+        }
+        if (e->unit.phase_flags.selected_to_move) {
+            return "09.02: " + unit_text(unit) + " has already been selected to move this phase";
+        }
+        const std::vector<DisembarkMode> modes = rule_disembark_modes(state, unit);
+        if (std::find(modes.begin(), modes.end(), mode) == modes.end()) {
+            return std::string(mode == DisembarkMode::Assault ? "18.06" : "18.07") + " (D-189): " +
+                   unit_text(e->transport) + " has no rule that lets " + unit_text(unit) + " make " +
+                   (mode == DisembarkMode::Assault ? "an assault disembark move after its normal move this phase"
+                                                   : "a shock disembark move after its advance move this phase");
+        }
+        return std::nullopt;
+    }
     if (auto p = disembark_problem(state, unit)) return p;
     if (mode == DisembarkMode::Emergency) {
         return std::string("18.05: an emergency disembark move is made only when the TRANSPORT is destroyed");

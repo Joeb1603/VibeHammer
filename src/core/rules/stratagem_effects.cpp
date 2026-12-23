@@ -8,6 +8,7 @@
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/record_effects.hpp"
 
 namespace wh40k::core {
 
@@ -27,9 +28,16 @@ const Unit* enemy_on_battlefield(const GameState& state, const Unit& unit, UnitI
     return e != nullptr && e->side != unit.side && !is_destroyed(*e) ? e : nullptr;
 }
 
-bool within_explosives_range(const Model& model, const Unit& enemy) {
+bool within_explosives_range(const Model& model, const Unit& enemy, float range_in = kExplosivesRangeInches) {
     const std::optional<float> d = model_distance_to_unit(pose_of(model), enemy);
-    return d.has_value() && within(*d, inches_to_mm(kExplosivesRangeInches));  // 01.04 edge to edge, D-009
+    return d.has_value() && within(*d, inches_to_mm(range_in));  // 01.04 edge to edge, D-009
+}
+
+// M174b (D-189, ST2): 15.05's 8", or a record's range ("within 18\" of this unit ... instead of one within 8\"").
+float explosives_range_in(const GameState& state, const Unit& unit) {
+    if (!records_in_play(state)) return kExplosivesRangeInches;
+    const std::optional<RecordExplosivesRange> r = record_explosives(state, unit);
+    return r ? std::max(kExplosivesRangeInches, static_cast<float>(r->range_in)) : kExplosivesRangeInches;
 }
 
 bool engaged_with(const GameState& state, const Unit& unit, const Model& model, UnitId enemy) {
@@ -51,8 +59,11 @@ std::optional<std::string> explosives_pair_problem(const GameState& state, const
     if (is_engaged(state, *e)) {
         return "15.05: " + unit_text(enemy) + " is engaged; Explosives selects an unengaged enemy unit";
     }
-    if (!within_explosives_range(*m, *e)) {
-        return "15.05: " + unit_text(enemy) + " is not within 8\" of " + model_text(model);
+    const float range = explosives_range_in(state, unit);
+    if (!within_explosives_range(*m, *e, range)) {
+        return "15.05: " + unit_text(enemy) + " is not within " +
+               std::to_string(static_cast<int>(range)) + "\" of " + model_text(model) +
+               (range > kExplosivesRangeInches ? " (D-189: a rule's range)" : "");
     }
     if (!unit_visible_to_model(state, *m, *e)) {
         return "15.05: " + unit_text(enemy) + " is not visible to " + model_text(model) + " (06.01)";
@@ -68,11 +79,12 @@ std::vector<EffectPair> explosives_pairs(const GameState& state, const Unit& uni
         if (e.side != unit.side && !is_destroyed(e) && !is_engaged(state, e)) enemies.push_back(&e);
     }
     if (enemies.empty()) return out;
+    const float range = explosives_range_in(state, unit);  // M174b (D-189)
     for (const Model& m : unit.models) {
         if (!is_explosives_or_grenades(unit, m)) continue;
         for (const Unit* e : enemies) {
             // The distance first: a visibility check costs more.
-            if (!within_explosives_range(m, *e) || !unit_visible_to_model(state, m, *e)) continue;
+            if (!within_explosives_range(m, *e, range) || !unit_visible_to_model(state, m, *e)) continue;
             out.push_back(EffectPair{m.id, e->id});
             if (first_only) return out;
         }

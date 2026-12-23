@@ -285,7 +285,7 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     if (state.flow.feel_no_pain) {
         return detail::feel_no_pain_decision(state);  // D-106: 24.12's roll for a set of mortal wounds
     }
-    if (current_disembark(state) != nullptr) {
+    if (current_disembark(state) != nullptr && !detail::disembark_waits_for_rules(state)) {
         // D-113: a disembark move, or an emergency disembark (before any deadly demise: 24.08's example).
         if (auto d = detail::disembark_decision(state)) return d;
     }

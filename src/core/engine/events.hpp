@@ -661,6 +661,7 @@ struct SurgeMoveDeclined {
 struct SurgeMoveStarted {
     UnitId unit;
     UnitId target;
+    bool instead = false;  // M174b (D-189, MV1): toward an objective instead: no surge target. JSON omitted when false.
     friend bool operator==(const SurgeMoveStarted&, const SurgeMoveStarted&) = default;
 };
 // M114 (D-116): 23.02: at the end of its opponent's turn, the AIRCRAFT unit on the battlefield is placed in strategic

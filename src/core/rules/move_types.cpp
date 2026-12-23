@@ -40,15 +40,24 @@ std::string_view disembark_mode_name(DisembarkMode m) {
         case DisembarkMode::Tactical: return "Tactical";
         case DisembarkMode::Combat: return "Combat";
         case DisembarkMode::Emergency: return "Emergency";
+        case DisembarkMode::Assault: return "Assault";  // M174b (D-189): app 18.06
+        case DisembarkMode::Shock: return "Shock";      // app 18.07
     }
     throw std::logic_error("invalid DisembarkMode");
 }
 
-std::string_view disembark_mode_rule(DisembarkMode m) { return m == DisembarkMode::Emergency ? "18.05" : "18.04"; }
+std::string_view disembark_mode_rule(DisembarkMode m) {
+    switch (m) {
+        case DisembarkMode::Emergency: return "18.05";
+        case DisembarkMode::Assault: return "18.06";  // M174b (D-189): the app's (D-093)
+        case DisembarkMode::Shock: return "18.07";
+        default: return "18.04";
+    }
+}
 
 std::optional<DisembarkMode> disembark_mode_from_name(std::string_view name) {
     for (const DisembarkMode m : {DisembarkMode::Rapid, DisembarkMode::Tactical, DisembarkMode::Combat,
-                                  DisembarkMode::Emergency}) {
+                                  DisembarkMode::Emergency, DisembarkMode::Assault, DisembarkMode::Shock}) {
         if (disembark_mode_name(m) == name) return m;
     }
     return std::nullopt;

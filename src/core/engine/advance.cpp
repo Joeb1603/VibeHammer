@@ -55,6 +55,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.ingress.reset();             // D-112
     state.flow.ingress_marker.reset();      // D-187
     state.flow.embark.reset();              // D-113
+    state.flow.embark_rule_in = 0;          // D-189
     state.flow.disembark.reset();
     state.flow.disembarked_move.reset();
     state.flow.emergency_disembarks.clear();
@@ -282,9 +283,9 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             state.pending = feel_no_pain_decision(state);
             return;
         }
-        if (current_disembark(state) != nullptr) {
+        if (current_disembark(state) != nullptr && !disembark_waits_for_rules(state)) {
             // D-113: a disembark move (18.04), or an emergency disembark once no attack is in progress and before any
-            // deadly demise (24.08's example).
+            // deadly demise (24.08's example). M174b (D-189): after the rules triggered as its unit was selected to move.
             if (auto d = disembark_decision(state)) {
                 state.pending = std::move(d);
                 return;

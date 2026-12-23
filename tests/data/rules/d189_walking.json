@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0021",
+    "name": "Walking",
+    "hash": "fnv1a64:d189000000000021"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "remove": {
+            "weapon_ability": "Heavy",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

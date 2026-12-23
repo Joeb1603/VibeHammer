@@ -177,14 +177,14 @@ bool may_lead(const Catalogue& c, const std::string& path, const Datasheet& ds, 
 // The bodyguards' check of 19.01 with the roster's pairings (army_problems' own), for one trial attachment: no problem
 // names `unit`.
 bool attachment_ok(const Catalogue& c, const ArmyList& list, const std::vector<const Datasheet*>& sheets,
-                   std::size_t unit, const RecordMarks* marks) {
+                   std::size_t unit, const RecordMarks* marks, const RuleRecords* records) {
     std::vector<Datasheet> leading;
     leading.reserve(sheets.size());
     std::vector<const Datasheet*> ptrs;
     std::vector<std::optional<std::size_t>> attached_to;
     for (std::size_t i = 0; i < sheets.size(); ++i) {
         leading.push_back(*sheets[i]);
-        if (leader_role(*sheets[i])) leading.back().bodyguards = roster_bodyguards(c, list, i, *sheets[i], marks);
+        if (leader_role(*sheets[i])) leading.back().bodyguards = roster_bodyguards(c, list, i, *sheets[i], marks, records);
     }
     for (std::size_t i = 0; i < sheets.size(); ++i) {
         ptrs.push_back(&leading[i]);
@@ -574,7 +574,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 ++i;
                 continue;
             }
-            const std::vector<std::string> can_lead = roster_bodyguards(c, list, i, ds, marks);
+            const std::vector<std::string> can_lead = roster_bodyguards(c, list, i, ds, marks, faction.loaded.records.get());
             std::vector<std::size_t> candidates;
             for (std::size_t b = 0; b < list.units.size(); ++b) {
                 const ArmyUnit& bu = list.units[b];
@@ -586,7 +586,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             bool attached = false;
             for (const std::size_t b : candidates) {
                 list.units[i].attached_to = b;
-                if (attachment_ok(c, list, sheets_of(), i, marks)) {
+                if (attachment_ok(c, list, sheets_of(), i, marks, faction.loaded.records.get())) {
                     attached = true;
                     break;
                 }

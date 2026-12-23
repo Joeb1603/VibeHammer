@@ -13,8 +13,11 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/geometry/distance.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/stratagem_effects.hpp"
+#include "core/state/queries.hpp"
 
 namespace wh40k::core::detail {
 
@@ -140,6 +143,20 @@ void apply_details(GameState& state, Side, const action::SelectModelAndEnemy& a,
     e.model = a.model;
     e.enemy = a.enemy;
     events.push_back(event::ModelAndEnemySelected{e.stratagem, e.unit, a.model, a.enemy});
+    // M174b (D-189, ST2): an enemy unit beyond 15.05's 8" is a record's range: its once-per use counts (01.03.01).
+    if (e.stratagem == Stratagem::Explosives && records_in_play(state)) {
+        const Unit& u = *state.find_unit(e.unit);
+        const Model* m = find_model(u, a.model);
+        const Unit* enemy = state.find_unit(a.enemy);
+        const std::optional<float> d =
+            m != nullptr && enemy != nullptr ? model_distance_to_unit(pose_of(*m), *enemy) : std::nullopt;
+        if (d && !within(*d, inches_to_mm(kExplosivesRangeInches))) {
+            if (const std::optional<RecordExplosivesRange> r = record_explosives(state, u);
+                r && r->use.limit != RuleLimit::None) {
+                state.rule_uses.push_back(r->use);
+            }
+        }
+    }
 }
 
 }  // namespace wh40k::core::detail

@@ -499,7 +499,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                               : " (2\" less; through models and terrain)");
             } else if constexpr (std::is_same_v<T, a::StartSurgeMove>) {
                 // 21.02 (M113, D-115): "Surge move at Termagants (2): Legionaries (1) (up to D6")".
-                std::string s = "Surge move at " + unit_name(state, x.target) + ": " + unit_name(state, x.unit);
+                // M174b (D-189): or toward the closest objective instead of a surge target.
+                std::string s = x.instead ? "Surge move to objective " + std::to_string(x.objective.value_or(0) + 1) +
+                                                " instead of a surge target: " + unit_name(state, x.unit)
+                                          : "Surge move at " + unit_name(state, x.target) + ": " + unit_name(state, x.unit);
                 // M160 (D-166): a record's surge too.
                 if (!state.flow.surges.empty() && (state.flow.surges.front().record ||
                                                    state.flow.surges.front().rule < state.surge_rules.size())) {
@@ -508,7 +511,7 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                                            : " (up to " + core::to_string(core::surge_offer_distance(state, offer)) + "\")";
                 }
                 // M168b (D-175): Synaptic Goading's "closer to the closest objective marker" instead.
-                if (x.objective) s += ", ending closer to objective " + std::to_string(*x.objective + 1);
+                if (x.objective && !x.instead) s += ", ending closer to objective " + std::to_string(*x.objective + 1);
                 return s;
             } else if constexpr (std::is_same_v<T, a::DeclineSurgeMove>) {
                 return "No surge move: " + unit_name(state, x.unit);  // 21.01 "can"

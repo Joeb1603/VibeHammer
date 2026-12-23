@@ -83,6 +83,9 @@ struct SurgeOffer {
     // StartSurgeMove). JSON "offered" / "objective", omitted when false or absent.
     bool offered = false;
     std::optional<std::size_t> objective{};
+    // M174b (D-189, MV1): the objective was selected instead of a surge target (a surge_options block's "objective":
+    // "instead"): the move has none. JSON "instead", omitted when false.
+    bool instead = false;
     friend bool operator==(const SurgeOffer&, const SurgeOffer&) = default;
 };
 

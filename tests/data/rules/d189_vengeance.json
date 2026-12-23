@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d189-test-0011",
+    "hash": "fnv1a64:d189000000000011"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "INFANTRY"
+      ]
+    },
+    "embarked": "targeted"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "disembark": true
+        },
+        {
+          "shoot": {
+            "at": "trigger",
+            "as": "normal"
+          }
+        }
+      ]
+    }
+  ]
+}

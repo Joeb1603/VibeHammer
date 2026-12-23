@@ -327,8 +327,17 @@ std::vector<UnitId> consolidation_target_options(const GameState& state, const U
 }
 
 std::vector<std::size_t> consolidation_objective_options(const GameState& state, const Unit& unit) {
-    if (consolidation_mode(state, unit) != ConsolidationMode::Objective) return {};
+    // M174b (D-189, MV4): or, by a rule, regardless of the mode's Before Moving restrictions (an objective within 3").
+    if (consolidation_mode(state, unit) != ConsolidationMode::Objective &&
+        !(records_in_play(state) && record_objective_mode(state, unit))) {
+        return {};
+    }
     return objectives_within(state, unit, kObjectiveConsolidationRangeInches);
+}
+
+bool objective_mode_regardless(const GameState& state, const Unit& unit) {
+    const auto mode = consolidation_mode(state, unit);
+    return mode && *mode != ConsolidationMode::Objective && records_in_play(state) && record_objective_mode(state, unit);
 }
 
 bool eligible_to_consolidate(const GameState& state, const Unit& unit) {
@@ -342,7 +351,8 @@ std::optional<std::string> consolidation_choice_problem(const GameState& state, 
                                                         std::optional<std::size_t> objective) {
     const auto mode = consolidation_mode(state, unit);
     if (!mode) return "12.08: " + unit_label(unit.id) + " meets no consolidation mode's conditions";
-    if (*mode == ConsolidationMode::Objective) {
+    // M174b (D-189, MV4): the objective mode selected by a rule regardless of its Before Moving restrictions.
+    if (*mode == ConsolidationMode::Objective || (objective && objective_mode_regardless(state, unit))) {
         // M90 (D-091): select one of the objectives within 3", and no enemy unit.
         if (!targets.empty()) {
             return "12.08: " + unit_label(unit.id) +

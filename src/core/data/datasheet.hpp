@@ -154,6 +154,8 @@ struct Datasheet {
 // Throws DataError on structurally invalid data, and on inconsistent list-building data (D-079).
 [[nodiscard]] Datasheet parse_datasheet(const nlohmann::json& j);
 [[nodiscard]] Datasheet load_datasheet(const std::filesystem::path& path);
+// M174b (D-189): one weapon entry of that format ("type", "profiles"), named `name`; `where` prefixes the errors.
+[[nodiscard]] Weapon parse_weapon(const std::string& name, const nlohmann::json& wj, const std::string& where);
 
 // Reads and parses a JSON file. Throws DataError if missing or malformed.
 [[nodiscard]] nlohmann::json read_json_file(const std::filesystem::path& path);

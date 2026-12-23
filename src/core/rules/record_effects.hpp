@@ -133,6 +133,18 @@ struct RecordAttackEffects {
     std::optional<RuleBlockRef> devastating_count;  // M151 (D-153): Black Crusade's [DEVASTATING WOUNDS], counted
     std::vector<Modifier> critical_wound_ap;        // M161 (D-167, G5): AP's modifiers "on a Critical Wound"
     int snap_hits_on = 6;                           // M161 (D-167, S2): a snap shot's unmodified hit roll that hits
+    // M174b (D-189, WA1): the abilities of the kinds the weapon does not have (its own and granted: "Do not have
+    // [Heavy]"), and [RAPID FIRE] up to its maximum range (24.30's half range read as its range).
+    std::vector<WeaponAbility> removed;
+    bool rapid_fire_full_range = false;
+    [[nodiscard]] bool removes(const WeaponAbility& kind) const;
+    template <typename T>
+    [[nodiscard]] bool removes() const {
+        for (const WeaponAbility& a : removed) {
+            if (std::holds_alternative<T>(a)) return true;
+        }
+        return false;
+    }
     [[nodiscard]] bool empty() const;
     [[nodiscard]] std::vector<Modifier> of(ModifiedValue value) const;
     [[nodiscard]] IgnoreModifiers ignores(ModifiedValue value) const;
@@ -163,6 +175,15 @@ struct RecordAttackEffects {
 
 // M148 (D-150): the A of `profile` (one of `model`'s weapons) with the records' modifiers of it (app 02.02.01; Chance
 // for Glory's +1), read where the A is (04.02 and the attack dice); nullopt when none applies (or no record is in play).
+// M174b (D-189, WA3): the weapon's Range (mm) with the records' modifiers of it ("This unit's ranged attacks have +6\"
+// R": Thunderous Force; "improve the Range characteristic of those weapons by 6\"": Kraken Rounds), in inches
+// (02.02.01); the profile's own without one (nullopt: a melee weapon).
+// M174b (D-189, RR1): the records' modifier of the hazard rolls made for this weapon (24.15: "+1 to hazard rolls made for
+// its Plasma Incinerator and Plasma Pistol weapons"), 0 without one.
+[[nodiscard]] int record_hazard_modifier(const GameState& state, const Unit& unit, const Model& model,
+                                         const WeaponProfile& profile);
+[[nodiscard]] std::optional<float> record_weapon_range_mm(const GameState& state, const Unit& unit, const Model& model,
+                                                          const WeaponProfile& profile);
 [[nodiscard]] std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit& unit, const Model& model,
                                                             const WeaponProfile& profile);
 
@@ -246,6 +267,38 @@ struct RecordInEffect {
 [[nodiscard]] bool record_charges_after_rapid_disembark(const GameState& state, const Unit& unit);
 // M161 (D-167, G4): a record's "ineligible" makes `unit` not eligible to declare a charge (`charge`) or to shoot.
 [[nodiscard]] bool record_ineligible(const GameState& state, const Unit& unit, bool charge);
+// M174b (D-189): a record's "ineligible": {"embark": true} (18.02: "not eligible to ... embark within a TRANSPORT",
+// MV2) and {"fall_back": true} ("it cannot make a fall-back move", MV5) for `unit` now.
+[[nodiscard]] bool record_cannot_embark(const GameState& state, const Unit& unit);
+// M174b (D-189, ST2): an "explosives" block holding for `unit` and not spent: 15.05's enemy unit within `range_in` of
+// the model instead of 8"; `use` is recorded when an enemy unit beyond 8" is selected (where the effect has a limit).
+struct RecordExplosivesRange {
+    int range_in = 8;
+    RuleUse use{};
+};
+[[nodiscard]] std::optional<RecordExplosivesRange> record_explosives(const GameState& state, const Unit& unit);
+// M174b (D-189, ST1): the record whose "no_stratagems" block bars `unit` from being targeted with `s` (every one, a core
+// stratagem by its key, a faction stratagem by its Wahapedia id), or nullopt.
+[[nodiscard]] std::optional<std::uint32_t> record_no_stratagems(const GameState& state, const Unit& unit, Stratagem s);
+// M174b (D-189, TP2): the space a "transport_spaces" block gives `model` of `unit` (its highest where several hold;
+// nullopt: the TRANSPORT's own count, 18.01), "embark_as_bodyguard" on `model` (it embarks wherever its Bodyguard unit
+// can), and "no_embark" on `transport` (no unit can embark within it).
+[[nodiscard]] std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] bool record_embarks_as_bodyguard(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] bool record_no_embark(const GameState& state, const Unit& transport);
+// M174b (D-189, TP1): the "disembark_mode" blocks holding for `transport` (Assault Ramp: an assault disembark after
+// its normal move; Rapid Disembarkation: a shock disembark after its advance move).
+[[nodiscard]] std::vector<RecordDisembark> record_disembark_modes(const GameState& state, const Unit& transport);
+// M174b (D-189, TP1): "disembark_within" holds for the embarked `unit` (Aggressive Disembarkation: its models set up
+// within the set-up distance of its TRANSPORT instead of wholly within).
+[[nodiscard]] bool record_disembark_within(const GameState& state, const Unit& unit);
+// M174b (D-189, TP1): a stratagem in play targets an embarked unit its WHEN is about ("TARGET": {"embarked": true}):
+// an embarked unit's disembark move then fires selected_to_move (none fires for it otherwise: every older game).
+[[nodiscard]] bool embarked_targets_in_play(const GameState& state);
+[[nodiscard]] bool record_cannot_fall_back(const GameState& state, const Unit& unit);
+// M174b (D-189, AC1): the "eligible" blocks holding for `unit` now, their action parts (and "shoot": ["action"])
+// together (the shooting and charge parts are record_eligible_after's).
+[[nodiscard]] RecordEligible record_eligibility(const GameState& state, const Unit& unit);
 // M161 (D-167, S2): a record's "overwatch" "forbidden" on `target`: enemy units cannot use Fire Overwatch (snap shooting,
 // 15.09) to shoot at it.
 [[nodiscard]] bool record_overwatch_forbidden(const GameState& state, const Unit& target);
@@ -268,6 +321,9 @@ struct RecordInEffect {
 // The consolidation block in force for `unit` that allows a Normal move instead (Overrun's, "until the end of the
 // phase"), or nullopt. M160 (D-166): a block that only sets or adds distance is record_fight_move_distance's.
 [[nodiscard]] std::optional<RecordConsolidation> record_consolidation(const GameState& state, const Unit& unit);
+// M174b (D-189, MV4): a "consolidation": {"objective_mode": true} block holds for `unit`: it can select the objective
+// consolidation mode regardless of the move's Before Moving restrictions (Establish Supremacy).
+[[nodiscard]] bool record_objective_mode(const GameState& state, const Unit& unit);
 
 // ---- M147 (D-149): re-rolls and roll changes ----
 

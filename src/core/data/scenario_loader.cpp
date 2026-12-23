@@ -396,6 +396,29 @@ void check_applied_abilities_readable(const GameState& state) {
 
 }  // namespace
 
+namespace {
+
+// M174b (D-189, TP2): 18.01 for the units starting embarked, with the records attached (their "transport_spaces" and
+// "embark_as_bodyguard"), in the file's order.
+void check_embarked_capacity(const GameState& state) {
+    for (std::size_t i = 0; i < state.embarked.size(); ++i) {
+        const EmbarkedUnit& e = state.embarked[i];
+        const Unit* t = find_unit_anywhere(state, e.transport);
+        if (t == nullptr) continue;
+        int used = 0;
+        for (std::size_t k = 0; k < i; ++k) {
+            if (state.embarked[k].transport == e.transport && t->transport) {
+                used += unit_spaces(*t->transport, state.embarked[k].unit, &state);
+            }
+        }
+        if (auto problem = capacity_problem(*t, e.unit, used, &state)) {
+            throw DataError("scenario unit '" + e.unit.name + "': " + *problem);
+        }
+    }
+}
+
+}  // namespace
+
 GameState build_game_state(const Json& scenario, const DatasheetResolver& resolve) {
     return build_game_state(scenario, resolve, [](const std::string& path) -> Json {
         throw DataError("scenario: D-120: '" + path + "' names a file, which needs a scenario loaded from disk (load_scenario)");
@@ -419,6 +442,7 @@ GameState build_game_state(const Json& scenario, const DatasheetResolver& resolv
             const std::optional<int> limit =
                 scenario.contains("points_limit") ? std::optional<int>(scenario.at("points_limit").get<int>()) : std::nullopt;
             check_reserves_limit(state, limit, uncounted_reserves(rules));
+            check_embarked_capacity(state);  // M174b (D-189)
             state.army_rules = std::move(rules);
         }
         return state;
@@ -1427,7 +1451,9 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             for (const EmbarkedUnit& e : gs.embarked) {
                 if (e.transport == transport && t->transport) used += unit_spaces(*t->transport, e.unit);
             }
-            if (auto problem = capacity_problem(*t, unit, used)) {
+            // M174b (D-189, TP2): with army rules, checked once the records are attached (check_embarked_capacity),
+            // since a record can change a model's space or eligibility.
+            if (auto problem = capacity_problem(*t, unit, used); problem && !scenario.contains("army_rules")) {
                 fail(where + " unit '" + unit.name + "': " + *problem);
             }
             gs.embarked.push_back(EmbarkedUnit{transport, std::move(unit)});

@@ -550,8 +550,18 @@ Ingress's cost change (`"marker"`: set up within its range, the token removed), 
 reaction and a secure step's selection, S less than (or at most) T, A per unit within range, a redeploy of up to D3
 units, Sv and InSv against Psychic Attacks or some attackers (`SaveAgainst`), the lifetime to the end of the opponent's
 next Movement phase and the trigger `selects_charge_targets` with a TARGET's `"charge_target"`; no shipped record uses
-them yet (tests on `tests/data/rules/d187_*.json`), so every game plays as before; saves and replays keep format 8. The
-finished milestones are in `docs/plan_archive.md`.
+them yet (tests on `tests/data/rules/d187_*.json`), so every game plays as before; saves and replays keep format 8.
+M174b added moves, transports, actions and weapons (D-189): a surge move to the closest objective instead of a surge
+target, a rule's move that must end within range of an objective, MOBILE granted when a unit is selected to move or
+declares a charge, the objective consolidation mode regardless of its restrictions, no Fall Back; a TRANSPORT's assault
+and shock disembarks (the app's 18.06 and 18.07), a disembark within the set-up distance, a rule's embark and disembark,
+transport spaces, a leader embarking where its bodyguard can, no embarking, a rule heard while embarked and measured
+from its TRANSPORT; actions started while advanced, fallen back, engaged or battle-shocked, and shooting after one; a
+leader's bodyguard list widened; weapon abilities removed, [BLAST] and [CLEAVE] granted, [RAPID FIRE] at full range,
+weapons by name, "other" or one of several abilities, a Range modifier, a weapon added; re-rolls of a random A and of
+hazard rolls, 1s and 2s re-rolled, a hazard modifier; stratagems that can't target a unit, Explosives' range and a
+rule's snap or normal shooting; no shipped record uses them yet (tests on `tests/data/rules/d189_*.json`), so every game
+plays as before; saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1181,6 +1191,25 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   when unset); `WindowTiming::AfterChargeTargetsSelected`; the token's set-up in `token_where`
   (`core/state/deployment.cpp`) and its removal in `remove_ingress_token` (`engine/reserves.cpp`). A new condition is a
   filter part there, never code keyed on a rule's name.
+- M174b's forms (D-189): the blocks `RecordDisembark`, `RecordNoEmbark`, `RecordTransportSpaces`,
+  `RecordEmbarkAsBodyguard`, `RecordRemoveAbility`, `RecordRapidFireRange`, `RecordAddWeapon`, `RecordNoStratagems` and
+  `RecordExplosives`, the steps `RecordEmbarkStep` and a disembark, `RecordShootStep`'s `as` / `normal_if`, the move
+  step's `end_in_objective_range`, `RecordFrom::Transport`, `RecordRoll::Attacks` / `Hazard` and
+  `RecordDice::OnesAndTwos` (`reroll_face_limit`), `RecordAttackFilter::any_ability` / `not_weapons`,
+  `RecordUnitFilter::carrying` / `embark_within_in`, `RecordEligible`'s action parts, `RecordIneligible`'s `embark` /
+  `fall_back`, `RecordSurgeOptions::objective_instead`, `RecordConsolidation::objective_mode` and the muster's
+  `"bodyguard"` (`core/state/rule_record.hpp`; `check_m174b_blocks`); the readers `record_disembark_modes`,
+  `record_disembark_within`, `record_transport_spaces`, `record_embarks_as_bodyguard`, `record_no_embark`,
+  `record_cannot_embark`, `record_cannot_fall_back`, `record_eligibility`, `record_objective_mode`,
+  `record_weapon_range_mm`, `record_hazard_modifier`, `record_no_stratagems` and `record_explosives`
+  (`core/rules/record_effects.hpp`), `WeaponAbilities::removed` (`core/rules/weapon_abilities.hpp`: read a profile's
+  abilities through it, a removed one answers false), `DisembarkMode::Assault` / `Shock`, `queue_rule_disembark`,
+  `offer_rule_embark` and `disembark_waits_for_rules` (`engine/internal.hpp`, `engine/transports.cpp`), `objective_mode_regardless`
+  (`core/rules/fight.hpp`), `judge_hazard_rolls_each` (`core/rules/mortal_wounds.hpp`), `action_bars_shooting`
+  (`core/rules/unit_actions.hpp`); the state `FlowState::embark_rule_in`, `MoveInProgress::end_in_objective_range` /
+  `objective_regardless`, `DisembarkInProgress::by_rule`, `RuleShooting::snap` / `normal` / `normal_only`,
+  `AttackFlow::hazard_modifiers` and `SurgeOffer::instead` (JSON omitted when unset). A new move, transport or weapon
+  rule is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

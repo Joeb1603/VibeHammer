@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d189-test-0036",
+    "hash": "fnv1a64:d189000000000036"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "hit": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "shoot": {
+            "at": "trigger",
+            "as": "snap",
+            "normal_if": {
+              "strength": "below_half"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

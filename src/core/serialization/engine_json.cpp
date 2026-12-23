@@ -439,6 +439,7 @@ void to_json(Json& j, const GameAction& v) {
                 j["unit"] = a.unit;  // D-115 (21.02)
                 j["target"] = a.target;
                 if (a.objective) j["objective"] = *a.objective;  // D-175: omitted when absent
+                if (a.instead) j["instead"] = true;              // D-189: omitted when false
             } else if constexpr (std::is_same_v<T, DeclineSurgeMove>) {
                 j["unit"] = a.unit;  // D-115 (21.01)
             }
@@ -606,6 +607,7 @@ void from_json(const Json& j, GameAction& v) {
     } else if (kind == "StartSurgeMove") {
         StartSurgeMove a{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
         if (const auto it = j.find("objective"); it != j.end()) a.objective = it->get<std::size_t>();  // D-175
+        a.instead = j.value("instead", false);  // D-189
         v = a;
     } else if (kind == "DeclineSurgeMove") {
         v = DeclineSurgeMove{j.at("unit").get<UnitId>()};  // D-115
@@ -833,6 +835,7 @@ void later_event_to_json(Json& j, const T& e) {
     } else if constexpr (std::is_same_v<T, SurgeMoveStarted>) {
         j["unit"] = e.unit;  // D-115 (21.02)
         j["target"] = e.target;
+        if (e.instead) j["instead"] = true;  // M174b (D-189)
     } else if constexpr (std::is_same_v<T, SurgeRolled>) {
         j["unit"] = e.unit;  // D-115 (21.02)
         j["expression"] = e.expression;
@@ -1433,7 +1436,8 @@ bool later_event_from_json(const Json& j, const std::string& kind, GameEvent& v)
     } else if (kind == "SurgeMoveDeclined") {
         v = SurgeMoveDeclined{j.at("unit").get<UnitId>()};  // D-115
     } else if (kind == "SurgeMoveStarted") {
-        v = SurgeMoveStarted{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>()};  // D-115
+        v = SurgeMoveStarted{j.at("unit").get<UnitId>(), j.at("target").get<UnitId>(),
+                             j.value("instead", false)};  // D-115; M174b (D-189)
     } else if (kind == "SurgeRolled") {
         v = SurgeRolled{j.at("unit").get<UnitId>(), j.at("expression").get<std::string>(),
                         j.at("faces").get<std::vector<int>>(), j.at("distance_in").get<int>(),

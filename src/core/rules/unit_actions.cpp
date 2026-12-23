@@ -5,6 +5,7 @@
 #include "core/data/load_error.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/battlefield_roles.hpp"
@@ -42,13 +43,26 @@ std::optional<std::string> start_action_eligibility_problem(const GameState& sta
     if (has_keyword(unit, "AIRCRAFT") || has_keyword(unit, "FORTIFICATION")) {
         return "16.01: " + who + " is an AIRCRAFT/FORTIFICATION unit";
     }
-    if (unit.battle_shocked) return "01.07: " + who + " is battle-shocked and not eligible to start an action";
-    if (has_no_objective_control(state, unit)) return "16.01: " + who + " has an OC characteristic of 0 or '-'";
-    if (!has_keyword(unit, "TITANIC") && is_engaged(state, unit)) return "16.01: " + who + " is engaged";
-    if (unit.turn_flags.advanced) {
+    // M174b (D-189, AC1): "Being engaged/battle-shocked does not prevent this unit from being eligible to start an
+    // action" (Tactical Mainstay), "that advance/fall-back move does not prevent ..." (Flexible Asset).
+    const RecordEligible el = record_eligibility(state, unit);
+    if (unit.battle_shocked && !el.action_battle_shocked) {
+        return "01.07: " + who + " is battle-shocked and not eligible to start an action";
+    }
+    bool no_oc = has_no_objective_control(state, unit);
+    if (no_oc && unit.battle_shocked && el.action_battle_shocked) {
+        // M174b (D-189, AC1, own decision): the '-' that being battle-shocked sets (01.07) doesn't bar it either, or the
+        // rule would do nothing; the unit's OC as if it were not battle-shocked must still be above 0.
+        Unit own = unit;
+        own.battle_shocked = false;
+        no_oc = has_no_objective_control(state, own);
+    }
+    if (no_oc) return "16.01: " + who + " has an OC characteristic of 0 or '-'";
+    if (!has_keyword(unit, "TITANIC") && !el.action_engaged && is_engaged(state, unit)) return "16.01: " + who + " is engaged";
+    if (unit.turn_flags.advanced && !el.action_after_advance) {
         return "09.06: " + who + " made an advance move this turn and is not eligible to start an action";
     }
-    if (unit.turn_flags.fell_back) {
+    if (unit.turn_flags.fell_back && !el.action_after_fall_back) {
         return "09.07: " + who + " made a fall-back move this turn and is not eligible to start an action";
     }
     if (unit.turn_flags.started_action) return "16.01: " + who + " started another action this turn";
@@ -369,6 +383,11 @@ bool move_ends_action(MoveType type) {
 }
 
 bool action_bars_shooting(const Unit& unit) { return unit.turn_flags.started_action && !has_keyword(unit, "TITANIC"); }
+
+bool action_bars_shooting(const GameState& state, const Unit& unit) {
+    // M174b (D-189, AC1): "that action does not prevent this unit from being eligible to shoot" (Tactical Mainstay).
+    return action_bars_shooting(unit) && !record_eligibility(state, unit).shoot_after_action;
+}
 
 bool action_bars_charge(const Unit& unit) { return unit.turn_flags.started_action; }
 

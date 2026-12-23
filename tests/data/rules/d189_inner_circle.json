@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0033",
+    "name": "Inner Circle",
+    "hash": "fnv1a64:d189000000000033"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "no_stratagems": {
+            "core": [
+              "InsaneBravery"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

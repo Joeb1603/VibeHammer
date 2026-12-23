@@ -166,6 +166,8 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.toward_objective) j["toward_objective"] = *v.toward_objective;   // D-175: omitted when absent
     if (v.spared) j["spared"] = true;                                       // D-175: omitted when false
     if (!v.crossing.empty()) j["crossing"] = v.crossing;                    // D-175: omitted when empty
+    if (v.end_in_objective_range) j["end_in_objective_range"] = true;      // D-189: omitted when false
+    if (v.objective_regardless) j["objective_regardless"] = true;          // D-189: omitted when false
 }
 void from_json(const Json& j, MoveInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -195,6 +197,8 @@ void from_json(const Json& j, MoveInProgress& v) {
     v.spared = j.value("spared", false);  // D-175
     v.crossing.clear();
     if (const auto it = j.find("crossing"); it != j.end()) it->get_to(v.crossing);  // D-175
+    v.end_in_objective_range = j.value("end_in_objective_range", false);  // D-189
+    v.objective_regardless = j.value("objective_regardless", false);      // D-189
 }
 void to_json(Json& j, ConsolidationMode v) { j = std::string(consolidation_mode_name(v)); }
 void from_json(const Json& j, ConsolidationMode& v) {
@@ -637,6 +641,7 @@ void to_json(Json& j, const AttackFlow& v) {
     put_opt(j, "current_target", v.current_target);
     put_opt(j, "current", v.current);
     if (v.hazard_rolls != 0) j["hazard_rolls"] = v.hazard_rolls;  // 24.15 (D-071); omitted when 0
+    if (!v.hazard_modifiers.empty()) j["hazard_modifiers"] = v.hazard_modifiers;  // D-189; omitted when empty
     if (v.pending_mortal_wounds != 0) j["pending_mortal_wounds"] = v.pending_mortal_wounds;
     if (v.wound_rerolls) j["wound_rerolls"] = *v.wound_rerolls;  // 24.38 (D-072); omitted when absent
     if (v.shooting_type != ShootingType::Normal) j["shooting_type"] = v.shooting_type;  // D-093; omitted when Normal
@@ -659,6 +664,8 @@ void from_json(const Json& j, AttackFlow& v) {
     get_opt(j, "current_target", v.current_target);
     get_opt(j, "current", v.current);
     v.hazard_rolls = j.value("hazard_rolls", 0);
+    v.hazard_modifiers.clear();
+    if (const auto it = j.find("hazard_modifiers"); it != j.end()) it->get_to(v.hazard_modifiers);  // D-189
     v.pending_mortal_wounds = j.value("pending_mortal_wounds", 0);
     v.wound_rerolls.reset();
     if (const auto it = j.find("wound_rerolls"); it != j.end() && !it->is_null()) {
@@ -720,6 +727,7 @@ void to_json(Json& j, const SurgeOffer& v) {
     if (v.step) j["step"] = true;                          // D-174: a record's step, omitted otherwise
     if (v.offered) j["offered"] = true;                    // D-175: omitted when false
     if (v.objective) j["objective"] = *v.objective;        // D-175: omitted when absent
+    if (v.instead) j["instead"] = true;                    // D-189: omitted when false
 }
 void from_json(const Json& j, SurgeOffer& v) {
     j.at("unit").get_to(v.unit);
@@ -734,6 +742,7 @@ void from_json(const Json& j, SurgeOffer& v) {
     v.offered = j.value("offered", false);  // D-175
     v.objective.reset();
     if (const auto it = j.find("objective"); it != j.end()) v.objective = it->get<std::size_t>();
+    v.instead = j.value("instead", false);  // D-189
 }
 
 // D-096 (M95): the open reaction window.
@@ -864,11 +873,17 @@ void from_json(const Json& j, SetBackUpEntry& v) {
 }
 void to_json(Json& j, const RuleShooting& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"target", v.target}};
+    if (v.snap) j["snap"] = true;                // D-189: each omitted when false
+    if (v.normal) j["normal"] = true;
+    if (v.normal_only) j["normal_only"] = true;
 }
 void from_json(const Json& j, RuleShooting& v) {
     j.at("record").get_to(v.record);
     j.at("unit").get_to(v.unit);
     j.at("target").get_to(v.target);
+    v.snap = j.value("snap", false);  // D-189
+    v.normal = j.value("normal", false);
+    v.normal_only = j.value("normal_only", false);
 }
 // M151 (D-153): app 05.04.05.
 void to_json(Json& j, const FightOnDeathEntry& v) {
@@ -934,6 +949,7 @@ void to_json(Json& j, const DisembarkInProgress& v) {
     if (v.hazards_made) j["hazards_made"] = true;
     if (v.pending_mortal_wounds != 0) j["pending_mortal_wounds"] = v.pending_mortal_wounds;
     if (v.arrival) j["arrival"] = true;  // D-175: omitted when false
+    if (v.by_rule) j["by_rule"] = true;  // D-189: omitted when false
 }
 void from_json(const Json& j, DisembarkInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -945,6 +961,7 @@ void from_json(const Json& j, DisembarkInProgress& v) {
     v.pending_mortal_wounds = j.contains("pending_mortal_wounds") ? j.at("pending_mortal_wounds").get<int>() : 0;
     if (v.pending_mortal_wounds < 0) throw DataError("state JSON: D-113: negative pending mortal wounds: " + j.dump());
     v.arrival = j.value("arrival", false);  // D-175
+    v.by_rule = j.value("by_rule", false);  // D-189
     if ((v.mode == DisembarkMode::Emergency) != v.transport_model.has_value()) {
         throw DataError("state JSON: D-113: an emergency disembark (and only one) records its destroyed transport model");
     }
@@ -990,6 +1007,7 @@ void to_json(Json& j, const FlowState& v) {
     if (v.ingress_marker) j["ingress_marker"] = *v.ingress_marker;  // D-187; omitted when absent
     // D-113 (M111): each omitted when absent or empty.
     if (v.embark) j["embark"] = *v.embark;
+    if (v.embark_rule_in != 0) j["embark_rule_in"] = v.embark_rule_in;  // D-189: omitted when 0
     if (v.mobile_roll) j["mobile_roll"] = *v.mobile_roll;  // D-117 (24.35): omitted when absent
     if (v.mobile_rule) j["mobile_rule"] = *v.mobile_rule;  // D-166: omitted when absent
     if (v.disembark) j["disembark"] = *v.disembark;
@@ -1073,6 +1091,7 @@ void from_json(const Json& j, FlowState& v) {
     // D-113 (M111)
     v.embark.reset();
     if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();
+    v.embark_rule_in = j.value("embark_rule_in", 0);  // D-189
     v.mobile_roll.reset();
     if (const auto it = j.find("mobile_roll"); it != j.end() && !it->is_null()) v.mobile_roll = it->get<UnitId>();  // D-117
     v.mobile_rule.reset();
@@ -1087,9 +1106,13 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("emergency_disembarks"); it != j.end()) it->get_to(v.emergency_disembarks);
     for (const DisembarkInProgress& e : v.emergency_disembarks) {
         // M168b (D-175): an arrival's owed disembark is a Rapid Disembark.
-        if (e.arrival ? e.mode != DisembarkMode::Rapid : e.mode != DisembarkMode::Emergency) {
+        // M174b (D-189): or an Assault Disembark (Drop Pod Assault); a rule's disembark (by_rule) is Tactical or Combat.
+        const bool ok = e.arrival   ? e.mode == DisembarkMode::Rapid || e.mode == DisembarkMode::Assault
+                        : e.by_rule ? e.mode == DisembarkMode::Tactical || e.mode == DisembarkMode::Combat
+                                    : e.mode == DisembarkMode::Emergency;
+        if (!ok) {
             throw DataError("state JSON: D-113: an owed emergency disembark has mode Emergency (D-175: an arrival's, "
-                            "Rapid)");
+                            "Rapid; D-189: or Assault; a rule's, Tactical or Combat)");
         }
     }
     if (v.disembark && v.disembark->mode == DisembarkMode::Emergency) {

@@ -821,7 +821,7 @@ void make_attack_hazard_rolls(GameState& state, DiceSource& dice, Events& events
     f.hazard_rolls = 0;
     const Unit& unit = unit_ref(state, f.attacker);
     const std::vector<int> faces = roll_d6s(dice, count);
-    events.push_back(event::HazardRollsMade{unit.id, judge_hazard_rolls(unit, faces)});
+    events.push_back(event::HazardRollsMade{unit.id, judge_hazard_rolls_each(unit, faces, f.hazard_modifiers)});
     after_roll(state, RollKind::Hazard, unit.id, 0, faces, {}, events);  // D-096: 15.02's window
 }
 
@@ -1216,7 +1216,8 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
             return;
         case RollKind::Hazard:
             // 06.03: 1 mortal wound per failure, or 3 for MONSTER/VEHICLE units (24.15).
-            f.pending_mortal_wounds = judge_hazard_rolls(unit_ref(state, f.attacker), faces).mortal_wounds;
+            f.pending_mortal_wounds =
+                judge_hazard_rolls_each(unit_ref(state, f.attacker), faces, f.hazard_modifiers).mortal_wounds;
             return;
         case RollKind::Damage: {
             BatchInProgress& b = f.current.value();
@@ -1272,7 +1273,8 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::Save:
             return event::SaveRollsMade{f.batches[batch].target, faces};
         case RollKind::Hazard:
-            return event::HazardRollsMade{f.attacker, judge_hazard_rolls(unit_ref(state, f.attacker), faces)};
+            return event::HazardRollsMade{f.attacker,
+                                          judge_hazard_rolls_each(unit_ref(state, f.attacker), faces, f.hazard_modifiers)};
         case RollKind::Damage: {
             const AttackBatch& b = f.batches[batch];
             return event::DamageRolled{f.attacker, b.target, plan_damage(state, f).model, b.profile.damage,
@@ -1895,6 +1897,7 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
     f.batches = gather_attack_batches(state, selections, context);  // 04.03, D-006
     f.batch_done.assign(f.batches.size(), false);
     f.hazard_rolls = hazardous_weapons_selected(state, selections);  // 24.15: counted at Select Weapons
+    f.hazard_modifiers = hazardous_weapon_modifiers(state, selections);  // M174b (D-189, RR1)
     spend_one_shot_weapons(state, selections);                       // 24.26 (M100, D-102): its one use
     if (context.type == AttackType::Shooting && shot_targets_read(state)) {
         // M168b (D-175): the targets as they are now, for a has_shot rule reading "targeted" (Guns Blazing).

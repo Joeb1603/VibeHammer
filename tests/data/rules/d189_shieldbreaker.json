@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0029",
+    "name": "Shieldbreaker",
+    "hash": "fnv1a64:d189000000000029"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "critical": {
+            "roll": "wound",
+            "on": 2,
+            "successful": true,
+            "attacks": {
+              "weapons": [
+                "Boltgun"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -55,7 +55,8 @@ void begin_surge_move(GameState& state, const SurgeOffer& offer, Events& events)
     MoveInProgress mv;
     mv.unit = u.id;
     mv.type = MoveType::Surge;
-    mv.targets = {*offer.target};  // 21.02 BEFORE MOVING: the surge target
+    // 21.02 BEFORE MOVING: the surge target. M174b (D-189, MV1): none when the closest objective is selected instead.
+    if (!offer.instead) mv.targets = {*offer.target};
     mv.toward_objective = offer.objective;  // M168b (D-175): Synaptic Goading's closest objective marker instead
     for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
@@ -149,9 +150,9 @@ std::vector<std::size_t> closest_objectives(const GameState& state, const Unit& 
     return out;
 }
 
-std::vector<std::size_t> surge_objective_options(const GameState& state, const Unit& unit) {
+std::vector<std::size_t> surge_objective_options(const GameState& state, const Unit& unit, bool instead = false) {
     const std::optional<RecordSurgeOptions> o = record_surge_options(state, unit);
-    if (!o || !o->objective) return {};
+    if (!o || !(instead ? o->objective_instead : o->objective)) return {};
     return closest_objectives(state, unit);
 }
 
@@ -205,6 +206,15 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::SurgeM
         for (const std::size_t k : surge_objective_options(state, *u)) {
             for (const UnitId t : surge_targets(state, *u)) out.push_back(action::StartSurgeMove{d.unit, t, k});
         }
+        // M174b (D-189, MV1): "instead of selecting a surge target, you can select the closest objective": one answer
+        // per closest objective (the answer's target is the closest enemy unit, as the offer's place-holder; no surge
+        // target is selected).
+        const std::vector<UnitId> targets = surge_targets(state, *u);
+        if (!targets.empty()) {
+            for (const std::size_t k : surge_objective_options(state, *u, true)) {
+                out.push_back(action::StartSurgeMove{d.unit, targets.front(), k, true});
+            }
+        }
     }
     return out;
 }
@@ -237,9 +247,17 @@ ValidationResult validate_details(const GameState& state, Side, const action::St
         return ValidationResult::failure("21.02: " + unit_label(a.target) + " is not the closest enemy unit to " +
                                          unit_label(a.unit) + " (the surge target is " + closest + ")");
     }
+    if (a.instead && !a.objective) {
+        return ValidationResult::failure("D-189: a surge move instead of a surge target names the closest objective");
+    }
     if (a.objective) {
-        const std::vector<std::size_t> options = surge_objective_options(state, u);
+        const std::vector<std::size_t> options = surge_objective_options(state, u, a.instead);
         if (std::find(options.begin(), options.end(), *a.objective) == options.end()) {
+            if (a.instead) {
+                return ValidationResult::failure("D-189: " + unit_label(a.unit) + " can select the closest objective "
+                                                 "instead of a surge target only by a rule, and objective " +
+                                                 std::to_string(*a.objective + 1) + " is not the closest");
+            }
             return ValidationResult::failure("D-175: " + unit_label(a.unit) + " can end its surge move closer to the "
                                              "closest objective marker only by a rule, and objective " +
                                              std::to_string(*a.objective + 1) + " is not the closest");
@@ -252,7 +270,8 @@ void apply_details(GameState& state, Side, const action::StartSurgeMove& a, Dice
     SurgeOffer& offer = front_offer(state);
     offer.target = a.target;  // 21.02 BEFORE MOVING
     offer.objective = a.objective;  // M168b (D-175)
-    events.push_back(event::SurgeMoveStarted{a.unit, a.target});
+    offer.instead = a.instead;      // M174b (D-189, MV1)
+    events.push_back(event::SurgeMoveStarted{a.unit, a.target, a.instead});
     const DiceExpr distance = surge_offer_distance(state, offer);  // M160 (D-166): a record's too
     if (offer.distance_in) {
         // D-005: the roll made for this offer stands: no dice are rolled again.

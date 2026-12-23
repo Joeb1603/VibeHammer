@@ -127,7 +127,8 @@ add_executable(wh40k_tests
     m171_batch43_test.cpp
     m172_datasheets_test.cpp
     m173_doctrines_test.cpp
-    m174_conditions_test.cpp)
+    m174_conditions_test.cpp
+    m174b_moves_weapons_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)
