@@ -1173,7 +1173,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    - Acceptance: each form read strictly and refused when malformed with its reason (`D189_Records`), each played on
      test-only records (`D189_*`); every new record form worded by the client (`M169_Cards`); the identity sets
      unchanged against the pre-M174b binary (latest `main`); the full `ctest`.
-   - Results: the forms of MV1-MV5, TP1-TP2, AC1, AT1, WA1-WA5, RR1 and ST1-ST2 (D-189) on 36 test-only records; 37
+   - Results: the forms of MV1-MV5, TP1-TP2, AC1, AT1, WA1-WA5, RR1 and ST1-ST2 (D-189) on 39 test-only records; 41
      `D189_*` tests; WA5 needs no new form (D-169's Critical Wound on a successful roll). Two older tests follow the
      forms: `D148_Reader`'s refused grant is [TORRENT] now that [BLAST] is grantable, and D-167's refusal of an empty
      `"ineligible"` keeps its words with M174b's two after them. Found by the tests on the way: a block reader must not
@@ -1185,15 +1185,16 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      FIRE] take the best instance (24.02, D-071), only the removals every reader honours are accepted, a stratagem's
      shoot step reads the enemy unit its WHEN names (it had no target and lapsed), a Combat Disembark tried again in the
      phase resolves its selection's rules before its set-up (`DisembarkInProgress::selection_rules`), a Rapid Fire
-     filter on S against T is read once the S is known, and the hazard modifiers' and normal-only shooting's round trips
-     are tested. Each reads only a form no shipped record has, and no data weapon has a duplicated dice ability, so the
+     filter on S against T is read once the S is known, a [BLAST] granted only against some targets is refused at an
+     engaged MONSTER or VEHICLE (17.03) and in close-quarters shooting (10.06) as the weapon's own, and the hazard
+     modifiers' and normal-only shooting's round trips are tested. Each reads only a form no shipped record has, and no data weapon has a duplicated dice ability, so the
      identity sets stand. No shipped record changes, so the coverage reports regenerate unchanged (10,671 rules: 733 by
      the engine, 1,684 by records, 8,007 not applied, 195 not in play). The identity sets on the code after the review:
      the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the pre-M174b
      binary on `main` (59d3f42; `main`'s three later commits change only the client: its start screen, its head-to-head
      tooltip and its Mission view; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash
      included (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13), on `main`'s newest commit
-     with Codex's fixes: 4,381 of 4,381 (106 disabled regeneration and seed-search tests not run).
+     with Codex's fixes: 4,382 of 4,382 (106 disabled regeneration and seed-search tests not run).
 5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,

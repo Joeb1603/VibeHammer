@@ -159,6 +159,21 @@ public:
         visible_.emplace(key, v);
         return v;
     }
+    // M174b (D-189, Codex on PR 150): whether `profile` is a [BLAST] weapon for attacks at `target`: its own or a
+    // granted one (`abilities`), or one a record grants only for some targets (record_attack_effects, as the attack
+    // dice read it: "heavy bolters that targeted that selected unit have [BLAST 1]"), so that 10.06's and 17.03's
+    // [BLAST] refusals see it. Read only when a record of the unit's side could grant [BLAST] (as before otherwise).
+    bool blast_against(const WeaponAbilities& abilities, const Unit& unit, const Model& model,
+                       const WeaponProfile& profile, const Unit& target) {
+        if (abilities.has<ability::Blast>()) return true;
+        if (!may_grant_blast_) may_grant_blast_ = record_may_grant(state_, unit.side, ability::Blast{});
+        if (!*may_grant_blast_) return false;
+        const RecordAttackEffects fx = record_attack_effects(state_, unit, model, profile, target);
+        return std::any_of(fx.granted.begin(), fx.granted.end(), [&fx](const WeaponAbility& a) {
+            return std::holds_alternative<ability::Blast>(a) && !fx.removes(a);
+        });
+    }
+
     // The 06.01 reason `target` can't be selected by `model` (only when it isn't visible). M88 (D-088): with terrain,
     // visibility_problem's (13.09, 13.10 / 13.11 or 06.01).
     std::string not_visible_reason(const Model& model, const Unit& target) const {
@@ -178,6 +193,7 @@ private:
     // by (observing unit id + 1, or 0 for none; target unit)
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<PosedModel>> blockers_;
     std::optional<TerrainView> terrain_;  // M88: only with terrain
+    std::optional<bool> may_grant_blast_;  // M174b (D-189): record_may_grant(state, unit's side, [BLAST])
 };
 
 // 10.07 (M101, D-103): an [INDIRECT FIRE] weapon fired in indirect shooting.
@@ -216,10 +232,14 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     }
     const bool monster_vehicle = is_monster_or_vehicle(unit, model);
     const bool target_engaged_with_us = facts.engaged_with_us(target.id);
+    // M174b (D-189, Codex on PR 150): a [BLAST] granted for attacks at this target counts too (read only where needed).
+    const auto blast = [&] { return facts.blast_against(abilities, unit, model, profile, target); };
     // M168b (D-175): a close_quarters block naming the weapon (Siege Shield) lets it target an enemy unit engaged with its
     // unit: neither [BLAST] check below refuses it (Codex review).
-    const bool rule_allows = close_quarters && target_engaged_with_us && abilities.has<ability::Blast>() &&
-                             record_close_quarters_allows(facts.state(), unit, model, profile, target);
+    const auto rule_allows = [&] {
+        return close_quarters && target_engaged_with_us &&
+               record_close_quarters_allows(facts.state(), unit, model, profile, target);
+    };
     if (close_quarters && !monster_vehicle) {
         // 10.06 Non-MONSTER/Non-VEHICLE Models: only enemy units engaged with your unit.
         if (!target_engaged_with_us) {
@@ -229,7 +249,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     } else if (close_quarters && target_engaged_with_us) {
         // 10.06 MONSTER/VEHICLE Models: may target units they are engaged with, except with [BLAST] (M168b, D-175:
         // unless a close_quarters block names the weapon: Siege Shield).
-        if (abilities.has<ability::Blast>() && !rule_allows) {
+        if (blast() && !rule_allows()) {
             return "10.06: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
                    ", which " + unit_label(unit.id) + " is engaged with";
         }
@@ -239,7 +259,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         // M168b (D-175): so can a unit engaged only with FORTIFICATIONs holding the rule (Fortification).
         return "04.02: " + unit_label(target.id) + " is engaged; targets must be unengaged";
     }
-    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && !rule_allows) {
+    if (facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && blast() && !rule_allows()) {
         // Rules Appendix FAQ and the 17.03 diagram: [BLAST] weapons cannot target an engaged MONSTER/VEHICLE unit
         // (D-073).
         return "17.03: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
@@ -279,19 +299,22 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     }
     const bool monster_vehicle = is_monster_or_vehicle(unit, model);
     const bool target_engaged_with_us = facts.engaged_with_us(target.id);
-    const bool rule_allows = close_quarters && target_engaged_with_us && abilities.has<ability::Blast>() &&
-                             record_close_quarters_allows(facts.state(), unit, model, profile, target);  // D-175
+    const auto blast = [&] { return facts.blast_against(abilities, unit, model, profile, target); };  // D-189 (Codex)
+    const auto rule_allows = [&] {
+        return close_quarters && target_engaged_with_us &&
+               record_close_quarters_allows(facts.state(), unit, model, profile, target);  // D-175
+    };
     if (close_quarters && !monster_vehicle) {
         if (!target_engaged_with_us) return false;  // 10.06
     } else if (close_quarters && target_engaged_with_us) {
-        if (abilities.has<ability::Blast>() && !rule_allows) {
+        if (blast() && !rule_allows()) {
             return false;  // 10.06 (D-175: Siege Shield)
         }
     } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target) &&
                !fortification_engaged_only(facts.state(), target)) {
         return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted; D-175: Fortification)
     }
-    if (abilities.has<ability::Blast>() && facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && !rule_allows) {
+    if (facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && blast() && !rule_allows()) {
         return false;  // 17.03, Rules Appendix FAQ (D-073; D-175: Siege Shield)
     }
     // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
