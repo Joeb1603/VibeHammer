@@ -2109,6 +2109,14 @@ std::string StratagemPicks::hint() const {
     return base_hint() + " Or " + faction_hint_;
 }
 
+std::string StratagemPicks::short_hint() const {
+    if (!info_) return "";
+    if (!offers_faction()) return base_hint();
+    const std::string cards = " Each stratagem's card is under the buttons.";
+    if (!offers_core()) return "You have " + std::to_string(info_->command_points) + " CP." + cards;
+    return base_hint() + cards;
+}
+
 std::string StratagemPicks::base_hint() const {
     const std::string cp = std::to_string(info_->command_points) + " CP";
     if (offers(core::Stratagem::CrushingImpact)) {

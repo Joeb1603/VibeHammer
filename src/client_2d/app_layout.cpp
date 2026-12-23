@@ -102,7 +102,6 @@ void App::draw_ui() {
     if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
     if (controls_open_) draw_controls_window();       // D-185 (item 9)
     if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
-    if (has_view() && !notice_open_) draw_decision_cards();  // M153 (D-155)
     // D-181 (item 4): the roll box goes beside the board.
     if (has_view()) {
         const Vector2 a = camera_.to_screen(0.0f, 0.0f);
@@ -268,6 +267,7 @@ void App::draw_action_window(float w, float h) {
     draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
     draw_action_content();
+    if (!notice_open_) draw_decision_cards();  // M153 (D-155); look A (D-190, part 3): in the panel, off the board
     draw_selected_unit();
     ImGui::PopTextWrapPos();
     ImGui::End();
@@ -634,27 +634,29 @@ void App::draw_rule_card(const RuleCard& card) {
 }
 
 void App::draw_decision_cards() {
+    // Look A (D-190, part 3): the cards of the stratagems and rules a decision is about, under its buttons in the action
+    // panel (they were a window over the board's corner). One card is open; more are headings opened by a click.
     if (mode_ != Mode::Play || !state().pending || bot_sides_[core::side_index(state().pending->side)]) return;
     const std::vector<DecisionCard> cards = decision_cards(state());
     if (cards.empty()) return;
-    const Rectangle area = board_area();
-    const float em = ImGui::GetFontSize();
-    const float width = em * 22.0f;
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width - width - em * 0.5f, area.y + em * 0.5f), ImGuiCond_Always);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, area.height * 0.8f));
-    ImGui::SetNextWindowBgAlpha(0.92f);
-    if (ImGui::Begin("Cards (hover a button for its words)##cards", nullptr,
-                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing |
-                         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse)) {
-        ImGui::PushTextWrapPos(0.0f);
-        for (std::size_t i = 0; i < cards.size(); ++i) {
-            if (i > 0) ImGui::Separator();
+    ImGui::Spacing();
+    ImGui::Separator();
+    theme::section(cards.size() == 1 ? "CARD" : "CARDS");
+    ImGui::PushID("cards");
+    for (std::size_t i = 0; i < cards.size(); ++i) {
+        const std::string name = cards[i].stratagem ? cards[i].stratagem->name + " (" + std::to_string(cards[i].stratagem->cp) + " CP)"
+                                 : cards[i].rule    ? cards[i].rule->name
+                                                    : std::string("Card");
+        ImGui::PushID(static_cast<int>(i));
+        ImGui::SetNextItemOpen(cards.size() == 1, ImGuiCond_Appearing);
+        if (ImGui::TreeNodeEx(name.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth)) {
             if (cards[i].stratagem) draw_stratagem_card(*cards[i].stratagem, cards[i].discount);
             if (cards[i].rule) draw_rule_card(*cards[i].rule);
+            ImGui::TreePop();
         }
-        ImGui::PopTextWrapPos();
+        ImGui::PopID();
     }
-    ImGui::End();
+    ImGui::PopID();
 }
 
 void App::draw_toolbar() {
