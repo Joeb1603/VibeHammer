@@ -415,6 +415,7 @@ TEST(D189_Records, MalformedFormsAreRefusedWithTheirReason) {
         {passive({{"eligible", {{"action", {"moved"}}}}}), "an action's condition"},
         // WA1-WA4.
         {passive({{"remove", {{"weapon_ability", "Shiny"}}}}), "is not a weapon ability"},
+        {passive({{"remove", {{"weapon_ability", "Melta 2"}}}}), "removing [Melta 2] waits"},
         {passive({{"remove", {{"weapon_ability", "Heavy"}, {"attacks", {{"target", {{"keywords", {"MONSTER"}}}}}}}}}), "no target"},
         {passive({{"rapid_fire", {{"full_range", true}, {"attacks", {{"type", "melee"}}}}}}), "a ranged weapon's"},
         {passive({{"modify", {{"value", "S"}, {"add", 1}, {"attacks", {{"weapons", {"Boltgun"}}, {"not_weapons", {"Bolt pistol"}}}}}}}),
@@ -977,6 +978,31 @@ TEST(D189_Weapons, AStratagemRemovesBlastAndGrantsCloseQuartersToTorrentWeapons)
     EXPECT_FALSE(w.has<ability::Blast>());
 }
 
+TEST(D189_Weapons, DuplicatedDiceAbilitiesTakeTheBestInstance) {
+    // 24.02 (D-071, D-104; Codex on PR 150): a granted [BLAST 2] beside the weapon's own [BLAST 1] is the instance
+    // selected, whichever comes first (more attack dice are never worse for the attacker), and so for [CLEAVE] and
+    // [RAPID FIRE] (a random X by its mean).
+    WeaponProfile w;
+    w.name = "Launcher";
+    w.kind = WeaponKind::Ranged;
+    w.range_mm = in(24.0f);
+    w.attacks = DiceExpr::fixed(1);
+    WeaponSelection sel;
+    sel.target_models_at_selection = 10;
+    sel.target_within_half_range = true;
+    const auto dice = [&](std::vector<WeaponAbility> abilities) {
+        w.abilities = std::move(abilities);
+        return selection_dice(w, sel, AttackContext{});
+    };
+    EXPECT_EQ(dice({ability::Blast{1}, ability::Blast{2}}).dice, 5);   // 1 + 2 x (10 / 5)
+    EXPECT_EQ(dice({ability::Blast{2}, ability::Blast{1}}).dice, 5);
+    EXPECT_EQ(dice({ability::Cleave{1}, ability::Cleave{3}}).dice, 7);  // 1 + 3 x 2
+    EXPECT_EQ(dice({ability::RapidFire{1}, ability::RapidFire{2}}).dice, 3);
+    const SelectionDice random = dice({ability::RapidFire{1}, ability::RapidFire{0, DiceExpr{1, 3, 0}}});
+    EXPECT_EQ(random.rapid_fire, (DiceExpr{1, 3, 0}));  // D3's mean of 2 beats 1
+    EXPECT_EQ(dice({ability::RapidFire{0, DiceExpr{1, 3, 0}}, ability::RapidFire{2}}).dice, 3);  // a tie: the fixed one
+}
+
 // ==== WA2: effects on weapons by name, "other" weapons and by abilities ====
 
 TEST(D189_Weapons, ANamedWeaponAndTheOtherMeleeWeaponsHaveTheirOwnModifiers) {
@@ -1070,6 +1096,15 @@ TEST(D189_Rerolls, AHazardModifierForNamedWeapons) {
     const std::vector<int> mods{1, 0};
     const HazardRolls h = judge_hazard_rolls_each(l, faces, mods);
     EXPECT_EQ(h.failures, 1);
+    // Saved with the attack before its hazard rolls (Codex on PR 150): mixed and in their order, which decides the
+    // rolls that fail; omitted when empty.
+    AttackFlow f;
+    f.hazard_modifiers = {1, 0, 2, 0};
+    const Json j = Json(f);
+    EXPECT_EQ(j.at("hazard_modifiers"), Json({1, 0, 2, 0}));
+    EXPECT_EQ(j.get<AttackFlow>().hazard_modifiers, f.hazard_modifiers);
+    EXPECT_EQ(j.get<AttackFlow>(), f);
+    EXPECT_FALSE(Json(AttackFlow{}).contains("hazard_modifiers"));
 }
 
 // ==== ST1: units some stratagems can't target ====
