@@ -163,8 +163,8 @@ Wrath gave the user 4 + 6 VP in every round from 2 to 5, 40 of their 62. The rep
    or more short is worth nothing.
 8. [x] Judge the bot by whether it visibly plays better and is better to play against, not only by wins (D-186).
 
-Items 1, 2, 6 and 7 are M156d (D-187: a set's build-up, the end of the battle's scorings, holders kept out of the attack
-groups; replayed, the bot now holds the home and spreads out to take objectives; D-187 section 5). Whether to keep this replay in the repo: as a bot check
+Items 1, 2, 6 and 7 are M156d (D-188: a set's build-up, the end of the battle's scorings, holders kept out of the attack
+groups; replayed, the bot now holds the home and spreads out to take objectives; D-188 section 5). Whether to keep this replay in the repo: as a bot check
 it is worth keeping once that pull request adds a test that reads one of its decisions (the round 4 move off the home,
 step 803); as a plain replay regression it adds nothing the existing mission-pack replays don't (583 KB).
 

@@ -17,14 +17,14 @@ namespace wh40k::ai::normal {
 
 struct MoveWeights;
 
-// D-187: how the bot reads the cards beyond D-136's one objective at a time and two scorings (MoveWeights keys; all 0:
+// D-188: how the bot reads the cards beyond D-136's one objective at a time and two scorings (MoveWeights keys; all 0:
 // as before).
 // - `sets` (MoveWeights::set_build): an objective not held is also worth its share of a set: what holding it adds once
 //   the side holds every other objective, over the objectives the side doesn't hold now (so a set two or more short is
 //   worth something, more as it builds up); the larger of that x `sets` and its value alone.
 // - `late` (MoveWeights::late_cards): the scorings at the end of the battle (after the last battle round's second turn)
 //   count too, x `late`, where they are not already this turn's or the next.
-// - `hold_denial` (D-182) and `keep_holders` (D-187: a unit that alone holds an objective worth VP stays out of the attack
+// - `hold_denial` (D-182) and `keep_holders` (D-188: a unit that alone holds an objective worth VP stays out of the attack
 //   groups, so the area sets keep it there) are the army plan's.
 struct CardReading {
     double sets = 0.0;
@@ -53,17 +53,17 @@ struct CardValues {
 struct ForecastPoints {
     std::vector<core::ScoringPoint> now;
     std::vector<core::ScoringPoint> next;
-    std::vector<core::ScoringPoint> end;  // D-187: the end of the battle's, when neither `now` nor `next` has them
+    std::vector<core::ScoringPoint> end;  // D-188: the end of the battle's, when neither `now` nor `next` has them
 };
 [[nodiscard]] ForecastPoints forecast_points(const core::GameState& state);
 
 // What each objective is worth to `side` per scoring: D-084's ObjectiveArea::vp, or with `cards` (cards_on) the larger
-// of the side's card values as this turn and as the next one end (and, with D-187's `late`, x late at the end of the
+// of the side's card values as this turn and as the next one end (and, with D-188's `late`, x late at the end of the
 // battle).
 [[nodiscard]] std::vector<int> area_vps(const core::GameState& state, core::Side side, bool cards,
                                         const CardReading& reading = {});
 
-// D-187 (`sets`): objective_values with each objective not held also worth its best share of a set on the way up
+// D-188 (`sets`): objective_values with each objective not held also worth its best share of a set on the way up
 // (CardReading::sets): the gain where it completes a row, shared by the pieces that takes.
 [[nodiscard]] std::vector<int> objective_values_with_sets(const core::GameState& state, core::Side side,
                                                           std::span<const core::ScoringPoint> points, double sets);
@@ -79,7 +79,7 @@ struct ForecastPoints {
 // scratch copy, the unit's models placed on it for each end.
 class CardPositions {
 public:
-    // D-187: `late`, CardReading::late (the end of the battle's scorings, x late x survive).
+    // D-188: `late`, CardReading::late (the end of the battle's scorings, x late x survive).
     CardPositions(const core::GameState& origin, const core::Unit& us, double late = 0.0);
     [[nodiscard]] double vp(std::span<const core::Position> ends, double survive);
 

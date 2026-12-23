@@ -1,4 +1,4 @@
-// D-187 (M156d, the third playtest): reading the cards beyond one objective at a time and two scorings: a set's build-up
+// D-188 (M156d, the third playtest): reading the cards beyond one objective at a time and two scorings: a set's build-up
 // (set_build), the end of the battle's scorings (late_cards), and a unit that alone holds an objective worth VP kept out
 // of the attack groups (keep_holders). Each is a key of MoveWeights; at 0 the bot plays as before.
 
@@ -42,7 +42,7 @@ GameState pack_at_movement(const char* b_disposition = nullptr) {
         std::ifstream in_file(path);
         nlohmann::json j = nlohmann::json::parse(in_file);
         j["mission_pack"]["dispositions"]["B"] = b_disposition;
-        path = std::filesystem::temp_directory_path() / (std::string("d187_") + b_disposition + ".json");
+        path = std::filesystem::temp_directory_path() / (std::string("d188_") + b_disposition + ".json");
         std::ofstream(path) << j.dump();
     }
     GameState gs = load_scenario(path, repo_root());
@@ -55,7 +55,7 @@ GameState pack_at_movement(const char* b_disposition = nullptr) {
 
 }  // namespace
 
-TEST(D187_Keys, TheDefaults) {
+TEST(D188_Keys, TheDefaults) {
     const MoveWeights w;
     EXPECT_EQ(w.set_build, 1.0);
     EXPECT_EQ(w.late_cards, 0.5);
@@ -67,7 +67,7 @@ TEST(D187_Keys, TheDefaults) {
     EXPECT_EQ(r.hold_denial, w.hold_denial);
 }
 
-TEST(D187_Sets, AnObjectiveTwoOrMoreShortOfASetIsWorthItsShare) {
+TEST(D188_Sets, AnObjectiveTwoOrMoreShortOfASetIsWorthItsShare) {
     // Side A plays Inescapable Dominion (Take and Hold against Priority Assets: VP for 3 or more objectives, and for 2
     // or more). With nothing held, an objective alone scores none of those rows: D-136's one objective at a time values
     // them at 0. Its share of the set is above 0 for at least one side, and never below its value alone.
@@ -88,7 +88,7 @@ TEST(D187_Sets, AnObjectiveTwoOrMoreShortOfASetIsWorthItsShare) {
     EXPECT_TRUE(larger);
 }
 
-TEST(D187_Sets, EveryPieceOfAThreeOrMoreSetCountsWithMoreObjectivesThanThree) {
+TEST(D188_Sets, EveryPieceOfAThreeOrMoreSetCountsWithMoreObjectivesThanThree) {
     // Inescapable Dominion's "3 or more" with more objectives than 3: holding every objective but one still meets it,
     // so a piece's worth is read where it completes the set on the way up, not where the last one would.
     GameState gs = pack_at_movement("priority_assets");
@@ -114,7 +114,7 @@ TEST(D187_Sets, EveryPieceOfAThreeOrMoreSetCountsWithMoreObjectivesThanThree) {
     for (std::size_t i = 0; i < sets.size(); ++i) EXPECT_GT(sets[i], alone[i]) << "objective " << i;
 }
 
-TEST(D187_Sets, TheLastPieceIsItsValueAlone) {
+TEST(D188_Sets, TheLastPieceIsItsValueAlone) {
     // Every objective but one held: the set is one short, its value alone already counts it.
     GameState gs = pack_at_movement();
     const ForecastPoints p = forecast_points(gs);
@@ -123,7 +123,7 @@ TEST(D187_Sets, TheLastPieceIsItsValueAlone) {
     EXPECT_EQ(objective_values_with_sets(gs, side, p.next, 1.0), objective_values(gs, side, p.next));
 }
 
-TEST(D187_Late, TheEndOfTheBattleIsReadOnlyWithTheKey) {
+TEST(D188_Late, TheEndOfTheBattleIsReadOnlyWithTheKey) {
     const GameState gs = pack_at_movement();
     const ForecastPoints p = forecast_points(gs);
     ASSERT_FALSE(p.end.empty());  // battle round 1: neither this turn's nor the next one's scorings end the battle
@@ -139,7 +139,7 @@ TEST(D187_Late, TheEndOfTheBattleIsReadOnlyWithTheKey) {
     }
 }
 
-TEST(D187_KeepHolders, AUnitAloneOnAnObjectiveWorthVpJoinsNoAttackGroup) {
+TEST(D188_KeepHolders, AUnitAloneOnAnObjectiveWorthVpJoinsNoAttackGroup) {
     GameState gs = pack_at_movement();
     const Side side = turn_side(gs);
     // The objective worth the most to either side, held by our first unit alone.

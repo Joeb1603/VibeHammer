@@ -70,16 +70,16 @@ inline wh40k::ai::BotConfig without_d182(wh40k::ai::BotConfig c = {}) {
     return c;
 }
 
-// D-187 (M156d): the bot before the third playtest's card reading (a set's build-up, the end of the battle's scorings,
+// D-188 (M156d): the bot before the third playtest's card reading (a set's build-up, the end of the battle's scorings,
 // holders kept out of the attack groups). Pins replays recorded before M156d.
-inline wh40k::ai::normal::MoveWeights without_d187(wh40k::ai::normal::MoveWeights w) {
+inline wh40k::ai::normal::MoveWeights without_d188(wh40k::ai::normal::MoveWeights w) {
     w.set_build = 0.0;
     w.late_cards = 0.0;
     w.keep_holders = 0.0;
     return w;
 }
-inline wh40k::ai::BotConfig without_d187(wh40k::ai::BotConfig c = {}) {
-    c.move = without_d187(c.move);
+inline wh40k::ai::BotConfig without_d188(wh40k::ai::BotConfig c = {}) {
+    c.move = without_d188(c.move);
     return c;
 }
 
