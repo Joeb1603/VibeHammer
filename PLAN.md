@@ -1210,6 +1210,20 @@ recorded (D-186: judged by play, the arena a guard against clearly weaker or slo
 guard over the matrix, paired by seed against the current bot, not clearly weaker or slower (D-186 section 4); the
 identity set unchanged; the full `ctest` green.
 
+### M156d: the bot reads a set building up, the end of the battle, and keeps holders (D-187)
+
+From the user's third playtest (2026-12-22) and their asks the same night: plan ahead to spoil the opponent's mission,
+and notice a set (every central objective) building up. The coordinator's thread, bot, arena and tests only.
+
+**Scope.** Three `MoveWeights` keys read through `CardReading` (`normal/mission_values.hpp`), each changing nothing
+outside a mission-pack game's cards: `set_build` (an objective not held is worth its share of a set, both sides),
+`late_cards` (the end of the battle's scorings in the area sets and the card term) and `keep_holders` (a unit alone on an
+objective worth VP stays out of the attack groups).
+
+**Done when:** both of the user's exported games replayed with the keys at 0 and at their defaults and the differences
+read (D-187 section 5); the arena guard over the matrix and random rosters, paired by seed, not clearly weaker or slower
+(D-186's standard); the full `ctest` green.
+
 ---
 
 ## Later (post-V1, rough order)

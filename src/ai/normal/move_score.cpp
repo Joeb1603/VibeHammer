@@ -390,7 +390,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
     if (plan == nullptr) {
         const PlanTerrain terrain{decision_sight.get(), weights_.plan_terrain};
         own_plan = army_plan(cache_, origin, us_.side, plan_terrain_on(origin, weights_) ? &terrain : nullptr,
-                             weights_.mission_forecast > 0.0, weights_.hold_denial);
+                             weights_.mission_forecast > 0.0, card_reading(weights_));
         plan = &*own_plan;
     }
     focus = followed_focus(*plan, origin, us_, weights_.follow);
@@ -516,7 +516,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             // D-182: the cards that score where a unit stands (Beacon, Behind Enemy Lines, ...).
             if (weights_.card_positions > 0.0 && cards_on(origin, weights_) && cards_read_positions(origin)) {
                 card_rate_ = vp_share(origin) * weights_.card_positions;
-                if (card_rate_ > 0.0) card_positions_.emplace(origin, us_);
+                if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-187: late_cards
             }
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;
@@ -559,7 +559,7 @@ void MoveScoreContext::make_purpose_approach() {
     double best = enemy_gap < kFar ? turns(enemy_gap, enemy_reach) : std::numeric_limits<double>::infinity();
     std::optional<std::size_t> best_area;
     if (objectives_on(origin_, weights_)) {  // the objectives as the bot sees them (D-086's gate)
-        const std::vector<int> vps = area_vps(origin_, us_.side, cards_on(origin_, weights_));
+        const std::vector<int> vps = area_vps(origin_, us_.side, cards_on(origin_, weights_), card_reading(weights_));
         const std::vector<core::ObjectiveArea>& areas = origin_.mission->objectives;
         for (std::size_t i = 0; i < areas.size(); ++i) {
             if (i >= vps.size() || vps[i] <= 0 || areas[i].controller == us_.side) continue;
@@ -602,7 +602,7 @@ void MoveScoreContext::make_area_approach(const ArmyPlan& plan, const AreaSet& s
     t.area_centre = area.centre;
     t.area_radius_mm = area.diameter_mm * 0.5f;
     // M134 (D-136): in a mission-pack game read from its cards, what it is worth to our cards.
-    t.area_value = vp_share(origin_) * static_cast<double>(area_vps(origin_, us_.side, cards_on(origin_, weights_))[set.area]);
+    t.area_value = vp_share(origin_) * static_cast<double>(area_vps(origin_, us_.side, cards_on(origin_, weights_), card_reading(weights_))[set.area]);
     t.area_text = area.name + " (" + area_role(origin_, plan, set) + ")";
     t.start_gap_mm = centroid_gap_mm(positions_of(us_), area);
     const float m = us_threat_.move_mm;

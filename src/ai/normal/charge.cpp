@@ -785,10 +785,10 @@ namespace {
 ArmyPlan charge_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                      const MoveWeights& weights) {
     const bool cards = weights.mission_forecast > 0.0;  // M134 (D-136)
-    if (!plan_terrain_on(state, weights)) return army_plan(cache, state, side, nullptr, cards, weights.hold_denial);
+    if (!plan_terrain_on(state, weights)) return army_plan(cache, state, side, nullptr, cards, card_reading(weights));
     analysis::TerrainSight sight(state);
     const PlanTerrain terrain{&sight, weights.plan_terrain};
-    return army_plan(cache, state, side, &terrain, cards, weights.hold_denial);
+    return army_plan(cache, state, side, &terrain, cards, card_reading(weights));
 }
 
 std::optional<ChargeObjectives> charge_objectives(const core::GameState& state, const MoveWeights& weights,

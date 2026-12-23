@@ -296,6 +296,18 @@ struct MoveWeights {
     // play against is on unless the arena shows it clearly weaker or slower (no arena win needed).
     double hold_denial = 1.0;
     double shooter_charge = 1.0;
+    // D-187 (the third playtest: spoiling the opponent's mission), each changing nothing outside a mission-pack game's
+    // cards (normal/mission_values.hpp's CardReading):
+    // - `set_build` (0 or more): an objective not held is also worth its share of a set (every central objective, ...),
+    //   ours and the opponent's, x set_build; at 0 one objective at a time (D-136).
+    // - `late_cards` (0 or more): the end of the battle's scorings count too, x late_cards, in the area sets' values and
+    //   the move score's card term (an end-of-battle row such as "no enemy units within your territory"); at 0 the
+    //   scorings after this turn and the next only.
+    // - `keep_holders` (0 or 1): a unit that alone holds an objective worth VP to either side is kept out of the attack
+    //   groups (D-083), so the area sets (D-086) keep it there; at 0 as before.
+    double set_build = 1.0;
+    double late_cards = 0.5;
+    double keep_holders = 1.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
