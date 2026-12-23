@@ -97,7 +97,7 @@ TEST(M96_Picks, FireOverwatchOffersEachUnitAsAButton) {
     // The engine's legal answers are the decline and these.
     const std::vector<GameAction> legal = s.legal();
     EXPECT_EQ(legal, (std::vector<GameAction>{action::DeclineStratagems{}, choices[0].action}));
-    EXPECT_EQ(action_label(s.state(), choices[0].action), "Fire Overwatch (1 CP): Termagants (2) snap shoot");
+    EXPECT_EQ(action_label(s.state(), choices[0].action), "Fire Overwatch (1 CP): Termagants snap shoot");
     EXPECT_EQ(action_label(s.state(), action::DeclineStratagems{}), "No stratagem");
 }
 
@@ -112,7 +112,7 @@ TEST(M96_Picks, HeroicInterventionOffersEachModeWithItsCost) {
     EXPECT_EQ(choices[0].label, "Leap to Defend (1 CP): Termagants 2");  // the lone Termagant, the second unit
     EXPECT_EQ(choices[1].label, "Into the Fray (2 CP): Termagants 2");
     EXPECT_EQ(action_label(s.state(), choices[1].action),
-              "Heroic Intervention, Into the Fray (2 CP): Termagants 2 (3) charge");
+              "Heroic Intervention, Into the Fray (2 CP): Termagants 2 charge");
 }
 
 TEST(M96_Picks, CounteroffensiveIsOfferedAfterAnEnemyFight) {
@@ -139,7 +139,7 @@ TEST(M96_Picks, CounteroffensiveIsOfferedAfterAnEnemyFight) {
     const std::vector<ReactionChoice> choices = picks.reactions(s.state());
     ASSERT_EQ(choices.size(), 1u);
     EXPECT_EQ(choices[0].label, "Counteroffensive (2 CP): Termagants");
-    EXPECT_EQ(action_label(s.state(), choices[0].action), "Counteroffensive (2 CP): Termagants (2) fight next");
+    EXPECT_EQ(action_label(s.state(), choices[0].action), "Counteroffensive (2 CP): Termagants fight next");
 }
 
 // ==== The session: declines per stratagem, Undo ====

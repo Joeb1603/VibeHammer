@@ -445,7 +445,9 @@ namespace {
 // and the Attacker's and the Defender's labels just inside their battlefield edges.
 void fill_map_zones(const core::GameState& state, const BoardCamera& cam, std::optional<core::Side> highlighted_zone) {
     for (const ZoneView& z : zone_views(state)) {
-        const Color colour = ColorAlpha(side_color(z.side), highlighted_zone == z.side ? 0.34f : 0.18f);
+        // D-185: neutral until the roll-off decides whose zone it is.
+        const Color base = z.decided ? side_color(z.side) : Color{200, 200, 190, 255};
+        const Color colour = ColorAlpha(base, highlighted_zone == z.side ? 0.34f : 0.18f);
         for (const std::vector<core::Position>& piece : z.fill) {
             std::vector<Vector2> fan;
             fan.reserve(piece.size() + 1);
@@ -474,7 +476,7 @@ void draw_map_lines(const core::GameState& state, const BoardCamera& cam, float 
                     std::optional<core::Side> highlighted_zone) {
     for (const ZoneView& z : zone_views(state)) {
         const bool strong = highlighted_zone == z.side;
-        const Color colour = ColorAlpha(side_color(z.side), strong ? 1.0f : 0.8f);
+        const Color colour = ColorAlpha(z.decided ? side_color(z.side) : Color{200, 200, 190, 255}, strong ? 1.0f : 0.8f);
         for (const auto& seg : z.outline) {
             DrawLineEx(cam.to_screen(seg[0]), cam.to_screen(seg[1]), (strong ? 3.0f : 2.0f) * ui_scale, colour);
         }
@@ -503,7 +505,7 @@ void draw_role_labels(const core::GameState& state, const BoardCamera& cam, floa
         if (l.edge == core::BattlefieldEdge::East) tx = static_cast<int>(std::lround(c.x)) - w;
         const int ty = static_cast<int>(std::lround(c.y)) - size / 2;
         DrawText(l.text.c_str(), tx + 1, ty + 1, size, BLACK);
-        DrawText(l.text.c_str(), tx, ty, size, side_color(l.side));
+        DrawText(l.text.c_str(), tx, ty, size, l.decided ? side_color(l.side) : Color{225, 225, 215, 255});
     }
 }
 

@@ -11,6 +11,7 @@
 
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
+#include "pregame_notice.hpp"
 
 namespace wh40k::client {
 
@@ -185,11 +186,11 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
                    const core::ArmyRulesState* army_rules) {
     if (a.ability && !std::holds_alternative<core::unit_ability::Unknown>(*a.ability)) {
         row.applied = true;
-        row.label = "Applied: core ability (" + std::string(core::rule_number(*a.ability)) + ")";
+        row.label = "Applied: core ability";  // D-185: no rule code
         return;
     }
     if (a.ability) {
-        row.label = "Not applied: 24.02 (D-105): an unreadable core ability";
+        row.label = "Not applied: " + rule_reason_words("24.02 (D-105): an unreadable core ability");
         return;
     }
     if (army_rules == nullptr) {
@@ -202,13 +203,16 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
         if (std::find(r.units.begin(), r.units.end(), datasheet) == r.units.end()) continue;
         row.applied = core::is_applied(r.status);
         // M167 (D-173): a rule not in play is neither applied nor missing.
-        row.label = std::string(row.applied                                  ? "Applied: "
-                                : r.status == core::RuleStatus::NotInPlay ? "Not in play: "
-                                                                          : "Not applied: ") +
-                    r.reason;
+        // D-185: an applied rule needs no reason; the others say why in words.
+        if (row.applied) {
+            row.label = "Applied";
+        } else {
+            row.label = std::string(r.status == core::RuleStatus::NotInPlay ? "Not in play: " : "Not applied: ") +
+                        rule_reason_words(r.reason);
+        }
         return;
     }
-    row.label = "Not applied: D-147: not in the army's rules";
+    row.label = "Not applied: " + rule_reason_words("D-147: not in the army's rules");
 }
 
 }  // namespace

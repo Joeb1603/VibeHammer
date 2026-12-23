@@ -1110,7 +1110,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
             }
             std::string s;
             if (c.value("free", false)) {
-                s = "you can use " + which + " for 0CP";
+                s = "you can use " + which + " for 0 CP";
             } else {
                 const int by = c.at("stratagem_cost").get<int>();
                 s = std::string(by < 0 ? "reduce" : "increase") + " " + which + "'s CP cost by " +
@@ -1126,7 +1126,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
             return "each time you target this model with a Stratagem, you must spend " + text_of(c.at("multiply")) +
                    " times that Stratagem's stated CP cost (15.01.01)";
         }
-        return "you gain " + text_of(c) + "CP";
+        return "you gain " + text_of(c) + " CP";
     }
     if (b.contains("roll") && b.at("roll").contains("on")) {
         const Json& r = b.at("roll");
@@ -1546,7 +1546,7 @@ std::optional<StratagemCard> stratagem_card(const core::GameState& state, core::
 std::string stratagem_card_line(const core::GameState& state, core::Stratagem s) {
     const std::optional<StratagemCard> c = stratagem_card(state, s);
     if (!c) return "";
-    return c->name + " (" + std::to_string(c->cp) + "CP). WHEN: " + c->when + ". TARGET: " + c->target + ". EFFECT: " +
+    return c->name + " (" + std::to_string(c->cp) + " CP). WHEN: " + c->when + ". TARGET: " + c->target + ". EFFECT: " +
            c->effect;
 }
 
@@ -1594,7 +1594,7 @@ std::optional<StratagemCard> core_stratagem_card(core::Stratagem s) {
             return StratagemCard{name, 1, "The end of your opponent's Charge phase",
                                  "One unit from your army that is eligible to declare a charge",
                                  "It declares a charge now: Leap to Defend at an enemy unit that charged this phase, or "
-                                 "Into the Fray (+1CP) at one within 6\", its roll at most 6 (15.11)."};
+                                 "Into the Fray (+1 CP) at one within 6\", its roll at most 6 (15.11)."};
         case S::Counteroffensive:
             return StratagemCard{name, 2, "The Fight phase, just after an enemy unit has fought",
                                  "One unit from your army that is eligible to fight",

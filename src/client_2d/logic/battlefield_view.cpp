@@ -8,6 +8,7 @@
 #include "core/geometry/region.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/geometry/units.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/deployment_map.hpp"
 
 namespace wh40k::client {
@@ -77,6 +78,7 @@ void outline_of_edge(const core::RegionGeometry& g, std::size_t self, const core
 ZoneView zone_view(const core::GameState& state, core::Side side) {
     ZoneView v;
     v.side = side;
+    v.decided = roles_decided(state);
     v.role = core::role_of(state, side).value_or(core::BattleRole::Attacker);
     const core::RegionRef zone = core::zone_of(state, side);
     if (zone.geometry == nullptr) return v;
@@ -103,6 +105,11 @@ core::Position label_point(const core::GameState& state, core::BattlefieldEdge e
 
 }  // namespace
 
+bool roles_decided(const core::GameState& state) {
+    if (!core::is_mission_pack(state)) return true;
+    return state.flow.stage != core::Stage::NotStarted && state.flow.stage != core::Stage::DetermineRoles;
+}
+
 std::vector<ZoneView> zone_views(const core::GameState& state) {
     std::vector<ZoneView> out;
     if (!state.deployment_map) return out;
@@ -125,7 +132,9 @@ std::vector<RoleLabel> role_labels(const core::GameState& state) {
         l.role = s == *attacker ? core::BattleRole::Attacker : core::BattleRole::Defender;
         l.edge = core::battlefield_edge_of(state, s);
         l.at = label_point(state, l.edge);
-        l.text = std::string(l.role == core::BattleRole::Attacker ? "Attacker: " : "Defender: ") + side_text(s);
+        l.decided = roles_decided(state);
+        l.text = l.decided ? std::string(l.role == core::BattleRole::Attacker ? "Attacker: " : "Defender: ") + side_text(s)
+                           : std::string(l.role == core::BattleRole::Attacker ? "Attacker's edge" : "Defender's edge");
         out.push_back(std::move(l));
     }
     return out;
@@ -134,6 +143,9 @@ std::vector<RoleLabel> role_labels(const core::GameState& state) {
 std::optional<std::string> deployment_text(const core::GameState& state) {
     const std::optional<core::Side> attacker = core::attacker_side(state);
     if (!attacker) return std::nullopt;
+    if (!roles_decided(state)) {
+        return "Deployment: " + state.deployment_map->name + " (a roll-off decides who is the Attacker)";  // D-185
+    }
     const core::Side defender = core::opponent(*attacker);
     return "Deployment: " + state.deployment_map->name + " (Attacker: " + side_text(*attacker) + ", " +
            std::string(core::battlefield_edge_name(core::battlefield_edge_of(state, *attacker))) +

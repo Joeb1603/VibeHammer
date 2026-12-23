@@ -85,8 +85,8 @@ TEST(M106_PreBattle, TheButtonsLogAndPhaseBar) {
     const DecisionView view = make_decision_view(legal_actions(gs, Side::B));
     EXPECT_TRUE(view.templates.empty());
     ASSERT_EQ(view.buttons.size(), 2u);
-    EXPECT_EQ(action_label(gs, view.buttons[0]), "No scout move: Termagants (2)");
-    EXPECT_EQ(action_label(gs, view.buttons[1]), "Scout move: Termagants (2) (up to 6.00\")");
+    EXPECT_EQ(action_label(gs, view.buttons[0]), "No scout move: Termagants");
+    EXPECT_EQ(action_label(gs, view.buttons[1]), "Scout move: Termagants (up to 6.00\")");
     bool logged = false;
     for (const GameEvent& e : events) {
         if (std::holds_alternative<event::PreBattleStarted>(e)) {

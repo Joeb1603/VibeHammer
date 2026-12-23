@@ -173,7 +173,7 @@ TEST(M148_Text, ALeadershipTestItsMortalWoundsAndTheChoiceHaveWords) {
     EXPECT_EQ(mw_prompt->need, "D3: the number of mortal wounds");
     const auto rolled = roll(gs, {5});
     const std::string mw_line = format_event(the_one<event::RuleDiceRolled>(rolled));
-    EXPECT_NE(mw_line.find("Dark Pacts: 5 -> 3 mortal wound(s) on "), std::string::npos) << mw_line;
+    EXPECT_NE(mw_line.find("Dark Pacts: 5 -> 3 mortal wounds on "), std::string::npos) << mw_line;
     log.push_back(LogEntry{"mortal wounds", rolled});
     cards = dice_cards(gs, log, 2);
     const DiceCard* mw_card = card_titled(cards, "Rule's mortal wounds");

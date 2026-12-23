@@ -41,6 +41,11 @@ struct UnitStyle {
 // unit_style(...).display_name, or "unit N" for an unknown id.
 [[nodiscard]] std::string unit_display_name(const core::GameState& state, core::UnitId id);
 
+// D-185: the name a player reads in buttons, hints and messages: the board name (unit_display_name), with its side when
+// a unit of the other side has the same board name (a mirror match: "Intercessor Squad (Side B)"); units not yet set
+// up, in strategic reserves and embarked count too. "unit N" for an unknown id.
+[[nodiscard]] std::string unit_player_name(const core::GameState& state, core::UnitId id);
+
 // The tint, or side_rgb of side A for an unknown id (callers draw known units only).
 [[nodiscard]] Rgb unit_tint(const core::GameState& state, core::UnitId id);
 

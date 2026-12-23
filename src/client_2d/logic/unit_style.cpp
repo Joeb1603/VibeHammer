@@ -1,5 +1,6 @@
 #include "unit_style.hpp"
 
+#include <algorithm>
 #include <array>
 
 #include "core/state/deployment.hpp"
@@ -106,6 +107,25 @@ std::optional<UnitStyle> unit_style(const core::GameState& state, core::UnitId i
 std::string unit_display_name(const core::GameState& state, core::UnitId id) {
     const auto style = unit_style(state, id);
     return style ? style->display_name : "unit " + std::to_string(id.v);
+}
+
+std::string unit_player_name(const core::GameState& state, core::UnitId id) {
+    const core::Unit* u = state.find_unit(id);
+    if (u == nullptr) u = core::find_undeployed(state, id);
+    if (u == nullptr) u = core::find_in_reserves(state, id);
+    if (u == nullptr) u = core::find_unit_anywhere(state, id);
+    if (u == nullptr) return "unit " + std::to_string(id.v);
+    const std::string name = unit_display_name(state, id);
+    const auto clash = [&](const core::Unit& other) {
+        return other.side != u->side && unit_display_name(state, other.id) == name;
+    };
+    const bool mirrored =
+        std::any_of(state.units.begin(), state.units.end(), clash) ||
+        std::any_of(state.undeployed.begin(), state.undeployed.end(), clash) ||
+        std::any_of(state.reserves.begin(), state.reserves.end(), clash) ||
+        std::any_of(state.embarked.begin(), state.embarked.end(), [&](const core::EmbarkedUnit& e) { return clash(e.unit); });
+    if (!mirrored) return name;
+    return name + (u->side == core::Side::A ? " (Side A)" : " (Side B)");
 }
 
 Rgb unit_tint(const core::GameState& state, core::UnitId id) {

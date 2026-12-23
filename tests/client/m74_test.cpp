@@ -85,8 +85,8 @@ TEST(M74_Log, DeploymentEventsAndActionsReadAsTheyShould) {
     GameState gs = stock_battle(Side::B, core::DeploymentMode::Hand);  // A sets up first
     core::start_game(gs);
     const std::vector<GameAction> legal = core::legal_actions(gs, Side::A);
-    EXPECT_EQ(action_label(gs, legal.front()), "Set up Legionaries 1 (1) (auto-place)");
-    EXPECT_EQ(action_label(gs, core::action::CannotSetUp{UnitId{2}}), "Can't be set up: Chaos Lord 2 (2) (counts as destroyed)");
+    EXPECT_EQ(action_label(gs, legal.front()), "Set up Legionaries 1 (auto-place)");
+    EXPECT_EQ(action_label(gs, core::action::CannotSetUp{UnitId{2}}), "Can't be set up: Chaos Lord 2 (counts as destroyed)");
     // The decision view: one button per unit (its proposal), one DeployUnit editor per unit.
     const DecisionView view = make_decision_view(legal);
     EXPECT_EQ(view.buttons.size(), 5u);

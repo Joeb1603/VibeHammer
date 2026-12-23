@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -36,6 +37,12 @@
 namespace wh40k::client {
 
 namespace {
+
+// D-185: "1 wound", "3 wounds": a count and its noun, singular or plural.
+template <typename N>
+std::string counted(N n, std::string_view noun) {
+    return std::to_string(n) + " " + std::string(noun) + (n == 1 ? "" : "s");
+}
 
 // D-181 (item 17): an attack batch's button by its weapon, target and abilities: "Resolve Monstrous scything talons at
 // Intercessor Squad (Extra Attacks)"; "Resolve attack batch N" when the batch can't be read.
@@ -73,7 +80,10 @@ std::string unit_name(const core::GameState& state, core::UnitId id) {
     if (u == nullptr) u = core::find_undeployed(state, id);
     if (u == nullptr) u = core::find_in_reserves(state, id);  // M110 (D-112)
     if (u == nullptr) u = core::find_unit_anywhere(state, id);  // M111 (D-113): embarked within a TRANSPORT
-    return (u != nullptr ? unit_display_name(state, id) : std::string("Unit")) + " (" + std::to_string(id.v) + ")";
+    // D-185: the board's name alone ("Termagants 2"), without the unit id the board never shows; a name another unit of
+    // the other side also has (a mirror match) says its side (unit_player_name).
+    if (u == nullptr) return "Unit " + std::to_string(id.v);
+    return unit_player_name(state, id);
 }
 
 std::string units(const core::GameState& state, const std::vector<core::UnitId>& ids) {
@@ -514,7 +524,7 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     case core::SecondaryStep::WhenDrawn:
                         return x.card ? "Redraw " + *x.card + " (WHEN DRAWN)" : std::string("Keep the card drawn");
                     case core::SecondaryStep::Swap:
-                        return x.card ? "Spend 1CP: discard " + *x.card + " and draw a new card" : std::string("No swap");
+                        return x.card ? "Spend 1 CP: discard " + *x.card + " and draw a new card" : std::string("No swap");
                     case core::SecondaryStep::Achieve:
                         return x.card ? "Achieve " + *x.card + ": gain its VP and discard it"
                                       : std::string("Keep the card, without its VP");
@@ -718,8 +728,8 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
     }
     if (const auto* d = std::get_if<core::decision::Redeploy>(&state.pending->kind)) {
         // M150 (D-152): app 03.02.03, the Companion's step 9.
-        return core::record_name(state, d->record) + ": redeploy up to " + std::to_string(d->left) +
-               " more unit(s), one at a time: each is removed from the battlefield and deployed again with every " +
+        return core::record_name(state, d->record) + ": redeploy up to " + counted(d->left, "more unit") +
+               ", one at a time: each is removed from the battlefield and deployed again with every " +
                "normal rule (app 03.02.03)" +
                (d->reserves ? ", or set up in strategic reserves however many units are already there" : "") +
                "; or redeploy no more.";
@@ -781,7 +791,7 @@ std::optional<std::string> mission_hint(const core::GameState& state) {
                 s = d->card + "'s WHEN DRAWN lets you discard it and draw a new card instead. ";
                 break;
             case core::SecondaryStep::Swap:
-                s = "Once per battle, at the end of your Command phase, you can spend 1CP to discard one of your active "
+                s = "Once per battle, at the end of your Command phase, you can spend 1 CP to discard one of your active "
                     "secondary missions and draw a new one. ";
                 break;
             case core::SecondaryStep::Achieve:
@@ -790,7 +800,7 @@ std::optional<std::string> mission_hint(const core::GameState& state) {
                 break;
             case core::SecondaryStep::Discard:
                 s = "At the end of your turn you can discard any of your active secondary missions; discarding gains "
-                    "1CP once this turn. ";
+                    "1 CP once this turn. ";
                 break;
             case core::SecondaryStep::Draw:
                 break;
@@ -864,7 +874,20 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
                std::to_string(c->options) + " options" + rule;
     }
     if (const auto* t = std::get_if<core::decision::SelectRuleTargets>(&pending.kind)) {
-        return side + "select " + std::to_string(t->count) + " unit(s) for " + core::record_name(state, t->record) + rule;
+        return side + "select " + std::to_string(t->count) + (t->count == 1 ? " unit" : " units") + " for " +
+               core::record_name(state, t->record) + rule;
+    }
+    // D-185: discarding gains CP, so the headline says so ("for 1CP" read like a price).
+    if (const auto* r = std::get_if<core::decision::ResolveSecondary>(&pending.kind);
+        r != nullptr && r->step == core::SecondaryStep::Discard) {
+        return side + "discard any of your active secondary missions (the first discard this turn gains 1 CP), or stop" +
+               rule;
+    }
+    // D-185: a mission card's selection by the card's name, not its index ("mission card 2's selection (rule 0)").
+    if (const auto* c = std::get_if<core::decision::SelectCardItems>(&pending.kind);
+        c != nullptr && state.mission && c->card < state.mission->cards.size()) {
+        return side + "make " + possessive(state.mission->cards[c->card].name) + " selection" +
+               (c->unit ? " for " + unit_display_name(state, *c->unit) : std::string()) + rule;
     }
     return core::describe(state, pending);
 }

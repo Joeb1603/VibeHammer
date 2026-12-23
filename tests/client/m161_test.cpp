@@ -70,7 +70,7 @@ TEST(M161_Cards, EveryTestRecordOfM161IsWordedWithoutRawJson) {
     EXPECT_EQ(worded, names.size());
     // The forms' own words (a few of each).
     for (const std::string& words :
-         {"Lone Operative", "Scouts 6\"", "[PRECISION]", "[HAZARDOUS]", "[INDIRECT FIRE]", "ranged attacks", "Benefit of Cover", "not eligible to shoot", "by 2, rounding up", "Critical Wound", "Bargain", "Fire Overwatch", "remains under your control", "0CP", "more than 6\""}) {
+         {"Lone Operative", "Scouts 6\"", "[PRECISION]", "[HAZARDOUS]", "[INDIRECT FIRE]", "ranged attacks", "Benefit of Cover", "not eligible to shoot", "by 2, rounding up", "Critical Wound", "Bargain", "Fire Overwatch", "remains under your control", "0 CP", "more than 6\""}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
 }

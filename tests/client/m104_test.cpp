@@ -97,7 +97,7 @@ TEST(M104_DiceCards, AFeelNoPainRollHasItsFaceDownAndRolledCards) {
                                 std::to_string(gs.units[kMarines].id.v) + ": 5 2 -> 1 not lost");
         }
         if (std::holds_alternative<event::SavesResolved>(e)) {
-            EXPECT_TRUE(contains(line, "Feel No Pain rolled for 2 wound(s), 1 lost")) << line;
+            EXPECT_TRUE(contains(line, "Feel No Pain rolled for 2 wounds, 1 lost")) << line;
         }
     }
     EXPECT_TRUE(logged);

@@ -117,7 +117,7 @@ TEST(M97_Session, ExplosivesIsOfferedOnlyToASideThatPlaysIt) {
     // On the board it is a bar button (no unit to click for it), labelled with its cost.
     const BoardInteraction board(s.state(), s.legal_offered());
     EXPECT_TRUE(has(board.step_buttons(), explosives(marines)));
-    EXPECT_EQ(action_label(s.state(), explosives(marines)), "Explosives (1 CP): Intercessor Squad (1)");
+    EXPECT_EQ(action_label(s.state(), explosives(marines)), "Explosives (1 CP): Intercessor Squad");
 }
 
 TEST(M97_Session, TheEmptyStepSkipHoldsForASideThatDeclinesExplosives) {
@@ -160,7 +160,7 @@ TEST(M97_Picks, TheSelectionOffersEachEnemyUnitWithItsFirstLegalModel) {
     EXPECT_EQ(effect_headline(s.state()), "Explosives: pick the enemy unit (15.05)");
     EXPECT_NE(effect_hint(s.state()).find("six D6, each 4+"), std::string::npos);
     EXPECT_EQ(action_label(s.state(), choices[0].action),
-              "Model " + std::to_string(choices[0].model.v) + " at Termagants (2)");
+              "Model " + std::to_string(choices[0].model.v) + " at Termagants");
     // M98 (D-100, amending D-099 part 8): the board picks it too, with the same buttons in its bar (sidebar mode in M97).
     const BoardInteraction board(s.state(), s.legal_offered());
     EXPECT_TRUE(board.active());
@@ -187,7 +187,7 @@ TEST(M97_Picks, CrushingImpactsWindowAndSelectionNameTheModelsT) {
     EXPECT_EQ(reactions[0].unit, tyrant);
     EXPECT_EQ(reactions[0].action, crushing(tyrant));
     EXPECT_EQ(action_label(s.state(), reactions[0].action),
-              "Crushing Impact (1 CP): " + tyrant_name + " (" + std::to_string(tyrant.v) + ")");
+              "Crushing Impact (1 CP): " + tyrant_name);
     EXPECT_EQ(action_label(s.state(), action::DeclineStratagems{}), "No stratagem");
     ASSERT_TRUE(s.submit(reactions[0].action).ok());
     const std::vector<EffectChoice> choices = effect_choices(s.state());
@@ -196,8 +196,7 @@ TEST(M97_Picks, CrushingImpactsWindowAndSelectionNameTheModelsT) {
     EXPECT_EQ(choices[0].label, legion_name + " (model " + std::to_string(t.v) + ", T10: 10 dice)");
     EXPECT_EQ(effect_headline(s.state()), "Crushing Impact: pick the enemy unit (15.06)");
     EXPECT_EQ(action_label(s.state(), choices[0].action),
-              "Model " + std::to_string(t.v) + " (T10) at " + legion_name + " (" +
-                  std::to_string(s.state().units[mf::kLegionaries].id.v) + ")");
+              "Model " + std::to_string(t.v) + " (T10) at " + legion_name);
 }
 
 TEST(M97_Session, ASideThatDeclinesCrushingImpactHasItsWindowDeclinedByTheSession) {
@@ -237,7 +236,7 @@ TEST(M97_Texts, TheExplosivesCardsNameTheDiceAndTheirNeed) {
     EXPECT_EQ(prompt->dice.size(), 6u);
     EXPECT_EQ(prompt->purpose, "Intercessor Squad's Explosives at Termagants");
     EXPECT_EQ(prompt->need, "6 dice: each 4+ is 1 mortal wound on Termagants");
-    EXPECT_EQ(action_label(s.state(), s.legal().front()), "Roll: Explosives dice for Intercessor Squad (1)");
+    EXPECT_EQ(action_label(s.state(), s.legal().front()), "Roll: Explosives dice for Intercessor Squad");
     const std::size_t from = s.log().size();
     ASSERT_TRUE(s.submit(s.legal().front()).ok());
     const std::vector<DiceCard> cards = dice_cards(s.state(), s.log(), from);

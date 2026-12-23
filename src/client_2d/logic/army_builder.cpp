@@ -16,6 +16,7 @@
 #include "core/data/rules_inventory.hpp"
 #include "core/model/unit_ability.hpp"
 #include "datasheet_view.hpp"
+#include "pregame_notice.hpp"
 #include "roster_file.hpp"
 
 namespace wh40k::client {
@@ -26,10 +27,10 @@ RuleStatusView rule_status(const std::vector<core::InventoryRule>& rules, core::
                            const std::string& name) {
     for (const core::InventoryRule& r : rules) {
         if (r.key.kind == kind && r.key.id == id && r.key.name == name) {
-            return RuleStatusView{name, core::is_applied(r.status), r.reason};
+            return RuleStatusView{name, core::is_applied(r.status), rule_reason_words(r.reason)};  // D-185: in words
         }
     }
-    return RuleStatusView{name, false, "D-147: not in the rules inventory"};
+    return RuleStatusView{name, false, "not in the rules inventory"};
 }
 
 // D-079 / M116 (D-118): the unit limit's refusal (an Incursion army's as before).

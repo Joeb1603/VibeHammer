@@ -14,7 +14,7 @@ namespace wh40k::client {
 
 struct NoticeRule {
     std::string name;    // "Synapse", "Swarming Instincts (stratagem)"
-    std::string reason;  // rule-cited: "D-147: no record yet"
+    std::string reason;  // in words (rule_reason_words): "not in the game yet"
 };
 
 struct NoticeUnit {
@@ -36,5 +36,9 @@ struct PregameNotice {
 };
 
 [[nodiscard]] PregameNotice pregame_notice(const core::GameState& state);
+
+// D-185: a rules inventory reason (core's, rule-cited: "D-147: no record yet") in a player's words ("not in the game
+// yet"); a reason with no fixed wording loses its codes (plain_text_codes).
+[[nodiscard]] std::string rule_reason_words(const std::string& reason);
 
 }  // namespace wh40k::client

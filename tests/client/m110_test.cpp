@@ -85,11 +85,11 @@ TEST(M110_Decision, TheButtonsOfAUnitInReserves) {
     ASSERT_TRUE(at_round2_move_units(s.state()));
     const GameState& gs = s.state();
     EXPECT_EQ(action_label(gs, action::StartMove{kReserveMarines, MoveType::RemainStationary, std::nullopt}),
-              "Stay in strategic reserves: Intercessor Squad 2 (2)");
+              "Stay in strategic reserves: Intercessor Squad 2");
     const auto proposal = propose_set_up(gs, kReserveMarines);
     ASSERT_TRUE(proposal);
-    EXPECT_EQ(action_label(gs, *proposal), "Ingress move: Intercessor Squad 2 (2) (auto-place)");
-    EXPECT_EQ(action_label(gs, action::DeployUnit{kTerminators, {}}), "Ingress move: Chaos Terminator Squad 3 (3) (by hand)");
+    EXPECT_EQ(action_label(gs, *proposal), "Ingress move: Intercessor Squad 2 (auto-place)");
+    EXPECT_EQ(action_label(gs, action::DeployUnit{kTerminators, {}}), "Ingress move: Chaos Terminator Squad 3 (by hand)");
     // The board mode's step buttons hold the proposal and the "by hand" template (the editor opens on it).
     const BoardInteraction board(gs, legal_actions(gs, Side::A));
     const std::vector<GameAction> steps = board.step_buttons();
@@ -164,7 +164,7 @@ TEST(M110_Window, RapidIngressIsOfferedWithItsText) {
     EXPECT_TRUE(contains(picks.headline(), "Rapid Ingress"));
     EXPECT_TRUE(contains(picks.hint(), "Rapid Ingress: one of your units in strategic reserves arrives now"));
     EXPECT_EQ(action_label(s.state(), action::UseStratagem{Stratagem::RapidIngress, kReserveGants, std::nullopt}),
-              "Rapid Ingress (1 CP): Termagants 2 (5) arrive");
+              "Rapid Ingress (1 CP): Termagants 2 arrive");
 }
 
 TEST(M110_ArmyBuilder, TheStrategicReservesFlag) {

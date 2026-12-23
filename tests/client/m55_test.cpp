@@ -106,12 +106,12 @@ TEST(M55_UnitTint, DisplayNamesForTheStrikeScenario) {
     }
     EXPECT_EQ(unit_display_name(gs, UnitId{99}), "unit 99");
     EXPECT_FALSE(unit_style(gs, UnitId{99}));
-    // The action text uses the same name, with the id as before.
+    // The action text uses the same name (D-185: without the id).
     EXPECT_EQ(action_label(gs, wh40k::core::GameAction{wh40k::core::action::DeclareCharge{UnitId{5}}}),
-              "Declare charge: Termagants 2 (5)");
+              "Declare charge: Termagants 2");
     const GameState v1 = wh40k::test::load_v1_scenario();
     EXPECT_EQ(action_label(v1, wh40k::core::GameAction{wh40k::core::action::DeclareCharge{v1.units[1].id}}),
-              "Declare charge: Termagants (" + std::to_string(v1.units[1].id.v) + ")");
+              "Declare charge: Termagants");
 }
 
 TEST(M55_UnitTint, Deterministic) {

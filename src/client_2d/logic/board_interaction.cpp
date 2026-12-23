@@ -633,22 +633,47 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 }
                 // Models, not declarations: in a mixed loadout a model can fire several weapons (D-071).
                 std::size_t at = 0;
-                std::size_t own = 0;
+                // D-185: where the unit's other models fire (D-001, D-031: the whole unit shoots by default), as
+                // (weapon, target) with a count of models, in the order first met.
+                std::vector<std::pair<std::pair<std::string, core::UnitId>, std::size_t>> elsewhere;
                 for (const core::ModelId m : unit_models(state, plan.unit())) {
                     const std::vector<core::ShotDeclaration> ds = plan.declarations_for(m);
                     if (ds.empty()) continue;
-                    const bool chosen = std::any_of(ds.begin(), ds.end(), [&](const core::ShotDeclaration& d) {
-                        for (const ShotOption& o : plan.options()) {
-                            if (o.declaration == d) {
-                                return o.weapon == c.weapon && d.profile_index == c.profile_index && d.target == c.target;
-                            }
+                    // Every declaration of the model: a model without the chosen weapon fires each of its own
+                    // (ShotPlan::own_weapons), each possibly at another unit, and every one of them is named.
+                    bool chosen = false;
+                    std::vector<std::pair<std::string, core::UnitId>> mine;  // this model's other shots, once each
+                    for (const core::ShotDeclaration& d : ds) {
+                        const auto o = std::find_if(plan.options().begin(), plan.options().end(),
+                                                    [&](const ShotOption& x) { return x.declaration == d; });
+                        if (o == plan.options().end()) continue;
+                        if (o->weapon == c.weapon && d.profile_index == c.profile_index && d.target == c.target) {
+                            chosen = true;
+                            continue;
                         }
-                        return false;
-                    });
-                    (chosen ? at : own) += 1;
+                        const std::pair<std::string, core::UnitId> key{o->weapon, d.target};
+                        if (std::find(mine.begin(), mine.end(), key) == mine.end()) mine.push_back(key);
+                    }
+                    if (chosen) ++at;
+                    for (const auto& key : mine) {
+                        const auto it = std::find_if(elsewhere.begin(), elsewhere.end(),
+                                                     [&](const auto& e) { return e.first == key; });
+                        if (it == elsewhere.end()) {
+                            elsewhere.push_back({key, 1});
+                        } else {
+                            ++it->second;
+                        }
+                    }
                 }
                 label += ": " + std::to_string(at) + (at == 1 ? " model" : " models");
-                if (own > 0) label += " (+" + std::to_string(own) + " with their own weapons)";
+                // "(+2 with Havoc lascannon at Screamer-killer 7)": the target named, so no shot goes where the player
+                // didn't look.
+                std::string rest;
+                for (const auto& [key, n] : elsewhere) {
+                    rest += (rest.empty() ? "" : "; ") + std::string("+") + std::to_string(n) + " with " + key.first +
+                            " at " + (key.second == unit ? std::string("the same unit") : unit_player_name(state, key.second));
+                }
+                if (!rest.empty()) label += " (" + rest + ")";
                 MenuEntry entry{label, shoot};
                 entry.target = unit;  // D-160: the target whose expected outcome the client adds
                 describe(state, shoot, entry, &c);
