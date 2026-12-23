@@ -65,6 +65,17 @@ struct MissionPanelView {
 // cards is shown too).
 [[nodiscard]] std::optional<MissionPanelView> mission_panel_view(const core::GameState& state);
 
+// Look A (D-187): what each active card would score were the turn in progress to end with the battlefield as it is now
+// (core's read-only forecast, D-136: the scorings after this turn, scorings_after_turn), so the Mission panel can say
+// "+3 VP now" beside a card. One entry per active card of either side, in Mission::cards order; empty before the first
+// battle round, after the battle, or without cards.
+struct CardForecast {
+    std::size_t card = 0;  // index into Mission::cards
+    int vp = 0;
+    friend bool operator==(const CardForecast&, const CardForecast&) = default;
+};
+[[nodiscard]] std::vector<CardForecast> card_forecasts(const core::GameState& state);
+
 // An operation marker or a tag drawn on the board: on an objective or a terrain area (at its middle), or on a unit
 // (at its models' middle). `text` is the label: "2 markers", "consecrated" (a tag's name with spaces for underscores).
 struct MissionMark {

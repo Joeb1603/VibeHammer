@@ -6,6 +6,8 @@
 #include "card_text.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
+#include "core/engine/engine.hpp"
+#include "core/rules/scoring_forecast.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/state/battlefield_roles.hpp"
@@ -166,6 +168,26 @@ std::optional<MissionPanelView> mission_panel_view(const core::GameState& state)
     }
     if (m.vp_caps.fixed_card) v.caps.push_back("Each Fixed secondary card: up to " + std::to_string(*m.vp_caps.fixed_card) + " VP");
     return v;
+}
+
+std::vector<CardForecast> card_forecasts(const core::GameState& state) {
+    std::vector<CardForecast> out;
+    if (!state.mission || state.mission->cards.empty() || state.result) return out;
+    const int round = state.flow.battle_round;
+    if (round < 1 || round > state.battle_rounds) return out;
+    const std::vector<core::ScoringPoint> points = core::scorings_after_turn(state, core::turn_side(state), round);
+    if (points.empty()) return out;
+    // One scratch copy: each card is forecast alone, with every other card set aside (forecast_vp sums active cards).
+    core::GameState scratch = state;
+    std::vector<core::ScoringCard>& cards = scratch.mission->cards;
+    for (core::ScoringCard& c : cards) c.active = false;
+    for (std::size_t i = 0; i < cards.size(); ++i) {
+        if (!state.mission->cards[i].active) continue;
+        cards[i].active = true;
+        out.push_back(CardForecast{i, core::forecast_vp(scratch, cards[i].side, points)});
+        cards[i].active = false;
+    }
+    return out;
 }
 
 std::vector<MissionMark> mission_marks(const core::GameState& state) {

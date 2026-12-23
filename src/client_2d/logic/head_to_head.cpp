@@ -1,0 +1,59 @@
+#include "head_to_head.hpp"
+
+#include <cstdio>
+
+namespace wh40k::client {
+
+namespace {
+
+std::string one_decimal(double v) {
+    char text[32];
+    std::snprintf(text, sizeof(text), "%.1f", v);
+    return text;
+}
+
+std::string kill(const Exchange& e) {
+    if (!e.possible) return "nothing in reach";
+    std::string text = one_decimal(e.models_destroyed) + " of " + std::to_string(e.target_models);
+    if (e.target_wounds > e.target_models) text += " (" + one_decimal(e.damage) + " wounds)";
+    return text;
+}
+
+// "they kill 1.0 of 5 back", or "they can't hit back".
+std::string back(const std::string& who, const Exchange& e) {
+    return e.possible ? who + " kill " + kill(e) + " back" : who + " can't hit back";
+}
+
+// The net value of a trade for your unit: what they lose less what you lose.
+double net(const Exchange& gain, const Exchange& loss) {
+    return (gain.possible ? gain.value : 0.0) - (loss.possible ? loss.value : 0.0);
+}
+
+constexpr double kTie = 0.5;  // within half a point (or half a percent): no trade is said to be better
+
+}  // namespace
+
+std::string head_to_head_verdict(const HeadToHead& h) {
+    const bool any = h.you_shoot.possible || h.they_shoot.possible || h.you_charge.possible || h.they_charge.possible;
+    if (!any) return "Neither can hurt the other from here";
+    const double shoot = net(h.you_shoot, h.they_shoot);
+    const double charge = net(h.you_charge, h.they_hit_back);
+    const bool can_shoot = h.you_shoot.possible;
+    const bool can_charge = h.you_charge.possible;
+    if ((!can_shoot || shoot <= kTie) && (!can_charge || charge <= kTie)) {
+        return "Keep your distance: they come out ahead in every trade";
+    }
+    if (can_charge && (!can_shoot || charge > shoot + kTie)) return "Charge them: you come out ahead in melee";
+    if (can_charge && charge > kTie) return "Shoot them first; a charge pays too";
+    return "Shoot them, don't charge";
+}
+
+std::vector<std::string> head_to_head_lines(const HeadToHead& h) {
+    std::vector<std::string> out;
+    out.push_back("Shooting: you kill " + kill(h.you_shoot) + "; they kill " + kill(h.they_shoot));
+    out.push_back("You charge: you kill " + kill(h.you_charge) + "; " + back("they", h.they_hit_back));
+    out.push_back("They charge: they kill " + kill(h.they_charge) + "; " + back("you", h.you_hit_back));
+    return out;
+}
+
+}  // namespace wh40k::client

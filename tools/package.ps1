@@ -44,6 +44,7 @@ Copy-Item "$root\data\layouts\*.json" "$stage\data\layouts"         # M130-M132:
 Copy-Item "$root\data\factions.json" "$stage\data"
 Copy-Item -Recurse "$root\data\rules" "$stage\data"       # D-183: the army rules' records (D-148)
 Copy-Item -Recurse "$root\data\summaries" "$stage\data"   # D-181: the one-sentence summaries shown on hover
+Copy-Item -Recurse "$root\data\fonts" "$stage\data"       # D-187: the client's fonts (SIL OFL 1.1, licences inside)
 Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
 # The test-only scenarios, missions, layouts, lists and stand-in datasheets some replays start from (our own fixtures,
 # no GW text), so every example replay loads in the replay viewer.

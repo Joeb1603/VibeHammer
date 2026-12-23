@@ -173,6 +173,15 @@ bool primary_key(bool keys) {
 bool begin_bar(const std::string& widest) {
     const float avail = ImGui::GetContentRegionAvail().x;
     const float label = ImGui::CalcTextSize(widest.c_str()).x + ImGui::GetStyle().FramePadding.x * 6.0f;
+    // Look A (D-187): in the narrow action panel the buttons go under the decision (one column: the next column is the
+    // next row), side by side only where the panel is wide.
+    if (avail < ImGui::GetFontSize() * 36.0f) {
+        if (!ImGui::BeginTable("##bar", 1)) return false;
+        ImGui::TableSetupColumn("decision", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        return true;
+    }
     const float right = std::clamp(label, avail * 0.3f, avail * 0.5f);
     if (!ImGui::BeginTable("##bar", 2, ImGuiTableFlags_BordersInnerV)) return false;
     ImGui::TableSetupColumn("decision", ImGuiTableColumnFlags_WidthStretch);
@@ -731,8 +740,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     const core::Unit* u = reserve != nullptr ? reserve : core::find_undeployed(gs, plan.unit());
     const std::string what = "Placing " + name + " (unit " + std::to_string(plan.unit().v) + ")" +
                              (u != nullptr ? ": " + models_and_points_text(*u) : std::string()) + ".";
-    ImGui::TextUnformatted(what.c_str());
-    ImGui::SameLine();
+    ImGui::TextWrapped("%s", what.c_str());  // look A (D-187): the verdict under it, in the narrow panel
     // Every reason, on hover (the first is under the verdict and on the board).
     const auto all_reasons = [&] {
         if (problems.size() < 2 || !ImGui::IsItemHovered()) return;

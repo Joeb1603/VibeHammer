@@ -22,7 +22,8 @@ add_executable(wh40k_client_2d
     mission_panel.cpp
     overlays.cpp
     reroll_popup.cpp
-    start_screen.cpp)
+    start_screen.cpp
+    theme.cpp)
 
 target_link_libraries(wh40k_client_2d PRIVATE wh40k_ai wh40k_client_logic imgui_rlimgui raylib)
 # The viewer loads data/scenarios and tests/replays from the source tree.

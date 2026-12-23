@@ -40,13 +40,13 @@ struct DicePace {
     bool wait_for_continue = false;
 };
 
-// D-181 (item 4): where the roll box is: beside the board (the board's rectangle on screen, set each frame), or where
-// the player dragged it.
+// D-181 (item 4): where the roll box is: in the action panel (Look A, D-187), else beside the board (the board's
+// rectangle on screen, set each frame).
 struct CardPlacement {
     Rectangle board{0.0f, 0.0f, 0.0f, 0.0f};
-    std::optional<ImVec2> moved;  // set once the player drags the box; kept until this run of cards ends
-    ImVec2 placed{0.0f, 0.0f};    // where it was put this frame
-    bool dragging = false;        // the left button went down on the box (not on one of its items) and is held
+    // Look A (D-187): the action panel's rectangle on screen this frame; when set, every card fills it (no drag: Joe's
+    // decision of 2026-12-22), else the box goes beside the board (D-181 item 4).
+    Rectangle panel{0.0f, 0.0f, 0.0f, 0.0f};
     // D-181 section 10: the one-sentence summary of a name the card shows (a rule, ability, keyword or stratagem),
     // empty when there is none; unset: no hover summaries.
     std::function<std::string(std::string_view)> hover;
@@ -60,6 +60,7 @@ public:
     void push(std::vector<DiceCard> cards);
     // D-181 (item 4): the board's rectangle on screen this frame (the box goes beside it).
     void set_board(Rectangle board) { placement_.board = board; }
+    void set_panel(Rectangle panel) { placement_.panel = panel; }
     // D-181 section 10: where hover summaries come from.
     void set_hover(std::function<std::string(std::string_view)> hover) { placement_.hover = std::move(hover); }
     void clear();

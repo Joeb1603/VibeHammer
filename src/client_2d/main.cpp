@@ -85,13 +85,9 @@ int main(int argc, char** argv) {
     const int monitor = GetCurrentMonitor();
     const float dpi = GetWindowScaleDPI().y;
     const float by_height = static_cast<float>(GetMonitorHeight(monitor)) / 1080.0f;
-    // A crisp UI font where the system has one; ImGui 1.92 rasterises it at whatever size is used.
-    const fs::path ui_font = "C:/Windows/Fonts/segoeui.ttf";
-    std::error_code font_error;
-    if (fs::exists(ui_font, font_error)) {
-        ImGuiIO& io = ImGui::GetIO();
-        io.FontDefault = io.Fonts->AddFontFromFileTTF(ui_font.string().c_str(), kFontSize);
-    }
+    // Look A (D-187): the theme and its fonts (data/fonts/; ImGui's own font where they are missing).
+    theme::apply_style(ImGui::GetStyle());
+    theme::load_fonts(kRepoRoot, kFontSize);
 
     if (options.layout_editor) {
         // M129 (D-131): the terrain editor, its own loop.

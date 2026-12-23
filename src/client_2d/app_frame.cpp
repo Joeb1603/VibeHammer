@@ -16,13 +16,13 @@ void App::frame() {
     }
     apply_scale();
     if (mode_ == Mode::Menu) {
-        ClearBackground(Color{18, 20, 24, 255});
+        ClearBackground(Color{theme::kBgRgb.r, theme::kBgRgb.g, theme::kBgRgb.b, 255});
         draw_menu();
         save_settings_if_changed();
         return;
     }
     if (mode_ == Mode::Builder) {  // M75
-        ClearBackground(Color{18, 20, 24, 255});
+        ClearBackground(Color{theme::kBgRgb.r, theme::kBgRgb.g, theme::kBgRgb.b, 255});
         draw_builder();
         save_settings_if_changed();
         return;
@@ -34,7 +34,7 @@ void App::frame() {
     watch_round();  // D-181 (item 9)
     watch_phase();  // D-181 (item 5)
     bot_tick();  // M39 (D-054)
-    ClearBackground(Color{24, 26, 30, 255});
+    ClearBackground(Color{theme::kBgRgb.r, theme::kBgRgb.g, theme::kBgRgb.b, 255});
     if (!has_view()) {
         // No game and no replay (e.g. the scenario could not be loaded): show why, and the panel can
         // still load a save or a replay.
@@ -340,9 +340,18 @@ ShownCard App::shown_card() const {
 }
 
 Rectangle App::board_area() const {
-    const float top = bar_height_ + action_height_;
-    return Rectangle{0.0f, top, static_cast<float>(GetScreenWidth()) - panel_width(),
-                     static_cast<float>(GetScreenHeight()) - top};
+    // Look A (D-187): between the left column and the action panel, under the top bar.
+    const float top = bar_height_;
+    const float right = has_view() ? right_width() : 0.0f;
+    return Rectangle{panel_width(), top, std::max(1.0f, static_cast<float>(GetScreenWidth()) - panel_width() - right),
+                     std::max(1.0f, static_cast<float>(GetScreenHeight()) - top)};
+}
+
+Rectangle App::action_area() const {
+    // Look A (D-187): the action panel, the right column under the top bar; the dice cards fill it.
+    const float top = bar_height_;
+    return Rectangle{static_cast<float>(GetScreenWidth()) - right_width(), top, right_width(),
+                     std::max(1.0f, static_cast<float>(GetScreenHeight()) - top)};
 }
 
 PositionOverrides App::drag_overrides() const {

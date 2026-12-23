@@ -163,3 +163,30 @@ TEST(D181_EmptySteps, NoHitsMeansNoWoundOrSaveCard) {
     ASSERT_NE(hit, nullptr);
     EXPECT_EQ(hit->result, "0 hits, so there is nothing to wound or save");
 }
+
+// Look A (D-187): the wound roll's card carries 05.02's table with the row for its S and T lit; the other cards don't.
+TEST(D187_WoundTable, OnTheWoundCardOnlyWithItsRowLit) {
+    GameState gs = mf::at_side_a_shooting();
+    ScriptedDice dice{4, 4, 4, 4, 6, 6, 6, 6, 1, 1, 1, 1};
+    const action::Shoot shoot{gs.units[mf::kHavocs].id, ShootingType::Normal, lascannons_at(gs, mf::kTyrant)};
+    const std::vector<LogEntry> log{LogEntry{"Shoot", apply_action(gs, Side::A, shoot, dice)}};
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
+
+    const DiceCard* wound = find_card(cards, "Wound rolls");
+    ASSERT_NE(wound, nullptr);
+    ASSERT_TRUE(wound->matchup);
+    ASSERT_EQ(wound->matchup->wound_table.size(), 5u);
+    const auto lit = std::count_if(wound->matchup->wound_table.begin(), wound->matchup->wound_table.end(),
+                                   [](const WoundTableRow& r) { return r.applies; });
+    EXPECT_EQ(lit, 1);
+    const std::string need = wound->need.substr(5, wound->need.find('+') - 5);  // "Need 3+ to wound"
+    for (const WoundTableRow& r : wound->matchup->wound_table) {
+        if (r.applies) EXPECT_EQ(std::to_string(r.need), need) << r.when << " / " << wound->need;
+    }
+    for (const char* title : {"Hit rolls", "Save rolls"}) {
+        const DiceCard* other = find_card(cards, title);
+        ASSERT_NE(other, nullptr) << title;
+        ASSERT_TRUE(other->matchup) << title;
+        EXPECT_TRUE(other->matchup->wound_table.empty()) << title;
+    }
+}
