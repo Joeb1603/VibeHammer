@@ -61,6 +61,9 @@ namespace wh40k::core {
 [[nodiscard]] bool action_bars_shooting(const Unit& unit);
 // M174b (D-189, AC1): and no record lets the unit shoot after starting an action.
 [[nodiscard]] bool action_bars_shooting(const GameState& state, const Unit& unit);
+// 01.07: a battle-shocked unit's action "cannot be completed" (FAQ Q16: it stops performing it). M174b (D-189, AC1): not
+// for a unit a record lets start an action while battle-shocked (FAQ Q17: it can also continue doing it).
+[[nodiscard]] bool battle_shock_ends_action(const GameState& state, const Unit& unit);
 // 16.01: "... it is not eligible to declare a charge".
 [[nodiscard]] bool action_bars_charge(const Unit& unit);
 

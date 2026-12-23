@@ -490,11 +490,14 @@ std::vector<int> hazardous_weapon_modifiers(const GameState& state, std::span<co
         const WeaponProfile& profile = selected_profile(state, sel);
         const Unit* unit = find_unit_of_model(state, sel.attacker);
         const Model* model = unit != nullptr ? find_model(*unit, sel.attacker) : nullptr;
-        if (model == nullptr || !weapon_abilities(state, *unit, *model, profile).has<ability::Hazardous>()) continue;
+        // As hazardous_weapons_selected counts them (a model not found: the profile's own, unmodified).
+        const bool hazardous = model != nullptr ? weapon_abilities(state, *unit, *model, profile).has<ability::Hazardous>()
+                                                : profile.has<ability::Hazardous>();
+        if (!hazardous) continue;
         const std::pair<std::uint32_t, std::size_t> key{sel.attacker.v, sel.weapon_index};
         if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
         seen.push_back(key);
-        out.push_back(record_hazard_modifier(state, *unit, *model, profile));
+        out.push_back(model != nullptr ? record_hazard_modifier(state, *unit, *model, profile) : 0);
         any = any || out.back() != 0;
     }
     if (!any) out.clear();
@@ -506,11 +509,13 @@ int hazardous_weapons_selected(const GameState& state, std::span<const WeaponSel
     for (const WeaponSelection& sel : selections) {
         const WeaponProfile& profile = selected_profile(state, sel);
         bool hazardous = profile.has<ability::Hazardous>();
-        if (!hazardous && records_in_play(state)) {
+        if (records_in_play(state)) {
             // M161 (D-167, G2): a record's [HAZARDOUS] (Daemonic Ordnance, Discordant Disruption) counts as the profile's.
+            // M174b (D-189, WA1): and a record's "Do not have [Hazardous]" takes the profile's own away (as
+            // hazardous_weapon_modifiers reads it, so its modifiers stay one per roll).
             const Unit* unit = find_unit_of_model(state, sel.attacker);
             const Model* model = unit != nullptr ? find_model(*unit, sel.attacker) : nullptr;
-            hazardous = model != nullptr && weapon_abilities(state, *unit, *model, profile).has<ability::Hazardous>();
+            if (model != nullptr) hazardous = weapon_abilities(state, *unit, *model, profile).has<ability::Hazardous>();
         }
         if (!hazardous) continue;
         const std::pair<std::uint32_t, std::size_t> key{sel.attacker.v, sel.weapon_index};

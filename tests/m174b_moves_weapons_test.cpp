@@ -882,6 +882,11 @@ TEST(D189_Actions, EngagedBattleShockedAdvancedOrFallenBackUnitsStartActionsByTh
         l.turn_flags.fell_back = true;
         EXPECT_EQ(start_action_eligibility_problem(b.gs, l).has_value(), rule != "d189_flexible");
         l.turn_flags.fell_back = false;
+        // 01.07 ends a battle-shocked unit's action, except where it can start one so (FAQ Q17).
+        l.battle_shocked = true;
+        EXPECT_EQ(battle_shock_ends_action(b.gs, l), rule != "d189_mainstay");
+        l.battle_shocked = false;
+        EXPECT_FALSE(battle_shock_ends_action(b.gs, l));
         // Having started an action this turn bars shooting (16.01), except by Tactical Mainstay.
         l.turn_flags.started_action = true;
         EXPECT_EQ(action_bars_shooting(b.gs, l), rule != "d189_mainstay");

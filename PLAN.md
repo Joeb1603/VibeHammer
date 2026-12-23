@@ -1173,17 +1173,34 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    - Acceptance: each form read strictly and refused when malformed with its reason (`D189_Records`), each played on
      test-only records (`D189_*`); every new record form worded by the client (`M169_Cards`); the identity sets
      unchanged against the pre-M174b binary (latest `main`); the full `ctest`.
-   - Results: RESULTS_PENDING
+   - Results: the forms of MV1-MV5, TP1-TP2, AC1, AT1, WA1-WA5, RR1 and ST1-ST2 (D-189) on 36 test-only records; 37
+     `D189_*` tests; WA5 needs no new form (D-169's Critical Wound on a successful roll). Two older tests follow the
+     forms: `D148_Reader`'s refused grant is [TORRENT] now that [BLAST] is grantable, and D-167's refusal of an empty
+     `"ineligible"` keeps its words with M174b's two after them. Found by the tests on the way: a block reader must not
+     take its effect's first block for its own (a doctrine's definition reached `record_no_stratagems`), a rule's surge
+     options merge `"instead"`, and an embarked unit's rule use is validated as it is offered. The code review's fixes:
+     [HAZARDOUS] counted and modified through the same query (a removed one makes no roll), and a unit a rule lets start
+     an action while battle-shocked keeps it when battle-shocked (the app's FAQ Q17); its three other findings are
+     recorded for M179, M180 and M182 (D-189 sections 2 and 3). No shipped record changes, so the coverage reports
+     regenerate unchanged (10,671 rules: 733 by the engine, 1,684 by records, 8,007 not applied, 195 not in play). The
+     identity sets on the code after the review: the thirteen runs at 40 games and the matrix at 75 (army rules off)
+     identical, line for line, to the pre-M174b binary on `main` (59d3f42; `main`'s two later commits change only the
+     client's start screen; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included
+     (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13): 4,376 of 4,376 (106 disabled
+     regeneration and seed-search tests not run).
 5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch.
 8. **M178: the shared datasheet abilities and army rules** (high).
-9. **M179: the chapters' datasheet abilities** (high).
-10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2).
+9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
+   records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
+10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
+    `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
-    the bot's answers to the new decisions, and the chooser's budget (ruling 6).
+    the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
+    `roster_bodyguards` (D-189 section 3).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the
