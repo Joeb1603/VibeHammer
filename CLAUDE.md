@@ -530,8 +530,9 @@ so every game plays as before; saves and replays keep format 8. M156b (the secon
 objective play in mission-pack games behind four `MoveWeights` keys, each measured alone against the current bot: a
 card's selection by forecast (`card_picks`, `normal/card_picks.hpp`), the cards that count units by where they stand in
 the move score (`card_positions`, `CardPositions`), the VP an area denies in the area sets (`hold_denial`) and a shooting
-unit charging only when the charge pays more (`shooter_charge`), the first two on (+13 of 400, +3.6 VP a game) and the
-last two off (no measured gain); tests pin the older bot with
+unit charging only when the charge pays more (`shooter_charge`), the first two on (+13 of 400, +3.6 VP a game), the
+last two on since M156c by the user's standard (D-186: a bot change is judged by how the bot plays, the arena only a
+guard against clearly weaker or slower, replacing D-092's keep rule); tests pin the older bot with
 `wh40k::test::without_d182`. The whole-codebase review's fixes (D-183): write a file the player keeps through
 `write_text_file` (`core/data/text_file.hpp`), look a datasheet up in a catalogue with `offered_at` / `offered_by_path`
 (a frozen path is the file it was copied from), and use `point_around` for a point round a centre, never the standard

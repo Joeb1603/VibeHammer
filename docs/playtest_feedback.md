@@ -118,9 +118,66 @@ are the clarity batch (D-181); item 16 is the bot's and has its own thread.
 15. [x] Why a unit can't shoot or be targeted, on hover (section 15; the Plunder part was a misunderstanding).
 16. [x] The bot: objectives, the beacon card and idle units, each change beating the current bot first (M156b,
     D-182: card selections and the cards that score where a unit stands kept on; the VP an area denies and shooting
-    units' charges measured no gain and left off; which unit holds an area is open).
+    units' charges measured no gain and left off; which unit holds an area is open). Since M156c (D-186) the
+    VP an area denies and shooting units' charges are on too, by the user's standard of 2026-12-22.
 17. [x] Attack batch buttons named after their weapons (section 17).
 18. [x] Random attack rolls in plain words (section 18).
 19. [x] Make turning models easier to find (section 19).
 20. [x] Mark the battlefield's centre, and its circles when a card counts them (section 20).
 21. [x] Pass or fail in big text, waiting for OK (section 21).
+
+# Third playtest (2026-12-22)
+
+The user's play of `main` at 8fa7946 (a custom battle on the mission pack at Incursion, army rules on): the Chaos Space
+Marines bot (Side A, Defender, Vital Link, 960 points) against the user's Tyranids (Side B, Destroyer's Wrath, 1,030
+points). The Tyranids won 62-29. The bot destroyed four Tyranid units and lost one, but lost on objectives: Destroyer's
+Wrath gave the user 4 + 6 VP in every round from 2 to 5, 40 of their 62. The replay is
+`/mnt/project-files/replays/exported_replay_gg.json` (format 8, 1,121 steps; step numbers below index its `"steps"`).
+
+**The bot** (read from the replay, the bot's reasons printed at each of its decisions):
+
+1. [ ] The south was left to the user. Legionaries 4 advanced onto South centre in battle round 1 (step 38) but were
+   caught by the Genestealers and went back to the Defender's home; from the user's round 1 turn the Tyranids held South
+   centre and South expansion to the end, and with them Destroyer's Wrath's "more objectives than you" row (6 VP a
+   round). Every other unit went north or to the centre.
+2. [ ] Units left the home objective to join an attack. In round 4 the Legionaries 4 (step 803) and the Havocs (step
+   815) advanced off the Defender's home "on Hive Tyrant 5" with the rest of their group; the home was lost at step 823
+   and never held again, and the Legionaries reached North expansion only in round 5, after the bot's own Command phase
+   scoring, so Vital Link scored nothing that round. With D-182's `hold_denial` and `shooter_charge` on (D-186) the bot
+   still makes both moves: a unit in an attack group is not offered to the area sets.
+3. [ ] The Chaos Terminators (370 points, the bot's best unit) stayed locked with the Tyrannofex from the user's round 3
+   charge to the end, wounding on 6s, and chose Remain Stationary in rounds 4 and 5 (steps 802 and 1005) rather than
+   falling back towards an objective. A judgement call, worth a look.
+4. [ ] First turn shooting split weakly: the Terminators fired four combi-bolters at the Hive Tyrant and four at a
+   Screamer-killer (step 94, 0.07 models expected). Minor.
+5. Done well: the round 3 charge into the Genestealers (declared at step 590, the move at step 592) ended 2.4" from the Hive Tyrant, so the Tyrant
+   couldn't fight.
+
+**The user's requests for the bot:**
+
+6. [ ] Plan ahead to spoil the opponent's mission (for example, go into their territory when their card scores for
+   keeping it empty), without throwing units away for it. Today the bot reads the opponent's cards only at the scorings
+   after this turn and the next, so an end-of-battle row counts only in the last turn or so.
+7. [ ] Notice a set building up, such as the opponent holding every central objective. Today each objective is valued
+   with the others as they stand (`objective_values`), so the last missing objective of a set is valued but a set two
+   or more short is worth nothing.
+8. [x] Judge the bot by whether it visibly plays better and is better to play against, not only by wins (D-186).
+
+Items 1, 2, 6 and 7 are the next bot pull request (after M156c). Whether to keep this replay in the repo: as a bot check
+it is worth keeping once that pull request adds a test that reads one of its decisions (the round 4 move off the home,
+step 803); as a plain replay regression it adds nothing the existing mission-pack replays don't (583 KB).
+
+**The client** (one line each, with where it is handled):
+
+9. [ ] The attack line is missing on the hit roll: "Fix UI, UX and playability issues".
+10. [ ] 6s are highlighted when they do nothing: "Fix UI, UX and playability issues".
+11. [ ] A re-roll animates every die, not only the re-rolled ones: "Fix UI, UX and playability issues".
+12. [ ] A unit with nobody to fight looks ready to fight: "Fix UI, UX and playability issues".
+13. [ ] Objective names drawn over the wrong area: "Build the sleeker game UI".
+14. [ ] The charge target picker is confusing: "Build the sleeker game UI".
+15. [ ] Highlight the unit the enemy selects: "Build the sleeker game UI".
+16. [ ] Both datasheets in the dice panel: "Build the sleeker game UI".
+17. [ ] The Strength against Toughness table: "Build the sleeker game UI".
+18. [ ] An "in combat" marker: "Build the sleeker game UI".
+19. [ ] The unit comparison: "Build the sleeker game UI".
+20. [ ] A Fast mode: on the roadmap.
