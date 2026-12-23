@@ -107,7 +107,7 @@ BuilderRequest ArmyBuilderScreen::draw(ArmyBuilder& b, AppSettings& s, const std
         // M133 (D-135): the mission pack's sequence.
         ImGui::TextDisabled("%s: up to %d points a side on the mission pack: roll-offs for the roles and the first "
                             "turn, set up by hand, primary and secondary missions, %d battle rounds, the most VP wins "
-                            "(D-128).",
+                            ".",
                             std::string(core::battle_size_name(b.battle_size())).c_str(),
                             core::battle_size_points(b.battle_size()), core::kCustomBattleRounds);
     } else {
@@ -116,9 +116,9 @@ BuilderRequest ArmyBuilderScreen::draw(ArmyBuilder& b, AppSettings& s, const std
                             std::string(core::battle_size_name(b.battle_size())).c_str(),
                             core::battle_size_points(b.battle_size()), core::kCustomBattleRounds,
                             b.mission() != nullptr
-                                ? "the objective mission: VP for objectives and kills, then points destroyed (D-084)"
-                                : "decided on points destroyed (D-076)",
-                            b.terrain() != nullptr ? "; fought over terrain: ruins, barricades and craters (D-087)" : "");
+                                ? "the objective mission: VP for objectives and kills, then points destroyed"
+                                : "decided on points destroyed",
+                            b.terrain() != nullptr ? "; fought over terrain: ruins, barricades and craters" : "");
     }
 
     // The three columns over everything but the battle options at the bottom (M133: four rows with the mission's).
@@ -205,7 +205,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     ImGui::SameLine();
     if (over) {
         ImGui::TextColored(kErrorColour, "%s", bar);
-        ImGui::SetItemTooltip("Over the %s limit of %d points (25.03).",
+        ImGui::SetItemTooltip("Over the %s limit of %d points.",
                               std::string(core::battle_size_name(b.battle_size())).c_str(), limit);
     } else {
         ImGui::TextUnformatted(bar);
@@ -245,10 +245,10 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
             }
             ImGui::TableNextColumn();
             ImGui::TextDisabled("%d", b.models(side, i));
-            ImGui::SetItemTooltip("models");
+            ImGui::SetItemTooltip("Models");
             ImGui::TableNextColumn();
             ImGui::Text("%d", b.unit_points(side, i));
-            ImGui::SetItemTooltip("points (D-079)");
+            ImGui::SetItemTooltip("Points");
             ImGui::TableNextColumn();
             if (ImGui::SmallButton("Edit")) action = std::pair{0, i};
             ImGui::SameLine();
@@ -298,7 +298,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         if (ImGui::BeginItemTooltip()) {
             ImGui::PushTextWrapPos(em * 34.0f);
             ImGui::TextUnformatted("BSData marks these category limits unknown: their cap depends on the army's other "
-                                   "units (D-139), so the engine can't check them. The list can still be played.");
+                                   "units, so the engine can't check them. The list can still be played.");
             for (const BuilderProblem& p : unverified) {
                 ImGui::Bullet();
                 ImGui::TextWrapped("%s", ((p.unit ? unit_label(b, side, *p.unit) + ": " : std::string()) +
@@ -317,9 +317,9 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         ImGui::PopTextWrapPos();
         if (ImGui::BeginItemTooltip()) {
             ImGui::PushTextWrapPos(em * 34.0f);
-            ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken (D-071); the "
+            ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken; the "
                                    "rules below have no record yet, so a battle with army rules on lists them in its "
-                                   "pre-game notice and on the datasheets but doesn't apply them (D-147, D-148).");
+                                   "pre-game notice and on the datasheets but doesn't apply them.");
             ImGui::Text("%d rules applied (by the engine or a record).", c.applied);
             const auto section = [](const char* title, const std::vector<std::string>& items) {
                 if (items.empty()) return;
@@ -470,7 +470,7 @@ void ArmyBuilderScreen::draw_import_report(ArmyBuilder& b, Side side) {
     }
     if (ImGui::BeginItemTooltip()) {
         ImGui::PushTextWrapPos(em * 40.0f);
-        ImGui::Text("%s (%s), matched by BSData ids (D-143).", r->file.c_str(),
+        ImGui::Text("%s (%s), matched by BSData ids.", r->file.c_str(),
                     std::string(core::roster_format_name(r->format)).c_str());
         if (points_differ) {
             ImGui::Text("The export counts %d pts, the engine %d.", *r->export_points, b.points(side));
@@ -488,15 +488,25 @@ void ArmyBuilderScreen::draw_import_report(ArmyBuilder& b, Side side) {
 void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
     const float em = ImGui::GetFontSize();
     ImGui::TextColored(kTitleColour, "Unit editor");
+    // Look A (D-190, part 4): the column is never empty while a list has a unit: with nothing selected, the selected
+    // side's first unit (or the other side's) is shown.
+    if (const std::optional<std::size_t> s = b.selected_unit(); !s || *s >= b.list(b.selected_side()).units.size()) {
+        for (const Side first : {b.selected_side(), core::opponent(b.selected_side())}) {
+            if (!b.list(first).units.empty()) {
+                b.select(first, 0);
+                break;
+            }
+        }
+    }
     const std::optional<std::size_t> sel = b.selected_unit();
     const Side side = b.selected_side();
     if (!sel || *sel >= b.list(side).units.size()) {
         ImGui::Spacing();
         ImGui::PushTextWrapPos(0.0f);
         ImGui::TextDisabled("Click Edit (or a unit's name) to change its models and wargear. Each model type has a "
-                            "count within the datasheet's limits (02.06); each loadout has one option per wargear "
-                            "slot (02.07). Options with a weapon the engine can't play yet are greyed out, and so are "
-                            "model types with no playable loadout (D-079).");
+                            "count within the datasheet's limits; each loadout has one option per wargear "
+                            "slot. Options with a weapon the engine can't play yet are greyed out, and so are "
+                            "model types with no playable loadout.");
         ImGui::PopTextWrapPos();
         return;
     }
@@ -539,8 +549,8 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
             }
             ImGui::EndCombo();
         }
-        ImGui::SetItemTooltip("Leader (24.22) / Support (24.34): before the battle this unit can lead one of the units "
-                              "its datasheet lists, forming one attached unit with it (19.01). Each bodyguard unit can "
+        ImGui::SetItemTooltip("Leader / Support: before the battle this unit can lead one of the units "
+                              "its datasheet lists, forming one attached unit with it. Each bodyguard unit can "
                               "have one leader and one support unit.");
     }
 
@@ -568,7 +578,7 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
             }
             ImGui::EndCombo();
         }
-        ImGui::SetItemTooltip("Transports (18.01): the unit starts the battle embarked within this TRANSPORT, not on the "
+        ImGui::SetItemTooltip("Transports: the unit starts the battle embarked within this TRANSPORT, not on the "
                               "battlefield; it disembarks in its Movement phase. Its models must be eligible and fit the "
                               "transport capacity left.");
     }
@@ -582,8 +592,8 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
         if (ImGui::Checkbox("Strategic reserves", &reserves)) note(b.set_reserves(side, unit, reserves));
         ImGui::EndDisabled();
         ImGui::SetItemTooltip("%s", attached ? "An attached unit goes into strategic reserves with its bodyguard unit "
-                                               "(20.01): mark the bodyguard."
-                                             : "Strategic reserves (20.01): not set up during deployment; it arrives by "
+                                               ": mark the bodyguard."
+                                             : "Strategic reserves: not set up during deployment; it arrives by "
                                                "an ingress move from battle round 2 (wholly within 6\" of a battlefield "
                                                "edge, more than 8\" from the enemy; Deep Strike anywhere more than 8\" "
                                                "away), or is destroyed at the end of battle round 3. At most 50% of the "
@@ -614,7 +624,7 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
         ImGui::TextUnformatted(tv.name.c_str());
         ImGui::SameLine();
         ImGui::TextDisabled("%d of %d-%d", tv.count, tv.min, tv.max);
-        ImGui::SetItemTooltip("Models of this type in the unit, and the datasheet's range (02.06).");
+        ImGui::SetItemTooltip("Models of this type in the unit, and the datasheet's range.");
         if (tv.count == 0) {
             ImGui::SameLine();
             if (ImGui::SmallButton("+ Add")) note(b.add_model_type(side, unit, tv.name));
@@ -663,7 +673,7 @@ void ArmyBuilderScreen::draw_group(ArmyBuilder& b, Side side, std::size_t unit, 
         ImGui::SetItemTooltip("Remove these models from the unit.");
     }
     if (!g.fits) {
-        ImGui::TextColored(kErrorColour, "These weapons don't fit the datasheet's options (02.07).");
+        ImGui::TextColored(kErrorColour, "These weapons don't fit the datasheet's options.");
     }
     if (g.slots.empty()) {
         std::string weapons;
@@ -724,7 +734,7 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
                                   std::to_string(core::battle_size_points(size)) + ")";
         if (ImGui::RadioButton(label.c_str(), b.battle_size() == size)) b.set_battle_size(size);
     }
-    ImGui::SetItemTooltip("25.03: both armies are built for one battle size: its points total and its unit limit (2 at "
+    ImGui::SetItemTooltip("Both armies are built for one battle size: its points total and its unit limit (2 at "
                           "Incursion, 3 at Strike Force; double for BATTLELINE, 1 for an EPIC HERO), Detachment Points "
                           "(2, 3) and enhancements (2, 4). A side still on its stock list takes the stock list for the "
                           "size.");
@@ -742,14 +752,14 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     if (ImGui::RadioButton("Auto-place", b.deployment() == core::DeploymentMode::Auto)) {
         b.set_deployment(core::DeploymentMode::Auto);
     }
-    ImGui::SetItemTooltip("Every unit starts where the auto-layout puts it: in list order, across its zone (D-079).");
+    ImGui::SetItemTooltip("Every unit starts where the auto-layout puts it: in list order, across its zone.");
     ImGui::SameLine();
     if (ImGui::RadioButton("Place by hand", b.deployment() == core::DeploymentMode::Hand)) {
         b.set_deployment(core::DeploymentMode::Hand);
     }
     // M76 (D-082 part 2): placing by hand is the board's placement editor now.
     ImGui::SetItemTooltip("The sides take turns setting up one unit at a time, the side taking the second turn first; "
-                          "once one side is done, the other sets up the rest (D-081). Drag each unit into place in "
+                          "once one side is done, the other sets up the rest. Drag each unit into place in "
                           "your deployment zone, or auto-place it.");
     ImGui::EndDisabled();
 
@@ -777,7 +787,7 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
     bool army_rules = b.army_rules();
     if (ImGui::Checkbox("Army rules", &army_rules)) b.set_army_rules(army_rules);
     ImGui::SetItemTooltip("On: the battle lists each side's army rules, detachment rules, enhancements, datasheet and "
-                          "wargear abilities and stratagems, and applies those that have a record (D-148): the pre-game "
+                          "wargear abilities and stratagems, and applies those that have a record: the pre-game "
                           "notice says which are applied. Off: only the core rules are played, and nothing is listed.");
 
     const std::optional<std::string> problem = b.start_problem();
@@ -816,13 +826,13 @@ void ArmyBuilderScreen::draw_mission_options(ArmyBuilder& b) {
     }
     ImGui::SetItemTooltip("%s", b.mission() != nullptr
                                     ? "The house objective mission: VP for objectives and kills, then points destroyed "
-                                      "(D-084), on the 44\" x 60\" battlefield with 12\" zones."
-                                    : "Decided on points destroyed (D-076).");
+                                      ", on the 44\" x 60\" battlefield with 12\" zones."
+                                    : "Decided on points destroyed.");
     ImGui::SameLine();
     ImGui::BeginDisabled(!b.pack_available());
     if (ImGui::RadioButton("Mission pack", b.mission_pack().has_value())) note(b.use_mission_pack());
     ImGui::EndDisabled();
-    ImGui::SetItemTooltip("The mission pack (D-128): each side picks a force disposition, which gives its primary "
+    ImGui::SetItemTooltip("The mission pack: each side picks a force disposition, which gives its primary "
                           "mission against the other's; one of the matchup's three layouts; secondary missions; the "
                           "most VP after five battle rounds wins.");
     if (!b.mission_pack()) return;
@@ -898,7 +908,7 @@ void ArmyBuilderScreen::draw_faction_combo(ArmyBuilder& b, Side side) {
                         f.stock ? "; stock lists" : "; starts on an empty roster");
             if (other) {
                 ImGui::Text("%s plays %s: picking it swaps the two armies (a custom battle needs two different "
-                            "factions, D-079).",
+                            "factions).",
                             side_name(core::opponent(side)), f.name.c_str());
             }
             ImGui::EndTooltip();
@@ -915,11 +925,11 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
     ImGui::SeparatorText("Roster");
     if (!r.format2) {
         if (ImGui::SmallButton("Muster as a roster")) note(b.start_roster(side));
-        ImGui::SetItemTooltip("Make it an army roster (25.01-25.04): an army faction, detachments, a Warlord and "
+        ImGui::SetItemTooltip("Make it an army roster: an army faction, detachments, a Warlord and "
                               "enhancements, checked against the faction's catalogue. An unedited stock list takes its "
                               "stock roster.");
         ImGui::SameLine();
-        ImGui::TextDisabled("Format 1: no detachments (D-079)");
+        ImGui::TextDisabled("Format 1: no detachments");
         return;
     }
     // Army faction (25.02) and the detachments (25.04) with their DP (25.03).
@@ -937,7 +947,7 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
             }
             ImGui::EndCombo();
         }
-        ImGui::SetItemTooltip("25.02: the faction keyword noted as the army faction.");
+        ImGui::SetItemTooltip("The faction keyword noted as the army faction.");
     }
     std::string chosen;
     for (const DetachmentView& d : r.detachments) {
@@ -990,14 +1000,14 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
                 };
                 statuses("Rules", d.rules);
                 statuses("Stratagems", d.stratagems);
-                if (d.three_dp) ImGui::TextDisabled("25.03: a 3DP detachment can be an Incursion army's only detachment.");
+                if (d.three_dp) ImGui::TextDisabled("A 3DP detachment can be an Incursion army's only detachment.");
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
             }
         }
         ImGui::EndCombo();
     }
-    ImGui::SetItemTooltip("25.04: the detachments, from the faction's; their DP within the battle size's (25.03: 2 at "
+    ImGui::SetItemTooltip("The detachments, from the faction's; their DP within the battle size's (2 at "
                           "Incursion, 3 at Strike Force; a 3DP detachment alone at Incursion).");
     ImGui::SameLine();
     if (r.dp_over) {
@@ -1025,7 +1035,7 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
             if (!given && r.muster_rule.empty()) {
                 ImGui::SetItemTooltip("None of the chosen detachments gives it (the Companion's step 1).");
             } else if (!given) {
-                ImGui::SetItemTooltip("%s gives the army its force disposition (D-146).", r.muster_rule.c_str());
+                ImGui::SetItemTooltip("%s gives the army its force disposition.", r.muster_rule.c_str());
             }
         }
         ImGui::EndCombo();
@@ -1047,10 +1057,10 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
         }
         ImGui::EndCombo();
     }
-    ImGui::SetItemTooltip("25.04: one CHARACTER model of a CHARACTER unit with the army faction keyword is your "
+    ImGui::SetItemTooltip("One CHARACTER model of a CHARACTER unit with the army faction keyword is your "
                           "Warlord (the WARLORD keyword in the game). Under Towering Example any ADEPTUS TITANICUS "
-                          "model (D-146).");
-    ImGui::TextDisabled("Enhancements: %d / %d (25.03)", r.enhancements, r.enhancement_limit);
+                          "model.");
+    ImGui::TextDisabled("Enhancements: %d / %d", r.enhancements, r.enhancement_limit);
     ImGui::SetItemTooltip("Given in the unit editor: only CHARACTER units (Upgrades: any unit), no EPIC HERO, one per "
                           "unit, each once (an Upgrade up to three times; the second and third don't count).");
 }
@@ -1063,7 +1073,7 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
         open_add_.reset();
     }
     ImGui::SetItemTooltip("A datasheet of the faction: search it by name or keyword, filter it by a unit type. Its "
-                          "points from its smallest unit, and its copies out of those allowed (25.03).");
+                          "points from its smallest unit, and its copies out of those allowed.");
     // Above the button (it sits low in the column), as wide as the column.
     const ImVec2 button = ImGui::GetItemRectMin();
     ImGui::SetNextWindowPos(button, ImGuiCond_Appearing, ImVec2(0.0f, 1.0f));
@@ -1166,8 +1176,8 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
                 if (!o.text.empty()) ImGui::TextDisabled("%s", o.text.c_str());
                 if (o.record) {
                     ImGui::TextDisabled("%s", o.applied
-                                                  ? "Its points count (25.04), and its effect is applied with army rules on."
-                                                  : "Its points count (25.04); its effect is not applied yet.");
+                                                  ? "Its points count, and its effect is applied with army rules on."
+                                                  : "Its points count; its effect is not applied yet.");
                 }
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
@@ -1176,7 +1186,7 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
         }
         ImGui::EndCombo();
     }
-    ImGui::SetItemTooltip("25.04: an enhancement of a chosen detachment: its points are added to the unit's.");
+    ImGui::SetItemTooltip("An enhancement of a chosen detachment: its points are added to the unit's.");
 }
 
 void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t unit) {
@@ -1193,7 +1203,7 @@ void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t u
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         } else {
-            ImGui::SetItemTooltip("25.04 (D-174): a detachment rule's selection when mustering, noted on the roster.");
+            ImGui::SetItemTooltip("A detachment rule's selection when mustering, noted on the roster.");
         }
         ImGui::PopID();
     }
@@ -1227,7 +1237,7 @@ void ArmyBuilderScreen::draw_mark(ArmyBuilder& b, Side side, std::size_t unit) {
         }
         ImGui::EndCombo();
     }
-    ImGui::SetItemTooltip("25.04 (D-168): the Marks of Chaos: the keyword this unit gains, noted on the roster.");
+    ImGui::SetItemTooltip("The Marks of Chaos: the keyword this unit gains, noted on the roster.");
 }
 
 }  // namespace wh40k::client

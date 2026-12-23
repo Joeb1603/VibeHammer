@@ -118,6 +118,8 @@ struct RollBoxSpot {
 [[nodiscard]] std::string plain_text(std::string_view text);
 // plain_text's codes alone (no naming).
 [[nodiscard]] std::string plain_text_codes(std::string_view text);
+// Look A (D-190, part 4): the text with its first letter in upper case (ASCII), to show a reason as a sentence.
+[[nodiscard]] std::string sentence(std::string text);
 
 // D-185: "unit N" / "Unit N" become the unit's board name (unit_display_name) and "model N" / "Model N" the model's type
 // ("the Havoc w/ lascannon" mid-sentence), looked up in `now`, then in `start` (a unit or model no longer in play). An id

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 
@@ -17,7 +18,20 @@ namespace fs = std::filesystem;
 const ImVec4 kTitleColour(1.0f, 0.85f, 0.4f, 1.0f);
 const ImVec4 kErrorColour(1.0f, 0.5f, 0.45f, 1.0f);
 
-std::string file_label(const std::string& path) { return fs::path(path).filename().string(); }
+std::string file_label(const std::string& path) { return fs::path(path).stem().string(); }
+
+// "22 Dec 2026", the day a file was last written (UTC), or "" when unknown.
+std::string day_label(fs::file_time_type t) {
+    if (t == fs::file_time_type::min()) return "";
+    const auto sys = std::chrono::file_clock::to_sys(t);
+    const std::chrono::year_month_day ymd{std::chrono::floor<std::chrono::days>(sys)};
+    static constexpr const char* kMonths[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    const unsigned m = static_cast<unsigned>(ymd.month());
+    if (!ymd.ok() || m < 1 || m > 12) return "";
+    return std::to_string(static_cast<unsigned>(ymd.day())) + " " + kMonths[m - 1] + " " +
+           std::to_string(static_cast<int>(ymd.year()));
+}
 
 // A full-width, taller-than-usual button.
 bool big_button(const char* label) {
@@ -39,6 +53,19 @@ void StartScreen::refresh(const fs::path& data_root) {
     const std::string selected = replay_index_ < replays_.size() ? replays_[replay_index_] : std::string();
     scenarios_ = list_scenarios(data_root);
     replays_ = list_replays(data_root);
+    // Look A (D-190, part 4): the newest first, so a game just saved is at the top rather than among the examples.
+    std::vector<std::pair<fs::file_time_type, std::string>> dated;
+    for (const std::string& r : replays_) {
+        std::error_code ec;
+        const fs::file_time_type t = fs::last_write_time(resolve_data_path(data_root, r), ec);
+        dated.emplace_back(ec ? fs::file_time_type::min() : t, r);
+    }
+    std::stable_sort(dated.begin(), dated.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    replay_dates_.clear();
+    for (std::size_t i = 0; i < dated.size(); ++i) {
+        replays_[i] = dated[i].second;
+        replay_dates_.push_back(day_label(dated[i].first));
+    }
     // Keep the chosen replay; the first time, the full game.
     const std::string want = selected.empty() ? "tests/replays/m11_full_game.json" : selected;
     const auto it = std::find(replays_.begin(), replays_.end(), want);
@@ -149,7 +176,9 @@ void StartScreen::draw_play(AppSettings& s, const StartContext& ctx, StartReques
     const std::string current = replay_index_ < replays_.size() ? file_label(replays_[replay_index_]) : "no replays";
     if (ImGui::BeginCombo("##replay", current.c_str())) {
         for (std::size_t i = 0; i < replays_.size(); ++i) {
-            if (ImGui::Selectable(file_label(replays_[i]).c_str(), i == replay_index_)) replay_index_ = i;
+            std::string label = file_label(replays_[i]);
+            if (i < replay_dates_.size() && !replay_dates_[i].empty()) label += "  \u00b7  " + replay_dates_[i];
+            if (ImGui::Selectable(label.c_str(), i == replay_index_)) replay_index_ = i;
         }
         ImGui::EndCombo();
     }

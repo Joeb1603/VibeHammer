@@ -266,9 +266,10 @@ void App::draw_round_summary() {
     ImGui::Begin("##round_summary", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
-    ImGui::Text("End of battle round %d", r.battle_round);
-    ImGui::PopFont();
+    // Look A (D-190, part 4): the heading font, and the totals in the mission's bone colour.
+    theme::section("BATTLE ROUND");
+    theme::heading(("End of battle round " + std::to_string(r.battle_round)).c_str(), 1.6f);
+    ImGui::Spacing();
     if (ImGui::BeginTable("##round", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, em * 7.0f);
         ImGui::TableSetupColumn("A");
@@ -296,15 +297,25 @@ void App::draw_round_summary() {
             }
         };
         if (r.has_vp) {
+            ImGui::PushStyleColor(ImGuiCol_Text, theme::kBone);
             row("VP scored", [&](std::size_t i) {
                 return "+" + std::to_string(r.vp_scored[i]) + " (" + std::to_string(r.vp_total[i]) + " in all)";
             });
+            ImGui::PopStyleColor();
             row("Objectives held", [&](std::size_t i) { return list(r.objectives_held[i]); });
         }
         row("Units lost", [&](std::size_t i) { return list(r.units_lost[i]); });
         ImGui::EndTable();
     }
-    const bool ok = ImGui::Button("OK", ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f)) ||
+    ImGui::Spacing();
+    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.74f, 0.34f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
+    const bool clicked = ImGui::Button("Continue  (Enter)",
+                                       ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
+    ImGui::PopStyleColor(4);
+    const bool ok = clicked ||
                     ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
     ImGui::End();
     if (ok) round_summary_.reset();
@@ -332,7 +343,15 @@ void App::draw_phase_notice() {
     ImGui::Spacing();
     bool keep = settings_.phase_notices;
     if (ImGui::Checkbox("Show this at the start of each of the bot's phases", &keep)) settings_.phase_notices = keep;
-    const bool ok = ImGui::Button("OK", ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f)) ||
+    ImGui::Spacing();
+    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.74f, 0.34f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
+    const bool clicked = ImGui::Button("Continue  (Enter)",
+                                       ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
+    ImGui::PopStyleColor(4);
+    const bool ok = clicked ||
                     ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
     ImGui::End();
     if (ok) phase_notice_.reset();

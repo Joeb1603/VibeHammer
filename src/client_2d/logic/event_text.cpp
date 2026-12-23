@@ -9,6 +9,7 @@
 
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
+#include "action_text.hpp"
 #include "move_plan.hpp"
 
 namespace wh40k::client {
@@ -217,7 +218,7 @@ std::string later_body(const T& x) {
                "because of it, has the benefit of cover this phase";
     } else if constexpr (std::is_same_v<T, ev::TakeToTheSkiesDeclared>) {
         // M113 (D-115): "unit 3 takes to the skies for its Normal move (2" less; through models and terrain)".
-        const std::string move = std::string(core::move_type_name(x.move_type)) + " move";
+        const std::string move = move_type_words(x.move_type) + " move";
         if (!x.take) return unit(x.unit) + " stays on the ground for its " + move;
         return unit(x.unit) + " takes to the skies for its " + move +
                (x.hover ? " (Hover: no distance lost; through models and terrain)"
@@ -240,7 +241,7 @@ std::string later_body(const T& x) {
     } else if constexpr (std::is_same_v<T, ev::MobileDeclared>) {
         // M115 (D-117): "unit 1 gains MOBILE for its Normal move (Super-Heavy Walker)".
         return unit(x.unit) + (x.gain ? " gains" : " doesn't gain") + " MOBILE for its " +
-               std::string(core::move_type_name(x.move_type)) + " move (Super-Heavy Walker)";
+               move_type_words(x.move_type) + " move (Super-Heavy Walker)";
     } else if constexpr (std::is_same_v<T, ev::MobileRolled>) {
         // M160 (D-166, M2): a record's roll after its move passed a taller terrain feature.
         return (x.rule.empty() ? std::string("Super-Heavy Walker") : x.rule) + " roll for " + unit(x.unit) +
@@ -478,7 +479,7 @@ std::string body(const core::GameEvent& e) {
                 if (x.embarked) return unit(x.unit) + " remains stationary: it stays embarked within its TRANSPORT";  // D-113
                 return unit(x.unit) + " remains stationary";
             } else if constexpr (std::is_same_v<T, ev::MoveStarted>) {
-                std::string text = unit(x.unit) + " starts a " + std::string(core::move_type_name(x.move_type)) +
+                std::string text = unit(x.unit) + " starts a " + move_type_words(x.move_type) +
                                    " move";
                 if (x.mode) text += " (" + std::string(core::fall_back_mode_name(*x.mode)) + ")";
                 return text;
@@ -496,7 +497,7 @@ std::string body(const core::GameEvent& e) {
                 if (x.facings.empty()) return model(x.model) + " moves " + core::format_inches(x.distance_mm);
                 return model(x.model) + " " + describe_path(x.path, x.facings, true);
             } else if constexpr (std::is_same_v<T, ev::UnitMoveCommitted>) {
-                return unit(x.unit) + " ends its " + std::string(core::move_type_name(x.move_type)) + " move";
+                return unit(x.unit) + " ends its " + move_type_words(x.move_type) + " move";
             } else if constexpr (std::is_same_v<T, ev::UnitMoveReverted>) {
                 return unit(x.unit) + "'s move is undone" +
                        (x.reasons.empty() ? std::string(" (reset)") : ": " + x.reasons.front());

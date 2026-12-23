@@ -39,6 +39,7 @@ private:
 
     std::vector<std::string> scenarios_;
     std::vector<std::string> replays_;
+    std::vector<std::string> replay_dates_;  // look A (D-190, part 4): each replay's day, newest first
     std::size_t replay_index_ = 0;
     ScenarioInfo info_;
     std::string info_for_;  // the scenario `info_` was read from

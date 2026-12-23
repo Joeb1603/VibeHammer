@@ -152,6 +152,15 @@ std::string step_heading(const core::GameState& before, core::Side side, const c
            action_label(before, action);
 }
 
+std::string move_type_words(core::MoveType type) {
+    switch (type) {
+        case core::MoveType::RemainStationary: return "Remain stationary";
+        case core::MoveType::FallBack: return "Fall back";
+        case core::MoveType::PileIn: return "Pile-in";
+        default: return std::string(core::move_type_name(type));
+    }
+}
+
 std::string action_label(const core::GameState& state, const core::GameAction& action) {
     namespace a = core::action;
     return std::visit(
@@ -167,10 +176,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     return "Stay embarked: " + unit_name(state, x.unit) + " (in " + unit_name(state, e->transport) + ")";
                 }
                 if (state.flow.disembarked_move == x.unit) {  // 18.04 Tactical Disembark's move
-                    return std::string(core::move_type_name(x.move_type)) + " move after disembarking: " +
+                    return move_type_words(x.move_type) + " move after disembarking: " +
                            unit_name(state, x.unit);
                 }
-                std::string s = std::string(core::move_type_name(x.move_type)) + ": " + unit_name(state, x.unit);
+                std::string s = move_type_words(x.move_type) + ": " + unit_name(state, x.unit);
                 if (x.fall_back_mode) s += " (" + std::string(core::fall_back_mode_name(*x.fall_back_mode)) + ")";
                 // M168b (D-175): the Fortification rule spares the tests but for the models that move over enemy models.
                 if (!x.crossing.empty()) {
