@@ -19,6 +19,7 @@
 #include "timeline.hpp"
 #include "datasheet_view.hpp"
 #include "head_to_head.hpp"
+#include "board_interaction.hpp"
 #include "unit_status.hpp"
 #include "wound_table.hpp"
 #include "core/rules/attack_sequence.hpp"
@@ -226,4 +227,71 @@ TEST(D190_Datasheet, EachRowNamesItsBase) {
     const DatasheetView v = datasheet_view(gs.units[0]);
     ASSERT_FALSE(v.stats.empty());
     EXPECT_EQ(v.stats.front().base, base_text(gs.units[0].models.front().base));
+}
+
+// Look A (D-190), part 2: the unit the game is busy with, for the board's amber ring and tag.
+TEST(D190_BusyUnit, TheMovingUnitThenNoneBetweenUnits) {
+    GameState gs = wh40k::test::load_v1_scenario();
+    start_game(gs);
+    while (!(gs.flow.stage == Stage::MoveUnits && turn_side(gs) == Side::A)) {
+        apply_action(gs, wh40k::test::decider(gs), legal_actions(gs, wh40k::test::decider(gs)).front());
+    }
+    EXPECT_FALSE(busy_unit(gs).has_value());  // no unit selected yet
+    const UnitId marines = gs.units[0].id;
+    ASSERT_TRUE(apply_action(gs, Side::A, action::StartMove{marines, MoveType::Normal}).size() > 0);
+    const std::optional<BusyUnit> busy = busy_unit(gs);
+    ASSERT_TRUE(busy.has_value());
+    EXPECT_EQ(busy->unit, marines);
+    EXPECT_EQ(busy->doing, "Moving");
+}
+
+// Look A (D-190), part 2 (Joe's playtest): once a charge target is picked, the line names it and says to declare, and
+// the other units the charge can still take are named.
+TEST(D190_ChargePicker, APickedTargetLocksTheLineAndNamesTheUnitsThatCanBeAdded) {
+    GameState gs = wh40k::test::load_v1_scenario();
+    start_game(gs);
+    while (!(gs.flow.stage == Stage::Charge && turn_side(gs) == Side::A)) {
+        apply_action(gs, wh40k::test::decider(gs), legal_actions(gs, wh40k::test::decider(gs)).front());
+    }
+    for (auto& m : gs.units[1].models) m.position.y -= wh40k::test::in(3);
+    const UnitId marines = gs.units[0].id;
+    const UnitId gants = gs.units[1].id;
+    ScriptedDice dice{6, 6};
+    apply_action(gs, Side::A, action::DeclareCharge{marines}, dice);
+    // A second option with one unit more (the board reads the options only; the marines stand in for a second
+    // enemy unit, which this scenario doesn't have).
+    std::vector<GameAction> legal = legal_actions(gs, Side::A);
+    legal.push_back(action::StartChargeMove{marines, {gants, marines}});
+    BoardInteraction board(gs, legal);
+    EXPECT_EQ(board.prompt(gs), "Pick the enemy units to charge");
+    EXPECT_FALSE(board.target_choice_ready());
+    const ClickResult c = board.click(gs, gants);
+    EXPECT_FALSE(c.submit.has_value());  // a bigger option is left: wait for the declaration
+    EXPECT_TRUE(board.target_choice_ready());
+    EXPECT_EQ(board.prompt(gs), unit_display_name(gs, gants) + ": press Charge to declare");
+    EXPECT_EQ(board.addable_targets(), (std::vector<UnitId>{marines}));
+    EXPECT_NE(board.hint(gs).find("You can also add " + unit_display_name(gs, marines)), std::string::npos)
+        << board.hint(gs);
+}
+
+// Look A (D-190), part 2: a hovered weapon choice is drawn before it is picked, one line per model and target (the
+// review's finding 5), and nothing for an action that makes no attacks.
+TEST(D190_FireLines, OneLinePerModelAndTargetWithItsWeapon) {
+    const GameState gs = wh40k::test::load_v1_scenario();
+    const Unit& marines = gs.units[0];
+    ASSERT_GE(marines.models.size(), 2u);
+    const UnitId gants = gs.units[1].id;
+    const ModelId first = marines.models[0].id;
+    const ModelId second = marines.models[1].id;
+    action::Shoot shoot{marines.id, ShootingType::Normal, {}};
+    shoot.shots.push_back(ShotDeclaration{first, 0, 0, gants});
+    shoot.shots.push_back(ShotDeclaration{first, 0, 0, gants});  // a second profile of the same weapon: one line
+    shoot.shots.push_back(ShotDeclaration{second, 0, 0, marines.id});
+    const std::vector<FireLine> lines = fire_lines(gs, shoot);
+    ASSERT_EQ(lines.size(), 2u);
+    EXPECT_EQ(lines[0].model, first);
+    EXPECT_EQ(lines[0].target, gants);
+    EXPECT_EQ(lines[0].weapon, marines.models[0].weapons[0].name);
+    EXPECT_EQ(lines[1].target, marines.id);
+    EXPECT_TRUE(fire_lines(gs, action::StartMove{marines.id, MoveType::Normal}).empty());
 }

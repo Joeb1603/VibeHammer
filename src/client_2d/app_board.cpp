@@ -2,6 +2,10 @@
 // the game only through GameSession.
 
 #include "app.hpp"
+#include "unit_status.hpp"
+
+#include <limits>
+#include "board_font.hpp"
 
 namespace wh40k::client::app {
 
@@ -48,13 +52,13 @@ void App::draw_deploy_ghost() {
     if (check.problems.size() > 1) text += "  (+" + std::to_string(check.problems.size() - 1) + " more)";
     const int size = static_cast<int>(kRulerText * 0.9f * s);
     const Rectangle area = board_area();
-    const float w = static_cast<float>(MeasureText(text.c_str(), size));
+    const float w = static_cast<float>(board_text_width(text.c_str(), size));
     float y = bottom + 8.0f * s;
     if (y + static_cast<float>(size) > area.y + area.height) y = top - 8.0f * s - static_cast<float>(size);
     const float x = std::clamp(h.x - w * 0.5f, area.x + 4.0f * s, std::max(area.x + 4.0f * s, area.x + area.width - w - 4.0f * s));
     DrawRectangleRec(Rectangle{x - 4.0f * s, y - 3.0f * s, w + 8.0f * s, static_cast<float>(size) + 6.0f * s},
                      Color{40, 10, 10, 200});
-    DrawText(text.c_str(), static_cast<int>(x), static_cast<int>(y), size, Color{255, 140, 140, 255});
+    board_text(text.c_str(), static_cast<int>(x), static_cast<int>(y), size, Color{255, 140, 140, 255});
 }
 
 void App::draw_ghost_tooltip(core::ModelId id) {
@@ -88,12 +92,12 @@ void App::draw_turn_hint(Vector2 at) {
     const float s = ui_scale();
     const char* text = "Q / E or Shift+wheel: turn";
     const int size = static_cast<int>(kRulerText * 0.9f * s);
-    const int w = MeasureText(text, size);
+    const int w = board_text_width(text, size);
     const float x = at.x + 14.0f * s;
     const float y = at.y + 4.0f * s;
     DrawRectangleRec(Rectangle{x - 3.0f * s, y - 2.0f * s, static_cast<float>(w) + 6.0f * s, static_cast<float>(size) + 4.0f * s},
                      Color{15, 15, 20, 200});
-    DrawText(text, static_cast<int>(x), static_cast<int>(y), size, Color{255, 225, 120, 255});
+    board_text(text, static_cast<int>(x), static_cast<int>(y), size, Color{255, 225, 120, 255});
 }
 
 void App::draw_ruler(Vector2 at, const std::optional<Ruler>& r) {
@@ -111,7 +115,7 @@ void App::draw_ruler(Vector2 at, const std::optional<Ruler>& r) {
                       static_cast<double>(core::mm_to_inches(r->max_mm)));
     }
     const float s = ui_scale();
-    DrawText(text, static_cast<int>(at.x + 14.0f * s), static_cast<int>(at.y - 22.0f * s),
+    board_text(text, static_cast<int>(at.x + 14.0f * s), static_cast<int>(at.y - 22.0f * s),
              static_cast<int>(kRulerText * s), r->over ? RED : RAYWHITE);
 }
 
@@ -171,11 +175,11 @@ void App::draw_attack_lines() {
     const Rectangle area = board_area();
     const int size = static_cast<int>(kRulerText * 1.05f * s);
     const float pad = 6.0f * s;
-    const float title_w = static_cast<float>(MeasureText(view->banner.c_str(), size));
+    const float title_w = static_cast<float>(board_text_width(view->banner.c_str(), size));
     float key_w = 0.0f;
     if (view->weapons.size() > 1) {
         for (const AttackWeapon& w : view->weapons) {
-            key_w += static_cast<float>(size) + 4.0f * s + static_cast<float>(MeasureText(w.name.c_str(), size)) + 14.0f * s;
+            key_w += static_cast<float>(size) + 4.0f * s + static_cast<float>(board_text_width(w.name.c_str(), size)) + 14.0f * s;
         }
     }
     const float w = std::max(title_w, key_w);
@@ -188,7 +192,7 @@ void App::draw_attack_lines() {
     DrawRectangleLinesEx(Rectangle{x - pad, y - pad, w + 2.0f * pad,
                                    rows * (static_cast<float>(size) + 4.0f * s) + 2.0f * pad - 4.0f * s},
                          2.0f * s, Color{side.r, side.g, side.b, 255});
-    DrawText(view->banner.c_str(), static_cast<int>(x + (w - title_w) * 0.5f), static_cast<int>(y), size, RAYWHITE);
+    board_text(view->banner.c_str(), static_cast<int>(x + (w - title_w) * 0.5f), static_cast<int>(y), size, RAYWHITE);
     if (view->weapons.size() > 1) {
         float kx = x + (w - key_w) * 0.5f;
         const float ky = y + static_cast<float>(size) + 4.0f * s;
@@ -196,8 +200,8 @@ void App::draw_attack_lines() {
             DrawRectangleRec(Rectangle{kx, ky + 2.0f * s, static_cast<float>(size) - 4.0f * s, static_cast<float>(size) - 4.0f * s},
                              Color{wp.colour.r, wp.colour.g, wp.colour.b, 255});
             kx += static_cast<float>(size) + 4.0f * s;
-            DrawText(wp.name.c_str(), static_cast<int>(kx), static_cast<int>(ky), size, Color{220, 220, 220, 255});
-            kx += static_cast<float>(MeasureText(wp.name.c_str(), size)) + 14.0f * s;
+            board_text(wp.name.c_str(), static_cast<int>(kx), static_cast<int>(ky), size, Color{220, 220, 220, 255});
+            kx += static_cast<float>(board_text_width(wp.name.c_str(), size)) + 14.0f * s;
         }
     }
 }
@@ -205,6 +209,7 @@ void App::draw_attack_lines() {
 void App::draw_selection_and_moves() {
     const core::GameState& gs = state();
     draw_attack_lines();  // D-159
+    draw_fire_preview(gs);  // D-190
     draw_highlights(gs);
     draw_target_line(gs);
     for (const core::UnitId id : board_.chosen_targets()) outline_unit(gs, id, Color{255, 90, 90, 255});
@@ -213,6 +218,41 @@ void App::draw_selection_and_moves() {
     draw_selection(gs);
     draw_move_in_progress(gs);
     draw_drag_preview(gs);
+}
+
+// Look A (D-190): a weapon choice hovered in the click menu, drawn before it is picked: a line from each model that
+// would attack to the closest model of its target, amber at the unit clicked and the enemy's colour at any other, with
+// that other target ringed (the review's finding 5: the rest of the unit can fire elsewhere).
+void App::draw_fire_preview(const core::GameState& gs) {
+    if (!menu_hovered_ || *menu_hovered_ >= menu_.size()) return;
+    const MenuEntry& entry = menu_[*menu_hovered_];
+    if (entry.cancel) return;
+    const std::vector<FireLine> lines = fire_lines(gs, entry.action);
+    if (lines.empty()) return;
+    const float s = ui_scale();
+    const Color here{227, 166, 60, 235};
+    const Color other{208, 88, 60, 235};
+    std::vector<core::UnitId> others;
+    for (const FireLine& l : lines) {
+        const core::Model* from = core::find_model(gs, l.model);
+        const core::Unit* target = gs.find_unit(l.target);
+        if (from == nullptr || target == nullptr || target->models.empty()) continue;
+        const core::Model* to = &target->models.front();
+        float best = std::numeric_limits<float>::max();
+        for (const core::Model& m : target->models) {
+            const float dx = m.position.x - from->position.x;
+            const float dy = m.position.y - from->position.y;
+            const float d = dx * dx + dy * dy;
+            if (d < best) {
+                best = d;
+                to = &m;
+            }
+        }
+        const bool at_clicked = !entry.target || l.target == *entry.target;
+        if (!at_clicked && std::find(others.begin(), others.end(), l.target) == others.end()) others.push_back(l.target);
+        DrawLineEx(camera_.to_screen(from->position), camera_.to_screen(to->position), 2.0f * s, at_clicked ? here : other);
+    }
+    for (const core::UnitId id : others) outline_unit(gs, id, other);
 }
 
 void App::outline_unit(const core::GameState& gs, core::UnitId id, Color colour) {
@@ -273,7 +313,7 @@ void App::draw_target_line(const core::GameState& gs) {
             const float s = ui_scale();
             DrawLineEx(camera_.to_screen(x / n, y / n), mouse, 2.5f * s, Color{255, 220, 80, 200});
             if (!menu_open) {
-                DrawText("Pick a target", static_cast<int>(mouse.x + 16.0f * s),
+                board_text("Pick a target", static_cast<int>(mouse.x + 16.0f * s),
                          static_cast<int>(mouse.y + 8.0f * s), static_cast<int>(kRulerText * s),
                          Color{255, 220, 80, 230});
             }
@@ -353,8 +393,8 @@ void App::draw_casualty_marks(const core::GameState& gs) {
             const int tx = static_cast<int>(c.x + r + 2.0f * s);
             const int ty = static_cast<int>(c.y - r);
             const int size = static_cast<int>(kRulerText * s);
-            DrawText(text.c_str(), tx + 1, ty + 1, size, BLACK);  // shadow, for the same reason
-            DrawText(text.c_str(), tx, ty, size, colour);
+            board_text(text.c_str(), tx + 1, ty + 1, size, BLACK);  // shadow, for the same reason
+            board_text(text.c_str(), tx, ty, size, colour);
         }
     }
 }

@@ -13,6 +13,7 @@ add_executable(wh40k_client_2d
     app_session.cpp
     app_tooltips.cpp
     army_builder_screen.cpp
+    board_font.cpp
     board_view.cpp
     camera.cpp
     decision_panel.cpp

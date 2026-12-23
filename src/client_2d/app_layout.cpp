@@ -5,10 +5,11 @@
 
 namespace wh40k::client::app {
 
-bool App::menu_entry(const MenuEntry& e) {
+bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     const std::string forecast = e.forecast ? (e.best ? "Best here. " : "") + forecast_text(*e.forecast) : std::string();
     if (e.detail.empty() && e.effects.empty() && forecast.empty()) {
         const bool clicked = ImGui::Selectable(e.label.c_str());
+        if (hovered != nullptr) *hovered = ImGui::IsItemHovered();
         help_tooltip_for_last_item(e.help);
         return clicked;
     }
@@ -21,6 +22,7 @@ bool App::menu_entry(const MenuEntry& e) {
     const ImVec2 start = ImGui::GetCursorPos();
     const float height = spacing * static_cast<float>(lines) - ImGui::GetStyle().ItemSpacing.y;
     const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(width, height));
+    if (hovered != nullptr) *hovered = ImGui::IsItemHovered();
     help_tooltip_for_last_item(e.help);
     const ImVec2 end = ImGui::GetCursorPos();
     ImGui::SetCursorPos(start);
@@ -46,6 +48,7 @@ void App::draw_unit_menu() {
         const Vector2 at = camera_.to_screen(*menu_anchor_);
         ImGui::SetNextWindowPos(ImVec2(at.x, at.y));
     }
+    menu_hovered_.reset();
     if (!ImGui::BeginPopup("##unit_menu")) {
         if (!menu_.empty() && cli_menu_frames_ == 0) {
             menu_.clear();  // closed by a click off it, or Esc
@@ -60,7 +63,9 @@ void App::draw_unit_menu() {
     for (std::size_t i = 0; i < menu_.size(); ++i) {
         ImGui::PushID(static_cast<int>(i));
         if (menu_[i].custom || menu_[i].cancel) ImGui::Separator();
-        if (menu_entry(menu_[i])) picked = menu_[i];
+        bool hovered = false;
+        if (menu_entry(menu_[i], &hovered)) picked = menu_[i];
+        if (hovered) menu_hovered_ = i;
         ImGui::PopID();
     }
     ImGui::EndPopup();

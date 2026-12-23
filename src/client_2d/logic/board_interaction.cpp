@@ -191,6 +191,20 @@ std::string unit_name(const core::GameState& state, core::UnitId id) {
     return unit_display_name(state, id);  // D-065: "Termagants 2" when its side has several units
 }
 
+// Look A (D-190): "A", "A and B", "A, B and C" (with `last` "or": "A or B").
+std::string listed(const core::GameState& state, const std::vector<core::UnitId>& ids, const char* last) {
+    std::string out;
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        if (i > 0) out += i + 1 == ids.size() ? std::string(" ") + last + " " : std::string(", ");
+        out += unit_name(state, ids[i]);
+    }
+    return out;
+}
+std::string units(const core::GameState& state, const std::vector<core::UnitId>& ids) { return listed(state, ids, "and"); }
+std::string units_or(const core::GameState& state, const std::vector<core::UnitId>& ids) {
+    return listed(state, ids, "or");
+}
+
 }  // namespace
 
 std::optional<core::UnitId> board_unit(const core::GameAction& action) {
@@ -421,6 +435,12 @@ bool BoardInteraction::greyed(core::UnitId unit) const {
 
 std::string BoardInteraction::prompt(const core::GameState& state) const {
     if (mode_ == Mode::Shoot && actor_) return "Pick a target for the " + unit_name(state, *actor_);
+    if (mode_ == Mode::Targets && !targets_.empty()) {
+        // Look A (D-190, Joe's playtest): once a target is picked the line says so, instead of still asking for one.
+        const std::string chosen = units(state, targets_);
+        if (confirm()) return chosen + ": press " + (target_verb_ == "charge" ? "Charge" : "Confirm") + " to declare";
+        return "Chosen: " + chosen;
+    }
     if (mode_ == Mode::Targets) return "Pick the enemy units to " + target_verb_;
     if (mode_ == Mode::Melee && actor_) return "Pick a target for the " + unit_name(state, *actor_) + "'s attacks";
     if (mode_ == Mode::PickEffect) return effect_headline(state);  // D-100: "Explosives: pick the enemy unit (15.05)"
@@ -480,12 +500,12 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
             return "Choose each model's melee weapon and target (every model that can fight must), then Fight. "
                    "Esc or Back returns to picking a target.";
         case Mode::Targets: {
-            std::string text = "Click the enemy units to " + target_verb_ + ".";
-            if (!targets_.empty()) {
-                text += " Chosen:";
-                for (const core::UnitId id : targets_) text += " " + unit_name(state, id);
-                text += ".";
-            }
+            if (targets_.empty()) return "Click the enemy units to " + target_verb_ + ".";
+            // Look A (D-190): what else can be added, by name, and how to take one back.
+            std::string text;
+            const std::vector<core::UnitId> more = addable_targets();
+            if (!more.empty()) text = "You can also add " + units_or(state, more) + ": click it before you declare. ";
+            text += "Click a chosen unit again to drop it.";
             return text;
         }
         case Mode::Moving:
@@ -970,6 +990,20 @@ std::optional<core::GameAction> BoardInteraction::confirm() const {
         if (const auto* t = targets_of(action); t != nullptr && same_set(*t, targets_)) return action;
     }
     return std::nullopt;
+}
+
+std::vector<core::UnitId> BoardInteraction::addable_targets() const {
+    std::vector<core::UnitId> out;
+    if (mode_ != Mode::Targets || targets_.empty() || !actor_) return out;
+    for (const core::GameAction& action : actions_of(*actor_)) {
+        const auto* t = targets_of(action);
+        if (t == nullptr || t->size() <= targets_.size()) continue;
+        if (!std::all_of(targets_.begin(), targets_.end(), [&](core::UnitId id) { return contains(*t, id); })) continue;
+        for (const core::UnitId id : *t) {
+            if (!contains(targets_, id) && !contains(out, id)) out.push_back(id);
+        }
+    }
+    return out;
 }
 
 std::optional<core::GameAction> marker_click(const core::GameState& state, core::Position at) {

@@ -1,5 +1,6 @@
 #include "unit_status.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -44,6 +45,61 @@ std::string unit_status_text(const core::GameState& state, const UnitStatus& sta
     std::snprintf(inches, sizeof(inches), "%.2f", hundredths / 100.0);
     return "Not in combat: the nearest enemy, " + unit_display_name(state, *status.nearest_enemy) + ", is " + inches +
            "\" away";
+}
+
+std::optional<BusyUnit> busy_unit(const core::GameState& state) {
+    const core::FlowState& f = state.flow;
+    const bool fight_phase = core::phase_of(f.stage) == core::Phase::Fight;
+    std::optional<BusyUnit> out;
+    if (f.attack) {
+        out = BusyUnit{f.attack->attacker, fight_phase ? "Fighting" : "Shooting"};
+    } else if (f.fight) {
+        out = BusyUnit{f.fight->unit, "Fighting"};
+    } else if (f.charge) {
+        out = BusyUnit{f.charge->unit, "Charging"};
+    } else if (f.move) {
+        const char* doing = f.move->type == core::MoveType::Advance    ? "Advancing"
+                            : f.move->type == core::MoveType::FallBack ? "Falling back"
+                                                                       : "Moving";
+        out = BusyUnit{f.move->unit, doing};
+    } else if (f.activation) {
+        const char* doing = f.activation->kind == core::ActivationKind::Shoot   ? "Shooting"
+                            : f.activation->kind == core::ActivationKind::Fight ? "Fighting"
+                                                                                : "Moving";
+        out = BusyUnit{f.activation->unit, doing};
+    }
+    if (out && state.find_unit(out->unit) == nullptr) return std::nullopt;  // not on the battlefield
+    return out;
+}
+
+namespace {
+
+std::string weapon_name(const core::GameState& state, core::ModelId model, std::size_t weapon) {
+    const core::Model* m = core::find_model(state, model);
+    if (m == nullptr || weapon >= m->weapons.size()) return {};
+    return m->weapons[weapon].name;
+}
+
+void add_line(std::vector<FireLine>& out, FireLine line) {
+    if (std::find(out.begin(), out.end(), line) == out.end()) out.push_back(std::move(line));
+}
+
+}  // namespace
+
+std::vector<FireLine> fire_lines(const core::GameState& state, const core::GameAction& action) {
+    std::vector<FireLine> out;
+    if (const auto* shoot = std::get_if<core::action::Shoot>(&action)) {
+        for (const core::ShotDeclaration& d : shoot->shots) {
+            add_line(out, FireLine{d.model, d.target, weapon_name(state, d.model, d.weapon_index)});
+        }
+    } else if (const auto* fight = std::get_if<core::action::Fight>(&action)) {
+        for (const core::MeleeDeclaration& d : fight->declarations) {
+            for (const core::MeleeTarget& t : d.targets) {
+                add_line(out, FireLine{d.model, t.unit, weapon_name(state, d.model, d.weapon_index)});
+            }
+        }
+    }
+    return out;
 }
 
 }  // namespace wh40k::client

@@ -619,7 +619,17 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 label = "Confirm casualties";
                 key_casualties = *confirm;
             }
+            // Look A (D-190): a chosen target's declaration is the panel's main action, in amber (Joe's playtest: the
+            // button was easy to miss, so the charge seemed stuck).
+            const bool main_action = board.target_choice_ready();
+            if (main_action) {
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.890f, 0.651f, 0.235f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.95f, 0.72f, 0.32f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.80f, 0.58f, 0.20f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.067f, 0.071f, 0.078f, 1.0f));
+            }
             if (row.button(label)) chosen = *confirm;
+            if (main_action) ImGui::PopStyleColor(4);
         }
         // D-051: take back the last casualty pick.
         if (board.can_undo_pick() && row.button("Undo pick")) undo_pick = true;

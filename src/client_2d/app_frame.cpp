@@ -2,6 +2,7 @@
 // the game only through GameSession.
 
 #include "app.hpp"
+#include "board_font.hpp"
 
 namespace wh40k::client::app {
 
@@ -39,7 +40,7 @@ void App::frame() {
         // No game and no replay (e.g. the scenario could not be loaded): show why, and the panel can
         // still load a save or a replay.
         const int size = static_cast<int>(kRulerText * ui_scale());
-        DrawText(status_.c_str(), size, size, size, RAYWHITE);
+        board_text(status_.c_str(), size, size, size, RAYWHITE);
         draw_ui();
         save_settings_if_changed();
         return;

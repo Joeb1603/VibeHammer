@@ -39,6 +39,7 @@
 //   optionally put at (x, y) inches; --turn also starts a turned drag of a model being placed. Neither submits anything.
 
 #include "app.hpp"
+#include "board_font.hpp"
 
 
 int main(int argc, char** argv) {
@@ -88,6 +89,7 @@ int main(int argc, char** argv) {
     // Look A (D-190): the theme and its fonts (data/fonts/; ImGui's own font where they are missing).
     theme::apply_style(ImGui::GetStyle());
     theme::load_fonts(kRepoRoot, kFontSize);
+    load_board_font(kRepoRoot);  // Look A (D-190): the board's text in Barlow
 
     if (options.layout_editor) {
         // M129 (D-131): the terrain editor, its own loop.
@@ -100,6 +102,7 @@ int main(int argc, char** argv) {
                                    options.screenshot, std::nullopt};
         if (options.select_unit) editor.select = *options.select_unit;
         const int code = run_layout_editor(editor, kRepoRoot, scale);
+        unload_board_font();
         rlImGuiShutdown();
         CloseWindow();
         return code;
@@ -158,6 +161,7 @@ int main(int argc, char** argv) {
     }
 
     app.save_settings_if_changed();
+    unload_board_font();
     rlImGuiShutdown();
     CloseWindow();
     return 0;

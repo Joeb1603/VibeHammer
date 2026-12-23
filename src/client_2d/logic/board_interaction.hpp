@@ -148,6 +148,11 @@ public:
     // In target selection: the option whose targets are exactly the chosen ones, if any. Removing a model
     // for coherency (D-042): the chosen model's removal.
     [[nodiscard]] std::optional<core::GameAction> confirm() const;
+    // Look A (D-190): in target selection with some chosen, the other enemy units that can still be added (each in an
+    // option that has every chosen unit and more), in GameState order.
+    [[nodiscard]] std::vector<core::UnitId> addable_targets() const;
+    // Whether target selection has a choice to confirm: the panel then shows its button as the main action.
+    [[nodiscard]] bool target_choice_ready() const { return mode_ == Mode::Targets && confirm().has_value(); }
     // While shooting: the shooter's plan (in the custom-shot editor the panel edits per-model choices on it).
     [[nodiscard]] ShotPlan* shot_plan() {
         if (mode_ == Mode::CustomShot) return custom_ ? &*custom_ : nullptr;
