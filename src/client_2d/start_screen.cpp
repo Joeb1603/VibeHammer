@@ -23,7 +23,10 @@ std::string file_label(const std::string& path) { return fs::path(path).stem().s
 // "22 Dec 2026", the day a file was last written (UTC), or "" when unknown.
 std::string day_label(fs::file_time_type t) {
     if (t == fs::file_time_type::min()) return "";
-    const auto sys = std::chrono::clock_cast<std::chrono::system_clock>(t);  // MSVC's file_clock has no to_sys
+    // Through the two clocks' now, not to_sys or clock_cast: MSVC's file_clock has no to_sys, and its clock_cast goes
+    // through utc_clock, whose leap seconds load the time zone database (an exception where it can't be loaded).
+    const auto sys = std::chrono::system_clock::now() +
+                     std::chrono::duration_cast<std::chrono::system_clock::duration>(t - fs::file_time_type::clock::now());
     const std::chrono::year_month_day ymd{std::chrono::floor<std::chrono::days>(sys)};
     static constexpr const char* kMonths[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
