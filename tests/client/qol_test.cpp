@@ -108,7 +108,8 @@ TEST(M25_AutoAllocate, OffLeavesTheDecisionsToThePlayer) {
 TEST(M25_Victory, TheTextNamesTheWinnerAndTheReason) {
     GameState gs = wh40k::test::load_v1_scenario();
     EXPECT_FALSE(game_over_text(gs).has_value());
-    gs.result = GameResult{Side::B, "every enemy unit has been destroyed"};
+    // D-185: the engine's reason keeps its code; the player reads it without.
+    gs.result = GameResult{Side::B, "D-007: every enemy unit has been destroyed"};
     const auto win = game_over_text(gs);
     ASSERT_TRUE(win.has_value());
     EXPECT_EQ(win->title, "Side B (" + gs.side(Side::B).name + ") wins!");
@@ -118,5 +119,6 @@ TEST(M25_Victory, TheTextNamesTheWinnerAndTheReason) {
     const auto draw = game_over_text(gs);
     ASSERT_TRUE(draw.has_value());
     EXPECT_EQ(draw->title, "Draw");
+    EXPECT_EQ(draw->reason, "the last battle round ended");
     EXPECT_FALSE(draw->winner.has_value());
 }
