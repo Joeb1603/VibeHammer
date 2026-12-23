@@ -516,7 +516,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             // D-182: the cards that score where a unit stands (Beacon, Behind Enemy Lines, ...).
             if (weights_.card_positions > 0.0 && cards_on(origin, weights_) && cards_read_positions(origin)) {
                 card_rate_ = vp_share(origin) * weights_.card_positions;
-                if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-187: late_cards
+                if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-188: late_cards
             }
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;

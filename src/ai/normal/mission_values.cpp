@@ -22,7 +22,7 @@ Points points(const core::GameState& state) {
     const int round = state.flow.battle_round;
     p.now = core::scorings_after_turn(state, turn, round);
     p.next = core::scorings_after_turn(state, core::opponent(turn), turn == state.first_turn ? round : round + 1);
-    // D-187: the end of the battle's (after the last battle round's second turn), unless now or next already has them.
+    // D-188: the end of the battle's (after the last battle round's second turn), unless now or next already has them.
     if (state.mission) {
         const int last = state.battle_rounds;
         const core::Side second = core::opponent(state.first_turn);
@@ -121,7 +121,7 @@ std::vector<int> area_vps(const core::GameState& state, core::Side side, bool ca
     out = objective_values_with_sets(state, side, p.now, reading.sets);
     const std::vector<int> next = objective_values_with_sets(state, side, p.next, reading.sets);
     for (std::size_t i = 0; i < out.size() && i < next.size(); ++i) out[i] = std::max(out[i], next[i]);
-    if (reading.late > 0.0 && !p.end.empty()) {  // D-187
+    if (reading.late > 0.0 && !p.end.empty()) {  // D-188
         const std::vector<int> end = objective_values_with_sets(state, side, p.end, reading.sets);
         for (std::size_t i = 0; i < out.size() && i < end.size(); ++i) out[i] = std::max(out[i], scaled(end[i], reading.late));
     }
@@ -178,7 +178,7 @@ double CardPositions::vp(std::span<const core::Position> ends, double survive) {
     for (std::size_t i = 0; i < ends.size(); ++i) u->models[i].position = kept[i];
     const double now = static_cast<double>((f[0] - base_[0]) - (f[1] - base_[1]));
     const double next = static_cast<double>((f[2] - base_[2]) - (f[3] - base_[3]));
-    const double end = static_cast<double>((f[4] - base_[4]) - (f[5] - base_[5]));  // 0 without D-187's late
+    const double end = static_cast<double>((f[4] - base_[4]) - (f[5] - base_[5]));  // 0 without D-188's late
     const double share = std::clamp(survive, 0.0, 1.0);
     return now + share * next + late_ * share * end;
 }

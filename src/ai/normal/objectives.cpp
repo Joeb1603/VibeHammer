@@ -157,7 +157,7 @@ std::optional<ObjectiveOutlook> objective_outlook(const core::GameState& origin,
     const bool cards = plan.read_cards && cards_on(origin, 1.0);
     std::optional<CardValues> card;
     if (cards) {
-        card = card_values(origin, us.side, plan.reading);  // D-187
+        card = card_values(origin, us.side, plan.reading);  // D-188
         const auto any = [](const std::vector<int>& v) {
             return std::any_of(v.begin(), v.end(), [](int x) { return x > 0; });
         };

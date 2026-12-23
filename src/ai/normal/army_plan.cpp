@@ -814,7 +814,7 @@ std::optional<AreaChoice> best_area_set(const AreaPass& pass, std::size_t vi, co
 
 // M87 (D-086): under a mission, in our turn after our Command phase's scoring, the units no group took are sent to
 // objective areas, greedily by value per risk, at most one set per area and one area per unit.
-// D-187 (keep_holders): our unengaged units that alone hold an objective we control that is worth VP to either side
+// D-188 (keep_holders): our unengaged units that alone hold an objective we control that is worth VP to either side
 // (our cards' VP and, x hold_denial, the opponent's): the only unit of ours with OC within its range. Kept out of the
 // attack groups, so assign_areas keeps them there (arrival 0) unless a better set takes them.
 std::vector<std::size_t> sole_holders(Planner& p, const core::GameState& gs, core::Side side, const ArmyPlan& plan) {
@@ -965,7 +965,7 @@ ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, cor
     ArmyPlan plan = noop_plan(gs, side);
     plan.read_cards = read_cards;
     plan.hold_denial = cards_on(gs, read_cards ? 1.0 : 0.0) ? reading.hold_denial : 0.0;  // a mission-pack game's cards only
-    if (cards_on(gs, read_cards ? 1.0 : 0.0)) {  // D-187: likewise
+    if (cards_on(gs, read_cards ? 1.0 : 0.0)) {  // D-188: likewise
         plan.reading = reading;
         plan.reading.hold_denial = plan.hold_denial;
     }
@@ -988,7 +988,7 @@ ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, cor
     std::map<std::size_t, std::vector<std::size_t>> seeds;
     const std::vector<std::size_t> holders = plan.reading.keep_holders ? sole_holders(p, gs, side, plan) : std::vector<std::size_t>{};
     for (const std::size_t u : p.ours()) {
-        if (std::find(holders.begin(), holders.end(), u) != holders.end()) continue;  // D-187: left to the area sets
+        if (std::find(holders.begin(), holders.end(), u) != holders.end()) continue;  // D-188: left to the area sets
         if (!p.engaged(u)) {
             pool.push_back(u);
         } else if (const std::optional<std::size_t> f = p.engaged_focus(u)) {

@@ -296,7 +296,7 @@ struct MoveWeights {
     // play against is on unless the arena shows it clearly weaker or slower (no arena win needed).
     double hold_denial = 1.0;
     double shooter_charge = 1.0;
-    // D-187 (the third playtest: spoiling the opponent's mission), each changing nothing outside a mission-pack game's
+    // D-188 (the third playtest: spoiling the opponent's mission), each changing nothing outside a mission-pack game's
     // cards (normal/mission_values.hpp's CardReading):
     // - `set_build` (0 or more): an objective not held is also worth its share of a set (every central objective, ...),
     //   ours and the opponent's, x set_build; at 0 one objective at a time (D-136).
