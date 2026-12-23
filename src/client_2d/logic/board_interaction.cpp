@@ -438,7 +438,12 @@ std::string BoardInteraction::prompt(const core::GameState& state) const {
     if (mode_ == Mode::Targets && !targets_.empty()) {
         // Look A (D-190, Joe's playtest): once a target is picked the line says so, instead of still asking for one.
         const std::string chosen = units(state, targets_);
-        if (confirm()) return chosen + ": press " + (target_verb_ == "charge" ? "Charge" : "Confirm") + " to declare";
+        // The button's label starts with the move: "Charge ...", "Pile in: ...", "Consolidate: ...".
+        if (confirm()) {
+            if (target_verb_ == "charge") return chosen + ": press Charge to declare";
+            const bool pile_in = target_verb_.rfind("pile in", 0) == 0;
+            return chosen + ": press " + (pile_in ? "Pile in" : "Consolidate") + " to confirm";
+        }
         return "Chosen: " + chosen;
     }
     if (mode_ == Mode::Targets) return "Pick the enemy units to " + target_verb_;
