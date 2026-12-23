@@ -111,6 +111,12 @@ struct DecisionCard {
 };
 [[nodiscard]] std::vector<DecisionCard> decision_cards(const core::GameState& state);
 
+// D-181 (item 8), D-185 (item 4): at the Shoot step, a faction stratagem for a unit that can't shoot now (no target,
+// already shot, no ranged weapons, ...) would do nothing, so neither the bar nor the cards offer it. A unit kept from
+// shooting only because no kind of shooting is open to it (engaged, advanced) keeps it: a stratagem may open one
+// (Point-blank Destruction's [PISTOL] for an engaged unit). False for any other action or decision.
+[[nodiscard]] bool shoot_step_stratagem_does_nothing(const core::GameState& state, const core::GameAction& action);
+
 class StratagemPicks {
 public:
     StratagemPicks() = default;

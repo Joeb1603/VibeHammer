@@ -129,6 +129,7 @@ json settings_to_json(const AppSettings& s) {
         {"offer_stratagems", s.offer_stratagems},
         {"wait_on_bot_dice", s.wait_on_bot_dice},
         {"phase_notices", s.phase_notices},
+        {"army_rules", s.army_rules},
         {"ui_scale", s.ui_scale},
     };
     // M75: only when the builder's setup isn't the default, so an older file saves unchanged.
@@ -159,6 +160,7 @@ AppSettings settings_from_json(const json& j) {
     read_bool(j, "offer_stratagems", s.offer_stratagems);  // M95: missing in an older file, so on
     read_bool(j, "wait_on_bot_dice", s.wait_on_bot_dice);  // D-158: missing in an older file, so on
     read_bool(j, "phase_notices", s.phase_notices);        // D-181 (item 5): likewise
+    read_bool(j, "army_rules", s.army_rules);              // D-185 (item 1): likewise
     if (const auto it = j.find("ui_scale"); it != j.end() && it->is_number()) {
         const double scale = it->get<double>();
         if (std::isfinite(scale)) {

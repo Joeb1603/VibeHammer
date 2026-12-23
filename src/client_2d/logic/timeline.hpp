@@ -16,6 +16,7 @@ struct Frame {
     core::GameState state;
     std::vector<core::GameEvent> events;
     std::string label;  // e.g. "Step 4: Side A EndShootStep"
+    std::string heading;  // D-185 (item 3): the step in words for the player's log (step_heading); empty for the start
 };
 
 // The sequence of states of a replay, for stepping forward and back. Built only through the engine API

@@ -159,6 +159,15 @@ bool primary_button(const std::string& label, bool green) {
     return pressed;
 }
 
+// D-185 (the playability review's item 9): Enter or Space presses the bar's main button, unless a text field has the
+// keyboard. The App turns the keys off while another window answers them (a dice card, a notice, the round summary:
+// DecisionPanel::set_keys). One press acts once: the caller asks for one button per frame.
+bool primary_key(bool keys) {
+    if (!keys || ImGui::GetIO().WantTextInput) return false;
+    return ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
+           ImGui::IsKeyPressed(ImGuiKey_Space, false);
+}
+
 // D-030: the bar's two columns, the decision on the left and its buttons on the right. The right column is
 // wide enough for `widest` (the primary button's label), within a third to a half of the bar.
 bool begin_bar(const std::string& widest) {
@@ -244,7 +253,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
         ImGui::TextWrapped("Pick the casualties on the board, or use the default order.");
         ImGui::TableNextColumn();
-        if (primary_button("Use default order", false)) chosen = casualties_->action();
+        if (primary_button("Use default order", false) || primary_key(keys_)) chosen = casualties_->action();
         ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);  // D-058
         ImGui::EndTable();
         return chosen;
@@ -432,7 +441,10 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     const auto why_greyed = [&commit_problems]() { commit_blocked_tooltip(commit_problems); };
     if (lone) {
         ImGui::BeginDisabled(blocked(view.buttons.front()));
-        if (primary_button(action_label(gs, view.buttons.front()), false)) chosen = view.buttons.front();
+        if (primary_button(action_label(gs, view.buttons.front()), false) ||
+            (!blocked(view.buttons.front()) && primary_key(keys_))) {
+            chosen = view.buttons.front();
+        }
         ImGui::EndDisabled();
         if (blocked(view.buttons.front())) why_greyed();
     } else {
@@ -562,6 +574,9 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     ImGui::TableNextColumn();
     bool back = false;
     bool undo_pick = false;
+    // D-185 (item 9): at a casualty decision on the board, Enter or Space confirms the picks once they are complete,
+    // else uses the default order (the sidebar's bar does the same).
+    std::optional<core::GameAction> key_casualties;
     {
         ButtonRow row(&hover_);
         if ((custom != nullptr || custom_fight != nullptr) && row.button("Back")) back = true;
@@ -574,7 +589,10 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             // D-042: a clicked model's removal for coherency is confirmed here; D-051: the picked casualties.
             std::string label = action_label(gs, *confirm);
             if (std::holds_alternative<core::action::RemoveModelForCoherency>(*confirm)) label = "Confirm: " + label;
-            if (std::holds_alternative<core::action::OrderCasualties>(*confirm)) label = "Confirm casualties";
+            if (std::holds_alternative<core::action::OrderCasualties>(*confirm)) {
+                label = "Confirm casualties";
+                key_casualties = *confirm;
+            }
             if (row.button(label)) chosen = *confirm;
         }
         // D-051: take back the last casualty pick.
@@ -590,19 +608,14 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             ImGui::PopID();
         }
         std::vector<core::GameAction> steps = board.step_buttons();
-        // D-181 (item 8): at the Shoot step, a faction stratagem for a unit that can't shoot now (no target, already
-        // shot, no ranged weapons, ...) isn't offered: it would do nothing. A unit kept from shooting only because no
-        // kind of shooting is open to it (engaged, advanced) keeps its buttons: a stratagem may open one (Point-blank
-        // Destruction's [PISTOL] for an engaged unit).
+        // D-181 (item 8): at the Shoot step, a faction stratagem that would do nothing isn't offered
+        // (shoot_step_stratagem_does_nothing; the cards beside the bar leave it out too, D-185).
         if (gs.pending && std::holds_alternative<core::decision::Shoot>(gs.pending->kind)) {
             std::erase_if(steps, [&](const core::GameAction& a) {
                 const auto* use = std::get_if<core::action::UseStratagem>(&a);
                 if (use == nullptr || core::is_core_stratagem(use->stratagem)) return false;
                 const auto [it, added] = can_shoot_.try_emplace(use->unit.v, false);
-                if (added) {
-                    it->second = shooting_type_only_refusal(gs, use->unit) ||
-                                 !shooter_refusal_text(gs, use->unit).has_value();
-                }
+                if (added) it->second = !shoot_step_stratagem_does_nothing(gs, a);
                 return !it->second;
             });
         }
@@ -621,6 +634,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             ImGui::EndDisabled();
             if (commit_blocked) commit_blocked_tooltip(commit_problems);
             if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
+            if (default_order && !key_casualties) key_casualties = steps[i];
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {
@@ -670,9 +684,15 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         if (undo_step_available_ && row.button("Undo last step")) undo_step_requested_ = true;
     }
     // The main action when nothing is left to do on the board.
-    if (end && primary_button(end->label, true)) end_actions = end->actions;
-    if (custom != nullptr && primary_button("Shoot", true)) chosen = custom->expand();
-    if (custom_fight != nullptr && primary_button("Fight", true)) chosen = custom_fight->expand();
+    // D-185 (item 9): Enter or Space presses the last of them: Shoot or Fight while a custom plan is open, else the end.
+    const bool key = primary_key(keys_);
+    const bool key_end = key && custom == nullptr && custom_fight == nullptr;
+    if (end && (primary_button(end->label, true) || key_end)) end_actions = end->actions;
+    if (custom != nullptr && (primary_button("Shoot", true) || key)) chosen = custom->expand();
+    if (custom_fight != nullptr && (primary_button("Fight", true) || (key && custom == nullptr))) {
+        chosen = custom_fight->expand();
+    }
+    if (key && !chosen && end_actions.empty() && key_casualties) chosen = *key_casualties;
     ImGui::EndTable();
     if (back) board.cancel();  // after drawing: the plans being edited belong to the board
     if (undo_pick) board.undo_pick(gs);
@@ -754,7 +774,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
 
     ImGui::TableNextColumn();
     ImGui::BeginDisabled(!problems.empty());
-    if (primary_button(place, true)) request = DeployRequest::Place;
+    if (primary_button(place, true)) request = DeployRequest::Place;  // Enter places too (handle_keys, M76)
     ImGui::EndDisabled();
     ButtonRow row(&hover_);
     if (choices.auto_place) {

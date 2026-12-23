@@ -3,7 +3,12 @@
 #include <algorithm>
 #include <variant>
 
+#include "board_interaction.hpp"
 #include "casualty_plan.hpp"
+#include "core/engine/engine.hpp"
+#include "core/rules/fight.hpp"
+#include "core/state/flow.hpp"
+#include "core/state/rule_record.hpp"
 #include "fight_move_skip.hpp"
 
 namespace wh40k::client {
@@ -20,12 +25,89 @@ std::optional<core::GameAction> lone_skip(const std::vector<core::GameAction>& l
     return legal.front();
 }
 
+std::optional<core::GameAction> pointless_window_decline(const core::GameState& state,
+                                                         const std::vector<core::GameAction>& legal) {
+    if (!state.pending || !std::holds_alternative<core::decision::UseStratagems>(state.pending->kind)) {
+        return std::nullopt;
+    }
+    if (legal.empty() || !std::holds_alternative<core::action::DeclineStratagems>(legal.front())) return std::nullopt;
+    const std::optional<core::WindowInfo> w = core::window_info(state);
+    if (!w || w->timing != core::WindowTiming::StartOfPhase) return std::nullopt;
+    if (core::phase_of(state.flow.stage) != core::Phase::Fight) return std::nullopt;
+    // A rule's use there can act beyond the fights (Demagogue ends a unit's battle-shock before the phase's control
+    // check): it is declined only when all it does is modify attacks (Chance for Glory's melee S, A, AP and D).
+    const auto attacks_only = [&](const core::GameAction& a) {
+        const auto* use = std::get_if<core::action::UseRule>(&a);
+        if (use == nullptr) return true;
+        if (!state.army_rules || use->record >= state.army_rules->records.size()) return false;
+        const core::RuleRecord& record = state.army_rules->records[use->record];
+        if (use->effect >= record.effects.size()) return false;
+        const core::RecordEffect& effect = record.effects[use->effect];
+        return effect.steps.empty() && !effect.blocks.empty() &&
+               std::all_of(effect.blocks.begin(), effect.blocks.end(), [](const core::RecordBlock& b) {
+                   const auto* m = std::get_if<core::RecordModify>(&b);
+                   return m != nullptr && m->attacks.type.has_value();
+               });
+    };
+    if (!std::all_of(legal.begin(), legal.end(), attacks_only)) return std::nullopt;
+    // 12.01: no unit of either side is eligible to fight, so the phase has no fight a stratagem or rule could change.
+    const bool any_fight = std::any_of(state.units.begin(), state.units.end(),
+                                       [&](const core::Unit& u) { return core::eligible_to_fight(state, u); });
+    if (any_fight) return std::nullopt;
+    return legal.front();
+}
+
+namespace {
+
+// Whether a record in play (a rule's trigger or a stratagem's WHEN) acts when a unit is selected to fight (12.04).
+bool selected_to_fight_rules(const core::GameState& state) {
+    if (!state.army_rules) return false;
+    const auto has = [](const core::RecordOn& on) {
+        return std::find(on.on.begin(), on.on.end(), core::RecordTrigger::SelectedToFight) != on.on.end();
+    };
+    for (const core::RuleRecord& r : state.army_rules->records) {
+        if (r.stratagem && has(r.stratagem->when)) return true;
+        for (const core::RecordEffect& e : r.effects) {
+            if (e.trigger && has(*e.trigger)) return true;
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+std::optional<core::GameAction> idle_fight_pass(const core::GameState& state, const std::vector<core::GameAction>& legal) {
+    if (!state.pending || !std::holds_alternative<core::decision::SelectUnitToFight>(state.pending->kind)) {
+        return std::nullopt;
+    }
+    std::optional<core::GameAction> pass;
+    bool any_unit = false;
+    for (const core::GameAction& a : legal) {
+        if (std::holds_alternative<core::action::PassFight>(a)) {
+            pass = a;
+        } else if (const auto* sel = std::get_if<core::action::SelectToFight>(&a)) {
+            any_unit = true;
+            if (!idle_fighter_reason(state, sel->unit)) return std::nullopt;  // one has something to attack
+        } else {
+            return std::nullopt;  // something else to do
+        }
+    }
+    if (!pass || !any_unit || selected_to_fight_rules(state)) return std::nullopt;
+    return pass;
+}
+
 std::optional<core::GameAction> next_auto_action(const core::GameState& state,
                                                  const std::vector<core::GameAction>& legal,
                                                  AutoSettings settings) {
     if (settings.skip_empty_steps) {
         if (auto skip = lone_skip(legal)) return skip;
         if (auto skip = pointless_fight_step_skip(state, legal)) return skip;  // D-047
+        // D-185 (item 4): a human's window at the start of a Fight phase in which nothing can fight; a human's Fight
+        // step selection when every unit left has nothing to attack (the Appendix's pass).
+        if (state.pending && !settings.bot_controlled[core::side_index(state.pending->side)]) {
+            if (auto decline = pointless_window_decline(state, legal)) return decline;
+            if (auto pass = idle_fight_pass(state, legal)) return pass;
+        }
     }
     // D-082 part 2 (M76): "Auto-place the rest": the first fully specified DeployUnit, which D-081 lists first for the
     // lowest-id unit with a legal spot (a unit without one has CannotSetUp instead, which this never picks).

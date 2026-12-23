@@ -56,6 +56,9 @@ struct ClickResult {
     std::vector<MenuEntry> menu;
 };
 
+// D-185: why a unit offered at the Fight step has nothing to attack (BoardInteraction::idle_fighter), else nullopt.
+[[nodiscard]] std::optional<std::string> idle_fighter_reason(const core::GameState& state, core::UnitId unit);
+
 class BoardInteraction {
 public:
     BoardInteraction() = default;  // inactive (e.g. replay mode)
@@ -86,8 +89,13 @@ public:
     [[nodiscard]] std::optional<core::ModelId> chosen_model() const noexcept { return chosen_model_; }
     // D-051: the casualty picks so far (nullptr unless picking casualties).
     [[nodiscard]] const CasualtyPicks* casualty_picks() const noexcept { return picks_ ? &*picks_ : nullptr; }
-    // D-051: a model of a clickable unit that can't be picked now is drawn grey too.
+    // D-051: a model of a clickable unit that can't be picked now is drawn grey too. D-185: so is every model of a unit
+    // that can be selected to fight but has nothing to attack (idle_fighter).
     [[nodiscard]] bool model_dimmed(core::UnitId unit, core::ModelId model) const;
+    // D-185 (Joe's playtest of 2026-12-22): at the Fight step, a unit eligible to fight (12.04) that has nothing to
+    // attack: not engaged, and no enemy unit within 5" for an overrun pile-in (12.03, 12.06). It stays a choice
+    // (12.04's alternation; the Appendix's pass), drawn dim, with why.
+    [[nodiscard]] bool idle_fighter(core::UnitId unit) const;
     // D-051: "Undo pick" takes back the last casualty pick (board-local, not a game action).
     [[nodiscard]] bool can_undo_pick() const noexcept { return picks_ && !picks_->picks().empty(); }
     void undo_pick(const core::GameState& state);
@@ -152,6 +160,7 @@ public:
     }
 
 private:
+    std::vector<core::UnitId> idle_fighters_;  // D-185
     enum class Mode {
         Inactive,   // the sidebar handles the decision
         PickActor,  // click a friendly unit; its actions are submitted or offered as a menu

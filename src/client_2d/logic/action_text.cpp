@@ -146,6 +146,12 @@ std::string roll_label(core::RollKind roll) {
     return "Roll";
 }
 
+std::string step_heading(const core::GameState& before, core::Side side, const core::GameAction& action) {
+    const std::string& army = before.side(side).name;
+    return (army.empty() ? std::string(side == core::Side::A ? "Side A" : "Side B") : army) + ": " +
+           action_label(before, action);
+}
+
 std::string action_label(const core::GameState& state, const core::GameAction& action) {
     namespace a = core::action;
     return std::visit(

@@ -7,7 +7,7 @@ namespace wh40k::client::app {
 bool App::ensure_builder() {
     if (builder_) return true;
     try {
-        builder_.emplace(kRepoRoot);
+        builder_.emplace(kRepoRoot, true);  // D-185 (item 1): the stock rosters
         give_mission(*builder_);  // D-084 (M86)
         builder_->apply(settings_.custom_battle);
         return true;

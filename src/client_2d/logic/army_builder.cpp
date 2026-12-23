@@ -143,8 +143,9 @@ std::string plain_first(const std::string& reason) {
 
 // ---- Construction and settings ----
 
-ArmyBuilder::ArmyBuilder(fs::path data_root)
+ArmyBuilder::ArmyBuilder(fs::path data_root, bool stock_rosters)
     : data_root_(std::move(data_root)),
+      stock_rosters_(stock_rosters),
       factions_(core::load_factions(data_root_)),
       resolve_(core::caching_datasheet_resolver(data_root_)) {
     factions_.reserve(64);  // M140 (D-142): ensure_faction appends the catalogues' factions
@@ -167,6 +168,7 @@ ArmyBuilder::ArmyBuilder(fs::path data_root)
 
 void ArmyBuilder::apply(const CustomBattleSettings& settings) {
     battle_size_ = settings.battle_size;  // M116 (D-118)
+    std::array<bool, 2> stock{};
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
         const std::optional<core::ArmyList>& saved = side == Side::A ? settings.army_a : settings.army_b;
@@ -178,6 +180,7 @@ void ArmyBuilder::apply(const CustomBattleSettings& settings) {
         } else {
             armies_[i] = stock_list(factions_[i]);
             source_[i] = stock_file(factions_[i]);
+            stock[i] = true;
         }
         edited_[i] = false;
     }
@@ -188,17 +191,23 @@ void ArmyBuilder::apply(const CustomBattleSettings& settings) {
     selected_unit_.reset();
     // M133 (D-135): a pack the matrix no longer offers (another layout, no matrix) is off.
     if (set_mission_pack(settings.mission_pack)) pack_.reset();
+    // D-185: a side left on its stock list (its roster now kept) records the pack's disposition, as picking it does.
+    for (const Side side : {Side::A, Side::B}) {
+        if (stock[core::side_index(side)]) adopt_pack_disposition(side);
+    }
 }
 
 CustomBattleSettings ArmyBuilder::settings() const {
     CustomBattleSettings s;
-    // M116 (D-118): a side is left out while it is its starting faction's stock army at the battle size.
-    if (armies_[0] != (battle_size_ == core::BattleSize::Incursion ? start_stock_[0] : stock_list(factions_[0]))) {
-        s.army_a = armies_[0];
-    }
-    if (armies_[1] != (battle_size_ == core::BattleSize::Incursion ? start_stock_[1] : stock_list(factions_[1]))) {
-        s.army_b = armies_[1];
-    }
+    // M116 (D-118): a side is left out while it is its starting faction's stock army at the battle size. D-185: with
+    // the pack's disposition in its roster (a pack choice, which apply() records again), so it stays the stock army.
+    const auto stock_at_size = [&](std::size_t i) {
+        core::ArmyList stock = battle_size_ == core::BattleSize::Incursion ? start_stock_[i] : stock_list(factions_[i]);
+        if (pack_ && stock.roster) stock.roster->disposition = pack_->dispositions[i];
+        return stock;
+    };
+    if (armies_[0] != stock_at_size(0)) s.army_a = armies_[0];
+    if (armies_[1] != stock_at_size(1)) s.army_b = armies_[1];
     s.battle_size = battle_size_;
     s.first_turn = first_turn_;
     s.deployment = deployment_;
@@ -266,7 +275,19 @@ std::optional<std::string> ArmyBuilder::set_disposition(Side side, core::ForceDi
                " against " + std::string(core::force_disposition_title(p.dispositions[1]));
     }
     p.layout = (*listed)[std::min(place, listed->size() - 1)];
-    return set_mission_pack(p);
+    if (auto refused = set_mission_pack(p)) return refused;
+    // D-185: the pack's disposition is the roster's (D-141 checks them equal), so picking one on the pack records it in
+    // the side's roster too (the stock rosters start every custom battle now, item 1).
+    adopt_pack_disposition(side);
+    return std::nullopt;
+}
+
+void ArmyBuilder::adopt_pack_disposition(Side side) {
+    if (!pack_ || !has_roster(side)) return;
+    const core::ForceDisposition disposition = pack_->dispositions[core::side_index(side)];
+    if (list(side).roster->disposition != disposition) {
+        list_mut(side).roster->disposition = disposition;  // a pack choice: the list stays the stock list (not edited)
+    }
 }
 
 std::optional<std::string> ArmyBuilder::set_pack_layout(std::size_t index) {
@@ -327,14 +348,11 @@ core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
         }
         return l;
     }
-    // M139 (D-141): the builder's starting list is the stock list's units without its roster (format 1) until M140
-    // edits rosters: a stock roster gives one or two force dispositions, and every pairing stays playable from the
-    // builder as before. A list loaded from a file keeps its roster.
-    const core::ArmyList stock = core::load_army(data_root_ / stock_file(f));
-    core::ArmyList l;
-    l.name = stock.name;
-    l.faction = stock.faction;
-    l.units = stock.units;
+    // M139 (D-141): the stock list's units without its roster (format 1), the start D-142 kept. D-185 (the playability
+    // review's item 1): the game's builder (stock_rosters) starts on the stock list as mustered, its roster included,
+    // so its detachment and army rules are in play from the first game, with no "Muster as a roster" step.
+    core::ArmyList l = core::load_army(data_root_ / stock_file(f));
+    if (!stock_rosters_) l.roster.reset();
     l.battle_size = battle_size_;
     return l;
 }
@@ -352,6 +370,7 @@ void ArmyBuilder::set_battle_size(core::BattleSize size) {
         if (stock[i]) {
             armies_[i] = stock_list(faction(side));  // the stock list for the new size
             source_[i] = stock_file(faction(side));
+            adopt_pack_disposition(side);  // D-185: its roster keeps the pack's disposition
             if (selected_side_ == side) selected_unit_.reset();
         } else {
             armies_[i].battle_size = size;

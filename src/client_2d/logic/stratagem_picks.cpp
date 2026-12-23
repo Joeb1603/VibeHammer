@@ -8,6 +8,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "terrain_view.hpp"
 #include "action_text.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
@@ -1749,6 +1750,13 @@ std::string rule_card_line(const RuleCard& card) {
     return head + ". WHEN: " + card.when + ". FOR: " + card.who + ". EFFECT: " + card.effect;
 }
 
+bool shoot_step_stratagem_does_nothing(const core::GameState& state, const core::GameAction& action) {
+    if (!state.pending || !std::holds_alternative<core::decision::Shoot>(state.pending->kind)) return false;
+    const auto* use = std::get_if<core::action::UseStratagem>(&action);
+    if (use == nullptr || core::is_core_stratagem(use->stratagem)) return false;
+    return !shooting_type_only_refusal(state, use->unit) && shooter_refusal_text(state, use->unit).has_value();
+}
+
 std::vector<DecisionCard> decision_cards(const core::GameState& state) {
     std::vector<DecisionCard> out;
     if (!state.pending || !state.army_rules) return out;  // army rules off: nothing new (D-155)
@@ -1790,7 +1798,9 @@ std::vector<DecisionCard> decision_cards(const core::GameState& state) {
     if (std::holds_alternative<core::decision::Shoot>(k)) {
         const std::vector<core::GameAction> legal = core::legal_actions(state, side);
         for (const core::GameAction& a : legal) {
-            if (const auto* u = std::get_if<core::action::UseStratagem>(&a)) add_stratagem(u->stratagem, legal);
+            const auto* u = std::get_if<core::action::UseStratagem>(&a);
+            if (u == nullptr || shoot_step_stratagem_does_nothing(state, a)) continue;  // D-185 (item 4)
+            add_stratagem(u->stratagem, legal);
         }
         return out;
     }

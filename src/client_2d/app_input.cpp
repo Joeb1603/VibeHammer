@@ -94,7 +94,7 @@ void App::run_auto_actions_now() {
     std::string text;
     for (const core::GameAction& a : done) {
         if (!is_skip(a)) continue;  // allocation shows in the dice pop-ups and the log
-        text += (text.empty() ? "Skipped (nothing worth doing): " : ", ") + action_label(session_->state(), a);
+        text += (text.empty() ? "Skipped (nothing to do): " : ", ") + action_label(session_->state(), a);
     }
     if (!text.empty()) status_ = std::move(text);
     // M76: "Auto-place the rest" leaves a unit with no legal spot to the player (D-081: Can't be set up).
@@ -455,6 +455,15 @@ void App::update_drop(Drag& d) const {
 }
 
 void App::handle_keys() {
+    // D-185 (the playability review's item 9): the game's shortcuts, unless a text field has the keyboard.
+    if (!ImGui::GetIO().WantTextInput) {
+        const bool ctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
+        if (IsKeyPressed(KEY_F1)) controls_open_ = !controls_open_;
+        if (ctrl && IsKeyPressed(KEY_Z) && !leaving_ && can_undo_now()) undo_last();
+        if (ctrl && IsKeyPressed(KEY_S) && mode_ == Mode::Play && session_) save_game();
+        if (!ctrl && IsKeyPressed(KEY_L) && has_view()) log_window_ = !log_window_;
+        if (!ctrl && IsKeyPressed(KEY_F) && has_view() && !drag_ && !deploy_drag_) fit_pending_ = true;
+    }
     // D-074 part 3 (03.01 Rotating a Model): Q and E turn the dragged oval counter-clockwise and clockwise.
     if (drag_ && drag_->can_turn) {
         if (IsKeyPressed(KEY_Q) || IsKeyPressedRepeat(KEY_Q)) turn_drag(kTurnStepDeg);

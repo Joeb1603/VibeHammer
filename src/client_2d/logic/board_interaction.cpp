@@ -236,6 +236,12 @@ BoardInteraction::BoardInteraction(const core::GameState& state, std::vector<cor
         mode_ = Mode::PickActor;
         verb_ = "fight with";
         end_label_ = "Pass";
+        // D-185: the units offered that have nothing to attack.
+        for (const core::GameAction& act : legal_) {
+            const auto* sel = std::get_if<a::SelectToFight>(&act);
+            if (sel == nullptr || contains(idle_fighters_, sel->unit)) continue;
+            if (idle_fighter_reason(state, sel->unit)) idle_fighters_.push_back(sel->unit);
+        }
     } else if (std::holds_alternative<d::PileIn>(kind)) {
         mode_ = Mode::PickActor;
         verb_ = "pile in with";
@@ -540,7 +546,21 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
     return "";
 }
 
+bool BoardInteraction::idle_fighter(core::UnitId unit) const { return contains(idle_fighters_, unit); }
+
+std::optional<std::string> idle_fighter_reason(const core::GameState& state, core::UnitId unit) {
+    if (!state.pending || !std::holds_alternative<core::decision::SelectUnitToFight>(state.pending->kind)) {
+        return std::nullopt;
+    }
+    const core::Unit* u = state.find_unit(unit);
+    if (u == nullptr || !core::eligible_to_fight(state, *u) || core::is_engaged(state, *u)) return std::nullopt;
+    if (!core::pile_in_target_options(state, *u).empty()) return std::nullopt;  // an overrun pile-in can reach one
+    return std::string("Nothing to attack: not engaged, and no enemy unit within 5\" to pile in towards. Selecting it "
+                       "uses your go; Pass waits for an enemy unit to come close (12.04, Appendix).");
+}
+
 bool BoardInteraction::model_dimmed(core::UnitId unit, core::ModelId model) const {
+    if (mode_ == Mode::PickActor && idle_fighter(unit)) return true;  // D-185
     if (mode_ == Mode::PickEffect) {
         // D-100: a model of the actor in no legal answer can't be chosen.
         if (unit != actor_) return false;

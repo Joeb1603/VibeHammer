@@ -136,6 +136,18 @@ std::optional<AttackView> view_of(const core::GameState& state, core::UnitId att
 }  // namespace
 
 std::optional<AttackView> attack_view(const core::GameState& state) {
+    // D-185: a unit's shooting waiting for the rules and stratagems its selection triggered (a window just after it
+    // selected its targets, M148-M149): its attacks are declared, every line Now. Without this the view went at that
+    // window, and the hit rolls after it were shown with no lines.
+    if (!state.flow.attack && state.flow.deferred_shooting) {
+        const core::DeferredShooting& d = *state.flow.deferred_shooting;
+        // A fight's declared attacks wait here too (fight.cpp): its context says which.
+        const AttackKind kind = d.context.type == core::AttackType::Fighting ? AttackKind::Fighting
+                                : d.context.snap_shooting || d.type == core::ShootingType::Snap ? AttackKind::Snap
+                                                                                                 : AttackKind::Shooting;
+        return view_of(state, d.unit, kind, d.selections,
+                       std::vector<AttackLineState>(d.selections.size(), AttackLineState::Now));
+    }
     if (!state.flow.attack) return std::nullopt;
     const core::AttackFlow& flow = *state.flow.attack;
     // Each selection's batch: Now (being resolved), Done, or Waiting.

@@ -37,6 +37,7 @@ add_library(wh40k_client_logic STATIC
     army_rules_view.cpp
     retarget_picks.cpp
     roster_file.cpp
+    scenario_army_rules.cpp
     datasheet_view.cpp
     measure.cpp
     rules_help.cpp

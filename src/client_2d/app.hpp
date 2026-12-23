@@ -661,6 +661,9 @@ private:
     void draw_phase_bar();
 
     void draw_sidebar();
+    void draw_log_window();       // D-185 (item 3)
+    void draw_controls_window();  // D-185 (item 9)
+    bool can_undo_now() const;    // D-185: Undo's button and Ctrl+Z
 
     // M153 (D-155): a side's faction stratagems and the core ten, each usable now (green) or why not; the card on hover.
     void draw_stratagem_list();
@@ -887,6 +890,10 @@ private:
     ai::BotLog bot_log_;                // M45: the bot's reasons in the log (client state only, never saved)
     StartScreen start_screen_;
     std::optional<ArmyBuilder> builder_;           // M75: the army builder, created on first use
+    bool log_window_ = false;                      // D-185 (item 3): the log in a window of its own
+    bool controls_open_ = false;                   // D-185 (item 9): the Controls window
+    // D-185 (item 1): the factions, read the first time a scenario game is started with army rules.
+    std::optional<std::vector<core::Faction>> scenario_factions_;
     ArmyBuilderScreen builder_screen_;
     std::optional<CustomBattleSetup> custom_setup_;  // M75: this game's custom battle ("New game" rebuilds it)
     std::optional<core::Unit> preview_;             // M75: the builder's datasheet window

@@ -13,6 +13,10 @@ namespace wh40k::client {
 
 [[nodiscard]] std::string action_label(const core::GameState& state, const core::GameAction& action);
 
+// D-185 (the playability review's item 3): a log step's heading in words, from the state before it: the side's army
+// name and the action as its button reads ("Tyranids: Declare charge: Termagants 2").
+[[nodiscard]] std::string step_heading(const core::GameState& before, core::Side side, const core::GameAction& action);
+
 // D-097: the label of declining a window that follows no roll: "No stratagem"; M169 (D-176, the user's answer 9 of
 // 2026-12-14): "Decline" when it offers only a rule's use (no stratagem), "Use none" when it offers both.
 [[nodiscard]] std::string window_decline_label(const core::WindowInfo& info);
