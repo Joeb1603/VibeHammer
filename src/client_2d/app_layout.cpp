@@ -98,6 +98,8 @@ void App::draw_ui() {
         if (!reasons_.empty()) draw_reasons(board_area().width);
     }
     draw_menu_popups();
+    // Look A (D-190, part 3): a dice card fills the action panel, so the cards go beside it, as before.
+    if (has_view() && !notice_open_ && dice_cover_panel()) draw_decision_cards(true);
     if (has_view()) draw_datasheets();  // D-034
     if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
     if (controls_open_) draw_controls_window();       // D-185 (item 9)
@@ -267,7 +269,7 @@ void App::draw_action_window(float w, float h) {
     draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
     draw_action_content();
-    if (!notice_open_) draw_decision_cards();  // M153 (D-155); look A (D-190, part 3): in the panel, off the board
+    if (!notice_open_ && !dice_cover_panel()) draw_decision_cards(false);  // M153 (D-155); look A (D-190, part 3)
     draw_selected_unit();
     ImGui::PopTextWrapPos();
     ImGui::End();
@@ -633,20 +635,49 @@ void App::draw_rule_card(const RuleCard& card) {
     }
 }
 
-void App::draw_decision_cards() {
+bool App::dice_cover_panel() {
+    if (!has_view() || mode_ != Mode::Play || !session_) return false;
+    return dice_.active() || roll_prompt_card().has_value() || window_prompt_card().has_value() ||
+           window_popup_card() != nullptr;
+}
+
+void App::draw_decision_cards(bool floating) {
     // Look A (D-190, part 3): the cards of the stratagems and rules a decision is about, under its buttons in the action
-    // panel (they were a window over the board's corner). One card is open; more are headings opened by a click.
+    // panel (they were a window over the board's corner). One card is open; more are headings opened by a click. While
+    // a dice card covers the panel they are a window beside it, so a rule offered after a roll can still be read.
     if (mode_ != Mode::Play || !state().pending || bot_sides_[core::side_index(state().pending->side)]) return;
     const std::vector<DecisionCard> cards = decision_cards(state());
     if (cards.empty()) return;
+    if (floating) {
+        const Rectangle area = board_area();
+        const float em = ImGui::GetFontSize();
+        const float width = em * 22.0f;
+        ImGui::SetNextWindowPos(ImVec2(area.x + area.width - width - em * 0.5f, area.y + em * 0.5f), ImGuiCond_Always);
+        ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, area.height * 0.8f));
+        ImGui::SetNextWindowBgAlpha(0.92f);
+        if (ImGui::Begin("Cards##cards", nullptr,
+                         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing |
+                             ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoCollapse)) {
+            ImGui::PushTextWrapPos(0.0f);
+            for (std::size_t i = 0; i < cards.size(); ++i) {
+                if (i > 0) ImGui::Separator();
+                if (cards[i].stratagem) draw_stratagem_card(*cards[i].stratagem, cards[i].discount);
+                if (cards[i].rule) draw_rule_card(*cards[i].rule);
+            }
+            ImGui::PopTextWrapPos();
+        }
+        ImGui::End();
+        return;
+    }
     ImGui::Spacing();
     ImGui::Separator();
     theme::section(cards.size() == 1 ? "CARD" : "CARDS");
     ImGui::PushID("cards");
     for (std::size_t i = 0; i < cards.size(); ++i) {
-        const std::string name = cards[i].stratagem ? cards[i].stratagem->name + " (" + std::to_string(cards[i].stratagem->cp) + " CP)"
-                                 : cards[i].rule    ? cards[i].rule->name
-                                                    : std::string("Card");
+        const std::string name =
+            cards[i].stratagem ? cards[i].stratagem->name + " (" + std::to_string(cards[i].stratagem->cp) + " CP)"
+                               : cards[i].rule    ? cards[i].rule->name
+                                                  : std::string("Card");
         ImGui::PushID(static_cast<int>(i));
         ImGui::SetNextItemOpen(cards.size() == 1, ImGuiCond_Appearing);
         if (ImGui::TreeNodeEx(name.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth)) {

@@ -714,7 +714,10 @@ private:
 
     // M153 (D-155): the cards of what a human's pending decision is about (decision_cards), beside the action bar at
     // the board's top right: a window's stratagems and rules, the Shoot step's stratagems, a running rule's own decision.
-    void draw_decision_cards();
+    // Look A (D-190, part 3): the cards under the action panel's buttons, or, while a dice card covers the panel
+    // (`floating`), in a window beside it as before.
+    void draw_decision_cards(bool floating);
+    [[nodiscard]] bool dice_cover_panel();
 
     void draw_toolbar();
 
