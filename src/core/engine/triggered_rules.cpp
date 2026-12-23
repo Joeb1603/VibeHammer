@@ -2672,6 +2672,8 @@ bool reads_about(const RecordEffect& e) {
                     return x.units == RecordUnits::Trigger;
                 } else if constexpr (std::is_same_v<T, RecordMoveStep>) {
                     return x.toward_trigger;  // M160 (D-166, M4)
+                } else if constexpr (std::is_same_v<T, RecordShootStep>) {
+                    return true;  // D-175: "it must target only that enemy unit" (D-189: a stratagem's too; Codex on PR 150)
                 } else {
                     return false;
                 }

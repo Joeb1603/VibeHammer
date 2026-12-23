@@ -245,8 +245,10 @@ std::optional<PendingDecision> embark_decision(const GameState& state) {
 
 bool disembark_waits_for_rules(const GameState& state) {
     // Only a disembark move selected in the Move Units step, before its hazard rolls: the rules queued then are those
-    // its selection triggered (the step's decision is made with the queue empty).
-    return state.flow.disembark && !state.flow.disembark->hazards_made &&
+    // its selection triggered (the step's decision is made with the queue empty). Codex on PR 150: where its hazard
+    // rolls stand from earlier in the phase (D-005), those its selection triggered still (`selection_rules`).
+    const std::optional<DisembarkInProgress>& d = state.flow.disembark;
+    return d && (!d->hazards_made || d->selection_rules) &&
            (state.flow.rule_running.has_value() || !state.flow.rule_queue.empty());
 }
 
@@ -359,7 +361,7 @@ void apply_details(GameState& state, Side, const action::StartDisembark& a, Dice
         Trigger t;
         t.kind = RecordTrigger::SelectedToMove;
         t.unit = a.unit;
-        (void)fire_trigger(state, t, events);
+        state.flow.disembark->selection_rules = fire_trigger(state, t, events);
     }
 }
 
@@ -420,6 +422,7 @@ void make_disembark_hazard_rolls(GameState& state, DiceSource& dice, Events& eve
     Unit& u = find_embarked_mut(state, d.unit)->unit;
     const std::vector<int> faces = roll_d6s(dice, static_cast<int>(u.models.size()));
     d.hazards_made = true;
+    d.selection_rules = false;  // D-189: resolved before these rolls; the rules their results trigger follow the set-up
     if (d.mode == DisembarkMode::Combat) u.phase_flags.disembark_hazards_made = true;  // D-005: for the phase
     events.push_back(event::HazardRollsMade{u.id, judge_hazard_rolls(u, faces)});
     after_roll(state, RollKind::Hazard, u.id, 0, faces, {}, events);  // D-096: then 15.02's window, if any

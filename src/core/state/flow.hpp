@@ -493,6 +493,11 @@ struct DisembarkInProgress {
     // the emergency disembarks, its player's to make or cancel; no normal or advance move follows it. Omitted from JSON
     // when false.
     bool by_rule = false;
+    // M174b (D-189, Codex on PR 150): its selection triggered rules (Aggressive Disembarkation): they are resolved before
+    // its hazard rolls and set-up, also where its hazard rolls stand from earlier in the phase (D-005); cleared once its
+    // hazard rolls are made (the rules their results trigger follow its set-up, as before M174b). Omitted from JSON when
+    // false.
+    bool selection_rules = false;
     friend bool operator==(const DisembarkInProgress&, const DisembarkInProgress&) = default;
 };
 

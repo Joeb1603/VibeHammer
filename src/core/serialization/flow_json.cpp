@@ -950,6 +950,7 @@ void to_json(Json& j, const DisembarkInProgress& v) {
     if (v.pending_mortal_wounds != 0) j["pending_mortal_wounds"] = v.pending_mortal_wounds;
     if (v.arrival) j["arrival"] = true;  // D-175: omitted when false
     if (v.by_rule) j["by_rule"] = true;  // D-189: omitted when false
+    if (v.selection_rules) j["selection_rules"] = true;  // D-189: omitted when false
 }
 void from_json(const Json& j, DisembarkInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -962,6 +963,7 @@ void from_json(const Json& j, DisembarkInProgress& v) {
     if (v.pending_mortal_wounds < 0) throw DataError("state JSON: D-113: negative pending mortal wounds: " + j.dump());
     v.arrival = j.value("arrival", false);  // D-175
     v.by_rule = j.value("by_rule", false);  // D-189
+    v.selection_rules = j.value("selection_rules", false);  // D-189
     if ((v.mode == DisembarkMode::Emergency) != v.transport_model.has_value()) {
         throw DataError("state JSON: D-113: an emergency disembark (and only one) records its destroyed transport model");
     }
