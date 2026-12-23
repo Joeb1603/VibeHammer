@@ -292,8 +292,10 @@ struct MoveWeights {
     //   charge's target declares the charge only when it beats holding by more than that shooting; at 0 as before.
     double card_picks = 1.0;
     double card_positions = 1.0;
-    double hold_denial = 0.0;     // off: no measured gain (D-182 section 6)
-    double shooter_charge = 0.0;  // off: no measured gain (D-182 section 6)
+    // On by the user's standard of 2026-12-22 (D-186): a key that makes the bot play visibly better and better to
+    // play against is on unless the arena shows it clearly weaker or slower (no arena win needed).
+    double hold_denial = 1.0;
+    double shooter_charge = 1.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

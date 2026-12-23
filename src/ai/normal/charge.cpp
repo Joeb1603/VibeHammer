@@ -807,6 +807,7 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
     const std::optional<ChargeObjectives> objectives = charge_objectives(state, weights, *plan);
     std::optional<ChargeProspect> best;  // the largest expected gain; ties keep the engine's order
     std::vector<ChargeProspect> gaining;  // D-083 part 3: every prospect with a gain, in the engine's order
+    std::string shooters;  // D-186: the units shooter_charge kept back, for the reason
     for (const core::GameAction& a : legal) {
         const auto* d = std::get_if<core::action::DeclareCharge>(&a);
         const core::Unit* u = d != nullptr ? state.find_unit(d->unit) : nullptr;
@@ -827,7 +828,13 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
                     if (e.side == side || e.models.empty()) continue;
                     ranged = std::max(ranged, ranged_share(cache, state, *u, e, core::unit_distance(*u, e).value_or(0.0f)));
                 }
-                if (ranged > melee && p->success_mean - p->hold < ranged) continue;
+                if (ranged > melee && p->success_mean - p->hold < ranged) {
+                    shooters += (shooters.empty() ? "" : "; ") + name_of(state, d->unit) +
+                                " keeps shooting (its best volley " + signed_value(ranged) + " beats its fight " +
+                                signed_value(melee) + " and the charge's gain " +
+                                signed_value(p->success_mean - p->hold) + ")";
+                    continue;
+                }
             }
         }
         if (plan && p->gain > kBetter) gaining.push_back(*p);
@@ -872,7 +879,10 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
     }
     const core::GameAction end = core::action::EndChargeStep{};
     if (!offered(legal, end)) return std::nullopt;
-    if (!best) return single(end, "End the Charge step: no unit can declare a charge");
+    if (!best) {
+        return single(end, shooters.empty() ? "End the Charge step: no unit can declare a charge"
+                                            : "End the Charge step: " + shooters);
+    }
     std::string why;
     if (!(best->p_success > 0.0)) {
         why = "no charge roll gives a charge move that stands";
@@ -884,6 +894,7 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
         why = percent(best->p_success) + " charge odds; holding is worth more: a charge move " +
               signed_value(best->success_mean) + ", holding " + signed_value(best->hold);
     }
+    if (!shooters.empty()) why += "; " + shooters;
     return single(end, name_of(state, best->unit) + ": no charge (" + why + ")");
 }
 

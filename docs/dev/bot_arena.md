@@ -103,8 +103,9 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
 - `card_picks`, `card_positions`, `hold_denial`, `shooter_charge` (M156b, D-182; each 0 or 1, `card_positions` and
   `hold_denial` 0 or more): a mission card's selection by forecast, the move score's VP for cards that count units by
   where they stand, the area sets counting the VP an area denies, and a shooting unit charging only when the charge pays
-  more; each changes nothing outside a mission-pack game's cards. `card_picks` and `card_positions` are on, the other two
-  off (D-182 section 6). The proof that nothing else changed: the thirteen identity runs at 40 games at the defaults
+  more; each changes nothing outside a mission-pack game's cards. All four are on: `card_picks` and `card_positions` by
+  D-182's measurement, `hold_denial` and `shooter_charge` since M156c by the user's standard (D-186: judged by how the
+  bot plays; the arena a guard against clearly weaker or slower). The proof that nothing else changed: the thirteen identity runs at 40 games at the defaults
   identical to the M173 binary (520 of 520, the vp field stripped), and the matrix at 15 identical with the four keys 0. M156b
   also ends the `--per-game` line with each side's total VP, " vp a/b" (0/0 without a mission): compare a line of an
   older binary without that field.

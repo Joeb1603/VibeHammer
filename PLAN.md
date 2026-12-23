@@ -1197,6 +1197,19 @@ after its range, effects with no block of interest not read). M182's chooser bud
 **Done when:** every undo gives the game a rebuild from the initial state gives (`D184_Undo`); the bot's decisions
 identical before and after (the identity set and army-rules runs, D-184 section 4); the full `ctest` green.
 
+### M156c: the bot judged by how it plays: home holding and shooting units on (D-186)
+
+From the user's ruling of 2026-12-22 ("it doesn't matter if it doesn't win more games, as long as it visually plays
+better and is better to play against"), the coordinator's thread (bot, arena and tests only).
+
+**Scope.** D-182's `hold_denial` and `shooter_charge` on by default after looking at what each does in the user's
+exported game; the charge step's reason names a unit `shooter_charge` keeps back; the new standard for bot changes
+recorded (D-186: judged by play, the arena a guard against clearly weaker or slower).
+
+**Done when:** the user's game replayed with the keys off and on and each difference read (D-186 section 2); the arena
+guard over the matrix, paired by seed against the current bot, not clearly weaker or slower (D-186 section 4); the
+identity set unchanged; the full `ctest` green.
+
 ---
 
 ## Later (post-V1, rough order)
@@ -1208,7 +1221,8 @@ The long-range map from here to a full game with any army on any mission (phases
   in M156); item 3's other descriptions wait for the user's worst examples.
 - **Second playtest (2026-12-20):** `docs/playtest_feedback.md`'s "Second playtest", 21 items: the clarity batch (items
   1-15 and 17-21, client display only, D-181) and the bot's item 16 in M156b (D-182;
-  which unit holds an area, a cheap one, is open: D-182 section 7).
+  which unit holds an area, a cheap one, is open: D-182 section 7); `hold_denial` and `shooter_charge` on in M156c by the
+  user's standard of 2026-12-22 (D-186).
 
 - **Code review (2026-12-22):** the whole-codebase review's eight bugs and its smaller points are fixed (D-183). Undo's
   speed, the bot's slow decisions and splitting the very long functions are separate work.
