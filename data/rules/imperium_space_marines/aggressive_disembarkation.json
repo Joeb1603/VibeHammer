@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011185002",
+    "hash": "fnv1a64:d3e669b9eb93490b"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_move",
+    "player": "any",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true,
+    "embarked": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "disembark_within": true
+        }
+      ]
+    }
+  ]
+}

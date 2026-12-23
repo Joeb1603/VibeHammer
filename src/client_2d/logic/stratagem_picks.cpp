@@ -324,7 +324,12 @@ std::string when_words(const Json& when) {
         return capitalised(phase_words(command));
     }
     if (on == "start_of_phase") return "The start of " + phase_words(when);
-    if (on == "end_of_phase") return "The end of " + phase_words(when);
+    if (on == "end_of_phase") {
+        // M175 (D-191, F6): a rule made for each unit of its filter (Vanguard Ambushers' "if a friendly PHOBOS unit is
+        // hidden").
+        if (when.contains("units")) return "The end of " + phase_words(when) + ", for each " + units;
+        return "The end of " + phase_words(when);
+    }
     if (on == "ends_move") {
         // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
         std::string moves;
@@ -495,6 +500,7 @@ std::string target_words(const Json& t) {
                                 : "was selected as a charge target by that enemy unit");
     }
     if (t.value("wounded", false)) parts.push_back("lost one or more wounds as a result of those attacks");
+    if (t.value("lost_models", false)) parts.push_back("lost one or more models to those attacks");  // M175 (D-191, F3)
     if (t.value("not_selected_to_fight", false)) {
         parts.push_back(several ? "have not been selected to fight this phase" : "has not been selected to fight this phase");
     }
@@ -559,7 +565,9 @@ std::string weapons_words(const Json& attacks) {
     // M153 (D-155): the attacks' conditions (Focus of Hatred's target, Eager for Vengeance's fall back).
     if (attacks.contains("target")) {
         const Json& t = attacks.at("target");
-        if (t.contains("within_objective_range")) {
+        if (t.contains("within_in")) {  // M175 (D-191, F7)
+            out += " against a unit within " + text_of(t.at("within_in")) + "\" of this unit";
+        } else if (t.contains("within_objective_range")) {
             out += t.at("within_objective_range").get<bool>() ? " against a unit within range of an objective"
                                                               : " against a unit not within range of an objective";
         } else if (t.contains("selected") || t.contains("keywords") || t.contains("any_keywords")) {
@@ -1300,6 +1308,9 @@ std::optional<std::string> rule_block_words(const Json& b) {
                "; while " + a_unit(unit_words(x.at("units"))) + " is within that terrain feature";
     }
     if (b.contains("keep_hidden")) return std::string("those attacks don't stop this unit from being hidden (13.09)");
+    if (b.contains("fight_next")) {  // M175 (D-191, F5): 15.12's EFFECT
+        return std::string("it has Fights First until the end of the phase and must be the next unit you select to fight");
+    }
     if (b.contains("objective_state")) {
         const Json& x = b.at("objective_state");
         const std::string name = x.at("name").get<std::string>();
@@ -1586,7 +1597,9 @@ std::string block_words(const Json& b) {
     }
     if (b.contains("move")) {  // M150 (D-152): app 03.01.04
         const Json& mv = b.at("move");
-        std::string s = "it can make a Normal move of up to " + text_of(mv.at("up_to")) + "\"";
+        // M175 (D-191, F1): "up_to": "M" is a Normal move (09.05).
+        std::string s = mv.at("up_to") == "M" ? std::string("it can make a Normal move")
+                                              : "it can make a Normal move of up to " + text_of(mv.at("up_to")) + "\"";
         // M160 (D-166, M4): another distance for some units, a Fall Back move when engaged, an end towards a unit.
         if (mv.contains("instead")) {
             s += ", or up to " + text_of(mv.at("instead").at("up_to")) + "\" if it is a " + unit_words(mv.at("instead").at("if"));
@@ -1640,10 +1653,19 @@ std::string block_words(const Json& b) {
         std::string mods;
         for (const Json& m : f.value("modifiers", Json::array())) {
             mods += m.contains("add") ? ", adding " + text_of(m.at("add")) : ", subtracting " + text_of(m.at("subtract"));
-            if (m.contains("if")) mods += " if it is a " + unit_words(m.at("if"));
+            if (m.contains("if") && m.at("if").contains("doctrine")) {  // M175 (D-191, F2)
+                mods += " if the " + m.at("if").at("doctrine").get<std::string>() + " doctrine is active for it";
+            } else if (m.contains("if")) {
+                mods += " if it is a " + unit_words(m.at("if"));
+            }
         }
         const std::string roll = f.value("roll", true) ? "roll one D6" + mods + ": on a " + text_of(f.at("on")) + "+ "
                                                        : std::string("");
+        if (f.value("with_unit", false)) {  // M175 (D-191, F2): it stays until its unit has fought
+            return "each time a model in it is destroyed, if it has not been selected to fight this phase, " + roll +
+                   "that model is not removed; when this unit has fought, or at the end of the phase (whichever comes "
+                   "first), it is removed";
+        }
         return "each time a model in it is destroyed" + by + ", if it has not fought this phase, " + roll +
                "it is not removed from play; it can fight after the attacking unit has finished making its attacks, "
                "then it is removed (app 05.04.05)";

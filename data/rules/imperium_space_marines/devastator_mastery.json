@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "1b96-58ca-1b00-369e",
+    "hash": "fnv1a64:f345ea3508cff26f"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "doctrine_extra": {
+            "doctrines": [
+              "devastator"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

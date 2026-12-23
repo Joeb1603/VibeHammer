@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "55c1-6fe9-562f-48c2",
+    "hash": "fnv1a64:46c56a9bbd1ca6fa"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "GRAVIS"
+        ],
+        "this_turn": [
+          "normal_move"
+        ]
+      },
+      "do": [
+        {
+          "remove": {
+            "weapon_ability": "Heavy",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

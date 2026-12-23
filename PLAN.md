@@ -1195,7 +1195,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      tooltip and its Mission view; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash
      included (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13), on `main`'s newest commit
      with Codex's fixes: 4,382 of 4,382 (106 disabled regeneration and seed-search tests not run).
-5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
+5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces. Done: D-191.
+   - Rules: 09.05 (Normal moves), 12.04 and 15.12 (Fights First, Counteroffensive's EFFECT), 13.09 (hidden), 14.02,
+     14.03, 20.02 (Strategic Reserves), app 05.04.05 (fighting on death), D-097, D-153, D-165, D-180, D-187, D-189; the
+     texts of the survey's 92 M175 rows (110 keys): the 16 detachment rules, their 33 enhancements and 59 stratagems.
+   - Acceptance: every M175 row applied by its record but the ones that wait, each with its reason in D-191
+     (`D191_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D191_*`); every
+     record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
+     pre-M175 binary on `main` (7bf12e4), the army-rules set re-recorded where play changes by design; the full `ctest`.
+   - Results: RESULTS_PENDING
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch.

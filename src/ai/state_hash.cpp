@@ -346,6 +346,7 @@ void add(Fnv1a& h, const core::FlowState& f) {
             h.flag(*m.mobile);
         }
         if (m.rule_fall_back) h.u64(0x72666261ull);  // M160 (D-166): "rfba", a rule's Fall Back move
+        if (m.rule_normal) h.u64(0x726e6f72ull);     // M175 (D-191): "rnor", a rule's Normal move of up to M
         if (m.toward) {                              // M160 (D-166): a rule's move toward a unit
             h.u64(0x746f7761ull);                    // "towa"
             add(h, *m.toward);

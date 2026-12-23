@@ -1,0 +1,66 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011189003",
+    "hash": "fnv1a64:e2558763787e9847"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "PHOBOS",
+        "SCOUT SQUAD"
+      ]
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "for": "battle",
+      "do": [
+        {
+          "objective_state": {
+            "name": "snared"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_any_move",
+        "units": {
+          "side": "enemy",
+          "objective_state": "snared"
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D6"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "objective_state": {
+            "name": "snared",
+            "end": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "b376-021c-0bba-6255",
+    "hash": "fnv1a64:2d22e013b59c3cea"
+  },
+  "muster": {
+    "name": "Mission Tactics",
+    "allies": {
+      "units": {
+        "keywords": [
+          "DEATHWATCH"
+        ]
+      },
+      "points": 500,
+      "not_warlord": true,
+      "enhancements": {
+        "units": {
+          "keywords": [
+            "KILL TEAM"
+          ]
+        }
+      }
+    }
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ],
+        "doctrine": "devastator"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ],
+        "doctrine": "tactical"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ],
+        "doctrine": "assault"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Precision",
+            "attacks": {
+              "target": {
+                "within_in": 9
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

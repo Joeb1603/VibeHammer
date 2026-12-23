@@ -279,6 +279,10 @@ struct RecordAttackFilter {
     bool against = false;
     RecordUnitFilter target;
     std::optional<bool> target_within_objective;
+    // M175 (D-191, F7): the target's "within_in": N: the target unit is within N" of the attacking unit (D-009: of one
+    // or more of its models; "attacks that target an enemy unit within 9\" of this unit": Purgatus Tactics), read when
+    // the attack's batch is gathered. 0: not read.
+    int target_within_in = 0;
     std::optional<RecordUnitFilter> attacker;
     // M149 (D-151): "ability": the weapons with that weapon ability of their own (Let the Galaxy Burn's "Torrent
     // weapons"); read on A only. M174b (D-189, WA2): on any value, and a list ("ability": [...], `any_ability`): the
@@ -486,7 +490,8 @@ struct RecordEligible {
 // its unit after the attacking unit has finished making its attacks (app 05.04.05; Death Frenzy).
 // M159 (D-165, T13): "roll": false (no roll: the model always stays, Hysterical Frenzy), "melee": true (only a model
 // destroyed by a melee attack, Death Blow), and "modifiers" of the D6 ({"add" or "subtract": N, "if": a filter of the
-// model's unit}: "adding 1 to the result if it is a Khorne unit").
+// model's unit}: "adding 1 to the result if it is a Khorne unit"). M175 (D-191, F2): a modifier's "if" may read a Combat
+// Doctrine ("with +1 to that roll if the assault doctrine is active for your unit": Duty in Death).
 struct RecordFightOnDeathModifier {
     int add = 0;
     RecordUnitFilter unit_if;
@@ -497,6 +502,10 @@ struct RecordFightOnDeath {
     bool roll = true;
     bool melee = false;
     std::vector<RecordFightOnDeathModifier> modifiers;
+    // M175 (D-191, F2): "with_unit": true: the model is not removed, but its unit is not made to fight next: "do not
+    // remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes
+    // first), that model is removed from the battlefield" (A Worthy Death, Duty in Death).
+    bool with_unit = false;
     friend bool operator==(const RecordFightOnDeath&, const RecordFightOnDeath&) = default;
 };
 
@@ -1308,6 +1317,9 @@ struct RecordMoveStep {
     // M174b (D-189, MV2): "end": "objective_range": the unit must end that move within range of an objective (14.02,
     // D-009: one or more of its models; Purgation Push).
     bool end_in_objective_range = false;
+    // M175 (D-191, F1): "up_to": "M": a Normal move of up to the unit's Move characteristic ("your unit can make a normal
+    // move": Wind-swift Evasion); `up_to` is then unread.
+    bool up_to_m = false;
     friend bool operator==(const RecordMoveStep&, const RecordMoveStep&) = default;
 };
 // M150 (D-152): app 03.02.03: up to `up_to` units of `units` are redeployed, one at a time (in strategic reserves too
@@ -1572,6 +1584,11 @@ struct RecordObjectiveState {
     bool end = false;
     friend bool operator==(const RecordObjectiveState&, const RecordObjectiveState&) = default;
 };
+// M175 (D-191, F5): "fight_next": true: a Fight phase stratagem's: its unit has Fights First until the end of the phase
+// and must be the next unit its player selects to fight (15.12 Counteroffensive's EFFECT, D-097: Transhuman Swiftness).
+struct RecordFightNext {
+    friend bool operator==(const RecordFightNext&, const RecordFightNext&) = default;
+};
 
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
@@ -1579,7 +1596,8 @@ using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, Re
                                 RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
-                                RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep>;
+                                RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep,
+                                RecordFightNext>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -1772,6 +1790,9 @@ struct RecordTarget {
     bool hit = false;
     // M168 (D-174): "wounded": "that lost one or more wounds as a result of those attacks" (a has_shot WHEN's).
     bool wounded = false;
+    // M175 (D-191, F3): "lost_models": "if those attacks destroyed a model in a friendly ADEPTUS ASTARTES unit. TARGET:
+    // That ADEPTUS ASTARTES unit" (a has_shot WHEN's: a unit one or more of whose models those attacks destroyed).
+    bool lost_models = false;
     // M165 (D-171): "count": {"up_to": N, "units": filter}: two to N units only of this filter, or one of the TARGET's
     // ("up to two VANGUARD INVADER units from your army, or one other TYRANIDS INFANTRY unit"; one filter).
     std::vector<RecordUnitFilter> up_to_units;

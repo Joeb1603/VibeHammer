@@ -677,6 +677,15 @@ bool attack_matches(const GameState& s, const RecordAttackFilter& f, const Weapo
     if (!keywords_match(f.target, target) || !state_holds(s, f.target, side, target, {})) return false;
     if (f.closest && !closest_target(s, target, attacker, model)) return false;
     if (f.hidden && !hidden_unit(s, target)) return false;
+    if (f.target_within_in != 0) {
+        // M175 (D-191, F7): "an enemy unit within 9\" of this unit" (D-009: a model of each within that distance).
+        const float range = inches_to_mm(static_cast<float>(f.target_within_in));
+        const bool near = std::any_of(attacker.models.begin(), attacker.models.end(), [&](const Model& a) {
+            return std::any_of(target.models.begin(), target.models.end(),
+                               [&](const Model& t) { return within(base_distance(pose_of(a), pose_of(t)), range); });
+        });
+        if (!near) return false;
+    }
     // M147 (D-149): the target within range of an objective (14.02), or of none.
     return !f.target_within_objective || unit_within_range_of_objective(s, target) == *f.target_within_objective;
 }
@@ -696,7 +705,8 @@ bool against_matches(const GameState& s, const RecordAttackFilter& f, const Weap
 
 // M151 (D-153): the filter reads nothing of a target (a grant applied before one is selected).
 bool target_free(const RecordAttackFilter& f) {
-    return f.target == RecordUnitFilter{} && !f.target_within_objective && !f.closest && !f.hidden && !reads_s_vs_t(f);
+    return f.target == RecordUnitFilter{} && !f.target_within_objective && f.target_within_in == 0 && !f.closest &&
+           !f.hidden && !reads_s_vs_t(f);
 }
 
 // M151 (D-153): the attacks a grant's filter is about, without a target (the weapon abilities' query).
@@ -2758,7 +2768,7 @@ std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& 
             on = std::max(1, f->on - modifier);
         }
         const bool better = !out || (out->on != 0 && (on == 0 || on < out->on));
-        if (better) out = RecordFightOnDeathInForce{on, ri};
+        if (better) out = RecordFightOnDeathInForce{on, ri, f->with_unit};
     });
     return out;
 }

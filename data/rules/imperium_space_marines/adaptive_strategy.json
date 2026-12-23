@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008352005",
+    "hash": "fnv1a64:e2a9ef6a727a2d4d"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {}
+        }
+      ]
+    }
+  ]
+}

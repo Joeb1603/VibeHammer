@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "5837-ba44-4f69-43c5",
+    "hash": "fnv1a64:c123a12165c64c67"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "disembarked"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "disembarked"
+        ]
+      },
+      "do": [
+        {
+          "overwatch": {
+            "forbidden": true
+          }
+        }
+      ]
+    }
+  ]
+}

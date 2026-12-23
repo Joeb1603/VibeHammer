@@ -162,6 +162,7 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.rule_move_in) j["rule_move_in"] = *v.rule_move_in;                     // D-152: omitted when absent
     if (v.instead_of_consolidation) j["instead_of_consolidation"] = true;  // D-152: omitted when false
     if (v.rule_fall_back) j["rule_fall_back"] = true;                      // D-166: omitted when false
+    if (v.rule_normal) j["rule_normal"] = true;                            // D-191: omitted when false
     if (v.toward) j["toward"] = *v.toward;                                 // D-166: omitted when absent
     if (v.toward_objective) j["toward_objective"] = *v.toward_objective;   // D-175: omitted when absent
     if (v.spared) j["spared"] = true;                                       // D-175: omitted when false
@@ -190,6 +191,7 @@ void from_json(const Json& j, MoveInProgress& v) {
     if (const auto it = j.find("rule_move_in"); it != j.end() && !it->is_null()) v.rule_move_in = it->get<int>();  // D-152
     v.instead_of_consolidation = j.value("instead_of_consolidation", false);  // D-152
     v.rule_fall_back = j.value("rule_fall_back", false);                      // D-166
+    v.rule_normal = j.value("rule_normal", false);                            // D-191
     v.toward.reset();
     if (const auto it = j.find("toward"); it != j.end() && !it->is_null()) v.toward = it->get<UnitId>();  // D-166
     v.toward_objective.reset();
@@ -768,6 +770,7 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (!v.hit.empty()) j["hit"] = v.hit;           // D-168: omitted when empty
     if (v.last_model) j["last_model"] = *v.last_model;  // D-174: omitted when absent
     if (!v.wounded.empty()) j["wounded"] = v.wounded;    // D-174: omitted when empty
+    if (!v.lost_models.empty()) j["lost_models"] = v.lost_models;  // D-191: omitted when empty
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -806,6 +809,8 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("last_model"); it != j.end()) v.last_model = it->get<Model>();
     v.wounded.clear();  // D-174
     if (const auto it = j.find("wounded"); it != j.end()) it->get_to(v.wounded);
+    v.lost_models.clear();  // D-191
+    if (const auto it = j.find("lost_models"); it != j.end()) it->get_to(v.lost_models);
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).
@@ -889,6 +894,7 @@ void from_json(const Json& j, RuleShooting& v) {
 void to_json(Json& j, const FightOnDeathEntry& v) {
     j = Json{{"unit", v.unit}, {"model", v.model}, {"on", v.on}};
     if (v.roll) j["roll"] = *v.roll;
+    if (v.with_unit) j["with_unit"] = true;  // D-191: omitted when false
 }
 void from_json(const Json& j, FightOnDeathEntry& v) {
     j.at("unit").get_to(v.unit);
@@ -896,6 +902,7 @@ void from_json(const Json& j, FightOnDeathEntry& v) {
     j.at("on").get_to(v.on);
     v.roll.reset();
     if (const auto it = j.find("roll"); it != j.end() && !it->is_null()) v.roll = it->get<int>();
+    v.with_unit = j.value("with_unit", false);  // D-191
 }
 
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {

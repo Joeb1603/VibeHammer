@@ -1,0 +1,75 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011229003",
+    "hash": "fnv1a64:97df71fa19b2ab6d"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      "shooting",
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TACTICUS"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TACTICUS"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Sustained Hits 1",
+                  "attacks": {
+                    "target": {
+                      "not_keywords": [
+                        "MONSTER",
+                        "VEHICLE"
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits",
+                  "attacks": {
+                    "target": {
+                      "any_keywords": [
+                        "MONSTER",
+                        "VEHICLE"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

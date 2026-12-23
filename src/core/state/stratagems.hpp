@@ -130,6 +130,10 @@ struct StratagemWindow {
     // M168 (D-174): an AfterShooting window's units that lost wounds to the attacks (in unit order), kept only for a
     // faction stratagem in play whose TARGET reads it ("wounded"); omitted from JSON when empty.
     std::vector<UnitId> wounded{};
+    // M175 (D-191, F3): an AfterShooting window's units one or more of whose models the attacks destroyed (in unit
+    // order), kept only for a faction stratagem in play whose TARGET reads it ("lost_models"); omitted from JSON when
+    // empty.
+    std::vector<UnitId> lost_models{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

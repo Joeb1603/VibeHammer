@@ -561,7 +561,14 @@ leader's bodyguard list widened; weapon abilities removed, [BLAST] and [CLEAVE] 
 weapons by name, "other" or one of several abilities, a Range modifier, a weapon added; re-rolls of a random A and of
 hazard rolls, 1s and 2s re-rolled, a hazard modifier; stratagems that can't target a unit, Explosives' range and a
 rule's snap or normal shooting; no shipped record uses them yet (tests on `tests/data/rules/d189_*.json`), so every game
-plays as before; saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
+plays as before; saves and replays keep format 8. M175 wrote the shared detachments (D-191): Gladius Task Force and
+the fifteen 1-DP forces' rules, enhancements and stratagems (108 records in `data/rules/imperium_space_marines/`, read
+for every chapter's catalogue by their keys, each tested as `AR_<Rule>`; Tactical Focus waits for M181, Thief of Secrets
+for M177), with the forms they needed: a rule's Normal move of up to M (`MoveInProgress::rule_normal`), a fight on death
+that stays with its unit (`"with_unit"`), a TARGET that lost models to the attacks (`"lost_models"`), a stratagem's
+roll change, 15.12's EFFECT as a step (`"fight_next"`), an end-of-phase rule made for each unit in a state, and an
+attack's target within N" of the attacking unit; saves and replays keep format 8. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1210,6 +1217,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `objective_regardless`, `DisembarkInProgress::by_rule` / `selection_rules`, `RuleShooting::snap` / `normal` / `normal_only`,
   `AttackFlow::hazard_modifiers` and `SurgeOffer::instead` (JSON omitted when unset). A new move, transport or weapon
   rule is one of these forms, never code keyed on a rule's name.
+- M175's forms (D-191): a move step's `"up_to": "M"` (`RecordMoveStep::up_to_m`, `MoveInProgress::rule_normal`: the
+  move's maximum is the unit's M, 09.05), a fight on death's `"with_unit"` (`RecordFightOnDeath::with_unit`,
+  `FightOnDeathEntry::with_unit`: back in its unit, not forced to fight; removed by `remove_fighting_dead`), a TARGET's
+  `"lost_models"` (`StratagemWindow::lost_models`, `StratagemMoment::lost_models`, `window_lost_models`), a stratagem's
+  `RecordSetRoll`, the step `RecordFightNext` (`detail::counteroffensive`, shared with 15.12), an end_of_phase rule's
+  `"units"` with state parts (made for each unit, as a command_phase rule's), and `RecordAttackFilter::target_within_in`
+  (read by `attack_matches`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

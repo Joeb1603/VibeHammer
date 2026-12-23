@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "4b60-7366-0ef4-76b5",
+    "hash": "fnv1a64:3db039d6053b6ae3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "ADEPTUS ASTARTES",
+                  "DREADNOUGHT"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

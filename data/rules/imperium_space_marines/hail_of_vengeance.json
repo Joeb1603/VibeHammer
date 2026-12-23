@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011213004",
+    "hash": "fnv1a64:ed6ff174ec2197da"
+  },
+  "cp": 2,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    },
+    "lost_models": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "shoot": {
+            "at": "trigger",
+            "as": "normal"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "2da2-a6e8-3c4a-ed1e",
+    "hash": "fnv1a64:aef0d13e6250a191"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "MOUNTED",
+          "SPEEDER"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

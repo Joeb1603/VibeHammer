@@ -393,6 +393,7 @@ struct RecordExplosivesRange {
 struct RecordFightOnDeathInForce {
     int on = 4;
     std::uint32_t record = 0;
+    bool with_unit = false;  // M175 (D-191, F2)
 };
 [[nodiscard]] std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& state, const Unit& unit,
                                                                              bool by_melee = true,

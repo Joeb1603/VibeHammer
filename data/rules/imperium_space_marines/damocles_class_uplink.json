@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "bb09-9e7e-a18e-ed0a",
+    "hash": "fnv1a64:c0d96b91986a7e1a"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "if": {
+          "embarked": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "INFANTRY"
+              ],
+              "within_in": 6
+            },
+            "as": "uplinked",
+            "from": "transport"
+          }
+        },
+        {
+          "doctrine": {
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

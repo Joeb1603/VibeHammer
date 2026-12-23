@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "cc04-3ea2-f47e-7a89",
+    "hash": "fnv1a64:75940cccb0e55088"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES"
+              ]
+            },
+            "up_to": 3,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}
