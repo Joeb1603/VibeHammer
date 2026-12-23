@@ -31,10 +31,12 @@ public:
     // The profile's own, then the granted ones (has<T>/get<T> read as WeaponProfile's do).
     template <typename T>
     [[nodiscard]] bool has() const {
+        if (removed<T>()) return false;  // M174b (D-189, WA1)
         return own_->has<T>() || granted_has<T>();
     }
     template <typename T>
     [[nodiscard]] const T* get() const {
+        if (removed<T>()) return nullptr;
         if (const T* p = own_->get<T>()) return p;
         for (const SourcedAbility& g : granted_) {
             if (const T* p = std::get_if<T>(&g.ability)) return p;
@@ -44,6 +46,7 @@ public:
     // Granted and not the profile's own (a grant of an ability the weapon already has changes nothing).
     template <typename T>
     [[nodiscard]] bool granted_has() const {
+        if (removed<T>()) return false;
         for (const SourcedAbility& g : granted_) {
             if (std::holds_alternative<T>(g.ability)) return true;
         }
@@ -52,10 +55,28 @@ public:
     [[nodiscard]] const WeaponProfile& profile() const { return *own_; }
     [[nodiscard]] std::span<const SourcedAbility> granted() const { return granted_; }
     void grant(SourcedAbility a) { granted_.push_back(std::move(a)); }
+    // M174b (D-189, WA1): a rule's "Do not have [Heavy]": the weapon has no ability of that kind in play (its own or
+    // granted), whatever its X.
+    template <typename T>
+    [[nodiscard]] bool removed() const {
+        for (const SourcedAbility& r : removed_) {
+            if (std::holds_alternative<T>(r.ability)) return true;
+        }
+        return false;
+    }
+    [[nodiscard]] bool removed(const WeaponAbility& kind) const {
+        for (const SourcedAbility& r : removed_) {
+            if (r.ability.index() == kind.index()) return true;
+        }
+        return false;
+    }
+    [[nodiscard]] std::span<const SourcedAbility> removals() const { return removed_; }
+    void remove(SourcedAbility a) { removed_.push_back(std::move(a)); }
 
 private:
     const WeaponProfile* own_;
     std::vector<SourcedAbility> granted_;  // empty (no allocation) when nothing is granted
+    std::vector<SourcedAbility> removed_;  // M174b (D-189): empty unless a record removes one
 };
 
 // The abilities of `profile` (one of `model`'s weapons) in play now. The returned view refers to `profile`.

@@ -1168,7 +1168,8 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         std::vector<std::optional<std::size_t>> attached_to;
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             if (resolved[i] && leader_role(sheets[i])) {
-                leading[i].bodyguards = roster_bodyguards(*catalogue, list, i, sheets[i], roster_marks(faction, list));
+                leading[i].bodyguards = roster_bodyguards(*catalogue, list, i, sheets[i], roster_marks(faction, list),
+                                                          faction.loaded.records.get());  // M174b (D-189, AT1)
             }
             ptrs.push_back(resolved[i] ? &leading[i] : nullptr);
             attached_to.push_back(list.units[i].attached_to);
@@ -1558,7 +1559,8 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
     }
     if (faction.loaded.data != nullptr && leader_role(sheet)) {
         std::vector<std::string> bodyguards =
-            roster_bodyguards(*faction.loaded.data, list, i, sheet, roster_marks(faction, list));
+            roster_bodyguards(*faction.loaded.data, list, i, sheet, roster_marks(faction, list),
+                              faction.loaded.records.get());  // M174b (D-189, AT1)
         if (bodyguards != sheet.bodyguards) unit["bodyguards"] = std::move(bodyguards);
     }
 }

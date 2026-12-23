@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0018",
+    "name": "Mainstay",
+    "hash": "fnv1a64:d189000000000018"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "action": [
+              "engaged",
+              "battle_shocked"
+            ],
+            "shoot": [
+              "action"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

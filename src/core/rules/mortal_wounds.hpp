@@ -51,5 +51,9 @@ struct HazardRolls {
 // M160 (D-166, M6): the same with `modifier` added to each roll (a Desperate Escape test's: "subtract 1 from each of
 // those Desperate Escape tests"); a modified 1-2 fails (own decision: no unmodified result is special).
 [[nodiscard]] HazardRolls judge_hazard_rolls(const Unit& unit, std::span<const int> faces, int modifier);
+// M174b (D-189, RR1): each die with its own modifier (`modifiers[i]` for `faces[i]`; 0 past its end): a record's "+1 to
+// hazard rolls made for its X weapons", one roll per [HAZARDOUS] weapon selected.
+[[nodiscard]] HazardRolls judge_hazard_rolls_each(const Unit& unit, std::span<const int> faces,
+                                                  std::span<const int> modifiers);
 
 }  // namespace wh40k::core

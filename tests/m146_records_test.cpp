@@ -168,8 +168,9 @@ TEST(D148_Reader, ARecordIsReadStrictly) {
     j["effects"][0]["do"][1]["modify"]["attacks"] = Json{{"against", true}};  // never of the attacks at a target
     refused(j, "A is added to (or set) for a type of weapon");
     j = good;
-    j["effects"][0]["do"][1] = Json{{"grant", {{"weapon_ability", "Blast"}}}};  // M161 (D-167) grants [PRECISION]
-    refused(j, "granting [Blast] waits");
+    // M161 (D-167) grants [PRECISION], M174b (D-189) [BLAST]: [TORRENT] still waits.
+    j["effects"][0]["do"][1] = Json{{"grant", {{"weapon_ability", "Torrent"}}}};
+    refused(j, "granting [Torrent] waits");
     j = good;
     j["effects"][0]["do"][1] = Json{{"grant", {{"keyword", "PSYKER"}}}};
     refused(j, "not by an aura");

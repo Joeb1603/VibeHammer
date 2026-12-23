@@ -181,6 +181,27 @@ void add_wounds(GameState& state, const ArmyRulesState& rules, const RecordAttac
     }
 }
 
+// M174b (D-189, WA4): "weapon": the effect's models (an enhancement's bearer) have this weapon too ("This model has the
+// following weapon": Imperium's Sword), appended to its weapons when the game is built.
+void add_weapons(GameState& state, const ArmyRulesState& rules, const RecordAttachment& a) {
+    const RuleRecord& rec = rules.records[a.record];
+    if (rec.stratagem || !a.unit) return;
+    Unit* u = unit_by_id(state, *a.unit);
+    if (u == nullptr) return;
+    for (const RecordEffect& e : rec.effects) {
+        if (e.trigger || e.when != RecordWhen::Always) continue;
+        for (const RecordBlock& b : e.blocks) {
+            const auto* w = std::get_if<RecordAddWeapon>(&b);
+            if (w == nullptr) continue;
+            for (Model& model : u->models) {
+                if (!a.models.empty() && std::find(a.models.begin(), a.models.end(), model.id) == a.models.end()) continue;
+                if (e.models && !record_model_matches(*e.models, *u, model)) continue;
+                model.weapons.push_back(w->weapon);
+            }
+        }
+    }
+}
+
 // M161 (D-167, G6): "lose_rule": the units of an attachment whose record has it lose the named rule: its attachments to
 // them are not made. An army's attachment of the lost rule goes only when every unit of the side loses it.
 void lose_rules(GameState& state, ArmyRulesState& rules) {
@@ -368,6 +389,7 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
     }
     lose_rules(state, rules);  // M161 (D-167, G6)
     for (const RecordAttachment& a : rules.attachments) add_wounds(state, rules, a);  // M161 (D-167, G5)
+    for (const RecordAttachment& a : rules.attachments) add_weapons(state, rules, a);  // M174b (D-189, WA4)
     for (const RecordAttachment& a : rules.attachments) write_grants(state, rules, a);
 }
 

@@ -177,7 +177,10 @@ std::string later_body(const T& x) {
         return unit(x.unit) + " makes a disembark move from " + unit(x.transport) + ": " +
                std::string(core::disembark_mode_name(x.mode)) + " Disembark" +
                (x.mode == core::DisembarkMode::Combat ? " (a hazard roll per model, set up within 6\")"
-                                                      : " (set up wholly within 3\")");
+                : x.mode == core::DisembarkMode::Assault  // M174b (D-189): app 18.06
+                    ? " (set up wholly within 3\"; it can still declare a charge)"
+                : x.mode == core::DisembarkMode::Shock ? " (set up wholly within 3\"; app 18.07)"
+                                                        : " (set up wholly within 3\")");
     } else if constexpr (std::is_same_v<T, ev::UnitDisembarked>) {
         std::string out = side(x.side) + "'s " + unit(x.unit) + " disembarks from " + unit(x.transport) + " (" +
                           std::string(core::disembark_mode_name(x.mode)) +
@@ -188,6 +191,7 @@ std::string later_body(const T& x) {
         }
         if (x.battle_shocked) out += "; it is battle-shocked";
         if (x.mode == core::DisembarkMode::Tactical) return out + "; it now makes a normal or advance move";
+        if (x.mode == core::DisembarkMode::Assault) return out + "; it can still declare a charge this turn";  // D-189
         return out + "; it is not eligible to declare a charge this turn";
     } else if constexpr (std::is_same_v<T, ev::DisembarkCancelled>) {
         return unit(x.unit) + " can't be set up, so it stays embarked within " + unit(x.transport) +
@@ -231,6 +235,8 @@ std::string later_body(const T& x) {
     } else if constexpr (std::is_same_v<T, ev::SurgeMoveDeclined>) {
         return unit(x.unit) + " makes no surge move";
     } else if constexpr (std::is_same_v<T, ev::SurgeMoveStarted>) {
+        // M174b (D-189): toward the closest objective instead of a surge target.
+        if (x.instead) return unit(x.unit) + " makes a surge move toward the closest objective (no surge target)";
         return unit(x.unit) + " makes a surge move; the surge target is " + unit(x.target);
     } else if constexpr (std::is_same_v<T, ev::SurgeRolled>) {
         // M113 (D-115): "Surge move distance (D6+2): 4+2 = 6"" / "kept from earlier" (D-005).

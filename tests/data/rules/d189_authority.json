@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0014",
+    "name": "Authority",
+    "hash": "fnv1a64:d189000000000014"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "embark_as_bodyguard": true
+        }
+      ]
+    }
+  ]
+}

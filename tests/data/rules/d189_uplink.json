@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0016",
+    "name": "Uplink",
+    "hash": "fnv1a64:d189000000000016"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "if": {
+          "embarked": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "INFANTRY"
+              ],
+              "within_in": 6
+            },
+            "as": "Uplinked",
+            "from": "transport"
+          }
+        },
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

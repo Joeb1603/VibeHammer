@@ -187,6 +187,7 @@ struct Where {
     UnitId transport_unit{};
     ModelId transport_model{};
     float distance_mm = 0.0f;
+    bool within_only = false;  // M174b (D-189, TP1): within (not wholly within) `distance_mm` of the TRANSPORT
     bool ingress_rules = false;
     std::vector<UnitId> may_engage{};
     bool engage_any = false;
@@ -431,9 +432,10 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             if (!wholly_within(v.field, m.pose())) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
-            } else if (!wholly_within_of(m.pose(), where.transport, where.distance_mm)) {
+            } else if (where.within_only ? !within(base_distance(m.pose(), where.transport), where.distance_mm)
+                                         : !wholly_within_of(m.pose(), where.transport, where.distance_mm)) {
                 if (out == nullptr) return false;
-                on_field.push_back(SetUpProblem{rule + model_text(m.id) + " is not wholly within " + inches + " of " +
+                on_field.push_back(SetUpProblem{rule + model_text(m.id) + (where.within_only ? " is not within " : " is not wholly within ") + inches + " of " +
                                                     model_text(where.transport_model) + " of " +
                                                     unit_text(where.transport_unit) + " (its TRANSPORT)",
                                                 {m.id}});
@@ -1003,9 +1005,15 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
     w.disembark = true;
     w.emergency = d.mode == DisembarkMode::Emergency;
     w.transport_unit = d.transport;
-    w.distance_mm = d.mode == DisembarkMode::Rapid || d.mode == DisembarkMode::Tactical ? kDisembarkSetUpMm
-                    : d.mode == DisembarkMode::Combat                                   ? kCombatDisembarkSetUpMm
-                                                                                        : kEmergencyDisembarkSetUpMm;
+    // M174b (D-189, TP1): app 18.06 Assault and 18.07 Shock Disembark: 3" too.
+    w.distance_mm = d.mode == DisembarkMode::Combat      ? kCombatDisembarkSetUpMm
+                    : d.mode == DisembarkMode::Emergency ? kEmergencyDisembarkSetUpMm
+                                                         : kDisembarkSetUpMm;
+    // M174b (D-189, TP1): "can be set up within the set-up distance ... instead of wholly within" (Aggressive
+    // Disembarkation), a record holding for the disembarking unit.
+    if (!w.emergency && records_in_play(state)) {
+        if (const EmbarkedUnit* e = find_embarked(state, d.unit)) w.within_only = record_disembark_within(state, e->unit);
+    }
     const Unit* t = state.find_unit(d.transport);
     if (w.emergency) {
         const Model& m = d.transport_model.value();
@@ -1018,7 +1026,9 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
         w.transport_model = t->models.front().id;
         if (d.mode == DisembarkMode::Combat) w.may_engage = engaged_enemy_units(state, *t);
         // M168b (D-175): an arrival disembark follows the ingress move's rules too, in the opponent's turn.
-        if (d.mode == DisembarkMode::Rapid && (made_ingress_move_this_phase(state, *t) || d.arrival)) {
+        // M174b (D-189, TP1): or an Assault Disembark as it arrives (Drop Pod Assault).
+        if ((d.mode == DisembarkMode::Rapid || (d.mode == DisembarkMode::Assault && records_in_play(state))) &&
+            (made_ingress_move_this_phase(state, *t) || d.arrival)) {
             w.ingress_rules = true;
             w.deep_strike = has_deep_strike(*t);  // the rules the TRANSPORT followed (24.09)
             w.enemy_zone_barred = ingress_bars_enemy_zone(state);
@@ -1288,7 +1298,10 @@ std::optional<action::DeployUnit> place_one_by_one(const GameState& state, const
         bool done = false;
         for (const Spot& spot : spots) {
             const PosedModel c{m.id, spot.at, m.base, 0.0f};
-            if (!wholly_within_of(c.pose(), where.transport, where.distance_mm)) continue;
+            if (where.within_only ? !within(base_distance(c.pose(), where.transport), where.distance_mm)
+                                  : !wholly_within_of(c.pose(), where.transport, where.distance_mm)) {
+                continue;
+            }
             bool clear = true;
             bool near = placed.empty();
             for (const PosedModel& p : placed) {

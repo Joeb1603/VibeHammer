@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0001",
+    "name": "Purge",
+    "hash": "fnv1a64:d189000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge_options": {
+            "objective": "instead"
+          }
+        }
+      ]
+    }
+  ]
+}

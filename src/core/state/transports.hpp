@@ -38,16 +38,21 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 
 // The spaces `model` (of `unit`) takes in `capacity`: the highest `models` of the costs whose keyword it has
 // (model_has_keyword, D-109), else 1.
-[[nodiscard]] int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model);
+// M174b (D-189, TP2): with `state` (records in play), a record's "transport_spaces" for the model instead.
+[[nodiscard]] int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model,
+                               const GameState* state = nullptr);
 // The sum of the unit's models' spaces.
-[[nodiscard]] int unit_spaces(const TransportCapacity& capacity, const Unit& unit);
+[[nodiscard]] int unit_spaces(const TransportCapacity& capacity, const Unit& unit, const GameState* state = nullptr);
 // The spaces the units embarked within `transport` take.
 [[nodiscard]] int spaces_used(const GameState& state, UnitId transport);
 // 18.01 / 18.02: why `unit` can't be embarked within `transport` with `used` spaces already taken, from the data alone:
 // the transport has the TRANSPORT keyword and a capacity (its datasheet's "transport" block), the unit isn't a TRANSPORT
 // itself (D-113), every model is eligible (every `keywords` keyword, none of `excluded_keywords`), and its spaces fit what
-// is left. Rule-cited; nullopt when it can. Shared by the scenario, the army list and 18.02.
-[[nodiscard]] std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, int used);
+// is left. Rule-cited; nullopt when it can. Shared by the scenario, the army list and 18.02. M174b (D-189, TP2): with
+// `state`, its records too: a model's "transport_spaces", and a leader model with "embark_as_bodyguard" eligible
+// wherever its Bodyguard unit's models are.
+[[nodiscard]] std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, int used,
+                                                          const GameState* state = nullptr);
 
 // ---- 18.02 Embarking ----
 
@@ -56,6 +61,11 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 // the battlefield; every model of the unit is within 3" of the transport model (D-009); the unit was not set up on the
 // battlefield this turn; capacity_problem.
 [[nodiscard]] std::optional<std::string> embark_problem(const GameState& state, UnitId unit, UnitId transport);
+// M174b (D-189, TP1): as embark_problem, with each model wholly within `rule_in`" of the TRANSPORT instead of within 3"
+// (a rule's embark: "is wholly within 6\" of a friendly TRANSPORT unit, and is eligible to embark within that TRANSPORT
+// unit": Duty Is Never Done); 0: within 3" (18.02).
+[[nodiscard]] std::optional<std::string> rule_embark_problem(const GameState& state, UnitId unit, UnitId transport,
+                                                             int rule_in);
 // The friendly TRANSPORTs `unit` is able to embark within now, in unit order.
 [[nodiscard]] std::vector<UnitId> transports_to_embark(const GameState& state, UnitId unit);
 
@@ -76,6 +86,10 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 // 18.04 BEFORE MOVING: Rapid when the TRANSPORT made a normal or ingress move this phase, else Tactical (and Combat when
 // the engine finds no Tactical set-up: disembark_mode_problem). nullopt for a unit not embarked.
 [[nodiscard]] std::optional<DisembarkMode> required_disembark_mode(const GameState& state, UnitId unit);
+// M174b (D-189, TP1): the modes the embarked `unit`'s TRANSPORT's records let it select now: app 18.06 Assault Disembark
+// after the TRANSPORT's normal move this phase (Assault Ramp), app 18.07 Shock Disembark after its advance move (Rapid
+// Disembarkation). Empty without records in play.
+[[nodiscard]] std::vector<DisembarkMode> rule_disembark_modes(const GameState& state, UnitId unit);
 // Why `mode` can't be selected for the embarked `unit` now (disembark_problem first); nullopt when it can. Rapid only
 // when required; Tactical when Rapid is not; Combat only when Tactical is required and propose_disembark finds no
 // Tactical set-up (D-113, own decision: the engine's search judges "if you can set up your unit"; TODO(if-possible));

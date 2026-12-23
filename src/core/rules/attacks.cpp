@@ -106,13 +106,17 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
     sel.target = target;
     sel.declared_attacks = declared_attacks;
     sel.target_models_at_selection = static_cast<int>(target_unit.models.size());
-    if (wp.range_mm) {
+    std::optional<float> range = wp.range_mm;
+    if (records_in_play(state)) {  // M174b (D-189, WA3): its Range as the records modify it
+        if (const Unit* own = find_unit_of_model(state, attacker)) range = record_weapon_range_mm(state, *own, model, wp);
+    }
+    if (range) {
         // 24.30 / D-009: the target unit is within half range if any of its models is (D-074: each base with its
         // facing).
         const PosedModel from = posed_of(model);
         const auto targets = posed_models(target_unit);
         const auto d = closest_distance(std::span<const PosedModel>(&from, 1), std::span<const PosedModel>(targets));
-        sel.target_within_half_range = d.has_value() && within(*d, *wp.range_mm * 0.5f);
+        sel.target_within_half_range = d.has_value() && within(*d, *range * 0.5f);
     }
     // M117 (D-119): the app's 24.39 Damaged: "While a model is damaged, that model's attacks have -1 to hit rolls", for
     // every attack it makes, ranged or melee, decided when its targets are selected (own decision: the attacking model's
@@ -257,6 +261,7 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     const bool by_records = records != nullptr && !records->empty();
     const auto has = [&weapon, records, by_records](auto tag) {
         using T = typename decltype(tag)::type;
+        if (by_records && records->removes<T>()) return false;  // M174b (D-189, WA1): "Do not have [Heavy]"
         return weapon.has<T>() || (by_records && records->grants<T>());
     };
     const auto mods = [records, by_records](ModifiedValue value, std::vector<Modifier> core) {
@@ -352,11 +357,11 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     // only a 6 hits).
     if (v.snap_shooting && by_records && records->snap_hits_on < 6) v.snap_hits_on = records->snap_hits_on;
     for (const WeaponAbility& a : weapon.abilities) {
-        if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
+        if (is_attack_time_ability(a) && !(by_records && records->removes(a))) v.attack_time_abilities.push_back(a);
     }
     if (by_records) {  // M146 (D-148): the granted ones, kept for the attack as the profile's own
         for (const WeaponAbility& a : records->granted) {
-            if (is_attack_time_ability(a)) v.attack_time_abilities.push_back(a);
+            if (is_attack_time_ability(a) && !records->removes(a)) v.attack_time_abilities.push_back(a);
         }
         v.critical_hit_on = records->critical_hit_on;
         v.critical_hit_on_success = records->critical_hit_on_success;      // M163 (D-169)
@@ -474,6 +479,26 @@ bool is_extra_attacks_weapon(const Weapon& weapon) {
     return std::any_of(weapon.profiles.begin(), weapon.profiles.end(), [](const WeaponProfile& p) {
         return p.kind == WeaponKind::Melee && p.has<ability::ExtraAttacks>();
     });
+}
+
+std::vector<int> hazardous_weapon_modifiers(const GameState& state, std::span<const WeaponSelection> selections) {
+    std::vector<int> out;
+    if (!records_in_play(state)) return out;
+    std::vector<std::pair<std::uint32_t, std::size_t>> seen;
+    bool any = false;
+    for (const WeaponSelection& sel : selections) {
+        const WeaponProfile& profile = selected_profile(state, sel);
+        const Unit* unit = find_unit_of_model(state, sel.attacker);
+        const Model* model = unit != nullptr ? find_model(*unit, sel.attacker) : nullptr;
+        if (model == nullptr || !weapon_abilities(state, *unit, *model, profile).has<ability::Hazardous>()) continue;
+        const std::pair<std::uint32_t, std::size_t> key{sel.attacker.v, sel.weapon_index};
+        if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
+        seen.push_back(key);
+        out.push_back(record_hazard_modifier(state, *unit, *model, profile));
+        any = any || out.back() != 0;
+    }
+    if (!any) out.clear();
+    return out;
 }
 
 int hazardous_weapons_selected(const GameState& state, std::span<const WeaponSelection> selections) {
@@ -633,6 +658,29 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
     return out;
 }
 
+namespace {
+
+// M174b (D-189, WA1): a dice-read ability ([RAPID FIRE], [BLAST], [CLEAVE]) granted or removed.
+bool dice_ability(const WeaponAbility& a) {
+    return std::holds_alternative<ability::RapidFire>(a) || std::holds_alternative<ability::Blast>(a) ||
+           std::holds_alternative<ability::Cleave>(a);
+}
+
+bool dice_abilities_changed(const RecordAttackEffects& fx) {
+    return std::any_of(fx.granted.begin(), fx.granted.end(), dice_ability) ||
+           std::any_of(fx.removed.begin(), fx.removed.end(), dice_ability);
+}
+
+// The profile's abilities as selection_dice reads them: the removed kinds erased, the granted dice abilities added.
+void apply_dice_abilities(const RecordAttackEffects& fx, WeaponProfile& profile) {
+    std::erase_if(profile.abilities, [&fx](const WeaponAbility& a) { return fx.removes(a); });
+    for (const WeaponAbility& a : fx.granted) {
+        if (dice_ability(a) && !fx.removes(a)) profile.abilities.push_back(a);
+    }
+}
+
+}  // namespace
+
 AttackValues selection_attack_values(const GameState& state, const WeaponSelection& selection,
                                     const AttackContext& context) {
     const WeaponProfile& wp = selected_profile(state, selection);
@@ -654,7 +702,14 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         const WeaponProfile& wp = selected_profile(state, sel);
         // The hit modifier, cover, [MELTA] and [ANTI] of this selection against its target (D-089, D-101).
         // M146 (D-148): with the records' effects on the attack (decided here, once its targets are selected).
-        const AttackProfile profile = to_attack_profile(selection_attack_values(state, sel, context));
+        std::optional<RecordAttackEffects> fx;
+        if (records_in_play(state)) {
+            fx = record_attack_effects(state, *find_unit_of_model(state, sel.attacker), require_model(state, sel.attacker),
+                                       wp, require_unit(state, sel.target));
+        }
+        const AttackProfile profile =
+            to_attack_profile(fx ? attack_values(wp, sel, context, &require_unit(state, sel.target), &*fx)
+                                 : attack_values(wp, sel, context, &require_unit(state, sel.target)));
         // M148 (D-150): with the records' modifiers of its A (Chance for Glory).
         std::optional<WeaponProfile> modified;
         if (records_in_play(state)) {
@@ -664,6 +719,12 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
                 modified->attacks = *modified_a;
             }
         }
+        // M174b (D-189, WA1): the abilities its A dice read ([RAPID FIRE], [BLAST], [CLEAVE]) as the records leave them:
+        // granted ones added ("have [CLEAVE 1]", "have [BLAST 1]"), removed ones taken away ("Do not have [Blast]").
+        if (fx && dice_abilities_changed(*fx)) {
+            if (!modified) modified = wp;
+            apply_dice_abilities(*fx, *modified);
+        }
         // M168 (D-174): a target treated as containing fewer than five models for [BLAST] (Preservation Imperative).
         WeaponSelection counted = sel;
         if (records_in_play(state) && counted.target_models_at_selection >= 5) {
@@ -671,6 +732,9 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
                 counted.target_models_at_selection = 4;
             }
         }
+        // M174b (D-189, WA1): "[Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack's
+        // maximum range" (Codex Fire-Patterns): its target was within range at Select Targets (04.02).
+        if (fx && fx->rapid_fire_full_range) counted.target_within_half_range = true;
         const SelectionDice dice = selection_dice(modified ? *modified : wp, counted, context);
 
         if (std::find(target_order.begin(), target_order.end(), sel.target) == target_order.end()) {

@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0012",
+    "name": "Drop Pod",
+    "hash": "fnv1a64:d189000000000012"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "arrival_disembark": {
+            "more_than_in": 8,
+            "assault": true
+          }
+        }
+      ]
+    }
+  ]
+}

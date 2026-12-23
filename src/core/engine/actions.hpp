@@ -346,6 +346,9 @@ struct StartSurgeMove {
     // M168b (D-175): with a surge_options block holding for the unit (Synaptic Goading), the closest objective marker
     // its models end closer to instead of the surge target. JSON omitted when absent.
     std::optional<std::size_t> objective{};
+    // M174b (D-189, MV1): with a surge_options block's "objective": "instead", that objective is selected instead of a
+    // surge target (`target` still names the closest enemy unit): the move has none. JSON omitted when false.
+    bool instead = false;
     friend bool operator==(const StartSurgeMove&, const StartSurgeMove&) = default;
 };
 // M113 (D-115): 21.01 "can": this unit makes no surge move (the offer ends). Answers SurgeMove.

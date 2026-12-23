@@ -179,6 +179,22 @@ Base parse_base(const Json& j, const std::string& where) {
 
 }  // namespace
 
+// M174b (D-189, WA4): a weapon entry of the unit file format, a rule's added weapon (an enhancement's "Imperium's
+// Sword"). A profile "condition" (D-070) is refused: a record's weapon has none.
+Weapon parse_weapon(const std::string& name, const Json& wj, const std::string& where) {
+    const std::string weapon_where = where + " weapon '" + name + "'";
+    Weapon w;
+    w.name = name;
+    w.kind = weapon_kind(wj, weapon_where);
+    const Json& profiles = require(wj, "profiles", weapon_where);
+    if (!profiles.is_array() || profiles.empty()) fail(weapon_where, "weapon has no profiles");
+    for (const Json& pj : profiles) {
+        if (pj.contains("condition")) fail(weapon_where, "D-189: a rule's weapon has no conditional profile (D-070)");
+        w.profiles.push_back(parse_profile(pj, w.kind, weapon_where));
+    }
+    return w;
+}
+
 const WargearOption* WargearSlot::find_option(std::string_view option_name) const {
     for (const auto& o : options) {
         if (o.name == option_name) {

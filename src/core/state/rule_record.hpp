@@ -230,6 +230,12 @@ struct RecordUnitFilter {
     std::vector<WeaponAbility> equipped_with;
     std::string objective_state;
     bool near_toughness_at_least = false;
+    // M174b (D-189, TP2): "carrying": filter: one or more units embarked within the unit (a TRANSPORT) are of that filter
+    // ("that has an ADEPTUS ASTARTES BATTLELINE unit embarked within it": Storm and Secure; one filter); TP1:
+    // "embark_within_in": N: the unit is wholly within N" of a friendly TRANSPORT it is eligible to embark within (18.01,
+    // 18.02 without its 3": Duty is Never Done).
+    std::vector<RecordUnitFilter> carrying;
+    int embark_within_in = 0;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -238,7 +244,7 @@ struct RecordUnitFilter {
                !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty() ||
                !near_marker.empty() || moved_over || attached.has_value() || !doctrine.empty() ||
                !army_includes.empty() || terrain_area.has_value() || hidden.has_value() || entrenched.has_value() ||
-               !equipped_with.empty() || !objective_state.empty();
+               !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0;
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -275,8 +281,10 @@ struct RecordAttackFilter {
     std::optional<bool> target_within_objective;
     std::optional<RecordUnitFilter> attacker;
     // M149 (D-151): "ability": the weapons with that weapon ability of their own (Let the Galaxy Burn's "Torrent
-    // weapons"); read on A only.
+    // weapons"); read on A only. M174b (D-189, WA2): on any value, and a list ("ability": [...], `any_ability`): the
+    // weapons with one or more of those abilities of their own ("[Melta]/[Torrent] attacks": Forgefather).
     std::optional<WeaponAbility> ability;
+    std::vector<WeaponAbility> any_ability;
     // M150 (D-152): "if the bearer's unit Fell Back this turn": the attacking unit made a fall-back move this turn.
     bool fell_back = false;
     // M158 (D-164): the attack itself (C9): a Psychic Attack (22.03: its weapon has [PSYCHIC]); the target is the closest
@@ -299,6 +307,9 @@ struct RecordAttackFilter {
     std::vector<std::string> weapons;
     std::vector<WeaponAbility> without;
     bool critical_wound = false;
+    // M174b (D-189, WA2): "not_weapons": the weapons of none of these names (read as "weapons"): "Other melee weapons"
+    // beside the named ones (Full-throttle Assault).
+    std::vector<std::string> not_weapons;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -381,7 +392,11 @@ struct RecordRollChange {
 // M164 (D-170): Leadership: a rule's Leadership test (01.06), re-rolled whole when it fails ("you can re-roll
 // Leadership tests taken for that unit").
 // M168b (D-175): "surge": a surge move's distance roll (21.02; Synaptic Goading).
-enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock, Leadership, Surge };
+// M174b (D-189, RR1): "attacks": a roll to determine a weapon's A (04.03, D-069: a ranged batch's random A, or a melee
+// weapon's before its targets, D-104; "rolls to determine the A of a weapon": Nightforged Battery); "hazard": a hazard
+// roll made for the unit (06.03: [HAZARDOUS], a Desperate Escape or a disembark's).
+enum class RecordRoll : std::uint8_t { Hit, Wound, Save, Damage, Advance, Charge, BattleShock, Leadership, Surge, Attacks,
+                                       Hazard };
 [[nodiscard]] std::string_view to_string(RecordRoll r);
 
 // M147 (D-149): which dice a re-roll is of (app 01.05.02: a die is re-rolled once, before modifiers; a roll of several
@@ -390,7 +405,14 @@ enum class RecordDice : std::uint8_t {
     Ones,  // "ones": each die of the roll that shows a 1 (a hit, wound or save roll, or the advance roll)
     Any,   // "any": any of the roll's dice, the roller's pick (each attack's hit, wound or save roll)
     One,   // "one": one roll (one die; a roll of several dice added together in full)
+    // M174b (D-189, RR1): "ones_and_twos": each die of the roll that shows a 1 or a 2 ("re-roll wound rolls of 1 and 2":
+    // Eye of the Pack), as "ones".
+    OnesAndTwos,
 };
+// The highest face a re-roll of `d` picks ("ones" 1, "ones_and_twos" 2); 0: any face.
+[[nodiscard]] constexpr int reroll_face_limit(RecordDice d) {
+    return d == RecordDice::Ones ? 1 : d == RecordDice::OnesAndTwos ? 2 : 0;
+}
 
 // "reroll": the effect's unit's (or bearer's) rolls of a kind, of the attacks of "attacks" (hit, wound and damage
 // rolls). Mandatory unless the effect is "decision": "optional"; "any" and "one" are always the roller's decision.
@@ -429,6 +451,11 @@ struct RecordConsolidation {
     int normal_move_in = 0;
     std::string normal_move_in_aura;
     int set = 0;
+    // M174b (D-189, MV4): "objective_mode": true: the unit can select the objective consolidation mode (12.08) regardless
+    // of the move's Before Moving restrictions, while one or more objectives are within 3" of it (Establish Supremacy:
+    // "your unit can move out of engagement range"); it ends that move unengaged and within range (app 12.08 After
+    // Moving).
+    bool objective_mode = false;
     friend bool operator==(const RecordConsolidation&, const RecordConsolidation&) = default;
 };
 
@@ -442,6 +469,15 @@ struct RecordEligible {
     // M163 (D-169): "is still eligible to declare a charge" after a Rapid Disembark (18.04) from a TRANSPORT that made a
     // Normal move this turn (Raid Leader; not after its ingress move).
     bool charge_after_rapid_disembark = false;
+    // M174b (D-189, AC1): 16.01's eligibility to start an action: "action": ["advanced", "fell_back", "engaged",
+    // "battle_shocked"] (an Advance or Fall Back move made this turn, being engaged or battle-shocked does not prevent it:
+    // Flexible Asset, Tactical Mainstay), and "shoot": ["action"] (starting an action does not prevent the unit from being
+    // eligible to shoot: Tactical Mainstay).
+    bool action_after_advance = false;
+    bool action_after_fall_back = false;
+    bool action_engaged = false;
+    bool action_battle_shocked = false;
+    bool shoot_after_action = false;
     friend bool operator==(const RecordEligible&, const RecordEligible&) = default;
 };
 
@@ -581,9 +617,13 @@ struct RecordNoCover {
 
 // G4: "ineligible": the effect's unit is not eligible to shoot (10.02) and/or to declare a charge (11.02) ("until the end
 // of the turn, it is not eligible to declare a charge"; "that enemy unit is not eligible to shoot this phase").
+// M174b (D-189): "embark": not eligible to embark within a TRANSPORT (18.02; MV2: Purgation Push), "fall_back": it cannot
+// make a Fall Back move (09.07; MV5: Black Rage).
 struct RecordIneligible {
     bool shoot = false;
     bool charge = false;
+    bool embark = false;
+    bool fall_back = false;
     friend bool operator==(const RecordIneligible&, const RecordIneligible&) = default;
 };
 
@@ -767,9 +807,13 @@ struct RecordSetBackUp {
 // "surge_options": {"reroll": true, "objective": true}: the surge move of the unit its entry holds for: its distance D6
 // can be re-rolled, and it can end as close as possible to the closest objective marker instead of the closest enemy unit
 // (21.02; Synaptic Goading).
+// M174b (D-189, MV1): "objective": "instead": "instead of selecting a surge target, you can select the closest objective
+// to that unit" (Fist of the God-Emperor's New Rule): the move has no surge target (21.02: then engaged with no enemy
+// unit), each moved model ends closer to that objective.
 struct RecordSurgeOptions {
     bool reroll = false;
     bool objective = false;
+    bool objective_instead = false;
     friend bool operator==(const RecordSurgeOptions&, const RecordSurgeOptions&) = default;
 };
 // "start_in_reserves": {"uncounted": true}: the unit starts the battle in Strategic Reserves (20.01), and it (with the units
@@ -781,9 +825,12 @@ struct RecordStartInReserves {
 // "arrival_disembark": {"more_than_in": N, "no_embark": true}: the units embarked within it disembark as soon as it is set
 // up from Reserves, each model more than N" from every enemy model (18.04's set-up otherwise); then no unit can embark
 // within it (Aerial Seeding).
+// M174b (D-189, TP1): "assault": true: the units disembark by an assault disembark move (app 18.06: no After Moving
+// restriction) instead of a Rapid Disembark ("must make a disembark/assault disembark move": Drop Pod Assault).
 struct RecordArrivalDisembark {
     int more_than_in = 0;
     bool no_embark = false;
+    bool assault = false;
     friend bool operator==(const RecordArrivalDisembark&, const RecordArrivalDisembark&) = default;
 };
 // "marker_removal": {"name": N, "within_in": X, "not_keywords": [...]}: one of its side's markers named N is removed when
@@ -826,6 +873,74 @@ struct RecordPsyker {
     friend bool operator==(const RecordPsyker&, const RecordPsyker&) = default;
 };
 
+// ---- M174b (D-189): moves, transports, actions and weapons ----
+
+// TP1: "disembark": {"mode": "assault" or "shock", "after": "normal" or "advance"} on a TRANSPORT: in its player's
+// Movement phase, once it has ended a Normal (Advance) move this phase, the units embarked within it can make an assault
+// (shock) disembark move (app 18.06, 18.07; Assault Ramp, Rapid Disembarkation). {"within": true} on the disembarking
+// unit: each of its models can be set up within the set-up distance of its TRANSPORT instead of wholly within it
+// (Aggressive Disembarkation).
+struct RecordDisembark {
+    std::optional<DisembarkMode> mode;  // Assault or Shock
+    MoveType after = MoveType::Normal;
+    bool within = false;
+    friend bool operator==(const RecordDisembark&, const RecordDisembark&) = default;
+};
+// TP2: "no_embark": true on a TRANSPORT: units cannot embark within it (Deployment Complete: it is set up on the
+// battlefield by its ingress move and every unit within it disembarks then).
+struct RecordNoEmbark {
+    friend bool operator==(const RecordNoEmbark&, const RecordNoEmbark&) = default;
+};
+// TP2: "transport_spaces": {"models": filter, "spaces": N}: for transport capacity (18.01) each model of the effect's
+// unit of that model filter takes up the space of N models, 0-3 (Faithful Cenobytes 0, Curse of the Wulfen 2), instead
+// of the TRANSPORT's own count for it.
+struct RecordTransportSpaces {
+    RecordUnitFilter models;
+    int spaces = 1;
+    friend bool operator==(const RecordTransportSpaces&, const RecordTransportSpaces&) = default;
+};
+// TP2: "embark_as_bodyguard": true: while the effect's model leads a unit (19.01), it can embark within any TRANSPORT its
+// bodyguard unit can: 18.01's keywords are read on the bodyguard's models alone (Authority of the Inquisition).
+struct RecordEmbarkAsBodyguard {
+    friend bool operator==(const RecordEmbarkAsBodyguard&, const RecordEmbarkAsBodyguard&) = default;
+};
+// WA1: "remove": {"weapon_ability": name, "attacks": filter}: the weapons of the effect's models (of the attacks of the
+// filter, read without a target) do not have that ability ("Do not have [Heavy]": Walking Fortress; "Do not have
+// [Blast]": Forged in Fire), wherever their abilities are read (a grant of it too).
+struct RecordRemoveAbility {
+    WeaponAbility ability;
+    RecordAttackFilter attacks;
+    friend bool operator==(const RecordRemoveAbility&, const RecordRemoveAbility&) = default;
+};
+// WA1: "rapid_fire": {"full_range": true, "attacks": filter}: the [RAPID FIRE] attacks of the filter benefit from it when
+// targeting units up to that attack's maximum range (24.30's half range read as its range: Codex Fire-Patterns).
+struct RecordRapidFireRange {
+    RecordAttackFilter attacks;
+    friend bool operator==(const RecordRapidFireRange&, const RecordRapidFireRange&) = default;
+};
+// WA4: "weapon": {"name": N, "type": ..., "profiles": [...]}: the effect's model has this weapon too (a datasheet's
+// weapon entry, data/units' form; Imperium's Sword, its profile from Wahapedia), added when the game is built.
+struct RecordAddWeapon {
+    Weapon weapon;
+    friend bool operator==(const RecordAddWeapon&, const RecordAddWeapon&) = default;
+};
+// ST1: "no_stratagems": {"all": true} or {"core": [names], "wahapedia": [ids]}: the effect's unit cannot be targeted by
+// its controlling player's stratagems: every one (Coronal Susurrant), or those named (a core stratagem's JSON name; a
+// faction stratagem by its Wahapedia id: Inner Circle's Tactical Dreadnought Fortitude).
+struct RecordNoStratagems {
+    bool all = false;
+    std::vector<std::string> core;
+    std::vector<std::string> wahapedia;
+    friend bool operator==(const RecordNoStratagems&, const RecordNoStratagems&) = default;
+};
+// ST2: "explosives": {"range_in": N}: when the effect's unit is the TARGET of Explosives (15.05), the enemy unit can be
+// one within N" of its model instead of 8" (still visible and unengaged); once per battle where the effect's "limit"
+// says, counted when an enemy unit beyond 8" is selected (Gheistskull).
+struct RecordExplosives {
+    int range_in = 8;
+    friend bool operator==(const RecordExplosives&, const RecordExplosives&) = default;
+};
+
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
@@ -835,7 +950,9 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordSelectedUpTo, RecordDeadlyDemise, RecordRetaliate, RecordTally,
                                  RecordCloseQuarters, RecordUseDatasheet, RecordSetBackUp, RecordSurgeOptions,
                                  RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine,
-                                 RecordEntrenched, RecordPsyker>;
+                                 RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
+                                 RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
+                                 RecordNoStratagems, RecordExplosives>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -986,6 +1103,10 @@ struct RecordOn {
     // measured from the rule's models ("when an enemy unit makes a ranged attack that targets a friendly HERETIC
     // ASTARTES unit within 3\" of this model, after that enemy unit has shot": Guns Blazing, with "units" of the enemy).
     std::optional<RecordUnitFilter> targets;
+    // M174b (D-189, TP2): "if": {"embarked": true}: the rule's unit is embarked within a TRANSPORT on the battlefield when
+    // the trigger fires ("if this unit is embarked within a Transport unit": Damocles-Class Uplink); its rule is found
+    // while it is embarked, its steps' "from": "transport" measured from that TRANSPORT.
+    bool embarked = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -1001,7 +1122,9 @@ enum class RecordUnits : std::uint8_t { Subject, Selected, Filter, Trigger, Each
 // unit whole, 19.01), where the rule's own models are one part of it.
 // M168 (D-174): or a destroys_unit trigger's victim's last model ("from": "victim": "each other unit from your opponent's
 // army that is within 3\" of it ... before removing the last model in that unit": Executioner).
-enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit, Victim };
+// M174b (D-189, TP2): Transport: measured from the TRANSPORT the rule's unit is embarked within ("within 6\" of that
+// Transport unit").
+enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit, Victim, Transport };
 
 // "test": a Leadership test (01.06.01) or a battle-shock test (01.07.02) for each of `units`, each modifier added to it
 // (an amount, or only for a unit within "within" of a unit of "of"); on a failed Leadership test, the "fail" mortal
@@ -1182,6 +1305,9 @@ struct RecordMoveStep {
     int instead_up_to = 0;
     bool fall_back_if_engaged = false;
     bool toward_trigger = false;
+    // M174b (D-189, MV2): "end": "objective_range": the unit must end that move within range of an objective (14.02,
+    // D-009: one or more of its models; Purgation Push).
+    bool end_in_objective_range = false;
     friend bool operator==(const RecordMoveStep&, const RecordMoveStep&) = default;
 };
 // M150 (D-152): app 03.02.03: up to `up_to` units of `units` are redeployed, one at a time (in strategic reserves too
@@ -1345,8 +1471,28 @@ struct RecordAddModels {
 };
 // "shoot": "trigger": the rule's unit shoots as if it were its Shooting phase, every attack at the trigger's unit
 // (FlowState::rule_shooter, decision::ShootOutOfPhase): Guns Blazing. The effect's last step.
+// M174b (D-189, ST2): {"shoot": {"at": "trigger", "as": "snap" or "normal", "normal_if": filter}}: the shooting types
+// the rule allows: snap shooting (15.09) only, with normal shooting too while the unit is of "normal_if" ("snap
+// shooting, or if your unit is at half-strength or below, normal shooting": Power of the Machine Spirit), or normal
+// shooting only (Burning Vengeance). "shoot": "trigger" (D-175) allows any but snap shooting.
+enum class RecordShootAs : std::uint8_t { Any, Snap, Normal };
 struct RecordShootStep {
+    RecordShootAs as = RecordShootAs::Any;
+    std::optional<RecordUnitFilter> normal_if;
     friend bool operator==(const RecordShootStep&, const RecordShootStep&) = default;
+};
+// M174b (D-189, TP1): "embark": {"wholly_within_in": N}: the rule's unit embarks within a friendly TRANSPORT it is
+// wholly within N" of and eligible to embark within (18.01, 18.02 without its 3"), its player's pick (the Embark
+// decision) when more than one can take it (Duty is Never Done).
+struct RecordEmbarkStep {
+    int wholly_within_in = 6;
+    friend bool operator==(const RecordEmbarkStep&, const RecordEmbarkStep&) = default;
+};
+// M174b (D-189, TP1): "disembark": true: the rule's unit, embarked within a TRANSPORT on the battlefield, can make a
+// disembark move now (18.04's modes: Tactical where it can be set up so, Combat otherwise; no normal or advance move
+// follows out of the Move Units step: Burning Vengeance), its player's decision (CancelDisembark keeps it embarked).
+struct RecordDisembarkStep {
+    friend bool operator==(const RecordDisembarkStep&, const RecordDisembarkStep&) = default;
 };
 // "charge": "selected": the rule's unit declares a charge as if it were its Charge phase, its only charge target the unit
 // the effect selected, and it gets no Charge bonus (own decision: 11.04's Fights First, and [LANCE]): Merciless Pursuit.
@@ -1433,7 +1579,7 @@ using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, Re
                                 RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
-                                RecordKeepHidden, RecordObjectiveState>;
+                                RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -1636,6 +1782,12 @@ struct RecordTarget {
     // the TARGET, selected with the stratagem (UseStratagem::model; "One HERETIC ASTARTES CHARACTER model in that unit":
     // Eye of the Gods), and the effect is that model's (19.04).
     std::optional<RecordUnitFilter> model;
+    // M174b (D-189, TP1): "embarked": true: a unit embarked within a TRANSPORT on the battlefield (with "trigger_unit":
+    // the embarked unit its WHEN is about: Aggressive Disembarkation); "embarked": "targeted": embarked within a
+    // TRANSPORT the WHEN's attacking unit targeted ("One friendly unit embarked within that TRANSPORT unit": Burning
+    // Vengeance).
+    bool embarked = false;
+    bool embarked_in_targeted = false;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit
@@ -1707,6 +1859,11 @@ struct RecordMusterAllies {
     std::optional<RecordUnitFilter> enhancement_units;
     friend bool operator==(const RecordMusterAllies&, const RecordMusterAllies&) = default;
 };
+struct RecordMusterBodyguard {
+    std::string as;
+    RecordUnitFilter leaders;
+    friend bool operator==(const RecordMusterBodyguard&, const RecordMusterBodyguard&) = default;
+};
 struct RecordMuster {
     std::string rule;  // the detachment rule's name ("name"): what ArmyUnit::selected and a unit's "gains" name
     std::vector<RecordMusterKeywords> keywords;
@@ -1717,6 +1874,11 @@ struct RecordMuster {
     // any AGENTS OF THE IMPERIUM DEATHWATCH units").
     std::vector<RecordUnitFilter> cannot_include;
     std::optional<RecordMusterAllies> allies;  // M173 (D-180, AS2)
+    // M174b (D-189, AT1): a datasheet ability's "bodyguard": [{"as": datasheet, "leaders": filter}]: a leader of the
+    // filter that can be attached to a unit of datasheet `as` (19.01, with the roster's detachments and enhancement) can
+    // be attached to the record's datasheet instead ("If a MINISTORUM PRIEST or INQUISITOR model from your army with the
+    // Leader ability can be attached to a SISTERS OF BATTLE SQUAD, it can be attached to this unit instead": Attached Unit).
+    std::vector<RecordMusterBodyguard> bodyguards;
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 

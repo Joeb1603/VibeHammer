@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0028",
+    "name": "Sword",
+    "hash": "fnv1a64:d189000000000028"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "weapon": {
+            "name": "Imperium's sword",
+            "type": "melee",
+            "profiles": [
+              {
+                "name": "Imperium's sword",
+                "range_in": null,
+                "A": 6,
+                "skill": 2,
+                "S": 5,
+                "AP": -2,
+                "D": 2,
+                "abilities": [
+                  "Sustained Hits 1"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

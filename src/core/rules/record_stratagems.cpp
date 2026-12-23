@@ -281,9 +281,14 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     const std::string name = label_of(state, s);
     // M165 (D-171): or one of its units in Strategic Reserves (Seeded Broods).
     // M168 (D-174): or the destroyed unit its WHEN is about ("even though it was just destroyed").
-    const Unit* u = t.in_reserves      ? find_in_reserves(state, target)
-                    : t.just_destroyed ? state.find_unit(target)
-                                       : on_field(state, target);
+    // M174b (D-189, TP1): or a unit embarked within a TRANSPORT on the battlefield.
+    const EmbarkedUnit* aboard = t.embarked || t.embarked_in_targeted ? find_embarked(state, target) : nullptr;
+    const Unit* u = t.in_reserves                            ? find_in_reserves(state, target)
+                    : t.just_destroyed                       ? state.find_unit(target)
+                    : t.embarked || t.embarked_in_targeted   ? (aboard != nullptr && on_field(state, aboard->transport) != nullptr
+                                                                    ? &aboard->unit
+                                                                    : nullptr)
+                                                             : on_field(state, target);
     // A deadly_demise WHEN is about a model just destroyed (Corrosive Viscera: "that ... MONSTER model"): its unit may
     // still be on the battlefield. A destroyed WHEN's unit is the destroyed one.
     if (t.just_destroyed && u != nullptr && !is_destroyed(*u) && moment.timing != WindowTiming::BeforeDeadlyDemise) {
@@ -291,7 +296,10 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     }
     if (u == nullptr || u->side != side) {
         return "15.01: " + name + " targets one of " + side_label(side) + "'s units " +
-               (t.in_reserves ? "in Strategic Reserves" : "on the battlefield") + " (" + unit_label(target) + " is not)";
+               (t.in_reserves                          ? "in Strategic Reserves"
+                : t.embarked || t.embarked_in_targeted ? "embarked within a TRANSPORT on the battlefield"
+                                                       : "on the battlefield") +
+               " (" + unit_label(target) + " is not)";
     }
     if (contains(state.stratagems[side_index(side)].targeted_this_phase, target)) {
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
@@ -301,11 +309,21 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     if (u->battle_shocked) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
+    // M174b (D-189, ST1): "cannot be targeted by controlling player stratagems" (Coronal Susurrant), "cannot be targeted
+    // with the X stratagem" (Inner Circle).
+    if (const std::optional<std::uint32_t> ri = record_no_stratagems(state, *u, s)) {
+        return "15.01 (D-189): " + record_name(state, *ri) + ": " + unit_label(target) + " can't be targeted with " + name;
+    }
     const std::string not_target = "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET";
     if (!record_unit_matches(state, t.units, side, *u)) return not_target + " (its keywords)";
     if (t.trigger_unit && moment.unit != target) return not_target + " (the unit its WHEN is about)";
     if (t.targeted && (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), target))) {
         return not_target + " (a target of the attacking unit's attacks)";
+    }
+    // M174b (D-189, TP1): "One friendly unit embarked within that TRANSPORT unit" (one the attacking unit targeted).
+    if (t.embarked_in_targeted &&
+        (aboard == nullptr || !moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport))) {
+        return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
     }
     // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
     if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";
@@ -456,8 +474,14 @@ std::vector<std::vector<UnitId>> faction_target_sets(const GameState& state, Sid
     const RuleRecord& r = *faction_stratagem_record(state, s);
     std::vector<UnitId> single;
     const RecordTarget& t = r.stratagem->target;
-    for (const Unit& u : t.in_reserves ? state.reserves : state.units) {  // M165 (D-171): or in Strategic Reserves
-        if (u.side == side && !target_problem(state, side, r, s, moment, u.id)) single.push_back(u.id);
+    if (t.embarked || t.embarked_in_targeted) {  // M174b (D-189, TP1): a unit embarked within a TRANSPORT
+        for (const EmbarkedUnit& e : state.embarked) {
+            if (e.unit.side == side && !target_problem(state, side, r, s, moment, e.unit.id)) single.push_back(e.unit.id);
+        }
+    } else {
+        for (const Unit& u : t.in_reserves ? state.reserves : state.units) {  // M165 (D-171): or in Strategic Reserves
+            if (u.side == side && !target_problem(state, side, r, s, moment, u.id)) single.push_back(u.id);
+        }
     }
     for (const UnitId u : single) out.push_back({u});
     if (t.up_to < 2) return out;

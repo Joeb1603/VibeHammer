@@ -204,6 +204,13 @@ std::string state_words(const Json& f) {
     if (f.contains("objective_state")) {
         parts.push_back("is within range of a " + f.at("objective_state").get<std::string>() + " objective marker");
     }
+    // M174b (D-189): a TRANSPORT with such a unit embarked within it (TP2), wholly within N" of a TRANSPORT it can
+    // embark within (TP1).
+    if (f.contains("carrying")) parts.push_back("has " + a_unit(unit_words(f.at("carrying"))) + " embarked within it");
+    if (f.contains("embark_within_in")) {
+        parts.push_back("is wholly within " + text_of(f.at("embark_within_in")) +
+                        "\" of a friendly TRANSPORT it is eligible to embark within");
+    }
     const auto branch = [](const Json& a) {
         std::string w = state_words(a);
         if (w.rfind(" that ", 0) == 0) w = w.substr(6);
@@ -494,7 +501,12 @@ std::string target_words(const Json& t) {
     std::string conditions;
     for (std::size_t i = 0; i < parts.size(); ++i) conditions += (i == 0 ? " that " : " and ") + parts[i];
     // M165 (D-171): units in Strategic Reserves (Seeded Broods).
-    const std::string reserves = t.value("in_reserves", false) ? " in Strategic Reserves" : "";
+    std::string reserves = t.value("in_reserves", false) ? " in Strategic Reserves" : "";
+    // M174b (D-189, TP1): a unit embarked within a TRANSPORT (that one, or the one those attacks targeted).
+    if (t.contains("embarked")) {
+        reserves += t.at("embarked").is_string() ? " embarked within the TRANSPORT those attacks targeted"
+                                                 : " embarked within a TRANSPORT";
+    }
     if (several) {
         const Json& c = t.at("count");
         if (c.contains("units")) {  // M165 (D-171): up to N of a kind, or one other unit of the TARGET's
@@ -517,7 +529,13 @@ std::string target_words(const Json& t) {
 
 std::string weapons_words(const Json& attacks) {
     std::string s = attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string();
-    if (attacks.contains("ability")) s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
+    if (attacks.contains("ability") && attacks.at("ability").is_array()) {  // M174b (D-189, WA2): one of several
+        std::string list;
+        for (const Json& a : attacks.at("ability")) list += (list.empty() ? "[" : "]/[") + upper(a.get<std::string>());
+        s += list + "] ";
+    } else if (attacks.contains("ability")) {
+        s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
+    }
     if (attacks.value("psychic", false)) s += "[PSYCHIC] ";  // M165 (D-171): Power of the Hive Mind's psychic attacks
     std::string out = "its " + s + "weapons";
     const std::size_t base = out.size();  // M162 (D-168): the words "against" replaces
@@ -526,6 +544,11 @@ std::string weapons_words(const Json& attacks) {
         std::string names;
         for (const Json& n : attacks.at("weapons")) names += (names.empty() ? "" : " or ") + n.get<std::string>();
         out = "its " + names;
+    }
+    if (attacks.contains("not_weapons")) {  // M174b (D-189, WA2): "Other melee weapons"
+        std::string names;
+        for (const Json& n : attacks.at("not_weapons")) names += (names.empty() ? "" : " or ") + n.get<std::string>();
+        out = "its " + s + "weapons other than its " + names;
     }
     if (attacks.contains("without")) {
         std::string list;
@@ -571,6 +594,7 @@ std::string weapons_words(const Json& attacks) {
 std::string roll_words(const std::string& roll) {
     if (roll == "battle_shock") return "battle-shock test";
     if (roll == "surge") return "D6 to determine how far it moves in a surge move";  // M168b (D-175)
+    if (roll == "attacks") return "roll to determine the A of a weapon";  // M174b (D-189, RR1)
     return roll + " roll";
 }
 
@@ -1117,8 +1141,147 @@ std::optional<std::string> m168b_block_words(const Json& b) {
     return std::nullopt;
 }
 
+// M174b (D-189): moves, transports, actions and weapons (MV1-MV5, TP1-TP2, AC1, WA1-WA5, RR1, ST1-ST2).
+std::optional<std::string> m174b_block_words(const Json& b) {
+    if (b.contains("consolidation") && b.at("consolidation").value("objective_mode", false)) {  // MV4
+        return std::string("it can select the objective consolidation mode even if it could end its consolidation move "
+                           "engaged (12.08)");
+    }
+    if (b.contains("surge_options") && b.at("surge_options").contains("objective") &&
+        b.at("surge_options").at("objective") == "instead") {  // MV1
+        return std::string("instead of selecting a surge target, it can select the closest objective marker: each model "
+                           "that moves must end its surge move closer to that objective marker");
+    }
+    if (b.contains("ineligible") && (b.at("ineligible").contains("embark") || b.at("ineligible").contains("fall_back"))) {
+        const Json& x = b.at("ineligible");  // MV2, MV5
+        std::vector<std::string> what;
+        if (x.value("shoot", false)) what.push_back("shoot");
+        if (x.value("charge", false)) what.push_back("declare a charge");
+        if (x.value("embark", false)) what.push_back("embark within a TRANSPORT");
+        std::string s = what.empty() ? std::string() : "it is not eligible to " + what.front();
+        for (std::size_t i = 1; i < what.size(); ++i) s += (i + 1 == what.size() ? " or to " : ", to ") + what[i];
+        if (x.value("fall_back", false)) s += std::string(s.empty() ? "" : "; ") + "it cannot make a fall-back move";
+        return s;
+    }
+    if (b.contains("eligible") && (b.at("eligible").contains("action") ||
+                                   (b.at("eligible").contains("shoot") &&
+                                    std::find(b.at("eligible").at("shoot").begin(), b.at("eligible").at("shoot").end(),
+                                              Json("action")) != b.at("eligible").at("shoot").end()))) {
+        const Json& e = b.at("eligible");  // AC1
+        std::string s;
+        if (e.contains("action")) {
+            std::string what;
+            for (const Json& a : e.at("action")) {
+                const std::string x = a.get<std::string>();
+                const std::string name = x == "advanced" ? "an Advance move made this turn"
+                                         : x == "fell_back" ? "a Fall Back move made this turn"
+                                         : x == "engaged" ? "being engaged" : "being battle-shocked";
+                what += (what.empty() ? "" : " or ") + name;
+            }
+            s = what + " does not prevent it from being eligible to start an action";
+        }
+        if (e.contains("shoot")) {
+            for (const Json& a : e.at("shoot")) {
+                const std::string x = a.get<std::string>();
+                const std::string name = x == "action" ? "starting an action" : x == "advanced" ? "Advancing" : "Falling Back";
+                s += std::string(s.empty() ? "" : "; ") + name + " does not prevent it from being eligible to shoot";
+            }
+        }
+        if (e.contains("charge")) s += std::string(s.empty() ? "" : "; ") + "it can also declare a charge after moving";
+        return s;
+    }
+    if (b.contains("arrival_disembark") && b.at("arrival_disembark").value("assault", false)) {  // TP1
+        return std::string("when it is set up, the units embarked within it must make an assault disembark move (app "
+                           "18.06): they can still declare a charge this turn");
+    }
+    if (b.contains("disembark_within")) {  // TP1
+        return std::string("while making that move, each of its models can be set up within the set-up distance of that "
+                           "TRANSPORT instead of wholly within it");
+    }
+    if (b.contains("disembark_mode")) {  // TP1
+        const Json& x = b.at("disembark_mode");
+        if (x.value("mode", std::string()) == "assault") {
+            return std::string("each unit that disembarks from it after it made a Normal move can make an assault "
+                               "disembark move (app 18.06): it can still declare a charge this turn");
+        }
+        return std::string("each unit that disembarks from it after it made an Advance move can make a shock disembark "
+                           "move (app 18.07)");
+    }
+    if (b.contains("no_embark")) return std::string("units cannot embark within it");  // TP2
+    if (b.contains("transport_spaces")) {  // TP2
+        const Json& x = b.at("transport_spaces");
+        const int n = x.at("spaces").get<int>();
+        return "each " + unit_words(x.at("models"), "model") + " takes up " +
+               (n == 0 ? std::string("no") : std::to_string(n)) + (n == 1 ? " space" : " spaces") +
+               " of a TRANSPORT's capacity";
+    }
+    if (b.contains("embark_as_bodyguard")) {  // TP2
+        return std::string("while this model is leading a unit, it can embark within any TRANSPORT that its Bodyguard "
+                           "unit can embark within");
+    }
+    if (b.contains("remove")) {  // WA1
+        const Json& x = b.at("remove");
+        return weapons_words(x.value("attacks", Json::object())) + " do not have [" +
+               upper(x.at("weapon_ability").get<std::string>()) + "]";
+    }
+    if (b.contains("rapid_fire")) {  // WA1
+        return weapons_words(b.at("rapid_fire").value("attacks", Json::object())) +
+               ": their [RAPID FIRE] attacks benefit from [RAPID FIRE] when targeting units up to that attack's maximum "
+               "range";
+    }
+    if (b.contains("weapon")) {  // WA4
+        return "this model has the following weapon: " + b.at("weapon").at("name").get<std::string>();
+    }
+    if (b.contains("no_stratagems")) {  // ST1
+        const Json& x = b.at("no_stratagems");
+        if (x.value("all", false)) return std::string("it cannot be targeted by its controlling player's stratagems");
+        std::vector<std::string> names;
+        for (const Json& n : x.value("core", Json::array())) names.push_back(stratagem_words(n.get<std::string>()));
+        for (std::size_t i = 0; i < x.value("wahapedia", Json::array()).size(); ++i) names.push_back("a named stratagem");
+        std::string list;
+        for (std::size_t i = 0; i < names.size(); ++i) list += (i == 0 ? "" : i + 1 == names.size() ? " or " : ", ") + names[i];
+        return "it cannot be targeted with " + list;
+    }
+    if (b.contains("explosives")) {  // ST2
+        return "when it is selected as the target of the Explosives stratagem, it can target an enemy unit visible to "
+               "and within " + text_of(b.at("explosives").at("range_in")) + "\" of it that is not engaged with any unit "
+               "from your army, instead of one within 8\"";
+    }
+    if (b.contains("modify") && (b.at("modify").value("value", std::string()) == "R" ||
+                                 b.at("modify").value("value", std::string()) == "hazard")) {
+        const Json& m = b.at("modify");  // WA3, RR1
+        const bool range = m.at("value") == "R";
+        const std::string n = m.contains("add") ? "+" + text_of(m.at("add")) : "-" + text_of(m.at("subtract"));
+        const std::string whose = weapons_words(m.value("attacks", Json::object()));
+        if (range) return whose + " have " + n + "\" Range";
+        return n + " to hazard rolls made for " + whose;
+    }
+    // Steps: a rule's embark and disembark (TP1), its shooting as snap or normal shooting (ST2).
+    if (b.contains("embark")) {
+        return "it embarks within a friendly TRANSPORT it is wholly within " +
+               text_of(b.at("embark").at("wholly_within_in")) + "\" of and eligible to embark within";
+    }
+    if (b.contains("disembark")) return std::string("it can make a disembark move (18.04)");
+    if (b.contains("shoot") && b.at("shoot").is_object() && b.at("shoot").contains("as")) {
+        const Json& x = b.at("shoot");
+        if (x.at("as") == "normal") {
+            return std::string("it can shoot using normal shooting, but only at that enemy unit (if it is an eligible "
+                               "target)");
+        }
+        std::string s = "it can shoot using snap shooting";
+        if (x.contains("normal_if")) {
+            std::string st = state_words(x.at("normal_if"));
+            if (st.rfind(" that ", 0) == 0) st = st.substr(6);
+            s += " (or normal shooting if it " + st + ")";
+        }
+        return s + ", but only at that enemy unit (if it is an eligible target)";
+    }
+    return std::nullopt;
+}
+
 // M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
 std::optional<std::string> rule_block_words(const Json& b) {
+    if (std::optional<std::string> w = m174b_block_words(b)) return w;  // M174b (D-189)
     // M174 (D-187): psyker levels (PS1), entrenched (TR2), a psychic roll, a feature selected (TR3), kept hidden (HD1), an
     // objective's state (OB1).
     if (b.contains("psyker_level")) return "it has a psyker level of " + text_of(b.at("psyker_level"));
@@ -1267,6 +1430,8 @@ std::optional<std::string> rule_block_words(const Json& b) {
         const Json& r = b.at("reroll");
         const std::string dice = r.value("dice", std::string("any"));
         std::string s = dice == "ones" ? "re-roll " + a_unit(roll_words(r.at("roll").get<std::string>())) + " of 1"
+                        : dice == "ones_and_twos"  // M174b (D-189, RR1)
+                            ? "re-roll " + roll_words(r.at("roll").get<std::string>()) + "s of 1 and 2"
                         : dice == "one" ? "re-roll one die of " + a_unit(roll_words(r.at("roll").get<std::string>()))
                                         : "re-roll " + a_unit(roll_words(r.at("roll").get<std::string>()));
         if (r.contains("attacks")) s += " for " + weapons_words(r.at("attacks"));
@@ -1388,6 +1553,7 @@ std::string block_words(const Json& b) {
                 unit_words(x.at("units"));
         }
         if (x.contains("as")) s += " as your new " + name_words(x.at("as").get<std::string>());
+        if (x.value("from", std::string()) == "transport") s += ", measured from the TRANSPORT it is embarked within";  // D-189
         if (x.contains("once_each") && x.at("once_each") == true) {
             s += " not already selected by this rule this battle";  // M164 (D-170)
         } else if (x.contains("once_each")) {  // M168 (D-174): not already selected as that while it holds
@@ -1426,6 +1592,7 @@ std::string block_words(const Json& b) {
             s += ", or up to " + text_of(mv.at("instead").at("up_to")) + "\" if it is a " + unit_words(mv.at("instead").at("if"));
         }
         if (mv.value("toward", std::string()) == "trigger") s += ", but must end that move as close as possible to that unit";
+        if (mv.value("end", std::string()) == "objective_range") s += ", and must end that move within range of an objective";
         if (mv.value("engaged", std::string()) == "fall_back") {
             s = "if it is not within Engagement Range of one or more enemy units, " + s + "; otherwise, it can make a Fall Back move";
         }
@@ -1750,6 +1917,9 @@ std::string rule_when_words(const Json& record, const Json& e) {
         }
         if (w.contains("if") && w.at("if").value("wounded", false)) out += ", if it has lost wounds";
         if (w.contains("if") && w.at("if").value("unengaged", false)) out += ", if that unit is not engaged";
+        if (w.contains("if") && w.at("if").value("embarked", false)) {  // M174b (D-189, TP2)
+            out += ", if this unit is embarked within a TRANSPORT";
+        }
         if (w.contains("if") && w.at("if").value("on_battlefield", false)) {  // Codex on PR 121 (D-170)
             out += ", if this unit is on the battlefield (or a TRANSPORT it is embarked within is)";
         }

@@ -263,7 +263,8 @@ std::vector<GameAction> legal_moves_for_unit(const GameState& state, const Unit&
             out.push_back(action::StartMove{u.id, MoveType::Advance, std::nullopt});  // 09.06
         }
     }
-    if (engaged) {
+    // M174b (D-189, MV5): "it cannot make a fall-back move" (Black Rage).
+    if (engaged && !(records && record_cannot_fall_back(state, u))) {
         // M160 (D-166, M6): an engaged enemy unit's record makes its Desperate Escape tests forced (app 09.07.01).
         if (!u.battle_shocked && (!records || !record_enemy_fall_back(state, u).record)) {
             out.push_back(action::StartMove{u.id, MoveType::FallBack, FallBackMode::OrderedRetreat});  // 09.07
@@ -336,6 +337,10 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
             return ValidationResult::success();
         case MoveType::FallBack:
             if (!engaged) return ValidationResult::failure("09.07: a Fall-back move needs the unit to be engaged");
+            if (records_in_play(state) && record_cannot_fall_back(state, u)) {  // M174b (D-189, MV5)
+                return ValidationResult::failure("09.07 (D-189): " + unit_label(u.id) + " cannot make a Fall-back move "
+                                                 "(a rule)");
+            }
             if (!a.fall_back_mode) return ValidationResult::failure("09.07: select a fall-back mode");
             if (*a.fall_back_mode == FallBackMode::OrderedRetreat && u.battle_shocked) {
                 return ValidationResult::failure(
@@ -1434,6 +1439,9 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         // M113 (D-115): 21.02 After Moving: engaged with no enemy unit but the surge target.
         if (!mv.targets.empty()) {
             for (std::string& p : surge_after_moving_problems(state, u, mv.targets.front())) out.push_back(std::move(p));
+        } else if (!state.flow.surges.empty() && state.flow.surges.front().instead) {
+            // M174b (D-189, MV1): no surge target: engaged with no enemy unit.
+            for (std::string& p : surge_after_moving_problems(state, u, std::nullopt)) out.push_back(std::move(p));
         }
         return out;
     }
@@ -1490,6 +1498,13 @@ std::vector<std::string> move_end_problems(const GameState& state) {
                 out.push_back("12.08: " + detail::unit_label(u.id) + " must end its Objective Consolidation within "
                               "range of " + objective->name);
             }
+            // M174b (D-189, MV4): selected regardless of its Before Moving restrictions (Establish Supremacy), the app's
+            // After Moving holds whole: "must be unengaged and within range" (app 12.08; the Designer's Note: "your unit
+            // can move out of engagement range").
+            if (mv.objective_regardless && is_engaged(state, u)) {
+                out.push_back("12.08 (D-189): " + detail::unit_label(u.id) + " must end its Objective Consolidation "
+                              "unengaged");
+            }
         }
         return out;
     }
@@ -1504,6 +1519,10 @@ std::vector<std::string> move_end_problems(const GameState& state) {
     if (is_engaged(state, u)) {
         out.push_back(std::string(move_type_rule(mv.type)) + ": " + detail::unit_label(u.id) +
                       " must be unengaged after a " + std::string(move_type_name(mv.type)) + " move");
+    }
+    // M174b (D-189, MV2): a rule's move that "must end that move within range of an objective" (Purgation Push).
+    if (mv.end_in_objective_range && !unit_within_range_of_objective(state, u)) {
+        out.push_back("D-189: " + detail::unit_label(u.id) + " must end its move within range of an objective (14.02)");
     }
     return out;
 }

@@ -39,9 +39,10 @@ namespace wh40k::core {
 [[nodiscard]] std::vector<UnitId> surge_targets(const GameState& state, const Unit& unit);
 
 // 21.02 AFTER MOVING: "Your unit cannot be engaged with one or more enemy units that were not the surge target".
-// Rule-cited problems; empty when it holds.
+// Rule-cited problems; empty when it holds. M174b (D-189, MV1): with no target (a surge move to an objective instead),
+// engaged with no enemy unit.
 [[nodiscard]] std::vector<std::string> surge_after_moving_problems(const GameState& state, const Unit& unit,
-                                                                   UnitId target);
+                                                                   std::optional<UnitId> target);
 
 // 21.02 MAXIMUM DISTANCE: the surge move's distance for `unit` (the first offer's, once rolled), in mm; nullopt otherwise.
 [[nodiscard]] std::optional<float> surge_move_distance_mm(const GameState& state, const Unit& unit);

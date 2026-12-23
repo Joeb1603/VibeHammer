@@ -38,6 +38,10 @@ enum class DisembarkMode : std::uint8_t {
     Tactical,   // 18.04: it remained stationary or has not been selected to move (3"; then a normal or advance move)
     Combat,     // 18.04: otherwise (hazard rolls; 6"; may be engaged with its enemies; battle-shocked, no charge)
     Emergency,  // 18.05: the TRANSPORT was just destroyed (hazard rolls; 6"; battle-shocked, no charge)
+    // M174b (D-189, TP1): the app's moves a rule allows (D-093): 18.06 Assault Disembark (3", no After Moving
+    // restriction) and 18.07 Shock Disembark (3", even after the TRANSPORT advanced; no charge this turn).
+    Assault,
+    Shock,
 };
 
 [[nodiscard]] std::string_view disembark_mode_name(DisembarkMode m);  // "Rapid"; also the JSON name

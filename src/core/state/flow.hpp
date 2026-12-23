@@ -207,6 +207,9 @@ struct AttackFlow {
     // 24.15 [HAZARDOUS]: hazard rolls (06.03) to make for the attacking unit once all of its attacks are
     // resolved, one per [HAZARDOUS] weapon selected (D-071); 0 once they are made. Omitted from JSON when 0.
     int hazard_rolls = 0;
+    // M174b (D-189, RR1): each of those hazard rolls' modifier (a record's "+1 to hazard rolls made for its X weapons",
+    // per [HAZARDOUS] weapon selected), in the same order; empty when none is modified. Omitted from JSON when empty.
+    std::vector<int> hazard_modifiers{};
     // 06.02: mortal wounds from failed hazard rolls not yet inflicted on the attacking unit; its player
     // answers OrderCasualties for it (D-013, D-051). Omitted from JSON when 0.
     int pending_mortal_wounds = 0;
@@ -305,6 +308,11 @@ struct MoveInProgress {
     // "crossing", omitted when false or empty.
     bool spared = false;
     std::vector<ModelId> crossing{};
+    // M174b (D-189, MV2): a rule's move that must end within range of an objective ("end": "objective_range": Purgation
+    // Push); M174b (MV4): an objective consolidation selected regardless of 12.08's Before Moving restrictions, which
+    // ends unengaged (Establish Supremacy). JSON "end_in_objective_range" / "objective_regardless", omitted when false.
+    bool end_in_objective_range = false;
+    bool objective_regardless = false;
     // Whether `model` may be moved through enemy models as a Desperate Escape (09.07; D-175's Fortification).
     [[nodiscard]] bool escapes_through(ModelId model) const {
         return mode == FallBackMode::DesperateEscape &&
@@ -437,10 +445,15 @@ struct SetBackUpEntry {
 
 // M168b (D-175): a rule's shoot step (Guns Blazing): its unit shoots as if it were its Shooting phase, every attack at
 // `target` (decision::RuleShoot).
+// M174b (D-189, ST2): `snap`: snap shooting only (15.09), with normal shooting too where `normal` ("or, if your unit is
+// at half-strength or below, normal shooting"); `normal_only`: normal shooting alone. JSON omitted when false.
 struct RuleShooting {
     std::uint32_t record = 0;
     UnitId unit;
     UnitId target;
+    bool snap = false;
+    bool normal = false;
+    bool normal_only = false;
     friend bool operator==(const RuleShooting&, const RuleShooting&) = default;
 };
 
@@ -476,6 +489,10 @@ struct DisembarkInProgress {
     // Seeding's "must immediately disembark", after a Rapid Ingress): queued with the emergency disembarks, following
     // the rules of the TRANSPORT's ingress move. Omitted from JSON when false.
     bool arrival = false;
+    // M174b (D-189, TP1): a disembark move a rule's step allows out of the Move Units step (Burning Vengeance): queued with
+    // the emergency disembarks, its player's to make or cancel; no normal or advance move follows it. Omitted from JSON
+    // when false.
+    bool by_rule = false;
     friend bool operator==(const DisembarkInProgress&, const DisembarkInProgress&) = default;
 };
 
@@ -539,6 +556,9 @@ struct FlowState {
     // M111 (D-113): 18.02: the unit that has just made a normal, advance or fall-back move and can embark (the Embark
     // decision). Omitted from JSON when absent.
     std::optional<UnitId> embark{};
+    // M174b (D-189, TP1): with `embark`, a rule's embark step: the unit embarks within a TRANSPORT it is wholly within
+    // this many inches of, instead of 18.02's 3", and can't decline while one can take it. Omitted from JSON when 0.
+    int embark_rule_in = 0;
     // M115 (D-117): 24.35: the unit whose move with MOBILE gained has just ended, owing its D6 (RollDice{Mobile}), before
     // 18.02's Embark decision. JSON omitted when absent.
     std::optional<UnitId> mobile_roll{};

@@ -941,8 +941,20 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::RuleSh
     std::vector<GameAction> out{action::DeclineRuleShooting{d.unit}};  // "can": declining first
     const Unit* u = state.find_unit(d.unit);
     if (u == nullptr) return out;
+    const RuleShooting* r = state.flow.rule_shooter ? &*state.flow.rule_shooter : nullptr;
+    if (r != nullptr && r->snap) {
+        // M174b (D-189, ST2): snap shooting (15.09: an unengaged unit), or normal shooting where the rule allows it.
+        for (const ShootingType type : {ShootingType::Snap, ShootingType::Normal}) {
+            if (type == ShootingType::Normal && !r->normal) continue;
+            if (!shooting_type_problem(state, *u, type) && has_shot_option(state, *u, type)) {
+                out.push_back(action::Shoot{d.unit, type, {}});
+            }
+        }
+        return out;
+    }
     for (const ShootingType type : eligible_shooting_types(state, *u)) {
         if (type == ShootingType::Snap) continue;
+        if (r != nullptr && r->normal_only && type != ShootingType::Normal) continue;  // M174b (D-189)
         if (has_shot_option(state, *u, type)) out.push_back(action::Shoot{d.unit, type, {}});
     }
     return out;
@@ -952,7 +964,18 @@ std::optional<std::string> rule_shot_problem(const GameState& state, const actio
     const auto& d = std::get<decision::RuleShoot>(state.pending->kind);
     const std::string name = record_name(state, d.record);
     if (a.unit != d.unit) return "D-175: " + name + "'s unit is " + unit_label(d.unit) + ", not " + unit_label(a.unit);
-    if (a.type == ShootingType::Snap) return "D-175: " + name + "'s unit shoots as if it were its Shooting phase";
+    const RuleShooting* r = state.flow.rule_shooter ? &*state.flow.rule_shooter : nullptr;
+    if (r != nullptr && r->snap) {
+        // M174b (D-189, ST2): snap shooting, or normal shooting where the rule allows it.
+        if (a.type != ShootingType::Snap && !(a.type == ShootingType::Normal && r->normal)) {
+            return "D-189: " + name + "'s unit shoots using snap shooting (15.09)" +
+                   std::string(r->normal ? " or normal shooting" : "");
+        }
+    } else if (a.type == ShootingType::Snap) {
+        return "D-175: " + name + "'s unit shoots as if it were its Shooting phase";
+    } else if (r != nullptr && r->normal_only && a.type != ShootingType::Normal) {
+        return "D-189: " + name + "'s unit shoots using normal shooting";
+    }
     for (const ShotDeclaration& s : a.shots) {
         if (s.target != d.target) {
             return "D-175: " + name + "'s unit must target only " + unit_label(d.target) + " (not " + unit_label(s.target) + ")";

@@ -72,6 +72,12 @@ bool on_battlefield(const GameState& state, UnitId id) {
     return u != nullptr && !is_destroyed(*u);
 }
 
+// M174b (D-189): the unit is embarked within a TRANSPORT that is on the battlefield.
+bool embarked_on_battlefield(const GameState& state, UnitId id) {
+    const EmbarkedUnit* in = find_embarked(state, id);
+    return in != nullptr && !in->unit.models.empty() && on_battlefield(state, in->transport);
+}
+
 bool phase_matches(RecordPhase p, Stage stage) {
     switch (p) {
         case RecordPhase::Any: return true;
@@ -367,6 +373,13 @@ bool usable(const GameState& state, const TriggeredRule& r) {
         const Unit* u = find_unit_anywhere(state, *r.unit);
         return u != nullptr && !is_destroyed(*u) && !limit_spent(state, r);
     }
+    // M174b (D-189): a rule of an embarked unit ("if": {"embarked": true}) or a stratagem whose TARGET is embarked
+    // (Burning Vengeance, Aggressive Disembarkation): used while the unit is embarked within a TRANSPORT on the
+    // battlefield.
+    const RecordEffect& re = effect_of(state, r);
+    if (r.unit && ((re.trigger && re.trigger->embarked) || (st && (st->target.embarked || st->target.embarked_in_targeted)))) {
+        return embarked_on_battlefield(state, *r.unit) && !limit_spent(state, r);
+    }
     if (r.unit && !just_destroyed && !on_battlefield(state, *r.unit)) return false;
     // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
     // Soulforge's contract is invoked as the Dark Pact is made, not after it).
@@ -421,6 +434,12 @@ bool current_psychic(const RecordEffect& e, const RuleResolution& res) {
 // M167 (D-173 section 11): "from": "unit" is the rule's unit, measured from every model of it (rule_source_models is
 // read only for the rule's own models, "from" absent).
 const Unit* measured_unit(const GameState& state, const RuleResolution& res, RecordFrom from) {
+    if (from == RecordFrom::Transport) {
+        // M174b (D-189, TP2): the TRANSPORT the rule's unit is embarked within (on the battlefield).
+        const EmbarkedUnit* in = res.rule.unit ? find_embarked(state, *res.rule.unit) : nullptr;
+        const Unit* t = in != nullptr ? state.find_unit(in->transport) : nullptr;
+        return t != nullptr && !is_destroyed(*t) ? t : nullptr;
+    }
     const std::optional<UnitId> id = from == RecordFrom::Trigger ? res.rule.about : res.rule.unit;
     const Unit* u = id ? state.find_unit(*id) : nullptr;
     return u != nullptr && !is_destroyed(*u) ? u : nullptr;
@@ -1196,10 +1215,12 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // M168b (D-175): a rule that sets its own unit up from Reserves (Falsehood's bearer) hears its trigger
                 // there.
                 // M174 (D-187, TK1): or a marker of its own unit set up anywhere (Teleport Homer).
-                holder = t.kind == RecordTrigger::Deployed || places_own_unit(e) || places_own_marker(e)
+                // M174b (D-189, TP2): "if this unit is embarked within a Transport unit": heard while it is.
+                holder = t.kind == RecordTrigger::Deployed || places_own_unit(e) || places_own_marker(e) || o.embarked
                              ? find_unit_anywhere(state, *a.unit)
                              : state.find_unit(*a.unit);
                 if (holder == nullptr || is_destroyed(*holder) || sources_in(*holder, a.models).empty()) continue;
+                if (o.embarked && !embarked_on_battlefield(state, *a.unit)) continue;
                 // Codex on PR 121 (D-170): unless the rule asks for its unit on the battlefield (or its TRANSPORT).
                 if (o.on_battlefield && state.find_unit(*a.unit) == nullptr) {
                     const EmbarkedUnit* in = find_embarked(state, *a.unit);
@@ -1907,10 +1928,31 @@ namespace {
 // arrival denied, abilities lent. False: the running step is none of them.
 bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st, Events& events) {
     const std::string name = record_name(state, res.rule.record);
-    if (std::holds_alternative<RecordShootStep>(st)) {
+    if (const auto* embark = std::get_if<RecordEmbarkStep>(&st)) {
+        // M174b (D-189, TP1): "Your unit embarks within that TRANSPORT unit" (Duty Is Never Done): the Embark decision.
+        if (res.rule.unit && on_battlefield(state, *res.rule.unit)) offer_rule_embark(state, *res.rule.unit, embark->wholly_within_in);
+        next_step(res);
+        return true;
+    }
+    if (std::holds_alternative<RecordDisembarkStep>(st)) {
+        // M174b (D-189, TP1): "Your unit can: Make a disembark move" (Burning Vengeance): made before the next step.
+        if (res.rule.unit) (void)queue_rule_disembark(state, *res.rule.unit, events);
+        next_step(res);
+        return true;
+    }
+    if (const auto* shoot = std::get_if<RecordShootStep>(&st)) {
         // "this model can shoot as if it were your Shooting phase, but it must target only that enemy unit".
         if (res.rule.unit && res.rule.about && on_battlefield(state, *res.rule.unit) && on_battlefield(state, *res.rule.about)) {
-            state.flow.rule_shooter = RuleShooting{res.rule.record, *res.rule.unit, *res.rule.about};
+            RuleShooting r{res.rule.record, *res.rule.unit, *res.rule.about};
+            // M174b (D-189, ST2): "Your unit shoots using snap shooting; or, if your unit is at half-strength or below,
+            // normal shooting" (Power of the Machine Spirit); "shoot using normal shooting" (Burning Vengeance).
+            if (shoot->as == RecordShootAs::Snap) {
+                r.snap = true;
+                r.normal = shoot->normal_if &&
+                           record_unit_matches(state, *shoot->normal_if, res.rule.side, *state.find_unit(*res.rule.unit));
+            }
+            r.normal_only = shoot->as == RecordShootAs::Normal;
+            state.flow.rule_shooter = r;
         }
         next_step(res);
         return true;
@@ -2322,14 +2364,21 @@ void triggered_rule_progress(GameState& state, Events& events) {
         if (u == nullptr) return;
         if (move_step_falls_back(state, *mv, *u)) {
             // M160 (D-166, M4): "Otherwise, your unit can make a Fall Back move" (of up to M, 09.07).
-            if (!record_move_step_problem(state, *u, e)) begin_rule_fall_back(state, u->id, events);
+            // M174b (D-189, MV5): not by a unit that "cannot make a fall-back move".
+            if (!record_move_step_problem(state, *u, e) && !record_cannot_fall_back(state, *u)) {
+                begin_rule_fall_back(state, u->id, events);
+            }
             return;
         }
         if (rule_move_problem(state, *u)) return;
         const int inches = move_step_fixed_in(state, res, *mv, *u).value_or(res.distance.value_or(0));
         // M160 (D-166, M4): "must end that move as close as possible to that enemy unit" (the trigger's).
         const std::optional<UnitId> toward = mv->toward_trigger ? res.rule.about : std::nullopt;
-        if (inches > 0) begin_rule_move(state, u->id, inches, false, events, toward);
+        if (inches > 0) {
+            begin_rule_move(state, u->id, inches, false, events, toward);
+            // M174b (D-189, MV2): "and must end that move within range of an objective".
+            if (mv->end_in_objective_range) state.flow.move->end_in_objective_range = true;
+        }
         return;
     }
     if (const auto* pool = std::get_if<RecordPool>(&st)) {
@@ -2552,9 +2601,11 @@ std::optional<std::string> triggered_use_problem(const GameState& state, Side si
                (a.unit ? " for " + unit_label(*a.unit) : std::string()) + " (01.03.02: a rule is used when it triggers)";
     }
     if (it->side != side) return "D-150: " + name + " is " + side_label(it->side) + "'s rule (app 01.03.01)";
-    // M174 (D-187, TK1): a token set up for its unit wherever the unit is (Strategic Reserves too).
-    if (it->unit && !on_battlefield(state, *it->unit) &&
-        !(places_own_marker(effect_of(state, *it)) && usable(state, *it))) {
+    // M174 (D-187, TK1): a token set up for its unit wherever the unit is (Strategic Reserves too). M174b (D-189): a
+    // rule of a unit embarked within a TRANSPORT on the battlefield ("if": {"embarked": true}).
+    const RecordEffect& used = effect_of(state, *it);
+    if (it->unit && !on_battlefield(state, *it->unit) && !(places_own_marker(used) && usable(state, *it)) &&
+        !(used.trigger && used.trigger->embarked && embarked_on_battlefield(state, *it->unit))) {
         return "D-150: " + unit_label(*it->unit) + " is no longer on the battlefield";
     }
     if (limit_spent(state, *it)) {

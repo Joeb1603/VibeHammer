@@ -52,6 +52,8 @@ namespace wh40k::core {
 // 04.02: is `target` within the profile's range of `model` (some model of the target within range,
 // edge to edge, D-009)?
 [[nodiscard]] bool target_within_range(const Model& model, const WeaponProfile& profile, const Unit& target);
+// M174b (D-189, WA3): within a Range given in mm (record_weapon_range_mm's).
+[[nodiscard]] bool target_within_range_mm(const Model& model, std::optional<float> range_mm, const Unit& target);
 
 // Every rule problem with `shots` for `unit` shooting with `type` (04.01, 04.02, 06.01, 10.05, 10.06,
 // 24.07, D-016; D-069: a random A or D is rolled). Rule-cited; empty means the declarations are valid. Does not check the unit or

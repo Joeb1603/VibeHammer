@@ -93,6 +93,16 @@ std::string named(Stratagem s, std::optional<StratagemMode> mode) {
     return name;
 }
 
+// M174b (D-189, ST1): a record that bars `unit` from being targeted with `s` ("cannot be targeted by controlling player
+// stratagems", "cannot be targeted with the X stratagem").
+std::optional<std::string> no_stratagems_problem(const GameState& state, const Unit& unit, Stratagem s) {
+    if (!records_in_play(state)) return std::nullopt;
+    const std::optional<std::uint32_t> ri = record_no_stratagems(state, unit, s);
+    if (!ri) return std::nullopt;
+    return "15.01 (D-189): " + record_name(state, *ri) + ": " + unit_label(unit.id) + " can't be targeted with " +
+           std::string(stratagem_label(state, s));
+}
+
 // 15.02 / 01.05.02: the dice a pick of die `die` re-rolls, as [first, last): a charge roll in full; a characteristic
 // roll made by adding several dice together (a random A or D) whole; any other die alone.
 std::pair<std::size_t, std::size_t> reroll_group(const GameState& state, const StratagemWindow& w, std::size_t die) {
@@ -211,6 +221,7 @@ std::optional<std::string> roll_problem(const GameState& state, Side side, Strat
     if (u->battle_shocked) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
+    if (auto p = no_stratagems_problem(state, *u, s)) return p;  // M174b (D-189, ST1)
     switch (s) {
         case Stratagem::CommandReroll:
             // 15.02 WHEN: just after one of its rolls (never a battle-shock roll). D-115: nor a surge move's distance,
@@ -368,6 +379,7 @@ std::optional<std::string> rapid_ingress_problem(const GameState& state, Side si
     if (u->battle_shocked) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
+    if (auto p = no_stratagems_problem(state, *u, Stratagem::RapidIngress)) return p;  // M174b (D-189, ST1)
     if (std::any_of(u->models.begin(), u->models.end(), [u](const Model& m) { return model_has_keyword(*u, m, "AIRCRAFT"); })) {
         return "15.07: Rapid Ingress can't target an AIRCRAFT unit (" + unit_label(target) + ")";
     }
@@ -412,6 +424,7 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
     if (u->battle_shocked) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
+    if (auto p = no_stratagems_problem(state, *u, s)) return p;  // M174b (D-189, ST1)
     switch (s) {
         case Stratagem::FireOverwatch:
             return fire_overwatch_problem(state, *u);
@@ -519,6 +532,10 @@ std::optional<RecordRoll> record_roll_of(RollKind k) {
         case RollKind::Charge: return RecordRoll::Charge;
         case RollKind::BattleShock: return RecordRoll::BattleShock;
         case RollKind::Surge: return RecordRoll::Surge;  // M168b (D-175): Synaptic Goading
+        // M174b (D-189, RR1): "Rolls to determine the A of a weapon" and "Hazard rolls" (Nightforged Battery).
+        case RollKind::RandomAttacks: return RecordRoll::Attacks;
+        case RollKind::MeleeAttacks: return RecordRoll::Attacks;
+        case RollKind::Hazard: return RecordRoll::Hazard;
         default: return std::nullopt;
     }
 }
@@ -604,7 +621,8 @@ std::vector<std::size_t> rule_dice(const GameState& state, const StratagemWindow
     if (const auto* r = std::get_if<RecordReroll>(&b)) {
         if (hit_rerolls_barred(state, w)) return out;
         for (const std::size_t first : pickable_dice(state, w)) {
-            if (r->dice == RecordDice::Ones && w.faces[first] != 1) continue;
+            // "ones" the 1s; M174b (D-189, RR1): "ones_and_twos" the 1s and 2s ("wound rolls of 1 and 2").
+            if (const int limit = reroll_face_limit(r->dice); limit != 0 && w.faces[first] > limit) continue;
             out.push_back(first);
         }
         return out;
@@ -714,7 +732,7 @@ std::vector<std::vector<std::size_t>> rule_answers(const GameState& state, const
     const RecordBlock& b = record_block(state, ref);
     const std::vector<std::size_t> dice = rule_dice(state, w, b);
     if (const auto* r = std::get_if<RecordReroll>(&b); r != nullptr && r->dice != RecordDice::One) {
-        std::vector<std::size_t> first = dice;  // "ones": every 1
+        std::vector<std::size_t> first = dice;  // "ones": every 1 (M174b, D-189: "ones_and_twos" every 1 and 2)
         if (r->dice == RecordDice::Any) {
             first.clear();
             for (const std::size_t d : failed_attack_dice(state, roll_of(w), w.batch, w.faces)) {
@@ -893,6 +911,10 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::Hazard: {
             // D-113; M160 (D-166, M6): a Desperate Escape's modifier (none for a disembark's hazard rolls).
             const Unit& u = *find_unit_anywhere(state, unit);
+            // M174b (D-189, RR1): an attacking unit's [HAZARDOUS] rolls, each with its weapon's modifier.
+            if (state.flow.attack && state.flow.attack->attacker == unit) {
+                return event::HazardRollsMade{unit, judge_hazard_rolls_each(u, w.faces, state.flow.attack->hazard_modifiers)};
+            }
             const int modifier = state.flow.move && state.flow.move->unit == unit ? desperate_escape_modifier(state, u) : 0;
             return event::HazardRollsMade{unit, judge_hazard_rolls(u, w.faces, modifier)};
         }
@@ -1045,6 +1067,7 @@ std::optional<std::string> explosives_problem(const GameState& state, Side side,
         return "15.01: " + who + " has already been targeted by a stratagem of " + side_label(side) + " this phase";
     }
     if (u->battle_shocked) return "01.07: " + who + " is battle-shocked, so its player can't target it with stratagems";
+    if (auto p = no_stratagems_problem(state, *u, s)) return p;  // M174b (D-189, ST1)
     const bool keyword =
         std::any_of(u->models.begin(), u->models.end(), [u](const Model& m) { return is_explosives_or_grenades(*u, m); });
     if (!keyword) return "15.05: Explosives targets an EXPLOSIVES/GRENADES unit (" + who + " is not)";
@@ -1609,9 +1632,9 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
             return ValidationResult::failure("D-149: die " + std::to_string(d) +
                                              " was set to a value (01.05.08), so it is not re-rolled (own decision)");
         }
-        if (std::get<RecordReroll>(b).dice == RecordDice::Ones && w.faces[d] != 1) {
-            return ValidationResult::failure("D-149: " + name + " re-rolls 1s, and die " + std::to_string(d) + " is a " +
-                                             std::to_string(w.faces[d]));
+        if (const int limit = reroll_face_limit(std::get<RecordReroll>(b).dice); limit != 0 && w.faces[d] > limit) {
+            return ValidationResult::failure("D-149: " + name + " re-rolls " + (limit == 1 ? "1s" : "1s and 2s") +
+                                             ", and die " + std::to_string(d) + " is a " + std::to_string(w.faces[d]));
         }
         return ValidationResult::failure("D-149: a roll of several dice added together is re-rolled whole (app "
                                          "01.05.02): pick its first die (" +

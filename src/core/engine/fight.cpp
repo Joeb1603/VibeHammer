@@ -602,6 +602,12 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Consol
         } else {
             for (auto& s : nonempty_subsets(options)) out.push_back(action::StartConsolidation{u.id, std::move(s)});
         }
+        // M174b (D-189, MV4): the objective mode regardless (after the mode's own answers).
+        if (objective_mode_regardless(state, u)) {
+            for (const std::size_t o : consolidation_objective_options(state, u)) {
+                out.push_back(action::StartConsolidation{u.id, {}, o});
+            }
+        }
     }
     if (records_in_play(state)) {
         // M150 (D-152): a Normal move instead of the consolidation move (Overrun), then the stratagems used "just before
@@ -654,7 +660,9 @@ void apply_details(GameState& state, Side side, const action::StartConsolidation
         return;
     }
     const Unit& u = *state.find_unit(a.unit);
-    const ConsolidationMode mode = *consolidation_mode(state, u);  // 12.08: the first mode that applies
+    // 12.08: the first mode that applies. M174b (D-189, MV4): or the objective mode a rule lets it select regardless.
+    const bool regardless = a.objective && objective_mode_regardless(state, u);
+    const ConsolidationMode mode = regardless ? ConsolidationMode::Objective : *consolidation_mode(state, u);
     state.flow.activation = Activation{u.id, ActivationKind::Move};
     std::string objective_name;
     if (a.objective && state.mission) objective_name = state.mission->objectives[*a.objective].name;
@@ -666,6 +674,7 @@ void apply_details(GameState& state, Side side, const action::StartConsolidation
     mv.targets = a.targets;
     mv.consolidation_mode = mode;
     mv.objective = a.objective;  // M90 (D-091): Objective Consolidation only
+    mv.objective_regardless = regardless;  // M174b (D-189, MV4)
     for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     state.flow.move = std::move(mv);
 }

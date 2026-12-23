@@ -569,6 +569,12 @@ void apply_embarked_move(GameState& state, UnitId unit, Events& events);
 void apply_disembarked_move(GameState& state, const action::StartMove& a, DiceSource& dice, Events& events);
 // 18.02: after a committed normal, advance or fall-back move, the Embark decision if a TRANSPORT can take the unit.
 void offer_embark(GameState& state, UnitId unit);
+// M174b (D-189, TP1): a rule's embark and disembark steps.
+void offer_rule_embark(GameState& state, UnitId unit, int within_in);
+bool queue_rule_disembark(GameState& state, UnitId unit, Events& events);
+// M174b (D-189, TP1): a disembark move just selected waits for the rules its selection triggered (Aggressive
+// Disembarkation's window) before its first step.
+[[nodiscard]] bool disembark_waits_for_rules(const GameState& state);
 [[nodiscard]] std::optional<PendingDecision> embark_decision(const GameState& state);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::Embark& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Embark& a);

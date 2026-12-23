@@ -513,12 +513,39 @@ std::optional<std::string> enhancement_record_problem(const Catalogue& c, const 
            " detachments: the roster names which (\"detachment\")";
 }
 
+namespace {
+
+bool sheet_matches(const RecordUnitFilter& f, const Datasheet& sheet);
+
+// M174b (D-189, AT1): the datasheets whose ability lets a leader that can be attached to one of `out` be attached to
+// them instead, added to `out` (in the records' order, each once).
+void widen_bodyguards(const Catalogue& c, const RuleRecords& records, const Datasheet& sheet,
+                      std::vector<std::string>& out) {
+    const std::vector<std::string> before = out;
+    for (const RuleRecord& r : records.records) {
+        if (r.key.kind != RuleKind::DatasheetAbility || !r.muster || r.muster->bodyguards.empty()) continue;
+        const bool widens = std::any_of(r.muster->bodyguards.begin(), r.muster->bodyguards.end(),
+                                        [&](const RecordMusterBodyguard& b) {
+                                            return std::find(before.begin(), before.end(), b.as) != before.end() &&
+                                                   sheet_matches(b.leaders, sheet);
+                                        });
+        if (!widens) continue;
+        for (const CatalogueDatasheet& d : c.datasheets) {
+            if (!record_is_for(r, RuleKey{RuleKind::DatasheetAbility, d.id, r.key.name, {}})) continue;
+            if (d.name != sheet.name && std::find(out.begin(), out.end(), d.name) == out.end()) out.push_back(d.name);
+        }
+    }
+}
+
+}  // namespace
+
 std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& list, std::size_t i,
-                                           const Datasheet& sheet, const RecordMarks* marks) {
+                                           const Datasheet& sheet, const RecordMarks* marks, const RuleRecords* records) {
     const std::vector<std::string> none;
     const std::span<const std::string> detachments =
         list.roster ? std::span<const std::string>(list.roster->detachments) : std::span<const std::string>(none);
     std::vector<std::string> out = bodyguards_with(c, detachments, roster_enhancement(c, list, i), sheet);
+    if (records != nullptr) widen_bodyguards(c, *records, sheet, out);
     if (marks == nullptr || !marks->same_attached) return out;
     // M162 (D-168): "A CHARACTER/EPIC HERO unit can only be attached to a unit if both units share the same keyword":
     // the detachment's pairings that BSData conditions on that keyword (unread by the fetch tool), the mark checked by

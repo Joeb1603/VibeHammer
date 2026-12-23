@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0023",
+    "name": "Patterns",
+    "hash": "fnv1a64:d189000000000023"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "rapid_fire": {
+            "full_range": true,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

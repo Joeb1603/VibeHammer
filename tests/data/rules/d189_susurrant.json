@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0034",
+    "name": "Susurrant",
+    "hash": "fnv1a64:d189000000000034"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 2,
+          "units": {
+            "side": "enemy",
+            "not_keywords": [
+              "MONSTER",
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "no_stratagems": {
+            "all": true
+          }
+        }
+      ]
+    }
+  ]
+}

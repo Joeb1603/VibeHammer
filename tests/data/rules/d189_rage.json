@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0006",
+    "name": "Rage",
+    "hash": "fnv1a64:d189000000000006"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ineligible": {
+            "fall_back": true
+          }
+        }
+      ]
+    }
+  ]
+}

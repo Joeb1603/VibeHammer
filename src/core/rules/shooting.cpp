@@ -256,8 +256,10 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
         return facts.not_visible_reason(model, target);
     }
     if (auto p = record_targetable_problem(facts.state(), model, target)) return p;  // M161 (D-167, G4)
-    if (!target_within_range(model, profile, target)) {
-        return "04.02: " + unit_label(target.id) + " is not within range (" + format_inches(*profile.range_mm) + ") of " +
+    // M174b (D-189, WA3): the Range as the records modify it.
+    const std::optional<float> range = record_weapon_range_mm(facts.state(), unit, model, profile);
+    if (!target_within_range_mm(model, range, target)) {
+        return "04.02: " + unit_label(target.id) + " is not within range (" + format_inches(*range) + ") of " +
                model_label(model.id) + "'s '" + profile.name + "'";
     }
     return std::nullopt;
@@ -296,7 +298,8 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;
     if (record_targetable_problem(facts.state(), model, target)) return false;  // M161 (D-167, G4)
     // 04.02, 06.01 (10.07: not for an [INDIRECT FIRE] weapon in indirect shooting)
-    return target_within_range(model, profile, target) && (indirect_at(type, abilities) || facts.visible(model, target));
+    return target_within_range_mm(model, record_weapon_range_mm(facts.state(), unit, model, profile), target) &&
+           (indirect_at(type, abilities) || facts.visible(model, target));  // M174b (D-189, WA3): the modified Range
 }
 
 // M54: the checks of declaration_problem that don't depend on the target, as a yes/no (04.01, D-026, D-071,
@@ -403,7 +406,7 @@ std::optional<std::string> unit_shoot_problem(const GameState& state, const Unit
     if (record_ineligible(state, unit, false)) {  // M161 (D-167, G4)
         return "10.02 (D-167): " + unit_label(unit.id) + " is not eligible to shoot (a rule)";
     }
-    if (action_bars_shooting(unit)) {  // M108 (D-110)
+    if (action_bars_shooting(state, unit)) {  // M108 (D-110); M174b (D-189, AC1)
         return "16.01: " + unit_label(unit.id) + " started an action this turn and is not eligible to shoot";
     }
     if (unit.turn_flags.cannot_shoot) {  // M111 (D-113)
@@ -518,13 +521,17 @@ bool unit_visible_to_model(const GameState& state, const Model& observer, const 
 }
 
 bool target_within_range(const Model& model, const WeaponProfile& profile, const Unit& target) {
-    if (!profile.range_mm) {
+    return target_within_range_mm(model, profile.range_mm, target);
+}
+
+bool target_within_range_mm(const Model& model, std::optional<float> range_mm, const Unit& target) {
+    if (!range_mm) {
         return false;
     }
     const PosedModel from = posed_of(model);  // D-074: each base with its facing
     const auto targets = posed_models(target);
     const auto d = closest_distance(std::span<const PosedModel>(&from, 1), std::span<const PosedModel>(targets));
-    return d.has_value() && within(*d, *profile.range_mm);  // D-009 Within, 01.04 edge to edge
+    return d.has_value() && within(*d, *range_mm);  // D-009 Within, 01.04 edge to edge
 }
 
 std::vector<std::string> shot_problems(const GameState& state, const Unit& unit, ShootingType type,

@@ -144,6 +144,10 @@ void spend_one_shot_weapons(GameState& state, std::span<const WeaponSelection> s
 // (model, weapon) pairs whose selected profile has the ability, so a melee weapon splitting its attacks
 // between targets counts once (D-071). Throws std::logic_error for an unknown model or index.
 [[nodiscard]] int hazardous_weapons_selected(const GameState& state, std::span<const WeaponSelection> selections);
+// M174b (D-189, RR1): the modifier of each of those hazard rolls (a record's "+1 to hazard rolls made for its X
+// weapons"), in the same order; empty when none is modified.
+[[nodiscard]] std::vector<int> hazardous_weapon_modifiers(const GameState& state,
+                                                          std::span<const WeaponSelection> selections);
 
 // 04.03 Gather Attack Dice for one selection, before anything is rolled: A, plus [RAPID FIRE X] if the target was
 // within half range at selection (24.30), plus [BLAST X] per five target models at selection (24.05). A melee

@@ -34,8 +34,12 @@ namespace wh40k::core {
 // M162 (D-168): with `marks` (a muster rule that has attached units share a mark, roster_marks) a detachment's pairing
 // that BSData conditions on a mark the fetch tool can't read (AttachmentOverride::unread) offers those bodyguards too:
 // mark_problems checks the shared mark.
+// M174b (D-189, AT1): with `records`, a datasheet ability's "bodyguard" muster part ("If a MINISTORUM PRIEST or
+// INQUISITOR model from your army with the Leader ability can be attached to a SISTERS OF BATTLE SQUAD, it can be
+// attached to this unit instead": Attached Unit) widens the list with that ability's datasheets.
 [[nodiscard]] std::vector<std::string> roster_bodyguards(const Catalogue& c, const ArmyList& list, std::size_t i,
-                                                         const Datasheet& sheet, const RecordMarks* marks = nullptr);
+                                                         const Datasheet& sheet, const RecordMarks* marks = nullptr,
+                                                         const RuleRecords* records = nullptr);
 
 // M162 (D-168): the Marks of Chaos (a detachment rule record's "muster": {"marks": ...}): the rule of one of the roster's
 // detachments (by its rules' ids in `records`), nullptr without one (or for a format-1 list).

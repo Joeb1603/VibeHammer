@@ -156,11 +156,16 @@ void append_embarked_moves(const GameState& state, Side side, std::vector<GameAc
         if (!must_disembark(state, e)) {
             out.push_back(action::StartMove{e.unit.id, MoveType::RemainStationary, std::nullopt});  // it stays embarked
         }
-        if (disembark_problem(state, e.unit.id)) continue;
-        const DisembarkMode mode = required_disembark_mode(state, e.unit.id).value_or(DisembarkMode::Tactical);
-        out.push_back(action::StartDisembark{e.unit.id, mode});
-        if (mode == DisembarkMode::Tactical && !disembark_mode_problem(state, e.unit.id, DisembarkMode::Combat)) {
-            out.push_back(action::StartDisembark{e.unit.id, DisembarkMode::Combat});
+        if (!disembark_problem(state, e.unit.id)) {
+            const DisembarkMode mode = required_disembark_mode(state, e.unit.id).value_or(DisembarkMode::Tactical);
+            out.push_back(action::StartDisembark{e.unit.id, mode});
+            if (mode == DisembarkMode::Tactical && !disembark_mode_problem(state, e.unit.id, DisembarkMode::Combat)) {
+                out.push_back(action::StartDisembark{e.unit.id, DisembarkMode::Combat});
+            }
+        }
+        // M174b (D-189, TP1): an assault or shock disembark by its TRANSPORT's rule (after the others).
+        for (const DisembarkMode m : rule_disembark_modes(state, e.unit.id)) {
+            if (!disembark_mode_problem(state, e.unit.id, m)) out.push_back(action::StartDisembark{e.unit.id, m});
         }
     }
 }
@@ -238,8 +243,48 @@ std::optional<PendingDecision> embark_decision(const GameState& state) {
     return PendingDecision{u->side, decision::Embark{u->id}};
 }
 
+bool disembark_waits_for_rules(const GameState& state) {
+    // Only a disembark move selected in the Move Units step, before its hazard rolls: the rules queued then are those
+    // its selection triggered (the step's decision is made with the queue empty).
+    return state.flow.disembark && !state.flow.disembark->hazards_made &&
+           (state.flow.rule_running.has_value() || !state.flow.rule_queue.empty());
+}
+
+// M174b (D-189, TP1): a rule's embark step ("Your unit embarks within that TRANSPORT unit": Duty Is Never Done): the unit
+// embarks within one of the TRANSPORTs it can (its player's choice of which); with none it stays (the step lapses).
+void offer_rule_embark(GameState& state, UnitId unit, int within_in) {
+    state.flow.embark = unit;
+    state.flow.embark_rule_in = within_in;
+    if (transports_to_embark(state, unit).empty()) {
+        state.flow.embark.reset();
+        state.flow.embark_rule_in = 0;
+    }
+}
+
+// M174b (D-189, TP1): a rule's disembark step ("Your unit can: Make a disembark move": Burning Vengeance): queued with the
+// emergency disembarks, so it is made before the rule's next step; 18.04's ELIGIBLE IF (its TRANSPORT on the battlefield,
+// not advanced or fallen back this phase) and its modes: Tactical where the unit can be set up so, Combat otherwise.
+bool queue_rule_disembark(GameState& state, UnitId unit, Events& events) {
+    const EmbarkedUnit* e = find_embarked(state, unit);
+    if (e == nullptr || e->unit.models.empty()) return false;
+    const Unit* t = state.find_unit(e->transport);
+    if (t == nullptr || is_destroyed(*t) || t->turn_flags.advanced || t->turn_flags.fell_back) return false;
+    DisembarkInProgress d;
+    d.unit = unit;
+    d.transport = e->transport;
+    d.mode = propose_disembark(state, unit, DisembarkMode::Tactical) ? DisembarkMode::Tactical : DisembarkMode::Combat;
+    d.by_rule = true;
+    // D-005: Combat's hazard rolls stand for the phase.
+    d.hazards_made = d.mode == DisembarkMode::Combat && e->unit.phase_flags.disembark_hazards_made;
+    events.push_back(event::DisembarkStarted{unit, e->transport, d.mode});
+    state.flow.emergency_disembarks.push_back(std::move(d));
+    return true;
+}
+
 std::vector<GameAction> legal_for(const GameState& state, const decision::Embark& d) {
-    std::vector<GameAction> out{action::DeclineEmbark{d.unit}};
+    std::vector<GameAction> out;
+    // M174b (D-189, TP1): a rule's embark is no choice ("Your unit embarks"), only of which TRANSPORT.
+    if (state.flow.embark_rule_in == 0) out.push_back(action::DeclineEmbark{d.unit});
     for (const UnitId t : transports_to_embark(state, d.unit)) out.push_back(action::Embark{d.unit, t});
     return out;
 }
@@ -255,6 +300,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Em
 
 void apply_details(GameState& state, Side side, const action::Embark& a, DiceSource&, Events& events) {
     state.flow.embark.reset();
+    state.flow.embark_rule_in = 0;  // M174b (D-189)
     Unit* u = state.find_unit(a.unit);
     // M108 (D-110): 16.01: leaving the battlefield ends the action it performs (its move already has).
     end_action(state, *u, "16.01: " + unit_label(a.unit) + " left the battlefield (it embarked within a TRANSPORT)", events);
@@ -273,11 +319,15 @@ ValidationResult validate_details(const GameState& state, Side, const action::De
     if (a.unit != unit) {
         return ValidationResult::failure("18.02: " + unit_label(unit) + " may embark now, not " + unit_label(a.unit));
     }
+    if (state.flow.embark_rule_in > 0) {
+        return ValidationResult::failure("D-189: " + unit_label(unit) + " embarks within a TRANSPORT by its rule");
+    }
     return ValidationResult::success();
 }
 
 void apply_details(GameState& state, Side, const action::DeclineEmbark&, DiceSource&, Events&) {
     state.flow.embark.reset();
+    state.flow.embark_rule_in = 0;
 }
 
 // ---- 18.04 Disembark move ----
@@ -303,6 +353,14 @@ void apply_details(GameState& state, Side, const action::StartDisembark& a, Dice
     d.hazards_made = a.mode == DisembarkMode::Combat && e.unit.phase_flags.disembark_hazards_made;
     state.flow.disembark = d;
     events.push_back(event::DisembarkStarted{a.unit, e.transport, a.mode});
+    // M174b (D-189, TP1): "when a friendly unit embarked within a TRANSPORT is selected to move" (Aggressive
+    // Disembarkation): its disembark move is selected (09.02), before its set-up.
+    if (trigger_in_play(state, RecordTrigger::SelectedToMove) && embarked_targets_in_play(state)) {
+        Trigger t;
+        t.kind = RecordTrigger::SelectedToMove;
+        t.unit = a.unit;
+        (void)fire_trigger(state, t, events);
+    }
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::CancelDisembark& a) {
@@ -436,7 +494,8 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     unit.turn_flags.disembarked = true;       // FAQ Q18
     mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     const bool shocked = d.mode == DisembarkMode::Combat || d.mode == DisembarkMode::Emergency;
-    if (d.mode != DisembarkMode::Tactical) unit.turn_flags.cannot_charge = true;  // not eligible to declare a charge
+    // Not eligible to declare a charge. M174b (D-189, TP1): app 18.06 Assault Disembark has no such After Moving.
+    if (d.mode != DisembarkMode::Tactical && d.mode != DisembarkMode::Assault) unit.turn_flags.cannot_charge = true;
     // M163 (D-169): Raid Leader: a Rapid Disembark from a TRANSPORT that made a Normal move this turn (not its ingress
     // move: set up this turn) leaves the unit eligible to declare a charge. M164 (D-170): Assault Ramp: the transport's
     // own record does so for each unit disembarking from it.
@@ -451,7 +510,8 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     if (shocked) unit.battle_shocked = true;  // 18.04 Combat / 18.05 After Moving (01.07)
     const UnitId id = unit.id;
     const bool empty = unit.models.empty();
-    const bool moves = d.mode == DisembarkMode::Tactical && can_move_models(unit);
+    // M174b (D-189, TP1): a rule's disembark move ("Make a disembark move": Burning Vengeance) is the set-up alone.
+    const bool moves = d.mode == DisembarkMode::Tactical && !d.by_rule && can_move_models(unit);
     events.push_back(event::UnitDisembarked{id, d.transport, d.mode, side, std::move(destroyed), shocked});
     if (empty) unit_destroyed(state, id, std::nullopt, false, events);  // D-121: 18.05, by no unit
     if (!empty) card_rules_move_ended(state, id, events);  // M122 (D-124): the disembark move ends
@@ -507,14 +567,18 @@ void queue_arrival_disembarks(GameState& state, const Unit& transport, Events& e
     if (!records_in_play(state) || !record_arrival_disembark(state, transport)) return;
     // In its player's Move Units step the embarked units wait there, and can't stay embarked (must_disembark).
     if (state.flow.stage == Stage::MoveUnits && turn_side(state) == transport.side) return;
+    // 18.04: its TRANSPORT made an ingress move. M174b (D-189, TP1): "must make a disembark/assault disembark move"
+    // (Drop Pod Assault): an Assault Disembark (app 18.06: no After Moving restriction).
+    const DisembarkMode mode =
+        record_arrival_disembark(state, transport)->assault ? DisembarkMode::Assault : DisembarkMode::Rapid;
     for (const Unit* u : embarked_units(state, transport.id)) {
         DisembarkInProgress d;
         d.unit = u->id;
         d.transport = transport.id;
-        d.mode = DisembarkMode::Rapid;  // 18.04: its TRANSPORT made an ingress move
+        d.mode = mode;
         d.arrival = true;
         state.flow.emergency_disembarks.push_back(std::move(d));
-        events.push_back(event::DisembarkStarted{u->id, transport.id, DisembarkMode::Rapid});
+        events.push_back(event::DisembarkStarted{u->id, transport.id, mode});
     }
 }
 

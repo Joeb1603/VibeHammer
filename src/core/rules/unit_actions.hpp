@@ -59,6 +59,8 @@ namespace wh40k::core {
 
 // 16.01: "If a unit starts an action, until the end of the turn: it is not eligible to shoot (excluding TITANIC units)".
 [[nodiscard]] bool action_bars_shooting(const Unit& unit);
+// M174b (D-189, AC1): and no record lets the unit shoot after starting an action.
+[[nodiscard]] bool action_bars_shooting(const GameState& state, const Unit& unit);
 // 16.01: "... it is not eligible to declare a charge".
 [[nodiscard]] bool action_bars_charge(const Unit& unit);
 

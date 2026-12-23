@@ -92,12 +92,15 @@ std::vector<UnitId> surge_targets(const GameState& state, const Unit& unit) {
     return out;
 }
 
-std::vector<std::string> surge_after_moving_problems(const GameState& state, const Unit& unit, UnitId target) {
+std::vector<std::string> surge_after_moving_problems(const GameState& state, const Unit& unit,
+                                                     std::optional<UnitId> target) {
     std::vector<std::string> out;
     for (const UnitId e : engaged_enemy_units(state, unit)) {
         if (e == target) continue;
+        // M174b (D-189, MV1): a surge move to an objective instead has no surge target.
         out.push_back("21.02: " + unit_label(unit.id) + " cannot end its surge move engaged with " + unit_label(e) +
-                      ", which is not the surge target (" + unit_label(target) + ")");
+                      (target ? ", which is not the surge target (" + unit_label(*target) + ")"
+                              : " (D-189: it moved toward an objective instead of a surge target)"));
     }
     return out;
 }

@@ -1150,14 +1150,30 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      The identity sets on the code before the fourth round (which reaches no shipped record): the thirteen runs at 40
      games and the matrix at 75 (army rules off) identical, line for line, to the pre-M174 binary on `main` (246f5bb,
      after M156d; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included
-     (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13): 4,311 of 4,311 (106 disabled
-     regeneration and seed-search tests not run).
+     (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13): 4,311 of 4,311 before its last rebase, and
+     4,333 of 4,333 on the merged head (M174b's correction; 106 disabled regeneration and seed-search tests not run).
 4b. **M174b: moves, transports, actions and weapons** (xhigh; the coordinator's split of M174, 2026-12-20, D-178). A
    surge move to an objective, a move ending in objective range, MOBILE granted, the objective consolidation mode, no
    Fall Back; embarking and disembarking by a rule and the transports' data; action eligibility; a bodyguard list
    widened; weapon abilities removed and granted, effects on some weapons, a Range modifier, a weapon added by an
    enhancement, a wound as a Critical Wound; re-rolls of random A, hazard and wound rolls of 1-2; stratagem targeting
-   and a rule's shooting (D-178 section 2: MV1-MV5, TP1-TP2, AC1, AT1, WA1-WA5, RR1, ST1-ST2; 51 texts).
+   and a rule's shooting (D-178 section 2: MV1-MV5, TP1-TP2, AC1, AT1, WA1-WA5, RR1, ST1-ST2; 51 texts). Done: D-189.
+   Every survey row with an M174b case is written as a record by M175-M180, so M174b ships no record: its forms are
+   tested on test-only records (`tests/data/rules/d189_*.json`).
+   - Rules: 06.03 (hazard rolls), 09.07 (Fall Back), 12.08 (app: Objective Consolidation), 13.06 (MOBILE), 15.01, 15.05
+     (Explosives), 15.09 (snap shooting), 16.01 (actions), 18.01-18.07 (transport capacity, embarking, disembarking;
+     18.06 Assault Disembark and 18.07 Shock Disembark the app's, D-093), 19.01 (Leader), 21.02 (surge moves), 24.05
+     ([BLAST]), 24.06 ([CLEAVE]), 24.15 ([HAZARDOUS]), 24.30 ([RAPID FIRE]), D-069 (random A); the texts of D-178
+     section 2's cases (Purge and Sanctify, Purgation Push, Unstoppable Advance, Establish Supremacy, Black Rage, Assault
+     Ramp, Rapid Disembarkation, Aggressive Disembarkation, Duty Is Never Done, Burning Vengeance, Drop Pod Assault,
+     Faithful Cenobytes, Authority of the Inquisition, Damocles-Class Uplink, Storm and Secure, Tactical Mainstay,
+     Attached Unit, Walking Fortress, Codex Fire-Patterns, Forged in Fire, Kraken Rounds, Imperium's Sword,
+     Shieldbreaker, Nightforged Battery, Eye of the Pack, Rites of Thermal Appeasement, Inner Circle, Coronal Susurrant,
+     Gheistskull, Power of the Machine Spirit).
+   - Acceptance: each form read strictly and refused when malformed with its reason (`D189_Records`), each played on
+     test-only records (`D189_*`); every new record form worded by the client (`M169_Cards`); the identity sets
+     unchanged against the pre-M174b binary (latest `main`); the full `ctest`.
+   - Results: RESULTS_PENDING
 5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,

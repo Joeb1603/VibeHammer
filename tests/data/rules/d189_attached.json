@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0020",
+    "name": "Attached",
+    "hash": "fnv1a64:d189000000000020"
+  },
+  "muster": {
+    "name": "Attached",
+    "bodyguard": [
+      {
+        "as": "Legionaries",
+        "leaders": {
+          "keywords": [
+            "CHARACTER"
+          ]
+        }
+      }
+    ]
+  }
+}

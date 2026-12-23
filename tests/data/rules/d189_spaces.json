@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d189-test-0013",
+    "name": "Spaces",
+    "hash": "fnv1a64:d189000000000013"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "transport_spaces": {
+            "models": {
+              "types": [
+                "Aspiring Champion"
+              ]
+            },
+            "spaces": 0
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "transport_spaces": {
+            "models": {
+              "types": [
+                "Legionary w/ boltgun"
+              ]
+            },
+            "spaces": 2
+          }
+        }
+      ]
+    }
+  ]
+}

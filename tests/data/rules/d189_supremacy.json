@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d189-test-0005",
+    "hash": "fnv1a64:d189000000000005"
+  },
+  "cp": 1,
+  "when": {
+    "on": "consolidate_step",
+    "phase": "fight",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "INFANTRY"
+      ]
+    },
+    "about_to_consolidate": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "consolidation": {
+            "objective_mode": true
+          }
+        }
+      ]
+    }
+  ]
+}

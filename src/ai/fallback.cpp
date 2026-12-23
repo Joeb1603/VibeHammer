@@ -118,7 +118,10 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::SelectDeadlyDemise>(kind)) return first_of<action::SelectDeadlyDemise>(legal);
     // M111 (D-113): don't embark; a disembark's set-up at the engine's proposal, else cancel (or, for an emergency
     // disembark with nothing to place, CannotSetUp); a Tactical Disembark's move is a Normal move.
-    if (std::holds_alternative<decision::Embark>(kind)) return first_of<action::DeclineEmbark>(legal);
+    if (std::holds_alternative<decision::Embark>(kind)) {
+        if (auto d = first_of<action::DeclineEmbark>(legal)) return d;
+        return first_of<action::Embark>(legal);  // M174b (D-189, TP1): a rule's embark, no choice but the TRANSPORT
+    }
     if (std::holds_alternative<decision::DisembarkSetUp>(kind) || std::holds_alternative<decision::EmergencyDisembark>(kind)) {
         if (auto d = first_of<action::DeployUnit>(legal)) return d;
         if (auto c = first_of<action::CancelDisembark>(legal)) return c;
