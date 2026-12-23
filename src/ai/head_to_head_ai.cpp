@@ -8,6 +8,7 @@
 
 #include "analysis/odds.hpp"
 #include "core/geometry/units.hpp"
+#include "core/rules/aircraft.hpp"
 #include "core/state/queries.hpp"
 #include "normal/value.hpp"
 
@@ -137,6 +138,11 @@ double share_taken(analysis::OddsCache& cache, const analysis::Volley& volley, c
     return std::clamp(o.damage / static_cast<double>(w), 0.0, 1.0);
 }
 
+// 23.04: no charge by an AIRCRAFT unit, and only a FLYING unit can select an AIRCRAFT unit as its charge target.
+bool may_charge(const core::Unit& charger, const core::Unit& target) {
+    return !core::is_aircraft(charger) && core::may_select_as_charge_target(charger, target);
+}
+
 int out_of_ten(double share) { return static_cast<int>(std::lround(std::clamp(share, 0.0, 1.0) * 10.0)); }
 
 }  // namespace
@@ -209,10 +215,14 @@ std::optional<client::HeadToHead> head_to_head(const core::GameState& state, cor
     h.they_shoot = exchange(ranged(cache, state, *b, *a, h.distance_mm), cache, *a, points);
     const analysis::Volley a_melee = analysis::unit_melee_volley(cache, *a, *b);
     const analysis::Volley b_melee = analysis::unit_melee_volley(cache, *b, *a);
-    h.you_charge = exchange(a_melee, cache, *b, points);
-    h.they_hit_back = exchange(b_melee, cache, *a, points, survivors(*b, h.you_charge));
-    h.they_charge = exchange(b_melee, cache, *a, points);
-    h.you_hit_back = exchange(a_melee, cache, *b, points, survivors(*a, h.they_charge));
+    // 23.04: a charge the rules don't allow (by an AIRCRAFT unit, or at one by a unit that can't FLY) is no trade at all.
+    const analysis::Volley none;
+    const bool a_charges = may_charge(*a, *b);
+    const bool b_charges = may_charge(*b, *a);
+    h.you_charge = exchange(a_charges ? a_melee : none, cache, *b, points);
+    h.they_hit_back = exchange(a_charges ? b_melee : none, cache, *a, points, survivors(*b, h.you_charge));
+    h.they_charge = exchange(b_charges ? b_melee : none, cache, *a, points);
+    h.you_hit_back = exchange(b_charges ? a_melee : none, cache, *b, points, survivors(*a, h.they_charge));
     return h;
 }
 

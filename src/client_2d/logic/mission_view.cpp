@@ -1,6 +1,7 @@
 #include "mission_view.hpp"
 
 #include <algorithm>
+#include <array>
 #include <utility>
 
 #include "card_text.hpp"
@@ -181,10 +182,15 @@ std::vector<CardForecast> card_forecasts(const core::GameState& state) {
     core::GameState scratch = state;
     std::vector<core::ScoringCard>& cards = scratch.mission->cards;
     for (core::ScoringCard& c : cards) c.active = false;
+    // forecast_vp also counts D-084's house card (objectives with VP of their own), which is no card's: what each side
+    // scores with no card active is taken off, so a card's forecast is its own.
+    const std::array<int, 2> house{core::forecast_vp(scratch, core::Side::A, points),
+                                   core::forecast_vp(scratch, core::Side::B, points)};
     for (std::size_t i = 0; i < cards.size(); ++i) {
         if (!state.mission->cards[i].active) continue;
         cards[i].active = true;
-        out.push_back(CardForecast{i, core::forecast_vp(scratch, cards[i].side, points)});
+        const core::Side side = cards[i].side;
+        out.push_back(CardForecast{i, core::forecast_vp(scratch, side, points) - house[core::side_index(side)]});
         cards[i].active = false;
     }
     return out;
