@@ -14,8 +14,10 @@
 #include "core/engine/replay.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "mission_view.hpp"
+#include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
 #include "timeline.hpp"
+#include "datasheet_view.hpp"
 #include "head_to_head.hpp"
 #include "unit_status.hpp"
 #include "wound_table.hpp"
@@ -211,4 +213,17 @@ TEST(D190_WoundTable, TheRowsReadAsTheRulebookOrdersThem_0502) {
     EXPECT_TRUE(wound_table(4, 4)[2].applies);
     EXPECT_TRUE(wound_table(3, 7)[4].applies);  // 3 is less than half of 7
     EXPECT_TRUE(wound_table(4, 7)[3].applies);
+}
+
+// Look A (D-190), part 2: the base size moved from the hover to the datasheet.
+TEST(D190_Datasheet, EachRowNamesItsBase) {
+    EXPECT_EQ(base_text(Base{BaseShape::Round, 32.0f, 0.0f}), "32mm");
+    EXPECT_EQ(base_text(Base{BaseShape::Oval, 35.0f, 60.0f}), "60 x 35mm oval");
+    Base hull{BaseShape::Oval, 92.0f, 120.0f};
+    hull.hull = true;
+    EXPECT_EQ(base_text(hull), "hull 120 x 92mm");
+    const GameState gs = wh40k::test::load_v1_scenario();
+    const DatasheetView v = datasheet_view(gs.units[0]);
+    ASSERT_FALSE(v.stats.empty());
+    EXPECT_EQ(v.stats.front().base, base_text(gs.units[0].models.front().base));
 }

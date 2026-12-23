@@ -78,10 +78,21 @@ DatasheetStatRow stat_row(const core::Model& m) {
     r.wounds = std::to_string(c.wounds);
     r.leadership = plus(c.leadership);
     r.objective_control = number(c.objective_control);
+    r.base = base_text(m.base);
     return r;
 }
 
 }  // namespace
+
+std::string base_text(const core::Base& base) {
+    const auto mm = [](float v) { return std::to_string(static_cast<int>(std::lround(v))); };
+    if (base.shape == core::BaseShape::Round) {
+        return (base.hull ? "hull " : "") + mm(base.diameter_mm) + "mm";
+    }
+    // An oval's length first, as base sizes are written ("60 x 35mm"); its width is diameter_mm.
+    return (base.hull ? "hull " : "") + mm(base.length_mm) + " x " + mm(base.diameter_mm) + "mm" +
+           (base.hull ? "" : " oval");
+}
 
 std::string stat_line(const core::Characteristics& c) {
     std::string out = "M " + (c.move_mm ? inches(*c.move_mm) : std::string("-"));

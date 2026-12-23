@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <exception>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <random>
 #include <variant>
@@ -358,6 +359,8 @@ private:
     // What is drawn. Precondition: has_view(). D-033: while dice pop-ups show, the moment the dice were
     // rolled (the state before that action), so the board and bars don't run ahead of the roll.
     const core::GameState& state() const;
+    // Whether state() is the snapshot held while dice cards show (D-033): a cache keyed by the log's size keys this too.
+    [[nodiscard]] bool showing_held_state() const;
     // D-185: the start of the game shown (the session's initial state, or a replay's first frame), for naming a unit
     // or model no longer in play; nullptr without one.
     const core::GameState* shown_start() const;
@@ -582,7 +585,9 @@ private:
     void draw_datasheets();
 
     // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
-    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {});
+    // `summary`: an ability's one-sentence summary by its name (D-190), empty when it has none; none in the builder.
+    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {},
+                               const std::function<std::string(std::string_view)>& summary = {});
 
     static void weapon_table(const char* title, const char* skill, const std::vector<DatasheetWeaponRow>& rows);
 
@@ -641,7 +646,9 @@ private:
 
     // Look A (D-190): the top bar across the window: the phase bar, CP, Undo, Settings and the menu.
     void draw_top_bar(float w);
-    void draw_top_bar_end();
+    void draw_top_bar_end(float controls_x);
+    [[nodiscard]] float top_bar_controls_width() const;  // CP, Undo, Settings and Menu
+    [[nodiscard]] std::string top_bar_cp() const;
     // The Settings window (rings, play options, view), opened from the top bar.
     void draw_menu_popups();
     // The step and whose input the game waits for, at the top of the action panel.
@@ -892,6 +899,7 @@ private:
         std::uint64_t generation = 0;
         bool play = false;
         std::size_t step = 0;
+        bool held = false;  // state() is the snapshot held while dice cards show (D-033), not the session's
         friend bool operator==(const ForecastKey&, const ForecastKey&) = default;
     };
     std::optional<ForecastKey> forecast_key_;
@@ -900,6 +908,7 @@ private:
         std::uint32_t theirs = 0;
         std::uint64_t generation = 0;
         std::size_t step = 0;
+        bool held = false;  // as ForecastKey's
         friend bool operator==(const HeadToHeadKey&, const HeadToHeadKey&) = default;
     };
     std::optional<HeadToHeadKey> head_to_head_key_;

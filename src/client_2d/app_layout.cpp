@@ -144,31 +144,44 @@ void App::draw_top_bar(float w) {
         ImGui::TextColored(theme::kAmber, "VIBEHAMMER");
     }
     ImGui::SameLine(0.0f, ImGui::GetFontSize() * 1.5f);
-    if (has_view()) draw_phase_bar();
-    draw_top_bar_end();
+    // The controls on the right keep their room: the phase track is clipped short of them in a narrow window, so
+    // Settings and Menu stay reachable (D-190).
+    const float controls_x = ImGui::GetWindowWidth() - style.WindowPadding.x - top_bar_controls_width();
+    if (has_view()) {
+        const ImVec2 origin = ImGui::GetWindowPos();
+        ImGui::PushClipRect(origin, ImVec2(origin.x + controls_x - style.ItemSpacing.x, origin.y + bar_height_), true);
+        draw_phase_bar();
+        ImGui::PopClipRect();
+    }
+    draw_top_bar_end(controls_x);
     ImGui::End();
 }
 
-void App::draw_top_bar_end() {
-    // Right-aligned: CP and Undo, then the menu (files, seed, settings).
+std::string App::top_bar_cp() const {
+    if (!has_view()) return {};
+    return "CP  A " + std::to_string(state().command_points[0]) + "   B " + std::to_string(state().command_points[1]);
+}
+
+float App::top_bar_controls_width() const {
     const bool playing = mode_ == Mode::Play && session_.has_value();
     const ImGuiStyle& style = ImGui::GetStyle();
-    std::string cp;
-    if (has_view()) {
-        cp = "CP  A " + std::to_string(state().command_points[0]) + "   B " + std::to_string(state().command_points[1]);
-    }
     float cp_w = 0.0f;
-    if (!cp.empty()) {
+    if (const std::string cp = top_bar_cp(); !cp.empty()) {
         const theme::FontScope mono(theme::fonts().mono);
         cp_w = ImGui::CalcTextSize(cp.c_str()).x + style.ItemSpacing.x * 3.0f;
     }
     const float undo_w = playing ? ImGui::CalcTextSize("Undo").x + style.FramePadding.x * 2.0f + style.ItemSpacing.x : 0.0f;
     const float menu_w = ImGui::CalcTextSize("Menu").x + style.FramePadding.x * 2.0f;
     const float settings_w = ImGui::CalcTextSize("Settings").x + style.FramePadding.x * 2.0f + style.ItemSpacing.x;
-    const float right = ImGui::GetWindowWidth() - style.WindowPadding.x;
-    ImGui::SameLine();  // the end of the line so far (after an item the cursor is at the next line's start)
-    const float line_end = ImGui::GetCursorPosX();
-    ImGui::SameLine(std::max(line_end, right - cp_w - undo_w - settings_w - menu_w));
+    return cp_w + undo_w + settings_w + menu_w;
+}
+
+void App::draw_top_bar_end(float controls_x) {
+    // Right-aligned: CP and Undo, then the menu (files, seed, settings), at the room draw_top_bar kept for them.
+    const bool playing = mode_ == Mode::Play && session_.has_value();
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const std::string cp = top_bar_cp();
+    ImGui::SameLine(controls_x);
     if (!cp.empty()) {
         const theme::FontScope mono(theme::fonts().mono);
         ImGui::AlignTextToFramePadding();
@@ -543,7 +556,7 @@ void App::draw_sidebar() {
 const std::vector<CardForecast>& App::card_forecasts_now() {
     // Look A (D-190): core's forecast copies the state once, so it is made again only when the game has moved on.
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
-    const ForecastKey key{generation_, mode_ == Mode::Play, step};
+    const ForecastKey key{generation_, mode_ == Mode::Play, step, showing_held_state()};
     if (forecast_key_ != key) {
         forecast_key_ = key;
         forecasts_ = card_forecasts(state());

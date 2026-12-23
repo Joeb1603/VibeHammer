@@ -135,8 +135,12 @@ const core::GameState* App::shown_start() const {
 
 const core::GameState& App::state() const {
     if (mode_ != Mode::Play) return timeline_.frame(frame_).state;
-    if (before_dice_ && waiting_for_dice()) return *before_dice_;
+    if (showing_held_state()) return *before_dice_;
     return session_->state();
+}
+
+bool App::showing_held_state() const {
+    return mode_ == Mode::Play && before_dice_ && waiting_for_dice();
 }
 
 bool App::waiting_for_dice() const {

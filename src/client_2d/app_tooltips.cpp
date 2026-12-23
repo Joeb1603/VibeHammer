@@ -181,7 +181,7 @@ void App::draw_tooltip(const HoveredModel& h) {
 const std::optional<HeadToHead>& App::head_to_head_now(core::UnitId yours, core::UnitId theirs) {
     // D-190: the bot's odds take a moment, so the answer is kept until the units or the game change.
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
-    const HeadToHeadKey key{yours.v, theirs.v, generation_, step};
+    const HeadToHeadKey key{yours.v, theirs.v, generation_, step, showing_held_state()};
     if (head_to_head_key_ != key) {
         head_to_head_key_ = key;
         head_to_head_ = ai::head_to_head(state(), yours, theirs);
