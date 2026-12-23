@@ -445,7 +445,7 @@ namespace {
 // and the Attacker's and the Defender's labels just inside their battlefield edges.
 void fill_map_zones(const core::GameState& state, const BoardCamera& cam, std::optional<core::Side> highlighted_zone) {
     for (const ZoneView& z : zone_views(state)) {
-        // D-184: neutral until the roll-off decides whose zone it is.
+        // D-185: neutral until the roll-off decides whose zone it is.
         const Color base = z.decided ? side_color(z.side) : Color{200, 200, 190, 255};
         const Color colour = ColorAlpha(base, highlighted_zone == z.side ? 0.34f : 0.18f);
         for (const std::vector<core::Position>& piece : z.fill) {

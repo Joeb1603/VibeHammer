@@ -434,7 +434,7 @@ std::vector<std::string> embarked_lines(const core::GameState& state, core::Side
     for (const core::EmbarkedUnit& e : state.embarked) {
         if (e.unit.side != side) continue;
         const core::Unit* t = core::find_unit_anywhere(state, e.transport);
-        // D-184: the board's names, without the ids the board never shows.
+        // D-185: the board's names, without the ids the board never shows.
         std::string where =
             t != nullptr ? unit_display_name(state, t->id) : "unit " + std::to_string(e.transport.v);
         if (t != nullptr && core::find_in_reserves(state, t->id) != nullptr) where += ", in strategic reserves";

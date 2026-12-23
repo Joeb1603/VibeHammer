@@ -6,7 +6,7 @@
 namespace wh40k::client::app {
 
 void App::frame() {
-    // D-184: plain_text names "unit 11" and "model 58" as the board names them, from the game shown and its start
+    // D-185: plain_text names "unit 11" and "model 58" as the board names them, from the game shown and its start
     // (read as each text is named: a game can be loaded or replaced during the frame).
     const PlayerNames names([this]() -> const core::GameState* { return has_view() ? &state() : nullptr; },
                             [this]() -> const core::GameState* { return shown_start(); });

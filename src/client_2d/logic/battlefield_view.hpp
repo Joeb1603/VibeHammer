@@ -22,7 +22,7 @@ namespace wh40k::client {
 struct ZoneView {
     core::Side side = core::Side::A;
     core::BattleRole role = core::BattleRole::Attacker;
-    bool decided = true;  // D-184: false while the mission pack's roll-off is still to decide the roles (drawn neutral)
+    bool decided = true;  // D-185: false while the mission pack's roll-off is still to decide the roles (drawn neutral)
     std::vector<std::vector<core::Position>> fill;
     std::vector<std::array<core::Position, 2>> outline;
 };
@@ -40,7 +40,7 @@ struct RoleLabel {
     core::BattleRole role = core::BattleRole::Attacker;
     core::BattlefieldEdge edge = core::BattlefieldEdge::North;
     core::Position at;  // on the edge (mm), as above
-    std::string text;   // D-184: "Attacker's edge" while the roles are undecided (roles_decided)
+    std::string text;   // D-185: "Attacker's edge" while the roles are undecided (roles_decided)
     bool decided = true;
 };
 [[nodiscard]] std::vector<RoleLabel> role_labels(const core::GameState& state);
@@ -49,7 +49,7 @@ struct RoleLabel {
 // without a deployment map.
 [[nodiscard]] std::optional<std::string> deployment_text(const core::GameState& state);
 
-// D-184: whether the Attacker and the Defender are known: always with a map, but in a mission-pack game only once the
+// D-185: whether the Attacker and the Defender are known: always with a map, but in a mission-pack game only once the
 // roll-off's stage (Stage::DetermineRoles) is over; before that the board and the Game panel don't name a side for either.
 [[nodiscard]] bool roles_decided(const core::GameState& state);
 

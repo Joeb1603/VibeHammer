@@ -352,7 +352,7 @@ private:
     // What is drawn. Precondition: has_view(). D-033: while dice pop-ups show, the moment the dice were
     // rolled (the state before that action), so the board and bars don't run ahead of the roll.
     const core::GameState& state() const;
-    // D-184: the start of the game shown (the session's initial state, or a replay's first frame), for naming a unit
+    // D-185: the start of the game shown (the session's initial state, or a replay's first frame), for naming a unit
     // or model no longer in play; nullptr without one.
     const core::GameState* shown_start() const;
 

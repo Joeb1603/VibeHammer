@@ -109,20 +109,20 @@ struct RollBoxSpot {
                                         float min_w, float max_w, float margin);
 
 // D-181: a player-facing line without its rule codes: "(05.01)", "(D-069)", ", D-011" and "[24.38] " go; a code in words
-// ("rule 05.01") and every other text stay. D-184: "app 02.02.04", "FAQ Q57" and a milestone ("M77") count as codes too,
+// ("rule 05.01") and every other text stay. D-185: "app 02.02.04", "FAQ Q57" and a milestone ("M77") count as codes too,
 // and while a PlayerNames scope is open, "unit 11" and "model 58" are named as the board names them ("Tyrannofex 6", "the
 // Screamer-killer"; name_ids).
 [[nodiscard]] std::string plain_text(std::string_view text);
 // plain_text's codes alone (no naming).
 [[nodiscard]] std::string plain_text_codes(std::string_view text);
 
-// D-184: "unit N" / "Unit N" become the unit's board name (unit_display_name) and "model N" / "Model N" the model's type
+// D-185: "unit N" / "Unit N" become the unit's board name (unit_display_name) and "model N" / "Model N" the model's type
 // ("the Havoc w/ lascannon" mid-sentence), looked up in `now`, then in `start` (a unit or model no longer in play). An id
 // found in neither stays as it is.
 [[nodiscard]] std::string name_ids(std::string_view text, const core::GameState& now,
                                    const core::GameState* start = nullptr);
 
-// D-184: while one is alive (the client opens one per frame, around its drawing), plain_text names units and models from
+// D-185: while one is alive (the client opens one per frame, around its drawing), plain_text names units and models from
 // these states. Scopes nest; the innermost wins. Client display only: core never sees it.
 class PlayerNames {
 public:

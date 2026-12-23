@@ -186,7 +186,7 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
                    const core::ArmyRulesState* army_rules) {
     if (a.ability && !std::holds_alternative<core::unit_ability::Unknown>(*a.ability)) {
         row.applied = true;
-        row.label = "Applied: core ability";  // D-184: no rule code
+        row.label = "Applied: core ability";  // D-185: no rule code
         return;
     }
     if (a.ability) {
@@ -203,7 +203,7 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
         if (std::find(r.units.begin(), r.units.end(), datasheet) == r.units.end()) continue;
         row.applied = core::is_applied(r.status);
         // M167 (D-173): a rule not in play is neither applied nor missing.
-        // D-184: an applied rule needs no reason; the others say why in words.
+        // D-185: an applied rule needs no reason; the others say why in words.
         if (row.applied) {
             row.label = "Applied";
         } else {

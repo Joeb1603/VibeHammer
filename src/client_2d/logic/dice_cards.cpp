@@ -1415,7 +1415,7 @@ std::vector<DiceCard> drop_empty_steps(std::vector<DiceCard> cards) {
 }
 
 namespace {
-thread_local const PlayerNames* t_names = nullptr;  // D-184: the innermost open scope
+thread_local const PlayerNames* t_names = nullptr;  // D-185: the innermost open scope
 }  // namespace
 
 PlayerNames::PlayerNames(const core::GameState& now, const core::GameState* start)
@@ -1504,7 +1504,7 @@ std::string plain_text(std::string_view text) {
 
 std::string plain_text_codes(std::string_view text) {
     // A code: "05.01", "05.04.05", "D-069". Removed: "(code)", "(code, code)", ", code" inside brackets, "[code] ", and
-    // a trailing " code" right before ")" (", D-011)"). D-184: also "app 05.01", "FAQ Q57" and "M77".
+    // a trailing " code" right before ")" (", D-011)"). D-185: also "app 05.01", "FAQ Q57" and "M77".
     const auto is_digit = [](char ch) { return ch >= '0' && ch <= '9'; };
     const auto code_at = [&](std::string_view t, std::size_t i) -> std::size_t {  // the code's length at i, or 0
         if (i + 4 <= t.size() && t.substr(i, 4) == "app ") {

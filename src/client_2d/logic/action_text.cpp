@@ -38,7 +38,7 @@ namespace wh40k::client {
 
 namespace {
 
-// D-184: "1 wound", "3 wounds": a count and its noun, singular or plural.
+// D-185: "1 wound", "3 wounds": a count and its noun, singular or plural.
 template <typename N>
 std::string counted(N n, std::string_view noun) {
     return std::to_string(n) + " " + std::string(noun) + (n == 1 ? "" : "s");
@@ -80,7 +80,7 @@ std::string unit_name(const core::GameState& state, core::UnitId id) {
     if (u == nullptr) u = core::find_undeployed(state, id);
     if (u == nullptr) u = core::find_in_reserves(state, id);  // M110 (D-112)
     if (u == nullptr) u = core::find_unit_anywhere(state, id);  // M111 (D-113): embarked within a TRANSPORT
-    // D-184: the board's name alone ("Termagants 2"), without the unit id the board never shows; a name another unit of
+    // D-185: the board's name alone ("Termagants 2"), without the unit id the board never shows; a name another unit of
     // the other side also has (a mirror match) says its side (unit_player_name).
     if (u == nullptr) return "Unit " + std::to_string(id.v);
     return unit_player_name(state, id);
@@ -877,13 +877,13 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
         return side + "select " + std::to_string(t->count) + (t->count == 1 ? " unit" : " units") + " for " +
                core::record_name(state, t->record) + rule;
     }
-    // D-184: discarding gains CP, so the headline says so ("for 1CP" read like a price).
+    // D-185: discarding gains CP, so the headline says so ("for 1CP" read like a price).
     if (const auto* r = std::get_if<core::decision::ResolveSecondary>(&pending.kind);
         r != nullptr && r->step == core::SecondaryStep::Discard) {
         return side + "discard any of your active secondary missions (the first discard this turn gains 1 CP), or stop" +
                rule;
     }
-    // D-184: a mission card's selection by the card's name, not its index ("mission card 2's selection (rule 0)").
+    // D-185: a mission card's selection by the card's name, not its index ("mission card 2's selection (rule 0)").
     if (const auto* c = std::get_if<core::decision::SelectCardItems>(&pending.kind);
         c != nullptr && state.mission && c->card < state.mission->cards.size()) {
         return side + "make " + possessive(state.mission->cards[c->card].name) + " selection" +

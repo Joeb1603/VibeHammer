@@ -37,7 +37,7 @@ struct PregameNotice {
 
 [[nodiscard]] PregameNotice pregame_notice(const core::GameState& state);
 
-// D-184: a rules inventory reason (core's, rule-cited: "D-147: no record yet") in a player's words ("not in the game
+// D-185: a rules inventory reason (core's, rule-cited: "D-147: no record yet") in a player's words ("not in the game
 // yet"); a reason with no fixed wording loses its codes (plain_text_codes).
 [[nodiscard]] std::string rule_reason_words(const std::string& reason);
 

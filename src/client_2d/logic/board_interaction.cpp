@@ -633,7 +633,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 }
                 // Models, not declarations: in a mixed loadout a model can fire several weapons (D-071).
                 std::size_t at = 0;
-                // D-184: where the unit's other models fire (D-001, D-031: the whole unit shoots by default), as
+                // D-185: where the unit's other models fire (D-001, D-031: the whole unit shoots by default), as
                 // (weapon, target) with a count of models, in the order first met.
                 std::vector<std::pair<std::pair<std::string, core::UnitId>, std::size_t>> elsewhere;
                 for (const core::ModelId m : unit_models(state, plan.unit())) {

@@ -144,7 +144,7 @@ std::optional<std::string> deployment_text(const core::GameState& state) {
     const std::optional<core::Side> attacker = core::attacker_side(state);
     if (!attacker) return std::nullopt;
     if (!roles_decided(state)) {
-        return "Deployment: " + state.deployment_map->name + " (a roll-off decides who is the Attacker)";  // D-184
+        return "Deployment: " + state.deployment_map->name + " (a roll-off decides who is the Attacker)";  // D-185
     }
     const core::Side defender = core::opponent(*attacker);
     return "Deployment: " + state.deployment_map->name + " (Attacker: " + side_text(*attacker) + ", " +

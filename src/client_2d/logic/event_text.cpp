@@ -15,7 +15,7 @@ namespace wh40k::client {
 
 namespace {
 
-// D-184: "1 wound", "3 wounds": a count and its noun, singular or plural.
+// D-185: "1 wound", "3 wounds": a count and its noun, singular or plural.
 template <typename N>
 std::string counted(N n, std::string_view noun) {
     return std::to_string(n) + " " + std::string(noun) + (n == 1 ? "" : "s");
@@ -563,7 +563,7 @@ std::string body(const core::GameEvent& e) {
                     dice += b.attack_dice;
                     random.insert(random.end(), b.random_attacks.begin(), b.random_attacks.end());
                 }
-                // D-184: "batch" is the engine's word; a player reads the groups of attacks by weapon and target.
+                // D-185: "batch" is the engine's word; a player reads the groups of attacks by weapon and target.
                 return unit(x.attacker) + " attacks: " + attack_count_text(dice, random) + " attack dice in " +
                        counted(x.batches.size(), "group");
             } else if constexpr (std::is_same_v<T, ev::AttackBatchSelected>) {

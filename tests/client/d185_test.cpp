@@ -1,4 +1,4 @@
-// D-184 (the review's display fixes, 2026-12-22): units and models named as the board names them, rule and decision
+// D-185 (the review's display fixes, 2026-12-22): units and models named as the board names them, rule and decision
 // codes left out of player-facing text, the roles shown only once the roll-off decides them, the other models' shots
 // named on the Shoot menu, and the inventory's reasons in words.
 
@@ -34,7 +34,7 @@ bool contains(const std::string& s, const std::string& part) { return s.find(par
 
 // ---- codes ----
 
-TEST(D184_Codes, AppFaqAndMilestoneCodesGoLikeRuleNumbers) {
+TEST(D185_Codes, AppFaqAndMilestoneCodesGoLikeRuleNumbers) {
     EXPECT_EQ(plain_text("healed (app 02.02.04)"), "healed");
     EXPECT_EQ(plain_text("it takes to the skies (FAQ Q57)"), "it takes to the skies");
     EXPECT_EQ(plain_text("the bot keeps its plan (D-081, M77)"), "the bot keeps its plan");
@@ -44,7 +44,7 @@ TEST(D184_Codes, AppFaqAndMilestoneCodesGoLikeRuleNumbers) {
     EXPECT_EQ(plain_text("rule 05.01 says so"), "rule 05.01 says so");
 }
 
-TEST(D184_Codes, TheInventorysReasonsReadInWords) {
+TEST(D185_Codes, TheInventorysReasonsReadInWords) {
     EXPECT_EQ(rule_reason_words("D-147: no record yet"), "not in the game yet");
     EXPECT_EQ(rule_reason_words("D-147: not in the army's rules"), "not in this army's rules");
     EXPECT_FALSE(contains(rule_reason_words("24.02 (D-105): an unreadable core ability"), "D-105"));
@@ -52,11 +52,11 @@ TEST(D184_Codes, TheInventorysReasonsReadInWords) {
 
 // ---- names ----
 
-TEST(D184_Names, OutsideAScopeIdsStay) {
+TEST(D185_Names, OutsideAScopeIdsStay) {
     EXPECT_EQ(plain_text("unit 2 is destroyed"), "unit 2 is destroyed");
 }
 
-TEST(D184_Names, InsideAScopeUnitsAndModelsAreNamedAsTheBoardNamesThem) {
+TEST(D185_Names, InsideAScopeUnitsAndModelsAreNamedAsTheBoardNamesThem) {
     const GameState gs = wh40k::test::shoot_step_state();
     const Unit& gants = gs.units[1];
     const std::string board = unit_display_name(gs, gants.id);
@@ -68,7 +68,7 @@ TEST(D184_Names, InsideAScopeUnitsAndModelsAreNamedAsTheBoardNamesThem) {
     EXPECT_EQ(plain_text("unit 999 is gone"), "unit 999 is gone");  // in neither state: as it was
 }
 
-TEST(D184_Names, AUnitNoLongerInPlayIsNamedFromTheStart) {
+TEST(D185_Names, AUnitNoLongerInPlayIsNamedFromTheStart) {
     const GameState start = wh40k::test::shoot_step_state();
     GameState now = start;
     const UnitId gants = now.units[1].id;
@@ -77,13 +77,13 @@ TEST(D184_Names, AUnitNoLongerInPlayIsNamedFromTheStart) {
     EXPECT_EQ(name_ids("unit " + std::to_string(gants.v) + " is destroyed", now, &start), board + " is destroyed");
 }
 
-TEST(D184_Names, ActionLabelsUseTheBoardNameWithoutTheId) {
+TEST(D185_Names, ActionLabelsUseTheBoardNameWithoutTheId) {
     const GameState gs = wh40k::test::shoot_step_state();
     const UnitId gants = gs.units[1].id;
     EXPECT_EQ(action_label(gs, action::DeclareCharge{gants}), "Declare charge: " + unit_display_name(gs, gants));
 }
 
-TEST(D184_Names, AMirrorMatchsSameNameSaysItsSide) {
+TEST(D185_Names, AMirrorMatchsSameNameSaysItsSide) {
     // Side B fields an Intercessor Squad in place of its Termagants: both are "Intercessor Squad" on the board.
     GameState gs = wh40k::test::shoot_step_state();
     Unit twin = gs.units[0];
@@ -97,7 +97,7 @@ TEST(D184_Names, AMirrorMatchsSameNameSaysItsSide) {
               "Declare charge: " + unit_display_name(gs, gs.units[0].id) + " (Side A)");
 }
 
-TEST(D184_Names, AMirrorMatchCountsEmbarkedUnitsAndNamesInsideAScope) {
+TEST(D185_Names, AMirrorMatchCountsEmbarkedUnitsAndNamesInsideAScope) {
     // Side B's twin is embarked: it still has the same board name, so Side A's unit says its side.
     GameState gs = wh40k::test::shoot_step_state();
     Unit twin = gs.units[0];
@@ -115,7 +115,7 @@ TEST(D184_Names, AMirrorMatchCountsEmbarkedUnitsAndNamesInsideAScope) {
     EXPECT_EQ(plain_text("unit " + std::to_string(marines.v) + " is hit"), unit_player_name(gs, marines) + " is hit");
 }
 
-TEST(D184_Names, AScopeReadsItsStatesWhenATextIsNamed) {
+TEST(D185_Names, AScopeReadsItsStatesWhenATextIsNamed) {
     // The client's frame scope: the game shown can change (or go) while the scope is open.
     const GameState gs = wh40k::test::shoot_step_state();
     const GameState* shown = nullptr;
@@ -128,7 +128,7 @@ TEST(D184_Names, AScopeReadsItsStatesWhenATextIsNamed) {
 
 // ---- roles ----
 
-TEST(D184_Roles, TheRolesAreUndecidedUntilTheRollOff) {
+TEST(D185_Roles, TheRolesAreUndecidedUntilTheRollOff) {
     GameState gs = load_scenario(repo_root() / "tests/data/scenarios/m128_secondaries.json", repo_root());
     EXPECT_FALSE(roles_decided(gs));
     for (const RoleLabel& l : role_labels(gs)) {
@@ -148,14 +148,14 @@ TEST(D184_Roles, TheRolesAreUndecidedUntilTheRollOff) {
     for (const ZoneView& z : zone_views(gs)) EXPECT_TRUE(z.decided);
 }
 
-TEST(D184_Roles, WithoutAMissionPackTheZonesAreKnownFromTheStart) {
+TEST(D185_Roles, WithoutAMissionPackTheZonesAreKnownFromTheStart) {
     const GameState gs = wh40k::test::shoot_step_state();
     EXPECT_TRUE(roles_decided(gs));
 }
 
 // ---- the Shoot menu ----
 
-TEST(D184_ShootMenu, TheOtherModelsShotsAreNamed) {
+TEST(D185_ShootMenu, TheOtherModelsShotsAreNamed) {
     GameState start = wh40k::test::shoot_step_state();
     // The last Intercessor carries only its bolt pistol: it can't fire a bolt rifle with the rest (D-001, D-031: the
     // whole unit shoots), so the rifle's entry says where it fires instead.

@@ -23,7 +23,7 @@ TEST(M92_ClientText, RetargetAnswersAndTheEventReadPlainly) {
     EXPECT_EQ(none, "Select no new targets (the attacks are lost)");
     const std::string two = action_label(gs, action::RetargetAttacks{{AttackRetarget{1, gants}, AttackRetarget{3, gants}}});
     EXPECT_EQ(two.rfind("Retarget 2 weapons at ", 0), 0u) << two;
-    EXPECT_NE(two.find(unit_display_name(gs, gants)), std::string::npos) << two;  // D-184: the board name
+    EXPECT_NE(two.find(unit_display_name(gs, gants)), std::string::npos) << two;  // D-185: the board name
 
     AttackBatch batch;
     batch.target = UnitId{3};

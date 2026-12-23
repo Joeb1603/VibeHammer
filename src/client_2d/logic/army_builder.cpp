@@ -27,7 +27,7 @@ RuleStatusView rule_status(const std::vector<core::InventoryRule>& rules, core::
                            const std::string& name) {
     for (const core::InventoryRule& r : rules) {
         if (r.key.kind == kind && r.key.id == id && r.key.name == name) {
-            return RuleStatusView{name, core::is_applied(r.status), rule_reason_words(r.reason)};  // D-184: in words
+            return RuleStatusView{name, core::is_applied(r.status), rule_reason_words(r.reason)};  // D-185: in words
         }
     }
     return RuleStatusView{name, false, "not in the rules inventory"};
