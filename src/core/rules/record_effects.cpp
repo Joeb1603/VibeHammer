@@ -2683,6 +2683,9 @@ const RecordBlock& record_block(const GameState& state, const RuleBlockRef& ref)
 
 bool roll_rule_optional(const GameState& state, const RuleBlockRef& ref) {
     if (record_effect(state, ref).optional) return true;
+    // M175 (D-191, F4): setting a die is always the roller's decision (D-149), a stratagem's set too (Sudden Onslaught's
+    // "can change", whose effect has no "decision"): a mandatory set would never be offered nor made.
+    if (std::holds_alternative<RecordSetRoll>(record_block(state, ref))) return true;
     const auto* r = std::get_if<RecordReroll>(&record_block(state, ref));
     return r != nullptr && r->optional;
 }

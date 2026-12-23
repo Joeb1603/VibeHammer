@@ -247,7 +247,8 @@ TEST(M145_Builder, TheDetachmentEnhancementAndAddUnitLabelsReadTheRecords) {
     ASSERT_NE(legionaries, csm.end());
     EXPECT_EQ(legionaries->coverage.find("not applied"), std::string::npos) << legionaries->coverage;
     EXPECT_EQ(legionaries->coverage.find("implemented"), std::string::npos) << legionaries->coverage;
-    // Space Marines' rules have no records yet (batch 4.3): their rows say so.
+    // Space Marines' datasheet abilities have no records yet (batch 4.3): their rows say so. M175 (D-191): the shared
+    // detachments' rules are applied.
     ASSERT_EQ(b.set_faction(Side::B, "imperium_space_marines"), std::nullopt);
     const std::vector<AddUnitView> sm = b.add_list(Side::B, AddUnitFilter{});
     EXPECT_TRUE(std::any_of(sm.begin(), sm.end(), [](const AddUnitView& v) {
@@ -255,7 +256,7 @@ TEST(M145_Builder, TheDetachmentEnhancementAndAddUnitLabelsReadTheRecords) {
     }));
     if (b.start_roster(Side::B) == std::nullopt) {
         for (const DetachmentView& d : b.roster_view(Side::B).detachments) {
-            for (const RuleStatusView& x : d.rules) EXPECT_FALSE(x.applied) << d.name << ": " << x.name;
+            for (const RuleStatusView& x : d.rules) EXPECT_TRUE(x.applied) << d.name << ": " << x.name << ": " << x.reason;
         }
     }
 }
