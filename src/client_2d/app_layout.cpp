@@ -171,15 +171,14 @@ void App::draw_top_bar_end() {
         const theme::FontScope mono(theme::fonts().mono);
         ImGui::AlignTextToFramePadding();
         ImGui::TextColored(theme::kText, "%s", cp.c_str());
-        ImGui::SetItemTooltip("Command points: Side A's and Side B's (15.01).");
+        ImGui::SetItemTooltip("Command points: Side A's and Side B's.");
         ImGui::SameLine(0.0f, style.ItemSpacing.x * 3.0f);
     }
     if (playing) {
-        const bool vs_bot = bot_sides_[0] || bot_sides_[1];
-        ImGui::BeginDisabled(!session_->can_undo() || (vs_bot && !undo_groups_.has_human_group(*session_)));
+        ImGui::BeginDisabled(!can_undo_now());
         if (ImGui::Button("Undo")) undo_last();  // D-039: the last input, with what followed it (D-054)
         ImGui::SetItemTooltip("Undo your last action (a whole drag or button), and anything done "
-                              "automatically after it.");
+                              "automatically after it (Ctrl+Z).");
         ImGui::EndDisabled();
         ImGui::SameLine();
     }
