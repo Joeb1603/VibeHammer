@@ -528,6 +528,39 @@ AttackProfile make_attack_profile(const WeaponProfile& weapon, const AttackConte
     return to_attack_profile(attack_values(weapon, WeaponSelection{}, context, nullptr));  // M145 (D-147)
 }
 
+namespace {
+
+// 24.02 Duplicated Abilities (the controlling player selects one instance): a profile can hold two instances of
+// [BLAST], [CLEAVE] or [RAPID FIRE] once a record grants one (M174b, D-189). More attack dice are never worse for the
+// attacker, so the highest X is the player's best choice (D-071); [RAPID FIRE] with a random X takes the higher mean, a
+// fixed one on a tie (D-104, as [SUSTAINED HITS]).
+template <typename T>
+int highest_x(const WeaponProfile& weapon) {
+    int x = 0;
+    for (const WeaponAbility& a : weapon.abilities) {
+        if (const auto* t = std::get_if<T>(&a)) x = std::max(x, t->x);
+    }
+    return x;
+}
+
+const ability::RapidFire* chosen_rapid_fire(const WeaponProfile& weapon) {
+    const ability::RapidFire* best = nullptr;
+    const auto mean2 = [](const ability::RapidFire& r) {  // twice the mean, in whole numbers: D3 is 4, D6 is 7
+        if (!r.random) return 2 * r.x;
+        return r.random->num_dice * (r.random->sides + 1) + 2 * r.random->modifier;
+    };
+    for (const WeaponAbility& a : weapon.abilities) {
+        const auto* r = std::get_if<ability::RapidFire>(&a);
+        if (r == nullptr) continue;
+        if (best == nullptr || mean2(*r) > mean2(*best) || (mean2(*r) == mean2(*best) && best->random && !r->random)) {
+            best = r;
+        }
+    }
+    return best;
+}
+
+}  // namespace
+
 SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection& selection,
                              const AttackContext& context) {
     // 04.01: ranged attacks with ranged weapons while shooting, melee attacks with melee weapons while
@@ -556,20 +589,20 @@ SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection&
 
     int bonus = 0;
     std::optional<DiceExpr> rapid_fire;  // M102 (D-104): a random X, rolled after the A
-    if (const auto* rf = weapon.get<ability::RapidFire>(); rf != nullptr && selection.target_within_half_range) {
+    if (const auto* rf = chosen_rapid_fire(weapon); rf != nullptr && selection.target_within_half_range) {
         if (rf->random) {
             rapid_fire = rf->random;
         } else {
             bonus += rf->x;  // 24.30
         }
     }
-    if (const auto* blast = weapon.get<ability::Blast>(); blast != nullptr) {
-        bonus += blast->x * (selection.target_models_at_selection / 5);  // 24.05, rounding down
+    if (const int x = highest_x<ability::Blast>(weapon); x > 0) {
+        bonus += x * (selection.target_models_at_selection / 5);  // 24.05, rounding down
     }
     // 24.06 [CLEAVE X] (M100, D-102): "if you only selected one target for all of that weapon's attacks" (a split
     // weapon returned above), X dice per five models in the target at Select Targets.
-    if (const auto* cleave = weapon.get<ability::Cleave>(); cleave != nullptr) {
-        bonus += cleave->x * (selection.target_models_at_selection / 5);
+    if (const int x = highest_x<ability::Cleave>(weapon); x > 0) {
+        bonus += x * (selection.target_models_at_selection / 5);
     }
     if (random || rapid_fire) {
         // D-069: rolled for this model and weapon when its batch is resolved (a fixed A with a random [RAPID FIRE] X

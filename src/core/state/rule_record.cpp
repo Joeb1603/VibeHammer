@@ -1657,6 +1657,14 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         const std::string name = text(b, "weapon_ability", at);
         x.ability = parse_weapon_ability(name);
         if (std::holds_alternative<ability::Unknown>(x.ability)) fail(at, "D-189: '" + name + "' is not a weapon ability (24)");
+        // D-189 (own decision; Codex on PR 150): only the kinds every reader takes through the records can be removed
+        // ([HEAVY] in attack_values, the attack dice's [BLAST], [CLEAVE] and [RAPID FIRE], [BLAST]'s targeting through
+        // WeaponAbilities); another is refused, never accepted and ignored, until a record needs it.
+        if (!std::holds_alternative<ability::Heavy>(x.ability) && !std::holds_alternative<ability::Blast>(x.ability) &&
+            !std::holds_alternative<ability::Cleave>(x.ability) && !std::holds_alternative<ability::RapidFire>(x.ability)) {
+            fail(at, "D-189 (own decision): removing [" + name + "] waits (only [HEAVY], [BLAST], [CLEAVE] and [RAPID FIRE] "
+                     "can be removed)");
+        }
         if (b.contains("attacks")) x.attacks = attack_filter(b.at("attacks"), at + " attacks");
         const RecordAttackFilter& f = x.attacks;
         if (f.against || f.target != RecordUnitFilter{} || f.target_within_objective || f.closest || f.hidden ||
