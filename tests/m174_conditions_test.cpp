@@ -292,6 +292,11 @@ TEST(D187_Records, MalformedFormsAreRefusedWithTheirReason) {
          "dice expression"},
         {bad_ability({{{"who", "unit"}, {"while", {{"equipped_with", {"bolter"}}}}, {"do", {{{"modify", {{"value", "OC"}, {"add", 1}}}}}}}}),
          "is not a weapon ability"},
+        // CN3 (Codex on PR 141): "toughness_at_least_own" never reads a T its own effect changes.
+        {bad_ability({{{"who", "unit"},
+                   {"while", {{"near", {{"within_in", 2}, {"toughness_at_least_own", true}, {"units", {{"side", "enemy"}}}}}}},
+                   {"do", {{{"modify", {{"value", "T"}, {"add", 1}}}}}}}}),
+         "modifies no T"},
     };
     for (const auto& [record, part] : cases) {
         SCOPED_TRACE(record.dump());
@@ -713,9 +718,25 @@ TEST(D187_Counts, EquippedWithAndAnEnemyUnitsToughnessAtLeastTheUnits) {
     const RecordUnitFilter& f = *torrents.effects[0].while_unit;
     EXPECT_EQ(f.equipped_with.size(), 2u);
     EXPECT_TRUE(test_record("d187_redeemer").effects[0].while_unit->near_toughness_at_least);
-    // Termagants (T3) within 2": their T is less than the Legionaries' (T4), so it doesn't hold.
+    // Termagants (T3) within 2": their T is less than the Legionaries' (T5), so it doesn't hold.
     row_below(unit_of(b.gs, b.gants), unit_of(b.gs, b.legion).models.front(), -1.0f);
     EXPECT_EQ(oc(b.gs, b.legion), 2);
+    // With T5 they are: it holds.
+    for (Model& m : unit_of(b.gs, b.gants).models) m.characteristics.toughness = 5;
+    EXPECT_EQ(oc(b.gs, b.legion), 3);
+}
+
+// Codex on PR 141: with Combat Doctrines in play (every doctrine's effect read for every query), a T query doesn't read
+// the condition of an effect that modifies no T, so "a T greater than or equal to this unit's T" doesn't recurse.
+TEST(D187_Counts, AToughnessConditionBesideCombatDoctrinesReadsOnce) {
+    Battle b = battle({army("d180_doctrines"), on("d187_redeemer", "Legionaries")});
+    ASSERT_FALSE(side_doctrines(*b.gs.army_rules, Side::A).empty());
+    EXPECT_EQ(oc(b.gs, b.legion), 2);
+    row_below(unit_of(b.gs, b.gants), unit_of(b.gs, b.legion).models.front(), -1.0f);
+    EXPECT_EQ(oc(b.gs, b.legion), 2);  // T3 against T5
+    for (Model& m : unit_of(b.gs, b.gants).models) m.characteristics.toughness = 5;
+    EXPECT_EQ(oc(b.gs, b.legion), 3);
+    EXPECT_EQ(toughness(b.gs, b.legion), 5);
 }
 
 TEST(D187_Counts, ARedeployOfUpToD3UnitsRollsItsNumberFirst) {
