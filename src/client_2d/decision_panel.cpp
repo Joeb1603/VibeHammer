@@ -80,13 +80,29 @@ class ButtonRow {
 public:
     // D-181 section 10: `hover` gives a button's one-sentence summary (a stratagem's, a rule's), shown on hover.
     explicit ButtonRow(const std::function<std::string(std::string_view)>* hover = nullptr)
-        : max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x), hover_(hover) {}
+        : min_x_(ImGui::GetCursorScreenPos().x),
+          max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x),
+          hover_(hover) {}
     bool button(const std::string& label) {
         const ImGuiStyle& style = ImGui::GetStyle();
         const float w = ImGui::CalcTextSize(label.c_str()).x + style.FramePadding.x * 2.0f;
         if (!first_ && ImGui::GetItemRectMax().x + style.ItemSpacing.x + w <= max_x_) ImGui::SameLine();
         first_ = false;
-        const bool pressed = ImGui::Button(label.c_str());
+        bool pressed = false;
+        const float row = max_x_ - min_x_;
+        if (w > row && row > style.FramePadding.x * 4.0f) {
+            // Look A (D-190): a label wider than the action panel wraps inside a full-width button instead of being
+            // cut off (the playability review's finding 3).
+            const float wrap = row - style.FramePadding.x * 2.0f;
+            const ImVec2 text = ImGui::CalcTextSize(label.c_str(), nullptr, false, wrap);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            pressed = ImGui::Button(("##" + label).c_str(), ImVec2(row, text.y + style.FramePadding.y * 2.0f));
+            ImGui::GetWindowDrawList()->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                                ImVec2(at.x + style.FramePadding.x, at.y + style.FramePadding.y),
+                                                ImGui::GetColorU32(ImGuiCol_Text), label.c_str(), nullptr, wrap);
+        } else {
+            pressed = ImGui::Button(label.c_str());
+        }
         if (hover_ != nullptr && *hover_ && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
             if (const std::string text = (*hover_)(label); !text.empty()) {
                 ImGui::BeginTooltip();
@@ -100,6 +116,7 @@ public:
     }
 
 private:
+    float min_x_;
     float max_x_;
     const std::function<std::string(std::string_view)>* hover_ = nullptr;
     bool first_ = true;
