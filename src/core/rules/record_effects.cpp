@@ -1882,6 +1882,8 @@ const RecordAttackFilter* attack_filter_of(const RecordBlock& b) {
     if (const auto* c = std::get_if<RecordCritical>(&b)) return &c->attacks;
     if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) return &ig->attacks;
     if (std::holds_alternative<RecordReroll>(b) || std::holds_alternative<RecordSetRoll>(b)) return &roll_block_attacks(b);
+    if (const auto* rf = std::get_if<RecordRapidFireRange>(&b)) return &rf->attacks;  // D-189 (Codex on PR 150)
+    if (const auto* rm = std::get_if<RecordRemoveAbility>(&b)) return &rm->attacks;   // D-189: no target, so first
     return nullptr;
 }
 

@@ -1182,15 +1182,18 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      [HAZARDOUS] counted and modified through the same query (a removed one makes no roll), and a unit a rule lets start
      an action while battle-shocked keeps it when battle-shocked (the app's FAQ Q17); its three other findings are
      recorded for M179, M180 and M182 (D-189 sections 2 and 3). Codex's fixes: duplicated [BLAST], [CLEAVE] and [RAPID
-     FIRE] take the best instance (24.02, D-071), only the removals every reader honours are accepted, and the hazard
-     modifiers' round trip is tested (no data weapon has a duplicated dice ability, so the identity sets stand). No
-     shipped record changes, so the coverage reports regenerate unchanged (10,671 rules: 733 by the engine, 1,684 by
-     records, 8,007 not applied, 195 not in play). The identity sets on the code after the review: the thirteen runs at
-     40 games and the matrix at 75 (army rules off) identical, line for line, to the pre-M174b binary on `main`
-     (59d3f42; `main`'s three later commits change only the client: its start screen, its head-to-head tooltip and its
-     Mission view; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included
-     (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13), on `main`'s newest commit with
-     Codex's fixes: 4,379 of 4,379 (106 disabled regeneration and seed-search tests not run).
+     FIRE] take the best instance (24.02, D-071), only the removals every reader honours are accepted, a stratagem's
+     shoot step reads the enemy unit its WHEN names (it had no target and lapsed), a Combat Disembark tried again in the
+     phase resolves its selection's rules before its set-up (`DisembarkInProgress::selection_rules`), a Rapid Fire
+     filter on S against T is read once the S is known, and the hazard modifiers' and normal-only shooting's round trips
+     are tested. Each reads only a form no shipped record has, and no data weapon has a duplicated dice ability, so the
+     identity sets stand. No shipped record changes, so the coverage reports regenerate unchanged (10,671 rules: 733 by
+     the engine, 1,684 by records, 8,007 not applied, 195 not in play). The identity sets on the code after the review:
+     the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line, to the pre-M174b
+     binary on `main` (59d3f42; `main`'s three later commits change only the client: its start screen, its head-to-head
+     tooltip and its Mission view; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash
+     included (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13), on `main`'s newest commit
+     with Codex's fixes: 4,381 of 4,381 (106 disabled regeneration and seed-search tests not run).
 5. **M175: the shared detachments** (high). Gladius Task Force and the fifteen 1-DP forces.
 6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,

@@ -27,6 +27,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/attacks.hpp"
@@ -64,7 +65,8 @@ const std::vector<std::string> kRecords{
     "d189_spaces",       "d189_authority", "d189_complete",    "d189_uplink",    "d189_storm",       "d189_mainstay",
     "d189_flexible",     "d189_attached",  "d189_walking",     "d189_fray",      "d189_patterns",    "d189_forged",
     "d189_throttle",     "d189_forgefather", "d189_kraken",    "d189_sword",     "d189_shieldbreaker", "d189_battery",
-    "d189_eye",          "d189_rites",     "d189_inner_circle", "d189_susurrant", "d189_gheistskull", "d189_snap"};
+    "d189_eye",          "d189_rites",     "d189_inner_circle", "d189_susurrant", "d189_gheistskull", "d189_snap",
+    "d189_patterns_strong", "d189_patterns_weak"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -706,6 +708,51 @@ TEST(D189_Disembark, AggressiveDisembarkationSetsUpWithinTheSetUpDistance) {
     EXPECT_TRUE(refusal(r.gs, Side::A, *spot).empty()) << refusal(r.gs, Side::A, *spot);
 }
 
+TEST(D189_Disembark, ARetriedCombatDisembarkResolvesItsSelectionsRulesBeforeItsSetUp) {
+    // Codex on PR 150: a Combat Disembark tried again in the phase (its hazard rolls stand, D-005) still resolves the
+    // rules its selection triggered (Aggressive Disembarkation's window) before its set-up.
+    GameState gs = build(scenario_with({embarked_in(legionaries(), 1), rhino(30.0f)}, {termagants(), termagants(40.0f)},
+                                       {A("d189_aggressive", {})}));
+    const UnitId legion = gs.embarked.at(0).unit.id;
+    drive(gs, [](const GameState& g) { return move_units_of(g, 1, Side::A); });
+    // The Rhino in the open, ringed by twenty Termagants 1" from its hull: no Tactical set-up (18.04: Combat).
+    Model& hull = unit_with(gs, Side::A, "Chaos Rhino").models.front();
+    hull.position = Position{in(30.0f), in(22.0f), 0.0f};
+    std::vector<Model*> ring;
+    for (Unit& u : gs.units) {
+        if (u.side != Side::B) continue;
+        for (Model& m : u.models) ring.push_back(&m);
+    }
+    ASSERT_EQ(ring.size(), 20u);
+    const float radius = std::max(hull.base.diameter_mm, hull.base.length_mm) / 2.0f + in(1.0f) + 14.25f;
+    for (std::size_t i = 0; i < ring.size(); ++i) {
+        ring[i]->position = point_around(hull.position, radius, 360.0 * static_cast<double>(i) / static_cast<double>(ring.size()));
+    }
+    ASSERT_FALSE(propose_disembark(gs, legion, DisembarkMode::Tactical).has_value());
+    ASSERT_TRUE(legal(gs, Side::A, action::StartDisembark{legion, DisembarkMode::Combat}));
+    (void)paced(gs, action::StartDisembark{legion, DisembarkMode::Combat});
+    ASSERT_TRUE(window_at(gs, WindowTiming::AfterSelectedToMove, Side::A)) << describe(gs, *gs.pending);
+    EXPECT_TRUE(gs.flow.disembark->selection_rules);
+    (void)paced(gs, action::DeclineStratagems{});
+    (void)roll(gs, {6, 6, 6, 6, 6});  // no hazard roll fails
+    ASSERT_TRUE(deciding<decision::DisembarkSetUp>(gs, Side::A)) << describe(gs, *gs.pending);
+    EXPECT_FALSE(gs.flow.disembark->selection_rules);  // cleared by the hazard rolls
+    (void)paced(gs, action::CancelDisembark{legion});
+    ASSERT_TRUE(move_units_of(gs, 1, Side::A)) << describe(gs, *gs.pending);
+    // Again: its hazard rolls stand, and its selection's window still comes first.
+    (void)paced(gs, action::StartDisembark{legion, DisembarkMode::Combat});
+    ASSERT_TRUE(gs.flow.disembark.has_value());
+    EXPECT_TRUE(gs.flow.disembark->hazards_made);
+    EXPECT_TRUE(gs.flow.disembark->selection_rules);
+    const Json j = Json(*gs.flow.disembark);
+    EXPECT_TRUE(j.at("selection_rules").get<bool>());
+    EXPECT_EQ(j.get<DisembarkInProgress>(), *gs.flow.disembark);
+    ASSERT_TRUE(window_at(gs, WindowTiming::AfterSelectedToMove, Side::A)) << describe(gs, *gs.pending);
+    ASSERT_TRUE(stratagem_offered(gs, Side::A, "d189_aggressive", legion).has_value());
+    (void)paced(gs, action::DeclineStratagems{});
+    EXPECT_TRUE(deciding<decision::DisembarkSetUp>(gs, Side::A)) << describe(gs, *gs.pending);  // no hazard roll again
+}
+
 TEST(D189_Embark, ARulesEmbarkIsNoChoiceAndWhollyWithinItsRange) {
     Ride r = ride({});
     drive(r.gs, [](const GameState& g) { return move_units_of(g, 1, Side::A); });
@@ -962,6 +1009,10 @@ TEST(D189_Weapons, RapidFireBenefitsAtTheWeaponsFullRange) {
     };
     EXPECT_EQ(rhino_dice({}), 2);
     EXPECT_EQ(rhino_dice({A("d189_patterns", {"Chaos Rhino"})}), 4);  // 24.30 [RAPID FIRE 2] at the weapon's full range
+    // Codex on PR 150: a filter on the attack's S against the target's T is read once the S is known (the second pass):
+    // the combi-bolter's S5 beats the Termagants' T3.
+    EXPECT_EQ(rhino_dice({A("d189_patterns_strong", {"Chaos Rhino"})}), 4);
+    EXPECT_EQ(rhino_dice({A("d189_patterns_weak", {"Chaos Rhino"})}), 2);
 }
 
 TEST(D189_Weapons, AStratagemRemovesBlastAndGrantsCloseQuartersToTorrentWeapons) {
@@ -1136,6 +1187,41 @@ TEST(D189_Stratagems, ExplosivesReachAnEnemyUnitWithin18InchesOncePerBattle) {
     EXPECT_FALSE(record_explosives(b.gs, l).has_value());
 }
 
+TEST(D189_Stratagems, AStratagemsShootingIsOfferedAtTheEnemyUnitThatShot) {
+    // Codex on PR 150: a stratagem's shoot step reads the unit its WHEN names (the enemy unit that has shot), so using it
+    // offers its RuleShoot decision: snap shooting only at that unit (15.09; normal shooting at half-strength or below).
+    Battle b = battle({B("d189_snap")}, 12.0f);
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    action::Shoot fire{b.legion, ShootingType::Normal, {}};
+    for (const Model& m : b.gs.find_unit(b.legion)->models) {
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == "Boltgun") fire.shots.push_back(ShotDeclaration{m.id, i, 0, b.gants});
+        }
+    }
+    (void)step(b.gs, fire);
+    const Faces grazes = [](RollKind k, Side) -> std::optional<int> {  // every attack hits and none wounds
+        if (k == RollKind::Hit) return 6;
+        if (k == RollKind::Wound) return 1;
+        return std::nullopt;
+    };
+    const UnitId gants = b.gants;
+    drive(
+        b.gs, [gants](const GameState& g) { return stratagem_offered(g, Side::B, "d189_snap", gants).has_value(); }, grazes,
+        200);
+    const std::optional<action::UseStratagem> use = stratagem_offered(b.gs, Side::B, "d189_snap", gants);
+    ASSERT_TRUE(use.has_value());
+    (void)step(b.gs, *use);
+    drive(b.gs, [](const GameState& g) { return deciding<decision::RuleShoot>(g, Side::B); }, grazes, 50);
+    ASSERT_TRUE(b.gs.flow.rule_shooter.has_value());
+    EXPECT_EQ(b.gs.flow.rule_shooter->unit, gants);
+    EXPECT_EQ(b.gs.flow.rule_shooter->target, b.legion);
+    EXPECT_TRUE(b.gs.flow.rule_shooter->snap);
+    EXPECT_FALSE(b.gs.flow.rule_shooter->normal);  // ten Termagants: above half-strength
+    EXPECT_TRUE(legal(b.gs, Side::B, action::Shoot{gants, ShootingType::Snap, {}}));
+    EXPECT_FALSE(legal(b.gs, Side::B, action::Shoot{gants, ShootingType::Normal, {}}));
+}
+
 TEST(D189_Stratagems, ARulesShootingIsSnapOrNormalAtHalfStrength) {
     RuleShooting r;
     r.record = 1;
@@ -1145,6 +1231,15 @@ TEST(D189_Stratagems, ARulesShootingIsSnapOrNormalAtHalfStrength) {
     r.snap = true;
     r.normal = true;
     EXPECT_EQ(Json(r).get<RuleShooting>(), r);
+    // Codex on PR 150: normal shooting only, saved and restored.
+    RuleShooting n;
+    n.record = 1;
+    n.unit = UnitId{2};
+    n.target = UnitId{3};
+    n.normal_only = true;
+    EXPECT_TRUE(Json(n).at("normal_only").get<bool>());
+    EXPECT_FALSE(Json(n).contains("snap"));
+    EXPECT_EQ(Json(n).get<RuleShooting>(), n);
     const RecordShootStep s = std::get<RecordShootStep>(test_record("d189_snap").effects[0].steps.at(0));
     ASSERT_TRUE(s.normal_if.has_value());
     EXPECT_EQ(s.as, RecordShootAs::Snap);

@@ -1207,7 +1207,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `offer_rule_embark` and `disembark_waits_for_rules` (`engine/internal.hpp`, `engine/transports.cpp`), `objective_mode_regardless`
   (`core/rules/fight.hpp`), `judge_hazard_rolls_each` (`core/rules/mortal_wounds.hpp`), `action_bars_shooting`
   (`core/rules/unit_actions.hpp`); the state `FlowState::embark_rule_in`, `MoveInProgress::end_in_objective_range` /
-  `objective_regardless`, `DisembarkInProgress::by_rule`, `RuleShooting::snap` / `normal` / `normal_only`,
+  `objective_regardless`, `DisembarkInProgress::by_rule` / `selection_rules`, `RuleShooting::snap` / `normal` / `normal_only`,
   `AttackFlow::hazard_modifiers` and `SurgeOffer::instead` (JSON omitted when unset). A new move, transport or weapon
   rule is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
