@@ -11,6 +11,7 @@ add_library(wh40k_client_logic STATIC
     auto_fight_move.cpp
     base_shape.cpp
     board_interaction.cpp
+    choice_groups.cpp
     card_text.cpp
     casualty_order.cpp
     casualty_picks.cpp

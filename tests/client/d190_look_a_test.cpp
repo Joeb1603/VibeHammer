@@ -20,6 +20,7 @@
 #include "datasheet_view.hpp"
 #include "head_to_head.hpp"
 #include "board_interaction.hpp"
+#include "choice_groups.hpp"
 #include "unit_status.hpp"
 #include "wound_table.hpp"
 #include "core/rules/attack_sequence.hpp"
@@ -294,4 +295,31 @@ TEST(D190_FireLines, OneLinePerModelAndTargetWithItsWeapon) {
     EXPECT_EQ(lines[0].weapon, marines.models[0].weapons[0].name);
     EXPECT_EQ(lines[1].target, marines.id);
     EXPECT_TRUE(fire_lines(gs, action::StartMove{marines.id, MoveType::Normal}).empty());
+}
+
+// Look A (D-190), part 3: a long list of answers grouped by the part before ": " (the playability review's finding 10).
+TEST(D190_ChoiceGroups, ALongListGroupsByHeadingAndKeepsTheRestAsTheyWere) {
+    const std::vector<std::string> labels{"Use none",
+                                          "STRAT (1 CP): Termagants 1",
+                                          "STRAT (1 CP): Genestealers 2",
+                                          "STRAT (0 CP, Will): Genestealers 2",
+                                          "STRAT (1 CP): Hive Tyrant 5",
+                                          "Use Shadow in the Warp",
+                                          "OTHER (1 CP): Tyrannofex 6"};
+    const std::vector<ChoiceGroup> g = group_choices(labels);
+    ASSERT_EQ(g.size(), 5u);
+    EXPECT_EQ(g[0].heading, "");
+    EXPECT_EQ(g[0].items, (std::vector<std::string>{"Use none"}));
+    EXPECT_EQ(g[1].heading, "STRAT (1 CP)");
+    EXPECT_EQ(g[1].indices, (std::vector<std::size_t>{1, 2, 4}));
+    EXPECT_EQ(g[1].items, (std::vector<std::string>{"Termagants 1", "Genestealers 2", "Hive Tyrant 5"}));
+    EXPECT_EQ(g[2].heading, "");  // a heading no other label shares stays whole
+    EXPECT_EQ(g[2].items.front(), "STRAT (0 CP, Will): Genestealers 2");
+    EXPECT_EQ(g[3].items.front(), "Use Shadow in the Warp");
+    EXPECT_EQ(g[4].items.front(), "OTHER (1 CP): Tyrannofex 6");
+    // A short list is shown as it was.
+    const std::vector<ChoiceGroup> short_list = group_choices({"A: x", "A: y"});
+    ASSERT_EQ(short_list.size(), 2u);
+    EXPECT_EQ(short_list[0].heading, "");
+    EXPECT_EQ(short_list[0].items.front(), "A: x");
 }

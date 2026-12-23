@@ -1,5 +1,7 @@
 #include "decision_panel.hpp"
 
+#include "choice_groups.hpp"
+
 #include <imgui.h>
 
 #include <algorithm>
@@ -83,7 +85,9 @@ public:
         : min_x_(ImGui::GetCursorScreenPos().x),
           max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x),
           hover_(hover) {}
-    bool button(const std::string& label) {
+    // `hover_key`: the text the one-sentence summary is looked up by, when the button shows less than its whole label
+    // (a grouped item, D-190 part 3).
+    bool button(const std::string& label, const std::string* hover_key = nullptr) {
         const ImGuiStyle& style = ImGui::GetStyle();
         const float w = ImGui::CalcTextSize(label.c_str()).x + style.FramePadding.x * 2.0f;
         if (!first_ && ImGui::GetItemRectMax().x + style.ItemSpacing.x + w <= max_x_) ImGui::SameLine();
@@ -104,7 +108,7 @@ public:
             pressed = ImGui::Button(label.c_str());
         }
         if (hover_ != nullptr && *hover_ && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
-            if (const std::string text = (*hover_)(label); !text.empty()) {
+            if (const std::string text = (*hover_)(hover_key != nullptr ? *hover_key : label); !text.empty()) {
                 ImGui::BeginTooltip();
                 ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
                 ImGui::TextUnformatted(text.c_str());
@@ -115,12 +119,48 @@ public:
         return pressed;
     }
 
+    // The next button starts a new line (after something else was drawn between buttons).
+    void restart() { first_ = true; }
+    [[nodiscard]] const std::function<std::string(std::string_view)>* hover() const { return hover_; }
+
 private:
     float min_x_;
     float max_x_;
     const std::function<std::string(std::string_view)>* hover_ = nullptr;
     bool first_ = true;
 };
+
+// Look A (D-190, part 3): a long list of answers as headings with their items under them (group_choices); a heading
+// opens on a click, and an ungrouped answer is a button as before. `pick` is called with the clicked label's index and
+// `hovered` with the index under the mouse.
+template <class Pick, class Hovered>
+void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pick pick, Hovered hovered) {
+    for (const ChoiceGroup& g : group_choices(labels)) {
+        if (g.heading.empty()) {
+            const std::size_t i = g.indices.front();
+            ImGui::PushID(static_cast<int>(i));
+            if (row.button(labels[i])) pick(i);
+            if (ImGui::IsItemHovered()) hovered(i);
+            ImGui::PopID();
+            continue;
+        }
+        ImGui::PushID(g.heading.c_str());
+        const std::string title = g.heading + ": " + std::to_string(g.items.size()) + " choices";
+        if (ImGui::TreeNodeEx(title.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth)) {
+            ButtonRow inner(row.hover());
+            for (std::size_t k = 0; k < g.items.size(); ++k) {
+                const std::size_t i = g.indices[k];
+                ImGui::PushID(static_cast<int>(i));
+                if (inner.button(g.items[k], &labels[i])) pick(i);
+                if (ImGui::IsItemHovered()) hovered(i);
+                ImGui::PopID();
+            }
+            ImGui::TreePop();
+        }
+        ImGui::PopID();
+        row.restart();
+    }
+}
 
 // The decision's headline, a little larger than the body text, after a tag in the colour of the side that
 // must act (D-030): "Side A to act: Space Marines".
@@ -313,7 +353,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     if (stratagems_.active()) {
         if (!begin_bar(stratagems_.decline_label())) return std::nullopt;
         headline(gs, session.pending()->side, stratagems_.headline());
-        ImGui::TextWrapped("%s", plain_text(stratagems_.hint()).c_str());
+        ImGui::TextWrapped("%s", plain_text(stratagems_.short_hint()).c_str());
         ImGui::TableNextColumn();
         ButtonRow row(&hover_);
         if (row.button(stratagems_.decline_label())) chosen = StratagemPicks::decline();
@@ -341,14 +381,16 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         }
         // M96 (D-097): a window that follows no roll: one button per stratagem, mode and unit; the hovered button's unit
         // is outlined on the board.
+        // Look A (D-190, part 3): a long list grouped by stratagem and cost, its units under each heading.
         const std::vector<ReactionChoice> reactions = stratagems_.reactions(gs);
         hovered_reaction_unit_.reset();
-        for (std::size_t i = 0; i < reactions.size(); ++i) {
-            ImGui::PushID(static_cast<int>(200 + i));
-            if (row.button(reactions[i].label)) chosen = reactions[i].action;
-            if (ImGui::IsItemHovered()) hovered_reaction_unit_ = reactions[i].unit;
-            ImGui::PopID();
-        }
+        std::vector<std::string> labels;
+        for (const ReactionChoice& r : reactions) labels.push_back(r.label);
+        ImGui::PushID(200);
+        grouped_buttons(
+            row, labels, [&](std::size_t i) { chosen = reactions[i].action; },
+            [&](std::size_t i) { hovered_reaction_unit_ = reactions[i].unit; });
+        ImGui::PopID();
         ImGui::EndTable();
         return chosen;
     }
@@ -475,13 +517,22 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         if (blocked(view.buttons.front())) why_greyed();
     } else {
         ButtonRow row(&hover_);
-        for (std::size_t i = 0; i < view.buttons.size(); ++i) {
-            ImGui::PushID(static_cast<int>(i));
-            ImGui::BeginDisabled(blocked(view.buttons[i]));
-            if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
-            ImGui::EndDisabled();
-            if (blocked(view.buttons[i])) why_greyed();
-            ImGui::PopID();
+        const bool any_blocked = std::any_of(view.buttons.begin(), view.buttons.end(), blocked);
+        if (!any_blocked && view.buttons.size() >= 7) {
+            // Look A (D-190, part 3): a long list (a rule's targets, a stratagem per unit and cost) grouped.
+            std::vector<std::string> labels;
+            for (const core::GameAction& a : view.buttons) labels.push_back(action_label(gs, a));
+            grouped_buttons(
+                row, labels, [&](std::size_t i) { chosen = view.buttons[i]; }, [](std::size_t) {});
+        } else {
+            for (std::size_t i = 0; i < view.buttons.size(); ++i) {
+                ImGui::PushID(static_cast<int>(i));
+                ImGui::BeginDisabled(blocked(view.buttons[i]));
+                if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
+                ImGui::EndDisabled();
+                if (blocked(view.buttons[i])) why_greyed();
+                ImGui::PopID();
+            }
         }
     }
     ImGui::EndTable();

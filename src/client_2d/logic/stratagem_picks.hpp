@@ -170,6 +170,9 @@ public:
     [[nodiscard]] std::string headline() const;
     // One line on what to do: the CP, and "click a die to pick it" for a die to pick.
     [[nodiscard]] std::string hint() const;
+    // Look A (D-190, part 3): the hint when the action panel shows the stratagems' cards under the buttons: the CP,
+    // and the core stratagems' words, without repeating the faction stratagems' cards.
+    [[nodiscard]] std::string short_hint() const;
 
 private:
     std::optional<core::WindowInfo> info_;

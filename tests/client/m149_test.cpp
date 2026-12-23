@@ -418,3 +418,11 @@ TEST(M149_Picks, ACoreStratagemPaidOnlyWithACostChangeIsThatChangesButton) {
     picks.pick(0);  // unpicked: no die, no button
     EXPECT_TRUE(picks.discounted().empty());
 }
+
+// Look A (D-190, part 3): with the cards under the buttons, the panel's hint gives the CP without repeating them.
+TEST(D190_CardsInPanel, AFactionStratagemsShortHintGivesTheCpAndPointsAtTheCards) {
+    const GameState gs = swarm_window();
+    const StratagemPicks picks(gs);
+    EXPECT_EQ(picks.short_hint(), "You have 1 CP. Each stratagem's card is under the buttons.");
+    EXPECT_EQ(picks.short_hint().find("WHEN:"), std::string::npos);
+}
