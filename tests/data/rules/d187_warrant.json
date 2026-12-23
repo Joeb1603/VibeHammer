@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0016",
+    "name": "Warrant",
+    "hash": "fnv1a64:d187000000000016"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly"
+            },
+            "up_to": "D3",
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

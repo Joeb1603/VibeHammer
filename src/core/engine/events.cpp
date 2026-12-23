@@ -146,6 +146,7 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::AbilitiesCopied>) return {"AbilitiesCopied", "D-175"};
     else if constexpr (std::is_same_v<T, event::LeaderAttached>) return {"LeaderAttached", "19.01"};  // D-175
     else if constexpr (std::is_same_v<T, event::DoctrineActive>) return {"DoctrineActive", "D-180"};
+    else if constexpr (std::is_same_v<T, event::ObjectiveStateChanged>) return {"ObjectiveStateChanged", "D-187"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

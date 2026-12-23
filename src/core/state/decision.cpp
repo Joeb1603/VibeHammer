@@ -157,6 +157,7 @@ std::string_view window_timing_name(WindowTiming t) {
         case WindowTiming::BeforeDeadlyDemise: return "BeforeDeadlyDemise";  // D-174
         case WindowTiming::BeforeMortalWounds: return "BeforeMortalWounds";  // D-175
         case WindowTiming::BeforeSurge: return "BeforeSurge";                // D-175
+        case WindowTiming::AfterChargeTargetsSelected: return "AfterChargeTargetsSelected";  // D-187
     }
     return "?";
 }
@@ -176,7 +177,7 @@ std::optional<WindowTiming> window_timing_from_name(std::string_view name) {
                                  WindowTiming::StartOfMoveUnits, WindowTiming::AfterTest,
                                  WindowTiming::AfterTargeted, WindowTiming::AfterRuleUsed,
                                  WindowTiming::BeforeDeadlyDemise, WindowTiming::BeforeMortalWounds,
-                                 WindowTiming::BeforeSurge}) {
+                                 WindowTiming::BeforeSurge, WindowTiming::AfterChargeTargetsSelected}) {
         if (window_timing_name(t) == name) return t;
     }
     return std::nullopt;
@@ -407,6 +408,8 @@ std::string what_to_do(const PendingDecision& d) {
                         return "use a stratagem before unit " + unit + " suffers mortal wounds, or decline";
                     case WindowTiming::BeforeSurge:  // M168b (D-175)
                         return "use a stratagem before unit " + unit + " makes a surge move, or decline";
+                    case WindowTiming::AfterChargeTargetsSelected:  // M174 (D-187)
+                        return "use a stratagem now that unit " + unit + " has selected its charge targets, or decline";
                 }
                 return std::string("use a stratagem, or decline");
             } else if constexpr (std::is_same_v<T, decision::SnapShoot>) {
@@ -568,6 +571,8 @@ std::string_view decision_rule(const GameState& state, const PendingDecision& d)
             case WindowTiming::BeforeMortalWounds:
             case WindowTiming::BeforeSurge:
                 return "D-175";  // M168b
+            case WindowTiming::AfterChargeTargetsSelected:
+                return "D-187";  // M174: a stratagem once a unit has selected its charge targets
         }
     }
     return decision_rule(d);

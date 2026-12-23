@@ -95,6 +95,8 @@ enum class WindowTiming : std::uint8_t {
     // Goading).
     BeforeMortalWounds,
     BeforeSurge,
+    // M174 (D-187, TG1): a unit has selected its charge targets (11.04), before its charge move (Dread Crusaders).
+    AfterChargeTargetsSelected,
 };
 
 [[nodiscard]] std::string_view window_timing_name(WindowTiming t);  // "AfterRoll"; also the JSON name

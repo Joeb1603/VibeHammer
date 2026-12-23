@@ -452,6 +452,10 @@ std::string later_body(const T& x) {
         // M173 (D-180): "Combat Doctrines: the assault doctrine is active for unit 3".
         return x.rule + ": the " + x.doctrine + " doctrine is active for " + unit(x.unit) +
                (x.in_addition ? " (in addition to any other)" : "");
+    } else if constexpr (std::is_same_v<T, ev::ObjectiveStateChanged>) {
+        // M174 (D-187): "MORTIS SNARES: objective 'North' is snared (Side A)" / "... is no longer snared".
+        return x.rule + ": objective '" + x.name + "' is " + (x.ended ? "no longer " : "") + x.state + " (" +
+               side(x.side) + ")";
     } else {
         static_assert(sizeof(T) == 0, "unhandled event");
     }

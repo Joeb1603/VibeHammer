@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0001",
+    "name": "Librarius",
+    "hash": "fnv1a64:d187000000000001"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psyker_level": 1
+        },
+        {
+          "psychic_limit": true
+        }
+      ]
+    }
+  ]
+}

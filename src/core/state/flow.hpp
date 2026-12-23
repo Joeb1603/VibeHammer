@@ -533,6 +533,9 @@ struct FlowState {
     // M110 (D-112): 15.07 Rapid Ingress's unit (in strategic reserves), until it makes its ingress move (20.04: the
     // IngressMove decision). Omitted from JSON when absent.
     std::optional<UnitId> ingress{};
+    // M174 (D-187, TK1): the cost change with a "marker" that use of Rapid Ingress took (Teleport Homer): the unit is set
+    // up within its distance of its own marker and the marker is then removed. Omitted from JSON when absent.
+    std::optional<RuleBlockRef> ingress_marker{};
     // M111 (D-113): 18.02: the unit that has just made a normal, advance or fall-back move and can embark (the Embark
     // decision). Omitted from JSON when absent.
     std::optional<UnitId> embark{};

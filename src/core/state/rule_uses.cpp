@@ -18,7 +18,7 @@ constexpr std::array<std::pair<RuleLimit, std::string_view>, 4> kLimits{{
     {RuleLimit::OncePerBattle, "once_per_battle"},
 }};
 
-constexpr std::array<std::pair<RuleLifetime, std::string_view>, 12> kLifetimes{{
+constexpr std::array<std::pair<RuleLifetime, std::string_view>, 13> kLifetimes{{
     {RuleLifetime::Phase, "phase"},
     {RuleLifetime::Turn, "turn"},
     {RuleLifetime::BattleRound, "battle_round"},
@@ -32,6 +32,7 @@ constexpr std::array<std::pair<RuleLifetime, std::string_view>, 12> kLifetimes{{
     {RuleLifetime::UntilEndOfYourNextFightPhase, "until_end_of_your_next_fight_phase"},
     {RuleLifetime::UntilEndOfOpponentsNextTurn, "until_end_of_opponents_next_turn"},
     {RuleLifetime::UntilHasShot, "until_has_shot"},
+    {RuleLifetime::UntilEndOfOpponentsNextMovementPhase, "until_end_of_opponents_next_movement_phase"},  // M174 (D-187)
 }};
 
 }  // namespace
@@ -102,6 +103,8 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     if (v.wounds != 0) j["wounds"] = v.wounds;  // M151 (D-153)
     if (v.armed) j["armed"] = true;              // M158 (D-164)
     if (v.in_addition) j["in_addition"] = true;  // M173 (D-180)
+    if (v.objective) j["objective"] = *v.objective;  // M174 (D-187)
+    if (v.feature) j["feature"] = nlohmann::json::array({v.feature->first, v.feature->second});  // M174 (D-187)
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -117,6 +120,10 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("wounds"); it != j.end()) it->get_to(v.wounds);  // M151 (D-153)
     if (const auto it = j.find("armed"); it != j.end()) it->get_to(v.armed);    // M158 (D-164)
     if (const auto it = j.find("in_addition"); it != j.end()) it->get_to(v.in_addition);  // M173 (D-180)
+    if (const auto it = j.find("objective"); it != j.end()) v.objective = it->get<std::uint32_t>();  // M174 (D-187)
+    if (const auto it = j.find("feature"); it != j.end()) {  // M174 (D-187)
+        v.feature = std::pair<std::uint32_t, std::uint32_t>{it->at(0).get<std::uint32_t>(), it->at(1).get<std::uint32_t>()};
+    }
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
     v.until = *l;

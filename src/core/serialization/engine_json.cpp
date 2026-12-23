@@ -803,6 +803,13 @@ void later_event_to_json(Json& j, const T& e) {
         j["unit"] = e.unit;
         j["doctrine"] = e.doctrine;
         if (e.in_addition) j["in_addition"] = true;
+    } else if constexpr (std::is_same_v<T, ObjectiveStateChanged>) {
+        j["name"] = e.rule;  // D-187
+        j["side"] = e.side;
+        j["objective"] = e.objective;
+        j["objective_name"] = e.name;
+        j["state"] = e.state;
+        if (e.ended) j["ended"] = true;
     } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
         j["unit"] = e.unit;  // D-152 (app 03.02.03)
         j["side"] = e.side;
@@ -1404,6 +1411,10 @@ bool later_event_from_json(const Json& j, const std::string& kind, GameEvent& v)
     } else if (kind == "DoctrineActive") {
         v = DoctrineActive{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.at("unit").get<UnitId>(),
                            j.at("doctrine").get<std::string>(), j.value("in_addition", false)};  // D-180
+    } else if (kind == "ObjectiveStateChanged") {
+        v = ObjectiveStateChanged{j.at("name").get<std::string>(), j.at("side").get<Side>(),
+                                  j.at("objective").get<std::size_t>(), j.at("objective_name").get<std::string>(),
+                                  j.at("state").get<std::string>(), j.value("ended", false)};  // D-187
     } else if (kind == "UnitRedeployed") {
         v = UnitRedeployed{j.at("unit").get<UnitId>(), j.at("side").get<Side>(), j.value("reserves", false),
                            j.value("returned", false)};  // D-152

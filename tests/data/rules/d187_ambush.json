@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d187-test-0019",
+    "hash": "fnv1a64:d187000000000019"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selects_charge_targets",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "charge_target": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

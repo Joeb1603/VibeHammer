@@ -444,7 +444,10 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
     // M160 (D-166, M6): "that enemy unit must Remain Stationary instead" (09.04): its Fall Back move is not made (no
     // model was moved, no roll made); it stays selected to move (09.02).
     finish_move(state);
-    if (may_shoot_indirect(state, u)) u.turn_flags.remained_stationary = true;  // M101 (D-103): 10.07
+    // M101 (D-103): 10.07; M174 (D-187, CN2): or a record that reads it ("if this model Remains Stationary").
+    if (may_shoot_indirect(state, u) || any_record(state, &RuleRecord::reads_remained_stationary)) {
+        u.turn_flags.remained_stationary = true;
+    }
     events.push_back(event::UnitRemainedStationary{unit});
 }
 
@@ -803,6 +806,8 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     // unit with a transport capacity, so every other state is as before). M150 (D-152): app 09.05.01's "one Normal move
     // in a phase", recorded for every unit with records in play.
     if (mv.type == MoveType::Normal && (u.transport || records_in_play(state))) u.phase_flags.made_normal_move = true;
+    // M174 (D-187, CN2): "In a turn a friendly Gravis unit made a normal move", recorded only for a record that reads it.
+    if (mv.type == MoveType::Normal && any_record(state, &RuleRecord::reads_normal_move)) u.turn_flags.made_normal_move = true;
     events.push_back(event::UnitMoveCommitted{u.id, mv.type});
     action_after_move(state, u.id, mv.type, events);  // M108 (D-110): 16.01, a move ends the action it performs
     card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"

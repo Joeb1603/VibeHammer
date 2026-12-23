@@ -12,6 +12,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -72,6 +73,9 @@ enum class RuleLifetime : std::uint8_t {
     UntilEndOfYourNextFightPhase,
     UntilEndOfOpponentsNextTurn,
     UntilHasShot,
+    // M174 (D-187, DU1): "until the end of your opponent's next Movement phase": armed as the opponent's Movement phase
+    // starts, ended as it ends.
+    UntilEndOfOpponentsNextMovementPhase,
 };
 
 [[nodiscard]] std::string_view to_string(RuleLifetime l);  // "phase", "turn", "battle_round", ...
@@ -112,6 +116,11 @@ struct ActiveRuleEffect {
     // any other": neither replacing the unit's other doctrines nor replaced by them. JSON "in_addition", omitted when
     // false.
     bool in_addition = false;
+    // M174 (D-187): the objective an "objective_state" step put in its state (OB1; "name" is the state), and the terrain
+    // feature a "select_feature" step selected (TR3: its area and its place in that area). JSON "objective" and
+    // "feature", omitted when absent.
+    std::optional<std::uint32_t> objective{};
+    std::optional<std::pair<std::uint32_t, std::uint32_t>> feature{};
     friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
 };
 

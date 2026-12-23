@@ -226,12 +226,17 @@ struct Where {
     std::vector<BasePose> ingress_markers{};
     float ingress_marker_mm = 0.0f;
     float ingress_marker_keep_mm = 0.0f;
+    // M174 (D-187, TK1): a Rapid Ingress with a token (Teleport Homer): the marker area is the only one (`required`), and
+    // every model is within (not wholly within) its range of the token; the rule's name for the reason.
+    bool ingress_marker_required = false;
+    bool ingress_marker_wholly = true;
+    std::string ingress_marker_rule{};
 };
 
 // M168b (D-175): every placed model wholly within `mm` of one of `markers` (the same one), and more than `keep_mm` from
 // every enemy model.
 bool marker_area_holds(const SetUpView& v, const std::vector<PosedModel>& placed, const std::vector<BasePose>& markers,
-                       float mm, float keep_mm);
+                       float mm, float keep_mm, bool wholly = true);
 
 Where ingress_where(bool deep_strike, bool enemy_zone_barred) {
     Where w;
@@ -487,8 +492,22 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
         }
     } else if (where.ingress && !where.ingress_markers.empty() &&
-               marker_area_holds(v, placed, where.ingress_markers, where.ingress_marker_mm, where.ingress_marker_keep_mm)) {
-        // M168b (D-175): a marker's area instead of 20.04's; a record's denials still hold.
+               (where.ingress_marker_required ||
+                marker_area_holds(v, placed, where.ingress_markers, where.ingress_marker_mm, where.ingress_marker_keep_mm))) {
+        // M168b (D-175): a marker's area instead of 20.04's; a record's denials still hold. M174 (D-187, TK1): with a
+        // token (Teleport Homer) its area is the only one.
+        if (where.ingress_marker_required &&
+            !marker_area_holds(v, placed, where.ingress_markers, where.ingress_marker_mm, where.ingress_marker_keep_mm,
+                               where.ingress_marker_wholly)) {
+            if (out == nullptr) return false;
+            std::vector<ModelId> ids;
+            for (const PosedModel& m : placed) ids.push_back(m.id);
+            on_field.push_back(SetUpProblem{"15.07 (D-187): every model must be set up within " +
+                                                whole_inches(where.ingress_marker_mm) + " of its token and more than " +
+                                                whole_inches(where.ingress_marker_keep_mm) + " from every enemy model (" +
+                                                where.ingress_marker_rule + ")",
+                                            std::move(ids)});
+        }
         for (const PosedModel& m : placed) {
             const BasePose p = m.pose();
             std::optional<std::string> why;
@@ -599,9 +618,9 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
 
 // M168b (D-175, Codex review): whether a formation's box (x0, y0)-(x1, y1) fits within the square round one of the
 // ingress markers that holds every base wholly within its range of it (the scan's cheap filter before check_placed).
-bool near_ingress_marker(const Where& where, float x0, float y0, float x1, float y1) {
+bool near_ingress_marker(const Where& where, float x0, float y0, float x1, float y1, float slack) {
     for (const BasePose& k : where.ingress_markers) {
-        const float r = where.ingress_marker_mm + 0.5f * std::max(k.base.diameter_mm, k.base.length_mm) + EPS_MM;
+        const float r = where.ingress_marker_mm + 0.5f * std::max(k.base.diameter_mm, k.base.length_mm) + slack + EPS_MM;
         if (x0 >= k.position.x - r && x1 <= k.position.x + r && y0 >= k.position.y - r && y1 <= k.position.y + r) {
             return true;
         }
@@ -610,10 +629,11 @@ bool near_ingress_marker(const Where& where, float x0, float y0, float x1, float
 }
 
 bool marker_area_holds(const SetUpView& v, const std::vector<PosedModel>& placed, const std::vector<BasePose>& markers,
-                       float mm, float keep_mm) {
+                       float mm, float keep_mm, bool wholly) {
     const bool marker = std::any_of(markers.begin(), markers.end(), [&](const BasePose& k) {
-        return std::all_of(placed.begin(), placed.end(),
-                           [&](const PosedModel& m) { return wholly_within_of(m.pose(), k, mm); });
+        return std::all_of(placed.begin(), placed.end(), [&](const PosedModel& m) {
+            return wholly ? wholly_within_of(m.pose(), k, mm) : within(base_distance(m.pose(), k), mm);
+        });
     });
     if (!marker || keep_mm <= 0.0f) return marker;
     for (const OnBattlefield& t : v.units) {
@@ -1075,6 +1095,23 @@ Where rule_where(const GameState& state, const RecordPlaceUnit& p) {
     return w;
 }
 
+// M174 (D-187, TK1): Rapid Ingress with a token (Teleport Homer): every model within the cost change's N" of the unit's
+// own token and more than its M" from every enemy model, instead of 20.04's area (own decision: the edges, 20.04's 9" and
+// the opponent's zone don't apply; a record's denials still do).
+void token_where(const GameState& state, const Unit& u, Where& w) {
+    const RecordEffect& e = record_effect(state, *state.flow.ingress_marker);
+    w.ingress_markers.clear();
+    for (const RuleMarker& m : state.markers) {
+        if (m.name != e.cost_marker || m.side != u.side || m.unit != u.id) continue;
+        w.ingress_markers.push_back(BasePose{m.position, Base{BaseShape::Round, m.diameter_mm, 0.0f}, 0.0f});
+    }
+    w.ingress_marker_mm = static_cast<float>(e.cost_marker_in) * MM_PER_INCH;
+    w.ingress_marker_keep_mm = static_cast<float>(e.cost_marker_more_than_in) * MM_PER_INCH;
+    w.ingress_marker_required = true;
+    w.ingress_marker_wholly = false;
+    w.ingress_marker_rule = record_name(state, state.flow.ingress_marker->record);
+}
+
 Where where_for(const GameState& state, const Unit& u) {
     if (const RecordPlaceUnit* p = placing_step(state, u.id)) return rule_where(state, *p);  // M168b (D-175)
     if (find_in_reserves(state, u.id) != nullptr) {
@@ -1087,6 +1124,7 @@ Where where_for(const GameState& state, const Unit& u) {
         w.ingress_markers = r.markers;  // M168b (D-175)
         w.ingress_marker_mm = r.marker_mm;
         w.ingress_marker_keep_mm = r.marker_keep_away_mm;
+        if (state.flow.ingress_marker && state.flow.ingress == u.id) token_where(state, u, w);  // M174 (D-187, TK1)
         add_denials(state, u.side, w);
         return w;
     }
@@ -1141,6 +1179,10 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
     const Rect enemy = view.enemy_zone.rect;
     const bool map = view.enemy_zone.geometry != nullptr;
     const bool in_zone = !where.ingress && !where.disembark && !where.rule;  // M168b (D-175): a rule's anywhere
+    float slack = 0.0f;  // M174 (D-187, TK1): within a token's range, not wholly within: a base may reach past it
+    if (!where.ingress_marker_wholly) {
+        for (const Base& base : bases) slack = std::max({slack, base.diameter_mm, base.length_mm});
+    }
     const float e = kIngressEdgeMm;
     std::vector<PosedModel> candidate(models.size());
     const std::size_t n = models.size();
@@ -1171,12 +1213,14 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
             for (const float x0 : xs) {
                 const float x1 = x0 + w;
                 const float y1 = y0 + h;
-                if (where.ingress && !where.deep_strike) {
-                    const bool strip = y1 <= e + EPS_MM || y0 >= field.depth_mm - e - EPS_MM || x1 <= e + EPS_MM ||
-                                       x0 >= field.width_mm - e - EPS_MM;
+                if (where.ingress && (!where.deep_strike || where.ingress_marker_required)) {
+                    const bool strip = !where.ingress_marker_required &&
+                                       (y1 <= e + EPS_MM || y0 >= field.depth_mm - e - EPS_MM || x1 <= e + EPS_MM ||
+                                        x0 >= field.width_mm - e - EPS_MM);
                     // M168b (D-175, Codex review): or a marker's area (Surprise Assault's Tunnel Markers), which
                     // replaces 20.04's: a block wholly within its range of a marker fits the marker's box round it.
-                    const bool marker = !strip && near_ingress_marker(where, x0, y0, x1, y1);
+                    // M174 (D-187, TK1): a token's area is the only one, each model within (its base past the range).
+                    const bool marker = !strip && near_ingress_marker(where, x0, y0, x1, y1, slack);
                     if (!strip && !marker) continue;
                     if (!marker && where.enemy_zone_barred && !map && x0 < enemy.max_x && enemy.min_x < x1 &&
                         y0 < enemy.max_y && enemy.min_y < y1) {

@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0012",
+    "name": "Events",
+    "hash": "fnv1a64:d187000000000012"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "normal_move"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "remained_stationary"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "subtract": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "this_phase": [
+          "destroyed_model"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

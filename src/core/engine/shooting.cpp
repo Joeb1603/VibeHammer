@@ -101,7 +101,12 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     // triggered as it is selected to shoot are resolved first, as any unit's.
     u.phase_flags.selected_to_shoot = true;  // 10.02 Select Unit
     // D-088 (M88): the unit makes ranged attacks this turn (13.09 Hidden reads it; kept only with terrain).
-    if (!state.terrain.empty()) u.ranged_attacks.this_turn = true;
+    if (!state.terrain.empty()) {
+        // M174 (D-187, HD1): "Those attacks do not prevent your unit from being hidden": the record before them, kept
+        // only with a record that keeps a unit hidden (a keep_hidden step).
+        if (any_record(state, &RuleRecord::keeps_hidden)) u.ranged_attacks.before = u.ranged_attacks.this_turn;
+        u.ranged_attacks.this_turn = true;
+    }
     // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: not eligible to start an action until the end of the phase
     // (recorded only in a game with actions, so every other state is as before).
     if (!state.actions.empty()) u.phase_flags.cannot_start_action = true;

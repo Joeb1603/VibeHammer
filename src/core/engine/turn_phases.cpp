@@ -81,12 +81,19 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             arm_rule_effects(state, RuleLifetime::UntilEndOfOpponentsNextTurn, side);
         }
         if (stage == Stage::StartOfMovementPhase) end_rule_effects(state, RuleLifetime::UntilYourNextMovementPhase, side);
+        // M174 (D-187, DU1): "until the end of your opponent's next Movement phase": its start arms the effect.
+        if (stage == Stage::StartOfMovementPhase) {
+            arm_rule_effects(state, RuleLifetime::UntilEndOfOpponentsNextMovementPhase, side);
+        }
         if (stage == Stage::StartOfShootingPhase) end_rule_effects(state, RuleLifetime::UntilYourNextShootingPhase, side);
         if (stage == Stage::StartOfFightPhase) arm_rule_effects(state, RuleLifetime::UntilEndOfYourNextFightPhase, side);
     }
     switch (stage) {
         case Stage::StartOfBattleRound:
             events.push_back(event::BattleRoundStarted{state.flow.battle_round});  // 07.01
+            // M174 (D-187, PS1): "In a battle round, a ... PSYKER unit can use a number of psychic abilities whose total
+            // psychic level does not exceed that PSYKER unit's psyker level": a new battle round's count starts at 0.
+            for (Unit& u : state.units) u.psychic_levels = 0;
             if (state.flow.battle_round == 1) {
                 // M122 (D-124): the cards' "START OF THE BATTLE" rules, as the first battle round starts, the player
                 // who takes the first turn first (own decision).
@@ -214,6 +221,9 @@ void on_leave_stage(GameState& state, Events& events) {
         end_rule_effects(state, RuleLifetime::Attacks, side);  // M149 (D-151): attacks never made end with the phase
         end_rule_effects(state, RuleLifetime::UntilHasShot, side);  // M158 (D-164): a unit that never shot: the phase
         if (stage == Stage::EndOfFightPhase) end_rule_effects(state, RuleLifetime::UntilEndOfYourNextFightPhase, side);
+        if (stage == Stage::EndOfMovementPhase) {  // M174 (D-187, DU1)
+            end_rule_effects(state, RuleLifetime::UntilEndOfOpponentsNextMovementPhase, side);
+        }
         if (stage == Stage::EndOfFightPhase) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
             remove_all_fighting_dead(state, events);  // M151 (D-153): app 05.04.05 "or until the end of the phase"
@@ -294,6 +304,7 @@ void end_of_turn_rules(GameState& state, Events& events) {
             // D-088 (M88): 13.09 "this turn" becomes "the previous turn".
             u.ranged_attacks.previous_turn = u.ranged_attacks.this_turn;
             u.ranged_attacks.this_turn = false;
+            u.ranged_attacks.before = false;  // M174 (D-187, HD1): only ever set with a keep_hidden record
         }
     }
     // M114 (D-116): 23.02, the last rule of the End of Turn step (own decision on the order).
@@ -420,7 +431,10 @@ void apply_details(GameState& state, Side, const action::StartMove& a, DiceSourc
     if (a.move_type == MoveType::RemainStationary) {
         // 09.04: no models are moved; no rules triggered by starting or ending a move.
         // M101 (D-103): 10.07 reads "remained stationary this turn" for a unit with an [INDIRECT FIRE] weapon.
-        if (may_shoot_indirect(state, *u)) u->turn_flags.remained_stationary = true;
+        // M174 (D-187, CN2): or a record that reads it.
+        if (may_shoot_indirect(state, *u) || any_record(state, &RuleRecord::reads_remained_stationary)) {
+            u->turn_flags.remained_stationary = true;
+        }
         events.push_back(event::UnitRemainedStationary{a.unit});
         return;
     }

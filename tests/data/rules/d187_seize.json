@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0010",
+    "name": "Seize",
+    "hash": "fnv1a64:d187000000000010"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "secure": {
+            "select": true,
+            "no_units": {
+              "side": "enemy"
+            },
+            "controlled": "previous_phase"
+          }
+        }
+      ]
+    }
+  ]
+}

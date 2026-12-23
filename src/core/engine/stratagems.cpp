@@ -963,6 +963,7 @@ void close_window(GameState& state, Events& events) {
         case WindowTiming::AfterSetUp:  // M159 (D-165)
         case WindowTiming::BeforeMortalWounds:  // M168b (D-175)
         case WindowTiming::BeforeSurge:         // M168b (D-175)
+        case WindowTiming::AfterChargeTargetsSelected:  // M174 (D-187)
         case WindowTiming::AfterChargeDeclared:  // M159 (D-165)
         case WindowTiming::AfterSelectedToMove:  // M159 (D-165)
         case WindowTiming::StartOfMoveUnits:  // M159 (D-165)
@@ -1531,6 +1532,8 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
             // 15.07 EFFECT (D-112): the window closes, as Fire Overwatch's does; the unit's ingress move follows (20.04).
             close_window(state, events);
             state.flow.ingress = a.unit;
+            // M174 (D-187, TK1): its use with a token (Teleport Homer): the set-up is within the token's range.
+            if (a.discount && !record_effect(state, *a.discount).cost_marker.empty()) state.flow.ingress_marker = a.discount;
             return;
         case Stratagem::EpicChallenge:
             // 15.03 EFFECT (D-114): until the end of the phase, the model's melee weapons have [PRECISION].

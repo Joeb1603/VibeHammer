@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0006",
+    "name": "Identify",
+    "hash": "fnv1a64:d187000000000006"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "turn",
+      "do": [
+        {
+          "select_feature": {
+            "visible": true,
+            "units": {
+              "side": "enemy"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

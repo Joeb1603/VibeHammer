@@ -376,6 +376,7 @@ void to_json(Json& j, const UnitTurnFlags& v) {
     if (!v.harpooned.empty()) j["harpooned"] = v.harpooned;  // D-172: omitted when empty
     if (v.cannot_arrive) j["cannot_arrive"] = true;      // D-175: omitted when false
     if (v.no_charge_bonus) j["no_charge_bonus"] = true;  // D-175: omitted when false
+    if (v.made_normal_move) j["made_normal_move"] = true;  // D-187: omitted when false
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -394,17 +395,21 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     if (j.contains("harpooned")) j.at("harpooned").get_to(v.harpooned);  // D-172
     v.cannot_arrive = j.value("cannot_arrive", false);      // D-175
     v.no_charge_bonus = j.value("no_charge_bonus", false);  // D-175
+    v.made_normal_move = j.value("made_normal_move", false);  // D-187
 }
 
 // M168b (D-175): a rule's marker.
 void to_json(Json& j, const RuleMarker& v) {
     j = Json{{"side", v.side}, {"name", v.name}, {"position", v.position}, {"diameter_mm", v.diameter_mm}};
+    if (v.unit) j["unit"] = *v.unit;  // D-187: omitted when absent
 }
 void from_json(const Json& j, RuleMarker& v) {
     j.at("side").get_to(v.side);
     j.at("name").get_to(v.name);
     j.at("position").get_to(v.position);
     j.at("diameter_mm").get_to(v.diameter_mm);
+    v.unit.reset();
+    if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();  // D-187
 }
 
 // M111 (D-113): 18.01 transport capacity.
@@ -489,6 +494,8 @@ void to_json(Json& j, const Unit& v) {
     if (v.transport) j["transport"] = *v.transport;  // D-113 (M111): omitted without a transport capacity
     if (v.repositioned) j["repositioned"] = true;    // D-116 (M114): 20.02, omitted when false
     if (!v.destroyed_models.empty()) j["destroyed_models"] = v.destroyed_models;  // D-151 (M149): omitted when empty
+    if (v.psychic_levels != 0) j["psychic_levels"] = v.psychic_levels;  // D-187 (M174): omitted at 0
+    if (!v.controlled_objectives.empty()) j["controlled_objectives"] = v.controlled_objectives;  // D-187: omitted when empty
 }
 void from_json(const Json& j, Unit& v) {
     j.at("id").get_to(v.id);
@@ -538,6 +545,9 @@ void from_json(const Json& j, Unit& v) {
     }
     v.destroyed_models.clear();
     if (j.contains("destroyed_models")) j.at("destroyed_models").get_to(v.destroyed_models);  // D-151 (M149)
+    v.psychic_levels = j.value("psychic_levels", 0);  // D-187 (M174)
+    v.controlled_objectives.clear();
+    if (j.contains("controlled_objectives")) j.at("controlled_objectives").get_to(v.controlled_objectives);  // D-187
 }
 
 // M111 (D-113): a unit embarked within a TRANSPORT.
@@ -1287,10 +1297,12 @@ void from_json(const Json& j, ActionRecord& v) {
 
 void to_json(Json& j, const RangedAttackRecord& v) {
     j = Json{{"this_turn", v.this_turn}, {"previous_turn", v.previous_turn}};
+    if (v.before) j["before"] = true;  // D-187 (M174): omitted when false
 }
 void from_json(const Json& j, RangedAttackRecord& v) {
     j.at("this_turn").get_to(v.this_turn);
     j.at("previous_turn").get_to(v.previous_turn);
+    v.before = j.value("before", false);  // D-187 (M174)
 }
 
 void to_json(Json& j, const GameState& v) {

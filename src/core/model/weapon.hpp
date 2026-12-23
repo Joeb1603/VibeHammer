@@ -139,6 +139,16 @@ using WeaponAbility =
 
 enum class WeaponKind : std::uint8_t { Ranged, Melee };
 
+// M174 (D-187, SV1): the attacks a save is read for (05.03's groups): their type, whether they are Psychic Attacks
+// (22.03: made with a [PSYCHIC] weapon) and the attacking model, by its unit's id and its own (a save "against attacks
+// made by DAEMON models").
+struct SaveAgainst {
+    WeaponKind kind = WeaponKind::Ranged;
+    bool psychic = false;
+    std::optional<std::uint32_t> attacker_unit{};
+    std::optional<std::uint32_t> attacker_model{};
+};
+
 // 02.04 Weapons: one profile.
 struct WeaponProfile {
     std::string name;

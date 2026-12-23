@@ -126,7 +126,23 @@ struct RuleKey {
 // lost one or more wounds": Pall of Despair).
 enum class RecordStrength : std::uint8_t { Any, Starting, BelowStarting, BelowHalf, AtOrBelowHalf, BelowStartingOrWounded };
 // M164 (D-170): "destroyed_unit" (this phase only): the unit's attacks destroyed one or more enemy units this phase.
-enum class RecordEvent : std::uint8_t { Charged, Advanced, FellBack, Disembarked, Arrived, DeepStrike, Targeted, DestroyedUnit };
+// M174 (D-187): this turn's set-up (24.16's "set up on the battlefield this turn"), a model moved more than 3" (24.16), a
+// Normal move made (09.05) and Remained Stationary (09.04), and this phase's enemy model destroyed (CN2).
+enum class RecordEvent : std::uint8_t {
+    Charged,
+    Advanced,
+    FellBack,
+    Disembarked,
+    Arrived,
+    DeepStrike,
+    Targeted,
+    DestroyedUnit,
+    SetUp,
+    MovedOver3,
+    NormalMove,
+    RemainedStationary,
+    DestroyedModel,
+};
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
 [[nodiscard]] std::string_view to_string(RecordEvent e);
 
@@ -202,6 +218,18 @@ struct RecordUnitFilter {
     // Reserves, embarked or destroyed; an attached part's datasheet counts).
     std::string doctrine;
     std::vector<RecordUnitFilter> army_includes;  // one filter
+    // M174 (D-187): "terrain_area": one or more models within a terrain area (TR1, D-009), or none; "hidden": every model
+    // hidden (HD1, 13.09), or not; "entrenched": an "entrenched" block holds for the unit (TR2), or none does;
+    // "equipped_with": [weapon abilities]: one or more of its models equipped with a weapon that has one of them of its
+    // own (CN3: "equipped with one or more Torrent/Melta weapons"); "objective_state": name: within range of an objective
+    // in that state for the filter's side (OB1: a "snared" objective, 14.02); near's "toughness_at_least_own": the near
+    // units' T is at least the unit's (CN3: "an enemy unit with a T greater than or equal to this unit's T").
+    std::optional<bool> terrain_area;
+    std::optional<bool> hidden;
+    std::optional<bool> entrenched;
+    std::vector<WeaponAbility> equipped_with;
+    std::string objective_state;
+    bool near_toughness_at_least = false;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -209,7 +237,8 @@ struct RecordUnitFilter {
                !has_models.empty() || at_least_models != 0 || !every_other.empty() || !used.empty() ||
                !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty() ||
                !near_marker.empty() || moved_over || attached.has_value() || !doctrine.empty() ||
-               !army_includes.empty();
+               !army_includes.empty() || terrain_area.has_value() || hidden.has_value() || entrenched.has_value() ||
+               !equipped_with.empty() || !objective_state.empty();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -259,6 +288,10 @@ struct RecordAttackFilter {
     bool closest = false;
     bool hidden = false;
     bool s_greater_than_t = false;
+    // M174 (D-187, CN1): the attack's S less than the target's T ("a unit with a T greater than this unit's S"), or at
+    // most it, both as modified.
+    bool s_less_than_t = false;
+    bool s_at_most_t = false;
     // M161 (D-167): the weapons of these names (G5: a weapon by name: Weapon::name, read as the profile's name or the part
     // before " - ", case aside), the weapons without any of these abilities of their own (G2: "excluding Blast
     // weapons"), and, on a modify of AP only, the attacks whose wound roll is a Critical Wound (G5: "on a Critical
@@ -778,6 +811,21 @@ struct RecordDoctrine {
     friend bool operator==(const RecordDoctrine&, const RecordDoctrine&) = default;
 };
 
+// M174 (D-187, TR2): "entrenched": true: the effect's unit is entrenched while the effect holds (its "while": in a
+// terrain area, not set up this turn, no model moved more than 3"; none: always, Defensive Mastery). Read by the filter
+// part "entrenched"; an effect with this block reads no "entrenched" or "doctrine" condition (no loop).
+struct RecordEntrenched {
+    friend bool operator==(const RecordEntrenched&, const RecordEntrenched&) = default;
+};
+// M174 (D-187, PS1): "psyker_level": N: the unit's psyker level (Librarian (Psyker Level 1); the highest of its rules'
+// counts); "psychic_limit": true: in a battle round the unit can use psychic abilities whose total psychic level (an
+// effect's "psychic_level") is at most its psyker level (Librarius, for the units it holds for).
+struct RecordPsyker {
+    int level = 0;
+    bool limit = false;
+    friend bool operator==(const RecordPsyker&, const RecordPsyker&) = default;
+};
+
 using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
@@ -786,7 +834,8 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordRider, RecordLoseRule, RecordOverwatch, RecordAlwaysInAura, RecordBlast,
                                  RecordSelectedUpTo, RecordDeadlyDemise, RecordRetaliate, RecordTally,
                                  RecordCloseQuarters, RecordUseDatasheet, RecordSetBackUp, RecordSurgeOptions,
-                                 RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine>;
+                                 RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine,
+                                 RecordEntrenched, RecordPsyker>;
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -863,6 +912,9 @@ enum class RecordTrigger : std::uint8_t {
     // normal, advance, fall-back, charge, pile-in, consolidation, surge or rule's move; not a set-up), in any phase
     // (Floating Death).
     EndsAnyMove,
+    // M174 (D-187, TG1): "selects_charge_targets": a unit selects its charge targets (11.04 Before Moving: its
+    // StartChargeMove), before its Charge move; a stratagem's WHEN too ("when an enemy unit selects charge targets").
+    SelectsChargeTargets,
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -1134,9 +1186,11 @@ struct RecordMoveStep {
 };
 // M150 (D-152): app 03.02.03: up to `up_to` units of `units` are redeployed, one at a time (in strategic reserves too
 // where `reserves`, regardless of their limit: the Companion's step 9).
+// M174 (D-187, CN3): "up_to": "D3": a random number of units, rolled as the step starts (Warrant of Trade).
 struct RecordRedeploy {
     RecordUnitFilter units;
     int up_to = 1;
+    std::optional<DiceExpr> up_to_dice{};
     bool reserves = false;
     friend bool operator==(const RecordRedeploy&, const RecordRedeploy&) = default;
 };
@@ -1171,7 +1225,14 @@ struct RecordToReserves {
 // M161 (D-167, O1): "secure": each objective its player controls that the subject unit is within range of (14.02)
 // is secured (14.03: "that objective marker remains under your control until your opponent's Level of Control over it
 // is greater than yours at the end of a phase"), as M109's secure rules secure one.
+// M174 (D-187, OB1): "secure": {"select": true, "no_units": filter, "controlled": "previous_phase"}: its player selects
+// one objective that meets every condition given (no unit of the filter within range of it, 14.02: "That no enemy units
+// (excluding AIRCRAFT units) are within range of"; the subject unit was controlling it at the end of the previous phase,
+// Unit::controlled_objectives), and that one is secured; read for a subject destroyed too (IN SACRIFICE, VICTORY).
 struct RecordSecure {
+    bool select = false;
+    std::optional<RecordUnitFilter> no_units;
+    bool controlled_previous_phase = false;
     friend bool operator==(const RecordSecure&, const RecordSecure&) = default;
 };
 // M168 (D-174): "surge_move": the subject unit (a stratagem's TARGET) can make a surge move of up to `distance` (21.01,
@@ -1246,11 +1307,17 @@ struct RecordPlaceUnit {
 // "place_marker": its player places a marker named `name` (a circle of `diameter_mm`) wholly on the battlefield, within
 // `within_in` of the rule's unit and more than `more_than_in` horizontally away from every enemy unit (decision::
 // PlaceMarker; GameState::markers): Surprise Assault's Tunnel Marker.
+// M174 (D-187, TK1): "anywhere": true: wholly on the battlefield, nothing else ("set up one Teleport Homer token for this
+// unit on the battlefield"; its unit may be in Strategic Reserves); "own": true: the marker is its unit's
+// (RuleMarker::unit: a cost change's "marker" reads its unit's own).
 struct RecordPlaceMarker {
     std::string name;
     float diameter_mm = 40.0f;
     int within_in = 1;
     int more_than_in = 3;
+    bool anywhere = false;
+    bool own = false;
+    bool outside_opponent_zone = false;  // "anywhere ... that is not in your opponent's deployment zone"
     friend bool operator==(const RecordPlaceMarker&, const RecordPlaceMarker&) = default;
 };
 // "detonate": {"within_in": N, "table": rows}: for each model of the rule's unit within N" of one or more enemy units, in
@@ -1330,12 +1397,43 @@ struct RecordDoctrineStep {
     friend bool operator==(const RecordDoctrineStep&, const RecordDoctrineStep&) = default;
 };
 
+// M174 (D-187, PS1): "psychic_roll": true: a psychic ability's psychic roll, its first step: one D6 (the rule's
+// player's); on a 1 the rule's unit is battle-shocked (01.07), and the effect goes on either way.
+struct RecordPsychicRoll {
+    friend bool operator==(const RecordPsychicRoll&, const RecordPsychicRoll&) = default;
+};
+// M174 (D-187, TR3): "select_feature": {"visible": true, "units": filter}: its player selects one terrain feature (visible
+// to a model of the rule's unit with "visible", D-187's 2D reading); the effect's entry keeps it, and its blocks
+// ("who": "selected") hold for the units of the filter within that feature (D-009) while the entry is in force
+// (Priority Target Identified: "That terrain feature is identified until the end of the turn. While an enemy unit is
+// within an identified terrain feature, ... +3" detection range").
+struct RecordSelectFeature {
+    bool visible = false;
+    RecordUnitFilter units;
+    friend bool operator==(const RecordSelectFeature&, const RecordSelectFeature&) = default;
+};
+// M174 (D-187, HD1): "keep_hidden": true: a has_shot effect's: those attacks don't prevent the unit from being hidden
+// (13.09's "made no ranged attacks this turn": its ranged attacks this turn count as they stood before that shooting).
+struct RecordKeepHidden {
+    friend bool operator==(const RecordKeepHidden&, const RecordKeepHidden&) = default;
+};
+// M174 (D-187, OB1): "objective_state": {"name": N}: each objective the subject unit is controlling (its player controls
+// it, the unit within range of it) is in state N for the effect's "for" ("that objective is snared"); with "end": true,
+// each objective in state N (its side's) that the trigger's unit is within range of is no longer ("That objective is no
+// longer snared"). The filter part "objective_state" reads it.
+struct RecordObjectiveState {
+    std::string name;
+    bool end = false;
+    friend bool operator==(const RecordObjectiveState&, const RecordObjectiveState&) = default;
+};
+
 using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
                                 RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp,
                                 RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
-                                RecordCopyAbilities, RecordDoctrineStep>;
+                                RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
+                                RecordKeepHidden, RecordObjectiveState>;
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test
@@ -1448,6 +1546,20 @@ struct RecordEffect {
     // M173 (D-180, CD1): "doctrine": name: the effect is that Combat Doctrine's own ({"doctrine": "assault", "do":
     // [blocks]}): its blocks hold for a unit of its side while that doctrine is active for it (never otherwise).
     std::string doctrine;
+    // M174 (D-187, PS1): "psychic_level": N: the effect is a psychic ability of that level (its name's "(Psychic Level
+    // N)"), counted against its unit's psyker level in a battle round where a "psychic_limit" holds for the unit.
+    int psychic_level = 0;
+    // M174 (D-187, TK1): a cost change's "marker": {"name": N, "within_in": X, "more_than_in": Y}: offered only while
+    // the target unit's own marker of that name is on the battlefield; a Rapid Ingress use with it sets the unit up
+    // within X" of that marker (D-009) and more than Y" from every enemy unit (instead of 20.04's area), and the marker
+    // is then removed (Teleport Homer).
+    std::string cost_marker;
+    int cost_marker_in = 0;
+    int cost_marker_more_than_in = 0;
+    // M174 (D-187, OB1): a stratagem's reaction: an effect with its own trigger ("when": {"on": ...}), not run when the
+    // stratagem is used but heard as a rule of its side while the objective state its units filter names is in force
+    // ("While an objective is snared, when an enemy unit ends a move within range of that objective").
+    bool reaction = false;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).
@@ -1457,6 +1569,14 @@ struct RecordEffect {
     return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
         const auto* p = std::get_if<RecordPlaceUnit>(&st);
         return p != nullptr && p->what == PlaceWhat::Subject && !p->again;
+    });
+}
+// M174 (D-187, TK1): an effect that sets up a marker of its own unit's anywhere ("set up one Teleport Homer token for
+// this unit on the battlefield": its unit may be in Strategic Reserves).
+[[nodiscard]] inline bool places_own_marker(const RecordEffect& e) {
+    return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* p = std::get_if<RecordPlaceMarker>(&st);
+        return p != nullptr && p->anywhere;
     });
 }
 [[nodiscard]] inline bool adds_models(const RecordEffect& e) {
@@ -1477,6 +1597,9 @@ struct RecordEffect {
 // rule's aura, or one other (Adrenal Surge, Endless Swarm).
 struct RecordTarget {
     RecordUnitFilter units;
+    // M174 (D-187, TG1): "charge_target": true: a unit the WHEN's charging unit selected as a charge target (a
+    // selects_charge_targets WHEN's: "that was selected as a charge target by that enemy unit this phase").
+    bool charge_target = false;
     bool trigger_unit = false;
     bool targeted = false;
     bool not_selected_to_shoot = false;
@@ -1623,6 +1746,16 @@ struct RuleRecord {
     // M164 (D-170): whether a filter of the record reads "this_phase": ["destroyed_unit"] (the engine then records
     // UnitPhaseFlags::destroyed_unit).
     bool reads_destroyed_unit = false;
+    // M174 (D-187): whether a filter of the record reads "this_turn": ["normal_move"] or ["remained_stationary"],
+    // "this_phase": ["destroyed_model"], whether it keeps a unit hidden after shooting (a "keep_hidden" step) and whether
+    // it reads the objectives a unit controlled at the end of the previous phase (a "secure" step's "controlled"): the
+    // engine then records UnitTurnFlags::made_normal_move and remained_stationary, UnitPhaseFlags::destroyed_model,
+    // RangedAttackRecord::before and Unit::controlled_objectives.
+    bool reads_normal_move = false;
+    bool reads_remained_stationary = false;
+    bool reads_destroyed_model = false;
+    bool keeps_hidden = false;
+    bool reads_controlled = false;
     // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the
     // engine then reads the doctrines: record_effects' for_each_effect).
     bool doctrines = false;
