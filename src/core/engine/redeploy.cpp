@@ -104,7 +104,17 @@ std::optional<PendingDecision> redeploy_decision(const GameState& state) {
         return PendingDecision{res.rule.side, decision::DeployUnits{}};
     }
     if (res.started) return std::nullopt;  // no more units
-    const int left = rd->up_to - static_cast<int>(res.redeployed.size());
+    if (rd->up_to_dice && !res.distance) {
+        // M174 (D-187, CN3): "up to D3": its dice first (the rule's player's, D-095), shown for the rule's unit (an army
+        // rule's: the first of its side's units, own decision).
+        std::optional<UnitId> roller = res.rule.unit;
+        for (const Unit& u : state.units) {
+            if (!roller && u.side == res.rule.side) roller = u.id;
+        }
+        if (!roller) return std::nullopt;
+        return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *roller}};
+    }
+    const int left = (rd->up_to_dice ? *res.distance : rd->up_to) - static_cast<int>(res.redeployed.size());
     std::vector<UnitId> candidates = redeploy_candidates(state, res, *rd);
     if (left <= 0 || candidates.empty()) return std::nullopt;
     return PendingDecision{res.rule.side, decision::Redeploy{res.rule.record, std::move(candidates), left, rd->reserves}};
@@ -119,6 +129,7 @@ bool redeploy_progress(GameState& state) {
         res.redeploying.reset();
         return true;
     }
+    if (running_redeploy(state)->up_to_dice) res.distance.reset();  // M174 (D-187, CN3): its dice, read
     res.step += 1;  // stopped, or no unit left to redeploy
     res.started = false;
     return true;

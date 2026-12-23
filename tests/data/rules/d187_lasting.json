@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0018",
+    "name": "Lasting",
+    "hash": "fnv1a64:d187000000000018"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_end_of_opponents_next_movement_phase",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

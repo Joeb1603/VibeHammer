@@ -38,6 +38,31 @@ struct GameState;
 
 // Whether a record is in play (army rules on with an attachment): the off path's one check.
 [[nodiscard]] bool records_in_play(const GameState& state) noexcept;
+// M174 (D-187): a record in play has `flag` set (RuleRecord::reads_normal_move, ...): the engine then records what it
+// reads.
+[[nodiscard]] bool any_record(const GameState& state, bool RuleRecord::*flag);
+// M174 (D-187, TR2): an "entrenched" block of the unit's own side holds for it.
+[[nodiscard]] bool unit_entrenched(const GameState& state, const Unit& unit);
+// M174 (D-187, PS1): the unit's psyker level (the highest "psyker_level" block that holds for it; 0: none) and whether a
+// "psychic_limit" block holds for it (Librarius: its psychic abilities' levels in a battle round at most its level).
+struct PsykerLevel {
+    int level = 0;
+    bool limited = false;
+};
+[[nodiscard]] PsykerLevel psyker_level(const GameState& state, const Unit& unit);
+// M174 (D-187, TR3): the terrain feature (its area and its place in it) is visible to `observer` (own decision, 2D).
+[[nodiscard]] bool feature_visible_to_model(const GameState& state, const Model& observer, std::size_t area,
+                                            std::size_t feature);
+// M174 (D-187, TR3): the terrain features a select_feature step of `unit`'s rule can select (visible to one or more of
+// its models where the step says so), by area then feature: a ChooseRuleOption's options in order.
+[[nodiscard]] std::vector<std::pair<std::uint32_t, std::uint32_t>> feature_candidates(const GameState& state,
+                                                                                      std::optional<UnitId> unit,
+                                                                                      const RecordSelectFeature& sf);
+// M174 (D-187, OB1): the objectives a secure step's "select" can select for `side`'s rule of `unit` (a destroyed unit
+// too): no unit of "no_units" within range (14.02), one `unit` was controlling at the end of the previous phase where
+// the step says so, none `side` has already secured. A ChooseRuleOption's options in order.
+[[nodiscard]] std::vector<std::uint32_t> secure_candidates(const GameState& state, Side side, std::optional<UnitId> unit,
+                                                           const RecordSecure& sec);
 // M149 (D-151): `unit` is within the aura of side `side`'s army rule named `rule` (its record's name: "Synapse"; the
 // unit is then "within Synapse Range of your army").
 [[nodiscard]] bool in_rule_aura(const GameState& state, Side side, std::string_view rule, const Unit& unit);
@@ -79,6 +104,11 @@ struct RecordValueEffects {
 [[nodiscard]] RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit,
                                                                const Model& model, ModifiedValue value,
                                                                std::optional<WeaponKind> attack = std::nullopt);
+// M174 (D-187, SV1): and a modifier "against Psychic Attacks" or "against attacks made by X models" holds only for such
+// attacks.
+[[nodiscard]] RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit,
+                                                               const Model& model, ModifiedValue value,
+                                                               const SaveAgainst& against);
 
 // What the records give one attack, decided when its batch is gathered (04.03; the batch's AttackProfile keeps the
 // result, so a save is self-contained): the weapon abilities granted, the modifiers of its BS/WS, S, AP, D and of its

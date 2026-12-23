@@ -539,7 +539,19 @@ the end of the battle's scorings (`late_cards`, `ForecastPoints::end`) and a uni
 of the attack groups (`keep_holders`), all on. The whole-codebase review's fixes (D-183): write a file the player keeps through
 `write_text_file` (`core/data/text_file.hpp`), look a datasheet up in a catalogue with `offered_at` / `offered_by_path`
 (a frozen path is the file it was copied from), and use `point_around` for a point round a centre, never the standard
-library's sine and cosine. The finished milestones are in `docs/plan_archive.md`.
+library's sine and cosine. M174 added psychic levels, tokens, terrain and the other conditions (D-187): a psyker level
+and a psychic limit (passive blocks), a psychic ability (an optional use of `"psychic_level"` N whose first step is its
+psychic roll, battle-shocked on a 1; the levels used per battle round in `Unit::psychic_levels`), the filter parts
+`"terrain_area"`, `"entrenched"` (an `"entrenched"` block), `"hidden"`, `"equipped_with"`, `"objective_state"` and
+near's `"toughness_at_least_own"`, the events `"set_up"`, `"moved_over_3in"`, `"normal_move"`, `"remained_stationary"`
+and `"destroyed_model"`, a terrain feature selected (`"select_feature"`), a has_shot effect that keeps its unit hidden
+(`"keep_hidden"`), a token set up anywhere for its unit (`place_marker`'s `"anywhere"` and `"own"`) read by Rapid
+Ingress's cost change (`"marker"`: set up within its range, the token removed), an objective's state with a stratagem's
+reaction and a secure step's selection, S less than (or at most) T, A per unit within range, a redeploy of up to D3
+units, Sv and InSv against Psychic Attacks or some attackers (`SaveAgainst`), the lifetime to the end of the opponent's
+next Movement phase and the trigger `selects_charge_targets` with a TARGET's `"charge_target"`; no shipped record uses
+them yet (tests on `tests/data/rules/d187_*.json`), so every game plays as before; saves and replays keep format 8. The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1155,6 +1167,20 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `RecordMusterSelect::leads`, read by `roster_muster_parts`, `inclusion_problem` and `inclusion_problems`
   (`core/data/muster.hpp`; `army_problems`, random rosters, the builder's `add_view` and `trial_refusal`). A doctrine is
   data, never a doctrine's name in code; a selection counts only with `"select"`.
+- M174's forms (D-187): the blocks `RecordPsyker` and `RecordEntrenched`, the steps `RecordPsychicRoll`,
+  `RecordSelectFeature`, `RecordKeepHidden` and `RecordObjectiveState`, `RecordSecure`'s `select` / `no_units` /
+  `controlled_previous_phase`, `RecordPlaceMarker`'s `anywhere` / `own` / `outside_opponent_zone`, `RecordEffect`'s
+  `psychic_level`, `cost_marker*` and `reaction`, `RecordRedeploy::up_to_dice`, the filter parts in `RecordUnitFilter`
+  and `RecordAttackFilter` (`core/state/rule_record.hpp`; `check_m174_blocks`, `check_reaction`); the queries
+  `any_record`, `unit_entrenched`, `psyker_level`, `feature_visible_to_model`, `feature_candidates` and
+  `secure_candidates` (`core/rules/record_effects.hpp`), `SaveAgainst` (`core/model/weapon.hpp`, read by `model_save`,
+  `model_invuln_save` and `create_allocation_groups` at 05.03's groups); the state `Unit::psychic_levels` and
+  `controlled_objectives`, `UnitTurnFlags::made_normal_move`, `UnitPhaseFlags::destroyed_model`,
+  `RangedAttackRecord::before`, `RuleMarker::unit`, `ActiveRuleEffect::objective` / `feature`,
+  `FlowState::ingress_marker` (each recorded only when a record in play reads it: `RuleRecord::reads_*`, JSON omitted
+  when unset); `WindowTiming::AfterChargeTargetsSelected`; the token's set-up in `token_where`
+  (`core/state/deployment.cpp`) and its removal in `remove_ingress_token` (`engine/reserves.cpp`). A new condition is a
+  filter part there, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

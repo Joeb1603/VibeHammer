@@ -27,6 +27,7 @@
 #include "core/rules/random_characteristics.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -481,6 +482,14 @@ std::optional<std::string> marker_problem(const GameState& state, const RuleReso
         at.y + r > state.battlefield.depth_mm + EPS_MM) {
         return std::string("D-175: the marker is not wholly on the battlefield") + tail;
     }
+    if (p.anywhere) {
+        // M174 (D-187, TK1): anywhere on the battlefield ("that is not in your opponent's deployment zone": no part of it
+        // within that zone, D-009).
+        if (p.outside_opponent_zone && !more_than(pose_distance(zone_of(state, opponent(res.rule.side)), pose), 0.0f)) {
+            return std::string("D-187: the marker is in the opponent's deployment zone") + tail;
+        }
+        return std::nullopt;
+    }
     const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
     if (u == nullptr || u->models.empty()) return std::string("D-175: the rule's unit is not on the battlefield") + tail;
     const float within_mm = inches_to_mm(static_cast<float>(p.within_in));
@@ -502,7 +511,22 @@ std::optional<std::string> marker_problem(const GameState& state, const RuleReso
 }
 
 // The engine's spot: nearest the rule's unit's first model, on rings of 1/4".
+// M174 (D-187, TK1): a marker set up anywhere: nearest the centre of the battlefield, on rings of 1".
 std::optional<Position> marker_spot(const GameState& state, const RuleResolution& res, const RecordPlaceMarker& p) {
+    if (p.anywhere) {
+        const Position c{0.5f * state.battlefield.width_mm, 0.5f * state.battlefield.depth_mm, 0.0f};
+        const float step = inches_to_mm(1.0f);
+        const int rings = static_cast<int>(std::max(state.battlefield.width_mm, state.battlefield.depth_mm) / step);
+        for (int ring = 0; ring <= rings; ++ring) {
+            const float r = static_cast<float>(ring) * step;
+            const int points = ring == 0 ? 1 : std::max(8, static_cast<int>(std::ceil(6.2831853f * r / step)));
+            for (int k = 0; k < points; ++k) {
+                const Position at = point_around(c, r, 360.0 * k / points);
+                if (!marker_problem(state, res, p, at)) return at;
+            }
+        }
+        return std::nullopt;
+    }
     const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
     if (u == nullptr || u->models.empty()) return std::nullopt;
     const Position c = u->models.front().position;
@@ -554,7 +578,8 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pl
 void apply_details(GameState& state, Side side, const action::PlaceMarker& a, DiceSource&, Events& events) {
     const RecordPlaceMarker p = *running_step<RecordPlaceMarker>(state);
     RuleResolution& res = *state.flow.rule_running;
-    state.markers.push_back(RuleMarker{side, p.name, a.position, p.diameter_mm});
+    // M174 (D-187, TK1): an "own" marker is its unit's.
+    state.markers.push_back(RuleMarker{side, p.name, a.position, p.diameter_mm, p.own ? res.rule.unit : std::nullopt});
     events.push_back(event::MarkerChanged{record_name(state, res.rule.record), side, p.name, a.position, false, res.rule.unit});
     res.started = true;
 }

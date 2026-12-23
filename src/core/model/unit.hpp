@@ -102,6 +102,10 @@ struct UnitTurnFlags {
     // [LANCE]: Merciless Pursuit). JSON "cannot_arrive" / "no_charge_bonus", omitted when false.
     bool cannot_arrive = false;
     bool no_charge_bonus = false;
+    // M174 (D-187, CN2): the unit made a Normal move this turn (09.05; "In a turn a friendly Gravis unit made a normal
+    // move"). Recorded only with a record in play that reads it (RuleRecord::reads_events). JSON "made_normal_move",
+    // omitted when false.
+    bool made_normal_move = false;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 
@@ -168,15 +172,23 @@ struct UnitPhaseFlags {
     // M168b (D-175): the units this unit cannot target this phase (a rule's drop_attacks: Formless Horror). Cleared on
     // leaving each End of Phase step. JSON "cannot_target", omitted when empty.
     std::vector<UnitId> cannot_target;
+    // M174 (D-187, CN2): the unit's attacks destroyed one or more enemy models this phase ("If this model destroyed an
+    // enemy model this phase": Righteous Fury). Recorded only with a record in play that reads it; cleared on leaving
+    // each End of Phase step. JSON omitted when false.
+    bool destroyed_model = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 
 // D-088 (M88): the record behind 13.09 Hidden: whether the unit made one or more ranged attacks during this turn and
 // during the previous turn. Kept only on a battlefield with terrain (the only place 13.09 reads it): a Shoot action
 // sets this_turn; leaving the End of Turn step, previous_turn takes this_turn and this_turn clears.
+// M174 (D-187, HD1): `before`: this_turn as it stood before the unit's last Shoot (a record's "keep_hidden" step puts it
+// back: "Those attacks do not prevent that unit from being hidden"). Recorded only with records in play; JSON omitted
+// when false.
 struct RangedAttackRecord {
     bool this_turn = false;
     bool previous_turn = false;
+    bool before = false;
     friend bool operator==(const RangedAttackRecord&, const RangedAttackRecord&) = default;
 };
 
@@ -239,6 +251,15 @@ struct Unit {
     // kept only while its side has a record that heals or returns models (a model returned or revived leaves the list).
     // JSON "destroyed_models", omitted when empty, so every older file reads and writes as before.
     std::vector<Model> destroyed_models;
+    // M174 (D-187, PS1): the total psychic level of the psychic abilities the unit used this battle round, counted only
+    // where a "psychic_limit" holds for it (Librarius); reset as each battle round starts. JSON "psychic_levels", omitted
+    // at 0.
+    int psychic_levels = 0;
+    // M174 (D-187, OB1): the objectives (by index) the unit was controlling (its player controlled it, the unit within
+    // range of it, 14.02) at the end of the last phase, recorded at each end of phase's control check only with a record
+    // in play that reads it ("that your unit was controlling at the end of the previous phase"). JSON
+    // "controlled_objectives", omitted when empty.
+    std::vector<std::uint32_t> controlled_objectives;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };

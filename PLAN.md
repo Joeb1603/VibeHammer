@@ -1121,7 +1121,22 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    the Teleport Homer token set up at the start of the battle, the terrain-area, entrenched and "not set up this turn"
    conditions, hidden as a condition and after shooting, an objective's state, S against T, this turn's events, small
    counts, a save against an attack filter, a lifetime and a trigger (D-178 section 2: PS1, TR1-TR3, HD1, TK1, OB1,
-   CN1-CN3, SV1, DU1, TG1; 37 texts).
+   CN1-CN3, SV1, DU1, TG1; 37 texts). Done: D-187. Every survey row with an M174 case is written as a record by
+   M175-M180, so M174 ships no record: its forms are tested on test-only records (`tests/data/rules/d187_*.json`).
+   - Rules: 01.07 (battle-shocked), 03.02.03 (app: redeploying), 09.04, 09.05 (Remain Stationary, a Normal move),
+     11.04 (Before Moving: charge targets), 13.01, 13.09, 13.10 (terrain areas and features, hidden, obscuring), 14.02,
+     14.03 (objective control, securing), 15.01.01 (a stratagem's cost changed), 15.07 (Rapid Ingress), 20.04 (an
+     ingress move's area), 22.03 (Psychic Attacks), 24.16 ([HEAVY]'s set-up and 3"); the texts of D-178 section 2's
+     cases (Librarius, Psychic Hood, Teleport Homer, Defensive Mastery, Priority Target Identified, Malefic Wardings,
+     Pious Fervour, Redeemer of the Lost, Warrant of Trade, Ram Jets, BLAZING EARTH, the snares).
+   - Acceptance: each form read strictly and refused when malformed with its reason (`D187_Records`), each played on
+     test-only records (`D187_*`); every new record form worded by the client (`M169_Cards`); the identity sets
+     unchanged against the pre-M174 binary (latest `main`); the full `ctest`.
+   - Results: the forms of PS1, TR1-TR3, HD1, TK1, OB1, CN1-CN3, SV1, DU1 and TG1 (D-187) on 19 test-only records; 18
+     `D187_*` tests; D-167's reader case of a save's `"attacks"` now refuses `"closest"` (SV1 allows `"psychic"` and an
+     attacker). No shipped record changes, so the coverage reports regenerate unchanged (10,671 rules: 733 by the engine,
+     1,684 by records, 8,007 not applied, 195 not in play). RESULTS_IDENTITY The full `ctest` (Release, GCC 13):
+     RESULTS_CTEST.
 4b. **M174b: moves, transports, actions and weapons** (xhigh; the coordinator's split of M174, 2026-12-20, D-178). A
    surge move to an objective, a move ending in objective range, MOBILE granted, the objective consolidation mode, no
    Fall Back; embarking and disembarking by a rule and the transports' data; action eligibility; a bodyguard list

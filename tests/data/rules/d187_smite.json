@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0002",
+    "name": "Smite",
+    "hash": "fnv1a64:d187000000000002"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

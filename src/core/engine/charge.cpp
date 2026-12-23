@@ -348,6 +348,13 @@ void apply_details(GameState& state, Side, const action::StartChargeMove& a, Dic
         mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     }
     state.flow.move = std::move(mv);
+    // M174 (D-187, TG1): "when an enemy unit selects charge targets": its rules and stratagems resolve before the move.
+    if (trigger_in_play(state, RecordTrigger::SelectsChargeTargets)) {
+        Trigger t;
+        t.kind = RecordTrigger::SelectsChargeTargets;
+        t.unit = a.unit;
+        (void)fire_trigger(state, t, events);
+    }
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::SkipChargeMove& a) {

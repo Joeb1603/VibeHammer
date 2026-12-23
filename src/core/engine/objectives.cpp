@@ -2,6 +2,7 @@
 // and the Command phase scoring; M109 (D-111): securing objectives (14.03). The queries they use are in core/state/objectives.hpp.
 
 #include "core/engine/internal.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/securing.hpp"
 #include "core/state/objectives.hpp"
 
@@ -22,6 +23,22 @@ void update_objective_control(GameState& state, bool end_of_phase, Events& event
         area.controller = next.controller;
         area.secured_by = next.secured_by;
         if (changed) events.push_back(event::ObjectiveControlChanged{i, area.name, area.controller, levels});
+    }
+    // M174 (D-187, OB1): "that your unit was controlling at the end of the previous phase": at the end of each phase,
+    // the objectives each unit is controlling (its player controls it, the unit within range of it: own decision),
+    // recorded only for a record that reads it.
+    if (end_of_phase && any_record(state, &RuleRecord::reads_controlled)) {
+        for (Unit& u : state.units) {
+            u.controlled_objectives.clear();
+            for (std::uint32_t i = 0; i < state.mission->objectives.size(); ++i) {
+                const ObjectiveArea& area = state.mission->objectives[i];
+                if (area.controller != u.side) continue;
+                if (std::any_of(u.models.begin(), u.models.end(),
+                                [&area](const Model& m) { return model_within_objective(m, area); })) {
+                    u.controlled_objectives.push_back(i);
+                }
+            }
+        }
     }
 }
 

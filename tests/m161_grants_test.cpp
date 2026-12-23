@@ -269,8 +269,8 @@ TEST(D167_Reader, MalformedFormsAreRefusedWithTheirReason) {
          "a keyword granted while a condition holds waits"},
         {passive(Json::array({{{"grant", {{"core_ability", "Scouts 6\""}}}}}), {{"while", {{"strength", "below_starting"}}}}),
          "D-167"},
-        // G3: a save's attacks name only the type.
-        {passive(Json::array({{{"modify", {{"value", "InSv"}, {"set", 4}, {"attacks", {{"type", "ranged"}, {"psychic", true}}}}}}})),
+        // G3: a save's attacks name only the type (D-187 SV1 adds "psychic" and an attacker; "closest" stays refused).
+        {passive(Json::array({{{"modify", {{"value", "InSv"}, {"set", 4}, {"attacks", {{"type", "ranged"}, {"closest", true}}}}}}})),
          "a save's \"attacks\" names only the type"},
         {passive(Json::array({{{"modify", {{"value", "T"}, {"add", 1}, {"attacks", {{"type", "ranged"}}}}}}})),
          "has no \"attacks\""},

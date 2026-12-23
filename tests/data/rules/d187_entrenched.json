@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0004",
+    "name": "Entrenched",
+    "hash": "fnv1a64:d187000000000004"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "terrain_area": true,
+        "none_of": [
+          {
+            "this_turn": [
+              "set_up"
+            ]
+          },
+          {
+            "this_turn": [
+              "moved_over_3in"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "entrenched": true
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "entrenched": true
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

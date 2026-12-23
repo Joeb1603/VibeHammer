@@ -67,6 +67,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (!v.rules_passed.empty()) j["rules_passed"] = v.rules_passed;  // D-168: omitted when empty
     if (v.destroyed_unit) j["destroyed_unit"] = true;                 // D-170: omitted when false
     if (!v.cannot_target.empty()) j["cannot_target"] = v.cannot_target;  // D-175: omitted when empty
+    if (v.destroyed_model) j["destroyed_model"] = true;                  // D-187: omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -97,6 +98,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     if (const auto it = j.find("rules_passed"); it != j.end()) it->get_to(v.rules_passed);  // D-168
     v.destroyed_unit = j.value("destroyed_unit", false);  // D-170
     v.cannot_target = j.value("cannot_target", std::vector<UnitId>{});  // D-175
+    v.destroyed_model = j.value("destroyed_model", false);  // D-187
 }
 
 // ---- moves ----
@@ -985,6 +987,7 @@ void to_json(Json& j, const FlowState& v) {
     if (!v.fighting_dead.empty()) j["fighting_dead"] = v.fighting_dead;        // D-153; omitted when empty
     if (v.pre_battle) j["pre_battle"] = *v.pre_battle;  // D-108 (24.31); omitted when absent
     if (v.ingress) j["ingress"] = *v.ingress;  // D-112 (15.07); omitted when absent
+    if (v.ingress_marker) j["ingress_marker"] = *v.ingress_marker;  // D-187; omitted when absent
     // D-113 (M111): each omitted when absent or empty.
     if (v.embark) j["embark"] = *v.embark;
     if (v.mobile_roll) j["mobile_roll"] = *v.mobile_roll;  // D-117 (24.35): omitted when absent
@@ -1065,6 +1068,8 @@ void from_json(const Json& j, FlowState& v) {
     }
     v.ingress.reset();
     if (const auto it = j.find("ingress"); it != j.end() && !it->is_null()) v.ingress = it->get<UnitId>();  // D-112
+    v.ingress_marker.reset();
+    if (const auto it = j.find("ingress_marker"); it != j.end()) v.ingress_marker = it->get<RuleBlockRef>();  // D-187
     // D-113 (M111)
     v.embark.reset();
     if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();

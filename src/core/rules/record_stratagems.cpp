@@ -8,6 +8,7 @@
 #include "core/rules/fight.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/state/deployment.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -167,6 +168,7 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::SuffersMortalWounds: return WindowTiming::BeforeMortalWounds;  // M168b (D-175)
         case RecordTrigger::MakesSurgeMove: return WindowTiming::BeforeSurge;              // M168b (D-175)
         case RecordTrigger::EndsAnyMove: return WindowTiming::AfterMoveEnded;              // M168b (D-175)
+        case RecordTrigger::SelectsChargeTargets: return WindowTiming::AfterChargeTargetsSelected;  // M174 (D-187)
         case RecordTrigger::RuleUsed:
         case RecordTrigger::ShootStep:
         case RecordTrigger::StratagemTargets:
@@ -307,6 +309,12 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     }
     // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
     if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";
+    // M174 (D-187, TG1): "that was selected as a charge target by that enemy unit this phase" (11.04: its charge move's).
+    if (t.charge_target) {
+        const bool charged = moment.unit && state.flow.move && state.flow.move->unit == *moment.unit &&
+                             state.flow.move->type == MoveType::Charge && contains(state.flow.move->targets, target);
+        if (!charged) return not_target + " (it is not a charge target of that enemy unit)";
+    }
     // M168 (D-174): "that lost one or more wounds as a result of those attacks".
     if (t.wounded && !contains(moment.wounded, target)) return not_target + " (it lost no wounds to those attacks)";
     // M162 (D-168): "that was eligible to fight this phase" (12.01's Fight phase: eligible when its steps started).
@@ -541,6 +549,22 @@ std::optional<std::string> discount_problem(const GameState& state, Side side, i
     });
     if (!reaches) return "15.01.01 (D-151): " + name + " changes the cost of a stratagem that targets its unit (or a "
                          "unit within its range)";
+    // M174 (D-187, TK1): "you can use that token" (Teleport Homer): the target's own marker of that name on the
+    // battlefield, and a set-up within its range of it (as D-112 offers Rapid Ingress only when a set-up exists).
+    if (!e.cost_marker.empty()) {
+        const UnitId target = targets.front();
+        const bool token = std::any_of(state.markers.begin(), state.markers.end(), [&](const RuleMarker& m) {
+            return m.name == e.cost_marker && m.side == side && m.unit == target;
+        });
+        if (!token) return "15.01.01 (D-187): " + name + " needs " + unit_label(target) + "'s " + e.cost_marker;
+        GameState trial = state;
+        trial.flow.ingress = target;
+        trial.flow.ingress_marker = d;
+        if (!propose_set_up(trial, target)) {
+            return "15.07 (D-187): " + unit_label(target) + " can't be set up within " +
+                   std::to_string(e.cost_marker_in) + "\" of its " + e.cost_marker;
+        }
+    }
     return std::nullopt;
 }
 

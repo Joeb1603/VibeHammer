@@ -17,9 +17,10 @@ Modified whole(ModifiedValue v, const std::optional<int>& base) {
 
 // M146 (D-148): with the records' modifiers and 02.02.02.
 Modified with_records(const GameState& state, const Unit& unit, const Model& model, ModifiedValue v,
-                      const std::optional<int>& base, std::optional<WeaponKind> attack = std::nullopt) {
+                      const std::optional<int>& base, const std::optional<SaveAgainst>& attack = std::nullopt) {
     if (!base && v != ModifiedValue::InvulnSave) return unmodifiable(v);
-    const RecordValueEffects fx = record_characteristic_effects(state, unit, model, v, attack);
+    const RecordValueEffects fx = attack ? record_characteristic_effects(state, unit, model, v, *attack)
+                                         : record_characteristic_effects(state, unit, model, v);
     const bool set = std::any_of(fx.modifiers.begin(), fx.modifiers.end(),
                                  [](const Modifier& m) { return m.op == ModifierOp::Set; });
     if (v == ModifiedValue::InvulnSave && set) {
@@ -169,11 +170,19 @@ std::optional<int> invuln_save_characteristic(const GameState& state, const Unit
 
 Modified model_save(const GameState& state, const Unit& unit, const Model& model, WeaponKind attack) {
     if (!records_in_play(state)) return model_save(unit, model);
+    return model_save(state, unit, model, SaveAgainst{attack, false, {}, {}});
+}
+
+Modified model_save(const GameState& state, const Unit& unit, const Model& model, const SaveAgainst& attack) {
     return with_records(state, unit, model, ModifiedValue::Save, model.characteristics.save, attack);
 }
 
 Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model, WeaponKind attack) {
     if (!records_in_play(state)) return model_invuln_save(unit, model);
+    return model_invuln_save(state, unit, model, SaveAgainst{attack, false, {}, {}});
+}
+
+Modified model_invuln_save(const GameState& state, const Unit& unit, const Model& model, const SaveAgainst& attack) {
     return with_records(state, unit, model, ModifiedValue::InvulnSave, model.characteristics.invuln_save, attack);
 }
 

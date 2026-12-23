@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d187-test-0009",
+    "hash": "fnv1a64:d187000000000009"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "command",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "objective_state": {
+            "name": "snared"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_any_move",
+        "units": {
+          "side": "enemy",
+          "objective_state": "snared"
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "mortal_wounds": {
+            "dice": 1
+          }
+        },
+        {
+          "objective_state": {
+            "name": "snared",
+            "end": true
+          }
+        }
+      ]
+    }
+  ]
+}

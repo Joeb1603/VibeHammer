@@ -305,6 +305,11 @@ std::vector<AllocationGroup> create_allocation_groups(const GameState& state, co
 }
 
 std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target, WeaponKind attack) {
+    return create_allocation_groups(state, target, SaveAgainst{attack, false, {}, {}});
+}
+
+std::vector<AllocationGroup> create_allocation_groups(const GameState& state, const Unit& target,
+                                                      const SaveAgainst& attack) {
     if (!records_in_play(state)) return create_allocation_groups(target);
     return allocation_groups(
         target, [&](const Model& m) { return model_save(state, target, m, attack).number(); },

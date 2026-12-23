@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d187-test-0008",
+    "name": "Homer",
+    "hash": "fnv1a64:d187000000000008"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "place_marker": {
+            "name": "Homer Token",
+            "anywhere": true,
+            "own": true,
+            "outside_opponent_zone": true,
+            "diameter_mm": 40
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "RapidIngress"
+            ],
+            "marker": {
+              "name": "Homer Token",
+              "within_in": 3,
+              "more_than_in": 8
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

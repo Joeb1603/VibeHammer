@@ -206,7 +206,18 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     const Unit& target = unit_ref(state, f.batches[index].target);
     // M161 (D-167, G3): with the Sv and InSv against the batch's type of attacks.
     const WeaponKind kind = f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
-    BatchInProgress b{index, split.saves, create_allocation_groups(state, target, kind), std::nullopt, std::nullopt};
+    // M174 (D-187, SV1): and whether they are Psychic Attacks (22.03), and the attacking model (the batch's first).
+    SaveAgainst against{kind, false, {}, {}};
+    if (records_in_play(state) && !f.batches[index].selections.empty()) {
+        const WeaponSelection& sel = f.selections[f.batches[index].selections.front()];
+        const WeaponProfile& profile = selected_profile(state, sel);
+        against.psychic = std::any_of(profile.abilities.begin(), profile.abilities.end(), [](const WeaponAbility& a) {
+            return std::holds_alternative<ability::Psychic>(a);
+        });
+        against.attacker_unit = f.attacker.v;
+        against.attacker_model = sel.attacker.v;
+    }
+    BatchInProgress b{index, split.saves, create_allocation_groups(state, target, against), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
     f.current = std::move(b);

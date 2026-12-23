@@ -969,6 +969,17 @@ struct DoctrineActive {
     bool in_addition = false;
     friend bool operator==(const DoctrineActive&, const DoctrineActive&) = default;
 };
+// M174 (D-187, OB1): `rule` put objective `objective` (its name `name`) in state `state` for `side` ("that objective is
+// snared"), or (`ended`) it is no longer in that state.
+struct ObjectiveStateChanged {
+    std::string rule;
+    Side side = Side::A;
+    std::size_t objective = 0;
+    std::string name;
+    std::string state;
+    bool ended = false;
+    friend bool operator==(const ObjectiveStateChanged&, const ObjectiveStateChanged&) = default;
+};
 
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
@@ -1055,7 +1066,7 @@ using GameEvent =
                  event::FightingDeadRemoved, event::UnitPlacedInReserves, event::UnitAddedToArmy,
                  event::UnitSetUpByRule, event::MarkerChanged, event::ModelAdded, event::ModelSetBackUp,
                  event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
-                 event::LeaderAttached, event::DoctrineActive>;
+                 event::LeaderAttached, event::DoctrineActive, event::ObjectiveStateChanged>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

@@ -67,6 +67,9 @@ struct RuleMarker {
     std::string name;
     Position position;
     float diameter_mm = 40.0f;
+    // M174 (D-187, TK1): the unit whose marker it is (a place_marker step's "own": Teleport Homer). JSON omitted when
+    // absent.
+    std::optional<UnitId> unit{};
     friend bool operator==(const RuleMarker&, const RuleMarker&) = default;
 };
 

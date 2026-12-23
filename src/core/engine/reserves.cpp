@@ -58,6 +58,20 @@ void place(Unit& unit, const action::DeployUnit& a) {
     }
 }
 
+// M174 (D-187, TK1): "That token is then removed" (Teleport Homer): the unit's own token, once its Rapid Ingress set-up
+// within the token's range is made.
+void remove_ingress_token(GameState& state, Side side, UnitId unit, Events& events) {
+    const RuleBlockRef ref = *state.flow.ingress_marker;
+    state.flow.ingress_marker.reset();
+    const std::string& name = record_effect(state, ref).cost_marker;
+    const auto it = std::find_if(state.markers.begin(), state.markers.end(), [&](const RuleMarker& m) {
+        return m.name == name && m.side == side && m.unit == unit;
+    });
+    if (it == state.markers.end()) return;
+    events.push_back(event::MarkerChanged{record_name(state, ref.record), side, it->name, it->position, true, std::nullopt});
+    state.markers.erase(it);
+}
+
 }  // namespace
 
 Unit& move_onto_battlefield(GameState& state, std::vector<Unit>& from, UnitId id) {
@@ -168,6 +182,7 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     if (rapid) {
         state.flow.ingress.reset();  // 15.07's effect is resolved
+        if (state.flow.ingress_marker) remove_ingress_token(state, side, a.unit, events);  // M174 (D-187, TK1)
     } else {
         unit.phase_flags.selected_to_move = true;  // 09.02: it was selected to move (its move type: the ingress move)
     }
