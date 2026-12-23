@@ -1144,7 +1144,10 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      `"destroyed_model"` credit stays D-170's (its wording in D-187 corrected). Its second: the rules at a phase's end
      read the objectives a unit was controlling at the end of the phase before (`Unit::controlling_objectives` until the
      end step is left), and with a record that reads `"hidden"` a unit's ranged attacks are recorded as they start, not
-     as it is selected to shoot (13.09). RESULTS_IDENTITY RESULTS_CTEST
+     as it is selected to shoot (13.09). The identity sets, before Codex's rounds: the thirteen runs at 40 games and the
+     matrix at 75 (army rules off) identical, line for line, to the pre-M174 binary on `main` (1c5b571; 595 of 595
+     games), and the seven army-rules runs (315 games) too, the `state` hash included. The full `ctest` (Release, GCC
+     13), before Codex's rounds: 4,301 of 4,301 (106 disabled regeneration and seed-search tests not run).
 4b. **M174b: moves, transports, actions and weapons** (xhigh; the coordinator's split of M174, 2026-12-20, D-178). A
    surge move to an objective, a move ending in objective range, MOBILE granted, the objective consolidation mode, no
    Fall Back; embarking and disembarking by a rule and the transports' data; action eligibility; a bodyguard list
