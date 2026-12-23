@@ -256,10 +256,13 @@ struct Unit {
     // at 0.
     int psychic_levels = 0;
     // M174 (D-187, OB1): the objectives (by index) the unit was controlling (its player controlled it, the unit within
-    // range of it, 14.02) at the end of the last phase, recorded at each end of phase's control check only with a record
-    // in play that reads it ("that your unit was controlling at the end of the previous phase"). JSON
-    // "controlled_objectives", omitted when empty.
+    // range of it, 14.02) at the end of the previous phase ("that your unit was controlling at the end of the previous
+    // phase"), only with a record in play that reads it. Each end of phase's control check records them in
+    // `controlling_objectives`, which become `controlled_objectives` as that phase's end step is left (Codex on PR 141:
+    // the end step's rules still read the phase before). JSON "controlled_objectives" and "controlling_objectives",
+    // omitted when empty.
     std::vector<std::uint32_t> controlled_objectives;
+    std::vector<std::uint32_t> controlling_objectives;
 
     friend bool operator==(const Unit&, const Unit&) = default;
 };

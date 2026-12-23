@@ -1750,12 +1750,14 @@ struct RuleRecord {
     // "this_phase": ["destroyed_model"], whether it keeps a unit hidden after shooting (a "keep_hidden" step) and whether
     // it reads the objectives a unit controlled at the end of the previous phase (a "secure" step's "controlled"): the
     // engine then records UnitTurnFlags::made_normal_move and remained_stationary, UnitPhaseFlags::destroyed_model,
-    // RangedAttackRecord::before and Unit::controlled_objectives.
+    // RangedAttackRecord::before and Unit::controlled_objectives); and whether it reads "hidden" (the engine then
+    // records a unit's ranged attacks as they start, not as it is selected to shoot: Codex on PR 141).
     bool reads_normal_move = false;
     bool reads_remained_stationary = false;
     bool reads_destroyed_model = false;
     bool keeps_hidden = false;
     bool reads_controlled = false;
+    bool reads_hidden = false;
     // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the
     // engine then reads the doctrines: record_effects' for_each_effect).
     bool doctrines = false;

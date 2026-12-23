@@ -31,6 +31,7 @@
 #include "core/rules/characteristics.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
+#include "core/rules/terrain.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/game_state.hpp"
@@ -53,7 +54,7 @@ const std::vector<std::string> kRecords{
     "d187_librarius", "d187_smite",   "d187_veil",     "d187_entrenched", "d187_in_cover", "d187_identify",
     "d187_unseen",    "d187_homer",   "d187_snare",    "d187_seize",      "d187_dense",    "d187_events",
     "d187_fervour",   "d187_torrents", "d187_redeemer", "d187_warrant",   "d187_wardings", "d187_lasting",
-    "d187_ambush"};
+    "d187_ambush",    "d187_shadows"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -215,6 +216,17 @@ TerrainArea area_round(const Unit& u, float half_in, TerrainCategory category, c
                                         category == TerrainCategory::Dense ? std::optional<float>(in(5)) : std::nullopt,
                                         polygon_shape({Position{c.x - f, c.y - f}, Position{c.x + f, c.y - f},
                                                        Position{c.x + f, c.y + f}, Position{c.x - f, c.y + f}})});
+    return a;
+}
+
+action::Shoot fire(const GameState& gs, UnitId shooter, const std::string& weapon, UnitId target) {
+    const Unit& u = *gs.find_unit(shooter);
+    action::Shoot a{shooter, ShootingType::Normal, {}};
+    for (const Model& m : u.models) {
+        for (std::size_t i = 0; i < m.weapons.size(); ++i) {
+            if (m.weapons[i].name == weapon) a.shots.push_back(ShotDeclaration{m.id, i, 0, target});
+        }
+    }
     return a;
 }
 
@@ -408,6 +420,51 @@ TEST(D187_Hidden, HiddenHoldsOnlyWhileEveryModelIsHidden) {
     EXPECT_FALSE(any_record(plain.gs, &RuleRecord::keeps_hidden));
 }
 
+// Codex on PR 141: 13.09: selecting a unit to shoot is not making a ranged attack, so a hidden unit is still hidden for
+// the rules triggered as it is selected ("when a friendly hidden PHOBOS unit is selected to attack"); its attacks count
+// from when it makes them.
+TEST(D187_Hidden, AHiddenUnitSelectedToShootIsHiddenForTheRulesItsSelectionTriggers) {
+    Battle b = battle({army("d187_shadows")});
+    EXPECT_TRUE(any_record(b.gs, &RuleRecord::reads_hidden));
+    const Unit& legion = unit_of(b.gs, b.legion);
+    // A ruin's area round the Legionaries, its dense feature behind them (south, off their lines of sight north).
+    float x0 = legion.models.front().position.x, x1 = x0, y0 = legion.models.front().position.y, y1 = y0;
+    for (const Model& m : legion.models) {
+        x0 = std::min(x0, m.position.x);
+        x1 = std::max(x1, m.position.x);
+        y0 = std::min(y0, m.position.y);
+        y1 = std::max(y1, m.position.y);
+    }
+    TerrainArea ruin;
+    ruin.name = "ruin";
+    ruin.shape = polygon_shape({Position{x0 - in(2), y0 - in(6)}, Position{x1 + in(2), y0 - in(6)},
+                                Position{x1 + in(2), y1 + in(2)}, Position{x0 - in(2), y1 + in(2)}});
+    ruin.features.push_back(TerrainFeature{"wall", TerrainCategory::Dense, std::optional<float>(in(5)),
+                                           polygon_shape({Position{x0, y0 - in(5)}, Position{x1, y0 - in(5)},
+                                                          Position{x1, y0 - in(3)}, Position{x0, y0 - in(3)}})});
+    b.gs.terrain.push_back(ruin);
+    const auto hidden = [&b] {
+        const Unit& u = unit_of(b.gs, b.legion);
+        return std::all_of(u.models.begin(), u.models.end(), [&](const Model& m) { return is_hidden(b.gs, u, m); });
+    };
+    ASSERT_TRUE(hidden());
+    drive(b.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    ASSERT_TRUE(hidden());
+    (void)paced(b.gs, fire(b.gs, b.legion, "Boltgun", b.gants));
+    ASSERT_TRUE(window_at(b.gs, WindowTiming::AfterSelectedToShoot, Side::A)) << describe(b.gs, *b.gs.pending);
+    EXPECT_TRUE(hidden());  // selected, no attack made yet
+    std::optional<GameAction> use;
+    for (const GameAction& a : legal_actions(b.gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && stratagem_label(b.gs, u->stratagem) == "d187_shadows" && u->unit == b.legion) use = a;
+    }
+    ASSERT_TRUE(use.has_value());
+    (void)paced(b.gs, *use);
+    // Its attacks have started: the unit has made ranged attacks this turn and is no longer hidden.
+    EXPECT_TRUE(unit_of(b.gs, b.legion).ranged_attacks.this_turn);
+    EXPECT_FALSE(hidden());
+}
+
 // ---- TK1: a token for its unit, read by Rapid Ingress's cost change ----
 
 TEST(D187_Token, TheTokenIsSetUpAnywhereForItsUnitAndRapidIngressSetsItUpNearIt) {
@@ -525,6 +582,45 @@ TEST(D187_Objectives, TheSecureStepSelectsAnObjectiveWithNoEnemyUnitInRange) {
     EXPECT_TRUE(secure_candidates(b.gs, Side::A, b.legion, sec).empty());
 }
 
+// Codex on PR 141: at the end of the Command phase the rule reads the objectives its unit was controlling at the end of
+// the phase before (side B's Fight phase), though the unit lost control in this one (battle-shocked: OC 0).
+TEST(D187_Objectives, TheEndOfPhaseRulesReadTheControlOfThePhaseBefore) {
+    Battle b = battle({on("d187_seize", "Legionaries")});
+    const Position centre = unit_of(b.gs, b.legion).models.front().position;
+    Mission mission;
+    mission.objectives.push_back(objective_area("Held", centre, 40.0f / MM_PER_INCH + 6.0f));  // a marker's range
+    b.gs.mission = mission;
+    b.gs.result_rule = ResultRule::Mission;
+    for (Unit& u : b.gs.units) {
+        u.points = u.side == Side::A ? 80 : 55;
+        u.starting_wounds = 0;
+        for (const Model& m : u.models) u.starting_wounds += m.characteristics.wounds;
+    }
+    SCOPED_TRACE("side B's turn");
+    drive(b.gs, [](const GameState& g) { return g.flow.battle_round == 1 && g.flow.turn_in_round == 1; });
+    unit_of(b.gs, b.legion).models.resize(1);  // below half-strength: a Battle-shock test in its next Command phase
+    SCOPED_TRACE("side A's Battle-shock test");
+    drive(b.gs, [](const GameState& g) { return g.flow.battle_round == 2 && deciding<decision::RollDice>(g, Side::A); });
+    ASSERT_EQ(std::get<decision::RollDice>(b.gs.pending->kind).roll, RollKind::BattleShock);
+    EXPECT_EQ(unit_of(b.gs, b.legion).controlled_objectives, std::vector<std::uint32_t>{0});
+    (void)paced(b.gs, action::RollDice{RollKind::BattleShock, b.legion}, {1, 1});
+    EXPECT_TRUE(unit_of(b.gs, b.legion).battle_shocked);
+    SCOPED_TRACE("the end of the Command phase");
+    drive(b.gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 &&
+               (deciding<decision::ChooseRuleOption>(g, Side::A) || phase_of(g.flow.stage) == Phase::Movement);
+    });
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(b.gs, Side::A));
+    EXPECT_EQ(std::get<decision::ChooseRuleOption>(b.gs.pending->kind).options, 1u);
+    EXPECT_FALSE(b.gs.mission->objectives[0].controller.has_value());  // this phase's check: neither player
+    EXPECT_TRUE(unit_of(b.gs, b.legion).controlling_objectives.empty());
+    (void)paced(b.gs, action::ChooseRuleOption{0});
+    EXPECT_EQ(b.gs.mission->objectives[0].secured_by, std::optional<Side>(Side::A));
+    // Once the phase has ended, the unit was controlling nothing at its end.
+    drive(b.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Movement; });
+    EXPECT_TRUE(unit_of(b.gs, b.legion).controlled_objectives.empty());
+}
+
 // ---- CN1: S against T ----
 
 TEST(D187_Conditions, AnAttacksStrengthLessThanTheTargetsToughness) {
@@ -573,6 +669,7 @@ TEST(D187_State, EveryNewFieldRoundTrips) {
     Unit& u = unit_of(b.gs, b.legion);
     u.psychic_levels = 2;
     u.controlled_objectives = {0, 2};
+    u.controlling_objectives = {1};
     u.ranged_attacks.before = true;
     u.turn_flags.made_normal_move = true;
     u.phase_flags.destroyed_model = true;

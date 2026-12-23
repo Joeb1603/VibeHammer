@@ -5061,6 +5061,7 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     r.reads_destroyed_model = reads_event(j, "destroyed_model");
     r.keeps_hidden = has_key(j, "keep_hidden");
     r.reads_controlled = has_key(j, "controlled");
+    r.reads_hidden = has_key(j, "hidden");
     r.doctrines = reads_doctrines(j);  // M173 (D-180)
     // M167 (D-173): a rule not in play: it acts only in an army of another faction (D-163 section 4), so its record has
     // no effects, only the army faction it needs. M171 (D-178): or Crucible content ("crucible": true), out in every

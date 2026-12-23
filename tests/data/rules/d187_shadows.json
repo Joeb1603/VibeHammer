@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d187-test-0020",
+    "hash": "fnv1a64:d187000000000020"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "LEGIONARIES"
+      ],
+      "hidden": true
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "LEGIONARIES"
+      ],
+      "hidden": true
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

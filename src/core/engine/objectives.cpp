@@ -26,23 +26,35 @@ void update_objective_control(GameState& state, bool end_of_phase, Events& event
     }
     // M174 (D-187, OB1): "that your unit was controlling at the end of the previous phase": at the end of each phase,
     // the objectives each unit is controlling (its player controls it, the unit within range of it: own decision),
-    // recorded only for a record that reads it.
+    // recorded only for a record that reads it, and read once this phase's end step is left (publish_controlled_objectives).
     if (end_of_phase && any_record(state, &RuleRecord::reads_controlled)) {
         for (Unit& u : state.units) {
-            u.controlled_objectives.clear();
+            u.controlling_objectives.clear();
             for (std::uint32_t i = 0; i < state.mission->objectives.size(); ++i) {
                 const ObjectiveArea& area = state.mission->objectives[i];
                 if (area.controller != u.side) continue;
                 if (std::any_of(u.models.begin(), u.models.end(),
                                 [&area](const Model& m) { return model_within_objective(m, area); })) {
-                    u.controlled_objectives.push_back(i);
+                    u.controlling_objectives.push_back(i);
                 }
             }
         }
         // A unit not on the battlefield controls nothing (14.02): none kept from before it left.
-        for (Unit& u : state.reserves) u.controlled_objectives.clear();
-        for (EmbarkedUnit& e : state.embarked) e.unit.controlled_objectives.clear();
+        for (Unit& u : state.reserves) u.controlling_objectives.clear();
+        for (EmbarkedUnit& e : state.embarked) e.unit.controlling_objectives.clear();
     }
+}
+
+void publish_controlled_objectives(GameState& state) {
+    // M174 (D-187, OB1; Codex on PR 141): the end step's rules read the previous phase's; from here on, this phase's.
+    if (!any_record(state, &RuleRecord::reads_controlled)) return;
+    const auto publish = [](Unit& u) {
+        u.controlled_objectives = std::move(u.controlling_objectives);
+        u.controlling_objectives.clear();
+    };
+    for (Unit& u : state.units) publish(u);
+    for (Unit& u : state.reserves) publish(u);
+    for (EmbarkedUnit& e : state.embarked) publish(e.unit);
 }
 
 void secure_objectives(GameState& state, Phase phase, Events& events) {

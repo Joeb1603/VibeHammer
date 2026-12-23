@@ -105,7 +105,10 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
         // M174 (D-187, HD1): "Those attacks do not prevent your unit from being hidden": the record before them, kept
         // only with a record that keeps a unit hidden (a keep_hidden step).
         if (any_record(state, &RuleRecord::keeps_hidden)) u.ranged_attacks.before = u.ranged_attacks.this_turn;
-        u.ranged_attacks.this_turn = true;
+        // Codex on PR 141: 13.09: selecting the unit is not making a ranged attack. With a record that reads "hidden"
+        // ("when a friendly hidden PHOBOS unit is selected to attack"), the attacks are recorded as they start
+        // (note_ranged_attacks), once the rules triggered as the unit is selected to shoot are resolved.
+        if (!any_record(state, &RuleRecord::reads_hidden)) u.ranged_attacks.this_turn = true;
     }
     // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: not eligible to start an action until the end of the phase
     // (recorded only in a game with actions, so every other state is as before).
@@ -130,7 +133,13 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
         if (fire_targeted(state, a.unit, selections, events) || aimed || fired) return;  // M159 (D-165)
         state.flow.deferred_shooting.reset();
     }
+    note_ranged_attacks(state, a.unit);  // M174 (D-187; Codex on PR 141)
     start_attacks(state, a.unit, context, std::move(selections), events, a.type);  // 04.03; apply_action advances
+}
+
+void note_ranged_attacks(GameState& state, UnitId unit) {
+    if (state.terrain.empty() || !any_record(state, &RuleRecord::reads_hidden)) return;
+    if (Unit* u = state.find_unit(unit)) u->ranged_attacks.this_turn = true;  // D-088: 13.09 reads it
 }
 
 ValidationResult validate_details(const GameState&, Side, const action::EndShootStep&) {

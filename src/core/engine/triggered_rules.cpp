@@ -1108,6 +1108,7 @@ void resume_shooting(GameState& state, Events& events) {
     }
     // The models destroyed meanwhile (a Dark Pact's mortal wounds) make no attacks.
     std::erase_if(d.selections, [u](const WeaponSelection& s) { return find_model(*u, s.attacker) == nullptr; });
+    if (d.context.type == AttackType::Shooting) note_ranged_attacks(state, d.unit);  // M174 (D-187; Codex on PR 141)
     start_attacks(state, d.unit, d.context, std::move(d.selections), events, d.type);  // 04.03
 }
 
