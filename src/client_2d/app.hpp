@@ -345,8 +345,14 @@ public:
     void set_auto_scale(float scale) { auto_scale_ = scale; }
     float ui_scale() const { return std::clamp(auto_scale_ * settings_.ui_scale, 0.75f, 3.0f); }
     // Look A (D-190): the left column's width (the mission, the army, the log) and the action panel's on the right.
-    float panel_width() const { return kPanelWidth * ui_scale(); }
-    float right_width() const { return kRightWidth * ui_scale(); }
+    // D-190: the two columns at the UI scale, narrowed together so they never take more than 55% of the window: the
+    // board keeps the rest at any scale and window width (Codex's review of PR 143).
+    float panel_width() const { return kPanelWidth * column_scale(); }
+    float right_width() const { return kRightWidth * column_scale(); }
+    float column_scale() const {
+        const float most = 0.55f * static_cast<float>(GetScreenWidth()) / (kPanelWidth + kRightWidth);
+        return std::min(ui_scale(), most);
+    }
 
     void apply_scale();
 

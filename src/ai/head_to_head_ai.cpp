@@ -1,9 +1,12 @@
 #include "head_to_head_ai.hpp"
 
 #include <algorithm>
+#include <optional>
+#include <vector>
 
 #include "analysis/odds.hpp"
 #include "core/state/queries.hpp"
+#include "normal/value.hpp"
 
 namespace wh40k::ai {
 
@@ -38,6 +41,36 @@ client::Exchange exchange(const analysis::Volley& volley, analysis::OddsCache& c
     return e;
 }
 
+// The context of `shooter`'s shots at `target` as they stand (the bot's own next_turn_shot reading, 10.04, 10.06):
+// engaged with each other, only Close-quarters Shooting; the shooter engaged with another unit, Close-quarters
+// Shooting at it only for a MONSTER or VEHICLE, none otherwise; the target engaged elsewhere, marked so.
+std::optional<analysis::ShotContext> shot_context(const core::GameState& state, const core::Unit& shooter,
+                                                  const core::Unit& target, float gap_mm) {
+    analysis::ShotContext ctx;
+    const std::vector<core::UnitId> mine = core::engaged_enemy_units(state, shooter);
+    if (std::find(mine.begin(), mine.end(), target.id) != mine.end()) {
+        ctx.type = core::ShootingType::CloseQuarters;
+        return ctx;
+    }
+    ctx.target_engaged = !core::engaged_enemy_units(state, target).empty();
+    if (!mine.empty()) {
+        if (!normal::monster_or_vehicle(shooter)) return std::nullopt;
+        ctx.type = core::ShootingType::CloseQuarters;
+        ctx.elsewhere = true;
+        ctx.gap_mm = gap_mm;
+        return ctx;
+    }
+    ctx.heavy = true;
+    ctx.gap_mm = gap_mm;
+    return ctx;
+}
+
+analysis::Volley ranged(analysis::OddsCache& cache, const core::GameState& state, const core::Unit& shooter,
+                        const core::Unit& target, float gap_mm) {
+    const std::optional<analysis::ShotContext> ctx = shot_context(state, shooter, target, gap_mm);
+    return ctx ? analysis::unit_ranged_volley(cache, shooter, target, *ctx) : analysis::Volley{};
+}
+
 // The share of `unit`'s attacks left once it has lost `losses` (its models destroyed, expected).
 double survivors(const core::Unit& unit, const client::Exchange& losses) {
     const double n = static_cast<double>(unit.models.size());
@@ -57,11 +90,8 @@ std::optional<client::HeadToHead> head_to_head(const core::GameState& state, cor
     h.yours = yours;
     h.theirs = theirs;
     h.distance_mm = core::unit_distance(*a, *b).value_or(0.0f);
-    analysis::ShotContext shot;
-    shot.heavy = true;
-    shot.gap_mm = h.distance_mm;
-    h.you_shoot = exchange(analysis::unit_ranged_volley(cache, *a, *b, shot), cache, *b, points);
-    h.they_shoot = exchange(analysis::unit_ranged_volley(cache, *b, *a, shot), cache, *a, points);
+    h.you_shoot = exchange(ranged(cache, state, *a, *b, h.distance_mm), cache, *b, points);
+    h.they_shoot = exchange(ranged(cache, state, *b, *a, h.distance_mm), cache, *a, points);
     const analysis::Volley a_melee = analysis::unit_melee_volley(cache, *a, *b);
     const analysis::Volley b_melee = analysis::unit_melee_volley(cache, *b, *a);
     h.you_charge = exchange(a_melee, cache, *b, points);

@@ -79,3 +79,20 @@ TEST(D190_HeadToHead, NoneForOneSideOrAMissingUnitAndTheStateUnchanged) {
     (void)ai::head_to_head(gs, gs.units[0].id, gs.units[1].id);
     EXPECT_EQ(gs, before);
 }
+
+// Codex's review of PR 143: engaged with each other, each side's shooting is Close-quarters Shooting only (10.06), as
+// the bot's own reading; a unit with no such weapon has none.
+TEST(D190_HeadToHead, EngagedUnitsShootOnlyAtCloseQuarters_1006) {
+    const GameState gs = v1_with_gap(1.0f);
+    ASSERT_FALSE(engaged_enemy_units(gs, gs.units[0]).empty());
+    const std::optional<client::HeadToHead> h = ai::head_to_head(gs, gs.units[0].id, gs.units[1].id);
+    ASSERT_TRUE(h.has_value());
+    analysis::OddsCache cache;
+    analysis::ShotContext cq;
+    cq.type = ShootingType::CloseQuarters;
+    const analysis::Volley mine = analysis::unit_ranged_volley(cache, gs.units[0], gs.units[1], cq);
+    const analysis::Volley theirs = analysis::unit_ranged_volley(cache, gs.units[1], gs.units[0], cq);
+    EXPECT_EQ(h->you_shoot.possible, !mine.empty());
+    EXPECT_EQ(h->they_shoot.possible, !theirs.empty());
+    if (theirs.empty()) EXPECT_EQ(h->they_shoot.models_destroyed, 0.0);
+}
