@@ -318,6 +318,14 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
     return m;
 }
 
+// D-185: whether the batch's critical hits / wounds change anything (no batch: say so, as before). Only then is a 6
+// gold and counted as critical on the card.
+bool batch_criticals_matter(const AttackContext& c, core::RollKind kind) {
+    const core::AttackBatch* batch = current_batch(c);
+    if (batch == nullptr) return true;
+    return kind == core::RollKind::Hit ? critical_hits_matter(batch->profile) : critical_wounds_matter(batch->profile);
+}
+
 // What the batch's hit rolls need (05.01).
 std::string hit_need(const AttackContext& c) {
     const core::AttackBatch* batch = current_batch(c);
@@ -491,10 +499,11 @@ DiceCard hit_card(const core::GameState& state, const AttackContext& c, const co
     card.matchup = attack_matchup(state, c, core::RollKind::Hit);  // D-181 (item 12)
     int hits = 0;
     int criticals = 0;
+    const bool matter = batch_criticals_matter(c, core::RollKind::Hit);  // D-185
     for (const core::HitRoll& r : rolls.rolls) {
         DieFace d;
         d.value = r.unmodified.value_or(0);
-        d.critical = r.outcome == core::HitOutcome::CriticalHit;
+        d.critical = matter && r.outcome == core::HitOutcome::CriticalHit;
         d.pass = r.outcome != core::HitOutcome::Fail;
         hits += d.pass ? 1 : 0;
         criticals += d.critical ? 1 : 0;
@@ -520,10 +529,11 @@ DiceCard wound_card(const core::GameState& state, const AttackContext& c, const 
     card.matchup = attack_matchup(state, c, core::RollKind::Wound);  // D-181 (item 12)
     int wounds = 0;
     int criticals = 0;
+    const bool matter = batch_criticals_matter(c, core::RollKind::Wound);  // D-185
     for (const core::WoundRoll& r : rolls.rolls) {
         DieFace d;
         d.value = r.unmodified;
-        d.critical = r.outcome == core::WoundOutcome::CriticalWound;
+        d.critical = matter && r.outcome == core::WoundOutcome::CriticalWound;
         d.pass = r.outcome != core::WoundOutcome::Fail;
         wounds += d.pass ? 1 : 0;
         criticals += d.critical ? 1 : 0;
@@ -551,11 +561,12 @@ DiceCard reroll_card(const core::GameState& state, const AttackContext& c, const
     if (c.attacker) card.roller = side_of(state, *c.attacker, core::Side::A);
     // No roll identity (D-096): the card shows only the re-rolled dice, so the window after it can't use it; the window's
     // pop-up shows the batch's dice (window_card).
-    card.need = "Need " + std::to_string(e.rolls.required) +
-                "+ to wound ([TWIN-LINKED]: each die re-rolled once, before modifiers); an unmodified 6 is a critical "
-                "wound";
-    const auto outcome = [](const core::WoundRoll& r) -> std::string {
-        if (r.outcome == core::WoundOutcome::CriticalWound) return "critical wound";
+    const bool matter = batch_criticals_matter(c, core::RollKind::Wound);  // D-185
+    card.need = "Need " + std::to_string(e.rolls.required) + "+ to wound ([TWIN-LINKED]: each die re-rolled once, before "
+                "modifiers)";
+    if (matter) card.need += "; an unmodified 6 is a critical wound";
+    const auto outcome = [matter](const core::WoundRoll& r) -> std::string {
+        if (matter && r.outcome == core::WoundOutcome::CriticalWound) return "critical wound";
         return r.outcome == core::WoundOutcome::Wound ? "wounds" : "fails";
     };
     std::string before;
@@ -563,7 +574,7 @@ DiceCard reroll_card(const core::GameState& state, const AttackContext& c, const
     for (const core::WoundReroll& r : e.rerolls) {
         DieFace d;
         d.value = r.after.unmodified;
-        d.critical = r.after.outcome == core::WoundOutcome::CriticalWound;
+        d.critical = matter && r.after.outcome == core::WoundOutcome::CriticalWound;
         d.pass = r.after.outcome != core::WoundOutcome::Fail;
         card.dice.push_back(d);
         // D-181 (item 13): the re-rolled dice on their own, no die indices.
@@ -576,7 +587,7 @@ DiceCard reroll_card(const core::GameState& state, const AttackContext& c, const
     card.notes.push_back(EffectLine{"Re-rolling " + before, EffectKind::Info});
     card.result = "Re-rolled " + plural(static_cast<int>(e.rerolls.size()), "die", "dice") + ": " + after + ". Now " +
                   plural(e.rolls.wounds(), "wound", "wounds");
-    if (e.rolls.critical_wounds() > 0) card.result += " (" + std::to_string(e.rolls.critical_wounds()) + " critical)";
+    if (matter && e.rolls.critical_wounds() > 0) card.result += " (" + std::to_string(e.rolls.critical_wounds()) + " critical)";
     card.result += " from " + plural(static_cast<int>(e.rolls.rolls.size()), "wound roll", "wound rolls");
     return card;
 }

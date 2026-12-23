@@ -267,7 +267,9 @@ public:
     // Loads <data_root>/data/factions.json and the factions' stock armies. Side A starts on the first faction's stock
     // army and side B on the second's (Chaos Space Marines and Tyranids). Throws core::DataError if they can't be
     // loaded or there are fewer than two factions.
-    explicit ArmyBuilder(std::filesystem::path data_root);
+    // D-185 (item 1): with `stock_rosters` (the game's builder) the starting stock lists keep their rosters; without
+    // (the default, D-142's start) they are format 1 until "Muster as a roster".
+    explicit ArmyBuilder(std::filesystem::path data_root, bool stock_rosters = false);
 
     // ---- The settings (AppSettings::custom_battle) ----
     // An army missing from them, unreadable or of an unknown faction keeps the side's stock army.
@@ -539,6 +541,8 @@ private:
                                                            std::size_t unit) const;
     [[nodiscard]] AddUnitView add_view(core::Side side, const std::string& unit_file, const std::string& name) const;
     void sync_pack_disposition(core::Side side);  // the pack's disposition follows a roster that records one
+    // D-185: the other way round: a roster records the pack's disposition for its side (a pack choice, not an edit).
+    void adopt_pack_disposition(core::Side side);
 
     core::ArmyList& list_mut(core::Side side) { return armies_[core::side_index(side)]; }
     [[nodiscard]] const core::Faction* faction_of(const std::string& id) const;
@@ -552,6 +556,7 @@ private:
     void touched(core::Side side);
 
     std::filesystem::path data_root_;
+    bool stock_rosters_ = false;  // D-185 (item 1)
     std::optional<nlohmann::json> mission_;  // D-084 (M86)
     std::optional<nlohmann::json> terrain_;  // D-087 (M88)
     std::optional<core::MissionMatrix> matrix_;          // M133 (D-135): data/missions/matrix.json, when readable

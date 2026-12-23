@@ -90,6 +90,8 @@ void App::draw_ui() {
     draw_sidebar();
     ImGui::End();
     if (has_view()) draw_datasheets();  // D-034
+    if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
+    if (controls_open_) draw_controls_window();       // D-185 (item 9)
     if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
     if (has_view() && !notice_open_) draw_decision_cards();  // M153 (D-155)
     // D-181 (item 4): the roll box goes beside the board.
@@ -354,6 +356,14 @@ void App::draw_phase_bar() {
     ImGui::TextDisabled("CP: Side A %d, Side B %d", s.command_points[0], s.command_points[1]);
 }
 
+void App::draw_log_window() {
+    const float em = ImGui::GetFontSize();
+    ImGui::SetNextWindowSize(ImVec2(em * 42.0f, em * 26.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(em * 20.0f, em * 10.0f), ImVec2(FLT_MAX, FLT_MAX));
+    if (ImGui::Begin("Log", &log_window_)) draw_logs();
+    ImGui::End();
+}
+
 void App::draw_sidebar() {
     draw_toolbar();
     if (!has_view()) {
@@ -378,11 +388,20 @@ void App::draw_sidebar() {
         if (ImGui::CollapsingHeader("Stratagems")) draw_stratagem_list();
     }
     ImGui::SeparatorText("Log");
-    const float files_h = files_open_ ? frame * 6.0f : frame;
-    const float log_h = std::max(frame * 4.0f, ImGui::GetContentRegionAvail().y - files_h);
-    ImGui::BeginChild("##log", ImVec2(0.0f, log_h));
-    draw_logs();
-    ImGui::EndChild();
+    // D-185 (the playability review's item 3): the log can be read in a window of its own, moved and resized.
+    if (log_window_) {
+        ImGui::TextDisabled("The log is in its own window.");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Back here")) log_window_ = false;
+    } else {
+        if (ImGui::SmallButton("Open in a window")) log_window_ = true;
+        ImGui::SetItemTooltip("Read the log in a window you can move and resize.");
+        const float files_h = files_open_ ? frame * 6.0f : frame;
+        const float log_h = std::max(frame * 8.0f, ImGui::GetContentRegionAvail().y - files_h);
+        ImGui::BeginChild("##log", ImVec2(0.0f, log_h));
+        draw_logs();
+        ImGui::EndChild();
+    }
     draw_files();
 }
 
@@ -479,24 +498,69 @@ void App::draw_toolbar() {
     ImGui::SetItemTooltip("Back to the start screen. Asks first if you have played since the game was last saved.");
     ImGui::SameLine();
     if (ImGui::Button("New game")) leave_game(Leave::NewGame);
-    ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 8.0f);
-    ImGui::InputScalar("seed", ImGuiDataType_U64, &settings_.seed);
-    ImGui::SameLine();
-    ImGui::Checkbox("Fixed seed", &settings_.fixed_seed);  // D-038
-    ImGui::SetItemTooltip("Off: each new game gets a random seed. On: new games use the seed in the box.");
+    // D-185 (the playability review's items 2, 9 and 13): one row that fits the sidebar: Undo and Save beside the game
+    // buttons, with their keys, and the controls; the seed moved to the Game section.
     const bool playing = mode_ == Mode::Play && session_.has_value();
     if (playing) {
         ImGui::SameLine();
-        const bool vs_bot = bot_sides_[0] || bot_sides_[1];
-        ImGui::BeginDisabled(!session_->can_undo() || (vs_bot && !undo_groups_.has_human_group(*session_)));
+        ImGui::BeginDisabled(!can_undo_now());
         if (ImGui::Button("Undo")) undo_last();  // D-039: the last input, with what followed it (D-054)
-        ImGui::SetItemTooltip("Undo your last action (a whole drag or button), and anything done "
-                              "automatically after it.");
+        ImGui::SetItemTooltip("Undo your last action (a whole drag or button), and anything done automatically after "
+                              "it (Ctrl+Z).");
         ImGui::EndDisabled();
-        ImGui::TextDisabled("This game's seed: %llu", static_cast<unsigned long long>(session_->seed()));
+        ImGui::SameLine();
+        if (ImGui::Button("Save")) save_game();
+        ImGui::SetItemTooltip("Save this game (Ctrl+S). Files has more.");
     }
+    ImGui::SameLine();
+    if (ImGui::Button("?")) controls_open_ = !controls_open_;
+    ImGui::SetItemTooltip("Controls: the mouse and the keys (F1).");
     if (!status_.empty()) ImGui::TextWrapped("%s", status_.c_str());
+}
+
+bool App::can_undo_now() const {
+    if (mode_ != Mode::Play || !session_.has_value()) return false;
+    const bool vs_bot = bot_sides_[0] || bot_sides_[1];
+    return session_->can_undo() && (!vs_bot || undo_groups_.has_human_group(*session_));
+}
+
+void App::draw_controls_window() {
+    const float em = ImGui::GetFontSize();
+    ImGui::SetNextWindowSize(ImVec2(em * 30.0f, 0.0f), ImGuiCond_FirstUseEver);
+    if (!ImGui::Begin("Controls", &controls_open_, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::End();
+        return;
+    }
+    constexpr std::pair<const char*, const char*> kRows[] = {
+        {"Left-click a unit", "act with it: its menu of what it can do now"},
+        {"Left-drag a model", "move its unit (the whole unit moves with it)"},
+        {"Shift + left-drag", "move one model on its own"},
+        {"Left-drag on the board", "measure a distance"},
+        {"Right-click a unit", "its datasheet"},
+        {"Right-drag", "pan the board"},
+        {"Mouse wheel", "zoom"},
+        {"Q / E", "turn a dragged oval base 15 degrees (Shift + wheel: 5)"},
+        {"Enter or Space", "press the action bar's first button; roll or continue a dice card"},
+        {"Esc", "cancel the selection or the drag"},
+        {"Ctrl+Z", "undo your last action"},
+        {"Ctrl+S", "save the game"},
+        {"L", "the log in a window of its own"},
+        {"F", "fit the board to the window"},
+        {"P / N / + / -", "against the bot: pause, one step, faster, slower"},
+        {"Left / Right, Home / End", "in a replay: step back and forward, first and last"},
+        {"F1", "this window"},
+    };
+    if (ImGui::BeginTable("controls", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit)) {
+        for (const auto& [keys, what] : kRows) {
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextUnformatted(keys);
+            ImGui::TableSetColumnIndex(1);
+            ImGui::TextUnformatted(what);
+        }
+        ImGui::EndTable();
+    }
+    ImGui::End();
 }
 
 void App::draw_game_info() {
@@ -702,9 +766,16 @@ void App::draw_view_controls() {
                      static_cast<int>(kMaxUiScale * 100.0f), "%d%%");
     scale_slider_active_ = ImGui::IsItemActive();
     if (ImGui::IsItemDeactivatedAfterEdit()) settings_.ui_scale = static_cast<float>(scale_percent_) / 100.0f;
-    ImGui::TextDisabled("click a unit to act, left-drag: move, right-click: datasheet, right-drag: pan, wheel: zoom, Esc: cancel");
-    // D-074 part 3: the turn keys.
-    ImGui::TextDisabled("while dragging an oval base: Q / E turn it 15\u00b0, Shift+wheel 5\u00b0 (03.01)");
+    // D-185 (item 9): the controls are in their own window (? or F1).
+    if (ImGui::SmallButton("Controls")) controls_open_ = true;
+    // D-185 (items 2 and 13): the seed, moved from the top of the sidebar.
+    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 8.0f);
+    ImGui::InputScalar("Seed of a new game", ImGuiDataType_U64, &settings_.seed);
+    ImGui::Checkbox("Fixed seed", &settings_.fixed_seed);  // D-038
+    ImGui::SetItemTooltip("Off: each new game gets a random seed. On: new games use the seed in the box.");
+    if (mode_ == Mode::Play && session_) {
+        ImGui::TextDisabled("This game's seed: %llu", static_cast<unsigned long long>(session_->seed()));
+    }
 }
 
 void App::overlay_toggle(RingKind kind, bool* value) {

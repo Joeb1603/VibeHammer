@@ -192,7 +192,8 @@ TEST(M61_ClientText, TheReRollIsLoggedAndHasItsDiceCard) {
     ASSERT_EQ(c.notes.size(), 1u);
     // D-181 (item 13): no die indices (they read as values); the re-rolled die on its own, before and after.
     EXPECT_EQ(c.notes[0].text, "Re-rolling a 1");
-    EXPECT_EQ(c.result, "Re-rolled 1 die: a 1 became a 5 (wounds). Now 3 wounds (1 critical) from 3 wound rolls");
+    // D-185: a critical wound changes nothing for this rifle, so it is not counted.
+    EXPECT_EQ(c.result, "Re-rolled 1 die: a 1 became a 5 (wounds). Now 3 wounds from 3 wound rolls");
     ASSERT_EQ(c.rerolled_from.size(), 1u);
     EXPECT_EQ(c.rerolled_from[0].value, 1);
     // The wound card says the dice may be re-rolled.

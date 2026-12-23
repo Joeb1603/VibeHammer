@@ -131,8 +131,8 @@ void StartScreen::draw_play(AppSettings& s, const StartContext& ctx, StartReques
     ImGui::Spacing();
     // M75 (D-082): the army builder.
     if (big_button("Custom battle...")) out.kind = StartRequest::Kind::CustomBattle;
-    ImGui::SetItemTooltip("Build both armies (Chaos Space Marines and Tyranids, up to 1000 points each), then play "
-                          "them hotseat, against the bot or bot vs bot.");
+    ImGui::SetItemTooltip("Build both armies from any faction (or import a New Recruit or BattleScribe roster), pick "
+                          "the battle size and the mission, then play them hotseat, against the bot or bot vs bot.");
 
     ImGui::SeparatorText("Resume or watch");
     ImGui::BeginDisabled(!ctx.save_exists);
@@ -170,6 +170,10 @@ void StartScreen::draw_options(AppSettings& s, const StartContext& /*ctx*/) {
         }
         ImGui::EndCombo();
     }
+    // D-185 (the playability review's item 1): on by default, as the army builder's box.
+    ImGui::Checkbox("Army rules", &s.army_rules);
+    ImGui::SetItemTooltip("Play the scenario's armies with their army rules: detachment rules, stratagems and datasheet "
+                          "abilities. A scenario whose armies aren't stock army lists plays without them.");
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Seed:");
     ImGui::SameLine();

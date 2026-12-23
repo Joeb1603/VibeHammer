@@ -168,6 +168,13 @@ void App::draw_tooltip(const HoveredModel& h) {
         ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "Can't shoot: %s", plain_text(*cant).c_str());
         ImGui::PopTextWrapPos();
     }
+    if (board_.idle_fighter(h.unit->id)) {  // D-185: a unit that can be selected to fight but has nothing to attack
+        if (const std::optional<std::string> idle = idle_fighter_reason(state(), h.unit->id)) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
+            ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "%s", idle->c_str());
+            ImGui::PopTextWrapPos();
+        }
+    }
     ImGui::TextDisabled("Right-click: datasheet");
     ImGui::EndTooltip();
 }

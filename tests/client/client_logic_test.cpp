@@ -1011,7 +1011,8 @@ TEST(M20_DiceCards, AShootingAttackGivesHitThenWoundThenSaveCards) {
         const HitRoll& h = hits[0].rolls.rolls[i];
         EXPECT_EQ(cards[0].dice[i].value, h.unmodified.value_or(0));
         EXPECT_EQ(cards[0].dice[i].pass, h.outcome != HitOutcome::Fail);
-        EXPECT_EQ(cards[0].dice[i].critical, h.outcome == HitOutcome::CriticalHit);
+        // D-185: a critical hit changes nothing for this weapon, so no die is marked critical.
+        EXPECT_FALSE(cards[0].dice[i].critical);
     }
     const auto wounds = events_of<event::WoundRollsMade>(events);
     ASSERT_FALSE(wounds.empty());

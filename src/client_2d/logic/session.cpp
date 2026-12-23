@@ -6,6 +6,7 @@
 #include <utility>
 #include <variant>
 
+#include "action_text.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/text_file.hpp"
 #include "core/serialization/engine_json.hpp"
@@ -262,6 +263,7 @@ core::ValidationResult GameSession::submit(const core::GameAction& action) {
 core::ValidationResult GameSession::submit_one(const core::GameAction& action) {
     const core::Side side = deciding_side();
     const std::size_t before = match_.events().size();
+    std::string heading = step_heading(match_.state(), side, action);  // D-185: before the action changes the state
     core::ValidationResult v;
     try {
         v = match_.submit(side, action);
@@ -277,6 +279,7 @@ core::ValidationResult GameSession::submit_one(const core::GameAction& action) {
         entry.label += " (" + std::string(core::roll_kind_name(r->roll)) + ")";  // D-095: which roll
     }
     entry.events.assign(match_.events().begin() + static_cast<std::ptrdiff_t>(before), match_.events().end());
+    entry.heading = std::move(heading);
     log_.push_back(std::move(entry));
     note_checkpoint();  // D-184
     return v;

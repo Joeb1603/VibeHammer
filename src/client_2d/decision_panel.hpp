@@ -37,6 +37,9 @@ public:
     // (D-029), units are picked on the board: the panel shows the hint, the step buttons and, after
     // "Custom..." on a target, the custom-shot editor (D-031) instead of a button per unit.
     // Returns the actions the player chose, to submit in order (the end-phase button can be several).
+    // D-185 (item 9): whether Enter or Space presses the bar's main button this frame (off while another window answers
+    // them).
+    void set_keys(bool on) noexcept { keys_ = on; }
     std::vector<core::GameAction> draw(const GameSession& session, std::optional<core::ModelId> selected_model,
                                        BoardInteraction* board = nullptr);
     // Forget the editors: call when the session is replaced (new game, load) or rebuilt (undo), so the next
@@ -87,6 +90,7 @@ public:
                               const std::vector<core::SetUpProblem>& problems);
 
 private:
+    bool keys_ = true;  // D-185 (item 9)
     std::function<std::string(std::string_view)> hover_;  // D-181 section 10
     int deploy_ranks_ = 1;  // D-181 (item 2): the ranks the last Ranks request asked for
     std::optional<core::GameAction> draw_shot_editor(const GameSession& session, const core::action::Shoot& tmpl,

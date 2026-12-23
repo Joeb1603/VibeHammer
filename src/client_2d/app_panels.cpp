@@ -59,9 +59,11 @@ void App::draw_watch_bar() {
 }
 
 void App::bot_reason_text(const char* prefix, const std::string& reason) {
-    const std::string text = std::string(prefix) + ai::short_reason(reason);
+    // D-185: the bot's reasons without their codes ("D-081 (M77): ..."), its units named as on the board.
+    const std::string words = plain_text(reason);
+    const std::string text = std::string(prefix) + ai::short_reason(words);
     ImGui::TextWrapped("%s", text.c_str());
-    bar_tooltip(reason.c_str());  // M48: after a longer rest, below the bar
+    bar_tooltip(words.c_str());  // M48: after a longer rest, below the bar
 }
 
 void App::draw_bot_thinking() {
@@ -120,6 +122,8 @@ void App::draw_decision() {
     }
     // D-039: "Undo last step" in a move, while the last input moved this unit's models.
     panel_.set_undo_step_available(undo_groups_.last_group_is_move_step(*session_));
+    // D-185 (item 9): Enter and Space press the bar's main button, unless a card, notice or question answers them.
+    panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !leaving_);
     const std::vector<core::GameAction> actions = panel_.draw(*session_, selected_model_, &board_);
     if (panel_.take_undo_step_request()) {
         undo_last();
@@ -366,29 +370,37 @@ void App::refresh_log_cache() {
     if (log_key_ == key) return;
     log_key_ = key;
     log_lines_.clear();
-    auto add_entry = [&](const std::string& label, bool first, const std::vector<core::GameEvent>& events) {
-        if (!first) log_lines_.push_back(LogLine{"-- " + label, true, false});
-        for (const auto& e : events) log_lines_.push_back(LogLine{format_event(e), false, is_roll_event(e)});
+    // D-185 (the playability review's item 3): the log in the player's words: each step headed by its side and its
+    // action as the button read, and each event without its rule code, with units and models named as on the board
+    // (the frame's PlayerNames scope).
+    const auto heading = [](const std::string& words, const std::string& label) {
+        return "-- " + (words.empty() ? label : words);
+    };
+    const auto event_line = [](const core::GameEvent& e) {
+        return LogLine{plain_text(format_event(e)), false, is_roll_event(e)};
+    };
+    auto add_entry = [&](const std::string& label, const std::string& words, bool first,
+                         const std::vector<core::GameEvent>& events) {
+        if (!first) log_lines_.push_back(LogLine{heading(words, label), true, false});
+        for (const auto& e : events) log_lines_.push_back(event_line(e));
     };
     if (mode_ == Mode::Play) {
         const std::size_t chars = log_line_chars();
         for (std::size_t i = 0; i < count; ++i) {
-            log_lines_.push_back(LogLine{"-- " + session_->log()[i].label, true, false});
+            log_lines_.push_back(LogLine{heading(session_->log()[i].heading, session_->log()[i].label), true, false});
             // M45: the bot's note for this action (a move's placements and commit share its start's note).
             if (const ai::BotLogNote* note = bot_log_.at(i)) {
                 bool first = true;
-                for (std::string& part : ai::wrap_words(note->line, chars)) {
+                for (std::string& part : ai::wrap_words(plain_text(note->line), chars)) {
                     log_lines_.push_back(LogLine{(first ? "" : "    ") + part, false, false, note});
                     first = false;
                 }
             }
-            for (const auto& e : session_->log()[i].events) {
-                log_lines_.push_back(LogLine{format_event(e), false, is_roll_event(e)});
-            }
+            for (const auto& e : session_->log()[i].events) log_lines_.push_back(event_line(e));
         }
     } else {
         for (std::size_t f = 0; f <= frame_; ++f) {
-            add_entry(timeline_.frame(f).label, f == 0, timeline_.frame(f).events);
+            add_entry(timeline_.frame(f).label, timeline_.frame(f).heading, f == 0, timeline_.frame(f).events);
         }
     }
     dice_lines_.clear();
@@ -421,7 +433,7 @@ void App::draw_bot_log_line(const LogLine& line) {
     ImGui::TextColored(to_imvec(side_color(note.side)), "%s", line.text.c_str());
     if (ImGui::BeginItemTooltip()) {
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-        ImGui::TextUnformatted(note.reason.c_str());
+        ImGui::TextUnformatted(plain_text(note.reason).c_str());  // D-185: no codes
         if (note.entries.size() > 1) ImGui::TextDisabled("%zu actions of one plan.", note.entries.size());
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();

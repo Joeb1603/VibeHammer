@@ -78,9 +78,11 @@ TEST(M139_Builder, AMissionPackBattlesDispositionIsTheRosters) {
     ASSERT_EQ(b.use_mission_pack(), std::nullopt);
     ASSERT_EQ(b.load(Side::A, "data/armies/chaos_space_marines_incursion.json"), std::nullopt);
     EXPECT_TRUE(b.problems(Side::A).empty());  // Take and Hold, as recorded
+    // D-185: picking the pack's disposition records it in the roster, so the two never disagree; a roster file with
+    // another disposition still has D-141's problem (core's check, tests/m139_muster_test.cpp).
     ASSERT_EQ(b.set_disposition(Side::A, ForceDisposition::Disruption), std::nullopt);
-    EXPECT_TRUE(any_problem(b, Side::A, "D-141: the roster records Take and Hold, not Disruption"));
-    EXPECT_FALSE(b.can_start());
+    EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::Disruption);
+    EXPECT_FALSE(any_problem(b, Side::A, "D-141: the roster records Take and Hold, not Disruption"));
     // The starting list (no roster) keeps a free disposition.
     ASSERT_FALSE(b.list(Side::B).roster.has_value());
     ASSERT_EQ(b.set_disposition(Side::B, ForceDisposition::Reconnaissance), std::nullopt);

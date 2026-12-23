@@ -41,6 +41,20 @@ struct AutoSettings {
 // The action, if `legal` is exactly one action and it is a skip (nothing else can be done).
 [[nodiscard]] std::optional<core::GameAction> lone_skip(const std::vector<core::GameAction>& legal);
 
+// D-185 (the playability review's item 4): DeclineStratagems for a window at the start of a Fight phase in which no
+// unit of either side is eligible to fight (12.01): its stratagems, and the rules' uses that only modify attacks (Chance
+// for Glory), can change nothing. A window offering a rule's use that does more (Demagogue ends a battle-shock) is the
+// player's. nullopt otherwise.
+[[nodiscard]] std::optional<core::GameAction> pointless_window_decline(const core::GameState& state,
+                                                                       const std::vector<core::GameAction>& legal);
+
+// D-185 (Joe's playtest of 2026-12-22): PassFight at a Fight step selection when every unit offered has nothing to
+// attack (idle_fighter_reason: not engaged, no enemy within 5") and the Appendix's pass is legal ("Eligible to Fight,
+// but Unable to Fight"): passing keeps them eligible should an enemy come close. Not with a record in play that acts
+// when a unit is selected to fight. nullopt otherwise.
+[[nodiscard]] std::optional<core::GameAction> idle_fight_pass(const core::GameState& state,
+                                                             const std::vector<core::GameAction>& legal);
+
 // The action the client takes by itself for this decision under `settings`, if any: a lone skip, the
 // first (default) allocation order, or the default casualty order (CasualtyPlan's, D-058). Under
 // skip_empty_steps, also the step's skip when every pile-in or consolidation left is pointless (D-047). M76: under

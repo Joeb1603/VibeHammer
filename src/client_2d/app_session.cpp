@@ -2,6 +2,7 @@
 // line hooks. D-024: the client reads core and changes the game only through GameSession.
 
 #include "app.hpp"
+#include "scenario_army_rules.hpp"
 
 namespace wh40k::client::app {
 
@@ -59,8 +60,12 @@ void App::new_game() {
             return;
         }
         const fs::path scenario = scenario_path();
-        start_session(GameSession::new_game(core::load_scenario(scenario, kRepoRoot), settings_.seed,
-                                            auto_roll_sides(), auto_decline_sides()));
+        // D-185 (item 1): a scenario of stock army lists is played with army rules, unless the player turned them off.
+        if (settings_.army_rules && !scenario_factions_) scenario_factions_ = core::load_factions(kRepoRoot);
+        const core::GameState initial =
+            settings_.army_rules ? load_scenario_game(scenario, kRepoRoot, true, *scenario_factions_)
+                                 : core::load_scenario(scenario, kRepoRoot);
+        start_session(GameSession::new_game(initial, settings_.seed, auto_roll_sides(), auto_decline_sides()));
         notice_open_ = persist_;  // M145 (D-147)
         status_ = "New game: " + scenario_info(scenario).name + ", seed " + std::to_string(settings_.seed) + ". " +
                   players_text();

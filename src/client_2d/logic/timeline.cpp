@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "action_text.hpp"
 #include "core/data/load_error.hpp"
 #include "core/engine/engine.hpp"
 
@@ -70,6 +71,7 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
             t.error_ = "Step " + std::to_string(i + 1) + " is invalid: " + v.reasons.front();
             break;
         }
+        next.heading = step_heading(next.state, step.side, step.action);  // D-185: before the action
         next.events = paced ? core::apply_action_paced(next.state, step.side, step.action)
                             : core::apply_action(next.state, step.side, step.action);
         next.label = "Step " + std::to_string(i + 1) + ": " + side_name(step.side) + " " +

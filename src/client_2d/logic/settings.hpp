@@ -68,6 +68,9 @@ struct AppSettings {
     // D-181 (item 5): against one bot, a notice at the start of each of the bot's phases saying what happens in it (and
     // what you may be asked to roll), waiting for OK. Missing in an older file, so on.
     bool phase_notices = true;
+    // D-185 (the playability review's item 1): a scenario whose sides are stock army lists is played with army rules
+    // (scenario_army_rules.hpp). Missing in an older file, so on.
+    bool army_rules = true;
     float ui_scale = 1.0f;        // the user's "UI scale" (D-028), kMinUiScale..kMaxUiScale
     CustomBattleSettings custom_battle;  // M75: the army builder's last setup
 

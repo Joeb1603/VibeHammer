@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
         }
         if (options.builder || options.custom_battle()) {
             // M75: the builder before the window opens, so a bad list exits with code 2 like a bad flag value.
-            custom.builder.emplace(kRepoRoot);
+            custom.builder.emplace(kRepoRoot, true);  // D-185 (item 1)
             give_mission(*custom.builder);  // D-084 (M86)
             apply_launch_armies(options, *custom.builder);
             custom.open_builder = options.builder;

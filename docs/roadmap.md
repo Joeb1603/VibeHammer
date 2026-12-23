@@ -351,6 +351,10 @@ One slice per engine feature, each through `GameSession::submit` as now:
 - the user's playtest notes of 2026-12-12 (`docs/playtest_feedback.md`): waiting on the opponent's dice (on by
   default), the secondary draw shown as a draw, clearer mission and card texts, Fire Overwatch's targets on the board,
   lines from shooter to target, and each weapon's expected outcome against each target.
+- a "Fast" play mode (Joe's idea of 2026-12-22; not planned yet): Standard stays the default and plays like the
+  tabletop game, with every roll shown on its dice card; Fast plays more like a video game, hiding the rolls and showing
+  only their results (hits, wounds, models lost). "Show dice pop-ups" and "Wait for me on the bot's dice" already cover
+  part of it; Fast would gather them, and the rest of the step-by-step prompts, into one choice.
 
 Mouse-only flows still need the user's manual pass on Windows after each.
 

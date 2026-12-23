@@ -31,6 +31,8 @@ namespace wh40k::client {
 struct LogEntry {
     std::string label;  // e.g. "Step 4: Side A EndShootStep"
     std::vector<core::GameEvent> events;
+    // D-185 (item 3): the step in words for the player's log (step_heading); empty for the start.
+    std::string heading{};
 };
 
 class GameSession {

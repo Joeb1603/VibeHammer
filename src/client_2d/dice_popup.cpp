@@ -421,6 +421,9 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     const float rows_h = static_cast<float>(rows) * die + static_cast<float>(std::max(0, rows - 1)) * gap;
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     ImDrawList* dl = ImGui::GetWindowDrawList();
+    // D-185 (Joe, 2026-12-22): on a re-roll's card only the re-rolled dice tumble; the dice kept stay on their faces (a
+    // whole roll re-rolled, a charge roll's, marks every die, so every die still tumbles).
+    const bool some_rerolled = std::any_of(card.dice.begin(), card.dice.end(), [](const DieFace& d) { return d.rerolled; });
     for (int i = 0; i < count; ++i) {
         const int row = i / dice_per_row;
         const int col = i % dice_per_row;
@@ -428,7 +431,8 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
         const float row_w = static_cast<float>(in_row) * die + static_cast<float>(in_row - 1) * gap;
         const ImVec2 p(origin.x + (inner - row_w) * 0.5f + static_cast<float>(col) * (die + gap),
                        origin.y + static_cast<float>(row) * (die + gap));
-        draw_die_face(dl, p, die, card.dice[static_cast<std::size_t>(i)], look, (tick + i * 5) % 6 + 1);
+        const DieFace& face = card.dice[static_cast<std::size_t>(i)];
+        draw_die_face(dl, p, die, face, some_rerolled && !face.rerolled ? Look::Shown : look, (tick + i * 5) % 6 + 1);
         // D-096 (M95): a window's dice, once shown, are picked with a click (Command Re-roll's die, 15.02).
         if (picks != nullptr && look == Look::Shown) {
             const std::size_t k = static_cast<std::size_t>(i);

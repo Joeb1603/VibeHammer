@@ -43,7 +43,8 @@ struct AttackView {
     friend bool operator==(const AttackView&, const AttackView&) = default;
 };
 
-// The view of the attacks being resolved now; nullopt when no unit's attacks are.
+// The view of the attacks being resolved now (or declared and waiting for the rules their selection triggered,
+// FlowState::deferred_shooting, D-185); nullopt when no unit's attacks are.
 [[nodiscard]] std::optional<AttackView> attack_view(const core::GameState& state);
 
 // The view of the last attack started in `log` from entry `from` on (its ShootingStarted or MeleeAttacksDeclared event),
