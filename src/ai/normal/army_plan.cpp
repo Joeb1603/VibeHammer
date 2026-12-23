@@ -662,8 +662,8 @@ struct AreaChoice {
 
 class AreaPass {
 public:
-    AreaPass(Planner& p, const core::GameState& gs, core::Side side, bool read_cards, double hold_denial)
-        : p_(p), gs_(gs), hold_denial_(hold_denial) {
+    AreaPass(Planner& p, const core::GameState& gs, core::Side side, bool read_cards, const CardReading& reading)
+        : p_(p), gs_(gs), hold_denial_(reading.hold_denial) {
         const core::Mission& m = *gs.mission;
         rate_ = vp_share(gs);
         ours_ = core::side_index(side);
@@ -672,8 +672,8 @@ public:
         // M134 (D-136): in a mission-pack game read from its cards, each area's VP per scoring is the cards' (every
         // battle round can score, as the cards say).
         const bool cards = cards_on(gs, read_cards ? 1.0 : 0.0);
-        vp_us_ = area_vps(gs, side, cards);
-        vp_them_ = area_vps(gs, core::opponent(side), cards);
+        vp_us_ = area_vps(gs, side, cards, reading);
+        vp_them_ = area_vps(gs, core::opponent(side), cards, reading);
         if (cards) {
             first_scoring_ = 1;
             theirs_scores_ = turns_left(gs) >= 1;
@@ -814,12 +814,42 @@ std::optional<AreaChoice> best_area_set(const AreaPass& pass, std::size_t vi, co
 
 // M87 (D-086): under a mission, in our turn after our Command phase's scoring, the units no group took are sent to
 // objective areas, greedily by value per risk, at most one set per area and one area per unit.
+// D-187 (keep_holders): our unengaged units that alone hold an objective we control that is worth VP to either side
+// (our cards' VP and, x hold_denial, the opponent's): the only unit of ours with OC within its range. Kept out of the
+// attack groups, so assign_areas keeps them there (arrival 0) unless a better set takes them.
+std::vector<std::size_t> sole_holders(Planner& p, const core::GameState& gs, core::Side side, const ArmyPlan& plan) {
+    std::vector<std::size_t> out;
+    if (!gs.mission || gs.mission->objectives.empty() || core::turn_side(gs) != side) return out;
+    // Only where assign_areas makes area sets: anywhere else a holder kept out of the groups would get no plan at all.
+    const core::Stage stage = gs.flow.stage;
+    if (stage <= core::Stage::StartOfCommandPhase || stage >= core::Stage::GameOver) return out;
+    if (p.turns() <= 0 || !(vp_share(gs) > 0.0)) return out;
+    const bool cards = cards_on(gs, plan.read_cards ? 1.0 : 0.0);
+    const std::vector<int> ours = area_vps(gs, side, cards, plan.reading);
+    const std::vector<int> theirs = area_vps(gs, core::opponent(side), cards, plan.reading);
+    for (std::size_t i = 0; i < gs.mission->objectives.size(); ++i) {
+        const core::ObjectiveArea& area = gs.mission->objectives[i];
+        if (area.controller != side) continue;
+        const double worth = (i < ours.size() ? ours[i] : 0) + plan.hold_denial * (i < theirs.size() ? theirs[i] : 0);
+        if (!(worth > 0.0)) continue;
+        std::optional<std::size_t> only;
+        int holding = 0;
+        for (const std::size_t u : p.ours()) {
+            if (oc_within(p.unit(u), area) <= 0) continue;
+            ++holding;
+            only = u;
+        }
+        if (holding == 1 && !p.engaged(*only) && std::find(out.begin(), out.end(), *only) == out.end()) out.push_back(*only);
+    }
+    return out;
+}
+
 void assign_areas(Planner& p, const core::GameState& gs, core::Side side, ArmyPlan& plan) {
     if (!gs.mission || gs.mission->objectives.empty() || core::turn_side(gs) != side) return;
     const core::Stage stage = gs.flow.stage;
     if (stage <= core::Stage::StartOfCommandPhase || stage >= core::Stage::GameOver) return;
     if (p.turns() <= 0 || !(vp_share(gs) > 0.0)) return;
-    AreaPass pass(p, gs, side, plan.read_cards, plan.hold_denial);
+    AreaPass pass(p, gs, side, plan.read_cards, plan.reading);
     std::vector<std::size_t> pool;
     for (const std::size_t u : p.ours()) {
         const UnitPlan* up = plan.find(p.unit(u).id);
@@ -929,12 +959,16 @@ const AreaSet* ArmyPlan::area_of(core::UnitId unit) const {
 ArmyPlan no_plan(const core::GameState& state, core::Side side) { return noop_plan(state, side); }
 
 ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                   const PlanTerrain* terrain, bool read_cards, double hold_denial) {
+                   const PlanTerrain* terrain, bool read_cards, const CardReading& reading) {
     const PlanInput in(state);
     const core::GameState& gs = *in.state;
     ArmyPlan plan = noop_plan(gs, side);
     plan.read_cards = read_cards;
-    plan.hold_denial = cards_on(gs, read_cards ? 1.0 : 0.0) ? hold_denial : 0.0;  // a mission-pack game's cards only
+    plan.hold_denial = cards_on(gs, read_cards ? 1.0 : 0.0) ? reading.hold_denial : 0.0;  // a mission-pack game's cards only
+    if (cards_on(gs, read_cards ? 1.0 : 0.0)) {  // D-187: likewise
+        plan.reading = reading;
+        plan.reading.hold_denial = plan.hold_denial;
+    }
     // D-083 part 1: no plan before the battle, with fewer than two of our units, or with no turn left.
     if (plan.units.size() < 2) {
         // M87 (D-086): a last unit still gets an area under a mission.
@@ -952,7 +986,9 @@ ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, cor
     // The pool (our unengaged units) and the seeds (our engaged units, by the enemy unit they fight).
     std::vector<std::size_t> pool;
     std::map<std::size_t, std::vector<std::size_t>> seeds;
+    const std::vector<std::size_t> holders = plan.reading.keep_holders ? sole_holders(p, gs, side, plan) : std::vector<std::size_t>{};
     for (const std::size_t u : p.ours()) {
+        if (std::find(holders.begin(), holders.end(), u) != holders.end()) continue;  // D-187: left to the area sets
         if (!p.engaged(u)) {
             pool.push_back(u);
         } else if (const std::optional<std::size_t> f = p.engaged_focus(u)) {
