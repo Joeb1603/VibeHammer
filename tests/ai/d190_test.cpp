@@ -123,6 +123,18 @@ TEST(D190_UnitScores, IntercessorsOutscoreTermagantsAndEachIsOutOfTen) {
     ASSERT_TRUE(c.has_value());
     EXPECT_FALSE(c->shooting.has_value());
     EXPECT_EQ(c->melee, a->melee);
+    // A ranged weapon out of the 12" still counts as a ranged weapon: 0, not "-".
+    Unit short_range = gs.units[0];
+    for (Model& m : short_range.models) {
+        for (Weapon& w : m.weapons) {
+            for (WeaponProfile& p : w.profiles) {
+                if (p.kind == WeaponKind::Ranged) p.range_mm = 6.0f * MM_PER_INCH;
+            }
+        }
+    }
+    const std::optional<client::UnitScores> d = ai::unit_scores(short_range);
+    ASSERT_TRUE(d.has_value());
+    EXPECT_EQ(d->shooting, std::optional<int>(0));
     Unit empty = gs.units[0];
     empty.models.clear();
     EXPECT_FALSE(ai::unit_scores(empty).has_value());

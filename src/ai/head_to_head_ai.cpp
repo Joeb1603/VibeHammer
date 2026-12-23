@@ -152,16 +152,24 @@ std::optional<client::UnitScores> unit_scores(const core::Unit& unit) {
     };
     analysis::ShotContext ctx;
     ctx.gap_mm = 12.0f * core::MM_PER_INCH;
+    ctx.heavy = true;  // no move: 24.16 [HEAVY]'s condition met
     client::UnitScores s;
     double ranged = 0.0;
     double melee = 0.0;
-    bool any_ranged = false;
-    bool any_melee = false;
+    // "-" only with no weapon of that kind: a ranged weapon out of the 12" (or spent) scores 0, not "-".
+    const auto has_kind = [&unit](core::WeaponKind kind) {
+        return std::any_of(unit.models.begin(), unit.models.end(), [kind](const core::Model& m) {
+            return std::any_of(m.weapons.begin(), m.weapons.end(), [kind](const core::Weapon& w) {
+                return std::any_of(w.profiles.begin(), w.profiles.end(),
+                                   [kind](const core::WeaponProfile& p) { return p.kind == kind; });
+            });
+        });
+    };
+    const bool any_ranged = has_kind(core::WeaponKind::Ranged);
+    const bool any_melee = has_kind(core::WeaponKind::Melee);
     for (const core::Unit& t : targets) {
         const analysis::Volley r = analysis::unit_ranged_volley(cache, unit, t, ctx);
         const analysis::Volley m = analysis::unit_melee_volley(cache, unit, t);
-        any_ranged = any_ranged || !r.empty();
-        any_melee = any_melee || !m.empty();
         ranged += share_taken(cache, r, t);
         melee += share_taken(cache, m, t);
     }
