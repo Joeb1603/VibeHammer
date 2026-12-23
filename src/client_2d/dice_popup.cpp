@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "board_view.hpp"
+#include "theme.hpp"
 #include "help_widgets.hpp"
 
 namespace wh40k::client {
@@ -275,6 +276,25 @@ void draw_matchup(const Matchup& m, const CardPlacement& placement) {
         ImGui::PopTextWrapPos();
         ImGui::PopFont();
     }
+    // Look A (D-190): a wound roll's table (05.02), the row for this S against this T lit.
+    if (!m.wound_table.empty() &&
+        ImGui::BeginTable("##wound_table", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
+        ImGui::TableSetupColumn("##when", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("##need", ImGuiTableColumnFlags_WidthFixed);
+        for (const WoundTableRow& row : m.wound_table) {
+            ImGui::TableNextRow();
+            if (row.applies) {
+                ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, ImGui::GetColorU32(app::theme::kAmberDark));
+            }
+            const ImVec4 colour = row.applies ? app::theme::kText : app::theme::kTextDim;
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextColored(colour, "%s", row.when.c_str());
+            ImGui::TableSetColumnIndex(1);
+            app::theme::FontScope mono(app::theme::fonts().mono);
+            ImGui::TextColored(colour, "%d+", row.need);
+        }
+        ImGui::EndTable();
+    }
 }
 
 // D-181 (item 13): the re-rolled dice on their own: what each showed and what it shows now (face down until rolled).
@@ -304,7 +324,7 @@ void draw_rerolled(const DiceCard& card, Look look, float die, float gap, int ti
     if (after) ImGui::TextDisabled("All the dice now:");
 }
 
-// A card's window, beside the board (D-181 item 4: or where the player dragged it), in the roller's colour: who rolls,
+// A card's window, in the action panel (Look A, D-190; else beside the board, D-181 item 4), in the roller's colour: who rolls,
 // `counter`, the title, what the roll is for and needs, the rule's text, the matchup, the weapon's notes, then the dice
 // in `look`, in rows of up to ten. Rule codes are left out of what it shows (D-181), and the card's rule is the
 // counter's tooltip. The window is left open for the caller's buttons (ImGui::End is the caller's). `focus_pending`:
@@ -324,44 +344,31 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     const float six_w = 6.0f * die + 5.0f * gap;
     const float min_w = std::max(std::min(dice_w, six_w), 260.0f * ui_scale) + pad;
     const float max_w = std::max(min_w, (card.matchup ? 600.0f : 460.0f) * ui_scale + pad);
+    const bool in_panel = placement.panel.width > 0.0f;
     const bool board_known = placement.board.width > 0.0f;
     const RollBoxSpot spot =
-        board_known ? roll_box_spot(area.x, area.y, area.width, placement.board.x, placement.board.width, min_w, max_w,
-                                    8.0f * ui_scale)
-                    : RollBoxSpot{area.x + (area.width - min_w) * 0.5f, area.y + area.height * 0.25f, min_w, false};
+        in_panel      ? RollBoxSpot{placement.panel.x, placement.panel.y, placement.panel.width, false}
+        : board_known ? roll_box_spot(area.x, area.y, area.width, placement.board.x, placement.board.width, min_w, max_w,
+                                      8.0f * ui_scale)
+                      : RollBoxSpot{area.x + (area.width - min_w) * 0.5f, area.y + area.height * 0.25f, min_w, false};
     const float width = spot.width;
-    placement.placed = placement.moved ? *placement.moved : ImVec2(spot.x, spot.y);
-    ImGui::SetNextWindowPos(placement.placed, ImGuiCond_Always);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, area.height));
+    const float max_h = in_panel ? placement.panel.height : area.height;
+    ImGui::SetNextWindowPos(ImVec2(spot.x, spot.y), ImGuiCond_Always);
+    // Look A (D-190): in the action panel the card takes its whole height, so the panel's own content stays hidden.
+    ImGui::SetNextWindowSizeConstraints(ImVec2(width, in_panel ? max_h : 0.0f), ImVec2(width, max_h));
     if (focus_pending && !ImGui::IsAnyItemActive()) {
         ImGui::SetNextWindowFocus();
         focus_pending = false;
     }
     ImGui::PushStyleColor(ImGuiCol_Border, side_colour);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.11f, 0.12f, 0.15f, 0.97f));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f * ui_scale);
-    // D-181 (item 4): the box can be dragged by any empty part of it. The position is set every frame (ImGuiCond_Always),
-    // which overrides ImGui's own window moving, so the drag is followed here: a press on the box away from its items
-    // starts it, and each frame's mouse movement moves the box until the button is released.
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetStyleColorVec4(ImGuiCol_WindowBg));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, (in_panel ? 2.0f : 3.0f) * ui_scale);
     ImGui::Begin("##dice", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::PopStyleVar();
     ImGui::PopStyleColor(2);
-    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) &&
-        !ImGui::IsAnyItemHovered()) {
-        placement.dragging = true;
-    }
-    if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) placement.dragging = false;
-    if (placement.dragging) {
-        const ImVec2 delta = ImGui::GetIO().MouseDelta;
-        if (delta.x != 0.0f || delta.y != 0.0f) {
-            placement.moved = ImVec2(placement.placed.x + delta.x, placement.placed.y + delta.y);
-            placement.placed = *placement.moved;
-            ImGui::SetWindowPos(placement.placed);
-        }
-    }
 
     // Who rolls, what for, and what it needs.
     ImGui::PushStyleColor(ImGuiCol_Button, side_colour);
@@ -374,8 +381,6 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::SameLine();
     ImGui::TextDisabled("%s", counter.c_str());
     if (!card.rule.empty()) ImGui::SetItemTooltip("Rule %s", card.rule.c_str());
-    ImGui::SameLine();
-    ImGui::TextDisabled("%s", "  (drag to move)");
     ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.5f);
     ImGui::PushTextWrapPos(0.0f);
     ImGui::TextUnformatted(plain_text(card.title).c_str());
@@ -515,7 +520,6 @@ void DicePopup::push(std::vector<DiceCard> cards) {
 }
 
 void DicePopup::clear() {
-    placement_.dragging = false;  // D-181 (item 4): a dragged box keeps its place for the rest of the run
     prompt_shown_ = false;
     queue_.clear();
     shown_ = 0;
@@ -603,10 +607,7 @@ void DicePopup::next() {
     rolling_since_.reset();
     card_since_.reset();
     revealed_at_.reset();
-    if (queue_.empty()) {
-        shown_ = 0;
-        placement_.dragging = false;
-    }
+    if (queue_.empty()) shown_ = 0;
 }
 
 std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, std::optional<DicePace> pace,

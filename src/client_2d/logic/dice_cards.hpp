@@ -14,6 +14,7 @@
 #include "core/state/game_state.hpp"
 #include "rules_help.hpp"
 #include "session.hpp"
+#include "wound_table.hpp"
 
 namespace wh40k::client {
 
@@ -49,6 +50,8 @@ struct Matchup {
     StatBlock attacker;
     StatBlock target;
     std::string working;
+    // Look A (D-190): a wound roll's table (05.02), the row that applies lit; empty on every other roll.
+    std::vector<WoundTableRow> wound_table{};
     friend bool operator==(const Matchup&, const Matchup&) = default;
 };
 

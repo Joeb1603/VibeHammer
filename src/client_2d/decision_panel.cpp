@@ -80,13 +80,29 @@ class ButtonRow {
 public:
     // D-181 section 10: `hover` gives a button's one-sentence summary (a stratagem's, a rule's), shown on hover.
     explicit ButtonRow(const std::function<std::string(std::string_view)>* hover = nullptr)
-        : max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x), hover_(hover) {}
+        : min_x_(ImGui::GetCursorScreenPos().x),
+          max_x_(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x),
+          hover_(hover) {}
     bool button(const std::string& label) {
         const ImGuiStyle& style = ImGui::GetStyle();
         const float w = ImGui::CalcTextSize(label.c_str()).x + style.FramePadding.x * 2.0f;
         if (!first_ && ImGui::GetItemRectMax().x + style.ItemSpacing.x + w <= max_x_) ImGui::SameLine();
         first_ = false;
-        const bool pressed = ImGui::Button(label.c_str());
+        bool pressed = false;
+        const float row = max_x_ - min_x_;
+        if (w > row && row > style.FramePadding.x * 4.0f) {
+            // Look A (D-190): a label wider than the action panel wraps inside a full-width button instead of being
+            // cut off (the playability review's finding 3).
+            const float wrap = row - style.FramePadding.x * 2.0f;
+            const ImVec2 text = ImGui::CalcTextSize(label.c_str(), nullptr, false, wrap);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            pressed = ImGui::Button(("##" + label).c_str(), ImVec2(row, text.y + style.FramePadding.y * 2.0f));
+            ImGui::GetWindowDrawList()->AddText(ImGui::GetFont(), ImGui::GetFontSize(),
+                                                ImVec2(at.x + style.FramePadding.x, at.y + style.FramePadding.y),
+                                                ImGui::GetColorU32(ImGuiCol_Text), label.c_str(), nullptr, wrap);
+        } else {
+            pressed = ImGui::Button(label.c_str());
+        }
         if (hover_ != nullptr && *hover_ && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
             if (const std::string text = (*hover_)(label); !text.empty()) {
                 ImGui::BeginTooltip();
@@ -100,6 +116,7 @@ public:
     }
 
 private:
+    float min_x_;
     float max_x_;
     const std::function<std::string(std::string_view)>* hover_ = nullptr;
     bool first_ = true;
@@ -173,6 +190,15 @@ bool primary_key(bool keys) {
 bool begin_bar(const std::string& widest) {
     const float avail = ImGui::GetContentRegionAvail().x;
     const float label = ImGui::CalcTextSize(widest.c_str()).x + ImGui::GetStyle().FramePadding.x * 6.0f;
+    // Look A (D-190): in the narrow action panel the buttons go under the decision (one column: the next column is the
+    // next row), side by side only where the panel is wide.
+    if (avail < ImGui::GetFontSize() * 36.0f) {
+        if (!ImGui::BeginTable("##bar", 1)) return false;
+        ImGui::TableSetupColumn("decision", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        return true;
+    }
     const float right = std::clamp(label, avail * 0.3f, avail * 0.5f);
     if (!ImGui::BeginTable("##bar", 2, ImGuiTableFlags_BordersInnerV)) return false;
     ImGui::TableSetupColumn("decision", ImGuiTableColumnFlags_WidthStretch);
@@ -731,8 +757,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     const core::Unit* u = reserve != nullptr ? reserve : core::find_undeployed(gs, plan.unit());
     const std::string what = "Placing " + name + " (unit " + std::to_string(plan.unit().v) + ")" +
                              (u != nullptr ? ": " + models_and_points_text(*u) : std::string()) + ".";
-    ImGui::TextUnformatted(what.c_str());
-    ImGui::SameLine();
+    ImGui::TextWrapped("%s", what.c_str());  // look A (D-190): the verdict under it, in the narrow panel
     // Every reason, on hover (the first is under the verdict and on the board).
     const auto all_reasons = [&] {
         if (problems.size() < 2 || !ImGui::IsItemHovered()) return;

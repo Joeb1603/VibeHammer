@@ -92,7 +92,8 @@ void App::draw_datasheets() {
         ImGui::PopStyleColor(2);
         if (visible) {
             draw_datasheet(datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr),
-                           army_rule_lines(state(), *u));  // M153 (D-155)
+                           army_rule_lines(state(), *u),  // M153 (D-155)
+                           [this](std::string_view name) { return summaries_.for_name(state(), name); });  // D-190
         }
         ImGui::End();
         if (open) keep.push_back(id);
@@ -100,7 +101,8 @@ void App::draw_datasheets() {
     open_sheets_ = std::move(keep);
 }
 
-void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect) {
+void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect,
+                         const std::function<std::string(std::string_view)>& summary_of) {
     ImGui::Text("%s, %s", v.side.c_str(), v.models.c_str());
     // M107 (D-109): an attached unit's parts (19.01).
     if (!v.parts.empty()) ImGui::TextDisabled("Attached unit (19.01):");
@@ -113,15 +115,15 @@ void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>&
         ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
     }
     constexpr ImGuiTableFlags kTable = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
-    if (ImGui::BeginTable("##stats", 8, kTable)) {
-        for (const char* h : {"Model", "M", "T", "Sv", "InSv", "W", "Ld", "OC"}) ImGui::TableSetupColumn(h);
+    if (ImGui::BeginTable("##stats", 9, kTable)) {
+        for (const char* h : {"Model", "M", "T", "Sv", "InSv", "W", "Ld", "OC", "Base"}) ImGui::TableSetupColumn(h);
         ImGui::TableHeadersRow();
         for (const DatasheetStatRow& r : v.stats) {
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
             ImGui::Text("%s x%d", r.model_type.c_str(), r.count);
             for (const std::string* s : {&r.move, &r.toughness, &r.save, &r.invuln_save, &r.wounds, &r.leadership,
-                                         &r.objective_control}) {
+                                         &r.objective_control, &r.base}) {
                 ImGui::TableNextColumn();
                 ImGui::TextUnformatted(s->c_str());
             }
@@ -143,7 +145,22 @@ void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>&
         // M145 (D-147): whether the game applies it, and why not.
         ImGui::TextColored(a.applied ? ImVec4(0.5f, 0.9f, 0.5f, 1.0f) : ImVec4(0.75f, 0.75f, 0.75f, 1.0f), "%s",
                            a.label.c_str());
-        ImGui::TextUnformatted(a.text.c_str());
+        // Look A (D-190): the one-sentence summary (D-181 section 10) first, with the full text on hover; the full
+        // text as before when the ability has no summary.
+        const std::string summary = summary_of ? summary_of(a.name) : std::string();
+        if (summary.empty()) {
+            ImGui::TextUnformatted(a.text.c_str());
+        } else {
+            ImGui::TextUnformatted(summary.c_str());
+            ImGui::TextDisabled("Full text (hover)");
+            if (ImGui::IsItemHovered()) {
+                ImGui::BeginTooltip();
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
+                ImGui::TextUnformatted(a.text.c_str());
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
         ImGui::Spacing();
     }
     if (!in_effect.empty()) {  // M153 (D-155): each with its source

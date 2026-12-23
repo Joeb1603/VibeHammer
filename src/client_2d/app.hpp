@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <exception>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <random>
 #include <variant>
@@ -28,6 +29,7 @@
 #include "mission_view.hpp"
 #include "attack_forecast.hpp"
 #include "attack_forecast_ai.hpp"
+#include "head_to_head_ai.hpp"
 #include "attack_view.hpp"
 #include "auto_actions.hpp"
 #include "base_shape.hpp"
@@ -75,8 +77,10 @@
 #include "start_screen.hpp"
 #include "summaries.hpp"
 #include "terrain_view.hpp"
+#include "theme.hpp"
 #include "timeline.hpp"
 #include "undo_groups.hpp"
+#include "unit_status.hpp"
 #include "unit_style.hpp"
 #include "watch_controls.hpp"
 
@@ -87,7 +91,8 @@ namespace fs = std::filesystem;
 inline constexpr int kWindowWidth = 1400;
 inline constexpr int kWindowHeight = 860;
 // Sizes at UI scale 1 (D-028); multiplied by ui_scale().
-inline constexpr float kPanelWidth = 440.0f;
+inline constexpr float kPanelWidth = 380.0f;
+inline constexpr float kRightWidth = 400.0f;
 inline constexpr float kHandlePx = 11.0f;
 inline constexpr float kDragThresholdPx = 3.0f;
 inline constexpr float kRulerText = 18.0f;
@@ -339,7 +344,15 @@ public:
     // D-028: the UI scale is the screen's scale times the user's "UI scale" slider.
     void set_auto_scale(float scale) { auto_scale_ = scale; }
     float ui_scale() const { return std::clamp(auto_scale_ * settings_.ui_scale, 0.75f, 3.0f); }
-    float panel_width() const { return kPanelWidth * ui_scale(); }
+    // Look A (D-190): the left column's width (the mission, the army, the log) and the action panel's on the right.
+    // D-190: the two columns at the UI scale, narrowed together so they never take more than 55% of the window: the
+    // board keeps the rest at any scale and window width (Codex's review of PR 143).
+    float panel_width() const { return kPanelWidth * column_scale(); }
+    float right_width() const { return kRightWidth * column_scale(); }
+    float column_scale() const {
+        const float most = 0.55f * static_cast<float>(GetScreenWidth()) / (kPanelWidth + kRightWidth);
+        return std::min(ui_scale(), most);
+    }
 
     void apply_scale();
 
@@ -352,6 +365,8 @@ private:
     // What is drawn. Precondition: has_view(). D-033: while dice pop-ups show, the moment the dice were
     // rolled (the state before that action), so the board and bars don't run ahead of the roll.
     const core::GameState& state() const;
+    // Whether state() is the snapshot held while dice cards show (D-033): a cache keyed by the log's size keys this too.
+    [[nodiscard]] bool showing_held_state() const;
     // D-185: the start of the game shown (the session's initial state, or a replay's first frame), for naming a unit
     // or model no longer in play; nullptr without one.
     const core::GameState* shown_start() const;
@@ -393,6 +408,7 @@ private:
     ShownCard shown_card() const;
 
     Rectangle board_area() const;
+    Rectangle action_area() const;  // Look A (D-190): the right column, where the dice cards go
 
     // D-028: while dragging, the dragged models' rings are drawn at their preview positions.
     PositionOverrides drag_overrides() const;
@@ -543,6 +559,9 @@ private:
     // 13.11 terrain, range...), from the engine's own reasons.
     // D-160 (playtest item 7): the expected outcome of an attack, from the bot's exact odds (read-only).
     static AttackForecaster forecaster();
+    // Look A (D-190): the head-to-head of the selected unit with a hovered enemy unit, in its hover.
+    void draw_head_to_head(core::UnitId hovered);
+    const std::optional<HeadToHead>& head_to_head_now(core::UnitId yours, core::UnitId theirs);
 
     // D-160: while picking a target, the hovered target's best weapon choice and its expected outcome there.
     std::optional<std::string> best_weapon_text(core::UnitId target);
@@ -572,7 +591,9 @@ private:
     void draw_datasheets();
 
     // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
-    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {});
+    // `summary`: an ability's one-sentence summary by its name (D-190), empty when it has none; none in the builder.
+    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {},
+                               const std::function<std::string(std::string_view)>& summary = {});
 
     static void weapon_table(const char* title, const char* skill, const std::vector<DatasheetWeaponRow>& rows);
 
@@ -629,7 +650,19 @@ private:
 
     void draw_ui();
 
-    void draw_phase_window(float w);
+    // Look A (D-190): the top bar across the window: the phase bar, CP, Undo, Settings and the menu.
+    void draw_top_bar(float w);
+    void draw_top_bar_end(float controls_x);
+    [[nodiscard]] float top_bar_controls_width() const;  // CP, Undo, Settings and Menu
+    [[nodiscard]] std::string top_bar_cp() const;
+    // The Settings window (rings, play options, view), opened from the top bar.
+    void draw_menu_popups();
+    // The step and whose input the game waits for, at the top of the action panel.
+    void draw_step_line();
+    // The selected unit under the decision in the action panel.
+    void draw_selected_unit();
+    // The rings' toggles, in Settings.
+    void draw_rings();
 
     // D-030: the action bar under the phase bar.
     void draw_action_window(float w, float h);
@@ -668,6 +701,9 @@ private:
     // M153 (D-155): a side's faction stratagems and the core ten, each usable now (green) or why not; the card on hover.
     void draw_stratagem_list();
 
+    // Look A (D-190): the Mission panel's forecast per card, made again only when the game has moved on.
+    const std::vector<CardForecast>& card_forecasts_now();
+
     static void draw_card_tooltip(const StratagemCard& card, const std::string& summary = {});
 
     // M153 (D-155): a card's WHEN / TARGET / EFFECT (15.01), as the printed cards set them out.
@@ -691,6 +727,8 @@ private:
 
     // The units on the battlefield, not set up yet, in strategic reserves and embarked.
     void draw_unit_list(const core::GameState& s);
+    // Look A (D-190): one side's tab of the army list.
+    void draw_army(const core::GameState& s, core::Side side);
 
     void draw_bot_pause();
 
@@ -862,10 +900,27 @@ private:
     bool scale_slider_active_ = false;
     bool fit_pending_ = true;
     bool scroll_log_ = true;
-    bool files_open_ = false;
-    float bar_height_ = 0.0f;     // the phase bar's height, measured each frame
-    float action_height_ = 0.0f;  // the action bar's height under it (D-030)
-    float action_drawn_height_ = 0.0f;  // its height as drawn this frame (taller in the custom-shot editor)
+    bool settings_open_ = false;  // look A (D-190): the Settings window
+    struct ForecastKey {
+        std::uint64_t generation = 0;
+        bool play = false;
+        std::size_t step = 0;
+        bool held = false;  // state() is the snapshot held while dice cards show (D-033), not the session's
+        friend bool operator==(const ForecastKey&, const ForecastKey&) = default;
+    };
+    std::optional<ForecastKey> forecast_key_;
+    struct HeadToHeadKey {
+        std::uint32_t yours = 0;
+        std::uint32_t theirs = 0;
+        std::uint64_t generation = 0;
+        std::size_t step = 0;
+        bool held = false;  // as ForecastKey's
+        friend bool operator==(const HeadToHeadKey&, const HeadToHeadKey&) = default;
+    };
+    std::optional<HeadToHeadKey> head_to_head_key_;
+    std::optional<HeadToHead> head_to_head_;
+    std::vector<CardForecast> forecasts_;
+    float bar_height_ = 0.0f;     // the top bar's height, measured each frame
     float auto_scale_ = 1.0f;     // the screen's scale (D-028)
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for
     ImGuiStyle base_style_;

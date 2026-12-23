@@ -4,6 +4,7 @@ add_library(wh40k_client_logic STATIC
     action_text.cpp
     army_builder.cpp
     attack_forecast.cpp
+    head_to_head.cpp
     attack_view.cpp
     auto_actions.cpp
     auto_charge_move.cpp
@@ -26,6 +27,8 @@ add_library(wh40k_client_logic STATIC
     melee_plan.cpp
     mission_picks.cpp
     mission_view.cpp
+    unit_status.cpp
+    wound_table.cpp
     pregame_notice.cpp
     move_plan.cpp
     ring_outline.cpp

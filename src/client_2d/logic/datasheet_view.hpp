@@ -20,7 +20,13 @@ struct DatasheetStatRow {
     std::string model_type;  // e.g. "Intercessor"
     int count = 0;           // models of this type and profile on the table
     std::string move, toughness, save, invuln_save, wounds, leadership, objective_control;
+    // Look A (D-190): the base, moved here from the board's hover by Joe's decision: "32mm", "60 x 35mm oval",
+    // "hull 120 x 92mm" (a model without a base, 17.02).
+    std::string base;
 };
+
+// Look A (D-190): a base's size in words, as the datasheet shows it.
+[[nodiscard]] std::string base_text(const core::Base& base);
 
 // One weapon profile (02.04) carried by models in the unit.
 struct DatasheetWeaponRow {

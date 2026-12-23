@@ -43,15 +43,12 @@ std::optional<core::GameAction> draw_reroll_popup(Rectangle area, float ui_scale
     const float die = 40.0f * ui_scale;
     const float gap = 10.0f * ui_scale;
     const int count = static_cast<int>(picks.dice().size());
-    const int per_row = std::max(1, std::min(count, kDicePerRow));
-    const float dice_w = static_cast<float>(per_row) * die + static_cast<float>(per_row - 1) * gap;
-    const float width = std::max(dice_w, 420.0f * ui_scale) + ImGui::GetStyle().WindowPadding.x * 2.0f;
-
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.5f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, area.height));
+    // Look A (D-190): the choice fills the action panel (`area`), as the dice cards do.
+    const float width = area.width;
+    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(width, area.height), ImVec2(width, area.height));
     ImGui::PushStyleColor(ImGuiCol_Border, colour);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.11f, 0.12f, 0.15f, 0.97f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetStyleColorVec4(ImGuiCol_WindowBg));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f * ui_scale);
     ImGui::Begin("##reroll", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
@@ -80,17 +77,18 @@ std::optional<core::GameAction> draw_reroll_popup(Rectangle area, float ui_scale
     ImGui::PopTextWrapPos();
     ImGui::Spacing();
 
-    // The dice, centred, in rows of up to ten; each one a button that toggles it.
-    const int rows = (count + kDicePerRow - 1) / kDicePerRow;
-    const ImVec2 origin = ImGui::GetCursorScreenPos();
+    // The dice, centred, in rows of up to ten (fewer when the panel is narrower); each one a button that toggles it.
     const float inner = ImGui::GetContentRegionAvail().x;
+    const int per_row = std::clamp(static_cast<int>((inner + gap) / (die + gap)), 1, kDicePerRow);
+    const int rows = (count + per_row - 1) / per_row;
+    const ImVec2 origin = ImGui::GetCursorScreenPos();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const float ring = 3.0f * ui_scale;
     for (int i = 0; i < count; ++i) {
         const RerollDie& d = picks.dice()[static_cast<std::size_t>(i)];
-        const int row = i / kDicePerRow;
-        const int col = i % kDicePerRow;
-        const int in_row = std::min(kDicePerRow, count - row * kDicePerRow);
+        const int row = i / per_row;
+        const int col = i % per_row;
+        const int in_row = std::min(per_row, count - row * per_row);
         const float row_w = static_cast<float>(in_row) * die + static_cast<float>(in_row - 1) * gap;
         const ImVec2 p(origin.x + (inner - row_w) * 0.5f + static_cast<float>(col) * (die + gap),
                        origin.y + static_cast<float>(row) * (die + gap));

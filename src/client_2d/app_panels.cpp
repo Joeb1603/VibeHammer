@@ -311,7 +311,7 @@ void App::draw_victory() {
 }
 
 void App::draw_reasons(float width) {
-    ImGui::SetNextWindowPos(ImVec2(0.0f, bar_height_ + std::max(action_height_, action_drawn_height_)));
+    ImGui::SetNextWindowPos(ImVec2(panel_width(), bar_height_));  // look A (D-190): over the board's top
     ImGui::SetNextWindowSizeConstraints(ImVec2(width, 0.0f), ImVec2(width, ImGui::GetIO().DisplaySize.y * 0.4f));
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.32f, 0.08f, 0.08f, 0.94f));
     ImGui::Begin("##reasons", nullptr,

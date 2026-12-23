@@ -130,17 +130,15 @@ void App::draw_tooltip(const HoveredModel& h) {
     const core::Model& m = *h.model;
     ImGui::BeginTooltip();
     unit_swatch(h.unit->id);  // D-065
-    ImGui::Text("%s (unit %u, %s)", unit_display_name(state(), h.unit->id).c_str(), h.unit->id.v,
-                side_name(h.unit->side).c_str());
-    ImGui::Text("Model %u: %s", m.id.v, m.type_name.c_str());
-    if (m.base.shape == core::BaseShape::Round) {
-        ImGui::Text("Wounds %d/%d, base %.1f mm", m.wounds_remaining, m.characteristics.wounds, m.base.diameter_mm);
-    } else {  // D-074 part 3
-        ImGui::Text("Wounds %d/%d, base %.0f x %.0f mm oval, facing %.0f\u00b0", m.wounds_remaining,
-                    m.characteristics.wounds, m.base.diameter_mm, m.base.length_mm, m.facing_deg);
-    }
+    ImGui::Text("%s (%s)", unit_display_name(state(), h.unit->id).c_str(), side_name(h.unit->side).c_str());
+    // Look A (D-190): the model's id, position, base size and facing are left out (Joe's decision of 2026-12-22; the
+    // base size is on the datasheet).
+    ImGui::Text("%s: wounds %d/%d", m.type_name.c_str(), m.wounds_remaining, m.characteristics.wounds);
     ImGui::TextUnformatted(stat_line(m.characteristics).c_str());  // D-034
-    ImGui::Text("Position (%.2f\", %.2f\")", core::mm_to_inches(m.position.x), core::mm_to_inches(m.position.y));
+    if (const std::optional<UnitStatus> status = unit_status(state(), h.unit->id)) {  // D-190: in combat, or how far
+        ImGui::TextColored(status->engaged() ? theme::kAmber : theme::kTextDim, "%s",
+                           unit_status_text(state(), *status).c_str());
+    }
     if (h.unit->battle_shocked) ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
     if (const std::optional<std::string> doing = performing_text(state(), *h.unit)) {  // M108 (D-110)
         ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", doing->c_str());
@@ -175,8 +173,40 @@ void App::draw_tooltip(const HoveredModel& h) {
             ImGui::PopTextWrapPos();
         }
     }
+    draw_head_to_head(h.unit->id);  // D-190
     ImGui::TextDisabled("Right-click: datasheet");
     ImGui::EndTooltip();
+}
+
+const std::optional<HeadToHead>& App::head_to_head_now(core::UnitId yours, core::UnitId theirs) {
+    // D-190: the bot's odds take a moment, so the answer is kept until the units or the game change.
+    const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
+    const HeadToHeadKey key{yours.v, theirs.v, generation_, step, showing_held_state()};
+    if (head_to_head_key_ != key) {
+        head_to_head_key_ = key;
+        head_to_head_ = ai::head_to_head(state(), yours, theirs);
+    }
+    return head_to_head_;
+}
+
+void App::draw_head_to_head(core::UnitId hovered) {
+    // Look A (D-190): with a unit selected, an enemy unit's hover shows how the two trade, and what pays.
+    if (!selected_unit_) return;
+    const core::Unit* mine = state().find_unit(*selected_unit_);
+    const core::Unit* theirs = state().find_unit(hovered);
+    if (mine == nullptr || theirs == nullptr || mine->side == theirs->side) return;
+    const std::optional<HeadToHead>& h = head_to_head_now(mine->id, theirs->id);
+    if (!h) return;
+    ImGui::Separator();
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
+    theme::section(("HEAD TO HEAD WITH " + theme::upper(unit_display_name(state(), mine->id))).c_str());
+    for (const std::string& line : head_to_head_lines(*h)) ImGui::TextUnformatted(line.c_str());
+    {
+        const theme::FontScope bold(theme::fonts().bold);
+        ImGui::TextColored(theme::kAmber, "%s", head_to_head_verdict(*h).c_str());
+    }
+    ImGui::TextDisabled("Expected models lost, from where they stand now (no cover); a charge's survivors fight back.");
+    ImGui::PopTextWrapPos();
 }
 
 void App::draw_not_set_up(const core::GameState& s) {

@@ -257,6 +257,7 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
     m.target.stats.push_back({"Sv", sv ? plus(*sv) : std::string("-"), save});
     if (inv) m.target.stats.push_back({"InSv", plus(*inv), save});
     m.target.stats.push_back({"W", std::to_string(w), damage});
+    if (wound) m.wound_table = wound_table(ap.strength, toughness);  // Look A (D-190)
 
     if (hit) {
         if (!ap.skill) {
