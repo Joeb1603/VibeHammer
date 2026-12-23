@@ -136,11 +136,11 @@ Wrath gave the user 4 + 6 VP in every round from 2 to 5, 40 of their 62. The rep
 
 **The bot** (read from the replay, the bot's reasons printed at each of its decisions):
 
-1. [ ] The south was left to the user. Legionaries 4 advanced onto South centre in battle round 1 (step 38) but were
+1. [x] The south was left to the user. Legionaries 4 advanced onto South centre in battle round 1 (step 38) but were
    caught by the Genestealers and went back to the Defender's home; from the user's round 1 turn the Tyranids held South
    centre and South expansion to the end, and with them Destroyer's Wrath's "more objectives than you" row (6 VP a
    round). Every other unit went north or to the centre.
-2. [ ] Units left the home objective to join an attack. In round 4 the Legionaries 4 (step 803) and the Havocs (step
+2. [x] Units left the home objective to join an attack. In round 4 the Legionaries 4 (step 803) and the Havocs (step
    815) advanced off the Defender's home "on Hive Tyrant 5" with the rest of their group; the home was lost at step 823
    and never held again, and the Legionaries reached North expansion only in round 5, after the bot's own Command phase
    scoring, so Vital Link scored nothing that round. With D-182's `hold_denial` and `shooter_charge` on (D-186) the bot
@@ -155,15 +155,16 @@ Wrath gave the user 4 + 6 VP in every round from 2 to 5, 40 of their 62. The rep
 
 **The user's requests for the bot:**
 
-6. [ ] Plan ahead to spoil the opponent's mission (for example, go into their territory when their card scores for
+6. [x] Plan ahead to spoil the opponent's mission (for example, go into their territory when their card scores for
    keeping it empty), without throwing units away for it. Today the bot reads the opponent's cards only at the scorings
    after this turn and the next, so an end-of-battle row counts only in the last turn or so.
-7. [ ] Notice a set building up, such as the opponent holding every central objective. Today each objective is valued
+7. [x] Notice a set building up, such as the opponent holding every central objective. Today each objective is valued
    with the others as they stand (`objective_values`), so the last missing objective of a set is valued but a set two
    or more short is worth nothing.
 8. [x] Judge the bot by whether it visibly plays better and is better to play against, not only by wins (D-186).
 
-Items 1, 2, 6 and 7 are the next bot pull request (after M156c). Whether to keep this replay in the repo: as a bot check
+Items 1, 2, 6 and 7 are M156d (D-188: a set's build-up, the end of the battle's scorings, holders kept out of the attack
+groups; replayed, the bot now holds the home and spreads out to take objectives; D-188 section 5). Whether to keep this replay in the repo: as a bot check
 it is worth keeping once that pull request adds a test that reads one of its decisions (the round 4 move off the home,
 step 803); as a plain replay regression it adds nothing the existing mission-pack replays don't (583 KB).
 

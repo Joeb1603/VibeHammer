@@ -109,6 +109,9 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   identical to the M173 binary (520 of 520, the vp field stripped), and the matrix at 15 identical with the four keys 0. M156b
   also ends the `--per-game` line with each side's total VP, " vp a/b" (0/0 without a mission): compare a line of an
   older binary without that field.
+- `set_build`, `late_cards` (0 or more each) and `keep_holders` (0 or 1) (M156d, D-188): an objective not held worth its
+  share of a set, the end of the battle's scorings x late_cards, and a unit alone on an objective worth VP kept out of
+  the attack groups; each changes nothing outside a mission-pack game's cards. On at 1, 0.5 and 1 by D-186's standard.
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises. M113
   (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).

@@ -191,6 +191,12 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "card_positions" || key == "hold_denial") {  // D-182: 0 or more
             if (!(d >= 0.0)) throw std::invalid_argument(key + " is 0 or more");
             (key == "card_positions" ? w.card_positions : w.hold_denial) = d;
+        } else if (key == "set_build" || key == "late_cards") {  // D-188: 0 or more
+            if (!(d >= 0.0)) throw std::invalid_argument(key + " is 0 or more");
+            (key == "set_build" ? w.set_build : w.late_cards) = d;
+        } else if (key == "keep_holders") {  // D-188: 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument("keep_holders is 0 or 1");
+            w.keep_holders = d;
         } else if (key == "purpose") {  // M156 (D-162): 0 or more
             if (!(d >= 0.0)) throw std::invalid_argument("purpose is 0 or more");
             w.purpose = d;

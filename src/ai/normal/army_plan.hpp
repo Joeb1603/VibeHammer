@@ -33,6 +33,7 @@
 #include "analysis/terrain_sight.hpp"
 #include "core/geometry/units.hpp"
 #include "core/state/game_state.hpp"
+#include "normal/mission_values.hpp"
 
 namespace wh40k::ai::normal {
 
@@ -118,6 +119,8 @@ struct ArmyPlan {
     bool read_cards = true;
     // D-182 (MoveWeights::hold_denial): the area sets also count the opponent's VP for an area held through its turn.
     double hold_denial = 0.0;
+    // D-188: how the cards are read (sets, the end of the battle, keeping holders); all off outside a mission-pack game.
+    CardReading reading;
     [[nodiscard]] const UnitPlan* find(core::UnitId unit) const;
     [[nodiscard]] const PlanGroup* group_of(core::UnitId unit) const;
     [[nodiscard]] const AreaSet* area_of(core::UnitId unit) const;
@@ -139,7 +142,7 @@ struct PlanTerrain {
 // M134 (D-136): `read_cards`, MoveWeights::mission_forecast above 0 (ArmyPlan::read_cards).
 [[nodiscard]] ArmyPlan army_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                                  const PlanTerrain* terrain = nullptr, bool read_cards = true,
-                                 double hold_denial = 0.0);  // D-182: MoveWeights::hold_denial
+                                 const CardReading& reading = {});  // D-182, D-188: card_reading(MoveWeights)
 
 // The no-op plan (army_plan's answer before the battle or with fewer than two units): every unit of `side` with its
 // closest enemy unit and no partners, inactive. D-085 (M85): what the pre-batch generation (Generation::M77) read, so the
