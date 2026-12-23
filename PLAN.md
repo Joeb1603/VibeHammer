@@ -1132,7 +1132,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    - Acceptance: each form read strictly and refused when malformed with its reason (`D187_Records`), each played on
      test-only records (`D187_*`); every new record form worded by the client (`M169_Cards`); the identity sets
      unchanged against the pre-M174 binary (latest `main`); the full `ctest`.
-   - Results: the forms of PS1, TR1-TR3, HD1, TK1, OB1, CN1-CN3, SV1, DU1 and TG1 (D-187) on 20 test-only records; 25
+   - Results: the forms of PS1, TR1-TR3, HD1, TK1, OB1, CN1-CN3, SV1, DU1 and TG1 (D-187) on 20 test-only records; 26
      `D187_*` tests; D-167's reader case of a save's `"attacks"` now refuses `"closest"` (SV1 allows `"psychic"` and an
      attacker). The code review's six fixes: a phase's `destroyed_model` cleared as the phase ends; psychic levels reset
      and objectives dropped for units in Strategic Reserves or embarked; a spent psychic level refused at validation;
@@ -1144,11 +1144,14 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      `"destroyed_model"` credit stays D-170's (its wording in D-187 corrected). Its second: the rules at a phase's end
      read the objectives a unit was controlling at the end of the phase before (`Unit::controlling_objectives` until the
      end step is left), and with a record that reads `"hidden"` a unit's ranged attacks are recorded as they start, not
-     as it is selected to shoot (13.09). The identity sets on the final code: the thirteen runs at 40 games and the
-     matrix at 75 (army rules off) identical, line for line, to the pre-M174 binary on `main` (246f5bb, after M156d;
-     595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`'s lines
-     `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13): 4,311 of 4,311 (106 disabled regeneration and seed-search
-     tests not run).
+     as it is selected to shoot (13.09). Its fourth, on the head rebased after the new client look (D-190): a T query
+     with Combat Doctrines in play no longer reads the conditions of an effect that modifies no T, so near's
+     `"toughness_at_least_own"` can't recurse (the reader refuses it where its effect modifies T or defines a doctrine).
+     The identity sets on the code before the fourth round (which reaches no shipped record): the thirteen runs at 40
+     games and the matrix at 75 (army rules off) identical, line for line, to the pre-M174 binary on `main` (246f5bb,
+     after M156d; 595 of 595 games), and the seven army-rules runs (315 games) too, the `state` hash included
+     (`ar_matrix`'s lines `bf59a7b875e4a40b`). The full `ctest` (Release, GCC 13): 4,311 of 4,311 (106 disabled
+     regeneration and seed-search tests not run).
 4b. **M174b: moves, transports, actions and weapons** (xhigh; the coordinator's split of M174, 2026-12-20, D-178). A
    surge move to an objective, a move ending in objective range, MOBILE granted, the objective consolidation mode, no
    Fall Back; embarking and disembarking by a rule and the transports' data; action eligibility; a bodyguard list

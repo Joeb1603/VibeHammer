@@ -3492,9 +3492,34 @@ bool reads_entrenched_or_doctrine(const RecordUnitFilter& f) {
            any(f.near) || any(f.visible_to) || any(f.every_other);
 }
 
+// M174 (D-187, CN3; Codex on PR 141): a filter that compares a unit's T with this unit's ("toughness_at_least_own"),
+// at any depth.
+bool reads_own_toughness(const RecordUnitFilter& f) {
+    if (f.near_toughness_at_least) return true;
+    for (const std::vector<RecordUnitFilter>* v : {&f.near, &f.every_other, &f.any_of, &f.none_of, &f.all_of, &f.visible_to,
+                                                    &f.army_includes}) {
+        if (std::any_of(v->begin(), v->end(), reads_own_toughness)) return true;
+    }
+    return false;
+}
+
 // M174 (D-187): an "entrenched" block's effect is a passive one whose conditions read neither "entrenched" nor
 // "doctrine" (reading whether a unit is entrenched reads them: no loop); psyker levels are passive too.
 void check_m174_blocks(const RecordEffect& e, bool stratagem, const std::string& where) {
+    // The T a "toughness_at_least_own" condition reads is never one its own effect changes: such an effect modifies no T
+    // and is no doctrine's (a doctrine's effects are read for every query while doctrines are in play).
+    const auto reads = [](const std::optional<RecordUnitFilter>& f) { return f && reads_own_toughness(*f); };
+    if (reads(e.while_unit) || reads(e.models) || reads(e.aura.from) || reads_own_toughness(e.aura.units) ||
+        reads(e.aura.models)) {
+        const bool t = std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* m = std::get_if<RecordModify>(&b);
+            return m != nullptr && m->value == ModifiedValue::Toughness;
+        });
+        if (t || !e.doctrine.empty()) {
+            fail(where, "D-187: an effect whose condition reads \"toughness_at_least_own\" modifies no T and is no "
+                        "doctrine's");
+        }
+    }
     const bool entrenched = std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
         return std::holds_alternative<RecordEntrenched>(b);
     });

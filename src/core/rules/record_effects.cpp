@@ -281,15 +281,16 @@ bool near_holds(const GameState& s, const RecordUnitFilter& f, Side side, const 
     const std::vector<UnitId> engaged = f.near_engaged ? engaged_enemy_units(s, unit) : std::vector<UnitId>{};
     const bool near = std::any_of(s.units.begin(), s.units.end(), [&](const Unit& v) {
         if (v.id == unit.id || is_destroyed(v) || !state_holds_and_matches(s, f.near.front(), side, v)) return false;
-        // M174 (D-187, CN3): "with a T greater than or equal to this unit's T" (19.02: each unit's T).
-        if (f.near_toughness_at_least && target_toughness(s, v) < target_toughness(s, unit)) return false;
         // 03.04: engaged, measured from the rule's own models too (D-164 section 3).
         if (f.near_engaged && std::find(engaged.begin(), engaged.end(), v.id) == engaged.end()) return false;
         const float reach = f.near_engaged ? kEngagementRangeMm : range;
-        return any_measured_model(unit, own, [&](const Model& m) {
+        const bool close = any_measured_model(unit, own, [&](const Model& m) {
             const std::optional<float> d = model_distance_to_unit(pose_of(m), v);
             return d && within(*d, reach);
         });
+        // M174 (D-187, CN3): "with a T greater than or equal to this unit's T" (19.02: each unit's T), read last, for
+        // the units near it only (Codex on PR 141).
+        return close && (!f.near_toughness_at_least || target_toughness(s, v) >= target_toughness(s, unit));
     });
     return near != f.near_none;
 }
@@ -1206,18 +1207,20 @@ bool army_includes_holds(const GameState& s, Side side, const RecordUnitFilter& 
 // doctrines active in addition; none that cannot be active for it).
 // D-184: `pre` picks the effects worth reading (the caller's f would do nothing with the others), so that an effect
 // with no block of interest never has its conditions (an aura's reach, a "while") read. With doctrines in play every
-// effect is read, as before (a doctrine's effects count once each: one skipped would change which is read).
+// doctrine's effect is read, as before (a doctrine's effects count once each: one skipped would change which is read);
+// the other effects only as `pre` picks them (M174, D-187; Codex on PR 141: a T query must not read the conditions of
+// an effect that doesn't modify T, such as "a T greater than or equal to this unit's T", which reads T itself).
 template <typename Pre, typename F>
 void for_each_effect_of(const GameState& s, const ArmyRulesState& ar, const Unit& unit, const Model* model, Pre&& pre,
                         F&& f) {
-    const auto every = [](const RecordEffect&) { return true; };
     if (!doctrines_in_play(ar)) {
         for_each_plain_effect(s, ar, unit, model, pre, f);
         return;
     }
     const DoctrineParts parts = doctrine_parts(s, ar, unit);
     std::vector<std::string> seen;
-    for_each_plain_effect(s, ar, unit, model, every,
+    const auto read = [&pre](const RecordEffect& e) { return !e.doctrine.empty() || pre(e); };
+    for_each_plain_effect(s, ar, unit, model, read,
                           [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen,
                               Side owner) {
                               if (!e.doctrine.empty()) {
