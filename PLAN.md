@@ -1266,7 +1266,25 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (`D193_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D193_*`); every
      record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
      pre-M177 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
-   - Results: RESULTS_PENDING
+   - Results: 66 records (6 in `data/rules/imperium_deathwatch/`, 10 in `imperium_imperial_fists/`, 10 in
+     `imperium_iron_hands/`, 11 in `imperium_raven_guard/`, 11 in `imperium_salamanders/`, 7 in
+     `imperium_ultramarines/`, 11 in `imperium_white_scars/`: the seven detachments' rules, enhancements and stratagems
+     with Thief of Secrets), each tested as `AR_<Rule>` (67 tests), with the forms F1-F4 (D-193 section 2) on six
+     test-only records (`tests/data/rules/d193_*.json`) and the catalogues' own (9 `D193_*` tests). Adept of the
+     Omnissiah waits for M181 (a rule heard when another friendly unit is targeted). `D148_Reader` counts 884 records.
+     The code review's fixes: a static "while" grant read for the unit (an attached leader without KILL TEAM), eligible
+     to fight read in the Fight phase only. After M176's reviews, a fresh reviewer read the records against their texts
+     (D-193 section 4): Burning Vengeance was never offered (its embarked TARGET read the deferred shooting, gone at
+     has_shot: now the window's targets), Medusa's Wrath re-rolled one die of every roll (now once per phase per
+     re-roll, the choice kept), Coronal Susurrant measured from the bearer alone (F4, `"from": "unit"`), six WHENs
+     lacked the Shooting phase's player (39 earlier records have the same: noted for M181), Master of the Machine War
+     is a selection (D-180); the thin tests now play what they name. The coverage reports regenerated: 10,671 rules,
+     733 by the engine, 3,043 by records, 6,648 not applied, 195 not in play. The identity sets against main before
+     the formations change (f2e41877): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the
+     seven with army rules on, all identical (no stock list or random army plays a chapter's detachment); nothing to
+     re-record. After main's formations change (D-194) was merged in, a spot check against that main (stock A with army
+     rules, random armies and the matrix, 10 games each) was identical too. The full `ctest` (Release, GCC 13): 4,687
+     of 4,687 (106 disabled regeneration and seed-search tests not run).
 8. **M178: the shared datasheet abilities and army rules** (high).
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).

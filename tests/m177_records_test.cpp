@@ -573,6 +573,12 @@ TEST(D193_Review, YourShootingPhaseOrTheFightPhaseIsNotTheOpponentsShootingPhase
         GameState base = chapter_battle(c.catalogue, c.detachment, {intercessors()});
         const UnitId own = id_of(base, Side::A, "Intercessor Sergeant");
         const UnitId gants = id_of(base, Side::B, "Termagants");
+        // Crucible of Battle's WHEN: within 6" of an enemy unit.
+        const Position near = unit_with(base, Side::A, "Intercessor Sergeant").models.front().position;
+        Unit& g = unit_with(base, Side::B, "Termagants");
+        for (std::size_t n = 0; n < g.models.size(); ++n) {
+            g.models[n].position = Position{near.x + in(1.2f * static_cast<float>(n)), near.y + in(4.0f), 0.0f};
+        }
         const StratagemMoment m = c.yours ? moment(WindowTiming::AfterSelectedToShoot, own)
                                           : moment(WindowTiming::AfterTargetsSelected, gants);
         const StratagemMoment f = c.yours ? moment(WindowTiming::AfterSelectedToFight, own)
