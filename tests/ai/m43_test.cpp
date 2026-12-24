@@ -267,8 +267,9 @@ TEST(M43_RapidFire, IntercessorsSixteenInchesFromTermagantsCloseToHalfRangeAndCh
     const auto values = values_at(gs);
     ASSERT_TRUE(values && values->normal && values->remain_stationary);
     EXPECT_GT(*values->normal, *values->remain_stationary);
-    // D-194: the bot without the shape term (with it the Advance, +0.71, edges out the Normal move, +0.67, whose best
-    // ends are lines; this pins M43's rapid-fire approach).
+    // D-194 section 6: M43's rapid-fire approach, by the bot without the shape term. With it the Intercessors, deployed
+    // in a line, Advance into two ranks (+0.707, every model still within half range) over keeping the line with a
+    // Normal move (+0.715 less the line's 0.05), giving up a charge worth +0.008.
     Bot bot(wh40k::test::without_d194(normal_level()));
     const PlayedMove p = play_move(gs, bot);
     expect_clean(p, "16in");
@@ -580,3 +581,4 @@ TEST(M43_Diagnostics, DISABLED_TimeThePlanner) {
             ms(t2, t3, 20), ms(t3, t4, 5), ms(t4, t5, 5));
     }
 }
+

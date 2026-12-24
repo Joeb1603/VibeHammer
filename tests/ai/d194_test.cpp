@@ -91,6 +91,14 @@ TEST(D194_LineShare, ModelsStandingWiderApartAreMeasuredAtTheirOwnSpacing) {
     EXPECT_NEAR(normal::line_share(ranks, bases, at(2.0f + 3.26f * 2.0f, 30.0f)), 0.0, 1e-3);
 }
 
+TEST(D194_LineShare, RanksCloserTogetherThanTheirFilesAreStillTwoRanks) {
+    // Two ranks of five, 3" apart within a rank and 1.3" between the ranks (the self-review's case).
+    const std::vector<Base> bases(10, round_base(32.0f));
+    std::vector<Position> ranks;
+    for (int i = 0; i < 10; ++i) ranks.push_back(at(2.0f + 3.0f * static_cast<float>(i % 5), 10.0f - 1.3f * (i / 5)));
+    EXPECT_NEAR(normal::line_share(ranks, bases, at(8.0f, 30.0f)), 0.0, 1e-3);
+}
+
 TEST(D194_LineShare, AShapeWiderThanALineIsCapped) {
     // Two clumps far apart: wider than the five abreast at their own spacing.
     const std::vector<Base> bases(6, round_base(32.0f));

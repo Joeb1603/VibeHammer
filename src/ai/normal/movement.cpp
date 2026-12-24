@@ -1268,6 +1268,15 @@ std::vector<MoveCandidate> move_candidates(const GameState& origin, const MoveTe
             if (std::optional<MoveCandidate> c = formation(g, ranks, off * kIn)) out.push_back(std::move(*c));
         }
     }
+    if (g.ranks) {
+        // D-194: two ranks whose back rank stands where each line abreast would (the front rank one rank closer), so
+        // a line's reach is kept in two ranks.
+        float spacing = 0.0f;
+        for (const core::Base& b : g.bases) spacing = std::max(spacing, 2.0f * avoid_radius_mm(b) + kSlotGapMm);
+        for (const float off : kFormationOffsetsIn) {
+            if (std::optional<MoveCandidate> c = formation(g, 2, off * kIn + 0.5f * spacing)) out.push_back(std::move(*c));
+        }
+    }
     if (g.teamed) beside_partner(g, *team, out);
     if (area_spots && origin.mission) {
         // M87 (D-086): the team's area, and every area the move can reach (a model's base within range of it).

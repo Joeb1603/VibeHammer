@@ -269,8 +269,9 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         s.tie_break = -kGapTieBreakPerInch * lean * static_cast<double>(s.gap_mm / core::MM_PER_INCH);
     }
     // D-194 (ranks): two ranks or deeper over one long line, facing the closest enemy unit (not engaged: a unit in
-    // combat stands where its fight puts it).
-    if (ctx.weights().ranks > 0.0 && us.models.size() >= kShapeMinModels && s.gap_mm > core::kEngagementRangeMm) {
+    // combat stands where its fight puts it: engaged with any enemy unit, not only the one the line faces).
+    if (ctx.weights().ranks > 0.0 && us.models.size() >= kShapeMinModels && !engaged_stay &&
+        core::more_than(s.gap_mm, core::kEngagementRangeMm)) {
         std::vector<core::Base> bases;
         bases.reserve(us.models.size());
         for (const core::Model& m : us.models) bases.push_back(m.base);
