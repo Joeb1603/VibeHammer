@@ -28,6 +28,15 @@ ensure_ccache() {
 
 cache_dir() { ccache --get-config cache_dir; }
 
+# The complete saves' folder names, newest first; nothing (and success) when there are none.
+complete_saves() {
+    local marker
+    for marker in "$shared"/save-*/complete; do
+        [[ -f "$marker" ]] && basename "$(dirname "$marker")"
+    done | sort -r
+    return 0
+}
+
 case "${1:-}" in
     restore)
         ensure_ccache
@@ -35,8 +44,8 @@ case "${1:-}" in
         [[ -f "$shared/latest" ]] && saved="$shared/$(cat "$shared/latest")"
         # Should "latest" name a folder that is gone, the newest complete save is read instead.
         if [[ -z "$saved" || ! -f "$saved/complete" ]]; then
-            newest="$(ls -1d "$shared"/save-*/complete 2>/dev/null | sort -r | head -n 1)"
-            saved="${newest:+$(dirname "$newest")}"
+            newest="$(complete_saves | head -n 1)"
+            saved="${newest:+$shared/$newest}"
         fi
         if [[ -n "$saved" && -d "$saved" ]]; then
             dir="$(cache_dir)"
@@ -73,9 +82,7 @@ case "${1:-}" in
         # one "latest" names now. A folder without "complete" is a save in progress: it stays unless it is over six hours
         # old (its save died).
         keep=" $(cat "$shared/latest" 2>/dev/null) "
-        for done_save in $(ls -1d "$shared"/save-*/complete 2>/dev/null | sort -r | head -n 3); do
-            keep+="$(basename "$(dirname "$done_save")") "
-        done
+        keep+="$(complete_saves | head -n 3 | tr '\n' ' ')"
         for old in "$shared"/save-*; do
             [[ -d "$old" ]] || continue
             [[ "$keep" == *" $(basename "$old") "* ]] && continue
