@@ -80,10 +80,10 @@ How to play
        against the bot or bot vs bot on the 44" x 60" battlefield. With "Army rules" ticked the
        armies' own rules are played (Chaos Space Marines, Tyranids, and the Space Marines'
        detachments, the shared ones and every chapter's own, so far). The Mission row picks
-       the objective mission, points destroyed, or the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
-       "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
-       model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
-       in an "armies" folder created next to the exe.
+       the objective mission, points destroyed, or the Mission pack (see below). Deployment:
+       "Auto-place" sets the armies up for you; "Place by hand" has the sides set up one unit at
+       a time (drag a unit, Shift-drag one model, Q / E turn an oval; the bot sets its own units
+       up). Save and Load keep your lists in an "armies" folder created next to the exe.
      - Continue saved game (when there is one), Watch a replay, Quit.
   3. Follow the decision panel at the top; click the board to pick units, targets and moves.
      The start screen's Scenario list has two scenarios:
