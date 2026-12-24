@@ -3245,7 +3245,13 @@ bool is_step(const std::string& kind) {
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
     only_keys(j, {"from", "range", "units", "models"}, where);
     RecordAura a;
-    if (j.contains("from")) a.from = unit_filter(j.at("from"), where + " from", false, true);
+    if (j.contains("from") && j.at("from").is_string()) {
+        // M177 (D-193, the review): "this unit" of a rule whose models are some of the unit's (an enhancement's bearer).
+        if (j.at("from") != "unit") fail(where, "D-193: an aura's \"from\" is \"unit\" or a filter of the rule's models");
+        a.from_unit = true;
+    } else if (j.contains("from")) {
+        a.from = unit_filter(j.at("from"), where + " from", false, true);
+    }
     if (j.contains("models")) {
         // M158 (D-164): the models it holds for, each measured to (W3).
         a.models = unit_filter(j.at("models"), where + " models", false, true);

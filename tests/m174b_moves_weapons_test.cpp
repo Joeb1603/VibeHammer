@@ -822,6 +822,22 @@ TEST(D189_Disembark, ARulesDisembarkTargetsAUnitEmbarkedWithinTheTargetedTranspo
                     "embarked within a TRANSPORT"));
 }
 
+TEST(D189_Disembark, ARulesDisembarkTargetsAUnitWhoseTransportTheAttacksTargeted) {
+    // M177 (D-193, the review): a has_shot WHEN's targets are the window's (the attacks are resolved, so the deferred
+    // shooting's selections are gone), as D-192's F1.
+    Ride r = ride({A("d189_vengeance", {})});
+    GameState gs = at(r.gs, Stage::Shoot, Side::B);
+    ASSERT_FALSE(gs.flow.deferred_shooting.has_value());
+    const Stratagem s = stratagem_named(gs, Side::A, "d189_vengeance");
+    StratagemMoment m = moment(WindowTiming::AfterShooting, r.gants);
+    m.targets = {r.rhino};
+    EXPECT_FALSE(has(faction_stratagem_problem(gs, Side::A, s, m, {r.legion}, std::nullopt).value_or(""),
+                     "TARGET")) << faction_stratagem_problem(gs, Side::A, s, m, {r.legion}, std::nullopt).value_or("");
+    m.targets = {r.gants};
+    EXPECT_TRUE(has(faction_stratagem_problem(gs, Side::A, s, m, {r.legion}, std::nullopt).value_or(""),
+                    "embarked within a TRANSPORT the attacking unit targeted"));
+}
+
 TEST(D189_Disembark, DropPodAssaultsEmbarkedUnitsMakeAnAssaultDisembark) {
     const RecordArrivalDisembark a = std::get<RecordArrivalDisembark>(test_record("d189_drop_pod").effects[0].blocks.at(0));
     EXPECT_TRUE(a.assault);

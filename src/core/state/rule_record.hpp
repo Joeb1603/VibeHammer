@@ -1628,6 +1628,9 @@ struct RecordAura {
     // M158 (D-164): "models": the aura holds for the models of this filter within range ("while a friendly War Dog model
     // is within 6\" of this model, ... that War Dog model": W3), measured to each of them; absent: the unit as 22.01.
     std::optional<RecordUnitFilter> models;
+    // M177 (D-193, the review): "from": "unit": measured from every model of the unit its rule's models are in, not
+    // from those models alone ("each enemy unit ... engaged with this unit", an enhancement's: Coronal Susurrant).
+    bool from_unit = false;
     friend bool operator==(const RecordAura&, const RecordAura&) = default;
 };
 

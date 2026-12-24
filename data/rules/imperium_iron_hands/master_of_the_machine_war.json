@@ -37,7 +37,8 @@
               "devastator",
               "tactical"
             ],
-            "units": "selected"
+            "units": "selected",
+            "select": true
           }
         }
       ]

@@ -582,7 +582,8 @@ detachments with Thief of Secrets (66 records in `data/rules/imperium_{ultramari
 raven_guard,salamanders,white_scars,deathwatch}/`, each tested as `AR_<Rule>`; Adept of the Omnissiah waits for M181),
 with the forms they needed: a unit that was eligible to fight this phase (`"this_phase": ["eligible_to_fight"]`), a cost
 change of named faction stratagems whatever their target (`"cp"`'s `"wahapedia"` and `"any_target"`) and a stratagem's
-core ability granted under a `"while"` of keywords alone; saves and replays keep format 8. The finished milestones are
+core ability granted under a `"while"` of keywords alone, and (the records' review) an aura measured from the bearer's
+whole unit (`"from": "unit"`); saves and replays keep format 8. The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1261,7 +1262,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `cost_any_target` (read by `discount_problem` and `cost_rule_reaches` in `core/rules/record_stratagems.cpp`; pass the
   stratagem to `stratagem_discounts` wherever a faction stratagem's changes are listed), and a triggered or stratagem
   grant of a core ability under a static `"while"` (written only into a unit with the keywords, `write_core_grants`
-  in `engine/triggered_rules.cpp`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
+  in `engine/triggered_rules.cpp`), an aura measured from the whole unit of the rule's models (`"from": "unit"`,
+  `RecordAura::from_unit`, read by `aura_holds` and `auras_in_play`), and a has_shot TARGET embarked within a targeted
+  TRANSPORT read from the window's targets. A WHEN "Your Shooting phase or the Fight phase" names the Shooting phase's
+  player (`[{"phase": "shooting", "player": "self"}, "fight"]`). A new rule of these shapes is one of these forms,
+  never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -375,9 +375,15 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return not_target + " (its unit was not engaged with it as it began to Fall Back)";
     }
     // M174b (D-189, TP1): "One friendly unit embarked within that TRANSPORT unit" (one the attacking unit targeted).
-    if (t.embarked_in_targeted &&
-        (aboard == nullptr || !moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport))) {
-        return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
+    // M177 (D-193, the review): a has_shot WHEN's targets are the window's, as F1's (D-192): the deferred shooting's
+    // selections are gone once the attacks are resolved.
+    if (t.embarked_in_targeted) {
+        const bool shot = moment.timing == WindowTiming::AfterShooting;
+        if (aboard == nullptr ||
+            (shot ? !contains(moment.targets, aboard->transport)
+                  : (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport)))) {
+            return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
+        }
     }
     // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
     if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";

@@ -1936,8 +1936,11 @@ std::string rule_when_words(const Json& record, const Json& e) {
         const std::string range = range_words(a.value("range", Json("?")), record.value("values", Json()));
         // M162 (D-168): a detachment rule's aura is the army's (from every unit of its side).
         const bool army = record.contains("source") && record.at("source").value("kind", std::string()) == "detachment_rule";
+        // M177 (D-193): "from": "unit": every model of the unit the rule's models are in.
+        const bool whole = a.contains("from") && a.at("from").is_string();
         const std::string from = army ? (a.contains("from") ? a_unit(unit_words(a.at("from"), "model")) : std::string("a model")) +
                                             " from your army"
+                                      : whole               ? std::string("its unit")
                                       : a.contains("from") ? unit_words(a.at("from"), "model") + " of its unit"
                                                            : std::string("its models");
         return "Aura (22.01): " + unit_words(a.value("units", Json::object()), "units") + " within " + range + "\" of " +

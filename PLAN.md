@@ -1272,7 +1272,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
-11. **M181: the long tail** (xhigh), split as M168 was if it runs long.
+11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
+    "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player (D-193 section 4).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).

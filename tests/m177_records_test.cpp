@@ -459,6 +459,8 @@ TEST(AR_KrakenRoundsBlackSpear, AKillTeamsRangedAttacksHavePlusSixRAndPlusOneS) 
     EXPECT_FALSE(use(gs, "KRAKEN ROUNDS", {k}));  // no steps queued: its blocks hold from now
     const Unit& u = *gs.find_unit(k);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Strength, "KRAKEN ROUNDS", WeaponKind::Ranged), 1);
+    EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Range, "KRAKEN ROUNDS", WeaponKind::Ranged), 6);
+    EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Strength, "KRAKEN ROUNDS", WeaponKind::Melee), 0);
 }
 
 TEST(AR_SiteToSiteTeleportation, AnInfantryUnitGoesIntoReservesAndAKillTeamHasDeepStrike) {
@@ -552,6 +554,41 @@ TEST(AR_AugmentedTargeting, LethalHitsOrSustainedHitsOrBothWhileEntrenched) {
     EXPECT_EQ(parsed("imperial_fists/augmented_targeting").effects.at(1).while_unit->entrenched, std::optional<bool>(true));
 }
 
+TEST(D193_Review, YourShootingPhaseOrTheFightPhaseIsNotTheOpponentsShootingPhase) {
+    // The review (D-193): "Your Shooting phase or the Fight phase" names the player of the Shooting phase only (as
+    // D-174's Corrosive Viscera): a rule's shooting in the opponent's Shooting phase (Power of the Machine Spirit,
+    // Burning Vengeance) is not when; "Your opponent's Shooting phase or the Fight phase" likewise.
+    struct Case {
+        std::string catalogue, detachment, name;
+        bool yours;
+    };
+    const std::vector<Case> cases{{kIF, "Ceramite Sentinels", "AUGMENTED TARGETING", true},
+                                  {kIF, "Ceramite Sentinels", "PRIORITY STRIKE", true},
+                                  {kIH, "Medusa's Wrath", "METHODICAL BRUTALITY", true},
+                                  {kSA, "Forgefather's Seekers", "CRUCIBLE OF BATTLE", true},
+                                  {kIF, "Ceramite Sentinels", "STAND TO THE END", false},
+                                  {kUM, "Blade of Ultramar", "TACTICAL FORESIGHT", false}};
+    for (const Case& c : cases) {
+        GameState base = chapter_battle(c.catalogue, c.detachment, {intercessors()});
+        const UnitId own = id_of(base, Side::A, "Intercessor Sergeant");
+        const UnitId gants = id_of(base, Side::B, "Termagants");
+        const StratagemMoment m = c.yours ? moment(WindowTiming::AfterSelectedToShoot, own)
+                                          : moment(WindowTiming::AfterTargetsSelected, gants);
+        const StratagemMoment f = c.yours ? moment(WindowTiming::AfterSelectedToFight, own)
+                                          : moment(WindowTiming::AfterTargetsSelected, gants);
+        const auto when_now = [&](Stage stage, Side turn, const StratagemMoment& at_moment) {
+            const GameState gs = at(base, stage, turn);
+            return faction_when_problem(gs, Side::A, stratagem_named(gs, Side::A, c.name), at_moment)
+                       .value_or("")
+                       .find("WHEN is not now") == std::string::npos;
+        };
+        EXPECT_EQ(when_now(Stage::Shoot, Side::A, m), c.yours) << c.name;
+        EXPECT_EQ(when_now(Stage::Shoot, Side::B, m), !c.yours) << c.name;
+        EXPECT_TRUE(when_now(Stage::Fight, Side::A, f)) << c.name;
+        EXPECT_TRUE(when_now(Stage::Fight, Side::B, f)) << c.name;
+    }
+}
+
 TEST(AR_EstablishSupremacy, AnEntrenchedInfantryUnitConsolidatesTowardAnObjective) {
     const RuleRecord r = parsed("imperial_fists/establish_supremacy");
     ASSERT_TRUE(r.stratagem);
@@ -588,19 +625,46 @@ TEST(AR_StandToTheEnd, StrongerAttacksOrEveryAttackWhileEntrenchedHaveMinusOneTo
 // ==== Iron Hands: Medusa's Wrath ====
 
 TEST(AR_NewRuleMedusasWrath, NearCaanokVarOrFeirrosEveryReRollOtherwiseOneOfThem) {
+    // The review (D-193): "re-roll one hit roll" is once for the attacks of that selection, so each re-roll is its own
+    // optional effect with a once-per-phase limit (as D-170's Ascended Daemon); away from both, the choice made as
+    // the unit is selected names the one that holds ("as", read by "chosen").
+    const RuleRecord r = parsed("iron_hands/new_rule_medusas_wrath");
+    ASSERT_EQ(r.effects.size(), 7u);
+    for (const std::size_t e : {0u, 1u, 2u, 4u, 5u, 6u}) {
+        EXPECT_TRUE(r.effects[e].optional) << e;
+        EXPECT_EQ(r.effects[e].limit, RuleLimit::OncePerPhase) << e;
+        ASSERT_EQ(r.effects[e].blocks.size(), 1u) << e;
+        EXPECT_EQ(std::get<RecordReroll>(r.effects[e].blocks[0]).dice, RecordDice::One) << e;
+    }
+    EXPECT_TRUE(r.effects[3].trigger.has_value());
     const Json j = record_json("iron_hands/new_rule_medusas_wrath");
-    EXPECT_EQ(j.at("effects").at(0).at("do").size(), 3u);
-    EXPECT_EQ(first_block(j, 1).at("choose").size(), 3u);
-    EXPECT_TRUE(first_block(j, 1).contains("unless"));
-    // A unit away from both chooses one of the three (its rule is triggered when it is selected to shoot or fight).
+    EXPECT_TRUE(first_block(j, 3).contains("unless"));
+    EXPECT_EQ(first_block(j, 3).at("choose").at("options").size(), 3u);
+    // A unit away from both re-rolls nothing until it has chosen, then only the roll it chose.
     GameState gs = chapter_battle(kIH, "Medusa's Wrath", {intercessors()});
-    EXPECT_FALSE(rerolls(gs, unit_with(gs, Side::A, "Intercessor Sergeant"), RecordRoll::Hit));
+    const UnitId i = id_of(gs, Side::A, "Intercessor Sergeant");
+    EXPECT_FALSE(rerolls(gs, *gs.find_unit(i), RecordRoll::Hit));
+    EXPECT_FALSE(rerolls(gs, *gs.find_unit(i), RecordRoll::Wound));
+    ActiveRuleEffect chose;
+    chose.record = record_index(gs, "New Rule");
+    chose.effect = 3;
+    chose.side = Side::A;
+    chose.unit = i;
+    chose.name = "medusas wrath";
+    chose.option = 1;  // the second: one wound roll
+    gs.rule_effects.push_back(chose);
+    EXPECT_FALSE(rerolls(gs, *gs.find_unit(i), RecordRoll::Hit));
+    EXPECT_TRUE(rerolls(gs, *gs.find_unit(i), RecordRoll::Wound));
+    EXPECT_FALSE(rerolls(gs, *gs.find_unit(i), RecordRoll::Damage));
 }
 
 TEST(AR_MasterOfTheMachineWar, AVehicleWithin6HasDevastatorOrTacticalUntilYourNextCommandPhase) {
     const Json j = record_json("iron_hands/master_of_the_machine_war");
     EXPECT_EQ(j.at("effects").at(0).at("for"), "until_your_next_command_phase");
     EXPECT_EQ(j.at("effects").at(0).at("do").at(1).at("doctrine").at("doctrines").size(), 2u);
+    // The review (D-193): "then select the devastator doctrine or tactical doctrine" is a selection (D-180 section 2's
+    // word): it counts against that doctrine's once per battle.
+    EXPECT_TRUE(j.at("effects").at(0).at("do").at(1).at("doctrine").at("select").get<bool>());
 }
 
 TEST(AR_TargetAuguryWeb, AtTheStartOrEndOfTheMoveAVehicleWithin3HasLethalHits) {
@@ -627,6 +691,12 @@ TEST(AR_AncientFury, ADreadnoughtHasPlusOneMTLdOcAndHit) {
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Move, "ANCIENT FURY"), 1);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Toughness, "ANCIENT FURY"), 1);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::ObjectiveControl, "ANCIENT FURY"), 1);
+    const std::uint32_t idx = record_index(gs, "ANCIENT FURY");
+    const auto from_fury = [&](ModifiedValue v) {
+        const std::vector<Modifier> mods = record_characteristic_effects(gs, u, u.models.front(), v).modifiers;
+        return std::count_if(mods.begin(), mods.end(), [idx](const Modifier& x) { return x.source.record == idx; });
+    };
+    EXPECT_EQ(from_fury(ModifiedValue::Leadership), 1);
 }
 
 TEST(AR_MethodicalBrutality, SustainedHitsAndForAVehiclePlusOneToWound) {
@@ -674,10 +744,38 @@ TEST(AR_BlackwingShroud, TheUnitHasInfiltrators) {
     EXPECT_EQ(first_block(record_json("raven_guard/blackwing_shroud")).at("grant").at("core_ability"), "Infiltrators");
 }
 
-TEST(AR_CoronalSusurrant, EnemyUnitsWithin2CantBeTargetedByStratagems) {
+TEST(AR_CoronalSusurrant, EnemyUnitsEngagedWithTheBearersUnitCantBeTargetedByStratagems) {
     const Json j = record_json("raven_guard/coronal_susurrant");
     EXPECT_EQ(j.at("effects").at(0).at("when").at("aura").at("range"), 2);
     EXPECT_TRUE(first_block(j).at("no_stratagems").at("all").get<bool>());
+    // The review (D-193): "engaged with this unit" is measured from every model of the bearer's unit ("from": "unit"),
+    // so an enemy unit engaged with a bodyguard model 10" from the bearer is in it.
+    EXPECT_TRUE(parsed("raven_guard/coronal_susurrant").effects.at(0).aura.from_unit);
+    Json leader = bearing(chaplain(20.0f), "Coronal Susurrant", "Chaplain");
+    leader["attached_to"] = 0;
+    leader.erase("formation");
+    GameState gs = chapter_battle(kRG, "Shadowmark Talon", {intercessors(), leader}, {termagants()}, "Coronal Susurrant");
+    Unit& led = unit_with(gs, Side::A, "Intercessor Sergeant");
+    ASSERT_FALSE(led.attached.empty());
+    float x = 12.0f;
+    for (Model& m : led.models) {
+        if (m.type_name == "Chaplain") {
+            m.position = Position{in(10.0f), in(20.0f), 0.0f};
+        } else {
+            m.position = Position{in(x), in(20.0f), 0.0f};
+            x += 2.0f;
+        }
+    }
+    Unit& gants = unit_with(gs, Side::B, "Termagants");
+    const auto place_gants = [&gants](float y) {
+        for (std::size_t i = 0; i < gants.models.size(); ++i) {
+            gants.models[i].position = Position{in(20.0f + 1.2f * static_cast<float>(i)), in(y), 0.0f};
+        }
+    };
+    place_gants(21.6f);  // engaged with the Intercessor at 20", 10" from the Chaplain
+    EXPECT_TRUE(record_no_stratagems(gs, unit_with(gs, Side::B, "Termagants"), Stratagem::CommandReroll).has_value());
+    place_gants(30.0f);
+    EXPECT_FALSE(record_no_stratagems(gs, unit_with(gs, Side::B, "Termagants"), Stratagem::CommandReroll).has_value());
 }
 
 TEST(AR_HuntersInstinctsRavenGuard, TheUnitCanArriveFromTheFirstBattleRound) {

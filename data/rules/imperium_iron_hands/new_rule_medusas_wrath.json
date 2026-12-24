@@ -24,19 +24,64 @@
         }
       },
       "decision": "optional",
+      "limit": "once_per_phase",
       "do": [
         {
           "reroll": {
             "roll": "hit",
             "dice": "one"
           }
-        },
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "near": {
+          "within_in": 6,
+          "units": {
+            "side": "friendly",
+            "any_keywords": [
+              "CAANOK VAR",
+              "IRON FATHER FEIRROS"
+            ]
+          }
+        }
+      },
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
         {
           "reroll": {
             "roll": "wound",
             "dice": "one"
           }
-        },
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "near": {
+          "within_in": 6,
+          "units": {
+            "side": "friendly",
+            "any_keywords": [
+              "CAANOK VAR",
+              "IRON FATHER FEIRROS"
+            ]
+          }
+        }
+      },
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
         {
           "reroll": {
             "roll": "damage",
@@ -74,35 +119,76 @@
               }
             }
           },
-          "choose": [
-            [
-              {
-                "reroll": {
-                  "roll": "hit",
-                  "dice": "one",
-                  "decision": "optional"
-                }
-              }
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
             ],
-            [
-              {
-                "reroll": {
-                  "roll": "wound",
-                  "dice": "one",
-                  "decision": "optional"
-                }
-              }
-            ],
-            [
-              {
-                "reroll": {
-                  "roll": "damage",
-                  "dice": "one",
-                  "decision": "optional"
-                }
-              }
+            "as": "medusas wrath",
+            "names": [
+              "Re-roll one hit roll",
+              "Re-roll one wound roll",
+              "Re-roll one damage roll"
             ]
-          ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "chosen": {
+          "as": "medusas wrath",
+          "option": 1
+        }
+      },
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "chosen": {
+          "as": "medusas wrath",
+          "option": 2
+        }
+      },
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "chosen": {
+          "as": "medusas wrath",
+          "option": 3
+        }
+      },
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "damage",
+            "dice": "one"
+          }
         }
       ]
     }
