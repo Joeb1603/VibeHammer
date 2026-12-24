@@ -147,6 +147,7 @@ MoveWeights m90_keys(MoveWeights w = {}) {
     w.scout = 0.0;           // M106 (D-108): on by default since M106, off for this older bot
     w.purpose = 0.0;         // M156 (D-162): on by default since M156, off for this older bot
     w.aggression = 0.0;
+    w.ranks = 0.0;  // D-194: on by default since D-194, off for this older bot
     return w;
 }
 BotConfig m90_bot(MoveWeights w = {}) {
