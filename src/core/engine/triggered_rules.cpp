@@ -1557,8 +1557,16 @@ std::optional<Model> window_last_model(const GameState& state, const Trigger& t)
 std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
     std::vector<UnitId> out;
     if (t.kind == RecordTrigger::Destroyed) {
-        // M168 (D-174): the unit that destroyed it, for a stratagem's "destroyer" selection (Broodguard Impulse).
-        if (t.other && selects_destroyer(state)) out.push_back(*t.other);
+        // M168 (D-174): the unit that destroyed it, for a stratagem's "destroyer" selection (Broodguard Impulse: "the
+        // enemy unit that just destroyed"), or a WHEN's "by_enemy" (M176, D-192, F9): an enemy unit of the destroyed one.
+        if (!t.other || !t.unit) return out;
+        if (!selects_destroyer(state) &&
+            !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.by_enemy; })) {
+            return out;
+        }
+        const Unit* by = find_unit_anywhere(state, *t.other);
+        const Unit* destroyed = find_unit_anywhere(state, *t.unit);
+        if (by != nullptr && destroyed != nullptr && by->side != destroyed->side) out.push_back(*t.other);
         return out;
     }
     if (t.kind != RecordTrigger::HasShot) return out;
@@ -3436,7 +3444,10 @@ void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& u
         write_core_grants(state, res.rule, e, units, std::nullopt);
         if (chosen) write_core_grants(state, res.rule, e, units, chosen);  // a choice made before the selection
     }
-    events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, units});
+    // M176 (D-192, F5): "count": "all" with no unit of the filter selects none, without an event (as a count of none).
+    if (!sel.all || !units.empty()) {
+        events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, units});
+    }
     next_step(res);
 }
 

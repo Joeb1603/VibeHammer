@@ -255,6 +255,8 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     const bool of_a_move =
         moment.timing == WindowTiming::AfterSelectedToMove || moment.timing == WindowTiming::AfterMoveEnded;
     if (!o.moves.empty() && of_a_move && (!moment.move || !contains(o.moves, *moment.move))) return when;
+    // M176 (D-192, F9): "is destroyed by an enemy unit": the window's destroyer (an enemy unit of the destroyed one).
+    if (o.by_enemy && moment.hit.empty()) return when + " (destroyed by an enemy unit)";
     // M159 (D-165): a set-up's kind and a test's outcome.
     if (!o.how.empty() && (!moment.how || !set_up_listed(o.how, *moment.how))) return when;
     if (o.battle_shock_tests && moment.battle_shock != o.battle_shock_tests) return when;
