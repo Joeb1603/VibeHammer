@@ -912,6 +912,11 @@ TEST(D195_SharedLimit, LimitAsNamesAnEarlierEffectWithTheSameLimit) {
     Json none = r;
     none["effects"][1].erase("limit");
     EXPECT_TRUE(has(record_refusal(none), "D-195")) << record_refusal(none);
+    // Not a chain: an effect named by a "limit_as" has none itself (each use counts as the one effect's).
+    Json chain = r;
+    chain["effects"].push_back(r["effects"][1]);
+    chain["effects"][2]["limit_as"] = 2;
+    EXPECT_TRUE(has(record_refusal(chain), "D-195")) << record_refusal(chain);
 }
 
 TEST(AR_TacticalFluidity, OnceARoundAD6MoveAfterShootingOrA6FallBackAfterTheirFight) {

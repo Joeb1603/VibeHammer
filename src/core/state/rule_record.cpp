@@ -5659,10 +5659,14 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         const RecordEffect& e = r.effects[i];
         if (!e.limit_as) continue;
         const std::size_t shared = *e.limit_as;
+        // Not a chain (its use is counted as the named effect's own, never as a third's) and not a cost change
+        // (15.01.01's uses are counted by their own effect: cost_rule_spent, apply_details).
         if (shared >= i || r.effects[shared].limit != e.limit || !r.effects[shared].trigger ||
-            r.effects[shared].limit_army != e.limit_army) {
+            r.effects[shared].limit_army != e.limit_army || r.effects[shared].limit_as || e.stratagem_cost ||
+            r.effects[shared].stratagem_cost) {
             fail(where + " effect " + std::to_string(i + 1),
-                 "D-195: \"limit_as\" names an earlier triggered effect with the same \"limit\"");
+                 "D-195: \"limit_as\" names an earlier triggered effect with the same \"limit\" (not a cost change, "
+                 "and not one that has a \"limit_as\" itself)");
         }
     }
     // M175 (D-191, F5): "fight_next" is a Fight phase stratagem's, for its one target.

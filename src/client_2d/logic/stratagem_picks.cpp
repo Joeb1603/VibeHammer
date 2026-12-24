@@ -1360,7 +1360,8 @@ std::optional<std::string> rule_block_words(const Json& b) {
     }
     if (b.contains("cp")) {
         const Json& c = b.at("cp");
-        if (c.is_object() && (c.contains("stratagem_cost") || c.contains("free"))) {
+        // M178 (D-195, F5): or "regardless" alone (the use's cost stands, 15.01's once per phase waived).
+        if (c.is_object() && (c.contains("stratagem_cost") || c.contains("free") || c.contains("regardless"))) {
             // M161 (D-167, S1, S2): the stratagems it is for, 0CP, regardless of other uses, the opponent's use.
             std::string which = "that Stratagem";
             if (c.contains("stratagems")) {
@@ -1377,6 +1378,8 @@ std::optional<std::string> rule_block_words(const Json& b) {
             std::string s;
             if (c.value("free", false)) {
                 s = "you can use " + which + " for 0 CP";
+            } else if (!c.contains("stratagem_cost")) {
+                s = "you can use " + which;
             } else {
                 const int by = c.at("stratagem_cost").get<int>();
                 s = std::string(by < 0 ? "reduce" : "increase") + " " + which + "'s CP cost by " +
