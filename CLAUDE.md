@@ -708,10 +708,11 @@ GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MS
 generic-lambda parameter, C4100), and MSVC's front end rejects some code GCC accepts (v0.4.0's release found a test
 file with a qualified name in a lambda's default argument). The `Windows build` workflow (`.github/workflows/windows.yml`)
 checks every change with MSVC (since 2026-12-24; the repository is public, so its runners are free): on every pull
-request and push to `main` that changes anything but documentation it builds every target (the engine, the client, the
-tools and the three test programs) and runs every test, in three jobs side by side, through a compiler cache kept
-between runs (a change to a header most files include still rebuilds most of them: about 50 minutes for the client and
-AI jobs, CORE_TIME for the core job). It starts by itself when the pull request is opened, so it runs alongside Codex's
+request and push to `main` that changes anything but documentation (the files under `docs/` the tests read count as
+code) it builds every target (the engine, the client, the tools and the three test programs) and runs every test: eight
+jobs side by side each compile a share of the object files through a compiler cache kept between runs, then one job
+merges their caches, builds every target, links and runs every test (a change to a header most files include still
+recompiles most files). It starts by itself when the pull request is opened, so it runs alongside Codex's
 review. Its result arrives with the pull request's CI events (`subscribe_pr_activity`). A pull request merges only once
 it is green on the latest head, as it merges only once Codex is clean: a red run is fixed on the branch first (read the
 failing job's log, `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`; fix the code, never the check), and a
@@ -1330,7 +1331,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
      on review rounds (since 2026-12-16, the user's ruling, D-172). If Codex can't review (a usage limit, no answer),
      leave the pull request open and tell the user.
   5. Once a Codex review has come back clean on the latest head (no more fixes to push) and the `Windows build` workflow
-     is green on that head (see "Build and test"; it doesn't run on a documentation-only change): if nothing blocks the merge (no unresolved
+     is green on that head (see "Build and test"; it doesn't run on a documentation-only change, except for the files under `docs/`
+     the tests read): if nothing blocks the merge (no unresolved
      conversation), merge directly (rebase, with the reviewed head: `PUT .../pulls/N/merge` with `merge_method=rebase`
      and `sha`); GitHub refuses auto-merge on a pull request that is already mergeable. While a conversation is still
      open, turn on auto-merge instead (`PUT .../pulls/N/ccr/auto_merge` with `merge_method=rebase`), and GitHub merges
