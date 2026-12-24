@@ -10,10 +10,12 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <filesystem>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -147,15 +149,15 @@ ArmyUnit army_unit(const Json& u) {
     return au;
 }
 
-// A Strike Force roster of Gladius Task Force with a Captain (the Warlord) and the scenario's own units, so the
+// A Strike Force roster of Gladius Task Force with a Chaplain (the Warlord; the Captain has no default loadout) and the scenario's own units, so the
 // inventory holds their datasheets' rules (D-147).
 ArmyList list_with(const std::vector<Json>& units) {
     const Catalogue& c = catalogue(kSM);
-    const CatalogueDatasheet* d = find_offered(c, "Captain");
-    if (d == nullptr || !d->path) throw DataError("no Captain in " + kSM);
-    const std::optional<ArmyUnit> captain = default_unit(factions().resolve(*d->path), *d->path);
-    if (!captain) throw DataError("no default Captain (" + *d->path + ")");
-    ArmyList l{"M180", kSM, {*captain}, BattleSize::StrikeForce, std::nullopt};
+    const CatalogueDatasheet* d = find_offered(c, "Chaplain");
+    if (d == nullptr || !d->path) throw DataError("no Chaplain in " + kSM);
+    const std::optional<ArmyUnit> chaplain = default_unit(factions().resolve(*d->path), *d->path);
+    if (!chaplain) throw DataError("no default Chaplain (" + *d->path + ")");
+    ArmyList l{"M180", kSM, {*chaplain}, BattleSize::StrikeForce, std::nullopt};
     const std::vector<std::string> dets{"Gladius Task Force"};
     l.roster = ArmyRoster{army_faction_keywords(c).front(), dets,
                           available_dispositions(c, std::span<const std::string>(dets)).front(),
@@ -309,8 +311,11 @@ TEST(D197_Survey, EveryM180RowWithAKeyIsAppliedByItsRecord) {
                 EXPECT_EQ(s, "not_applied");
             } else if (name == "Code Chivalric") {
                 EXPECT_EQ(s, "not_in_play");  // the Imperial Knights' army rule (D-173)
+            } else if (kHandWritten.count(name) != 0) {
+                // A datasheet's copy of a core ability is hand_written; the same text as the core ability is the engine's.
+                EXPECT_TRUE(s == "hand_written" || s == "engine") << s;
             } else {
-                EXPECT_EQ(s, kHandWritten.count(name) != 0 ? "hand_written" : "record");
+                EXPECT_EQ(s, "record");
             }
         }
         if (kWaiting.count(name) != 0) {
@@ -369,10 +374,10 @@ TEST(D197_Survey, EveryRecordIsInPlayOnAUnitOfItsDatasheet) {
                                         [&id](const CatalogueDatasheet& x) { return x.id == id; });
             ASSERT_NE(d, c.datasheets.end());
             ASSERT_TRUE(d->path && !d->error);
-            Json u = default_json(*d->path, 30.0f);
             const Json sheet = read_json_file(repo_root() / *d->path);
+            if (sheet.at("model_types").empty()) continue;  // BSData's Aquila Kill Team has no models (no unit to build)
             const auto kws = sheet.at("keywords").get<std::vector<std::string>>();
-            std::vector<Json> units{u};
+            std::vector<Json> units{default_json(*d->path, 30.0f)};
             if (std::find(kws.begin(), kws.end(), "Dedicated Transport") != kws.end()) {  // 18.01: one unit embarked
                 Json passengers = unit_of("Inquisitorial Agents", 50.0f);
                 passengers["embarked_in"] = 0;
@@ -422,10 +427,10 @@ TEST(AR_Cherub, CommandRerollFor0CPEvenIfUsedOnAnotherUnitThisPhase) {
     EXPECT_TRUE(discount_regardless(s, d[0]));
     EXPECT_EQ(discounted_cost(s, 1, d[0]), 0);
     action::UseStratagem plain{Stratagem::CommandReroll, sanctifiers, std::size_t{0}};
-    EXPECT_FALSE(validate_action(s, Side::A, plain).ok);  // 15.01: once per phase
+    EXPECT_FALSE(validate_action(s, Side::A, plain).ok());  // 15.01: once per phase
     action::UseStratagem cherub = plain;
     cherub.discount = d[0];
-    EXPECT_TRUE(validate_action(s, Side::A, cherub).ok) << validate_action(s, Side::A, cherub).reasons.front();
+    EXPECT_TRUE(validate_action(s, Side::A, cherub).ok()) << validate_action(s, Side::A, cherub).reasons.front();
     const std::vector<GameAction> legal = legal_actions(s, Side::A);
     EXPECT_TRUE(std::any_of(legal.begin(), legal.end(), [&](const GameAction& g) {
         const auto* u = std::get_if<action::UseStratagem>(&g);
@@ -438,16 +443,16 @@ TEST(AR_Cherub, CommandRerollFor0CPEvenIfUsedOnAnotherUnitThisPhase) {
     // With no CP the 0CP use is still there.
     GameState broke = s;
     broke.command_points = {0, 0};
-    EXPECT_TRUE(validate_action(broke, Side::A, cherub).ok);
+    EXPECT_TRUE(validate_action(broke, Side::A, cherub).ok());
     // Another unit has no such rule: once per phase holds.
     const GameState other = window_for(gs, agents_unit);
     EXPECT_TRUE(stratagem_discounts(other, Side::A, 1, {agents_unit}, Stratagem::CommandReroll).empty());
     EXPECT_FALSE(
-        validate_action(other, Side::A, action::UseStratagem{Stratagem::CommandReroll, agents_unit, std::size_t{0}}).ok);
-    // Once per battle: a spent use ends it.
+        validate_action(other, Side::A, action::UseStratagem{Stratagem::CommandReroll, agents_unit, std::size_t{0}}).ok());
+    // Once per battle: a spent use ends it (the army's use, D-151).
     GameState spent = s;
-    spent.rule_uses.push_back(RuleUse{d[0].record, d[0].effect, Side::A, sanctifiers, RuleLimit::OncePerBattle});
-    EXPECT_FALSE(validate_action(spent, Side::A, cherub).ok);
+    spent.rule_uses.push_back(RuleUse{d[0].record, d[0].effect, Side::A, std::nullopt, RuleLimit::OncePerBattle});
+    EXPECT_FALSE(validate_action(spent, Side::A, cherub).ok());
     // The Sisters of Battle Squad's Incensor Cherub is the same rule.
     const RuleRecord incensor = parsed(ag("incensor_cherub"));
     EXPECT_TRUE(incensor.effects.front().cost_regardless);
@@ -474,7 +479,7 @@ TEST(AR_CodeChivalric, NotInPlayAsAnArmyRuleOrAsCanisRexsWargear) {
     EXPECT_EQ(rex.not_in_play, "Imperial Knights");
     EXPECT_TRUE(rex.effects.empty());
     Json bad = ik("code_chivalric_canis_rex");
-    bad["source"] = {{"kind", "enhancement"}, {"name", "Code Chivalric"}, {"hash", bad["source"]["hash"]}};
+    bad["source"] = {{"kind", "enhancement"}, {"id", "b75f-9c58-3606-bde2"}, {"hash", bad["source"]["hash"]}};
     EXPECT_TRUE(has(record_refusal(bad), "D-173")) << record_refusal(bad);
 }
 
@@ -494,9 +499,9 @@ TEST(AR_InquisitorialHenchmenAndNavyBodyguards, TheRetinueLimitAlreadyCountsThem
                                       [](const CategoryLimit& l) { return l.category == "Assigned Agents - Retinue"; });
     ASSERT_NE(retinue, c.category_limits.end());
     ASSERT_TRUE(retinue->conditional.has_value());
-    const std::string limits = Json(*retinue).dump();
-    EXPECT_TRUE(has(limits, "Inquisitorial Agents")) << limits;
-    EXPECT_TRUE(has(limits, "Voidsmen-at-Arms")) << limits;
+    const std::vector<std::string>& in = retinue->datasheets;
+    EXPECT_NE(std::find(in.begin(), in.end(), "Inquisitorial Agents"), in.end());
+    EXPECT_NE(std::find(in.begin(), in.end(), "Voidsmen-at-Arms"), in.end());
     Json bad = ag("navy_bodyguards");
     bad["effects"][0]["do"][0]["hand_written"] = "limit_listing";
     EXPECT_TRUE(has(record_refusal(bad), "limit_listed")) << record_refusal(bad);
