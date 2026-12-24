@@ -783,6 +783,10 @@ TEST(AR_CoronalSusurrant, EnemyUnitsEngagedWithTheBearersUnitCantBeTargetedByStr
     EXPECT_TRUE(record_no_stratagems(gs, unit_with(gs, Side::B, "Termagants"), Stratagem::CommandReroll).has_value());
     place_gants(30.0f);
     EXPECT_FALSE(record_no_stratagems(gs, unit_with(gs, Side::B, "Termagants"), Stratagem::CommandReroll).has_value());
+    // The bearer gone, the enhancement holds no more, from the rest of its unit either.
+    place_gants(21.6f);
+    std::erase_if(led.models, [](const Model& m) { return m.type_name == "Chaplain"; });
+    EXPECT_FALSE(record_no_stratagems(gs, unit_with(gs, Side::B, "Termagants"), Stratagem::CommandReroll).has_value());
 }
 
 TEST(AR_HuntersInstinctsRavenGuard, TheUnitCanArriveFromTheFirstBattleRound) {

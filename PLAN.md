@@ -1278,7 +1278,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      has_shot: now the window's targets), Medusa's Wrath re-rolled one die of every roll (now once per phase per
      re-roll, the choice kept), Coronal Susurrant measured from the bearer alone (F4, `"from": "unit"`), six WHENs
      lacked the Shooting phase's player (39 earlier records have the same: noted for M181), Master of the Machine War
-     is a selection (D-180); the thin tests now play what they name. The coverage reports regenerated: 10,671 rules,
+     is a selection (D-180); the thin tests now play what they name. The final diff's self-review: Burning Vengeance's
+     window records its targets, Medusa's Wrath's limit is per unit, a `"from": "unit"` aura needs its bearer. The coverage reports regenerated: 10,671 rules,
      733 by the engine, 3,043 by records, 6,648 not applied, 195 not in play. The identity sets against main before
      the formations change (f2e41877): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the
      seven with army rules on, all identical (no stock list or random army plays a chapter's detachment); nothing to

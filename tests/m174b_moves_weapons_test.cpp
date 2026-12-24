@@ -27,6 +27,7 @@
 #include "core/data/muster.hpp"
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
+#include "core/engine/internal.hpp"
 #include "core/engine/movement.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
@@ -44,6 +45,7 @@
 #include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
+#include "core/state/triggered_rules.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/rule_uses.hpp"
@@ -836,6 +838,18 @@ TEST(D189_Disembark, ARulesDisembarkTargetsAUnitWhoseTransportTheAttacksTargeted
     m.targets = {r.gants};
     EXPECT_TRUE(has(faction_stratagem_problem(gs, Side::A, s, m, {r.legion}, std::nullopt).value_or(""),
                     "embarked within a TRANSPORT the attacking unit targeted"));
+    // The trigger's targets reach the window for a stratagem whose TARGET is embarked within a targeted TRANSPORT, so
+    // it is offered as the attacks are resolved.
+    detail::Trigger t;
+    t.kind = RecordTrigger::HasShot;
+    t.unit = r.gants;
+    t.targets = {r.rhino};
+    detail::Events events;
+    ASSERT_TRUE(detail::fire_trigger(gs, t, events));
+    const auto w = std::find_if(gs.flow.rule_queue.begin(), gs.flow.rule_queue.end(),
+                                [](const QueuedRule& q) { return q.offer && q.offer->sides == std::vector<Side>{Side::A}; });
+    ASSERT_NE(w, gs.flow.rule_queue.end());
+    EXPECT_EQ(w->offer->targets, std::vector<UnitId>{r.rhino});
 }
 
 TEST(D189_Disembark, DropPodAssaultsEmbarkedUnitsMakeAnAssaultDisembark) {

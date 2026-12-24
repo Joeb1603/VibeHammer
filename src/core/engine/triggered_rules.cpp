@@ -1513,7 +1513,11 @@ std::vector<UnitId> window_lost_models(const GameState& state, const Trigger& t)
 // play whose has_shot TARGET reads them ("targeted").
 std::vector<UnitId> window_targets(const GameState& state, const Trigger& t) {
     if (t.kind != RecordTrigger::HasShot ||
-        !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.targeted && std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::HasShot) != s.when.on.end(); })) {
+        !stratagem_reads(state, [](const RecordStratagem& s) {
+            // M177 (D-193, the review): or a unit embarked within a TRANSPORT the attacks targeted (Burning Vengeance).
+            return (s.target.targeted || s.target.embarked_in_targeted) &&
+                   std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::HasShot) != s.when.on.end();
+        })) {
         return {};
     }
     std::vector<UnitId> out = t.targets;

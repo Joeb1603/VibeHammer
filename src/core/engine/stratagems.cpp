@@ -641,8 +641,12 @@ bool is_whole_roll(const GameState& state, const StratagemWindow& w) {
 
 // 01.03.01: the use a limited effect of `ref` by `side` counts as.
 RuleUse use_of(const GameState& state, const RuleBlockRef& ref, Side side, const StratagemWindow& w) {
-    return RuleUse{ref.record, ref.effect, side, record_use_unit(state, ref.record, side, unit_of(w)),
-                   record_effect(state, ref).limit};
+    const RecordEffect& e = record_effect(state, ref);
+    std::optional<UnitId> unit = record_use_unit(state, ref.record, side, unit_of(w));
+    // M177 (D-193, the review): an army's passive effect for each unit ("who": "unit": Medusa's Wrath's one re-roll
+    // each time a unit is selected) is limited per unit, not once for the whole army.
+    if (!unit && !e.trigger && e.who == RecordWho::Unit) unit = unit_of(w);
+    return RuleUse{ref.record, ref.effect, side, unit, e.limit};
 }
 
 bool limit_used(const GameState& state, const RuleUse& use) {
