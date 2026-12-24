@@ -1341,8 +1341,11 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     // trigger's "targets" (Guns Blazing): the rule's own unit hears it, about the enemy unit.
                     // M179 (D-196, F3): or where those attacks destroyed a unit of the trigger's "destroyed" (Storm of
                     // Vengeance: "a friendly unit within 6\" of this unit was destroyed").
+                    // Only a trigger that names enemy units ("units": {"side": "enemy"}) hears an enemy unit's
+                    // shooting: a has_shot rule of the rule's own unit (no "units", or no side) is not about it.
                     const bool enemy_shot = t.kind == RecordTrigger::HasShot && holder != nullptr &&
-                                            (o.targets || o.destroyed_units) && u->side != a.side;
+                                            (o.targets || o.destroyed_units) && u->side != a.side && o.units &&
+                                            o.units->friendly == std::optional<bool>(false);
                     // M173 (D-180, CD1): "when a friendly CAPTAIN unit uses its Strategic Acumen ability" (Demi-company
                     // Commander): a rule_used rule whose "units" are friendly hears another friendly unit's use, about
                     // that unit (its doctrines for a "copy").

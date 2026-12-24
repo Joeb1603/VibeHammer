@@ -684,8 +684,10 @@ std::optional<std::string> move_block_words(const Json& b) {
     }
     if (b.contains("surge")) {  // M3
         const Json& x = b.at("surge");
-        const std::string cond = x.value("if", std::string("model_destroyed")) == "lost_wound"
-                                     ? "a model in it lost a wound" : "a model in it was destroyed";
+        const std::string when_if = x.value("if", std::string("model_destroyed"));
+        const std::string cond = when_if == "lost_wound" ? "a model in it lost a wound"
+                                 : when_if == "hit"      ? "it was hit"  // M179 (D-196): Driven by Fury
+                                                         : "a model in it was destroyed";
         return "in your opponent's Shooting phase, when an enemy unit has shot, if " + cond +
                " as a result of those attacks, it can make a surge move of up to " +
                text_of(x.value("distance", Json("D6"))) + "\" (21.02)";

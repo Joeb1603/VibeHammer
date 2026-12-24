@@ -476,7 +476,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 ++t;
                 continue;
             }
-            const std::size_t before = transport_problems(list, resolve).size();
+            const std::size_t before = transport_problems(list, resolve, &faction).size();  // D-196: records' spaces
             std::vector<std::size_t> candidates;
             for (std::size_t i = 0; i < list.units.size(); ++i) {
                 const ArmyUnit& u = list.units[i];
@@ -490,7 +490,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             bool carried = false;
             for (const std::size_t i : candidates) {
                 list.units[i].embarked_in = t;
-                if (transport_problems(list, resolve).size() < before &&
+                if (transport_problems(list, resolve, &faction).size() < before &&
                     (marks == nullptr || mark_problems(list, marks, sheets_of()).empty())) {  // M162 (D-168)
                     carried = true;
                     break;

@@ -597,6 +597,21 @@ TEST(AR_StormOfVengeance, AFriendlyUnitDestroyedWithin6LetsThisUnitShootTheShoot
     EXPECT_NE(record_refusal(bad), "accepted");
 }
 
+// F3, the code review: only a trigger that names enemy units hears an enemy unit's shooting; the rule's own unit's
+// has_shot rule with a "destroyed" condition and no "units" (M159's Blooded) is not about it.
+TEST(D196_Forms, AnOwnHasShotRuleDoesNotHearAnEnemyUnitsShooting) {
+    Json scenario = battle_scenario({unit_of("Land Speeder Vengeance", kDA, 20), unit_of("Intercessor Squad", kDA, 40)},
+                                    {termagants()}, kDA);
+    wh40k::test::add_test_record(scenario, Side::A, "d165_blooded", {"Land Speeder Vengeance"});
+    GameState gs = at(build(scenario), Stage::Shoot, Side::B);
+    const std::uint32_t blooded = record_index(gs, "Blooded");
+    Unit& squad = unit_with(gs, Side::A, "Intercessor Sergeant");
+    detail::Trigger t = trigger_of(RecordTrigger::HasShot, unit_with(gs, Side::B, "Termagants").id);
+    for (const Model& m : squad.models) t.destroyed.push_back(AttackVictim{squad.id, m});
+    squad.models.clear();
+    EXPECT_TRUE(triggered_effects(gs, t, blooded).empty());
+}
+
 // F4: a failed test makes the trigger's unit, selected to Fall Back, Remain Stationary instead.
 TEST(AR_ChiefLibrarianMephiston, QuickeningAndTransfixingGaze) {
     const RuleRecord r = parsed("blood_angels/chief_librarian_mephiston");

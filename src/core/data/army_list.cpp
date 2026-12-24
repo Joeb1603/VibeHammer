@@ -893,13 +893,15 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             for (const TransportCost& c : cap.costs) {
                 if (has_sheet_keyword(ps, c.keyword)) each = std::max(each, c.models);
             }
-            // M179 (D-196, F7): a record's "transport_spaces" replaces that count for its models (D-189, TP2).
+            // M179 (D-196, F7): a record's "transport_spaces" for its models (D-189, TP2), counted where it takes
+            // more space than the datasheet's own count (own decision): the list then fits whether the battle is
+            // played with army rules (the loader's check_embarked_capacity) or without (capacity_problem).
             const Catalogue* c = faction != nullptr ? faction->loaded.data.get() : nullptr;
             for (const ArmyModelGroup& g : list.units[p].models) {
                 const std::optional<int> own =
                     c != nullptr ? roster_transport_spaces(*c, faction->loaded.records.get(), list.units[p], ps, g.type)
                                  : std::nullopt;
-                spaces += own.value_or(each) * g.count;
+                spaces += std::max(own.value_or(each), each) * g.count;
             }
         }
         if (!eligible) continue;
