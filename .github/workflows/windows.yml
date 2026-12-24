@@ -77,7 +77,10 @@ jobs:
           $vars = cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
           if ($LASTEXITCODE -ne 0) { throw "vcvars64.bat failed" }
           foreach ($line in $vars) {
-            if ($line -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+            # Only what vcvars64.bat set or changed (PATH, INCLUDE, LIB, ...), so the later steps' logs stay short.
+            if ($line -match '^([^=]+)=(.*)$' -and [Environment]::GetEnvironmentVariable($Matches[1]) -ne $Matches[2]) {
+              "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            }
           }
           Write-Host "Visual Studio at $vs"
 

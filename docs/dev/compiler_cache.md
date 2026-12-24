@@ -2,8 +2,11 @@
 
 Since 2026-12-24 a Linux build (Ninja or Makefiles, GCC or Clang) compiles through
 [ccache](https://ccache.dev) when it is on `PATH`, and links with lld when the compiler accepts `-fuse-ld=lld`.
-The Windows builds (Visual Studio generator, MSVC) are unchanged: that generator ignores compiler launchers, and the
-linker switch is skipped for MSVC.
+The Windows builds with the Visual Studio generator (the Release workflow, `tools\package.ps1`, the presets) are unchanged:
+that generator ignores compiler launchers, and the linker switch is skipped for MSVC. The `Windows build` workflow
+(`.github/workflows/windows.yml`, since 2026-12-24) builds with Ninja and MSVC instead, so `cmake/Ccache.cmake` puts
+ccache in front of `cl` there; it keeps the cache between runs with `actions/cache` and configures with
+`WH40K_TEST_PCH=OFF`, as ccache caches no MSVC precompiled header.
 
 | CMake file | Option | What it does |
 |---|---|---|
