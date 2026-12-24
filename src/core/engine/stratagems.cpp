@@ -507,13 +507,12 @@ bool reaction_usable(const GameState& state, Side side, Stratagem s, const Strat
     return false;
 }
 
-// M180 (D-197): `side` can use roll stratagem `s` in `w`: at its cheapest cost, or with a 15.01.01 change that lets it
-// ignore 15.01's once per phase too ("even if you have already targeted a different unit with that Stratagem this
-// phase": Cherub), as reaction_usable.
-bool roll_usable(const GameState& state, Side side, Stratagem s, const StratagemWindow& w) {
-    const UnitId target = unit_of(w);
-    if (!roll_problem(state, side, s, w, cheapest_cost(state, side, s, stratagem_cost(s), {target}))) return true;
+// M180 (D-197): `side` can use roll stratagem `s` in `w` with a 15.01.01 change that lets it ignore 15.01's once per
+// phase too ("even if you have already targeted a different unit with that Stratagem this phase": Cherub), as
+// reaction_usable's second half.
+bool roll_usable_regardless(const GameState& state, Side side, Stratagem s, const StratagemWindow& w) {
     if (!records_in_play(state)) return false;
+    const UnitId target = unit_of(w);
     const int own = stated_cost(state, side, stratagem_cost(s), {target});
     const int increased = own + stratagem_increase(state, side, {target});
     for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {target}, s)) {
@@ -523,6 +522,13 @@ bool roll_usable(const GameState& state, Side side, Stratagem s, const Stratagem
         }
     }
     return false;
+}
+
+// M180 (D-197): `side` can use roll stratagem `s` in `w`: at its cheapest cost, or with a change that ignores once per
+// phase (roll_usable_regardless).
+bool roll_usable(const GameState& state, Side side, Stratagem s, const StratagemWindow& w) {
+    if (!roll_problem(state, side, s, w, cheapest_cost(state, side, s, stratagem_cost(s), {unit_of(w)}))) return true;
+    return roll_usable_regardless(state, side, s, w);
 }
 
 // D-097: the friendly units `side` can target with `s` in `mode` in the window, in unit order.
@@ -1796,8 +1802,10 @@ std::optional<WindowInfo> window_info(const GameState& state) {
             const int own = stated_cost(state, info.side, stratagem_cost(s), {detail::unit_of(w)});  // M167 (D-173)
             cost = capped_stratagem_cost(own, own + stratagem_increase(state, info.side, {detail::unit_of(w)}));
         }
-        // M180 (D-197): or usable only with a change that ignores once per phase (as a reaction's targets_of).
-        if (!detail::roll_problem(state, info.side, s, w, cost) || detail::roll_usable(state, info.side, s, w)) {
+        // M180 (D-197): or usable only with a change that ignores once per phase (as a reaction's targets_of; a change
+        // that only lowers the cost is StratagemPicks::discounted's, D-172).
+        if (!detail::roll_problem(state, info.side, s, w, cost) ||
+            detail::roll_usable_regardless(state, info.side, s, w)) {
             info.options.push_back(StratagemOption{s, std::string(stratagem_name(s)), std::string(stratagem_rule(s)),
                                                    cost.value_or(stratagem_cost(s))});
         }
