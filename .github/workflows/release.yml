@@ -107,6 +107,7 @@ jobs:
           name: zip
           path: ${{ env.ZIP }}
           if-no-files-found: error
+          overwrite: true  # a re-run of a failed package job uploads the zip again
           retention-days: 7
 
   # Every test, one test program per runner. Each job builds only its own program (and what it links), so ctest lists
