@@ -1247,13 +1247,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      bodyguard models, Dread Crusaders is the opponent's Charge phase's only, and Death Begets Vengeance needs an enemy
      destroyer (F9, `"by_enemy"`; its TARGET stand-in's 01.07 left as a reading, D-192 section 3), each with a test in
      play; a third round found In Sacrifice, Victory never offered (a destroyed unit has no models to be within range of
-     an objective: its WHEN is now measured from its last model, F11), with a test in play; and three small slips (the F7 card's words, `"once_each"` refused on a choice of objective markers alone, no
+     an objective: its WHEN is now measured from its last model, F11; a fourth narrowed that to a positional WHEN, so that no other
+     army's games change, `positional_filter`), with tests through a destroyed unit's window; a fifth came back with no
+     bug (three latent gaps written into D-192 for M181); and three small slips (the F7 card's words, `"once_each"` refused on a choice of objective markers alone, no
      event for an empty `"count": "all"`). The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,977 by records, 6,714 not applied,
      195 not in play (from 2,887 and 6,804). The identity sets against the pre-M176 binary on `main` (3674979):
      the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line (595 of 595 games),
      and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`'s first line
      `c97c1632e36ce678`): the stock and matrix lists are Chaos Space Marines and Tyranids, and format-1 random armies
-     have no detachment, so no run plays a chapter's detachment; nothing to re-record. The full `ctest` (Release, GCC 13): 4,591 of 4,591 (106
+     have no detachment, so no run plays a chapter's detachment; nothing to re-record. The identity sets were run again on the final engine, identical. The full `ctest` (Release, GCC 13): 4,601 of 4,601 (106
      disabled regeneration and seed-search tests not run).
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch.
