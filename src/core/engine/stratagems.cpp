@@ -810,7 +810,8 @@ void add_faction_uses(const GameState& state, Side side, Stratagem s, const Stra
             a.model = model;
             a.also.assign(t.begin() + 1, t.end());
             if (!faction_stratagem_problem(state, side, s, moment, t, std::nullopt)) out.push_back(a);
-            for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t)) {
+            // M177 (D-193, F2): `s`, so a change of named faction stratagems is offered for them.
+            for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t, s)) {
                 if (faction_stratagem_problem(state, side, s, moment, t, d)) continue;
                 action::UseStratagem x = a;
                 x.discount = d;

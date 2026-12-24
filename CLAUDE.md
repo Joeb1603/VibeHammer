@@ -575,7 +575,14 @@ the forms they needed: a has_shot TARGET the attacks targeted (`StratagemWindow:
 every unit, a choice of the objective markers alone, a model set back up with N wounds (`SetBackUpEntry::wounds`), a
 selection of every unit of a filter (`"count": "all"`), a TARGET its falling-back enemy unit was engaged with
 (`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands and a reserves
-stratagem's charge bar; saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
+stratagem's charge bar; saves and replays keep format 8. M177 wrote the chapters' detachments, part 2 (D-193): the
+Ultramarines', Imperial Fists', Iron Hands', Raven Guard's, Salamanders', White Scars' and Deathwatch's seven
+detachments with Thief of Secrets (66 records in `data/rules/imperium_{ultramarines,imperial_fists,iron_hands,
+raven_guard,salamanders,white_scars,deathwatch}/`, each tested as `AR_<Rule>`; Adept of the Omnissiah waits for M181),
+with the forms they needed: a unit that was eligible to fight this phase (`"this_phase": ["eligible_to_fight"]`), a cost
+change of named faction stratagems whatever their target (`"cp"`'s `"wahapedia"` and `"any_target"`) and a stratagem's
+core ability granted under a `"while"` of keywords alone; saves and replays keep format 8. The finished milestones are
+in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1245,6 +1252,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`fell_back_from` in `engine/movement.cpp`, `MoveInProgress::left`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
   death's `"near"` modifier, and a reserves stratagem's `ineligible` with its set-up permissions. A new rule of these
   shapes is one of these forms, never code keyed on a rule's name.
+- M177's forms (D-193): `RecordEvent::EligibleToFight` (a filter's `"this_phase"`, read from
+  `UnitPhaseFlags::eligible_to_fight_this_phase` by `events_hold`), a cost change's `RecordEffect::cost_wahapedia` and
+  `cost_any_target` (read by `discount_problem` and `cost_rule_reaches` in `core/rules/record_stratagems.cpp`; pass the
+  stratagem to `stratagem_discounts` wherever a faction stratagem's changes are listed), and a triggered or stratagem
+  grant of a core ability under a static `"while"` (written only into the models with the keywords, `write_core_grants`
+  in `engine/triggered_rules.cpp`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

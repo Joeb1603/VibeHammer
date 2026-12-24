@@ -110,6 +110,7 @@ std::string state_words(const Json& f) {
                                      : x == "normal_move"         ? "made a Normal move"
                                      : x == "remained_stationary" ? "Remained Stationary"
                                      : x == "destroyed_model"     ? "destroyed an enemy model"
+                                     : x == "eligible_to_fight"   ? "was eligible to fight"  // M177 (D-193)
                                                           : x;
             parts.push_back(what + (std::string(key) == "this_turn" ? " this turn" : " this phase"));
         }
@@ -1369,6 +1370,10 @@ std::optional<std::string> rule_block_words(const Json& b) {
                 }
                 which += " Stratagem";
             }
+            if (c.contains("wahapedia")) {  // M177 (D-193, F2): a faction stratagem by its record
+                which = c.contains("stratagems") ? which + " or a named Stratagem of your faction"
+                                                 : "a named Stratagem of your faction";
+            }
             std::string s;
             if (c.value("free", false)) {
                 s = "you can use " + which + " for 0 CP";
@@ -1381,6 +1386,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
                 s += ", even if you have already targeted a different unit with that Stratagem this phase";
             }
             if (c.value("opponent", false)) s = "when your opponent targets a unit with a Stratagem: " + s;
+            if (c.value("any_target", false)) s += ", whichever unit it targets";  // M177 (D-193, F2)
             if (c.contains("marker")) {  // M174 (D-187, TK1): its unit's token
                 const Json& m = c.at("marker");
                 s = "if this unit's " + m.at("name").get<std::string>() + " is on the battlefield, " + s +

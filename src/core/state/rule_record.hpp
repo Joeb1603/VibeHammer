@@ -142,6 +142,7 @@ enum class RecordEvent : std::uint8_t {
     NormalMove,
     RemainedStationary,
     DestroyedModel,
+    EligibleToFight,  // M177 (D-193, F1)
 };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
 [[nodiscard]] std::string_view to_string(RecordEvent e);
@@ -1662,6 +1663,12 @@ struct RecordEffect {
     std::vector<Stratagem> cost_stratagems;
     bool cost_regardless = false;
     bool cost_opponent = false;
+    // M177 (D-193, F2): "wahapedia": the faction stratagems (by their records' Wahapedia ids) a change is for, beside
+    // the core ones of "stratagems" ("when you use the Into Darkness Stratagem, that use is -1CP": Unparalleled
+    // Tactician); "any_target": the change holds whatever unit the use targets, while a unit holding the rule (the
+    // rule's unit, or for an army's rule a unit of the trigger's "units") is on the battlefield.
+    std::vector<std::string> cost_wahapedia;
+    bool cost_any_target = false;
     // M167 (D-173): "multiply": N: the rule's player's own uses on the rule's unit cost N times the stratagem's stated CP
     // (Striding Colossus); 0: none. Not a 15.01.01 change (stratagem_cost stays unset): it scales the stated cost.
     int cost_multiply = 0;

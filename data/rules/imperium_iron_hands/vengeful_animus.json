@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011181004",
+    "hash": "fnv1a64:60ba7c993491a802"
+  },
+  "cp": 1,
+  "when": {
+    "on": "deadly_demise",
+    "player": "any",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "VEHICLE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "VEHICLE"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "deadly_demise": {
+            "automatic": true
+          }
+        }
+      ]
+    }
+  ]
+}

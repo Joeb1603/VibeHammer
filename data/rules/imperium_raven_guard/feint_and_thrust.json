@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010467006",
+    "hash": "fnv1a64:957139cce3b07764"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "INFANTRY"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "doctrines": [
+              "tactical"
+            ],
+            "in_addition": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "b260-a005-ff0e-1fbc",
+    "hash": "fnv1a64:6bc0e9b6d2675d10"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "army_includes": {
+          "keywords": [
+            "MARNEUS CALGAR"
+          ]
+        }
+      },
+      "do": [
+        {
+          "doctrine_extra": {
+            "doctrines": [
+              "assault",
+              "devastator",
+              "tactical"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

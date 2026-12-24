@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "768c-ece8-b71d-1681",
+    "hash": "fnv1a64:c39a727499b1b407"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy",
+            "keywords": [
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

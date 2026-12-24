@@ -1,0 +1,110 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "fbce-3eac-c3a9-b353",
+    "hash": "fnv1a64:979d484fcd659ff6"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "near": {
+          "within_in": 6,
+          "units": {
+            "side": "friendly",
+            "any_keywords": [
+              "CAANOK VAR",
+              "IRON FATHER FEIRROS"
+            ]
+          }
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "damage",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": [
+          "selected_to_shoot",
+          "selected_to_fight"
+        ],
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ADEPTUS ASTARTES"
+          ]
+        }
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "unless": {
+            "near": {
+              "within_in": 6,
+              "units": {
+                "side": "friendly",
+                "any_keywords": [
+                  "CAANOK VAR",
+                  "IRON FATHER FEIRROS"
+                ]
+              }
+            }
+          },
+          "choose": [
+            [
+              {
+                "reroll": {
+                  "roll": "hit",
+                  "dice": "one",
+                  "decision": "optional"
+                }
+              }
+            ],
+            [
+              {
+                "reroll": {
+                  "roll": "wound",
+                  "dice": "one",
+                  "decision": "optional"
+                }
+              }
+            ],
+            [
+              {
+                "reroll": {
+                  "roll": "damage",
+                  "dice": "one",
+                  "decision": "optional"
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

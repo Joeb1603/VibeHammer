@@ -1,0 +1,78 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "2255-3eac-d476-fd2f",
+    "hash": "fnv1a64:5261518a76690668"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1,
+            "as": "augury web"
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "units": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1,
+            "as": "augury web"
+          },
+          "unless": {
+            "used": {
+              "rule": "Target Augury Web"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits"
+          }
+        }
+      ]
+    }
+  ]
+}

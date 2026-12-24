@@ -354,9 +354,9 @@ TEST(D191_Survey, EveryM175RowIsAppliedByItsRecord) {
         const bool waits = name == "TACTICAL FOCUS";  // M181: a consolidation move of up to D3+3"
         for (const auto& [key, s] : it->second) {
             SCOPED_TRACE(key);
-            // M177: Thief of Secrets (Black Spear Task Force's, a Deathwatch enhancement with the same empty text).
-            const bool later = waits || key == "Thief of Secrets";
-            EXPECT_EQ(s, later ? "not_applied" : "record");
+            // Thief of Secrets (Black Spear Task Force's, a Deathwatch enhancement with the same empty text) is M177's
+            // record (D-193).
+            EXPECT_EQ(s, waits ? "not_applied" : "record");
         }
         if (!waits) ++applied;
     }

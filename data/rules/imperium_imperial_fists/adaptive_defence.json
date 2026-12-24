@@ -1,0 +1,92 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "505c-7ce2-155c-682c",
+    "hash": "fnv1a64:ac84875f6a83d232"
+  },
+  "muster": {
+    "name": "Adaptive Defence",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "BLOOD ANGELS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "terrain_area": true
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "terrain_area": true,
+        "none_of": [
+          {
+            "this_turn": [
+              "set_up"
+            ]
+          },
+          {
+            "this_turn": [
+              "moved_over_3in"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "entrenched": true
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "DARNATH LYSANDER",
+          "TOR GARADON"
+        ]
+      },
+      "do": [
+        {
+          "entrenched": true
+        }
+      ]
+    }
+  ]
+}

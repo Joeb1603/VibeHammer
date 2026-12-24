@@ -1248,7 +1248,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      have no detachment, so no run plays a chapter's detachment; nothing to re-record. The full `ctest` (Release, GCC 13): 4,591 of 4,591 (106
      disabled regeneration and seed-search tests not run).
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
-   Salamanders, White Scars, Deathwatch.
+   Salamanders, White Scars, Deathwatch. Done: D-193.
+   - Rules: 12.02 (eligible to fight), 13 (terrain areas), 14.02, 15.01.01 (cost changes), 18 (transports), 20.02,
+     24.09 (Deep Strike), D-167, D-174, D-180, D-187, D-189, D-191, D-192; the texts of the survey's 66 M177 rows and
+     Thief of Secrets (D-191): the seven detachments' rules, enhancements and stratagems.
+   - Acceptance: every M177 row applied by its record but the ones that wait, each with its reason in D-193
+     (`D193_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D193_*`); every
+     record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
+     pre-M177 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
+   - Results: RESULTS_PENDING
 8. **M178: the shared datasheet abilities and army rules** (high).
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).

@@ -240,6 +240,8 @@ bool events_hold(const Unit& unit, const std::vector<RecordEvent>& events) {
             case RecordEvent::NormalMove: did = t.made_normal_move; break;
             case RecordEvent::RemainedStationary: did = t.remained_stationary; break;
             case RecordEvent::DestroyedModel: did = unit.phase_flags.destroyed_model; break;
+            // M177 (D-193, F1): "if this unit was eligible to fight this phase" (12.08 Eligible If, kept for the phase).
+            case RecordEvent::EligibleToFight: did = unit.phase_flags.eligible_to_fight_this_phase; break;
         }
         if (!did) return false;
     }

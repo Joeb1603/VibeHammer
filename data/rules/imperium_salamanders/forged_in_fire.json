@@ -1,0 +1,67 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010369004",
+    "hash": "fnv1a64:71e19248ff541be2"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "near": {
+        "engaged": true,
+        "units": {
+          "side": "enemy"
+        }
+      }
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "remove": {
+            "weapon_ability": "Blast",
+            "attacks": {
+              "ability": "Torrent"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Close-Quarters",
+            "attacks": {
+              "ability": "Torrent"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "ability": "Torrent"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

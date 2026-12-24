@@ -69,7 +69,7 @@ WeaponKind weapon_kind(const Json& v, const std::string& where) {
 }
 
 // M158 (D-164): the names of a filter's state parts.
-constexpr std::array<std::pair<RecordEvent, std::string_view>, 13> kEvents{{
+constexpr std::array<std::pair<RecordEvent, std::string_view>, 14> kEvents{{
     {RecordEvent::Charged, "charged"},
     {RecordEvent::Advanced, "advanced"},
     {RecordEvent::FellBack, "fell_back"},
@@ -84,11 +84,13 @@ constexpr std::array<std::pair<RecordEvent, std::string_view>, 13> kEvents{{
     {RecordEvent::NormalMove, "normal_move"},
     {RecordEvent::RemainedStationary, "remained_stationary"},
     {RecordEvent::DestroyedModel, "destroyed_model"},
+    {RecordEvent::EligibleToFight, "eligible_to_fight"},  // M177 (D-193, F1)
 }};
 
 // M174 (D-187): the events read this phase (the others this turn).
 bool phase_event(RecordEvent e) {
-    return e == RecordEvent::Targeted || e == RecordEvent::DestroyedUnit || e == RecordEvent::DestroyedModel;
+    return e == RecordEvent::Targeted || e == RecordEvent::DestroyedUnit || e == RecordEvent::DestroyedModel ||
+           e == RecordEvent::EligibleToFight;  // M177 (D-193, F1)
 }
 
 RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relative = false, bool model = false);
@@ -103,10 +105,10 @@ std::vector<RecordEvent> events_of(const Json& j, bool phase, const std::string&
         }
         if (!e) fail(where, "D-164: " + x.dump() + " is not an event (charged, advanced, fell_back, disembarked, arrived, "
                             "deep_strike, targeted, destroyed_unit; D-187: set_up, moved_over_3in, normal_move, "
-                            "remained_stationary, destroyed_model)");
+                            "remained_stationary, destroyed_model; D-193: eligible_to_fight)");
         if (phase_event(*e) != phase) {
             fail(where, "D-164 (own decision): \"targeted\" is this phase's (and \"destroyed_unit\", D-170; "
-                        "\"destroyed_model\", D-187), every other event this turn's");
+                        "\"destroyed_model\", D-187; \"eligible_to_fight\", D-193), every other event this turn's");
         }
         out.push_back(*e);
     }
@@ -4240,7 +4242,8 @@ void read_gated_block(RecordEffect& e, const Json& b, const StepGates& s, const 
 
 void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, const std::string& where) {
     // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
-    only_keys(c, {"stratagem_cost", "free", "stratagems", "regardless", "opponent", "multiply", "marker"},
+    only_keys(c, {"stratagem_cost", "free", "stratagems", "regardless", "opponent", "multiply", "marker", "wahapedia",
+                  "any_target"},
               where + " cp");
     // M158 (D-164, own decision): offered where no step's condition is read.
     if (gates.step_if || gates.gate) fail(where, "D-164 (own decision): a cost change (15.01.01) has no \"if\" or \"unless\"");
@@ -4288,6 +4291,23 @@ void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, co
             if (found == kAllStratagems.end()) fail(where, "D-167: '" + name + "' is not a core stratagem's name");
             const Stratagem s = *found;
             e.cost_stratagems.push_back(s);
+        }
+    }
+    if (c.contains("wahapedia")) {
+        // M177 (D-193, F2): faction stratagems by their records' Wahapedia ids (as D-189's no_stratagems names them).
+        e.cost_wahapedia = keywords(c, "wahapedia", where);
+        if (e.cost_wahapedia.empty() || e.cost_opponent) {
+            fail(where, "D-193: \"wahapedia\" names one or more faction stratagems a change of your own use is for");
+        }
+    }
+    if (c.contains("any_target")) {
+        // M177 (D-193, F2): "when you use the X Stratagem, that use is -1CP": whatever unit it targets.
+        if (c.at("any_target") != true) fail(where, "D-193: \"any_target\" is true or omitted");
+        e.cost_any_target = true;
+        if ((e.cost_stratagems.empty() && e.cost_wahapedia.empty()) || e.cost_opponent || c.contains("marker") ||
+            (e.trigger->units && e.trigger->units->within_in != 0)) {
+            fail(where, "D-193 (own decision): \"any_target\" is a change of named stratagems (\"stratagems\" or "
+                        "\"wahapedia\"), with no range, marker or opponent's use");
         }
     }
     if (e.cost_regardless && e.cost_stratagems.empty()) {
@@ -4531,6 +4551,11 @@ void check_conditional_grants(const RecordEffect& e, bool stratagem, const std::
             // M168 (D-174): but Feel No Pain, read through its state forms with the entry's "while" (Ablative Carapace:
             // "if your unit is within range of an objective marker you control, it has the Feel No Pain 4+ ability").
             const bool fnp = std::holds_alternative<unit_ability::FeelNoPain>(*g->core_ability->ability);
+            // M177 (D-193, F3): or under a "while" of keywords alone, written into the models that have them as the
+            // effect begins (Site-to-site Teleportation: "If your unit has KILL TEAM, your unit has Deep Strike until
+            // the end of your next Movement phase").
+            const bool keywords_only = !e.while_on_battlefield && e.while_unit && static_filter(*e.while_unit);
+            if ((e.trigger || stratagem) && keywords_only) continue;
             if ((e.trigger || stratagem) && !fnp) {  // a stratagem's WHEN is its record's, not the effect's trigger
                 fail(where, "D-167 (own decision): a triggered effect's or a stratagem's core ability is granted whole (no "
                             "\"while\"; M168, D-174: but Feel No Pain)");
