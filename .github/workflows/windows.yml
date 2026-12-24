@@ -1,69 +1,128 @@
-# Builds VibeHammer with MSVC on Windows. Cloud sessions build only on Linux with GCC, and MSVC's /W4 /WX flags warnings
-# GCC does not (shadowing, unused parameters): the Windows build broke silently from M95 until the v0.2.0 release found it.
-# On demand only (2026-12-06): Actions minutes are metered and Windows runners count
-# double; running on every pull request and push spent a month's minutes in a week. Start it from the Actions tab, or
-# `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`, before a release or after a
-# change likely to trip MSVC.
-# By default it builds the program only (2026-12-11): the engine, the client and the tools, about half an hour. The test
-# programs are three quarters of a full build (2-3 hours), and no Windows failure so far was a program bug only the tests
-# found. Tick "tests" (or add `-f "inputs[tests]=true"`) to build and run every test too; the Release workflow always does.
+# Builds VibeHammer with MSVC on Windows and runs every test there: the engine, the client, the tools and the three test
+# programs. Cloud sessions build only on Linux with GCC, and MSVC rejects code GCC accepts (/W4 /WX's shadowing and
+# unused parameters, and front-end differences such as v0.4.0's qualified name in a lambda's default argument, which
+# only a test file had). Until 2026-12-24 this workflow ran on demand only and built the program only by default
+# (Actions minutes were metered while the repository was private), so a test file MSVC rejects reached main and was
+# found only by the release.
+#
+# Since 2026-12-24 it runs on every pull request and every push to main that changes anything but documentation, and
+# on demand (Actions tab, or `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=<branch>`).
+# The repository is public, so standard runners are free. A newer push to the same pull request or to main cancels the
+# run it supersedes. CLAUDE.md ("Build and test") says what a thread does when it fails.
+#
+# Three jobs run side by side, one per test program, each building with Ninja and MSVC through ccache: the cache is
+# kept between runs with actions/cache (one entry per job, restored from the newest one of the branch or, failing that,
+# of main), so a run after a small change recompiles only the files it touched. The test programs build without
+# their precompiled headers (WH40K_TEST_PCH=OFF): ccache caches no MSVC precompiled header, and the check then also
+# finds a test file missing an include. The Release workflow (release.yml) still builds with the Visual Studio
+# generator, as the zip ships, and runs every test before publishing.
 name: Windows build
 
 on:
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
-    inputs:
-      tests:
-        description: 'Also build and run every test (2-3 hours instead of about half an hour)'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  CCACHE_VERSION: 4.13.1
+  CCACHE_SHA256: 1c78a0b816a3174d4b170b96294e016a21fb4a577dfd8361e7322f77f85c6348
+
 jobs:
+  # Each job builds only its own targets (and what they link), so ctest lists the other test programs as
+  # <target>_NOT_BUILT: exactly those placeholders are excluded, and the Python tests run once, in the core job
+  # (D145_SwapStates runs wh40k_datasheet_check). Together the three jobs build every target and run every test, as
+  # release.yml's test jobs do. A new test program needs its own row here and in release.yml.
   build-and-test:
     runs-on: windows-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core
+            targets: wh40k_tests wh40k_datasheet_check
+            exclude: '^(wh40k_client_tests|wh40k_ai_tests)_NOT_BUILT$'
+          - name: client
+            targets: wh40k_client_tests wh40k_client_2d
+            exclude: '^(wh40k_tests|wh40k_ai_tests)_NOT_BUILT$|^D105_FetchTool$|^D145_SwapStates$'
+          - name: ai
+            targets: wh40k_ai_tests wh40k_bot_arena
+            exclude: '^(wh40k_tests|wh40k_client_tests)_NOT_BUILT$|^D105_FetchTool$|^D145_SwapStates$'
+    name: ${{ matrix.name }}
     defaults:
       run:
         shell: pwsh
+    env:
+      CCACHE_DIR: ${{ github.workspace }}\.ccache
+      CCACHE_MAXSIZE: 2G
     steps:
       - uses: actions/checkout@v4
 
-      - name: Pick the Visual Studio generator
+      - name: Set up MSVC for Ninja
         run: |
+          $ErrorActionPreference = 'Stop'
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $major = (& $vswhere -latest -property installationVersion).Split('.')[0]
-          $generator = switch ($major) {
-            '18' { 'Visual Studio 18 2026' }
-            '17' { 'Visual Studio 17 2022' }
-            default { throw "Unsupported Visual Studio major version '$major'" }
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "No Visual Studio with the x64 C++ tools" }
+          $vars = cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvars64.bat failed" }
+          foreach ($line in $vars) {
+            if ($line -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
           }
-          Write-Host "Using $generator"
-          "GENERATOR=$generator" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          Write-Host "Visual Studio at $vs"
+
+      - name: Install ccache
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "ccache-$env:CCACHE_VERSION-windows-x86_64"
+          Invoke-WebRequest "https://github.com/ccache/ccache/releases/download/v$env:CCACHE_VERSION/$name.zip" -OutFile ccache.zip
+          $hash = (Get-FileHash ccache.zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:CCACHE_SHA256) { throw "ccache.zip's SHA-256 is $hash, not $env:CCACHE_SHA256" }
+          Expand-Archive ccache.zip -DestinationPath "$env:RUNNER_TEMP"
+          "$env:RUNNER_TEMP\$name" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-windows-${{ matrix.name }}-${{ github.ref }}-${{ github.sha }}
+          restore-keys: |
+            ccache-windows-${{ matrix.name }}-${{ github.ref }}-
+            ccache-windows-${{ matrix.name }}-refs/heads/main-
 
       - name: Configure
         run: |
-          cmake -S . -B build/default -G "$env:GENERATOR" -A x64
+          ccache --version | Select-Object -First 1
+          ccache --zero-stats
+          cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DWH40K_TEST_PCH=OFF
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-      # The program: the executables pull in wh40k_core, wh40k_client_logic and wh40k_ai.
-      - name: Build the program (Release)
-        if: ${{ !inputs.tests }}
+      # Four compiles at once on the 4-core runner (MSVC's Release compiles of the test files are large).
+      - name: Build (Release)
+        id: build
         run: |
-          cmake --build build/default --config Release --target wh40k_client_2d wh40k_bot_arena wh40k_datasheet_check
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cmake --build build/ci --parallel 4 --target ${{ matrix.targets }}
+          $built = $LASTEXITCODE
+          ccache --show-stats
+          if ($built -ne 0) { exit 1 }
 
-      - name: Build everything (Release)
-        if: ${{ inputs.tests }}
-        run: |
-          cmake --build build/default --config Release
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+      # Saved even when the build failed, so the next run recompiles only what is left.
+      - name: Save the compiler cache
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-windows-${{ matrix.name }}-${{ github.ref }}-${{ github.sha }}
 
       - name: Test (Release)
-        if: ${{ inputs.tests }}
-        run: ctest --test-dir build/default -C Release --output-on-failure --parallel 4
+        run: ctest --test-dir build/ci --output-on-failure --parallel 4 -E '${{ matrix.exclude }}'
