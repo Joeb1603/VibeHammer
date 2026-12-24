@@ -772,6 +772,10 @@ inline constexpr std::string_view kDetachmentListed = "detachment_listed";
 //   already reads into the datasheet's "transport" block (M111, D-113: capacity, keywords, exclusions, spaces; 18):
 //   nothing more in play.
 inline constexpr std::string_view kTransportListed = "transport_listed";
+// - "limit_listed" (M180, D-197: Inquisitorial Henchmen, Navy Bodyguards): a Muster Armies allowance of units that don't
+//   count towards a category's number, which BSData's conditional category limits already count (D-154: "Assigned
+//   Agents - Retinue" raised per INQUISITOR and VOIDFARERS CHARACTER unit): nothing in play.
+inline constexpr std::string_view kLimitListed = "limit_listed";
 // M168b (D-175): hand-written rules applied in play (D-153: named, never keyed on a rule's name elsewhere):
 // - "fortification" (the FORTIFICATION army rule): while an enemy unit is only within Engagement Range of one or more of
 //   the rule's side's FORTIFICATION units, it can still be selected as the target of ranged attacks (04.02's unengaged
@@ -789,7 +793,7 @@ inline constexpr std::string_view kMortalThralls = "mortal_thralls";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
-           name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed;
+           name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed || name == kLimitListed;
 }
 
 // M168 (D-174): "tally": {"destroyed_by": filter}: while its entry holds, each enemy model destroyed by a unit of its side

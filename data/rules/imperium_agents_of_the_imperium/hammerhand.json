@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "15c0-9294-7eb8-f3a7",
+    "name": "Hammerhand (Psychic)",
+    "hash": "fnv1a64:3a3f6a409c32dd06"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -881,6 +881,27 @@ std::optional<int> roster_transport_spaces(const Catalogue& c, const RuleRecords
     return out;
 }
 
+bool roster_embarks_as_bodyguard(const Catalogue& c, const RuleRecords* records, const ArmyUnit& unit,
+                                 const Datasheet& sheet) {
+    if (records == nullptr) return false;
+    const CatalogueDatasheet* d = offered_by_path(c, unit.unit_file);  // D-145: a frozen copy too
+    for (const RuleRecord& r : records->records) {
+        const bool own = d != nullptr && r.key.kind == RuleKind::DatasheetAbility &&
+                         record_is_for(r, RuleKey{RuleKind::DatasheetAbility, d->id, r.key.name, {}});
+        const bool army = r.key.kind == RuleKind::ArmyRule &&
+                          std::any_of(sheet.abilities.begin(), sheet.abilities.end(),
+                                      [&r](const AbilityText& a) { return a.name == r.key.name; });
+        if (!own && !army) continue;
+        for (const RecordEffect& e : r.effects) {
+            if (e.trigger || e.when != RecordWhen::Always) continue;
+            for (const RecordBlock& b : e.blocks) {
+                if (std::holds_alternative<RecordEmbarkAsBodyguard>(b)) return true;
+            }
+        }
+    }
+    return false;
+}
+
 std::optional<std::string> inclusion_problem(std::span<const MusterPart> parts, const Datasheet& sheet) {
     for (const MusterPart& p : parts) {
         for (const RecordUnitFilter& f : p.muster->cannot_include) {

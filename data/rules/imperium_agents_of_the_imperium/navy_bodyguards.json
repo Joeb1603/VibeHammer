@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3953-4e12-fe7b-97e9",
+    "name": "Navy Bodyguards",
+    "hash": "fnv1a64:815901e2f16b5829"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "limit_listed"
+        }
+      ]
+    }
+  ]
+}

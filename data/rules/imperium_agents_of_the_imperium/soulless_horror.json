@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5e5e-d6b2-6a1c-aa69",
+    "name": "Soulless Horror",
+    "hash": "fnv1a64:e898ab798cba9005"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 9
+            },
+            "modifiers": [
+              {
+                "subtract": 1,
+                "if": {
+                  "not_keywords": [
+                    "PSYKER"
+                  ]
+                }
+              },
+              {
+                "subtract": 2,
+                "if": {
+                  "keywords": [
+                    "PSYKER"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

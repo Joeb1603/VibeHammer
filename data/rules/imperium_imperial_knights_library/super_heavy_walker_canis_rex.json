@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "55fb-9c91-1a4f-3037",
+    "name": "Super-Heavy Walker",
+    "hash": "fnv1a64:119e188c6b7c0f2f"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "core_definition"
+        }
+      ]
+    }
+  ]
+}

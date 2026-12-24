@@ -122,9 +122,10 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // (D-175): 32 more (the long tail, part 2: 18 Chaos Space Marines, 14 Tyranids); M171 (D-178): 8 more (the
     // Crucible's, not in play); M175 (D-191): 108 more (the shared Space Marines detachments); M176 (D-192): 90 more
     // (the chapters' detachments, part 1); M177 (D-193): 66 more (the chapters' detachments, part 2); M178 (D-195): 115
-    // more (the Space Marines' shared abilities); M179 (D-196): 145 more (the chapters' datasheet abilities)
-    ASSERT_EQ(records.records.size(), 1144u);
-    ASSERT_EQ(records.files.size(), 1144u);
+    // more (the Space Marines' shared abilities); M179 (D-196): 145 more (the chapters' datasheet abilities); M180
+    // (D-197): 81 more (the Space Marines' allied units)
+    ASSERT_EQ(records.records.size(), 1225u);
+    ASSERT_EQ(records.files.size(), 1225u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

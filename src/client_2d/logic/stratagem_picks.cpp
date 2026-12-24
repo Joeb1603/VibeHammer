@@ -1736,6 +1736,9 @@ std::string block_words(const Json& b) {
         if (name == "transport_listed") {  // M178 (D-195): a capacity its datasheet's transport block already reads
             return "its transport capacity, as its datasheet gives it (applied by the engine, 18)";
         }
+        if (name == "limit_listed") {  // M180 (D-197): an allowance the muster checks' category limits already count
+            return "units it lets the army include beyond a category's limit (checked when the army is mustered)";
+        }
         if (name == "army_rule_copy") {  // M166 (D-172): a wargear ability that is the army rule of its name
             return "its unit has the army rule of the same name (applied with that rule)";
         }

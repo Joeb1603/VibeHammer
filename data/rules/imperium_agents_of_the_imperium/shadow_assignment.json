@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Shadow Assignment",
+    "hash": "fnv1a64:a87f4e2fb11a737c"
+  },
+  "any_army_faction": true,
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "warlord_listed"
+        }
+      ]
+    }
+  ]
+}

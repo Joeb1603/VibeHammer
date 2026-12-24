@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c609-c87e-f9dd-5006",
+    "name": "Thin Their Ranks",
+    "hash": "fnv1a64:8aa458d16d7725d0"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "not_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

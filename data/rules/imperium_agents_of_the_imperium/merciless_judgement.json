@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d44c-5cde-cb79-3ec3",
+    "name": "Merciless Judgement",
+    "hash": "fnv1a64:170c690d391b752a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

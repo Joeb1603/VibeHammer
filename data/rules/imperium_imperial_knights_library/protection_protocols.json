@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e3dd-7e90-140a-b3ab",
+    "name": "Protection Protocols",
+    "hash": "fnv1a64:f88f5a03b3fe5b40"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

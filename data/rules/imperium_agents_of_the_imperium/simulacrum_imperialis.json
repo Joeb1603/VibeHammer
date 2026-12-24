@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "73fc-a193-7da1-d9c4",
+    "name": "Simulacrum Imperialis",
+    "hash": "fnv1a64:03923cef31f70f08"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        }
+      ]
+    }
+  ]
+}

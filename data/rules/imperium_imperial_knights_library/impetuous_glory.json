@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5bbd-c5d3-58d7-e391",
+    "name": "Impetuous Glory",
+    "hash": "fnv1a64:e05310a5d2ba267e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "this_model",
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "weapons": [
+                "Reaper chain-cleaver - strike"
+              ]
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 2,
+            "attacks": {
+              "weapons": [
+                "Reaper chain-cleaver - sweep"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

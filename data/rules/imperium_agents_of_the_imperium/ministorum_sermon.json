@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4e74-3710-7a66-9d6c",
+    "name": "Ministorum Sermon",
+    "hash": "fnv1a64:2e0c2957b67735f1"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Ministorum Priest"
+          ]
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ec63-524d-55a-3065",
+    "name": "Imperial Law",
+    "hash": "fnv1a64:b5ae1eafe086f992"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "imperial_law"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "attacks": {
+              "target": {
+                "selected": "imperial_law",
+                "own": true
+              }
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Precision",
+            "attacks": {
+              "target": {
+                "selected": "imperial_law",
+                "own": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

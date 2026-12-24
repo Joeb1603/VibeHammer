@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "24d5-9987-4d2-b42b",
+    "name": "CAT Unit",
+    "hash": "fnv1a64:8ed8f20654aff2bd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
