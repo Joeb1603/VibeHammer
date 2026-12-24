@@ -4,6 +4,7 @@
 #include <cmath>
 #include <exception>
 #include <fstream>
+#include <iterator>
 #include <system_error>
 #include <utility>
 
@@ -247,6 +248,22 @@ std::vector<std::string> list_json_files(const fs::path& root, const std::string
 }
 
 std::vector<std::string> list_scenarios(const fs::path& root) { return list_json_files(root, "data/scenarios"); }
+
+bool hidden_scenario(const std::string& path) {
+    static constexpr const char* kHiddenScenarios[] = {
+        "data/scenarios/v1_skirmish.json",          "data/scenarios/strike_44x60.json",
+        "data/scenarios/rosters_44x60.json",        "data/scenarios/bot_termagants_first.json",
+        "data/scenarios/bot_20_termagants.json",
+    };
+    return std::any_of(std::begin(kHiddenScenarios), std::end(kHiddenScenarios),
+                       [&](const char* hidden) { return path == hidden; });
+}
+
+std::vector<std::string> list_start_scenarios(const fs::path& root) {
+    std::vector<std::string> out = list_scenarios(root);
+    std::erase_if(out, [](const std::string& path) { return hidden_scenario(path); });
+    return out;
+}
 
 std::vector<std::string> list_replays(const fs::path& root) { return list_json_files(root, "tests/replays"); }
 

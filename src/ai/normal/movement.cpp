@@ -166,6 +166,8 @@ struct MoveGeometry {
     // M87 (D-086): the closest enemy unit's centroid (enemy_centroid is the area's centre for a unit heading for one).
     Position closest_centroid;
     bool has_closest = false;
+    // D-194 (ranks above 0): two ranks wherever a line abreast is offered beside a partner, on an area or in terrain.
+    bool ranks = false;
     std::string focus_name;
     std::string with_text;  // " with Legionaries 5 and Havocs 4"
     // M88 (D-087): the Light and Dense features no model ends a move on, and the Dense features over 2" this unit's
@@ -764,7 +766,8 @@ std::optional<Option> advance_option(analysis::OddsCache& cache, const GameState
     }
     MoveScoreContext ctx(cache, *states[widest], unit, weights, plan);
     const std::vector<MoveCandidate> cands =
-        move_candidates(*states[widest], ctx.team(), ctx.area_spots(), ctx.cover_spots());
+        move_candidates(*states[widest], ctx.team(), ctx.area_spots(), ctx.cover_spots(),
+                        ctx.weights().ranks > 0.0);
     const std::vector<Ranked> ranked = rank(ctx, core::MoveType::Advance, cands);
     Option opt;
     opt.start = start;
@@ -916,6 +919,9 @@ void beside_partner(const MoveGeometry& g, const MoveTeam& team, std::vector<Mov
                 if (std::optional<MoveCandidate> c = translation(g, d, t)) out.push_back(std::move(*c));
             }
             if (std::optional<MoveCandidate> c = formation(g, 1, 0.0f, spot)) out.push_back(std::move(*c));
+            if (g.ranks) {
+                if (std::optional<MoveCandidate> c = formation(g, 2, 0.0f, spot)) out.push_back(std::move(*c));
+            }
         }
     }
 }
@@ -936,7 +942,7 @@ void area_spots_for(const MoveGeometry& g, const core::ObjectiveArea& area, std:
     facing.enemy_centroid = g.closest_centroid;
     const Position spot{c0.x + d.x * t, c0.y + d.y * t, 0.0f};
     if (std::optional<MoveCandidate> c = formation(facing, 1, 0.0f, spot)) out.push_back(std::move(*c));
-    if (!core::more_than(len, g.unit_max_mm)) {
+    if (g.ranks || !core::more_than(len, g.unit_max_mm)) {
         if (std::optional<MoveCandidate> c = formation(facing, 2, 0.0f, spot)) out.push_back(std::move(*c));
     }
 }
@@ -981,9 +987,12 @@ void spots_at(const MoveGeometry& g, const Position& spot, const std::string& wh
     MoveGeometry facing = g;
     facing.enemy_centroid = g.closest_centroid;
     const Position at{c0.x + d.x * t, c0.y + d.y * t, 0.0f};
-    if (std::optional<MoveCandidate> c = formation(facing, 1, 0.0f, at)) {
-        c->label = what + ", " + c->label;
-        out.push_back(std::move(*c));
+    for (const int ranks : {1, 2}) {
+        if (ranks == 2 && !g.ranks) break;
+        if (std::optional<MoveCandidate> c = formation(facing, ranks, 0.0f, at)) {
+            c->label = what + ", " + c->label;
+            out.push_back(std::move(*c));
+        }
     }
 }
 
@@ -1017,13 +1026,16 @@ void cover_spots_for(const GameState& origin, const MoveGeometry& g, const core:
         if (takes_cover && core::has_dense(area) && moved_away && g.has_closest && g.starts.size() >= 2) {
             MoveGeometry facing = g;
             facing.enemy_centroid = g.closest_centroid;
-            for (const float off : {4.0f, 3.0f, 2.0f, 1.0f}) {
-                const Position at{inner.x + away.x * off * kIn, inner.y + away.y * off * kIn, 0.0f};
-                std::optional<MoveCandidate> c = formation(facing, 1, 0.0f, at);
-                if (c && all_within(g, c->ends, area)) {
-                    c->label = "hides in " + area.name + ", " + c->label;
-                    out.push_back(std::move(*c));
-                    break;
+            for (const int ranks : {1, 2}) {  // D-194: two ranks fit an area a line overhangs
+                if (ranks == 2 && !g.ranks) break;
+                for (const float off : {4.0f, 3.0f, 2.0f, 1.0f}) {
+                    const Position at{inner.x + away.x * off * kIn, inner.y + away.y * off * kIn, 0.0f};
+                    std::optional<MoveCandidate> c = formation(facing, ranks, 0.0f, at);
+                    if (c && all_within(g, c->ends, area)) {
+                        c->label = "hides in " + area.name + ", " + c->label;
+                        out.push_back(std::move(*c));
+                        break;
+                    }
                 }
             }
         }
@@ -1186,10 +1198,11 @@ void detours_for(const MoveGeometry& g, std::vector<MoveCandidate>& out) {
 // ---- candidates ----
 
 std::vector<MoveCandidate> move_candidates(const GameState& origin, const MoveTeam* team, bool area_spots,
-                                           bool cover_spots) {
+                                           bool cover_spots, bool rank_spots) {
     std::vector<MoveCandidate> out;
-    const std::optional<MoveGeometry> geo = geometry_of(origin, team);
+    std::optional<MoveGeometry> geo = geometry_of(origin, team);
     if (!geo) return out;
+    geo->ranks = rank_spots;
     const MoveGeometry& g = *geo;
     // Staying where it is (a Normal or Advance move with no model moved: possible while the unit is unengaged).
     if (ends_ok(g, g.starts)) {
@@ -1255,6 +1268,15 @@ std::vector<MoveCandidate> move_candidates(const GameState& origin, const MoveTe
             if (std::optional<MoveCandidate> c = formation(g, ranks, off * kIn)) out.push_back(std::move(*c));
         }
     }
+    if (g.ranks) {
+        // D-194: two ranks whose back rank stands where each line abreast would (the front rank one rank closer), so
+        // a line's reach is kept in two ranks.
+        float spacing = 0.0f;
+        for (const core::Base& b : g.bases) spacing = std::max(spacing, 2.0f * avoid_radius_mm(b) + kSlotGapMm);
+        for (const float off : kFormationOffsetsIn) {
+            if (std::optional<MoveCandidate> c = formation(g, 2, off * kIn + 0.5f * spacing)) out.push_back(std::move(*c));
+        }
+    }
     if (g.teamed) beside_partner(g, *team, out);
     if (area_spots && origin.mission) {
         // M87 (D-086): the team's area, and every area the move can reach (a model's base within range of it).
@@ -1292,7 +1314,8 @@ std::optional<PlannedMove> plan_unit_move(analysis::OddsCache& cache, const Game
     const core::Unit* u = origin.find_unit(origin.flow.move->unit);
     if (u == nullptr || u->models.empty()) return std::nullopt;
     MoveScoreContext ctx(cache, origin, u->id, weights, plan);
-    const std::vector<MoveCandidate> cands = move_candidates(origin, ctx.team(), ctx.area_spots(), ctx.cover_spots());
+    const std::vector<MoveCandidate> cands =
+        move_candidates(origin, ctx.team(), ctx.area_spots(), ctx.cover_spots(), ctx.weights().ranks > 0.0);
     const std::vector<Ranked> ranked = rank(ctx, origin.flow.move->type, cands);
     return choose(ctx, origin, u->side, cands, ranked, decision_seed(origin), true);
 }
@@ -1304,7 +1327,8 @@ std::vector<PlannedMove> standing_moves(analysis::OddsCache& cache, const GameSt
     const core::Unit* u = origin.find_unit(origin.flow.move->unit);
     if (u == nullptr || u->models.empty()) return out;
     MoveScoreContext ctx(cache, origin, u->id, weights);
-    const std::vector<MoveCandidate> cands = move_candidates(origin, ctx.team(), ctx.area_spots(), ctx.cover_spots());
+    const std::vector<MoveCandidate> cands =
+        move_candidates(origin, ctx.team(), ctx.area_spots(), ctx.cover_spots(), ctx.weights().ranks > 0.0);
     const std::vector<Ranked> ranked = rank(ctx, origin.flow.move->type, cands);
     const std::uint64_t seed = decision_seed(origin);
     std::size_t tried = 0;

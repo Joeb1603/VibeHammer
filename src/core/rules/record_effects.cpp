@@ -940,8 +940,11 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
             return false;
         }
         if (!while_holds(s, e, side, &su, a.models)) return false;  // M158 (D-164): on the source unit
+        // M177 (D-193): "from": "unit" holds while one of the rule's own models (an enhancement's bearer) is in it.
+        if (aura.from_unit && !any_source_in(su, a)) return false;
         for (const Model& m : su.models) {
-            if (!a.models.empty() && !contains(a.models, m.id)) continue;
+            // M177 (D-193): "from": "unit" measures from every model of the unit.
+            if (!aura.from_unit && !a.models.empty() && !contains(a.models, m.id)) continue;
             if (aura.from && !model_matches(*aura.from, su, m)) {
                 // D-184: a source only by a conditional keyword (Neurocytes' SYNAPSE while within Synapse Range) is
                 // read after the range, which is cheaper: the same answer (both pure), far fewer conditions read.
@@ -2205,8 +2208,9 @@ std::vector<AuraInPlay> auras_in_play(const GameState& state) {
                         }
                         continue;
                     }
+                    if (e.aura.from_unit && !any_source_in(*su, a)) continue;  // M177 (D-193): its bearer gone
                     for (const Model& m : su->models) {
-                        if (!a.models.empty() && !contains(a.models, m.id)) continue;
+                        if (!e.aura.from_unit && !a.models.empty() && !contains(a.models, m.id)) continue;
                         if (e.aura.from && !model_holds(state, *e.aura.from, side, *su, m)) continue;
                         add_source(*su, m);
                     }

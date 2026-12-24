@@ -19,6 +19,7 @@ add_library(wh40k_ai STATIC
     normal/defaults.cpp
     normal/stratagems.cpp
     normal/flying.cpp
+    normal/formation_shape.cpp
     normal/defense.cpp
     normal/fight.cpp
     normal/move_score.cpp

@@ -54,7 +54,7 @@ void enum_combo(const char* label, E& value, const E (&values)[N], const char* (
 
 void StartScreen::refresh(const fs::path& data_root) {
     const std::string selected = replay_index_ < replays_.size() ? replays_[replay_index_] : std::string();
-    scenarios_ = list_scenarios(data_root);
+    scenarios_ = list_start_scenarios(data_root);
     replays_ = list_replays(data_root);
     // The exported games too (the client's export folder, "replays/", beside the examples in tests/replays).
     for (std::string& r : list_json_files(data_root, "replays")) replays_.push_back(std::move(r));
@@ -79,6 +79,8 @@ void StartScreen::refresh(const fs::path& data_root) {
 }
 
 StartRequest StartScreen::draw(AppSettings& s, const StartContext& ctx) {
+    // A settings file from before the old test boards left the list may still name one: start from the default.
+    if (hidden_scenario(s.scenario)) s.scenario = kTerrainScenario;
     if (info_for_ != s.scenario) {
         info_ = scenario_info(resolve_data_path(ctx.data_root, s.scenario));
         info_for_ = s.scenario;

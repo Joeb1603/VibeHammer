@@ -84,6 +84,11 @@ struct TeamworkStats {
     // was selected to fight (12.04) in that turn. Units in strategic reserves or embarked are not on the battlefield.
     std::array<int, 2> unit_turns{};
     std::array<int, 2> idle_unit_turns{};
+    // D-194: at the same moments, its units of five models or more not within engagement range of an enemy unit
+    // (`shaped_unit_turns`), and of them those standing in a line (`line_unit_turns`: normal::line_share 0.75 or more,
+    // facing the closest enemy unit's centroid).
+    std::array<int, 2> shaped_unit_turns{};
+    std::array<int, 2> line_unit_turns{};
 };
 
 // Counts TeamworkStats from the accepted actions' events and the state after each one.
@@ -99,7 +104,8 @@ public:
 
 private:
     void flush_shooting();
-    void count_idle(const core::GameState& after, core::Side side);  // M156, at TurnEnded
+    void count_idle(const core::GameState& after, core::Side side);   // M156, at TurnEnded
+    void count_lines(const core::GameState& after, core::Side side);  // D-194, from count_idle
     TeamworkStats stats_;
     std::array<std::vector<std::uint32_t>, 2> ganged_;  // distinct enemy unit ids ganged up on, sorted
     std::array<std::vector<std::pair<std::uint32_t, int>>, 2> phase_shots_;  // target id, selections (this phase)

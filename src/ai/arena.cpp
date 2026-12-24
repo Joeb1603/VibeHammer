@@ -16,6 +16,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/actions.hpp"
 #include "core/geometry/distance.hpp"
+#include "core/geometry/engagement.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/terrain.hpp"
@@ -23,6 +24,7 @@
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
+#include "normal/formation_shape.hpp"
 #include "session.hpp"
 #include "state_hash.hpp"
 
@@ -279,6 +281,43 @@ void TeamworkCounter::count_idle(const core::GameState& after, core::Side side) 
         if (near_enemy || !core::objectives_within(after, u, 12.0f).empty()) continue;
         ++stats_.idle_unit_turns[s];
     }
+    count_lines(after, side);
+}
+
+// D-194: the units of `side` standing in a line at the end of its turn.
+void TeamworkCounter::count_lines(const core::GameState& after, core::Side side) {
+    const std::size_t s = core::side_index(side);
+    for (const core::Unit& u : after.units) {
+        if (u.side != side || u.models.size() < normal::kShapeMinModels) continue;
+        const core::Unit* closest = nullptr;
+        float best = 0.0f;
+        bool engaged = false;
+        for (const core::Unit& e : after.units) {
+            if (e.side == side || e.models.empty()) continue;
+            const std::optional<float> od = core::unit_distance(u, e);
+            if (!od) continue;
+            const float d = *od;
+            if (core::within(d, core::kEngagementRangeMm)) engaged = true;
+            if (closest == nullptr || d < best) {
+                closest = &e;
+                best = d;
+            }
+        }
+        if (closest == nullptr || engaged) continue;
+        std::vector<core::Position> ps;
+        std::vector<core::Base> bases;
+        for (const core::Model& m : u.models) {
+            ps.push_back(m.position);
+            bases.push_back(m.base);
+        }
+        core::Position c{0.0f, 0.0f, 0.0f};
+        for (const core::Model& m : closest->models) {
+            c.x += m.position.x / static_cast<float>(closest->models.size());
+            c.y += m.position.y / static_cast<float>(closest->models.size());
+        }
+        ++stats_.shaped_unit_turns[s];
+        if (normal::line_share(ps, bases, c) >= 0.75) ++stats_.line_unit_turns[s];
+    }
 }
 
 TeamworkStats TeamworkCounter::stats() const {
@@ -506,6 +545,8 @@ ArenaResult run_arena(const ScenarioForSeed& scenario_for, int games, std::uint6
             r.teamwork.refused_terrain[s] += t.refused_terrain[s];
             r.teamwork.unit_turns[s] += t.unit_turns[s];  // M156
             r.teamwork.idle_unit_turns[s] += t.idle_unit_turns[s];
+            r.teamwork.shaped_unit_turns[s] += t.shaped_unit_turns[s];  // D-194
+            r.teamwork.line_unit_turns[s] += t.line_unit_turns[s];
         }
         // M87 (D-086)
         r.teamwork.largest_cluster += g.teamwork.largest_cluster;
@@ -860,6 +901,13 @@ std::string format_arena(const ArenaResult& r, const core::GameState& scenario) 
                       "idle unit-turns (M156), per game: A %.2f of %.2f (%.1f%%) / B %.2f of %.2f (%.1f%%)\n",
                       t.idle_unit_turns[0] / n, t.unit_turns[0] / n, 100.0 * ratio(t.idle_unit_turns[0], t.unit_turns[0]),
                       t.idle_unit_turns[1] / n, t.unit_turns[1] / n, 100.0 * ratio(t.idle_unit_turns[1], t.unit_turns[1]));
+        out += buf;
+        std::snprintf(buf, sizeof buf,
+                      "units in a line at their turn's end (D-194), per game: A %.2f of %.2f (%.1f%%) / B %.2f of %.2f "
+                      "(%.1f%%)\n",
+                      t.line_unit_turns[0] / n, t.shaped_unit_turns[0] / n,
+                      100.0 * ratio(t.line_unit_turns[0], t.shaped_unit_turns[0]), t.line_unit_turns[1] / n,
+                      t.shaped_unit_turns[1] / n, 100.0 * ratio(t.line_unit_turns[1], t.shaped_unit_turns[1]));
         out += buf;
         std::snprintf(buf, sizeof buf,
                       "largest melee (M87), per game: the most units in one connected group of engagements at a Fight "

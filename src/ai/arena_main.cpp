@@ -194,6 +194,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "set_build" || key == "late_cards") {  // D-188: 0 or more
             if (!(d >= 0.0)) throw std::invalid_argument(key + " is 0 or more");
             (key == "set_build" ? w.set_build : w.late_cards) = d;
+        } else if (key == "ranks") {  // D-194: 0 or more
+            if (!(d >= 0.0)) throw std::invalid_argument("ranks is 0 or more");
+            w.ranks = d;
         } else if (key == "keep_holders") {  // D-188: 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("keep_holders is 0 or 1");
             w.keep_holders = d;

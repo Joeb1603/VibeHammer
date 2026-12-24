@@ -106,6 +106,11 @@ using BotSides = std::array<bool, 2>;  // indexed by Side
 // "data/scenarios/v1_skirmish.json"), sorted by name. Empty if the folder is missing.
 [[nodiscard]] std::vector<std::string> list_json_files(const std::filesystem::path& root, const std::string& dir);
 [[nodiscard]] std::vector<std::string> list_scenarios(const std::filesystem::path& root);  // data/scenarios
+// The scenarios the start screen offers: list_scenarios less the old test boards (hidden_scenario), which stay in
+// data/scenarios for the tests, the arena and the replays that start from them (the user's ask of 2026-12-24).
+[[nodiscard]] std::vector<std::string> list_start_scenarios(const std::filesystem::path& root);
+// The scenarios kept off the start screen's list: V1 skirmish, Strike, the rosters scenario and the two bot boards.
+[[nodiscard]] bool hidden_scenario(const std::string& path);
 [[nodiscard]] std::vector<std::string> list_replays(const std::filesystem::path& root);    // tests/replays
 
 // A settings path (relative to the data root, or absolute) as a file to open.

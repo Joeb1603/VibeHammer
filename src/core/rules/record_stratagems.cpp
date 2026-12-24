@@ -107,7 +107,11 @@ bool cost_rule_reaches(const GameState& state, const ArmyRulesState& ar, std::ui
             if (a.record != record || a.side != side) continue;
             if (a.unit) {
                 const Unit* holder = on_field(state, *a.unit);
-                if (holder != nullptr && any_source_in(*holder, a)) return true;
+                // The review (D-193): the trigger's "units" read on the holder too.
+                if (holder != nullptr && any_source_in(*holder, a) &&
+                    (f == nullptr || record_unit_matches(state, *f, side, *holder))) {
+                    return true;
+                }
                 continue;
             }
             for (const Unit& u : state.units) {
@@ -238,6 +242,15 @@ int stratagem_base_cost(const GameState& state, Stratagem s, std::optional<Strat
     return r != nullptr ? r->stratagem->cp : 0;
 }
 
+bool positional_filter(const RecordUnitFilter& f) {
+    const auto any = [](const std::vector<RecordUnitFilter>& v) {
+        return std::any_of(v.begin(), v.end(), [](const RecordUnitFilter& x) { return positional_filter(x); });
+    };
+    return f.objective || f.opponent_zone_in != 0 || f.edge_in != 0 || !f.near.empty() || !f.in_aura.empty() ||
+           !f.objective_chosen.empty() || !f.near_marker.empty() || f.terrain_area.has_value() || f.hidden.has_value() ||
+           !f.visible_to.empty() || !f.objective_state.empty() || any(f.any_of) || any(f.all_of) || any(f.none_of);
+}
+
 std::optional<std::string> faction_when_problem(const GameState& state, Side side, Stratagem s,
                                                 const StratagemMoment& moment) {
     const RuleRecord* r = faction_stratagem_record(state, s);
@@ -266,7 +279,17 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     }
     if (o.units) {
         const Unit* u = moment.unit ? find_unit_anywhere(state, *moment.unit) : nullptr;
-        if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
+        if (u == nullptr) return when;
+        // M176 (D-192, F11): a destroyed unit has no models left: "a friendly unit within range of an objective is
+        // destroyed" is measured from its last model as it was (D-165: destroyed measured to the last model).
+        if (moment.timing == WindowTiming::AfterDestroyed && is_destroyed(*u) && moment.last_model &&
+            positional_filter(*o.units)) {
+            Unit as_it_stood = *u;
+            as_it_stood.models.push_back(*moment.last_model);
+            if (!record_unit_matches(state, *o.units, side, as_it_stood)) return when;
+        } else if (!record_unit_matches(state, *o.units, side, *u)) {
+            return when;
+        }
     }
     // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
     // M176 (D-192): the moves are a selected_to_move or ends_move moment's; a WHEN that also names declares_charge ("a
@@ -274,6 +297,8 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     const bool of_a_move =
         moment.timing == WindowTiming::AfterSelectedToMove || moment.timing == WindowTiming::AfterMoveEnded;
     if (!o.moves.empty() && of_a_move && (!moment.move || !contains(o.moves, *moment.move))) return when;
+    // M176 (D-192, F9): "is destroyed by an enemy unit": the window's destroyer (an enemy unit of the destroyed one).
+    if (o.by_enemy && moment.hit.empty()) return when + " (destroyed by an enemy unit)";
     // M159 (D-165): a set-up's kind and a test's outcome.
     if (!o.how.empty() && (!moment.how || !set_up_listed(o.how, *moment.how))) return when;
     if (o.battle_shock_tests && moment.battle_shock != o.battle_shock_tests) return when;
@@ -354,9 +379,15 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return not_target + " (its unit was not engaged with it as it began to Fall Back)";
     }
     // M174b (D-189, TP1): "One friendly unit embarked within that TRANSPORT unit" (one the attacking unit targeted).
-    if (t.embarked_in_targeted &&
-        (aboard == nullptr || !moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport))) {
-        return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
+    // M177 (D-193, the review): a has_shot WHEN's targets are the window's, as F1's (D-192): the deferred shooting's
+    // selections are gone once the attacks are resolved.
+    if (t.embarked_in_targeted) {
+        const bool shot = moment.timing == WindowTiming::AfterShooting;
+        if (aboard == nullptr ||
+            (shot ? !contains(moment.targets, aboard->transport)
+                  : (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport)))) {
+            return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
+        }
     }
     // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
     if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";
