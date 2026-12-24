@@ -32,21 +32,30 @@ double line_share(const std::vector<core::Position>& positions, const std::vecto
     ay /= al;
     float spacing = 0.0f;
     for (const core::Base& b : bases) spacing = std::max(spacing, 2.0f * avoid_radius_mm(b) + kSlotGapMm);
-    // The models' own spacing where they stand wider apart (the mean distance to the nearest other model, centre to
-    // centre): two ranks 2" apart are still two ranks.
-    double nearest_sum = 0.0;
+    // The models' own spacing along the frontage where they stand wider apart: the median distance to the nearest
+    // other model beside it (its offset more across the line than along it), over the models with one; two ranks 2"
+    // apart are still two ranks, two ranks closer to each other than their files are measured by their files, and a
+    // model or two off on their own don't widen it.
+    std::vector<float> nearest_beside;
+    nearest_beside.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {
         float nearest = -1.0f;
         for (std::size_t j = 0; j < n; ++j) {
             if (j == i) continue;
             const float dx = positions[j].x - positions[i].x;
             const float dy = positions[j].y - positions[i].y;
+            const float lateral = std::fabs(dx * -ay + dy * ax);
+            const float depth = std::fabs(dx * ax + dy * ay);
+            if (lateral < depth) continue;
             const float d = std::sqrt(dx * dx + dy * dy);
             if (nearest < 0.0f || d < nearest) nearest = d;
         }
-        nearest_sum += static_cast<double>(nearest);
+        if (nearest >= 0.0f) nearest_beside.push_back(nearest);
     }
-    spacing = std::max(spacing, static_cast<float>(nearest_sum / static_cast<double>(n)));
+    if (!nearest_beside.empty()) {
+        std::sort(nearest_beside.begin(), nearest_beside.end());
+        spacing = std::max(spacing, nearest_beside[(nearest_beside.size() - 1) / 2]);
+    }
     float lo = 0.0f;
     float hi = 0.0f;
     for (std::size_t i = 0; i < n; ++i) {
