@@ -79,8 +79,8 @@ How to play
        next to VibeHammer.exe to pick it from the list, or type its path), then play hotseat,
        against the bot or bot vs bot on the 44" x 60" battlefield. With "Army rules" ticked the
        armies' own rules are played (Chaos Space Marines, Tyranids, and the Space Marines'
-       detachments, the shared ones and every chapter's own, so far). The Mission row picks the objective mission, points destroyed, or
-       the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
+       detachments, the shared ones and every chapter's own, so far). The Mission row picks
+       the objective mission, points destroyed, or the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
        "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
        model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
        in an "armies" folder created next to the exe.
