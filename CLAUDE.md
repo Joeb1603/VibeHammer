@@ -536,7 +536,9 @@ guard against clearly weaker or slower, replacing D-092's keep rule); tests pin 
 `wh40k::test::without_d182`. M156d (the third playtest, D-188) reads the cards further through `CardReading`
 (`normal/mission_values.hpp`, on `ArmyPlan::reading`): a set building up (`set_build`, `objective_values_with_sets`),
 the end of the battle's scorings (`late_cards`, `ForecastPoints::end`) and a unit alone on an objective worth VP kept out
-of the attack groups (`keep_holders`), all on. The whole-codebase review's fixes (D-183): write a file the player keeps through
+of the attack groups (`keep_holders`), all on. D-194 has the bot's units of five models or more stand in two ranks over one long line
+(`ranks`, the move score's shape term, `normal/formation_shape.hpp`, and two-rank candidates on areas, beside partners
+and in terrain), on at 0.05; tests pin the older bot with `wh40k::test::without_d194`. The whole-codebase review's fixes (D-183): write a file the player keeps through
 `write_text_file` (`core/data/text_file.hpp`), look a datasheet up in a catalogue with `offered_at` / `offered_by_path`
 (a frozen path is the file it was copied from), and use `point_around` for a point round a centre, never the standard
 library's sine and cosine. M174 added psychic levels, tokens, terrain and the other conditions (D-187): a psyker level

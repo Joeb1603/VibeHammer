@@ -18,6 +18,7 @@
 #include "core/state/queries.hpp"
 #include "directions.hpp"
 #include "normal/charge.hpp"
+#include "normal/formation_shape.hpp"
 #include "normal/mission_values.hpp"
 #include "normal/value.hpp"
 
@@ -267,7 +268,15 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         const double lean = a > 0.0 ? ctx.lean() + a : ctx.lean();
         s.tie_break = -kGapTieBreakPerInch * lean * static_cast<double>(s.gap_mm / core::MM_PER_INCH);
     }
-    s.total = s.shoot_now + s.charge + s.hold + s.edge + s.coherency + s.tie_break;
+    // D-194 (ranks): two ranks or deeper over one long line, facing the closest enemy unit (not engaged: a unit in
+    // combat stands where its fight puts it).
+    if (ctx.weights().ranks > 0.0 && us.models.size() >= kShapeMinModels && s.gap_mm > core::kEngagementRangeMm) {
+        std::vector<core::Base> bases;
+        bases.reserve(us.models.size());
+        for (const core::Model& m : us.models) bases.push_back(m.base);
+        s.shape = -ctx.weights().ranks * line_share(plan.positions, bases, ctx.enemy_centroid());
+    }
+    s.total = s.shoot_now + s.charge + s.hold + s.edge + s.coherency + s.tie_break + s.shape;
     // D-083 part 2 (M80): approach and cohesion, for a unit with partners only (added only then, so every other score
     // is the same sum as before).
     if (ctx.team() != nullptr) {

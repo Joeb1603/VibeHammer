@@ -267,7 +267,9 @@ TEST(M43_RapidFire, IntercessorsSixteenInchesFromTermagantsCloseToHalfRangeAndCh
     const auto values = values_at(gs);
     ASSERT_TRUE(values && values->normal && values->remain_stationary);
     EXPECT_GT(*values->normal, *values->remain_stationary);
-    Bot bot(normal_level());
+    // D-194: the bot without the shape term (with it the Advance, +0.71, edges out the Normal move, +0.67, whose best
+    // ends are lines; this pins M43's rapid-fire approach).
+    Bot bot(wh40k::test::without_d194(normal_level()));
     const PlayedMove p = play_move(gs, bot);
     expect_clean(p, "16in");
     ASSERT_TRUE(p.start);
