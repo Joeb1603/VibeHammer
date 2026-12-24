@@ -3,6 +3,10 @@
 # run builds the commit it runs on and creates the tag there when the release is published.
 # The tag must match the version in CMakeLists.txt and src/core/version.cpp, and docs/releases/<tag>.md holds
 # the release notes. The zip never holds docs/rules/ or the PDF (Games Workshop copyright).
+# Since v0.4.0 (2026-12-24) the work is split into jobs that run side by side, each on its own runner: one builds the
+# client and packs the zip, and one per test program builds and runs it (the test programs are three quarters of a
+# full build, and one 4-core runner building everything outgrew the 5-hour job limit). The release is published only
+# when every job has passed, so every test still runs before a release.
 name: Release
 
 on:
@@ -22,15 +26,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: windows-latest
-    timeout-minutes: 300
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         shell: pwsh
     env:
       TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +59,83 @@ jobs:
           }
           Write-Host "Releasing $env:TAG (version $version) from ${{ github.sha }}"
 
+  # The client and the zip.
+  package:
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+
+      - name: Pick the Visual Studio generator
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $major = (& $vswhere -latest -property installationVersion).Split('.')[0]
+          $generator = switch ($major) {
+            '18' { 'Visual Studio 18 2026' }
+            '17' { 'Visual Studio 17 2022' }
+            default { throw "Unsupported Visual Studio major version '$major'" }
+          }
+          Write-Host "Using $generator"
+          "GENERATOR=$generator" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Build the client and package it (Release)
+        run: |
+          powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Generator "$env:GENERATOR" -SkipSmokeTests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $zip = "VibeHammer-$env:TAG-windows-x64.zip"
+          Move-Item VibeHammer.zip $zip
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $entries = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip)).Entries.FullName
+          $bad = $entries | Where-Object { $_ -match '(^|[/\\])docs[/\\]' -or $_ -match '\.pdf$' -or $_ -match 'rules-summary' }
+          if ($bad) { throw "The zip holds files that must never ship: $($bad -join ', ')" }
+          if (-not ($entries -match 'VibeHammer\.exe$')) { throw "The zip has no VibeHammer.exe" }
+          Write-Host "$zip holds $($entries.Count) entries"
+          "ZIP=$zip" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # Every test, one test program per runner. Each job builds only its own program (and what it links), so ctest lists
+  # the other programs as <target>_NOT_BUILT: exactly those placeholders are excluded, and the Python tests run once,
+  # in the core job (D145_SwapStates runs wh40k_datasheet_check). Together the three jobs run every test.
+  test:
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core
+            targets: wh40k_tests wh40k_datasheet_check
+            exclude: '^(wh40k_client_tests|wh40k_ai_tests)_NOT_BUILT$'
+          - name: client
+            targets: wh40k_client_tests
+            exclude: '^(wh40k_tests|wh40k_ai_tests)_NOT_BUILT$|^D105_FetchTool$|^D145_SwapStates$'
+          - name: ai
+            targets: wh40k_ai_tests wh40k_bot_arena
+            exclude: '^(wh40k_tests|wh40k_client_tests)_NOT_BUILT$|^D105_FetchTool$|^D145_SwapStates$'
+    name: test (${{ matrix.name }})
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+
       - name: Pick the Visual Studio generator
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -72,32 +152,39 @@ jobs:
         run: |
           cmake -S . -B build/default -G "$env:GENERATOR" -A x64
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          cmake --build build/default --config Release
+          cmake --build build/default --config Release --target ${{ matrix.targets }}
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Test (Release)
-        run: ctest --test-dir build/default -C Release --output-on-failure --parallel 4
+        run: ctest --test-dir build/default -C Release --output-on-failure --parallel 4 -E '${{ matrix.exclude }}'
 
-      - name: Package
-        run: |
-          powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Generator "$env:GENERATOR" -SkipSmokeTests
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          $zip = "VibeHammer-$env:TAG-windows-x64.zip"
-          Move-Item VibeHammer.zip $zip
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $entries = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip)).Entries.FullName
-          $bad = $entries | Where-Object { $_ -match '(^|[/\\])docs[/\\]' -or $_ -match '\.pdf$' -or $_ -match 'rules-summary' }
-          if ($bad) { throw "The zip holds files that must never ship: $($bad -join ', ')" }
-          if (-not ($entries -match 'VibeHammer\.exe$')) { throw "The zip has no VibeHammer.exe" }
-          Write-Host "$zip holds $($entries.Count) entries"
-          "ZIP=$zip" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+  publish:
+    needs: [package, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: zip
 
       - name: Publish the release
         run: |
+          $zip = "VibeHammer-$env:TAG-windows-x64.zip"
+          if (-not (Test-Path $zip)) { throw "The package job's zip $zip is missing" }
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:TAG $env:ZIP --clobber
+            gh release upload $env:TAG $zip --clobber
           } else {
-            gh release create $env:TAG $env:ZIP --target ${{ github.sha }} --title "VibeHammer $env:TAG" --notes-file "docs/releases/$env:TAG.md"
+            gh release create $env:TAG $zip --target ${{ github.sha }} --title "VibeHammer $env:TAG" --notes-file "docs/releases/$env:TAG.md"
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }
