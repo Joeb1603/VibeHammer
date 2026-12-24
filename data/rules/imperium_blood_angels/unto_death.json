@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "9b02-0492-ab9f-c2cd",
+    "hash": "fnv1a64:3360e838e20e1d54"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "for": "turn",
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

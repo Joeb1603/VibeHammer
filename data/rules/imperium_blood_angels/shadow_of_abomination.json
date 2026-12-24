@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "88c8-8392-8ee4-1f54",
+    "hash": "fnv1a64:a23bfc1f626f83b0"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "phase": "fight"
+      },
+      "who": "bearer",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

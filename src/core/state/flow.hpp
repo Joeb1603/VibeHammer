@@ -335,6 +335,10 @@ struct EndedMove {
     // M168b (D-175): the enemy units the move passed over (a FLY model's path across one of their models' bases: Flying
     // Horror, Slashing Dive), in unit order; recorded only with a record that reads them. JSON omitted when empty.
     std::vector<UnitId> moved_over{};
+    // M176 (D-192, F6): a Fall Back move's: the enemy units its unit was engaged with as the move began (03.04, from its
+    // models' starting positions), in unit order; recorded only with a stratagem in play whose TARGET reads them
+    // ("fell_back_from"). JSON omitted when empty.
+    std::vector<UnitId> left{};
     friend bool operator==(const EndedMove&, const EndedMove&) = default;
 };
 
@@ -444,6 +448,7 @@ struct SetBackUpEntry {
     UnitId unit;
     Model model;  // as it was when destroyed
     int on = 2;
+    int wounds = 0;  // M176 (D-192, F4): "with N wounds remaining" (0: its full wounds); JSON omitted when 0
     friend bool operator==(const SetBackUpEntry&, const SetBackUpEntry&) = default;
 };
 

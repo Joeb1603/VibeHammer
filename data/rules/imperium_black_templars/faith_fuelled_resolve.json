@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "7156-df8c-e6c2-96be",
+    "hash": "fnv1a64:7a199e2b87f85b8d"
+  },
+  "muster": {
+    "name": "Faith-Fuelled Resolve",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLOOD ANGELS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "SWORD BRETHREN SQUAD"
+        ],
+        "objective": "any"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

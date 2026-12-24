@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011177004",
+    "hash": "fnv1a64:9b329893ac982b61"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CRUSADER SQUAD"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CRUSADER SQUAD"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits",
+                  "weapons": {
+                    "type": "melee"
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Sustained Hits 1",
+                  "weapons": {
+                    "type": "melee"
+                  }
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

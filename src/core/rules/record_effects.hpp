@@ -502,6 +502,7 @@ struct SetBackUpRule {
     std::uint32_t effect = 0;
     int on = 2;
     RuleLimit limit = RuleLimit::None;
+    int wounds = 0;  // M176 (D-192, F4): "with N wounds remaining" (0: its full wounds)
 };
 [[nodiscard]] std::vector<SetBackUpRule> record_set_back_ups(const GameState& state, const Unit& unit, const Model& model);
 // A use_datasheet block in force for `unit` whose model types are all gone: the datasheet it uses now.

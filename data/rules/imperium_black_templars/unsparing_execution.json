@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011076003",
+    "hash": "fnv1a64:857b9677aa6cf247"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_move",
+    "phase": "movement",
+    "player": "opponent",
+    "moves": [
+      "fall_back"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SWORD BRETHREN SQUAD"
+      ]
+    },
+    "near_trigger_unit": 2
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

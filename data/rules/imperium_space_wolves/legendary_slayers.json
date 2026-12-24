@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "9b1b-c1c9-2f94-c66f",
+    "hash": "fnv1a64:d5234590d8a67c82"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "BLOOD CLAWS",
+          "THUNDERWOLF CAVALRY",
+          "WULFEN"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "CHARACTER",
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

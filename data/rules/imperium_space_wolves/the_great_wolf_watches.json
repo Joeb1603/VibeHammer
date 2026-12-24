@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "011b-34dd-92e7-a4db",
+    "hash": "fnv1a64:92f50358d3a39572"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ADEPTUS ASTARTES",
+            "CHARACTER"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

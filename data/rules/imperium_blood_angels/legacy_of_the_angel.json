@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "fe54-db84-ea4e-a5be",
+    "hash": "fnv1a64:1fa312878cec0bb8"
+  },
+  "muster": {
+    "name": "Legacy of the Angel",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "BLOOD ANGELS",
+          "CHARACTER"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

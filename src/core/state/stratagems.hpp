@@ -134,6 +134,13 @@ struct StratagemWindow {
     // order), kept only for a faction stratagem in play whose TARGET reads it ("lost_models"); omitted from JSON when
     // empty.
     std::vector<UnitId> lost_models{};
+    // M176 (D-192, F1): an AfterShooting window's units the attacks targeted (in unit order), kept only for a faction
+    // stratagem in play whose has_shot TARGET reads it ("targeted"); JSON "targets", omitted when empty.
+    std::vector<UnitId> targets{};
+    // M176 (D-192, F6): an AfterMoveEnded window's enemy units the Fall Back move's unit was engaged with as the move
+    // began (in unit order), kept only for a faction stratagem in play whose TARGET reads it ("fell_back_from"); JSON
+    // "left", omitted when empty.
+    std::vector<UnitId> left{};
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

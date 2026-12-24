@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011084003",
+    "hash": "fnv1a64:3ee6b8cbf56b8d64"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "moves": [
+      "fall_back"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SANGUINARY GUARD"
+      ]
+    },
+    "unengaged": true,
+    "fell_back_from": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": "D3+3"
+          }
+        }
+      ]
+    }
+  ]
+}

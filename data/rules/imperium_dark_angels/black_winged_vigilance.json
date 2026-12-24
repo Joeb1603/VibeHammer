@@ -1,0 +1,65 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "4616-6546-2834-02e6",
+    "hash": "fnv1a64:96bad8d55bc522ae"
+  },
+  "muster": {
+    "name": "Black-winged Vigilance",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "BLOOD ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ],
+    "keywords": [
+      {
+        "units": {
+          "keywords": [
+            "OUTRIDER SQUAD"
+          ]
+        },
+        "keywords": [
+          "BATTLELINE"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "RAVENWING",
+          "FLY"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

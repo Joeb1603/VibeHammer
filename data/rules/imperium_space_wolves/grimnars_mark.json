@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "b103-51cc-cef2-892b",
+    "hash": "fnv1a64:32761357b2c58fc2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "limit_for": "army",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "regardless": true,
+            "stratagems": [
+              "RapidIngress",
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

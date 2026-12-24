@@ -1,0 +1,72 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009836002",
+    "hash": "fnv1a64:e73f2815155d9c7a"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits",
+                  "weapons": {
+                    "type": "melee"
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits",
+                  "weapons": {
+                    "type": "melee"
+                  }
+                }
+              },
+              {
+                "grant": {
+                  "weapon_ability": "Lance",
+                  "attacks": {
+                    "type": "melee",
+                    "attacker": {
+                      "keywords": [
+                        "CHARACTER"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

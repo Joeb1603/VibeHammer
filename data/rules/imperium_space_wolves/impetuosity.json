@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010270004",
+    "hash": "fnv1a64:bf0c84db3201a5db"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "BLOOD CLAWS",
+        "THUNDERWOLF CAVALRY",
+        "WULFEN"
+      ]
+    },
+    "targeted": true,
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "surge_move": {
+            "distance": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

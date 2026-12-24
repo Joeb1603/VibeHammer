@@ -42,6 +42,8 @@ struct StratagemMoment {
     std::optional<Model> last_model{};  // M168 (D-174): a destroyed WHEN unit's last model
     std::vector<UnitId> wounded{};      // M168 (D-174): a has_shot WHEN's units that lost wounds to the attacks
     std::vector<UnitId> lost_models{};  // M175 (D-191, F3): a has_shot WHEN's units that lost models to the attacks
+    std::vector<UnitId> targets{};      // M176 (D-192, F1): a has_shot WHEN's units the attacks targeted
+    std::vector<UnitId> left{};         // M176 (D-192, F6): a fall back's units it was engaged with as it began
 };
 
 // The window timing a stratagem's (or a triggered rule's) trigger opens at.

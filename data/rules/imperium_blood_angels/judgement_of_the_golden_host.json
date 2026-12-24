@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011084002",
+    "hash": "fnv1a64:580fb2fd0e815130"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_charge_move",
+    "phase": "charge",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SANGUINARY GUARD"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SANGUINARY GUARD"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "model_engaged",
+            "on": 3,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

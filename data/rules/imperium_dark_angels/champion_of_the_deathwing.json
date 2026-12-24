@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "cdb1-80f9-2b2c-b2ac",
+    "hash": "fnv1a64:2e0cc33a557a300e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "target": {
+                "objective": {
+                  "chosen": "vowed objective"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

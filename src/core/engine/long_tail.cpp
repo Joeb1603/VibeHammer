@@ -879,7 +879,7 @@ void queue_set_back_up(GameState& state, const Unit& before, const Model& model)
             if (std::find(state.rule_uses.begin(), state.rule_uses.end(), use) != state.rule_uses.end()) continue;
             state.rule_uses.push_back(use);
         }
-        state.flow.set_back_ups.push_back(SetBackUpEntry{r.record, before.id, model, r.on});
+        state.flow.set_back_ups.push_back(SetBackUpEntry{r.record, before.id, model, r.on, r.wounds});
         return;
     }
 }
@@ -906,7 +906,8 @@ void make_set_back_up_roll(GameState& state, DiceSource& dice, Events& events) {
     Unit* u = state.find_unit(e.unit);
     if (face >= e.on && u != nullptr) {
         Model m = e.model;
-        m.wounds_remaining = m.characteristics.wounds;  // "with its full wounds remaining"
+        // "with its full wounds remaining" (M176, D-192, F4: or "with N wounds remaining", never more than its W).
+        m.wounds_remaining = e.wounds != 0 ? std::min(e.wounds, m.characteristics.wounds) : m.characteristics.wounds;
         if (const std::optional<Position> at = nearest_spot(state, e.unit, m, e.model.position, true)) {
             m.position = *at;
             u->models.push_back(m);

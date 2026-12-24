@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "1093-42df-a7d1-3f55",
+    "hash": "fnv1a64:fcaf39d841ba1fe1"
+  },
+  "muster": {
+    "name": "New Rule",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLOOD ANGELS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "CRUSADER SQUAD"
+        ]
+      },
+      "do": [
+        {
+          "surge_options": {
+            "objective": "instead"
+          }
+        }
+      ]
+    }
+  ]
+}

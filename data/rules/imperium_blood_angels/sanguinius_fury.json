@@ -1,0 +1,81 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "c202-7521-84d8-0231",
+    "hash": "fnv1a64:571b7fd35e444684"
+  },
+  "muster": {
+    "name": "Sanguinius' Fury",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "doctrine": {
+            "doctrines": [
+              "assault"
+            ],
+            "in_addition": true,
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "DEATH COMPANY"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "DEATH COMPANY"
+        ]
+      },
+      "do": [
+        {
+          "doctrine_never": [
+            "devastator",
+            "tactical"
+          ]
+        }
+      ]
+    }
+  ]
+}

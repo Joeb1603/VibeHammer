@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011076004",
+    "hash": "fnv1a64:1de3fe3e297f6c37"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_charge_move",
+    "phase": "charge",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SWORD BRETHREN SQUAD"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SWORD BRETHREN SQUAD"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "model_engaged",
+            "on": 4,
+            "units": "selected",
+            "max_mortal_wounds": 6
+          }
+        }
+      ]
+    }
+  ]
+}
