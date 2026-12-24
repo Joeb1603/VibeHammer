@@ -219,6 +219,15 @@ int stratagem_base_cost(const GameState& state, Stratagem s, std::optional<Strat
     return r != nullptr ? r->stratagem->cp : 0;
 }
 
+bool positional_filter(const RecordUnitFilter& f) {
+    const auto any = [](const std::vector<RecordUnitFilter>& v) {
+        return std::any_of(v.begin(), v.end(), [](const RecordUnitFilter& x) { return positional_filter(x); });
+    };
+    return f.objective || f.opponent_zone_in != 0 || f.edge_in != 0 || !f.near.empty() || !f.in_aura.empty() ||
+           !f.objective_chosen.empty() || !f.near_marker.empty() || f.terrain_area.has_value() || f.hidden.has_value() ||
+           !f.visible_to.empty() || !f.objective_state.empty() || any(f.any_of) || any(f.all_of) || any(f.none_of);
+}
+
 std::optional<std::string> faction_when_problem(const GameState& state, Side side, Stratagem s,
                                                 const StratagemMoment& moment) {
     const RuleRecord* r = faction_stratagem_record(state, s);
@@ -250,7 +259,8 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
         if (u == nullptr) return when;
         // M176 (D-192, F11): a destroyed unit has no models left: "a friendly unit within range of an objective is
         // destroyed" is measured from its last model as it was (D-165: destroyed measured to the last model).
-        if (moment.timing == WindowTiming::AfterDestroyed && is_destroyed(*u) && moment.last_model) {
+        if (moment.timing == WindowTiming::AfterDestroyed && is_destroyed(*u) && moment.last_model &&
+            positional_filter(*o.units)) {
             Unit as_it_stood = *u;
             as_it_stood.models.push_back(*moment.last_model);
             if (!record_unit_matches(state, *o.units, side, as_it_stood)) return when;

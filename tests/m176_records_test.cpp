@@ -1351,3 +1351,68 @@ TEST(AR_WolfTouched, InPlayTheUnitHasPlusTwoMove) {
     };
     EXPECT_NEAR(move(borne), move(plain) + 2.0f * MM_PER_INCH, 0.01f);
 }
+
+// The window a destroyed unit's trigger queued for `side` (01.03.02: windows wait in the rule queue), if any.
+std::optional<StratagemWindow> queued_window(const GameState& gs, Side side) {
+    for (const QueuedRule& q : gs.flow.rule_queue) {
+        if (q.offer && q.offer->timing == WindowTiming::AfterDestroyed && q.offer->sides == std::vector<Side>{side}) {
+            return q.offer;
+        }
+    }
+    return std::nullopt;
+}
+
+// F11 through the engine: the unit destroyed (detail::unit_destroyed, as every destroyed path calls it) opens the
+// window with its last model kept, and the WHEN holds there; only a positional WHEN is read with it.
+TEST(AR_InSacrificeVictory, TheWindowOfADestroyedUnitOnAnObjectiveOffersIt) {
+    const Json knights = chapter_unit("imperium_dark_angels/deathwing_knights",
+                                      {{"Deathwing Knight", 4, {"Mace of Absolution"}}, {"Knight Master", 1, {"Great Weapon of the Unforgiven"}}},
+                                      10.0f);
+    GameState gs = at(chapter_battle(kDA, "Wrath of the Rock", {knights}), Stage::Shoot, Side::B);
+    const UnitId k = id_of(gs, Side::A, "Deathwing Knight");
+    const UnitId gants = id_of(gs, Side::B, "Termagants");
+    const Model last = gs.find_unit(k)->models.front();
+    Mission mission;
+    mission.objectives.push_back(wh40k::test::objective_area("Rock", last.position, 3.0f));
+    gs.mission = mission;
+    gs.find_unit(k)->models.clear();
+    detail::Events events;
+    detail::unit_destroyed(gs, k, gants, true, events, &last);
+    const std::optional<StratagemWindow> w = queued_window(gs, Side::A);
+    ASSERT_TRUE(w.has_value());
+    ASSERT_TRUE(w->last_model.has_value());
+    EXPECT_EQ(w->last_model->position, last.position);
+    StratagemMoment m = moment(WindowTiming::AfterDestroyed, k);
+    m.last_model = w->last_model;
+    EXPECT_EQ(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+    // Which WHENs are positional: the objective (also in a branch), not keywords alone.
+    EXPECT_TRUE(positional_filter(*parsed("dark_angels/in_sacrifice_victory").stratagem->when.units));
+    EXPECT_FALSE(positional_filter(*parsed("blood_angels/death_begets_vengeance").stratagem->when.units));
+    RecordUnitFilter branch;
+    branch.any_of.push_back(*parsed("dark_angels/in_sacrifice_victory").stratagem->when.units);
+    EXPECT_TRUE(positional_filter(branch));
+}
+
+// F9 through the engine: the window's destroyer is the enemy unit that destroyed it, none for a friendly one.
+TEST(AR_DeathBegetsVengeance, TheWindowKeepsOnlyAnEnemyDestroyer) {
+    const Json dread = chapter_unit("imperium_blood_angels/death_company_dreadnought",
+                                    {{"Death Company Dreadnought", 1, {"Twin Icarus ironhail heavy stubber", "Twin Heavy Bolter"}}},
+                                    10.0f);
+    GameState start = at(chapter_battle(kBA, "Wrath of the Doomed", {dread, intercessors(40.0f)}), Stage::Shoot, Side::B);
+    const UnitId d = id_of(start, Side::A, "Death Company Dreadnought");
+    const UnitId own = id_of(start, Side::A, "Intercessor");
+    const UnitId gants = id_of(start, Side::B, "Termagants");
+    const auto destroy = [&](std::optional<UnitId> by) {
+        GameState gs = start;
+        const Model last = gs.find_unit(d)->models.front();
+        gs.find_unit(d)->models.clear();
+        detail::Events events;
+        detail::unit_destroyed(gs, d, by, true, events, &last);
+        return gs;
+    };
+    const std::optional<StratagemWindow> by_enemy = queued_window(destroy(gants), Side::A);
+    ASSERT_TRUE(by_enemy.has_value());
+    EXPECT_EQ(by_enemy->hit, std::vector<UnitId>{gants});
+    const std::optional<StratagemWindow> by_friend = queued_window(destroy(own), Side::A);
+    EXPECT_TRUE(!by_friend || by_friend->hit.empty());
+}
