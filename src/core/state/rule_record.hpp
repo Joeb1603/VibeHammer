@@ -142,6 +142,7 @@ enum class RecordEvent : std::uint8_t {
     NormalMove,
     RemainedStationary,
     DestroyedModel,
+    EligibleToFight,  // M177 (D-193, F1)
 };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
 [[nodiscard]] std::string_view to_string(RecordEvent e);
@@ -1627,6 +1628,9 @@ struct RecordAura {
     // M158 (D-164): "models": the aura holds for the models of this filter within range ("while a friendly War Dog model
     // is within 6\" of this model, ... that War Dog model": W3), measured to each of them; absent: the unit as 22.01.
     std::optional<RecordUnitFilter> models;
+    // M177 (D-193, the review): "from": "unit": measured from every model of the unit its rule's models are in, not
+    // from those models alone ("each enemy unit ... engaged with this unit", an enhancement's: Coronal Susurrant).
+    bool from_unit = false;
     friend bool operator==(const RecordAura&, const RecordAura&) = default;
 };
 
@@ -1668,6 +1672,12 @@ struct RecordEffect {
     // other units this phase" (Grimnar's Mark): the use is not counted against 15.01's once per phase.
     bool cost_uncounted = false;
     bool cost_opponent = false;
+    // M177 (D-193, F2): "wahapedia": the faction stratagems (by their records' Wahapedia ids) a change is for, beside
+    // the core ones of "stratagems" ("when you use the Into Darkness Stratagem, that use is -1CP": Unparalleled
+    // Tactician); "any_target": the change holds whatever unit the use targets, while a unit holding the rule (the
+    // rule's unit, or for an army's rule a unit of the trigger's "units") is on the battlefield.
+    std::vector<std::string> cost_wahapedia;
+    bool cost_any_target = false;
     // M167 (D-173): "multiply": N: the rule's player's own uses on the rule's unit cost N times the stratagem's stated CP
     // (Striding Colossus); 0: none. Not a 15.01.01 change (stratagem_cost stays unset): it scales the stated cost.
     int cost_multiply = 0;

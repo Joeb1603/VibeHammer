@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d193-test-0008",
+    "name": "Tactician",
+    "hash": "fnv1a64:d193000000000008"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "TERMINATOR"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "wahapedia": [
+              "d193-test-0002"
+            ],
+            "any_target": true
+          }
+        }
+      ]
+    }
+  ]
+}

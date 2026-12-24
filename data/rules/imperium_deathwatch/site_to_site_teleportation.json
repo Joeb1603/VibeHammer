@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008523007",
+    "hash": "fnv1a64:fe8b029dc5004d36"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    },
+    {
+      "for": "until_your_next_shooting_phase",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Deep Strike"
+          }
+        }
+      ]
+    }
+  ]
+}

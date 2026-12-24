@@ -1,0 +1,68 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "1869-3566-2284-e685",
+    "hash": "fnv1a64:fe5015d3220f6ade"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Stealth"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "PHOBOS",
+          "SCOUT SQUAD"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "detection",
+            "subtract": 3
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "AETHON SHAAN"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "limit_for": "army",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "wahapedia": [
+              "000010467002"
+            ],
+            "any_target": true
+          }
+        }
+      ]
+    }
+  ]
+}

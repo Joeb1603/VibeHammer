@@ -99,6 +99,29 @@ bool cost_rule_spent(const GameState& state, const RuleBlockRef& ref, Side side)
 bool cost_rule_reaches(const GameState& state, const ArmyRulesState& ar, std::uint32_t record, const RecordEffect& e,
                        Side side, const Unit& target) {
     const RecordUnitFilter* f = e.trigger && e.trigger->units ? &*e.trigger->units : nullptr;
+    if (e.cost_any_target) {
+        // M177 (D-193, F2): whatever the use targets, while a unit holding the rule is on the battlefield: the rule's
+        // unit (a source model left), or for an army's rule (a detachment rule's "Friendly AETHON SHAAN units have
+        // ...") a unit of its side of the trigger's "units".
+        for (const RecordAttachment& a : ar.attachments) {
+            if (a.record != record || a.side != side) continue;
+            if (a.unit) {
+                const Unit* holder = on_field(state, *a.unit);
+                // The review (D-193): the trigger's "units" read on the holder too.
+                if (holder != nullptr && any_source_in(*holder, a) &&
+                    (f == nullptr || record_unit_matches(state, *f, side, *holder))) {
+                    return true;
+                }
+                continue;
+            }
+            for (const Unit& u : state.units) {
+                if (u.side == side && !is_destroyed(u) && (f == nullptr || record_unit_matches(state, *f, side, u))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
     const bool its_unit = f == nullptr || f->within_in == 0;
     if (f != nullptr && !its_unit && !record_unit_matches(state, *f, side, target)) return false;
     const bool enhancement = ar.records[record].key.kind == RuleKind::Enhancement;
@@ -356,9 +379,15 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return not_target + " (its unit was not engaged with it as it began to Fall Back)";
     }
     // M174b (D-189, TP1): "One friendly unit embarked within that TRANSPORT unit" (one the attacking unit targeted).
-    if (t.embarked_in_targeted &&
-        (aboard == nullptr || !moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport))) {
-        return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
+    // M177 (D-193, the review): a has_shot WHEN's targets are the window's, as F1's (D-192): the deferred shooting's
+    // selections are gone once the attacks are resolved.
+    if (t.embarked_in_targeted) {
+        const bool shot = moment.timing == WindowTiming::AfterShooting;
+        if (aboard == nullptr ||
+            (shot ? !contains(moment.targets, aboard->transport)
+                  : (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), aboard->transport)))) {
+            return not_target + " (embarked within a TRANSPORT the attacking unit targeted)";
+        }
     }
     // M162 (D-168): "that was hit by one or more of those attacks" (the attacking unit's, its has_shot WHEN's).
     if (t.hit && !contains(moment.hit, target)) return not_target + " (it was not hit by those attacks)";
@@ -558,7 +587,7 @@ bool can_use_faction_stratagem(const GameState& state, Side side, const Stratage
         if (reach < base) continue;
         for (const std::vector<UnitId>& t : faction_target_sets(state, side, s, moment)) {
             if (!faction_stratagem_problem(state, side, s, moment, t, std::nullopt)) return true;
-            for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t)) {
+            for (const RuleBlockRef& d : stratagem_discounts(state, side, base, t, s)) {  // M177 (D-193, F2)
                 if (!faction_stratagem_problem(state, side, s, moment, t, d)) return true;
             }
         }
@@ -597,8 +626,12 @@ std::optional<std::string> discount_problem(const GameState& state, Side side, i
     if (!attached_to(ar, d.record, side)) return "15.01.01 (D-151): " + name + " is not " + side_label(side) + "'s rule";
     if (e.cost_opponent) return "15.01.01 (D-167): " + name + " increases the opponent's cost, as it applies";
     // M161 (D-167, S2): a change for some core stratagems only; "regardless" is offered at 0CP too.
-    if (!e.cost_stratagems.empty() && (!s || !contains(e.cost_stratagems, *s))) {
-        return "15.01.01 (D-167): " + name + " changes the cost of other stratagems";
+    // M177 (D-193, F2): or for some faction stratagems, by their records' Wahapedia ids.
+    if (!e.cost_stratagems.empty() || !e.cost_wahapedia.empty()) {
+        const std::optional<std::uint32_t> faction = s ? stratagem_record(*s) : std::nullopt;
+        const bool named = s && (faction ? *faction < ar.records.size() && contains(e.cost_wahapedia, ar.records[*faction].key.id)
+                                         : contains(e.cost_stratagems, *s));
+        if (!named) return "15.01.01 (D-167): " + name + " changes the cost of other stratagems";
     }
     if (base <= 0 && !e.cost_regardless) return "15.01.01: the stratagem costs 0CP already (never below 0)";
     if (cost_rule_spent(state, d, side)) {

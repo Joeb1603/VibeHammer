@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "fd68-a53b-19f4-59d8",
+    "hash": "fnv1a64:53f199e4069f33b2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "doctrines": [
+              "assault",
+              "devastator",
+              "tactical"
+            ],
+            "all": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -723,9 +723,20 @@ namespace {
 
 // Side B's Battle-shock step: two battle-shocked Termagants units (with the test-only Steady) within Synapse range of
 // the Hive Tyrant, the first one's roll pending (no CP).
-GameState steady_battle_shock() {
+// `army`: Steady as a detachment rule of side B's (M177, D-193: an army's passive effect for each unit).
+GameState steady_battle_shock(bool army = false) {
     Json scenario = with_m147_rules(small_battle({havocs()}, {termagants(8.0f), termagants(30.0f), hive_tyrant(50.0f)}));
-    add_test_record(scenario, Side::B, "d149_steady", {"Termagants"});
+    if (army) {
+        Json j = test_record("d149_steady").json;
+        j["source"] = Json{{"kind", "detachment_rule"}, {"id", "d193-test-steady"}, {"hash", j["source"]["hash"]}};
+        const RuleRecord r = parse_rule_record(j, "d149_steady as a detachment rule");
+        const InventoryRule rule{r.key, "d149_steady", r.hash, {}, RuleStatus::Record, "D-148: by its record"};
+        scenario["army_rules"]["B"]["rules"].push_back(Json(rule));
+        if (!scenario["army_rules"].contains("records")) scenario["army_rules"]["records"] = Json::array();
+        scenario["army_rules"]["records"].push_back(r.json);
+    } else {
+        add_test_record(scenario, Side::B, "d149_steady", {"Termagants"});
+    }
     GameState gs = build(scenario);
     Unit& tyrant = unit_with(gs, Side::B, "Hive Tyrant");
     row_at(tyrant, 30, 32);
@@ -792,6 +803,25 @@ TEST(R01_05_02_Rerolls, ABattleShockRollOf3D6IsRerolledWhole) {
     EXPECT_TRUE(gs.find_unit(second)->battle_shocked);
     EXPECT_NE(gs.flow.stage, Stage::BattleShock);
     EXPECT_TRUE(gs.rule_uses.empty());
+}
+
+TEST(D193_ArmyRuleLimit, AnArmysPassiveEffectForEachUnitIsLimitedPerUnit) {
+    // M177 (D-193, the review): Medusa's Wrath's form: a detachment rule's optional re-roll, once per phase, is each
+    // unit's once (01.03.01), not once for the whole army.
+    GameState gs = steady_battle_shock(true);
+    const std::uint32_t steady = record_index(gs, "d149_steady");
+    const UnitId first = roll_dice_info(gs)->unit;
+    roll(gs, {1, 1, 1});
+    ASSERT_TRUE(window_pending(gs));
+    ASSERT_EQ(window_info(gs)->rule_options.size(), 1u);
+    ScriptedDice dice{4, 4, 4};
+    paced(gs, action::UseRule{steady, 0, 0, {0}}, dice);
+    EXPECT_EQ(gs.rule_uses, (std::vector<RuleUse>{RuleUse{steady, 0, Side::B, first, RuleLimit::OncePerPhase}}));
+    ASSERT_TRUE(rolling(gs, RollKind::BattleShock, Side::B));
+    EXPECT_NE(roll_dice_info(gs)->unit, first);
+    roll(gs, {1, 1, 2});
+    ASSERT_TRUE(window_pending(gs));
+    EXPECT_EQ(window_info(gs)->rule_options.size(), 1u);  // the second unit's own use
 }
 
 TEST(R01_05_02_Rerolls, DecliningTheRerollAppliesTheRollAsMade) {

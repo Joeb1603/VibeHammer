@@ -1,0 +1,65 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011181002",
+    "hash": "fnv1a64:25ba046fcd42789d"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "self"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "while": {
+        "keywords": [
+          "VEHICLE"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}
