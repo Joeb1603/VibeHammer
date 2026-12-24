@@ -11,10 +11,10 @@
 # run it supersedes. CLAUDE.md ("Build and test") says what a thread does when it fails.
 #
 # One 4-core runner compiling everything takes hours (the core tests alone about two), so the compiling is spread:
-#   compile: six runners side by side each compile a fixed share of the build's object files (a file's share is a hash
+#   compile: eight runners side by side each compile a fixed share of the build's object files (a file's share is a hash
 #            of its path, so it stays with the same runner from run to run) through ccache, keep their cache between
 #            runs with actions/cache, and hand it to the test job as an artifact;
-#   test:    one runner merges the six caches, builds every target (each compile a cache hit), links, and runs every test.
+#   test:    one runner merges the eight caches, builds every target (each compile a cache hit), links, and runs every test.
 # The build uses Ninja and MSVC (Release, as the zip ships) without the test programs' precompiled headers
 # (WH40K_TEST_PCH=OFF): ccache caches no MSVC precompiled header, and the check then also finds a test file missing an
 # include. The Release workflow (release.yml) still builds with the Visual Studio generator and runs every test before
@@ -39,7 +39,7 @@ concurrency:
 env:
   CCACHE_VERSION: 4.13.1
   CCACHE_SHA256: 1c78a0b816a3174d4b170b96294e016a21fb4a577dfd8361e7322f77f85c6348
-  SHARDS: 6
+  SHARDS: 8
 
 jobs:
   compile:
@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]  # SHARDS of them
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]  # SHARDS of them
     name: compile (${{ matrix.shard }})
     defaults:
       run:
@@ -83,7 +83,8 @@ jobs:
             [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($_)), 0) % [uint32]$env:SHARDS -eq ${{ matrix.shard }}
           })
           Write-Host "Compiling $($mine.Count) of $($all.Count) object files"
-          ninja -C build/ci -j 4 $mine
+          # -k 0: every file of the share is compiled even after an error, so one run lists every error.
+          ninja -C build/ci -j 4 -k 0 $mine
           $built = $LASTEXITCODE
           ccache --show-stats
           if ($built -ne 0) { exit 1 }
