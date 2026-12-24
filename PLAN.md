@@ -1284,8 +1284,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      the formations change (f2e41877): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the
      seven with army rules on, all identical (no stock list or random army plays a chapter's detachment); nothing to
      re-record. After main's formations change (D-194) was merged in, a spot check against that main (stock A with army
-     rules, random armies and the matrix, 10 games each) was identical too. The full `ctest` (Release, GCC 13): 4,687
-     of 4,687 (106 disabled regeneration and seed-search tests not run).
+     rules, random armies and the matrix, 10 games each) was identical too. The full `ctest` (Release, GCC 13): 4,688
+     of 4,688 (106 disabled regeneration and seed-search tests not run).
 8. **M178: the shared datasheet abilities and army rules** (high).
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
