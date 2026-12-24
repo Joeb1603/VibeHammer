@@ -1256,7 +1256,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `UnitPhaseFlags::eligible_to_fight_this_phase` by `events_hold`), a cost change's `RecordEffect::cost_wahapedia` and
   `cost_any_target` (read by `discount_problem` and `cost_rule_reaches` in `core/rules/record_stratagems.cpp`; pass the
   stratagem to `stratagem_discounts` wherever a faction stratagem's changes are listed), and a triggered or stratagem
-  grant of a core ability under a static `"while"` (written only into the models with the keywords, `write_core_grants`
+  grant of a core ability under a static `"while"` (written only into a unit with the keywords, `write_core_grants`
   in `engine/triggered_rules.cpp`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot

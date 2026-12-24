@@ -667,11 +667,15 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
         for (const UnitId id : units) {
             Unit* u = find_any_unit(state, id);
             if (u == nullptr) continue;
+            // M177 (D-193, F3): under a "while" of keywords alone, a unit that has them ("If your unit has KILL TEAM,
+            // your unit has Deep Strike"): read for the unit, as write_grants reads a passive one, so a leader without
+            // the keyword is not left out of its unit's grant.
+            if (e.while_unit && static_filter(*e.while_unit) && !record_unit_matches(state, *e.while_unit, r.side, *u)) {
+                continue;
+            }
             for (Model& m : u->models) {
                 if (!for_selected && !r.models.empty() && !contains(r.models, m.id)) continue;
                 if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
-                // M177 (D-193, F3): under a "while" of keywords alone, the models that have them.
-                if (e.while_unit && static_filter(*e.while_unit) && !record_model_matches(*e.while_unit, *u, m)) continue;
                 // M168 (D-174): under a "while" of the unit's state, a conditional grant (read by grant_holds_now).
                 const bool conditional = e.while_on_battlefield || (e.while_unit && !static_filter(*e.while_unit));
                 const GrantedRule grant{r.record, g->core_ability, g->keyword, {},

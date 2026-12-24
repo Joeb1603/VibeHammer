@@ -4551,7 +4551,7 @@ void check_conditional_grants(const RecordEffect& e, bool stratagem, const std::
             // M168 (D-174): but Feel No Pain, read through its state forms with the entry's "while" (Ablative Carapace:
             // "if your unit is within range of an objective marker you control, it has the Feel No Pain 4+ ability").
             const bool fnp = std::holds_alternative<unit_ability::FeelNoPain>(*g->core_ability->ability);
-            // M177 (D-193, F3): or under a "while" of keywords alone, written into the models that have them as the
+            // M177 (D-193, F3): or under a "while" of keywords alone, written into a unit that has them as the
             // effect begins (Site-to-site Teleportation: "If your unit has KILL TEAM, your unit has Deep Strike until
             // the end of your next Movement phase").
             const bool keywords_only = !e.while_on_battlefield && e.while_unit && static_filter(*e.while_unit);

@@ -477,6 +477,24 @@ TEST(AR_SiteToSiteTeleportation, AnInfantryUnitGoesIntoReservesAndAKillTeamHasDe
     EXPECT_FALSE(deep_strike_granted(*find_in_reserves(gs, i)));  // no KILL TEAM
 }
 
+// "If your unit has KILL TEAM, your unit has Deep Strike": the unit's keyword, so a leader without it (a Chaplain leading
+// Deathwatch Veterans, 19.01) has it with its bodyguard, and the attached unit can be set up by Deep Strike (24.09).
+TEST(AR_SiteToSiteTeleportation, AKillTeamLedByALeaderWithoutTheKeywordHasDeepStrike) {
+    Json leader = chaplain(20.0f);
+    leader["attached_to"] = 0;
+    leader.erase("formation");
+    GameState gs =
+        at(chapter_battle(kDW, "Black Spear Task Force", {kill_team(), leader}), Stage::EndOfFightPhase, Side::B);
+    const UnitId k = id_of(gs, Side::A, "Veteran w/ boltgun and power weapon");
+    ASSERT_FALSE(gs.find_unit(k)->attached.empty());
+    ASSERT_TRUE(use(gs, "SITE-TO-SITE TELEPORTATION", {k}));
+    settle(gs);
+    const Unit* in = find_in_reserves(gs, k);
+    ASSERT_NE(in, nullptr);
+    EXPECT_TRUE(deep_strike_granted(*in));
+    EXPECT_TRUE(has_deep_strike(*in));
+}
+
 TEST(AR_ThiefOfSecrets, TheBearerHasTheThiefOfSecrets) {
     const Json w = first_block(record_json("deathwatch/thief_of_secrets")).at("weapon");
     EXPECT_EQ(w.at("type"), "melee");
@@ -917,11 +935,18 @@ Battle test_battle(const std::vector<std::string>& records) {
 // F1: a unit that was eligible to fight this phase (12.02, read at the end of the Fight phase).
 TEST(D193_EligibleToFight, TheConditionHoldsForAUnitEligibleToFightThisPhase) {
     Battle b = test_battle({"d193_eligible"});
-    const Unit& l = *b.gs.find_unit(b.legion);
-    EXPECT_EQ(record_shift(b.gs, l, l.models.front(), ModifiedValue::ObjectiveControl, "d193_eligible"), 0);
-    b.gs.find_unit(b.legion)->phase_flags.eligible_to_fight_this_phase = true;
-    const Unit& e = *b.gs.find_unit(b.legion);
-    EXPECT_EQ(record_shift(b.gs, e, e.models.front(), ModifiedValue::ObjectiveControl, "d193_eligible"), 1);
+    GameState gs = at(b.gs, Stage::EndOfFightPhase, Side::A);
+    const Unit& l = *gs.find_unit(b.legion);
+    EXPECT_EQ(record_shift(gs, l, l.models.front(), ModifiedValue::ObjectiveControl, "d193_eligible"), 0);
+    gs.find_unit(b.legion)->phase_flags.eligible_to_fight_this_phase = true;
+    const Unit& e = *gs.find_unit(b.legion);
+    EXPECT_EQ(record_shift(gs, e, e.models.front(), ModifiedValue::ObjectiveControl, "d193_eligible"), 1);
+    // The flag is cleared only as the next Fight or Movement phase starts: in the next turn's Command phase it is the
+    // last Fight phase's, not this phase's.
+    GameState next = at(gs, Stage::StartOfCommandPhase, Side::B);
+    const Unit& n = *next.find_unit(b.legion);
+    ASSERT_TRUE(n.phase_flags.eligible_to_fight_this_phase);
+    EXPECT_EQ(record_shift(next, n, n.models.front(), ModifiedValue::ObjectiveControl, "d193_eligible"), 0);
     // A phase's event: not a turn's.
     Json bad = test_record("d193_eligible").json;
     bad["effects"][0]["while"] = Json{{"this_turn", Json::array({"eligible_to_fight"})}};

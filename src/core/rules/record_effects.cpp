@@ -218,7 +218,7 @@ bool in_objective_state(const GameState& s, Side side, const std::string& name, 
     return false;
 }
 
-bool events_hold(const Unit& unit, const std::vector<RecordEvent>& events) {
+bool events_hold(const GameState& s, const Unit& unit, const std::vector<RecordEvent>& events) {
     const UnitTurnFlags& t = unit.turn_flags;
     for (const RecordEvent e : events) {
         bool did = false;
@@ -240,8 +240,11 @@ bool events_hold(const Unit& unit, const std::vector<RecordEvent>& events) {
             case RecordEvent::NormalMove: did = t.made_normal_move; break;
             case RecordEvent::RemainedStationary: did = t.remained_stationary; break;
             case RecordEvent::DestroyedModel: did = unit.phase_flags.destroyed_model; break;
-            // M177 (D-193, F1): "if this unit was eligible to fight this phase" (12.08 Eligible If, kept for the phase).
-            case RecordEvent::EligibleToFight: did = unit.phase_flags.eligible_to_fight_this_phase; break;
+            // M177 (D-193, F1): "if this unit was eligible to fight this phase" (12.08 Eligible If). The flag is cleared
+            // only as the next Fight or Movement phase starts, so it is read in the Fight phase alone.
+            case RecordEvent::EligibleToFight:
+                did = unit.phase_flags.eligible_to_fight_this_phase && phase_of(s.flow.stage) == Phase::Fight;
+                break;
         }
         if (!did) return false;
     }
@@ -356,7 +359,7 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
         });
         if (!near) return false;
     }
-    if (!events_hold(unit, f.this_turn) || !events_hold(unit, f.this_phase)) return false;
+    if (!events_hold(s, unit, f.this_turn) || !events_hold(s, unit, f.this_phase)) return false;
     if (f.objective && !objective_holds(s, *f.objective, side, unit, own)) return false;
     if (f.opponent_zone_in != 0) {
         const RegionRef zone = zone_of(s, opponent(side));
