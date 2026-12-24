@@ -71,6 +71,10 @@ struct StratagemMoment {
 // Gods' CHARACTER model), each selected with the stratagem (UseStratagem::model); empty without one.
 [[nodiscard]] bool stratagem_targets_model(const GameState& state, Stratagem s);
 [[nodiscard]] std::vector<ModelId> stratagem_target_models(const GameState& state, Stratagem s, const Unit& unit);
+// M176 (D-192, F11): a filter that reads where its unit stands or what it can see (an objective, a zone, an edge, a
+// unit, an aura, a marker, a terrain area; in any branch): a destroyed unit's WHEN filter of this kind is read with its
+// last model as it was.
+[[nodiscard]] bool positional_filter(const RecordUnitFilter& f);
 // Its WHEN alone (cheap): nullopt when `moment` is one of its moments for `side`.
 [[nodiscard]] std::optional<std::string> faction_when_problem(const GameState& state, Side side, Stratagem s,
                                                               const StratagemMoment& moment);
