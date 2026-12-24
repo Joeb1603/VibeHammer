@@ -60,9 +60,11 @@ tools/build_cache.sh stats     # hits, misses and size
 ```
 
 The shared folder takes files of up to about 500 MB, so a save is a tar split into 400 MB parts in a folder of its own
-(`save-<time>-<pid>/`), and `latest` names the last complete one; older saves are deleted. Two threads saving at once
-is harmless: the last save wins, and a restore that runs meanwhile reads the previous save whole. A saved cache from
-a container with a different compiler simply misses.
+(`save-<time>-<pid>/`, with a file `complete` once it is whole), and `latest` names the last complete one; a save keeps
+itself and the previous save and deletes the older complete ones, so a restore that runs meanwhile reads the previous
+save whole. Two threads saving at once is harmless: the last save wins, and neither deletes the other's save in
+progress (a folder without `complete` is deleted only once it is over six hours old). A saved cache from a container
+with a different compiler simply misses.
 
 Configure only after `restore` (or after installing ccache): CMake looks for ccache when it configures, so a build
 folder configured without it keeps compiling without it until it is reconfigured.
