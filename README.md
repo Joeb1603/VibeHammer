@@ -39,13 +39,18 @@ illegal one tells you which rule it breaks.
 
 | Control | Does |
 |---|---|
-| Click / drag | Select a unit, pick a target, move a model |
-| Shift + drag | Place one model while setting up by hand |
-| Q / E, Shift + wheel | Turn an oval base 15° / 5° |
-| P, N | Pause the bots, step one bot decision |
-| Undo (top bar) | Take back your last step |
+| Left-click a unit | Its menu of what it can do now; pick targets and casualties |
+| Left-drag a model / Shift + left-drag | Move its whole unit / move one model on its own |
+| Left-drag on the board | Measure a distance |
+| Right-click a unit | Its datasheet |
+| Right-drag, mouse wheel, F | Pan, zoom, fit the board to the window |
+| Q / E, Shift + wheel | Turn a dragged oval base 15° / 5° |
+| Enter or Space, Esc | The action bar's first button (or roll), cancel |
+| Ctrl+Z, Ctrl+S, L | Undo, save, the log in its own window |
+| P / N / + / - | Against the bot: pause, one step, faster, slower |
+| F1 | Every control |
 
-**Dice.** You make your own rolls: each one waits for you to press **Roll**, and the card shows what you need and why
+**Dice.** You make your own rolls: each one waits for you to press **Roll** (with "Show dice pop-ups" on, the default), and the card shows what you need and why
 (BS or WS, modifiers, the wound table). Right after a roll you are offered any stratagem that fits, such as Command
 Re-roll on a single die.
 
@@ -57,7 +62,7 @@ every one your army has, with why it can or can't be used now. Auras are drawn o
 
 ![The Stratagems panel and the Tyranids' Synapse auras](docs/images/stratagems_and_auras.png)
 
-**Datasheets.** Click a unit's datasheet for its profiles, weapons and abilities. Each rule says whether the engine
+**Datasheets.** Right-click a unit (or press its **Datasheet** button) for its profiles, weapons and abilities. Each rule says whether the engine
 applies it, and hovering a keyword explains it.
 
 <img src="docs/images/datasheet.png" alt="A datasheet window: Legionaries" width="640">
@@ -92,7 +97,8 @@ centre and cover across a 44" x 60" battlefield.
 - **Real list building**: detachments, force dispositions, the Warlord, enhancements, unit sizes, wargear and their
   limits, Marks of Chaos, leaders attached to their bodyguards, transports and strategic reserves, all checked
   against the muster rules. Anything the engine can't play yet is greyed out with the reason.
-- **Import** a roster exported from New Recruit or BattleScribe (`.ros`, `.rosz` or New Recruit's JSON).
+- **Import** a roster exported from New Recruit or BattleScribe (`.ros`, `.rosz` or New Recruit's JSON;
+  tested on synthetic exports so far, so please report one that fails).
 - **Stock lists** for Chaos Space Marines and Tyranids at both sizes. The bot arena (`docs/dev/bot_arena.md`) also
   draws random legal armies of any faction.
 
@@ -104,9 +110,9 @@ effect once it is written up as a record the engine reads (`data/rules/`). So fa
 | Chaos Space Marines (with its allied units) | All of them |
 | Tyranids | All of them |
 | Space Marines | Gladius Task Force and the fifteen 1-DP forces' detachments; the rest is in progress |
-| Everyone else | Shown as text, marked "not applied" (the game says so before it starts) |
+| Everyone else | Mostly shown as text, marked "not applied" (the game says so before it starts); datasheets shared with the factions above, such as Chaos Daemons and Chaos Knights, keep their applied abilities |
 
-The **Army rules** checkbox on the start screen and in the builder turns them off for a core-rules-only game.
+The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** checkbox on the start screen and in the builder turns them off for a core-rules-only game.
 
 ## The bot
 
@@ -114,13 +120,14 @@ The **Army rules** checkbox on the start screen and in the builder turns them of
 - Plans as an army: it groups units on targets they beat together, focuses fire and finishes off wounded units.
 - Plays the mission: it values each objective by the VP the cards in play give for it, holds and contests areas, uses
   cover and hides in ruins.
-- Uses stratagems and army rules by playing each option out on a scratch copy of the game and taking the best.
+- Uses Command Re-roll and Fire Overwatch, and weighs faction stratagems and army rules by playing each option out on
+  a scratch copy of the game and taking the best.
 - With **Explain each of the bot's phases** on, a notice at the start of each of the bot's phases says what happens in
   it and what you may be asked to roll or decide.
 
 ## What's not in yet
 
-- Terrain heights: floors, climbing and Plunging Fire (terrain is 2D footprints).
+- Terrain heights: floors, climbing and Plunging Fire's height clause (terrain is 2D footprints).
 - Army rules beyond Chaos Space Marines, Tyranids and part of Space Marines (in progress, faction by faction).
 - The bot takes the first option for its secondary missions.
 - The client has been checked by tests and screenshots more than by long games played by mouse: please report
