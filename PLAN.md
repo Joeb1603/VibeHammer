@@ -1230,6 +1230,23 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (`D192_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D192_*`); every
      record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
      pre-M176 binary on `main` (3674979), the army-rules set re-recorded where play changes by design; the full `ctest`.
+   - Results: 90 records (22 in `data/rules/imperium_black_templars/`, 23 in `imperium_blood_angels/`, 22 in
+     `imperium_dark_angels/`, 22 in `imperium_space_wolves/` and Unyielding Might in `imperium_imperial_fists/`: the
+     twelve detachments' rules, enhancements and stratagems), each tested as `AR_<Rule>` (90 tests), with the forms
+     F1-F8 (D-192 section 2) on six test-only records (`tests/data/rules/d192_*.json`) and the catalogues' own (12
+     `D192_*` tests). Two keys wait for M181, with D-191's Tactical Focus: DEVOUT PUSH and Singular Will (a pile-in or
+     consolidation move of D3+3" is no form's). The chapters' restriction is D-180's `"cannot_include"` on the nine
+     detachment rules whose text says so. `D148_Reader` counts 818 records. The code review's fixes: No Barrier to
+     Retribution's WHEN ("a normal/advance/charge move") holds at a charge declaration (a WHEN's `"moves"` are read only
+     at a move's moments), the survey test requires every non-waiting rule of each detachment to be a record, and
+     Inexorable Valour's units are recorded as the Fall Back move starts (before a Desperate Escape test can destroy a
+     model). The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,977 by records, 6,714 not applied,
+     195 not in play (from 2,887 and 6,804). The identity sets against the pre-M176 binary on `main` (3674979):
+     the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line (595 of 595 games),
+     and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`'s first line
+     `c97c1632e36ce678`): the stock and matrix lists are Chaos Space Marines and Tyranids, and format-1 random armies
+     have no detachment, so no run plays a chapter's detachment; nothing to re-record. The full `ctest` (Release, GCC 13): 4,591 of 4,591 (106
+     disabled regeneration and seed-search tests not run).
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch.
 8. **M178: the shared datasheet abilities and army rules** (high).
