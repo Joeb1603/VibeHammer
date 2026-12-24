@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "da8a-de9f-1fe7-2513",
+    "name": "Crusade of Wrath",
+    "hash": "fnv1a64:0d52baa619523244"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

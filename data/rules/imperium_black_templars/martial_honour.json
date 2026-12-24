@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dca2-b12f-d1a9-5822",
+    "name": "Martial Honour",
+    "hash": "fnv1a64:84be17a0d53ee51a"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought",
+        "phase": "fight",
+        "if": {
+          "destroyed": {
+            "units": {}
+          }
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "battle",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 5
+          }
+        }
+      ]
+    }
+  ]
+}

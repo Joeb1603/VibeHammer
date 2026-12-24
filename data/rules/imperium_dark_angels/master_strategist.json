@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "15d3-ebc7-d28b-daf4",
+    "name": "Master Strategist",
+    "hash": "fnv1a64:4d88c718f9c0d2ed"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "in_addition": true
+          }
+        }
+      ]
+    }
+  ]
+}

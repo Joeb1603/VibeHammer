@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "15d3-ebc7-d28b-daf4",
+    "name": "Dark Angels Bodyguard",
+    "hash": "fnv1a64:080e758c6235a005"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "near": {
+          "within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DARK ANGELS",
+              "INFANTRY"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    }
+  ]
+}

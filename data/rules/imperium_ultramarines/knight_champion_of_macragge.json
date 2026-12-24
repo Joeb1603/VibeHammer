@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b014-911d-271a-5b8e",
+    "name": "Knight Champion of Macragge",
+    "hash": "fnv1a64:5d4990669a66569c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "opponent",
+        "units": {
+          "side": "enemy",
+          "within_in": 8
+        },
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_for": "army",
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": 6
+          }
+        }
+      ]
+    }
+  ]
+}

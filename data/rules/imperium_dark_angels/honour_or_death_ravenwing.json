@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "e87d-f173-88b9-aa84",
+    "name": "Honour or Death",
+    "hash": "fnv1a64:30c80b86c6b649e9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Ravenwing Champion"
+          ]
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "advance",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Ravenwing Champion"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

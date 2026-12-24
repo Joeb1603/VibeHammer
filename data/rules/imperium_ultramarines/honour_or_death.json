@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b014-911d-271a-5b8e",
+    "name": "Honour or Death",
+    "hash": "fnv1a64:20ef1ef86727d9ee"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

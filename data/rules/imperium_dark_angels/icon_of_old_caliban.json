@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "152b-a271-df2b-21a9",
+    "name": "Icon of Old Caliban",
+    "hash": "fnv1a64:1d2ccf92de483d88"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DARK ANGELS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "cover": {}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8165-e372-4fd6-3274",
+    "name": "Faithful Cenobytes",
+    "hash": "fnv1a64:38d166f786dd49f9"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "model_destroyed",
+        "if": {
+          "unit": {
+            "none_of": [
+              {
+                "models": {
+                  "contains": [
+                    "Chaplain Grimaldus"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "destroy_model": {
+            "models": {
+              "types": [
+                "Cenobyte Servitor"
+              ]
+            },
+            "up_to": "all"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "transport_spaces": {
+            "models": {
+              "types": [
+                "Cenobyte Servitor"
+              ]
+            },
+            "spaces": 0
+          }
+        }
+      ]
+    }
+  ]
+}

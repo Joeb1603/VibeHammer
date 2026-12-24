@@ -808,6 +808,11 @@ bool starts_embarked(const ArmyList& list, std::size_t i) {
 }
 
 std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve) {
+    return transport_problems(list, resolve, nullptr);
+}
+
+std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve,
+                                            const Faction* faction) {
     std::vector<ArmyProblem> out;
     const std::size_t n = list.units.size();
     std::vector<std::optional<Datasheet>> sheets(n);
@@ -888,9 +893,14 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             for (const TransportCost& c : cap.costs) {
                 if (has_sheet_keyword(ps, c.keyword)) each = std::max(each, c.models);
             }
-            int models = 0;
-            for (const ArmyModelGroup& g : list.units[p].models) models += g.count;
-            spaces += each * models;
+            // M179 (D-196, F7): a record's "transport_spaces" replaces that count for its models (D-189, TP2).
+            const Catalogue* c = faction != nullptr ? faction->loaded.data.get() : nullptr;
+            for (const ArmyModelGroup& g : list.units[p].models) {
+                const std::optional<int> own =
+                    c != nullptr ? roster_transport_spaces(*c, faction->loaded.records.get(), list.units[p], ps, g.type)
+                                 : std::nullopt;
+                spaces += own.value_or(each) * g.count;
+            }
         }
         if (!eligible) continue;
         carries[t] = true;
@@ -1194,7 +1204,7 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
                                          std::to_string(points_limit)});
     }
     for (ArmyProblem& p : reserves_problems_of(list, resolve, points_limit, &faction)) out.push_back(std::move(p));
-    for (ArmyProblem& p : transport_problems(list, resolve)) out.push_back(std::move(p));  // D-113
+    for (ArmyProblem& p : transport_problems(list, resolve, &faction)) out.push_back(std::move(p));  // D-113, D-196
     {
         // M162 (D-168): each unit's datasheet with the mark it gained (an enhancement's bearer "TZEENTCH"); M168
         // (D-174): and the keywords a detachment rule gives it (25.03's BATTLELINE, a selected CHARACTER).

@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6ef5-6700-d888-df3b",
+    "name": "Bestial Fury",
+    "hash": "fnv1a64:d539af19e1a2a94d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

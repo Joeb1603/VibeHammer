@@ -1269,7 +1269,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      pre-M178 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
    - Results: RESULTS_PENDING
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
-   records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
+   records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2). Done: D-196.
+   - Rules: 01.05, 01.06-01.07, 09.05-09.07, 13.08-13.09, 14.02, 15.01.01, 15.08-15.11, 18 (transports), 20.02, 21.02,
+     22.01, 22.03, 24 (core abilities), 25.04, app 05.04.05, D-149-D-152, D-164-D-167, D-170-D-175, D-180, D-187, D-189,
+     D-191-D-195; the texts of the survey's 139 M179 rows: the datasheet and wargear abilities of the ten chapter
+     catalogues' own datasheets.
+   - Acceptance: every M179 row applied by its record but the ones that wait, each with its reason in D-196
+     (`D196_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D196_*`); every
+     record worded by the client (`M169_Cards`); `army_problems` counts a model's transport spaces from the records;
+     the coverage reports regenerated; the identity sets against the pre-M179 binary on `main`, the army-rules set
+     re-recorded where play changes by design; the full `ctest`.
+   - Results: RESULTS_PENDING
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long.

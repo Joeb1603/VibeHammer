@@ -1,0 +1,103 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ab35-2c36-9389-d1d5",
+    "name": "Chief Librarian (Psyker level 3)",
+    "hash": "fnv1a64:3e9da2ccedceaae3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psyker_level": 3
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "doctrine": {
+            "doctrines": [
+              "assault"
+            ],
+            "in_addition": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "opponent",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 2,
+      "for": "phase",
+      "do": [
+        {
+          "psychic_roll": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "selected_to_move",
+        "moves": [
+          "fall_back"
+        ],
+        "player": "opponent",
+        "units": {
+          "side": "enemy",
+          "within_in": 6
+        },
+        "one_or_more": true,
+        "if": {
+          "unit": {
+            "used": {
+              "rule": "Chief Librarian (Psyker level 3)"
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership",
+            "units": "trigger",
+            "fail": [
+              {
+                "remain_stationary": "trigger"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

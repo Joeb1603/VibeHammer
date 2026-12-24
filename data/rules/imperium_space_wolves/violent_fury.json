@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "91fa-49ac-5b0a-c155",
+    "name": "Violent Fury",
+    "hash": "fnv1a64:cf95968ebbd1fa8c"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "models": {
+        "armed": {
+          "weapons": [
+            "Fenrisian great axe",
+            "Great wolf claw"
+          ],
+          "at_least": 2
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Twin-linked",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

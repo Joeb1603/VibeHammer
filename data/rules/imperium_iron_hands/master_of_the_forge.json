@@ -1,0 +1,95 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6c9d-4ec3-69dd-90b2",
+    "name": "Master of the Forge",
+    "hash": "fnv1a64:b8954bb6163b65df"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1
+          }
+        },
+        {
+          "heal": {
+            "dice": 3,
+            "units": "selected"
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit",
+              "wound"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "units": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_as": 1,
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1
+          }
+        },
+        {
+          "heal": {
+            "dice": 3,
+            "units": "selected"
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit",
+              "wound"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

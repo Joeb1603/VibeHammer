@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "81bd-ce4e-229f-a88",
+    "name": "Watcher in the Dark",
+    "hash": "fnv1a64:19b814d72c6997c3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "suffers_mortal_wounds"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "has_ability": "Watcher in the Dark"
+            },
+            "count": "all"
+          }
+        },
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

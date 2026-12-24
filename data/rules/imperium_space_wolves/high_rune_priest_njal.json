@@ -1,0 +1,117 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bd47-a00a-e70-abd6",
+    "name": "High Rune Priest (psyker level 3)",
+    "hash": "fnv1a64:3e9da2ccedceaae3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psyker_level": 3
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "selected",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "turn",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "overwatch": {
+            "forbidden": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "targeted",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "phase",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "subtract": 3
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "selected",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 18,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

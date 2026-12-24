@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4b0d-45ff-fab3-7472",
+    "name": "The Spiritshield Helm",
+    "hash": "fnv1a64:67f31841fd8a9c96"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 3+ against psychic attacks"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 3+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

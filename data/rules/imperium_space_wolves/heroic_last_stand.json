@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bbdb-49fd-da4d-3d7a",
+    "name": "Heroic Last Stand",
+    "hash": "fnv1a64:3260d1b440787ffe"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 2,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

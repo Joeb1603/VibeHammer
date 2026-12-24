@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6ef5-6700-d888-df3b",
+    "name": "Force of Untamed Destruction",
+    "hash": "fnv1a64:45a84a5b7fa63458"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "hand_written": "warlord_listed"
+        }
+      ]
+    }
+  ]
+}

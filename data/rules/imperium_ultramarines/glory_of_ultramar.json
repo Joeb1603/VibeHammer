@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9b89-f132-4fef-8e51",
+    "name": "Glory of Ultramar",
+    "hash": "fnv1a64:13992564e74dd0d9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6",
+            "if": "model_destroyed"
+          }
+        }
+      ]
+    }
+  ]
+}

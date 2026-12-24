@@ -1,0 +1,71 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fc7c-83a5-7106-41ab",
+    "name": "Slayer\u2019s Oath",
+    "hash": "fnv1a64:912f38fc5f881f28"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "any_keywords": [
+                "CHARACTER",
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "count": 1,
+            "as": "slayer's oath"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit"
+            ],
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "selected": "slayer's oath",
+                "own": true
+              }
+            }
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "WS",
+              "hit"
+            ],
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "selected": "slayer's oath",
+                "own": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

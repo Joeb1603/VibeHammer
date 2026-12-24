@@ -1,0 +1,75 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8165-e372-4fd6-3274",
+    "name": "Temple Relics",
+    "hash": "fnv1a64:032c6b0e706601ac"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Cenobyte Servitor"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "advance",
+                    "add": 1
+                  }
+                },
+                {
+                  "modify": {
+                    "value": "charge",
+                    "add": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "T",
+                    "add": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "AP",
+                    "improve": 1,
+                    "attacks": {
+                      "type": "melee"
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Banner of the Emperor Victorious",
+              "Column from the Major Altar",
+              "Water from the Stoup of Elucidation"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

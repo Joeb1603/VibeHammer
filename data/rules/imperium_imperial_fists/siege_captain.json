@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5936-83d6-4e30-915c",
+    "name": "Siege Captain",
+    "hash": "fnv1a64:cb0f7132ccb383f9"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 2,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "FORTIFICATION",
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 2,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "FORTIFICATION",
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 2,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "FORTIFICATION",
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

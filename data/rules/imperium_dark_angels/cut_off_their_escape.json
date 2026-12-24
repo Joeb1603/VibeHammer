@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8f4b-c343-bef5-6779",
+    "name": "Cut Off Their Escape",
+    "hash": "fnv1a64:3957dcf6c7150ceb"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "units": {
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

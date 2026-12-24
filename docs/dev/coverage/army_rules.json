@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10671,
     "engine": 733,
-    "record": 4420,
-    "hand_written": 136,
-    "not_applied": 5187,
+    "record": 4564,
+    "hand_written": 138,
+    "not_applied": 5041,
     "not_in_play": 195,
     "stale": 0,
     "not_selectable": 4878,
@@ -62334,9 +62334,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 129,
           "hand_written": 7,
-          "not_applied": 108,
+          "not_applied": 86,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -63811,8 +63811,8 @@
             "name": "Litanies of the Devout"
           },
           "name": "Litanies of the Devout",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaplain Grimaldus"
           ]
@@ -63825,8 +63825,8 @@
             "name": "Temple Relics"
           },
           "name": "Temple Relics",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaplain Grimaldus"
           ]
@@ -63882,8 +63882,8 @@
             "name": "Faithful Cenobytes"
           },
           "name": "Faithful Cenobytes",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chaplain Grimaldus"
           ]
@@ -63910,8 +63910,8 @@
             "name": "Crusade of Wrath"
           },
           "name": "Crusade of Wrath",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "High Marshal Helbrecht"
           ]
@@ -63924,8 +63924,8 @@
             "name": "High Marshal"
           },
           "name": "High Marshal",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "High Marshal Helbrecht"
           ]
@@ -63938,8 +63938,8 @@
             "name": "Righteous Zeal"
           },
           "name": "Righteous Zeal",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Crusader Squad"
           ]
@@ -63952,8 +63952,8 @@
             "name": "Exploit Their Cowardice"
           },
           "name": "Exploit Their Cowardice",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sword Brethren Squad"
           ]
@@ -63966,8 +63966,8 @@
             "name": "Armour of Faith"
           },
           "name": "Armour of Faith",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Emperor's Champion"
           ]
@@ -63980,8 +63980,8 @@
             "name": "Sigismund's Heir"
           },
           "name": "Sigismund's Heir",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Emperor's Champion"
           ]
@@ -63994,8 +63994,8 @@
             "name": "Chosen of the Emperor"
           },
           "name": "Chosen of the Emperor",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Emperor's Champion"
           ]
@@ -64028,8 +64028,8 @@
             "name": "Aquilon Optics"
           },
           "name": "Aquilon Optics",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gladiator Lancer"
           ]
@@ -64091,8 +64091,8 @@
             "name": "Reaping Tally"
           },
           "name": "Reaping Tally",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gladiator Reaper"
           ]
@@ -64105,8 +64105,8 @@
             "name": "Priority Target Acquisition"
           },
           "name": "Priority Target Acquisition",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gladiator Valiant"
           ]
@@ -64119,8 +64119,8 @@
             "name": "Rapid Disembarkation"
           },
           "name": "Rapid Disembarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Impulsor"
           ]
@@ -64205,8 +64205,8 @@
             "name": "Executioner"
           },
           "name": "Executioner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor Executioner"
           ]
@@ -64219,8 +64219,8 @@
             "name": "Inspirational Exemplar"
           },
           "name": "Inspirational Exemplar",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Marshal"
           ]
@@ -64233,8 +64233,8 @@
             "name": "Pious Fervour"
           },
           "name": "Pious Fervour",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Marshal"
           ]
@@ -64270,8 +64270,8 @@
             "name": "Vehement Aggression"
           },
           "name": "Vehement Aggression",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Castellan"
           ]
@@ -64284,8 +64284,8 @@
             "name": "Remorseless Persecution"
           },
           "name": "Remorseless Persecution",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Execrator"
           ]
@@ -64298,8 +64298,8 @@
             "name": "Condemnatory Annihilation"
           },
           "name": "Condemnatory Annihilation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Execrator"
           ]
@@ -64312,8 +64312,8 @@
             "name": "Vengeful Exhortation"
           },
           "name": "Vengeful Exhortation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Crusade Ancient"
           ]
@@ -64326,8 +64326,8 @@
             "name": "Martial Honour"
           },
           "name": "Martial Honour",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Crusade Ancient"
           ]
@@ -68112,16 +68112,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 15,
+          "record": 16,
           "hand_written": 1,
-          "not_applied": 11,
+          "not_applied": 10,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 125,
           "hand_written": 7,
-          "not_applied": 104,
+          "not_applied": 86,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -68296,8 +68296,8 @@
             "name": "Black Rage"
           },
           "name": "Black Rage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Marines with Jump Packs",
             "Death Company Captain",
@@ -69635,8 +69635,8 @@
             "name": "Redeemer of the Lost"
           },
           "name": "Redeemer of the Lost",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Astorath"
           ]
@@ -69649,8 +69649,8 @@
             "name": "Mass of Doom"
           },
           "name": "Mass of Doom",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Astorath"
           ]
@@ -69749,8 +69749,8 @@
             "name": "Overcharged Engines"
           },
           "name": "Overcharged Engines",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Baal Predator"
           ]
@@ -69816,8 +69816,8 @@
             "name": "Chief Librarian (Psyker level 3)"
           },
           "name": "Chief Librarian (Psyker level 3)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chief Librarian Mephiston"
           ]
@@ -69881,8 +69881,8 @@
             "name": "Death Mask of Sanguinius"
           },
           "name": "Death Mask of Sanguinius",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commander Dante"
           ]
@@ -69895,8 +69895,8 @@
             "name": "Lord Regent of the Imperium Nihilus"
           },
           "name": "Lord Regent of the Imperium Nihilus",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commander Dante"
           ]
@@ -69909,8 +69909,8 @@
             "name": "Guardian of the Lost"
           },
           "name": "Guardian of the Lost",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lemartes"
           ]
@@ -69923,8 +69923,8 @@
             "name": "Fury Unbound"
           },
           "name": "Fury Unbound",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lemartes"
           ]
@@ -69956,8 +69956,8 @@
             "name": "Angelic Visage"
           },
           "name": "Angelic Visage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sanguinary Guard"
           ]
@@ -69970,8 +69970,8 @@
             "name": "Heirs of Azkaellon"
           },
           "name": "Heirs of Azkaellon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sanguinary Guard"
           ]
@@ -69984,8 +69984,8 @@
             "name": "Narthecium"
           },
           "name": "Narthecium",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sanguinary Priest"
           ]
@@ -69998,8 +69998,8 @@
             "name": "Blood Chalice"
           },
           "name": "Blood Chalice",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sanguinary Priest"
           ]
@@ -70034,8 +70034,8 @@
             "name": "Aura of Fervour"
           },
           "name": "Aura of Fervour",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Sanguinor"
           ]
@@ -70062,8 +70062,8 @@
             "name": "Savage Fury"
           },
           "name": "Savage Fury",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Marines with Jump Packs"
           ]
@@ -70076,8 +70076,8 @@
             "name": "Forlorn Hero"
           },
           "name": "Forlorn Hero",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Captain"
           ]
@@ -70090,8 +70090,8 @@
             "name": "Lost to Fury"
           },
           "name": "Lost to Fury",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Captain with Jump Pack"
           ]
@@ -70104,8 +70104,8 @@
             "name": "An Honourable Death in Combat"
           },
           "name": "An Honourable Death in Combat",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Marines"
           ]
@@ -70118,8 +70118,8 @@
             "name": "Driven by Fury"
           },
           "name": "Driven by Fury",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Dreadnought"
           ]
@@ -73907,16 +73907,16 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 135,
           "hand_written": 7,
-          "not_applied": 115,
+          "not_applied": 87,
           "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 14,
+          "not_applied": 11,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -75396,8 +75396,8 @@
             "name": "Supreme Grand Master"
           },
           "name": "Supreme Grand Master",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Azrael"
           ]
@@ -75410,8 +75410,8 @@
             "name": "Masterful Tactician"
           },
           "name": "Masterful Tactician",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Azrael"
           ]
@@ -75468,8 +75468,8 @@
             "name": "Watcher in the Dark"
           },
           "name": "Watcher in the Dark",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Azrael"
           ]
@@ -75482,8 +75482,8 @@
             "name": "The Lion Helm"
           },
           "name": "The Lion Helm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Azrael"
           ]
@@ -75496,8 +75496,8 @@
             "name": "Grand Master of the Deathwing"
           },
           "name": "Grand Master of the Deathwing",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Belial"
           ]
@@ -75510,8 +75510,8 @@
             "name": "Strikes of Retribution"
           },
           "name": "Strikes of Retribution",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Belial"
           ]
@@ -75565,8 +75565,8 @@
             "name": "Grand Master of the Ravenwing"
           },
           "name": "Grand Master of the Ravenwing",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sammael"
           ]
@@ -75579,8 +75579,8 @@
             "name": "Cut Off Their Escape"
           },
           "name": "Cut Off Their Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sammael"
           ]
@@ -75593,8 +75593,8 @@
             "name": "Book of Salvation"
           },
           "name": "Book of Salvation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ezekiel"
           ]
@@ -75607,8 +75607,8 @@
             "name": "Chief Librarian (psyker level 3)"
           },
           "name": "Chief Librarian (psyker level 3)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ezekiel"
           ]
@@ -75621,8 +75621,8 @@
             "name": "Psychic Hood (Ezekiel)"
           },
           "name": "Psychic Hood (Ezekiel)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ezekiel"
           ]
@@ -75635,8 +75635,8 @@
             "name": "Exemplar of Hate"
           },
           "name": "Exemplar of Hate",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Asmodai"
           ]
@@ -75649,8 +75649,8 @@
             "name": "Feared Interrogator"
           },
           "name": "Feared Interrogator",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Asmodai"
           ]
@@ -75691,8 +75691,8 @@
             "name": "Dark Angels Bodyguard"
           },
           "name": "Dark Angels Bodyguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lion El'Jonson"
           ]
@@ -75705,8 +75705,8 @@
             "name": "Master Strategist"
           },
           "name": "Master Strategist",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lion El'Jonson"
           ]
@@ -75719,8 +75719,8 @@
             "name": "The Watchers"
           },
           "name": "The Watchers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lion El'Jonson"
           ]
@@ -75761,8 +75761,8 @@
             "name": "Intractable Will"
           },
           "name": "Intractable Will",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lazarus"
           ]
@@ -75775,8 +75775,8 @@
             "name": "The Spiritshield Helm"
           },
           "name": "The Spiritshield Helm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lazarus"
           ]
@@ -75789,8 +75789,8 @@
             "name": "Lightning-fast Manoeuvres"
           },
           "name": "Lightning-fast Manoeuvres",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nephilim Jetfighter"
           ]
@@ -75851,8 +75851,8 @@
             "name": "Stasis Bomb"
           },
           "name": "Stasis Bomb",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ravenwing Dark Talon"
           ]
@@ -75865,8 +75865,8 @@
             "name": "Storm of Vengeance"
           },
           "name": "Storm of Vengeance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Land Speeder Vengeance"
           ]
@@ -75879,8 +75879,8 @@
             "name": "Icon of Old Caliban"
           },
           "name": "Icon of Old Caliban",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ravenwing Darkshroud"
           ]
@@ -75906,8 +75906,8 @@
             "name": "Knights of Caliban"
           },
           "name": "Knights of Caliban",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ravenwing Black Knights"
           ]
@@ -75942,8 +75942,8 @@
             "name": "Astartes Banner"
           },
           "name": "Astartes Banner",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ravenwing Command Squad"
           ]
@@ -75956,8 +75956,8 @@
             "name": "Narthecium"
           },
           "name": "Narthecium",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ravenwing Command Squad"
           ]
@@ -75970,8 +75970,8 @@
             "name": "Honour or Death"
           },
           "name": "Honour or Death",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ravenwing Command Squad"
           ]
@@ -75984,8 +75984,8 @@
             "name": "Inner Circle"
           },
           "name": "Inner Circle",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Deathwing Knights"
           ]
@@ -75998,8 +75998,8 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Deathwing Knights"
           ]
@@ -76012,8 +76012,8 @@
             "name": "Deathwing"
           },
           "name": "Deathwing",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Deathwing Terminator Squad"
           ]
@@ -76026,8 +76026,8 @@
             "name": "Braziers of Judgement"
           },
           "name": "Braziers of Judgement",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inner Circle Companions"
           ]
@@ -76040,8 +76040,8 @@
             "name": "Emnity for the Unworthy"
           },
           "name": "Emnity for the Unworthy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inner Circle Companions"
           ]
@@ -88956,9 +88956,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 111,
           "hand_written": 7,
-          "not_applied": 89,
+          "not_applied": 85,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -90339,8 +90339,8 @@
             "name": "Icon of Obstinacy"
           },
           "name": "Icon of Obstinacy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Darnath Lysander"
           ]
@@ -90393,8 +90393,8 @@
             "name": "Rampart"
           },
           "name": "Rampart",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Darnath Lysander"
           ]
@@ -90443,8 +90443,8 @@
             "name": "Signum Array"
           },
           "name": "Signum Array",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tor Garadon"
           ]
@@ -90457,8 +90457,8 @@
             "name": "Siege Captain"
           },
           "name": "Siege Captain",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tor Garadon"
           ]
@@ -97584,9 +97584,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 111,
           "hand_written": 7,
-          "not_applied": 90,
+          "not_applied": 86,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -98967,8 +98967,8 @@
             "name": "Rites of Tempering"
           },
           "name": "Rites of Tempering",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Iron Father Feirros"
           ]
@@ -98995,8 +98995,8 @@
             "name": "Master of the Forge"
           },
           "name": "Master of the Forge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Iron Father Feirros"
           ]
@@ -99064,8 +99064,8 @@
             "name": "Cold and Calculating"
           },
           "name": "Cold and Calculating",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Caanok Var"
           ]
@@ -99078,8 +99078,8 @@
             "name": "Cerebrex Logic Engine"
           },
           "name": "Cerebrex Logic Engine",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Caanok Var"
           ]
@@ -102975,9 +102975,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 111,
           "hand_written": 7,
-          "not_applied": 89,
+          "not_applied": 85,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -104358,8 +104358,8 @@
             "name": "Trifold Path of Shadow"
           },
           "name": "Trifold Path of Shadow",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kayvaan Shrike"
           ]
@@ -104372,8 +104372,8 @@
             "name": "Echo of the Ravenspire"
           },
           "name": "Echo of the Ravenspire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kayvaan Shrike"
           ]
@@ -104483,8 +104483,8 @@
             "name": "Master of Shadows"
           },
           "name": "Master of Shadows",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Aethon Shaan"
           ]
@@ -104497,8 +104497,8 @@
             "name": "Blackwing Mantle"
           },
           "name": "Blackwing Mantle",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Aethon Shaan"
           ]
@@ -108353,9 +108353,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 111,
           "hand_written": 7,
-          "not_applied": 89,
+          "not_applied": 85,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -109736,8 +109736,8 @@
             "name": "Unto the Anvil"
           },
           "name": "Unto the Anvil",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Adrax Agatone"
           ]
@@ -109750,8 +109750,8 @@
             "name": "Lord of the Pyroclasts"
           },
           "name": "Lord of the Pyroclasts",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Adrax Agatone"
           ]
@@ -109804,8 +109804,8 @@
             "name": "Forgefather"
           },
           "name": "Forgefather",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vulkan He'stan"
           ]
@@ -109818,8 +109818,8 @@
             "name": "Seeker of the Unfound"
           },
           "name": "Seeker of the Unfound",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vulkan He'stan"
           ]
@@ -118912,23 +118912,23 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 15,
+          "record": 18,
           "hand_written": 1,
-          "not_applied": 13,
+          "not_applied": 10,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
-          "hand_written": 7,
-          "not_applied": 118,
+          "record": 136,
+          "hand_written": 8,
+          "not_applied": 88,
           "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 13,
+          "not_applied": 11,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -119103,8 +119103,8 @@
             "name": "Curse of the Wulfen"
           },
           "name": "Curse of the Wulfen",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen",
             "Wulfen Dreadnought",
@@ -119119,8 +119119,8 @@
             "name": "Hunting Hounds"
           },
           "name": "Hunting Hounds",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fenrisian Wolves",
             "Wolf Guard Headtakers",
@@ -119134,8 +119134,8 @@
             "name": "Headhunters"
           },
           "name": "Headhunters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Guard Headtakers"
           ]
@@ -120513,8 +120513,8 @@
             "name": "High King of Fenris"
           },
           "name": "High King of Fenris",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Logan Grimnar"
           ]
@@ -120527,8 +120527,8 @@
             "name": "Guile of the Wolf"
           },
           "name": "Guile of the Wolf",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Logan Grimnar"
           ]
@@ -120579,8 +120579,8 @@
             "name": "Wind Walker"
           },
           "name": "Wind Walker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Njal Stormcaller"
           ]
@@ -120593,8 +120593,8 @@
             "name": "High Rune Priest (psyker level 3)"
           },
           "name": "High Rune Priest (psyker level 3)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Njal Stormcaller"
           ]
@@ -120621,8 +120621,8 @@
             "name": "Ancient Tactician"
           },
           "name": "Ancient Tactician",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Bjorn the Fell-Handed"
           ]
@@ -120665,8 +120665,8 @@
             "name": "Anvil of Endurance"
           },
           "name": "Anvil of Endurance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Arjac Rockfist"
           ]
@@ -120679,8 +120679,8 @@
             "name": "Champion of the Kingsguard"
           },
           "name": "Champion of the Kingsguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Arjac Rockfist"
           ]
@@ -120693,8 +120693,8 @@
             "name": "Slayer’s Oath"
           },
           "name": "Slayer’s Oath",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ulrik the Slayer"
           ]
@@ -120707,8 +120707,8 @@
             "name": "Oathbound"
           },
           "name": "Oathbound",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ulrik the Slayer"
           ]
@@ -120737,8 +120737,8 @@
             "name": "War Howl"
           },
           "name": "War Howl",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ragnar Blackmane"
           ]
@@ -120751,8 +120751,8 @@
             "name": "Battle-lust"
           },
           "name": "Battle-lust",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ragnar Blackmane"
           ]
@@ -120765,8 +120765,8 @@
             "name": "Berserk Charge"
           },
           "name": "Berserk Charge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Blood Claws"
           ]
@@ -120779,8 +120779,8 @@
             "name": "Cunning Hunters"
           },
           "name": "Cunning Hunters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Grey Hunters"
           ]
@@ -120807,8 +120807,8 @@
             "name": "Rugged Resilience"
           },
           "name": "Rugged Resilience",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Guard Terminators"
           ]
@@ -120821,8 +120821,8 @@
             "name": "Savage Frenzy"
           },
           "name": "Savage Frenzy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen"
           ]
@@ -120835,8 +120835,8 @@
             "name": "Death Totem"
           },
           "name": "Death Totem",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen"
           ]
@@ -120849,8 +120849,8 @@
             "name": "Bestial Rage"
           },
           "name": "Bestial Rage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen Dreadnought"
           ]
@@ -120863,8 +120863,8 @@
             "name": "Violent Fury"
           },
           "name": "Violent Fury",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen Dreadnought"
           ]
@@ -120877,8 +120877,8 @@
             "name": "Murder-maker"
           },
           "name": "Murder-maker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Murderfang"
           ]
@@ -120891,8 +120891,8 @@
             "name": "Force of Untamed Destruction"
           },
           "name": "Force of Untamed Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Murderfang"
           ]
@@ -120905,8 +120905,8 @@
             "name": "Bestial Fury"
           },
           "name": "Bestial Fury",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Murderfang"
           ]
@@ -120919,8 +120919,8 @@
             "name": "Thunderous Charge"
           },
           "name": "Thunderous Charge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Thunderwolf Cavalry"
           ]
@@ -120933,8 +120933,8 @@
             "name": "Predatory Instinct"
           },
           "name": "Predatory Instinct",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Fenrisian Wolves"
           ]
@@ -120947,8 +120947,8 @@
             "name": "Iron Priest"
           },
           "name": "Iron Priest",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Iron Priest"
           ]
@@ -120961,8 +120961,8 @@
             "name": "Gift of the Iron Wolf"
           },
           "name": "Gift of the Iron Wolf",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Iron Priest"
           ]
@@ -120975,8 +120975,8 @@
             "name": "Judgement of the Omnissiah"
           },
           "name": "Judgement of the Omnissiah",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Iron Priest"
           ]
@@ -120989,8 +120989,8 @@
             "name": "Fervour of the Ancients"
           },
           "name": "Fervour of the Ancients",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Venerable Dreadnought"
           ]
@@ -121003,8 +121003,8 @@
             "name": "Tempered Ferocity"
           },
           "name": "Tempered Ferocity",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Guard Battle Leader"
           ]
@@ -121017,8 +121017,8 @@
             "name": "Heroic Last Stand"
           },
           "name": "Heroic Last Stand",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Guard Battle Leader"
           ]
@@ -121045,8 +121045,8 @@
             "name": "Hammer Blow"
           },
           "name": "Hammer Blow",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen with Storm Shields"
           ]
@@ -121059,8 +121059,8 @@
             "name": "Death Totem"
           },
           "name": "Death Totem",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wulfen with Storm Shields"
           ]
@@ -121073,8 +121073,8 @@
             "name": "Deadly Stalkers"
           },
           "name": "Deadly Stalkers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Scouts"
           ]
@@ -124960,16 +124960,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 15,
+          "record": 16,
           "hand_written": 1,
-          "not_applied": 10,
+          "not_applied": 9,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 108,
-          "hand_written": 7,
-          "not_applied": 104,
+          "record": 125,
+          "hand_written": 8,
+          "not_applied": 86,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -125155,8 +125155,8 @@
             "name": "Codex Adept"
           },
           "name": "Codex Adept",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Roboute Guilliman",
             "Marneus Calgar"
@@ -126373,8 +126373,8 @@
             "name": "Hood of Hellfire"
           },
           "name": "Hood of Hellfire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chief Librarian Tigurius"
           ]
@@ -126428,8 +126428,8 @@
             "name": "Chief Librarian (psyker level 3)"
           },
           "name": "Chief Librarian (psyker level 3)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chief Librarian Tigurius"
           ]
@@ -126442,8 +126442,8 @@
             "name": "Author of the Codex"
           },
           "name": "Author of the Codex",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Roboute Guilliman"
           ]
@@ -126456,8 +126456,8 @@
             "name": "Leader of Astartes"
           },
           "name": "Leader of Astartes",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Roboute Guilliman"
           ]
@@ -126470,8 +126470,8 @@
             "name": "Supreme Commander"
           },
           "name": "Supreme Commander",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Roboute Guilliman"
           ]
@@ -126484,8 +126484,8 @@
             "name": "Primarch of the XIII (Aura)"
           },
           "name": "Primarch of the XIII (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Roboute Guilliman"
           ]
@@ -126513,8 +126513,8 @@
             "name": "Master Tactician"
           },
           "name": "Master Tactician",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Marneus Calgar"
           ]
@@ -126527,8 +126527,8 @@
             "name": "Thunderhawk Insertion"
           },
           "name": "Thunderhawk Insertion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Marneus Calgar"
           ]
@@ -126577,8 +126577,8 @@
             "name": "Knight Champion of Macragge"
           },
           "name": "Knight Champion of Macragge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cato Sicarius"
           ]
@@ -126591,8 +126591,8 @@
             "name": "Honour or Death"
           },
           "name": "Honour or Death",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cato Sicarius"
           ]
@@ -126643,8 +126643,8 @@
             "name": "Honour Guard of Macragge"
           },
           "name": "Honour Guard of Macragge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Victrix Honour Guard"
           ]
@@ -126657,8 +126657,8 @@
             "name": "Glory of Ultramar"
           },
           "name": "Glory of Ultramar",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Victrix Honour Guard"
           ]
@@ -126671,8 +126671,8 @@
             "name": "Press the Attack"
           },
           "name": "Press the Attack",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Captain Titus"
           ]
@@ -126685,8 +126685,8 @@
             "name": "Honour of Ultramar"
           },
           "name": "Honour of Ultramar",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Captain Titus"
           ]
@@ -126699,8 +126699,8 @@
             "name": "Righteous Fury"
           },
           "name": "Righteous Fury",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Captain Titus"
           ]
@@ -126727,8 +126727,8 @@
             "name": "Strategium Command"
           },
           "name": "Strategium Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wardens of Ultramar"
           ]
@@ -126741,8 +126741,8 @@
             "name": "Veteran Bodyguard"
           },
           "name": "Veteran Bodyguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kaius Konorius"
           ]
@@ -126755,8 +126755,8 @@
             "name": "Calgar’s Champion"
           },
           "name": "Calgar’s Champion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kaius Konorius"
           ]
@@ -130595,9 +130595,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 111,
           "hand_written": 7,
-          "not_applied": 89,
+          "not_applied": 85,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -131978,8 +131978,8 @@
             "name": "For the Khan!"
           },
           "name": "For the Khan!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kor'sarro Khan"
           ]
@@ -131992,8 +131992,8 @@
             "name": "Trophy Taker"
           },
           "name": "Trophy Taker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kor'sarro Khan"
           ]
@@ -132046,8 +132046,8 @@
             "name": "Spear of Chogoris"
           },
           "name": "Spear of Chogoris",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Suboden Khan"
           ]
@@ -132060,8 +132060,8 @@
             "name": "Skilled Riders"
           },
           "name": "Skilled Riders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Suboden Khan"
           ]

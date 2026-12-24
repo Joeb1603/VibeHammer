@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "212d-f302-aaaf-5c12",
+    "name": "Knights of Caliban",
+    "hash": "fnv1a64:dd3b1cc9e21ca356"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "charged"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Anti-Monster 4+",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Anti-Vehicle 4+",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

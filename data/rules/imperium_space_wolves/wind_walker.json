@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bd47-a00a-e70-abd6",
+    "name": "Wind Walker",
+    "hash": "fnv1a64:93a2063f36308306"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "roll_change": {
+            "roll": "advance",
+            "set": 6
+          }
+        }
+      ]
+    }
+  ]
+}

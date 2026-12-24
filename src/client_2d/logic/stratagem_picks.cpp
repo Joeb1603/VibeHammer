@@ -386,8 +386,14 @@ std::string when_words(const Json& when) {
     }
     if (when.contains("if") && when.at("if").contains("destroyed")) {
         const Json& d = when.at("if").at("destroyed");
+        Json victims = d.contains("units") ? d.at("units") : Json::object();
+        std::string near;
+        if (victims.is_object() && victims.contains("within_in")) {  // M179 (D-196, F3)
+            near = " within " + text_of(victims.at("within_in")) + "\" of this unit";
+            victims.erase("within_in");
+        }
         condition = d.contains("models") ? ", if those attacks destroyed one or more " + unit_words(d.at("models"), "models")
-                                         : ", if those attacks destroyed one or more " + unit_words(d.at("units"), "units");
+                                         : ", if those attacks destroyed one or more " + unit_words(victims, "units") + near;
     }
     std::string moves;
     if (when.contains("moves")) {
@@ -1578,8 +1584,11 @@ std::string block_words(const Json& b) {
         } else if (x.value("count", Json(1)) == "all") {  // M176 (D-192, F5): every unit of the filter
             s = "select all " + unit_words(x.at("units"), "units");
         } else {
+            Json units = x.at("units");
+            const bool reserves = units.is_object() && units.value("in_reserves", false);  // M179 (D-196, F5)
+            if (reserves) units.erase("in_reserves");
             s = "select " + std::string(x.value("up_to", false) ? "up to " : "") + text_of(x.value("count", Json(1))) + " " +
-                unit_words(x.at("units"));
+                unit_words(units) + (reserves ? " in Strategic Reserves" : "");
         }
         if (x.contains("as")) s += " as your new " + name_words(x.at("as").get<std::string>());
         if (x.value("from", std::string()) == "transport") s += ", measured from the TRANSPORT it is embarked within";  // D-189
@@ -1967,6 +1976,9 @@ std::string rule_when_words(const Json& record, const Json& e) {
         }
         if (w.contains("if") && w.at("if").value("wounded", false)) out += ", if it has lost wounds";
         if (w.contains("if") && w.at("if").value("unengaged", false)) out += ", if that unit is not engaged";
+        if (w.contains("if") && w.at("if").value("fell_back_from", false)) {  // M179 (D-196, F2)
+            out += ", if that unit was within Engagement Range of this unit as its move began";
+        }
         if (w.contains("if") && w.at("if").value("embarked", false)) {  // M174b (D-189, TP2)
             out += ", if this unit is embarked within a TRANSPORT";
         }

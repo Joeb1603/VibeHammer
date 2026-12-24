@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3825-ac3a-75ec-fa0d",
+    "name": "An Honourable Death in Combat",
+    "hash": "fnv1a64:77c5b92dea0defda"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_starting",
+        "none_of": [
+          {
+            "strength": "below_half"
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_half"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 2"
+          }
+        }
+      ]
+    }
+  ]
+}
