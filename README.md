@@ -87,8 +87,8 @@ matchup's three layouts.
   if the turn ended now.
 
 For a quicker game, the start screen's two scenarios play a smaller mission of our own on a 44" x 60" battlefield:
-three objective areas scored in VP. **Incursion terrain** (the default) has a ruin in the centre and cover across the
-board; **Incursion objectives** is the same battle without terrain.
+three objectives scored in VP. **Incursion terrain** (the default) has a ruin in the centre and cover across the
+board; **Incursion objectives** is the same battle without terrain, on objective markers.
 
 ## Armies
 
@@ -111,7 +111,7 @@ effect once it is written up as a record the engine reads (`data/rules/`). So fa
 |---|---|
 | Chaos Space Marines (with its allied units) | All of them |
 | Tyranids | All of them |
-| Space Marines | Gladius Task Force, the fifteen 1-DP detachments, and the twelve detachments of the Black Templars, Blood Angels, Dark Angels and Space Wolves; Combat Doctrines, the datasheet abilities and the other chapters' detachments are in progress |
+| Space Marines | Gladius Task Force, the fifteen 1-DP detachments, and the twelve detachments of the Black Templars, Blood Angels, Dark Angels and Space Wolves; Combat Doctrines, the datasheet abilities, the other chapters' detachments and four rules of those above (Devout Push, Singular Will, Master of Wolves, Tactical Focus) are in progress |
 | Everyone else | Mostly shown as text, marked "not applied" (the game says so before it starts); datasheets shared with the factions above, such as Chaos Daemons and Chaos Knights, keep their applied abilities |
 
 The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** checkbox on the start screen and in the builder turns them off for a core-rules-only game.
@@ -120,7 +120,7 @@ The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Ar
 
 - Plays only through the same validated actions a human uses, and never sees the game's future dice.
 - Plans as an army: it groups units on targets they beat together, focuses fire and finishes off wounded units.
-- Keeps its units of five or more models in two ranks rather than one long line, out of combat.
+- Prefers to keep its units of five or more models in two ranks rather than one long line, out of combat.
 - Plays the mission: it values each objective by the VP the cards in play give for it, holds and contests areas, uses
   cover and hides in ruins.
 - Uses Command Re-roll and Fire Overwatch, and weighs faction stratagems and army rules by playing each option out on
