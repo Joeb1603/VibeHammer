@@ -18,8 +18,10 @@ on:
         description: 'Release tag to create, e.g. v0.1.0 (must match the CMake project version)'
         required: true
 
+# Read only by default: the build and test jobs run the repository's code and its fetched dependencies for hours, so
+# only the publish job gets the token that can write releases and tags.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -162,6 +164,8 @@ jobs:
     needs: [package, test]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
