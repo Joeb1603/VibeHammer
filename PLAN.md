@@ -1363,6 +1363,20 @@ objective worth VP stays out of the attack groups).
 read (D-188 section 5); the arena guard over the matrix and random rosters, paired by seed, not clearly weaker or slower
 (D-186's standard); the full `ctest` green.
 
+### Ranks: the bot's units in two ranks over a long line (D-194)
+
+From the user's ask of 2026-12-24 (ranks look better than a really long line; a nice-to-have, relayed by the
+coordinator as a modest yes). The coordinator's thread, bot, arena and tests only.
+
+**Scope.** One `MoveWeights` key, `ranks`: the move score's shape term (`- ranks x line_share` for a unit of five models
+or more out of combat, `normal/formation_shape.hpp`) and two-rank candidates wherever a line abreast was offered (beside
+a partner, on an objective area, in and behind terrain); the arena's summary counts units in a line at the end of their
+turn.
+
+**Done when:** the arena guard over the matrix, paired by seed against the current bot on each side, not clearly weaker
+or slower (D-186's standard), and fewer units in a line (D-194 section 5); the older bot-game pins played with
+`wh40k::test::without_d194`; the full `ctest` green.
+
 ---
 
 ## Later (post-V1, rough order)

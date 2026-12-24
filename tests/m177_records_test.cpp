@@ -51,6 +51,7 @@ using wh40k::test::add_test_record;
 using wh40k::test::attack_profile;
 using wh40k::test::build;
 using wh40k::test::csm_strike_force;
+using wh40k::test::in;
 using wh40k::test::repo_root;
 using wh40k::test::row_at;
 using wh40k::test::row_below;
