@@ -18,7 +18,10 @@ compiled again. It doesn't make the first build in an empty cache faster. It doe
 - a rebuild after switching branches and back, or after a change that touches a shared header and is then reverted;
 - a second build directory of the same configuration: a wiped `build/linux`, or a second checkout of `main` beside the
   branch (a comparison build for the arena), since paths under the checkout's parent folder are hashed relative to the
-  build directory (`CCACHE_BASEDIR`);
+  build directory (`CCACHE_BASEDIR`) and Debug info names the build directory as `.` (`-fdebug-prefix-map`; a
+  debugger then reads source paths relative to where it runs). Across checkouts only the libraries share (the engine,
+  the client logic, the bot and the dependencies): the test programs, the client and the arena have the checkout's
+  absolute path in their flags (`WH40K_REPO_ROOT`), so each checkout compiles its own;
 - a fresh container, once the cache is carried over (below).
 
 The test targets' precompiled headers (`cmake/TestPch.cmake`) are cached too: the launcher sets ccache's
@@ -60,10 +63,12 @@ tools/build_cache.sh stats     # hits, misses and size
 ```
 
 The shared folder takes files of up to about 500 MB, so a save is a tar split into 400 MB parts in a folder of its own
-(`save-<time>-<pid>/`, with a file `complete` once it is whole), and `latest` names the last complete one; a save keeps
-itself and the previous save and deletes the older complete ones, so a restore that runs meanwhile reads the previous
-save whole. Two threads saving at once is harmless: the last save wins, and neither deletes the other's save in
-progress (a folder without `complete` is deleted only once it is over six hours old). A saved cache from a container
+(`save-<time>-<pid>/`, with a file `complete` once it is whole), and `latest` names the last one published. There is
+no lock (the shared folder is a network mount), so a save keeps the three newest complete saves and the one `latest`
+names, and deletes only older complete ones: a restore running meanwhile, or another container's save that finished
+at the same moment, keeps its folder. A folder without `complete` is a save in progress and is deleted only once it
+is over six hours old. Should `latest` ever name a folder that is gone, `restore` reads the newest complete save.
+Three saves of a full Debug build are about 10 GB in the project files. A saved cache from a container
 with a different compiler simply misses.
 
 Configure only after `restore` (or after installing ccache): CMake looks for ccache when it configures, so a build

@@ -23,6 +23,13 @@ if(WH40K_CCACHE AND NOT CMAKE_GENERATOR MATCHES "Visual Studio" AND NOT CMAKE_CX
             "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime"
             "CCACHE_BASEDIR=${_wh40k_ccache_base}"
             "${WH40K_CCACHE_PROGRAM}")
+        # Debug info records the build directory, so ccache hashes it in a -g build: mapping it to "." lets two build
+        # directories (two checkouts) of a Debug build share entries. The debugger then reads source paths relative to
+        # where it runs (base_dir makes them relative to the build directory). Targets whose flags hold an absolute path
+        # (WH40K_REPO_ROOT: the test programs, the client, the arena) still differ between checkouts and don't share.
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            add_compile_options("-fdebug-prefix-map=${CMAKE_BINARY_DIR}=.")
+        endif()
         set(CMAKE_C_COMPILER_LAUNCHER   ${_wh40k_ccache_launcher})
         set(CMAKE_CXX_COMPILER_LAUNCHER ${_wh40k_ccache_launcher})
         message(STATUS "Compiling through ccache: ${WH40K_CCACHE_PROGRAM}")

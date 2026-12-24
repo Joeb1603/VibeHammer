@@ -33,6 +33,11 @@ case "${1:-}" in
         ensure_ccache
         saved=""
         [[ -f "$shared/latest" ]] && saved="$shared/$(cat "$shared/latest")"
+        # Should "latest" name a folder that is gone, the newest complete save is read instead.
+        if [[ -z "$saved" || ! -f "$saved/complete" ]]; then
+            newest="$(ls -1d "$shared"/save-*/complete 2>/dev/null | sort -r | head -n 1)"
+            saved="${newest:+$(dirname "$newest")}"
+        fi
         if [[ -n "$saved" && -d "$saved" ]]; then
             dir="$(cache_dir)"
             mkdir -p "$dir"
@@ -60,14 +65,20 @@ case "${1:-}" in
         # the previous save, which this save keeps.
         tar -cf - -C "$dir" --exclude='./tmp' --exclude='*.lock' . | split -b "$part_size" -d -a 3 - "$shared/$name/ccache.tar."
         touch "$shared/$name/complete"
-        previous=""
-        [[ -f "$shared/latest" ]] && previous="$(cat "$shared/latest")"
-        echo "$name" > "$shared/latest.tmp"
-        mv -f "$shared/latest.tmp" "$shared/latest"
-        # Older complete saves go, except this one and the previous one (a restore may be reading it). A folder without
-        # "complete" is another container's save in progress: it stays, unless it is over six hours old (its save died).
+        # Published through a temporary file of its own, so two saves at once never move each other's.
+        echo "$name" > "$shared/latest.$name"
+        mv -f "$shared/latest.$name" "$shared/latest"
+        # Cleanup without a lock (the shared folder is a network mount): the three newest complete saves stay, so another
+        # container's save that finished meanwhile, and the one a running restore may be reading, are kept; so does the
+        # one "latest" names now. A folder without "complete" is a save in progress: it stays unless it is over six hours
+        # old (its save died).
+        keep=" $(cat "$shared/latest" 2>/dev/null) "
+        for done_save in $(ls -1d "$shared"/save-*/complete 2>/dev/null | sort -r | head -n 3); do
+            keep+="$(basename "$(dirname "$done_save")") "
+        done
         for old in "$shared"/save-*; do
-            [[ "$old" == "$shared/$name" || ( -n "$previous" && "$old" == "$shared/$previous" ) ]] && continue
+            [[ -d "$old" ]] || continue
+            [[ "$keep" == *" $(basename "$old") "* ]] && continue
             if [[ -f "$old/complete" ]] || [[ -n "$(find "$old" -maxdepth 0 -mmin +360)" ]]; then
                 rm -rf "$old"
             fi
