@@ -200,6 +200,9 @@ cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/linux && (cd build/linux && ctest)
 ```
 
+With ccache on `PATH` the Linux build compiles through it, and it links with lld when available; see
+`docs/dev/compiler_cache.md`.
+
 To package the game, run `powershell -ExecutionPolicy Bypass -File tools\package.ps1` on Windows. It writes
 `VibeHammer.zip`. To publish a release, set the version in `CMakeLists.txt` and `src/core/version.cpp`,
 add `docs/releases/vX.Y.Z.md`, and push the tag `vX.Y.Z`. The Release workflow then builds the zip, tests

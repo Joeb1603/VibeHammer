@@ -593,7 +593,7 @@ docs/wahapedia/           Wahapedia's 11th ed data export (CSV): datasheets, fac
                           stratagems (third-party, unverified; GW copyright); 00_index.md describes it
 docs/decisions.md         index of rule interpretations and design decisions (D-001 ...), cited in code
 docs/decisions/D-NNN.md   one file per decision
-docs/dev/                 reference: replays, client flags, bot arena, packaging and data regeneration
+docs/dev/                 reference: replays, client flags, bot arena, packaging, data regeneration, the compiler cache
   coverage/               the generated datasheet coverage report (M135, D-137), the roster data's cross-check
                           (M137, D-139), the drift report against Wahapedia's latest export (M143, D-145) and the
                           army rules coverage report (M145, D-147)
@@ -633,6 +633,7 @@ tools/fetch_wahapedia.py  Wahapedia's 11th ed data export -> docs/wahapedia/
 tools/measure_sentence_forms.py  the review's measurement of a sentence-form reader over the rules not applied, and
                           their triage by missing block (M155, D-157; `--as-of m169`, M170, D-177; run by no test)
 tools/package.ps1         Release build -> VibeHammer.zip for sending the game to someone
+tools/build_cache.sh      the compiler cache carried between cloud containers through the project files (2026-12-24)
 src/core/                 wh40k_core: headless rules library
 src/tools/                wh40k_datasheet_check: the engine's verdict on datasheet files, for the coverage report
 src/client_2d/            wh40k_client_2d: raylib + Dear ImGui executable (hotseat play + replay viewer)
@@ -677,6 +678,11 @@ needs the X11/GL dev packages (libxrandr, libxinerama, libxcursor, libxi, libgl1
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/linux && (cd build/linux && ctest)
 ```
+A Linux build compiles through ccache when it is on `PATH` (`cmake/Ccache.cmake`, `WH40K_CCACHE`) and links with lld
+(`cmake/FastLinker.cmake`, `WH40K_LLD`: GNU ld runs out of memory on the Debug test programs in a cloud container). In a
+cloud session run `tools/build_cache.sh restore` before configuring and `tools/build_cache.sh save` after a build: it
+carries the cache between containers through the project's shared folder (`docs/dev/compiler_cache.md`). The Windows
+builds are unchanged.
 The three test targets precompile the headers their files share (`cmake/TestPch.cmake`, option `WH40K_TEST_PCH`, on;
 about 10% off their build on GCC and MSVC). A test file can then compile without an include it needs: configure with
 `-DWH40K_TEST_PCH=OFF` to check a file's own includes.

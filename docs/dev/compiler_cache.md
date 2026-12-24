@@ -1,0 +1,72 @@
+# Compiler cache and linker (Linux and cloud builds)
+
+Since 2026-12-24 a Linux build (Ninja or Makefiles, GCC or Clang) compiles through
+[ccache](https://ccache.dev) when it is on `PATH`, and links with lld when the compiler accepts `-fuse-ld=lld`.
+The Windows builds (Visual Studio generator, MSVC) are unchanged: that generator ignores compiler launchers, and the
+linker switch is skipped for MSVC.
+
+| CMake file | Option | What it does |
+|---|---|---|
+| `cmake/Ccache.cmake` | `WH40K_CCACHE` (ON) | every C and C++ compile goes through ccache, if found; a `CMAKE_CXX_COMPILER_LAUNCHER` given on the command line is kept |
+| `cmake/FastLinker.cmake` | `WH40K_LLD` (ON) | `-fuse-ld=lld`, if the compiler accepts it |
+
+## What the cache does
+
+A file compiled before with the same compiler, flags and preprocessed input is copied from the cache instead of
+compiled again. It doesn't make the first build in an empty cache faster. It does make these fast:
+
+- a rebuild after switching branches and back, or after a change that touches a shared header and is then reverted;
+- a second build directory of the same configuration: a wiped `build/linux`, or a second checkout of `main` beside the
+  branch (a comparison build for the arena), since paths under the checkout's parent folder are hashed relative to the
+  build directory (`CCACHE_BASEDIR`);
+- a fresh container, once the cache is carried over (below).
+
+The test targets' precompiled headers (`cmake/TestPch.cmake`) are cached too: the launcher sets ccache's
+`sloppiness` to `pch_defines,time_macros,include_file_mtime,include_file_ctime`, which GCC's precompiled headers need.
+Every compile of the build is cacheable (checked with `ccache -s`: 100% cacheable calls, 0 uncacheable).
+
+The cache is safe to share: ccache's key hashes the compiler (its size and modification time), every flag and the
+input after preprocessing (in direct mode, each included file's contents), so any change misses; a hit is always the
+object the same compile would have produced. Debug and Release, or a `-D` option, are different flags and keep
+separate entries.
+
+## Measured (2026-12-24, a 4-core, 15 GB cloud container, GCC 13.3, Debug, `ninja -j3`)
+
+`wh40k_ai_tests` and what it needs (the engine, the client logic, the bot and 82 test files: 311 compiles):
+
+| | Time |
+|---|---|
+| empty cache (fills it) | 36 min, then GNU ld was killed for lack of memory at the link |
+| wiped build folder, warm cache | 2.5 min (303 of 303 compiles from the cache) |
+| warm cache after restoring it from the shared folder | the engine, client logic and bot (218 compiles) in 2 min |
+| the link with lld | 26 s |
+
+The cache held 1.2 GB (ccache compresses) for those files; the objects themselves are about 13 GB, one test file's up
+to 600 MB, because the engine's templates come with full debug info. That is why GNU ld runs out of memory linking the
+Debug test programs here and lld (which maps its inputs instead) doesn't. A full Debug build's cache is expected to be
+a few GB; `tools/build_cache.sh` sets ccache's maximum to 12 GB (`BUILD_CACHE_MAX_SIZE`).
+
+## Fresh containers: `tools/build_cache.sh`
+
+Each milestone runs in a fresh container, whose cache starts empty and is lost when the container goes. The script
+carries it through the project's shared folder (`/mnt/project-files/build_cache/`, `BUILD_CACHE_DIR`):
+
+```bash
+tools/build_cache.sh restore   # at the start: installs ccache if missing (apt), unpacks the last saved cache
+cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/linux -j3
+tools/build_cache.sh save      # after a build: packs the cache into the shared folder
+tools/build_cache.sh stats     # hits, misses and size
+```
+
+The shared folder takes files of up to about 500 MB, so a save is a tar split into 400 MB parts in a folder of its own
+(`save-<time>-<pid>/`), and `latest` names the last complete one; older saves are deleted. Two threads saving at once
+is harmless: the last save wins, and a restore that runs meanwhile reads the previous save whole. A saved cache from
+a container with a different compiler simply misses.
+
+Configure only after `restore` (or after installing ccache): CMake looks for ccache when it configures, so a build
+folder configured without it keeps compiling without it until it is reconfigured.
+
+The environment's setup script can install ccache and the X11/GL packages for every new container (`apt-get install -y
+ccache libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`); `restore` installs ccache itself
+when it is missing.

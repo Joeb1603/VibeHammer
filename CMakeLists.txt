@@ -18,6 +18,8 @@ endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+include(Ccache)
+include(FastLinker)
 include(Dependencies)
 include(TestPch)
 
