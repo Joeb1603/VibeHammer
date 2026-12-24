@@ -319,7 +319,7 @@ TEST(D178_Crucible, TheReportNamesTheReasonWhereverTheCrucibleIsOffered) {
             if (r.at("key") != Json{{"kind", "army_rule"}, {"name", "Crucible"}}) continue;
             ++catalogues;
             EXPECT_EQ(r.at("status"), "not_in_play") << entry.at("catalogue");
-            EXPECT_EQ(r.at("reason"), kCrucibleReason) << entry.at("catalogue");
+            EXPECT_EQ(r.at("reason").get<std::string>(), kCrucibleReason) << entry.at("catalogue");
         }
     }
     EXPECT_EQ(catalogues, 20);
