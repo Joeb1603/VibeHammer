@@ -72,17 +72,21 @@ How to play
      - Watch bot vs bot: the bot plays both sides. In any game with a bot, the sidebar has
        "Pause the bots" (key P); the bar above the board has Step (one action, or the bot's
        next dice roll) and the bot speed (keys N, + and -).
-     - Custom battle...: build an army for each side (Chaos Space Marines against Tyranids, at
-       Incursion (1000 points) or Strike Force (2000 points), with the datasheets' points, unit
-       sizes, wargear options and limits), then play hotseat, against the bot or bot vs bot on the
-       44" x 60" battlefield. The Mission row picks the objective mission, points destroyed, or
+     - Custom battle...: build an army for each side (any faction, at Incursion (1000 points)
+       or Strike Force (2000 points), with its detachments, Warlord, enhancements, the datasheets'
+       points, unit sizes, wargear options and limits), or Import... a roster exported by New
+       Recruit or BattleScribe (.rosz, .ros or New Recruit's JSON: put it in a "rosters" folder
+       next to VibeHammer.exe to pick it from the list, or type its path), then play hotseat,
+       against the bot or bot vs bot on the 44" x 60" battlefield. With "Army rules" ticked the
+       armies' own rules are played (Chaos Space Marines, Tyranids and the Space Marines' shared
+       detachments so far). The Mission row picks the objective mission, points destroyed, or
        the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
        "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
        model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
        in an "armies" folder created next to the exe.
      - Continue saved game (when there is one), Watch a replay, Quit.
   3. Follow the decision panel at the top; click the board to pick units, targets and moves.
-     The start screen's Scenario list has, among others:
+     The start screen's Scenario list has two scenarios:
      - incursion_terrain_44x60.json (the default): incursion_objectives_44x60.json (below)
        fought over terrain: a ruin of two 5" walls in the Centre, ruins, barricades and craters
        elsewhere. No model ends a move on a wall or barricade; only infantry moves through
@@ -90,22 +94,17 @@ How to play
        partly hidden by terrain) have cover, the shooter's BS worsened by 1; infantry in a ruin
        that didn't shoot this turn or last can only be seen from within 15". Hover an area on
        the board for its rules. Custom battles use the same terrain;
-     - incursion_objectives_44x60.json: the armies of rosters_44x60.json (below) with three
-       objective areas, a 12" Centre and a 6" home per side. At the end of every phase and
-       turn the side with more OC in an area controls it. From battle round 2, each side
-       scores in its own Command phase: the Centre 1 VP, its own home 4 VP, the enemy's home
-       8 VP. After battle round 5, 1 VP per 25 points destroyed. A side that wipes the other
-       out wins; otherwise the most VP wins (points destroyed settle a tie). Custom battles
-       play the same mission;
-     - v1_skirmish.json: Space Marine Intercessors vs Tyranid Termagants, one unit each on a
-       24" x 24" battlefield;
-     - strike_44x60.json: a full-size 60" x 44" battlefield with 3 Intercessor Squads against
-       4 Termagant units;
-     - rosters_44x60.json: two armies on a 44" x 60" portrait battlefield, Chaos Space Marines
-       (a Chaos Lord, two squads of Legionaries, Chaos Terminators, Havocs) against Tyranids
-       (a Hive Tyrant, Termagants, Genestealers, Tyrant Guard, Screamer-killers, a Tyrannofex).
-       A side that wipes the other out wins; otherwise, after battle round 5, the side that
-       destroyed more points wins (the Game panel shows the points destroyed so far).
+     - incursion_objectives_44x60.json: Chaos Space Marines (a Chaos Lord, two squads of
+       Legionaries, Chaos Terminators, Havocs) against Tyranids (a Hive Tyrant, Termagants,
+       Genestealers, Tyrant Guard, Screamer-killers, a Tyrannofex) on a 44" x 60" portrait
+       battlefield with three objective areas, a 12" Centre and a 6" home per side. At the
+       end of every phase and turn the side with more OC in an area controls it. From battle
+       round 2, each side scores in its own Command phase: the Centre 1 VP, its own home 4 VP,
+       the enemy's home 8 VP. After battle round 5, 1 VP per 25 points destroyed. A side that
+       wipes the other out wins; otherwise the most VP wins (points destroyed settle a tie).
+       Custom battles play the same mission.
+     The older test scenarios stay in data\scenarios for the example replays that start from
+     them, but are no longer on the list.
      While dragging a model on an oval base (the Tyrannofex), Q / E turn it 15 degrees and
      Shift+mouse wheel 5 degrees; let go without moving to turn it where it stands.
 

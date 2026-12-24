@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10671,
     "engine": 733,
-    "record": 3043,
+    "record": 2977,
     "hand_written": 52,
-    "not_applied": 6648,
+    "not_applied": 6714,
     "not_in_play": 195,
     "stale": 0,
     "not_selectable": 4878,
@@ -79907,23 +79907,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 16,
+          "record": 15,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 36,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 3,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 53,
+          "record": 51,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 3,
           "not_in_play": 0
         },
         "core_ability": {
@@ -80458,8 +80458,8 @@
             "name": "Mission Tactics"
           },
           "name": "Mission Tactics",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:42e1577bfe40a6a0",
@@ -80689,8 +80689,8 @@
             "name": "KRAKEN ROUNDS"
           },
           "name": "KRAKEN ROUNDS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:ccfe0d518f0b5ade",
@@ -80722,8 +80722,8 @@
             "name": "SITE-TO-SITE TELEPORTATION"
           },
           "name": "SITE-TO-SITE TELEPORTATION",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:e2a9ef6a727a2d4d",
@@ -84792,8 +84792,8 @@
             "name": "Osseus Key"
           },
           "name": "Osseus Key",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:53f199e4069f33b2",
@@ -84803,8 +84803,8 @@
             "name": "The Tome of Ectoclades"
           },
           "name": "The Tome of Ectoclades",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:cbf29ce484222325",
@@ -84814,8 +84814,8 @@
             "name": "Thief of Secrets"
           },
           "name": "Thief of Secrets",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:b96cd3b3037b5019",
@@ -88970,23 +88970,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 37,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 52,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 6,
           "not_in_play": 0
         },
         "core_ability": {
@@ -89547,8 +89547,8 @@
             "name": "Adaptive Defence"
           },
           "name": "Adaptive Defence",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:9925c96b7f60e8d5",
@@ -89833,8 +89833,8 @@
             "name": "EVASIVE REPOSITIONING"
           },
           "name": "EVASIVE REPOSITIONING",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:2e63146a4280d8fa",
@@ -89844,8 +89844,8 @@
             "name": "ESTABLISH SUPREMACY"
           },
           "name": "ESTABLISH SUPREMACY",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:01b245d56a2bc8b1",
@@ -89855,8 +89855,8 @@
             "name": "PRIORITY STRIKE"
           },
           "name": "PRIORITY STRIKE",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:2103a0e96c285146",
@@ -89866,8 +89866,8 @@
             "name": "AUGMENTED TARGETING"
           },
           "name": "AUGMENTED TARGETING",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:66ae2bd32c9e9ae6",
@@ -89877,8 +89877,8 @@
             "name": "STAND TO THE END"
           },
           "name": "STAND TO THE END",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:7ac177fe8db4b19b",
@@ -94006,8 +94006,8 @@
             "name": "Castellum Omnivox"
           },
           "name": "Castellum Omnivox",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:842325a0764fb982",
@@ -94017,8 +94017,8 @@
             "name": "Defensive Mastery"
           },
           "name": "Defensive Mastery",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:bb97667f58999bf9",
@@ -94028,8 +94028,8 @@
             "name": "Honour Indefatigable"
           },
           "name": "Honour Indefatigable",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:1f5549afd74fadce",
@@ -94039,8 +94039,8 @@
             "name": "Spy-skull Datalink"
           },
           "name": "Spy-skull Datalink",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:c6760239c3b8b57a",
@@ -97598,23 +97598,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 36,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 51,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 7,
           "not_in_play": 0
         },
         "core_ability": {
@@ -98307,8 +98307,8 @@
             "name": "New Rule"
           },
           "name": "New Rule",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:2d22e013b59c3cea",
@@ -98857,8 +98857,8 @@
             "name": "VENGEFUL ANIMUS"
           },
           "name": "VENGEFUL ANIMUS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:236d6e3193a8f098",
@@ -98868,8 +98868,8 @@
             "name": "SPIRITS OF IRON"
           },
           "name": "SPIRITS OF IRON",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:2c374199321b58c2",
@@ -98879,8 +98879,8 @@
             "name": "ANCIENT FURY"
           },
           "name": "ANCIENT FURY",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:8bb20e6ce371a9cb",
@@ -98890,8 +98890,8 @@
             "name": "UNBOWED CONVICTION"
           },
           "name": "UNBOWED CONVICTION",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:918bed7d17374f9e",
@@ -98901,8 +98901,8 @@
             "name": "POWER OF THE MACHINE SPIRIT"
           },
           "name": "POWER OF THE MACHINE SPIRIT",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:25ba046fcd42789d",
@@ -98912,8 +98912,8 @@
             "name": "METHODICAL BRUTALITY"
           },
           "name": "METHODICAL BRUTALITY",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:ccfe0d518f0b5ade",
@@ -102925,8 +102925,8 @@
             "name": "Master of the Machine War"
           },
           "name": "Master of the Machine War",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:5261518a76690668",
@@ -102936,8 +102936,8 @@
             "name": "Target Augury Web"
           },
           "name": "Target Augury Web",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:3fb6a4d4eb42aab9",
@@ -102947,8 +102947,8 @@
             "name": "The Flesh is Weak"
           },
           "name": "The Flesh is Weak",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:5f45c02f8c0fc9f5",
@@ -102989,23 +102989,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 37,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 51,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 7,
           "not_in_play": 0
         },
         "core_ability": {
@@ -103566,8 +103566,8 @@
             "name": "Masters of Shadow"
           },
           "name": "Masters of Shadow",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:9925c96b7f60e8d5",
@@ -103852,8 +103852,8 @@
             "name": "LAY LOW THE TYRANTS"
           },
           "name": "LAY LOW THE TYRANTS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:957139cce3b07764",
@@ -103863,8 +103863,8 @@
             "name": "FEINT AND THRUST"
           },
           "name": "FEINT AND THRUST",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:783d20c2214c5ab8",
@@ -103874,8 +103874,8 @@
             "name": "SUPPRESSED WEAPONS"
           },
           "name": "SUPPRESSED WEAPONS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:8c851cfc10add423",
@@ -103885,8 +103885,8 @@
             "name": "MURDEROUS FUSILLADE"
           },
           "name": "MURDEROUS FUSILLADE",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:7cea222d5b0ffa59",
@@ -103896,8 +103896,8 @@
             "name": "RAPTORIAL VIGILANCE"
           },
           "name": "RAPTORIAL VIGILANCE",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:ce8a9a30a9b61fa7",
@@ -103907,8 +103907,8 @@
             "name": "INTO DARKNESS"
           },
           "name": "INTO DARKNESS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:d5ee6a114760d031",
@@ -108028,8 +108028,8 @@
             "name": "Blackwing Shroud"
           },
           "name": "Blackwing Shroud",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:df0deacfc716edef",
@@ -108039,8 +108039,8 @@
             "name": "Coronal Susurrant"
           },
           "name": "Coronal Susurrant",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:33aacfc1cd22efc8",
@@ -108050,8 +108050,8 @@
             "name": "Hunter's Instincts"
           },
           "name": "Hunter's Instincts",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:eaaf7a5ffb654475",
@@ -108061,8 +108061,8 @@
             "name": "Umbral Raptor"
           },
           "name": "Umbral Raptor",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:c6760239c3b8b57a",
@@ -108367,23 +108367,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 37,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 51,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 7,
           "not_in_play": 0
         },
         "core_ability": {
@@ -108944,8 +108944,8 @@
             "name": "Vulkan's Quest"
           },
           "name": "Vulkan's Quest",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:9925c96b7f60e8d5",
@@ -109230,8 +109230,8 @@
             "name": "WRATH AND RUIN"
           },
           "name": "WRATH AND RUIN",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:df8a4b5288f77fce",
@@ -109241,8 +109241,8 @@
             "name": "BLAZING EARTH"
           },
           "name": "BLAZING EARTH",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:d2e45d402a0e9a4f",
@@ -109252,8 +109252,8 @@
             "name": "IMMOLATION PROTOCOLS"
           },
           "name": "IMMOLATION PROTOCOLS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:f71043836a7028a7",
@@ -109263,8 +109263,8 @@
             "name": "BURNING VENGEANCE"
           },
           "name": "BURNING VENGEANCE",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:782bd4b9a895d4fe",
@@ -109274,8 +109274,8 @@
             "name": "CRUCIBLE OF BATTLE"
           },
           "name": "CRUCIBLE OF BATTLE",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:71e19248ff541be2",
@@ -109285,8 +109285,8 @@
             "name": "FORGED IN FIRE"
           },
           "name": "FORGED IN FIRE",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:d5ee6a114760d031",
@@ -113403,8 +113403,8 @@
             "name": "Adamantine Mantle"
           },
           "name": "Adamantine Mantle",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:1691dbdda78ae486",
@@ -113414,8 +113414,8 @@
             "name": "Forged in Battle"
           },
           "name": "Forged in Battle",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:cd35a792a6ba4f45",
@@ -113425,8 +113425,8 @@
             "name": "Immolator"
           },
           "name": "Immolator",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:ee1d345cca003c48",
@@ -113436,8 +113436,8 @@
             "name": "War-tempered Artifice"
           },
           "name": "War-tempered Artifice",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:c6760239c3b8b57a",
@@ -124981,23 +124981,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 37,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 55,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 3,
           "not_in_play": 0
         },
         "core_ability": {
@@ -125581,8 +125581,8 @@
             "name": "Mastered Doctrines"
           },
           "name": "Mastered Doctrines",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:9925c96b7f60e8d5",
@@ -125900,8 +125900,8 @@
             "name": "PRACTICAL TACTICS"
           },
           "name": "PRACTICAL TACTICS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:71205ea88cb78506",
@@ -125911,8 +125911,8 @@
             "name": "TACTICAL FORESIGHT"
           },
           "name": "TACTICAL FORESIGHT",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:e2a9ef6a727a2d4d",
@@ -130270,8 +130270,8 @@
             "name": "Armour of Antoninus"
           },
           "name": "Armour of Antoninus",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:ed2d4870bdae6167",
@@ -130281,8 +130281,8 @@
             "name": "Oath of Macragge"
           },
           "name": "Oath of Macragge",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:c45bc640dfbf69c1",
@@ -130292,8 +130292,8 @@
             "name": "Student of the Codex"
           },
           "name": "Student of the Codex",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:460f9abcc9182522",
@@ -130303,8 +130303,8 @@
             "name": "Veteran of Behemoth"
           },
           "name": "Veteran of Behemoth",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:c6760239c3b8b57a",
@@ -130609,23 +130609,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 17,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 37,
+          "record": 33,
           "hand_written": 0,
-          "not_applied": 0,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 51,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 7,
           "not_in_play": 0
         },
         "core_ability": {
@@ -131186,8 +131186,8 @@
             "name": "Storm-Swift Onslaught"
           },
           "name": "Storm-Swift Onslaught",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:9925c96b7f60e8d5",
@@ -131472,8 +131472,8 @@
             "name": "FLAWLESS RIDERS"
           },
           "name": "FLAWLESS RIDERS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:85e55fc72bf85041",
@@ -131483,8 +131483,8 @@
             "name": "SPEAR THRUST AND SABRE SWING"
           },
           "name": "SPEAR THRUST AND SABRE SWING",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:b798766f97c0ab98",
@@ -131494,8 +131494,8 @@
             "name": "WITHDRAW AND REGROUP"
           },
           "name": "WITHDRAW AND REGROUP",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:7f218766136cf7e6",
@@ -131505,8 +131505,8 @@
             "name": "HUNTER'S INSTINCTS"
           },
           "name": "HUNTER'S INSTINCTS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:eae3bac2ba7bc2ac",
@@ -131516,8 +131516,8 @@
             "name": "MOBILE LETHALITY"
           },
           "name": "MOBILE LETHALITY",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:3832498a56fbf65b",
@@ -131527,8 +131527,8 @@
             "name": "EVASIVE MANOEUVERS"
           },
           "name": "EVASIVE MANOEUVERS",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:d5ee6a114760d031",
@@ -135644,8 +135644,8 @@
             "name": "Chogorian Huntmaster (Upgrade)"
           },
           "name": "Chogorian Huntmaster (Upgrade)",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:cc054d9226461b44",
@@ -135655,8 +135655,8 @@
             "name": "Hunter's Eye"
           },
           "name": "Hunter's Eye",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:7b01d3fa72563250",
@@ -135666,8 +135666,8 @@
             "name": "Spearpoint Paragon"
           },
           "name": "Spearpoint Paragon",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:413565260215bb12",
@@ -135677,8 +135677,8 @@
             "name": "Stormseer's Wisdom"
           },
           "name": "Stormseer's Wisdom",
-          "reason": "D-148: by its record",
-          "status": "record"
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
         },
         {
           "hash": "fnv1a64:c6760239c3b8b57a",
