@@ -163,6 +163,7 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.instead_of_consolidation) j["instead_of_consolidation"] = true;  // D-152: omitted when false
     if (v.rule_fall_back) j["rule_fall_back"] = true;                      // D-166: omitted when false
     if (v.rule_normal) j["rule_normal"] = true;                            // D-191: omitted when false
+    if (!v.left.empty()) j["left"] = v.left;                               // D-192: omitted when empty
     if (v.toward) j["toward"] = *v.toward;                                 // D-166: omitted when absent
     if (v.toward_objective) j["toward_objective"] = *v.toward_objective;   // D-175: omitted when absent
     if (v.spared) j["spared"] = true;                                       // D-175: omitted when false
@@ -192,6 +193,8 @@ void from_json(const Json& j, MoveInProgress& v) {
     v.instead_of_consolidation = j.value("instead_of_consolidation", false);  // D-152
     v.rule_fall_back = j.value("rule_fall_back", false);                      // D-166
     v.rule_normal = j.value("rule_normal", false);                            // D-191
+    v.left.clear();                                                           // D-192
+    if (const auto it = j.find("left"); it != j.end()) it->get_to(v.left);
     v.toward.reset();
     if (const auto it = j.find("toward"); it != j.end() && !it->is_null()) v.toward = it->get<UnitId>();  // D-166
     v.toward_objective.reset();

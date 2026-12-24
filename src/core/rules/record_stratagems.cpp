@@ -250,7 +250,11 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
         if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
     }
     // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
-    if (!o.moves.empty() && (!moment.move || !contains(o.moves, *moment.move))) return when;
+    // M176 (D-192): the moves are a selected_to_move or ends_move moment's; a WHEN that also names declares_charge ("a
+    // normal/advance/charge move": No Barrier to Retribution) holds at a charge declaration, which has no move type.
+    const bool of_a_move =
+        moment.timing == WindowTiming::AfterSelectedToMove || moment.timing == WindowTiming::AfterMoveEnded;
+    if (!o.moves.empty() && of_a_move && (!moment.move || !contains(o.moves, *moment.move))) return when;
     // M159 (D-165): a set-up's kind and a test's outcome.
     if (!o.how.empty() && (!moment.how || !set_up_listed(o.how, *moment.how))) return when;
     if (o.battle_shock_tests && moment.battle_shock != o.battle_shock_tests) return when;

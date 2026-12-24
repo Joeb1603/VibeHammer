@@ -372,6 +372,29 @@ ValidationResult validate_move_type(const GameState& state, const Unit& u, const
     return ValidationResult::success();
 }
 
+namespace {
+
+// M176 (D-192, F6): the enemy units a Fall Back move's unit is engaged with as the move begins (03.04, before any
+// Desperate Escape test), in unit order; only with a faction stratagem in play whose TARGET reads them
+// ("fell_back_from").
+std::vector<UnitId> fell_back_from(const GameState& state, const Unit& u) {
+    std::vector<UnitId> out;
+    if (!records_in_play(state)) return out;
+    const ArmyRulesState& ar = *state.army_rules;
+    const bool reads = std::any_of(ar.records.begin(), ar.records.end(),
+                                   [](const RuleRecord& r) { return r.stratagem && r.stratagem->target.fell_back_from; });
+    if (!reads) return out;
+    const std::vector<PosedModel> own = posed_models(u);
+    for (const Unit& other : state.units) {
+        if (other.side == u.side || is_destroyed(other)) continue;
+        const std::vector<PosedModel> enemy = posed_models(other);
+        if (units_engaged(own, enemy)) out.push_back(other.id);
+    }
+    return out;
+}
+
+}  // namespace
+
 void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Events& events) {
     Unit& u = *state.find_unit(a.unit);
     events.push_back(event::MoveStarted{u.id, a.move_type, a.fall_back_mode});
@@ -394,6 +417,7 @@ void begin_move(GameState& state, const action::StartMove& a, DiceSource&, Event
     for (const Model& m : u.models) {
         mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
     }
+    if (mv.type == MoveType::FallBack) mv.left = fell_back_from(state, u);  // M176 (D-192, F6)
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
     // M159 (D-165, T7): "each time a unit is selected to Advance / Fall Back / make a Normal move": its move type is
@@ -439,6 +463,7 @@ void begin_rule_fall_back(GameState& state, UnitId unit, Events& events) {
     mv.rule_fall_back = true;
     if (mode == FallBackMode::DesperateEscape && records_in_play(state)) mv.spared = fortification_spares_tests(state, u);
     for (const Model& m : u.models) mv.starts.push_back(ModelStart{m.id, m.position, m.facing_deg});
+    mv.left = fell_back_from(state, u);  // M176 (D-192, F6)
     state.flow.activation = Activation{u.id, ActivationKind::Move};  // 01.03
     state.flow.move = std::move(mv);
 }
@@ -456,38 +481,12 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
     events.push_back(event::UnitRemainedStationary{unit});
 }
 
-namespace {
-
-// M176 (D-192, F6): the enemy units a Fall Back move's unit was engaged with as the move began (03.04, from its models'
-// starting positions), in unit order; only with a faction stratagem in play whose TARGET reads them ("fell_back_from").
-std::vector<UnitId> fell_back_from(const GameState& state, const MoveInProgress& move) {
-    std::vector<UnitId> out;
-    const ArmyRulesState& ar = *state.army_rules;
-    const bool reads = std::any_of(ar.records.begin(), ar.records.end(),
-                                   [](const RuleRecord& r) { return r.stratagem && r.stratagem->target.fell_back_from; });
-    const Unit* u = state.find_unit(move.unit);
-    if (!reads || u == nullptr) return out;
-    std::vector<PosedModel> starts;
-    for (const ModelStart& s : move.starts) {
-        const auto m = std::find_if(u->models.begin(), u->models.end(), [&s](const Model& x) { return x.id == s.model; });
-        if (m != u->models.end()) starts.push_back(PosedModel{s.model, s.position, m->base, s.facing_deg});
-    }
-    for (const Unit& other : state.units) {
-        if (other.side == u->side || is_destroyed(other)) continue;
-        const std::vector<PosedModel> enemy = posed_models(other);
-        if (units_engaged(starts, enemy)) out.push_back(other.id);
-    }
-    return out;
-}
-
-}  // namespace
-
 void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type, const MoveInProgress* move) {
     if (!records_in_play(state) || phase_of(state.flow.stage) != Phase::Movement) return;
     if (!trigger_in_play(state, RecordTrigger::EndsMove)) return;
     state.flow.ended_move = EndedMove{unit, type};
     if (move != nullptr) state.flow.ended_move->moved_over = moved_over_units(state, *move);  // M168b (D-175)
-    if (move != nullptr && type == MoveType::FallBack) state.flow.ended_move->left = fell_back_from(state, *move);
+    if (move != nullptr && type == MoveType::FallBack) state.flow.ended_move->left = move->left;  // M176 (D-192, F6)
 }
 
 // ---- D-095 (M94): the rolls a move waits for ----
