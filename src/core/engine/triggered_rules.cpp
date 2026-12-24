@@ -1546,7 +1546,10 @@ std::optional<Model> window_last_model(const GameState& state, const Trigger& t)
     if (t.kind == RecordTrigger::DeadlyDemise) return t.victim;  // M168 (D-174): the model whose D6 is next
     if (t.kind != RecordTrigger::Destroyed || !t.victim ||
         !stratagem_reads(state, [](const RecordStratagem& s) {
-            return s.target.near_trigger_unit > 0 &&
+            // M176 (D-192, F11): or a WHEN's destroyed unit measured where it stood ("within range of an objective").
+            const bool where = s.when.units && (s.when.units->objective || s.when.units->opponent_zone_in != 0 ||
+                                                s.when.units->edge_in != 0 || !s.when.units->near.empty());
+            return (s.target.near_trigger_unit > 0 || where) &&
                    std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::Destroyed) != s.when.on.end();
         })) {
         return std::nullopt;

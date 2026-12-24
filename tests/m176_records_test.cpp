@@ -730,6 +730,30 @@ TEST(AR_InSacrificeVictory, ADestroyedUnitOnAnObjectiveSecuresIt) {
     EXPECT_EQ(s.at("controlled"), "previous_phase");
 }
 
+// F11: "when a friendly DEATHWING unit within range of an objective is destroyed": the destroyed unit has no models, so
+// the WHEN is measured from its last model as it was.
+TEST(AR_InSacrificeVictory, TheDestroyedUnitIsMeasuredFromItsLastModel) {
+    const Json knights = chapter_unit("imperium_dark_angels/deathwing_knights",
+                                      {{"Deathwing Knight", 4, {"Mace of Absolution"}}, {"Knight Master", 1, {"Great Weapon of the Unforgiven"}}},
+                                      10.0f);
+    GameState gs = at(chapter_battle(kDA, "Wrath of the Rock", {knights}), Stage::Shoot, Side::B);
+    const UnitId k = id_of(gs, Side::A, "Deathwing Knight");
+    Model last = gs.find_unit(k)->models.front();
+    Mission mission;
+    mission.objectives.push_back(wh40k::test::objective_area("Rock", last.position, 3.0f));
+    gs.mission = mission;
+    gs.find_unit(k)->models.clear();  // just destroyed
+    StratagemMoment m = moment(WindowTiming::AfterDestroyed, k);
+    // Without its last model nothing of the unit is within range of an objective.
+    EXPECT_NE(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+    m.last_model = last;
+    EXPECT_EQ(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+    // Its last model away from the objective.
+    last.position.x += 20.0f * MM_PER_INCH;
+    m.last_model = last;
+    EXPECT_NE(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+}
+
 TEST(AR_InescapableJustice, MeleeWeaponsHavePrecision) {
     EXPECT_EQ(record_json("dark_angels/inescapable_justice").at("effects"), record_json("black_templars/for_the_emperors_honour").at("effects"));
 }
