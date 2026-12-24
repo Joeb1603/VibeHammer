@@ -574,8 +574,9 @@ records in `data/rules/imperium_{black_templars,blood_angels,dark_angels,space_w
 the forms they needed: a has_shot TARGET the attacks targeted (`StratagemWindow::targets`), an army's choice read for
 every unit, a choice of the objective markers alone, a model set back up with N wounds (`SetBackUpEntry::wounds`), a
 selection of every unit of a filter (`"count": "all"`), a TARGET its falling-back enemy unit was engaged with
-(`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands and a reserves
-stratagem's charge bar; saves and replays keep format 8. M177 wrote the chapters' detachments, part 2 (D-193): the
+(`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands, a reserves
+stratagem's charge bar, a destroyed WHEN's enemy destroyer (`"by_enemy"`) and its unit measured from its last model, and a stratagem use not counted against once
+per phase (`"uncounted"`); saves and replays keep format 8. M177 wrote the chapters' detachments, part 2 (D-193): the
 Ultramarines', Imperial Fists', Iron Hands', Raven Guard's, Salamanders', White Scars' and Deathwatch's seven
 detachments with Thief of Secrets (66 records in `data/rules/imperium_{ultramarines,imperial_fists,iron_hands,
 raven_guard,salamanders,white_scars,deathwatch}/`, each tested as `AR_<Rule>`; Adept of the Omnissiah waits for M181),
@@ -1250,7 +1251,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   objective markers alone (`"options": []`, no decision without a marker), `RecordSetBackUp::wounds`
   (`SetBackUpEntry::wounds`), `RecordSelect::all` (`select_rule_units`, no decision), a TARGET's `"fell_back_from"`
   (`fell_back_from` in `engine/movement.cpp`, `MoveInProgress::left`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
-  death's `"near"` modifier, and a reserves stratagem's `ineligible` with its set-up permissions. A new rule of these
+  death's `"near"` modifier, a reserves stratagem's `ineligible` with its set-up permissions, a destroyed WHEN's
+  `"by_enemy"` (`RecordOn::by_enemy`, the window's destroyer an enemy unit), its `"units"` read with the destroyed unit's
+  last model (`StratagemMoment::last_model`, in `faction_when_problem`) and a cost change's `"uncounted"`
+  (`RecordEffect::cost_uncounted`: not counted against 15.01's once per phase). A new rule of these
   shapes is one of these forms, never code keyed on a rule's name.
 - M177's forms (D-193): `RecordEvent::EligibleToFight` (a filter's `"this_phase"`, read from
   `UnitPhaseFlags::eligible_to_fight_this_phase` by `events_hold`), a cost change's `RecordEffect::cost_wahapedia` and

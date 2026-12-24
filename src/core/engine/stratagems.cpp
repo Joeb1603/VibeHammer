@@ -1492,7 +1492,9 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         }
     }
     state.command_points[i] -= cost;
-    rec.used_this_phase.push_back(a.stratagem);
+    // M176 (D-192, F10): a use that "does not prevent any uses of that stratagem on other units this phase" (Grimnar's
+    // Mark) is not counted against 15.01's once per phase.
+    if (!a.discount || !record_effect(state, *a.discount).cost_uncounted) rec.used_this_phase.push_back(a.stratagem);
     rec.targeted_this_phase.push_back(a.unit);
     for (const UnitId u : a.also) rec.targeted_this_phase.push_back(u);
     // M168b (D-175): a faction stratagem's own once-per-battle restriction too.

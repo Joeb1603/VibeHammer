@@ -1240,7 +1240,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      Retribution's WHEN ("a normal/advance/charge move") holds at a charge declaration (a WHEN's `"moves"` are read only
      at a move's moments), the survey test requires every non-waiting rule of each detachment to be a record, and
      Inexorable Valour's units are recorded as the Fall Back move starts (before a Desperate Escape test can destroy a
-     model). The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,977 by records, 6,714 not applied,
+     model). Codex being out of usage, a Claude review in its place (fresh reviewers of the engine code and of the
+     records against their texts) found four records wrong and the records' tests thin: Grimnar's Mark's use now leaves
+     the stratagem free for other units that phase (F10, `"uncounted"`; in play only once the end-of-phase window reopens
+     after Heroic Intervention or Rapid Ingress, as for D-167's `"regardless"`: D-192's known limit), Focused Fury's [LANCE] reaches a led unit's
+     bodyguard models, Dread Crusaders is the opponent's Charge phase's only, and Death Begets Vengeance needs an enemy
+     destroyer (F9, `"by_enemy"`; its TARGET stand-in's 01.07 left as a reading, D-192 section 3), each with a test in
+     play; a third round found In Sacrifice, Victory never offered (a destroyed unit has no models to be within range of
+     an objective: its WHEN is now measured from its last model, F11), with a test in play; and three small slips (the F7 card's words, `"once_each"` refused on a choice of objective markers alone, no
+     event for an empty `"count": "all"`). The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,977 by records, 6,714 not applied,
      195 not in play (from 2,887 and 6,804). The identity sets against the pre-M176 binary on `main` (3674979):
      the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line (595 of 595 games),
      and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`'s first line

@@ -1970,7 +1970,7 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
     only_keys(w,
               {"on", "phase", "player", "round", "from_round", "to_round", "rule", "units", "if", "moves", "victim", "how",
                "tests", "by", "bearer",
-               "one_or_more", "weapons"},
+               "one_or_more", "weapons", "by_enemy"},
               where);
     RecordOn o;
     const Json& on = w.at("on");
@@ -2225,6 +2225,14 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         const Json& t = w.at("tests");
         if (t != "battle_shock" && t != "leadership") fail(where, "D-165: \"tests\" is \"battle_shock\" or \"leadership\"");
         o.battle_shock_tests = t == "battle_shock";
+    }
+    if (w.contains("by_enemy")) {
+        // M176 (D-192, F9): "is destroyed by an enemy unit": a stratagem's destroyed WHEN only.
+        if (w.at("by_enemy") != true) fail(where, "D-192: \"by_enemy\" is true or absent");
+        if (!stratagem || o.on != std::vector<RecordTrigger>{RecordTrigger::Destroyed}) {
+            fail(where, "D-192: \"by_enemy\" is a stratagem's destroyed WHEN's");
+        }
+        o.by_enemy = true;
     }
     if (w.contains("one_or_more")) {
         // M166 (D-172): one use however many of the side's units hold the rule.
@@ -4242,8 +4250,8 @@ void read_gated_block(RecordEffect& e, const Json& b, const StepGates& s, const 
 
 void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, const std::string& where) {
     // M149 (D-151): 15.01.01: a stratagem_targets rule's change to that use's CP cost.
-    only_keys(c, {"stratagem_cost", "free", "stratagems", "regardless", "opponent", "multiply", "marker", "wahapedia",
-                  "any_target"},
+    only_keys(c, {"stratagem_cost", "free", "stratagems", "regardless", "opponent", "multiply", "marker", "uncounted",
+                  "wahapedia", "any_target"},
               where + " cp");
     // M158 (D-164, own decision): offered where no step's condition is read.
     if (gates.step_if || gates.gate) fail(where, "D-164 (own decision): a cost change (15.01.01) has no \"if\" or \"unless\"");
@@ -4260,11 +4268,15 @@ void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, co
         if (e.trigger->units) fail(where, "D-173: a multiplied cost is the rule's own unit's (no \"units\")");
         return;
     }
-    for (const char* k : {"free", "regardless", "opponent"}) {
+    for (const char* k : {"free", "regardless", "opponent", "uncounted"}) {
         if (c.contains(k) && c.at(k) != true) fail(where, "D-167: '" + std::string(k) + "' is true or omitted");
     }
     e.cost_free = c.contains("free");
     e.cost_regardless = c.contains("regardless");
+    e.cost_uncounted = c.contains("uncounted");  // M176 (D-192, F10)
+    if (e.cost_uncounted && !e.cost_regardless) {
+        fail(where, "D-192: \"uncounted\" (the use does not prevent other uses this phase) goes with \"regardless\"");
+    }
     e.cost_opponent = c.contains("opponent");
     if (e.cost_free == c.contains("stratagem_cost")) {
         fail(where, "D-167: a cost change has \"stratagem_cost\": N or \"free\" (0CP)");
@@ -4356,6 +4368,10 @@ RecordChoose read_choose_step(RecordEffect& e, const Json& j, const Json& c, con
         if (c.contains("once_each")) {
             // M158 (D-164, F2): each option once per battle for its side.
             if (c.at("once_each") != true) fail(at, "D-164: \"once_each\" is true or omitted");
+            // M176 (D-192, F3): of named options (a choice of the objective markers alone has none to spend).
+            if (!c.contains("options") || !c.at("options").is_array() || c.at("options").empty()) {
+                fail(at, "D-192: \"once_each\" is a choice of named options'");
+            }
             chosen.once_each = true;
         }
         if (!c.contains("as") && !c.contains("unlike") && !c.contains("names") && !c.contains("once_each")) {

@@ -1087,6 +1087,9 @@ struct RecordOn {
     std::optional<bool> passed;
     int result_at_least = 0;
     std::optional<RecordUnitFilter> by;
+    // M176 (D-192, F9): a stratagem's destroyed WHEN's "by_enemy": true: "when a friendly DEATH COMPANY unit is
+    // destroyed by an enemy unit" (Death Begets Vengeance): an enemy unit destroyed it (the trigger's destroyer).
+    bool by_enemy = false;
     // M162 (D-168, T11): rule_used's "if": {"option": N}: the used rule's choice was its option N (1-based), or every
     // option (a rider's "select both abilities"): "each time a unit ... gains [LETHAL HITS] as the result of a Dark Pact".
     std::uint32_t option = 0;
@@ -1662,6 +1665,9 @@ struct RecordEffect {
     bool cost_free = false;
     std::vector<Stratagem> cost_stratagems;
     bool cost_regardless = false;
+    // M176 (D-192, F10): with "regardless", "uncounted": true: "That use does not prevent any uses of that stratagem on
+    // other units this phase" (Grimnar's Mark): the use is not counted against 15.01's once per phase.
+    bool cost_uncounted = false;
     bool cost_opponent = false;
     // M177 (D-193, F2): "wahapedia": the faction stratagems (by their records' Wahapedia ids) a change is for, beside
     // the core ones of "stratagems" ("when you use the Into Darkness Stratagem, that use is -1CP": Unparalleled
