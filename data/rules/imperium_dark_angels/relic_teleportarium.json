@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008775003",
+    "hash": "fnv1a64:0d6463930153222d"
+  },
+  "cp": 1,
+  "when": {
+    "on": "reinforcements_step",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DEATHWING"
+      ],
+      "has_ability": "Deep Strike"
+    },
+    "in_reserves": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "place_unit": {
+            "subject": true,
+            "more_than_in": 6
+          }
+        }
+      ]
+    },
+    {
+      "for": "turn",
+      "do": [
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}

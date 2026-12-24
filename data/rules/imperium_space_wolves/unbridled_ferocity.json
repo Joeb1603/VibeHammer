@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010270002",
+    "hash": "fnv1a64:b7f4cae91cc6792d"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "BLOOD CLAWS",
+        "THUNDERWOLF CAVALRY",
+        "WULFEN"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "BLOOD CLAWS",
+        "THUNDERWOLF CAVALRY",
+        "WULFEN"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lance",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

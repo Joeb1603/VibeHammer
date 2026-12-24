@@ -317,8 +317,18 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     const std::string not_target = "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET";
     if (!record_unit_matches(state, t.units, side, *u)) return not_target + " (its keywords)";
     if (t.trigger_unit && moment.unit != target) return not_target + " (the unit its WHEN is about)";
-    if (t.targeted && (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), target))) {
-        return not_target + " (a target of the attacking unit's attacks)";
+    if (t.targeted) {
+        // M176 (D-192, F1): a has_shot WHEN's targets are the window's (the attacks are resolved); a targets_selected
+        // WHEN's are the deferred shooting's selections.
+        const bool shot = moment.timing == WindowTiming::AfterShooting;
+        if (shot ? !contains(moment.targets, target)
+                 : (!moment.unit || !contains(selected_attack_targets(state, *moment.unit), target))) {
+            return not_target + " (a target of the attacking unit's attacks)";
+        }
+    }
+    // M176 (D-192, F6): "one enemy unit that friendly unit was engaged with as it began its Fall Back move".
+    if (t.fell_back_from && !contains(moment.left, target)) {
+        return not_target + " (its unit was not engaged with it as it began to Fall Back)";
     }
     // M174b (D-189, TP1): "One friendly unit embarked within that TRANSPORT unit" (one the attacking unit targeted).
     if (t.embarked_in_targeted &&

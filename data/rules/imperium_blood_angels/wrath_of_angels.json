@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "eae0-07ec-3f4e-ef3a",
+    "hash": "fnv1a64:7c74904372f88e6f"
+  },
+  "muster": {
+    "name": "Wrath of Angels",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "SANGUINARY GUARD"
+        ]
+      },
+      "do": [
+        {
+          "doctrine_active": [
+            "tactical"
+          ]
+        }
+      ]
+    }
+  ]
+}

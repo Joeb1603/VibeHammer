@@ -1503,6 +1503,23 @@ std::vector<UnitId> window_lost_models(const GameState& state, const Trigger& t)
     return out;
 }
 
+// M176 (D-192, F1): a has_shot window's units the attacks targeted (in unit order), kept only for a faction stratagem in
+// play whose has_shot TARGET reads them ("targeted").
+std::vector<UnitId> window_targets(const GameState& state, const Trigger& t) {
+    if (t.kind != RecordTrigger::HasShot ||
+        !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.targeted && std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::HasShot) != s.when.on.end(); })) {
+        return {};
+    }
+    std::vector<UnitId> out = t.targets;
+    std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+    return out;
+}
+
+// M176 (D-192, F6): an ends_move window's enemy units its Fall Back move's unit was engaged with as it began.
+std::vector<UnitId> window_left(const Trigger& t) {
+    return t.kind == RecordTrigger::EndsMove ? t.left : std::vector<UnitId>{};
+}
+
 std::optional<UnitId> window_victim(const GameState& state, const Trigger& t) {
     if (t.kind != RecordTrigger::DestroysUnit ||
         !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.victim.has_value(); })) {
@@ -1591,6 +1608,8 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         moment.last_model = window_last_model(state, t);  // M168 (D-174)
         moment.wounded = window_wounded(state, t);
         moment.lost_models = window_lost_models(state, t);  // M175 (D-191, F3)
+        moment.targets = window_targets(state, t);          // M176 (D-192, F1)
+        moment.left = window_left(t);                       // M176 (D-192, F6)
         stratagem = can_use_faction_stratagem(state, Side::A, moment) || can_use_faction_stratagem(state, Side::B, moment);
     }
     if (found.empty() && !stratagem) return false;
@@ -1610,6 +1629,8 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
         w.last_model = window_last_model(state, t);  // M168 (D-174)
         w.wounded = window_wounded(state, t);
         w.lost_models = window_lost_models(state, t);  // M175 (D-191, F3)
+        w.targets = window_targets(state, t);          // M176 (D-192, F1)
+        w.left = window_left(t);                       // M176 (D-192, F6)
         for (const TriggeredRule& r : found) {
             if (r.side != side) continue;
             if (effect_of(state, r).optional) {
@@ -1917,6 +1938,7 @@ void fire_move_ended(GameState& state, Events& events) {
     t.unit = ended.unit;
     t.move = ended.type;
     t.moved_over = ended.moved_over;  // M168b (D-175)
+    t.left = ended.left;              // M176 (D-192, F6)
     (void)fire_trigger(state, t, events);
 }
 
@@ -2048,6 +2070,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, n}};
     }
     if (const auto* sel = std::get_if<RecordSelect>(&st)) {
+        if (sel->all) return std::nullopt;  // M176 (D-192, F5): progress selects every candidate
         std::vector<UnitId> candidates = select_candidates(state, res, *sel);
         if (candidates.empty()) return std::nullopt;
         // M163 (D-169): the battle size's count (25.03), and "up to" it.
@@ -2073,6 +2096,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         // M168 (D-174): a choice of objective markers adds one option per objective marker (after the named ones).
         const std::uint32_t markers =
             choose->objectives && state.mission ? static_cast<std::uint32_t>(state.mission->objectives.size()) : 0U;
+        if (choose->options + markers == 0) return std::nullopt;  // M176 (D-192, F3): no objective marker: nothing to choose
         return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit,
                                                                          choose->options + markers}};
     }
@@ -2161,6 +2185,9 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     if (std::holds_alternative<RecordRedeploy>(st)) return redeploy_decision(state);  // M150 (D-152)
     return std::nullopt;  // mortal wounds' units and CP: progress
 }
+
+// M176 (D-192, F5): the units a select step selects (a SelectRuleTargets' answer, or every candidate of "count": "all").
+void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& units, Events& events);
 
 void triggered_rule_progress(GameState& state, Events& events) {
     FlowState& f = state.flow;
@@ -2275,6 +2302,11 @@ void triggered_rule_progress(GameState& state, Events& events) {
     if (std::holds_alternative<RecordPsychicRoll>(st) || std::holds_alternative<RecordSelectFeature>(st) ||
         (std::holds_alternative<RecordSecure>(st) && std::get<RecordSecure>(st).select)) {
         next_step(res);
+        return;
+    }
+    if (const auto* sel = std::get_if<RecordSelect>(&st); sel != nullptr && sel->all) {
+        // M176 (D-192, F5): "count": "all": every unit of the filter, without a decision (Skyborne Surveillance).
+        select_rule_units(state, res.rule.side, select_candidates(state, res, *sel), events);
         return;
     }
     if (std::holds_alternative<RecordFightNext>(st)) {
@@ -3384,23 +3416,27 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
         if (!a.units.empty()) detonate_selected(state, a.units.front());
         return;
     }
+    select_rule_units(state, side, a.units, events);
+}
+
+void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& units, Events& events) {
     RuleResolution& res = running(state);
     const RecordSelect& sel = std::get<RecordSelect>(effect_of(state, res.rule).steps.at(res.step));
-    res.selected = a.units;
+    res.selected = units;
     const RecordEffect& e = effect_of(state, res.rule);
     // M158 (D-164, W1): a "selected" effect's blocks hold for the units selected (its entry keeps them, named or not),
     // and the core abilities it grants are written into their models.
     const bool for_selected = e.who == RecordWho::Selected;
     std::optional<std::uint32_t> chosen;
     if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && (!sel.as.empty() || for_selected)) {
-        x->selected = a.units;
+        x->selected = units;
         chosen = x->option;
     }
     if (for_selected) {
-        write_core_grants(state, res.rule, e, a.units, std::nullopt);
-        if (chosen) write_core_grants(state, res.rule, e, a.units, chosen);  // a choice made before the selection
+        write_core_grants(state, res.rule, e, units, std::nullopt);
+        if (chosen) write_core_grants(state, res.rule, e, units, chosen);  // a choice made before the selection
     }
-    events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, a.units});
+    events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, units});
     next_step(res);
 }
 

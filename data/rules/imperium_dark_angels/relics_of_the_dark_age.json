@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010161007",
+    "hash": "fnv1a64:2bee7f8cc1f0c603"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "any_keywords": [
+        "INFANTRY",
+        "MOUNTED"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 2,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

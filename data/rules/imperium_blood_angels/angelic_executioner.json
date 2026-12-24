@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "fadf-3555-7dea-a2fc",
+    "hash": "fnv1a64:13eda14fef568f0f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "phase": "fight"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Lethal Hits",
+                  "weapons": {
+                    "type": "melee"
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "grant": {
+                  "weapon_ability": "Sustained Hits 1",
+                  "weapons": {
+                    "type": "melee"
+                  }
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

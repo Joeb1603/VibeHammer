@@ -760,6 +760,8 @@ StratagemMoment moment_of(const StratagemWindow& w) {
     m.last_model = w.last_model;  // M168 (D-174)
     m.wounded = w.wounded;
     m.lost_models = w.lost_models;  // M175 (D-191, F3)
+    m.targets = w.targets;          // M176 (D-192, F1)
+    m.left = w.left;                // M176 (D-192, F6)
     return m;
 }
 

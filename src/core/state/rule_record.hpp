@@ -811,6 +811,9 @@ struct RecordUseDatasheet {
 // Delightful Agonies).
 struct RecordSetBackUp {
     int on = 2;
+    // M176 (D-192, F4): "wounds": N: set back up with N wounds remaining ("with 3 wounds remaining": Ordained Sacrifice;
+    // at most its W), instead of its full wounds. 0 (omitted): full.
+    int wounds = 0;
     friend bool operator==(const RecordSetBackUp&, const RecordSetBackUp&) = default;
 };
 // "surge_options": {"reroll": true, "objective": true}: the surge move of the unit its entry holds for: its distance D6
@@ -1204,6 +1207,9 @@ struct RecordSelect {
     // M168 (D-174): "destroyer": true: the unit that destroyed the trigger's unit (a destroyed WHEN's: "the enemy unit
     // that just destroyed your HARVESTER unit"), read from the trigger like "hit".
     bool destroyer = false;
+    // M176 (D-192, F5): "count": "all": every unit of the filter, selected without a decision ("Visible enemy units within
+    // 6\" of your unit": Skyborne Surveillance).
+    bool all = false;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -1809,6 +1815,10 @@ struct RecordTarget {
     // Vengeance).
     bool embarked = false;
     bool embarked_in_targeted = false;
+    // M176 (D-192, F6): "fell_back_from": true: a unit the WHEN's unit was engaged with when its Fall Back move began (an
+    // ends_move WHEN's of "moves": ["fall_back"]: "an enemy unit that was engaged with a friendly SANGUINARY GUARD unit
+    // ends a fall-back move. TARGET: That SANGUINARY GUARD unit": Inexorable Valour).
+    bool fell_back_from = false;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit

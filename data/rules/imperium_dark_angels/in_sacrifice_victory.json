@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010161002",
+    "hash": "fnv1a64:c4f81fbcc92632b1"
+  },
+  "cp": 1,
+  "when": {
+    "on": "destroyed",
+    "player": "any",
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "DEATHWING",
+        "RAVENWING"
+      ],
+      "objective": "any"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "DEATHWING",
+        "RAVENWING"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "secure": {
+            "select": true,
+            "no_units": {
+              "side": "enemy",
+              "not_keywords": [
+                "AIRCRAFT"
+              ]
+            },
+            "controlled": "previous_phase"
+          }
+        }
+      ]
+    }
+  ]
+}

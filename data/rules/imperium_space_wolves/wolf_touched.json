@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "7dab-7280-6618-a658",
+    "hash": "fnv1a64:a2170961b87cc113"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "keyword": "WULFEN"
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

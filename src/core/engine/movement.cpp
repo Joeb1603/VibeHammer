@@ -456,11 +456,38 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
     events.push_back(event::UnitRemainedStationary{unit});
 }
 
+namespace {
+
+// M176 (D-192, F6): the enemy units a Fall Back move's unit was engaged with as the move began (03.04, from its models'
+// starting positions), in unit order; only with a faction stratagem in play whose TARGET reads them ("fell_back_from").
+std::vector<UnitId> fell_back_from(const GameState& state, const MoveInProgress& move) {
+    std::vector<UnitId> out;
+    const ArmyRulesState& ar = *state.army_rules;
+    const bool reads = std::any_of(ar.records.begin(), ar.records.end(),
+                                   [](const RuleRecord& r) { return r.stratagem && r.stratagem->target.fell_back_from; });
+    const Unit* u = state.find_unit(move.unit);
+    if (!reads || u == nullptr) return out;
+    std::vector<PosedModel> starts;
+    for (const ModelStart& s : move.starts) {
+        const auto m = std::find_if(u->models.begin(), u->models.end(), [&s](const Model& x) { return x.id == s.model; });
+        if (m != u->models.end()) starts.push_back(PosedModel{s.model, s.position, m->base, s.facing_deg});
+    }
+    for (const Unit& other : state.units) {
+        if (other.side == u->side || is_destroyed(other)) continue;
+        const std::vector<PosedModel> enemy = posed_models(other);
+        if (units_engaged(starts, enemy)) out.push_back(other.id);
+    }
+    return out;
+}
+
+}  // namespace
+
 void note_move_ended(GameState& state, UnitId unit, std::optional<MoveType> type, const MoveInProgress* move) {
     if (!records_in_play(state) || phase_of(state.flow.stage) != Phase::Movement) return;
     if (!trigger_in_play(state, RecordTrigger::EndsMove)) return;
     state.flow.ended_move = EndedMove{unit, type};
     if (move != nullptr) state.flow.ended_move->moved_over = moved_over_units(state, *move);  // M168b (D-175)
+    if (move != nullptr && type == MoveType::FallBack) state.flow.ended_move->left = fell_back_from(state, *move);
 }
 
 // ---- D-095 (M94): the rolls a move waits for ----

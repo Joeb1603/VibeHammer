@@ -771,6 +771,8 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (v.last_model) j["last_model"] = *v.last_model;  // D-174: omitted when absent
     if (!v.wounded.empty()) j["wounded"] = v.wounded;    // D-174: omitted when empty
     if (!v.lost_models.empty()) j["lost_models"] = v.lost_models;  // D-191: omitted when empty
+    if (!v.targets.empty()) j["targets"] = v.targets;              // D-192: omitted when empty
+    if (!v.left.empty()) j["left"] = v.left;
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -811,6 +813,10 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("wounded"); it != j.end()) it->get_to(v.wounded);
     v.lost_models.clear();  // D-191
     if (const auto it = j.find("lost_models"); it != j.end()) it->get_to(v.lost_models);
+    v.targets.clear();  // D-192
+    if (const auto it = j.find("targets"); it != j.end()) it->get_to(v.targets);
+    v.left.clear();
+    if (const auto it = j.find("left"); it != j.end()) it->get_to(v.left);
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).
@@ -869,12 +875,14 @@ void from_json(const Json& j, PendingFeelNoPain& v) {
 // M168b (D-175).
 void to_json(Json& j, const SetBackUpEntry& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"model", v.model}, {"on", v.on}};
+    if (v.wounds != 0) j["wounds"] = v.wounds;  // M176 (D-192, F4)
 }
 void from_json(const Json& j, SetBackUpEntry& v) {
     j.at("record").get_to(v.record);
     j.at("unit").get_to(v.unit);
     j.at("model").get_to(v.model);
     j.at("on").get_to(v.on);
+    v.wounds = j.value("wounds", 0);
 }
 void to_json(Json& j, const RuleShooting& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"target", v.target}};
@@ -1038,6 +1046,7 @@ void to_json(Json& j, const FlowState& v) {
         Json e{{"unit", v.ended_move->unit}};
         if (v.ended_move->type) e["type"] = *v.ended_move->type;
         if (!v.ended_move->moved_over.empty()) e["moved_over"] = v.ended_move->moved_over;  // M168b (D-175)
+        if (!v.ended_move->left.empty()) e["left"] = v.ended_move->left;                    // M176 (D-192)
         j["ended_move"] = std::move(e);
     }
     if (!v.set_back_ups.empty()) j["set_back_ups"] = v.set_back_ups;  // M168b (D-175)
@@ -1164,6 +1173,7 @@ void from_json(const Json& j, FlowState& v) {
         EndedMove e{it->at("unit").get<UnitId>(), std::nullopt};
         if (const auto t = it->find("type"); t != it->end()) e.type = t->get<MoveType>();
         if (const auto o = it->find("moved_over"); o != it->end()) o->get_to(e.moved_over);  // M168b (D-175)
+        if (const auto o = it->find("left"); o != it->end()) o->get_to(e.left);              // M176 (D-192)
         v.ended_move = e;
     }
     v.set_back_ups.clear();  // M168b (D-175)

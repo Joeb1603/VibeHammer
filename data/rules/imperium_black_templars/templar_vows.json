@@ -1,0 +1,170 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "33c4-69ba-36d1-5d02",
+    "hash": "fnv1a64:437354e511c41277"
+  },
+  "muster": {
+    "name": "Templar Vows",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLOOD ANGELS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "decision": "optional",
+      "for": "battle",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
+            ],
+            "as": "templar vow",
+            "names": [
+              "Abhor the Witch, Destroy the Witch",
+              "Accept Any Challenge, No Matter the Odds",
+              "Uphold the Honour of the Emperor"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "chosen": {
+          "as": "templar vow",
+          "option": 1
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Precision",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "keywords": [
+                  "PSYKER"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Lance",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "keywords": [
+                  "PSYKER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "chosen": {
+          "as": "templar vow",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "melee",
+              "s_less_than_t": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ADEPTUS ASTARTES",
+            "INFANTRY"
+          ],
+          "chosen": {
+            "as": "templar vow",
+            "option": 3
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES",
+          "INFANTRY"
+        ],
+        "chosen": {
+          "as": "templar vow",
+          "option": 3
+        }
+      },
+      "do": [
+        {
+          "eligible": {
+            "action": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

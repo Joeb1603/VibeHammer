@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008775002",
+    "hash": "fnv1a64:96ced127ab389249"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DEATHWING"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true,
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "near": {
+                    "engaged": true,
+                    "units": {
+                      "side": "enemy",
+                      "objective": {
+                        "chosen": "vowed objective"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

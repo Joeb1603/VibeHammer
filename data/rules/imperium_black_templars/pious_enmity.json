@@ -1,0 +1,87 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011173006",
+    "hash": "fnv1a64:b0eedefc3718db33"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "CHAPLAIN",
+        "JUDICIAR"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "CHAPLAIN",
+        "JUDICIAR"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "choose": [
+            [
+              {
+                "reroll": {
+                  "roll": "hit",
+                  "dice": "ones",
+                  "attacks": {
+                    "type": "melee"
+                  },
+                  "decision": "optional"
+                }
+              }
+            ],
+            [
+              {
+                "reroll": {
+                  "roll": "hit",
+                  "dice": "ones",
+                  "decision": "optional",
+                  "attacks": {
+                    "type": "melee",
+                    "target": {
+                      "any_keywords": [
+                        "MONSTER",
+                        "VEHICLE"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "reroll": {
+                  "roll": "wound",
+                  "dice": "ones",
+                  "decision": "optional",
+                  "attacks": {
+                    "type": "melee",
+                    "target": {
+                      "any_keywords": [
+                        "MONSTER",
+                        "VEHICLE"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1590,10 +1590,11 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         return x;
     }
     if (kind == "set_back_up") {  // Chirurgeon, Delightful Agonies
-        only_keys(b, {"on"}, at);
+        only_keys(b, {"on", "wounds"}, at);
         RecordSetBackUp x;
         x.on = positive(b, "on", at);
         if (x.on < 2 || x.on > 6) fail(at, "D-175: \"on\" is a D6's 2-6");
+        if (b.contains("wounds")) x.wounds = positive(b, "wounds", at);  // M176 (D-192, F4): "with N wounds remaining"
         return x;
     }
     if (kind == "surge_options") {  // Synaptic Goading
@@ -2454,6 +2455,13 @@ RecordStep select_step(const Json& b, const std::string& at) {
         only_keys(b.at("count"), {"incursion", "strike_force"}, at + " count");
         x.count = positive(b.at("count"), "incursion", at + " count");
         x.count_strike_force = positive(b.at("count"), "strike_force", at + " count");
+    } else if (b.contains("count") && b.at("count") == "all") {
+        // M176 (D-192, F5): every unit of the filter, without a decision ("Visible enemy units within 6\" of your unit").
+        if (x.hit || x.targets || x.destroyer || x.once_each || b.contains("up_to")) {
+            fail(at, "D-192: \"count\": \"all\" is a filter's every unit (no \"hit\", \"targets\", \"destroyer\", "
+                     "\"once_each\" or \"up_to\")");
+        }
+        x.all = true;
     } else if (b.contains("count")) {
         x.count = integer(b.at("count"), "count", at);
     }
@@ -4329,8 +4337,10 @@ RecordChoose read_choose_step(RecordEffect& e, const Json& j, const Json& c, con
         }
     }
     const Json& opts = c.is_object() ? c.at("options") : c;
-    if (!opts.is_array() || opts.size() < (chosen.objectives ? 1U : 2U)) {
-        fail(at, "D-150: a choice is of two or more options (M168, D-174: one or more and the objective markers)");
+    // M176 (D-192, F3): a choice of the objective markers alone ("select one objective": Vowed Target).
+    if (!opts.is_array() || opts.size() < (chosen.objectives ? 0U : 2U)) {
+        fail(at, "D-150: a choice is of two or more options (M168, D-174: the objective markers and any others; D-192: "
+                 "or them alone)");
     }
     if (c.is_object() && c.contains("names")) {
         // M151 (D-153): the options' names, as the rule names them (shown with the option).
@@ -4942,7 +4952,7 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     only_keys(j, {"units", "the_trigger_unit", "targeted", "not_selected_to_shoot", "eligible_to_fight", "count",
                   "unengaged", "near_trigger_unit", "engaged_with", "about_to_consolidate", "away_in",
                   "was_eligible_to_fight", "hit", "in_reserves", "just_destroyed", "not_selected_to_fight",
-                  "wounded", "model", "charge_target", "embarked", "lost_models"},
+                  "wounded", "model", "charge_target", "embarked", "lost_models", "fell_back_from"},
               where);
     RecordTarget t;
     if (!j.contains("units")) fail(where, "D-151: a TARGET names its units");
@@ -4968,6 +4978,7 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     flag("not_selected_to_fight", t.not_selected_to_fight);  // M168 (D-174)
     flag("wounded", t.wounded);                              // M168 (D-174)
     flag("lost_models", t.lost_models);                      // M175 (D-191, F3)
+    flag("fell_back_from", t.fell_back_from);                // M176 (D-192, F6)
     flag("charge_target", t.charge_target);                  // M174 (D-187, TG1)
     if (t.charge_target && (t.trigger_unit || t.targeted || t.hit || t.in_reserves || t.up_to > 1)) {
         fail(where, "D-187: a charge target of the WHEN's unit is the one target");
@@ -5025,6 +5036,10 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     }
     if (t.hit && (t.trigger_unit || t.targeted || t.up_to > 1)) {
         fail(where, "D-168: a unit hit by the attacking unit's attacks is the one target");
+    }
+    if (t.fell_back_from && (t.trigger_unit || t.targeted || t.hit || t.lost_models || t.up_to > 1 || t.in_reserves ||
+                             t.charge_target)) {
+        fail(where, "D-192: a unit the falling-back unit was engaged with is the one target");
     }
     // M165 (D-171): a unit in Strategic Reserves has no place to be measured, targeted, engaged or hit.
     if (t.in_reserves && (t.trigger_unit || t.targeted || t.hit || t.unengaged || t.near_trigger_unit != 0 ||
@@ -5459,8 +5474,15 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             fail(where, "D-174: \"just_destroyed\" is a destroyed or deadly_demise moment's");
         }
 
-        if (st.target.targeted && on != RecordTrigger::TargetsSelected) {
-            fail(where, "D-151: a target of the attacking unit's attacks is a targets_selected moment's");
+        // M176 (D-192, F1): or a has_shot moment's ("an enemy unit that targeted a friendly X unit has shot").
+        if (st.target.targeted && on != RecordTrigger::TargetsSelected && on != RecordTrigger::HasShot) {
+            fail(where, "D-151: a target of the attacking unit's attacks is a targets_selected moment's (D-192: or a "
+                        "has_shot one's)");
+        }
+        if (st.target.fell_back_from &&
+            (on != RecordTrigger::EndsMove || st.when.moves != std::vector<MoveType>{MoveType::FallBack})) {
+            fail(where, "D-192: a unit the falling-back unit was engaged with is an ends_move moment's of \"moves\": "
+                        "[\"fall_back\"]");
         }
         if (st.target.wounded && on != RecordTrigger::HasShot) {
             fail(where, "D-174: a unit that lost wounds as a result of the attacking unit's attacks is a has_shot moment's");

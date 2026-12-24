@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011088002",
+    "hash": "fnv1a64:a814dec7c93b0ee7"
+  },
+  "cp": 1,
+  "when": {
+    "on": "destroyed",
+    "player": "any",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DEATH COMPANY"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DEATH COMPANY"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "destroyer": true
+            },
+            "count": 1,
+            "as": "hated"
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "against": true,
+              "attacker": {
+                "keywords": [
+                  "DEATH COMPANY"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

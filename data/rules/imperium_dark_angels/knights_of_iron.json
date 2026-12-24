@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010161006",
+    "hash": "fnv1a64:bd03117fd14518c6"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_move",
+      "declares_charge"
+    ],
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "RAVENWING"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "RAVENWING"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "keyword": "MOBILE"
+          }
+        }
+      ]
+    }
+  ]
+}

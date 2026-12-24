@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011173002",
+    "hash": "fnv1a64:5813be4f1b2e1f2d"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selects_charge_targets",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "charge_target": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "trigger",
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

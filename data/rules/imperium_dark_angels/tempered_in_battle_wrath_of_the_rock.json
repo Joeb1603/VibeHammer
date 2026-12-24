@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "0faf-34db-4a28-1369",
+    "hash": "fnv1a64:aaaa53f1a3c24768"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ADEPTUS ASTARTES"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "leadership",
+            "dice": "one",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

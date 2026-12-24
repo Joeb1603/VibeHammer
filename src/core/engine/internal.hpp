@@ -792,6 +792,7 @@ struct Trigger {
     std::vector<UnitId> wounded;            // M168 (D-174): has_shot: the units that lost wounds to the attacks
     std::string weapon;                     // M168 (D-174) destroys_model: the destroying attack's weapon (profile name)
     std::vector<UnitId> moved_over;         // M168b (D-175) ends_move: the enemy units the move passed over
+    std::vector<UnitId> left;               // M176 (D-192, F6) ends_move: a fall back's engaged enemy units as it began
     std::vector<UnitId> targets;            // M168b (D-175) has_shot: the units the attacks targeted (Select Targets)
     std::vector<Unit> targeted;             // M168b (D-175) has_shot: those units as they were when targeted
     // M162 (D-168): rule_used: the used rule's choice (0-based; kEveryOption: every option), none without one.

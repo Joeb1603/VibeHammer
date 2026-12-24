@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010270003",
+    "hash": "fnv1a64:ed9dcc625526cb54"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "BLOOD CLAWS",
+        "THUNDERWOLF CAVALRY",
+        "WULFEN"
+      ],
+      "edge": {
+        "within_in": 9
+      }
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

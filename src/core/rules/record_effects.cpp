@@ -135,11 +135,12 @@ bool hidden_unit(const GameState& s, const Unit& unit);
 // M174 (D-187): the parts of TR1, TR2, CN3 and OB1 (defined with the readers below).
 bool entrenched_now(const GameState& s, const Unit& unit);
 
-// M164 (D-170): the choice its unit made under the name `as` is in force with option `option` (1-based).
+// M164 (D-170): the choice its unit (M176, D-192: or its army) made under the name `as` is in force with option `option`
+// (1-based).
 bool chosen_holds(const GameState& s, const std::string& as, std::uint32_t option, Side side, const Unit& unit) {
     return std::any_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
-        return x.side == side && x.name == as && x.unit == std::optional<UnitId>(unit.id) && x.option &&
-               *x.option + 1 == option;
+        // M176 (D-192, F2): an army's choice (no unit: Templar Vows) is in force for every unit.
+        return x.side == side && x.name == as && (!x.unit || *x.unit == unit.id) && x.option && *x.option + 1 == option;
     });
 }
 
@@ -156,7 +157,8 @@ bool chosen_objective_holds(const GameState& s, const std::string& as, Side side
                             const std::vector<ModelId>& own) {
     if (!s.mission || !s.army_rules) return false;
     for (const ActiveRuleEffect& x : s.rule_effects) {
-        if (x.side != side || x.name != as || x.unit != std::optional<UnitId>(unit.id) || !x.option) continue;
+        // M176 (D-192, F2): an army's choice (no unit: Vowed Target) is read for every unit.
+        if (x.side != side || x.name != as || (x.unit && *x.unit != unit.id) || !x.option) continue;
         if (x.record >= s.army_rules->records.size()) continue;
         const RuleRecord& r = s.army_rules->records[x.record];
         if (x.effect >= r.effects.size()) continue;
@@ -3009,7 +3011,7 @@ std::vector<SetBackUpRule> record_set_back_ups(const GameState& state, const Uni
                         if (owner != unit.side) return;
                         for (const RecordBlock& b : e.blocks) {
                             if (const auto* x = std::get_if<RecordSetBackUp>(&b)) {
-                                out.push_back(SetBackUpRule{ri, ei, x->on, e.limit});
+                                out.push_back(SetBackUpRule{ri, ei, x->on, e.limit, x->wounds});
                             }
                         }
                     });

@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009836006",
+    "hash": "fnv1a64:11d616c83f6d23e2"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_of": [
+        {
+          "keywords": [
+            "THE SANGUINOR"
+          ]
+        },
+        {
+          "keywords": [
+            "ADEPTUS ASTARTES",
+            "JUMP PACK"
+          ],
+          "near": {
+            "engaged": true,
+            "none": true,
+            "units": {
+              "side": "enemy"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

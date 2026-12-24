@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011088003",
+    "hash": "fnv1a64:5080ba152159c98e"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_move",
+      "declares_charge"
+    ],
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DEATH COMPANY",
+        "DREADNOUGHT"
+      ]
+    },
+    "moves": [
+      "normal",
+      "advance"
+    ]
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "DEATH COMPANY",
+        "DREADNOUGHT"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "keyword": "MOBILE"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "ba88-8377-d141-4dbe",
+    "hash": "fnv1a64:d42a6dbbb32ddbaa"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Scouts 6\""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "aa1c-bdc4-bd9c-62e4",
+    "hash": "fnv1a64:f21337b5ff5de60f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "any_keywords": [
+                "BLOOD CLAWS",
+                "THUNDERWOLF CAVALRY",
+                "WULFEN"
+              ]
+            },
+            "up_to": 3,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}
