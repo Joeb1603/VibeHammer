@@ -13,7 +13,15 @@
         {
           "reroll": {
             "roll": "hit",
-            "dice": "ones"
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "IMPERIUM",
+                  "CHAOS"
+                ]
+              }
+            }
           }
         }
       ]
