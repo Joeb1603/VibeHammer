@@ -5,8 +5,9 @@
 # (Actions minutes were metered while the repository was private), so a test file MSVC rejects reached main and was
 # found only by the release.
 #
-# Since 2026-12-24 it runs on every pull request and every push to main that changes anything but documentation, and
-# on demand (Actions tab, or `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=<branch>`).
+# Since 2026-12-24 it runs on every pull request and every push to main that changes anything but documentation (the
+# files under docs/ the tests read count as code: docs/rules/00_index.md, docs/dev/coverage/, docs/wahapedia/), and on
+# demand (Actions tab, or `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=<branch>`).
 # The repository is public, so standard runners are free. A newer push to the same pull request or to main cancels the
 # run it supersedes. CLAUDE.md ("Build and test") says what a thread does when it fails.
 #
@@ -22,11 +23,24 @@
 name: Windows build
 
 on:
+  # Everything but documentation; the files under docs/ the tests read count as code (the last matching pattern wins).
   pull_request:
-    paths-ignore: ['**.md', 'docs/**']
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'docs/rules/00_index.md'
+      - 'docs/dev/coverage/**'
+      - 'docs/wahapedia/**'
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'docs/rules/00_index.md'
+      - 'docs/dev/coverage/**'
+      - 'docs/wahapedia/**'
   workflow_dispatch:
 
 permissions:
