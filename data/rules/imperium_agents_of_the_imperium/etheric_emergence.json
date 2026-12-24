@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5e5e-d6b2-6a1c-aa69",
+    "name": "Etheric Emergence",
+    "hash": "fnv1a64:f652d6c426f773ec"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "set_up": {
+            "deep_strike": true,
+            "more_than_in": 6,
+            "your_movement_phase": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "set_up",
+        "phase": "movement",
+        "player": "self",
+        "how": [
+          "deep_strike"
+        ],
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 9,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}

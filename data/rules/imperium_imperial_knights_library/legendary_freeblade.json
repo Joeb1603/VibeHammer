@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "55fb-9c91-1a4f-3037",
+    "name": "Legendary Freeblade",
+    "hash": "fnv1a64:2cf3f2c03f969fb7"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1
+          }
+        }
+      ]
+    }
+  ]
+}

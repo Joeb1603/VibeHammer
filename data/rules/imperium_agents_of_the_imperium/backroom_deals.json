@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9360-d8b2-cd92-9e7f",
+    "name": "Backroom Deals",
+    "hash": "fnv1a64:703fcad15713d323"
+  },
+  "muster": {
+    "name": "Backroom Deals",
+    "select": [
+      {
+        "units": {
+          "keywords": [
+            "ROGUE TRADER ENTOURAGE"
+          ]
+        },
+        "up_to": 1,
+        "abilities": [
+          "Infiltrators"
+        ],
+        "leads": true
+      }
+    ]
+  }
+}

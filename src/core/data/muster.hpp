@@ -115,6 +115,11 @@ struct MusterPart {
 [[nodiscard]] std::optional<int> roster_transport_spaces(const Catalogue& c, const RuleRecords* records,
                                                          const ArmyUnit& unit, const Datasheet& sheet,
                                                          const std::string& model_type);
+// M180 (D-197; D-189, TP2): the list's unit `unit` (its datasheet `sheet`) has a record's "embark_as_bodyguard" (Authority
+// of the Inquisition), read from its datasheet's abilities and the army rules it lists, as roster_transport_spaces: while
+// leading a unit it is eligible to embark within any TRANSPORT its bodyguard unit can.
+[[nodiscard]] bool roster_embarks_as_bodyguard(const Catalogue& c, const RuleRecords* records, const ArmyUnit& unit,
+                                               const Datasheet& sheet);
 // The list's problems with its selections, rule-cited "25.04 (D-174): ": a unit is selected only by a rule of the
 // roster's detachments whose selection its datasheet matches, and each selection takes at most its number for the
 // battle size (units, or models with "models").

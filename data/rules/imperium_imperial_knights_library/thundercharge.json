@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "10d8-d702-f556-5d3c",
+    "name": "Thundercharge",
+    "hash": "fnv1a64:bc27e18e45509feb"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "models": {
+        "armed": {
+          "weapons": [
+            "Thundershock spear",
+            "Bellatus reaper chainsword"
+          ],
+          "at_least": 2
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 2,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4469-7239-717e-9abd",
+    "name": "Loyal Henchmen",
+    "hash": "fnv1a64:8898418dc9f67bde"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "while": {
+        "any_of": [
+          {
+            "models": {
+              "contains": [
+                "Inquisitor"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Inquisitor Coteaz"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Inquisitor Draxus"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Inquisitor Greyfax"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Inquisitor Kroyle"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

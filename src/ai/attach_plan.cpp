@@ -42,7 +42,9 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
         for (const std::size_t b : candidates) {
             core::ArmyList trial = out;
             trial.units[i].attached_to = b;
-            if (core::army_problems(trial, faction, resolve).empty()) {
+            // M180 (D-197, own decision): never by Authority of the Inquisition alone (a leader embarked where only
+            // its bodyguard is eligible): the datasheets' transport check too, so the list loads with army rules off.
+            if (core::army_problems(trial, faction, resolve).empty() && core::transport_problems(trial, resolve).empty()) {
                 out = std::move(trial);
                 break;
             }

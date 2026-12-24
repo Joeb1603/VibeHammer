@@ -301,8 +301,8 @@ TEST(D167_Reader, MalformedFormsAreRefusedWithTheirReason) {
                      {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}}}}})}}),
          "\"regardless\" names its stratagems"},
         {one_effect({{"when", {{"on", "stratagem_targets"}}}, {"who", "unit"}, {"decision", "optional"},
-                     {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}, {"stratagems", {"CommandReroll"}}}}}})}}),
-         "\"regardless\" for CommandReroll waits for a rule that needs it"},
+                     {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}, {"stratagems", {"InsaneBravery"}}}}}})}}),
+         "\"regardless\" for InsaneBravery waits for a rule that needs it"},  // M180 (D-197): Command Re-roll's is in
         {one_effect({{"when", {{"on", "stratagem_targets"}}}, {"who", "unit"}, {"decision", "optional"},
                      {"do", Json::array({{{"cp", {{"free", true}, {"regardless", true}, {"stratagems", {"Explosives"}}}}}})}}),
          "\"regardless\" for Explosives waits"},

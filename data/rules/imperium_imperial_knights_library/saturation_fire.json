@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "10d8-d702-f556-5d3c",
+    "name": "Saturation Fire",
+    "hash": "fnv1a64:a5fb7c775209f08a"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "objective": "any"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

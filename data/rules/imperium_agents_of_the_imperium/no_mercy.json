@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6e0e-b9a2-f53d-ad0e",
+    "name": "No Mercy",
+    "hash": "fnv1a64:482364cc7aad49d3"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

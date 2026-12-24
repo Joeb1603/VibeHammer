@@ -1,0 +1,66 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "10d8-d702-f556-5d3c",
+    "name": "Ram Jets",
+    "hash": "fnv1a64:9261f38ab884315c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "moves": [
+          "normal",
+          "advance"
+        ]
+      },
+      "who": "this_model",
+      "for": "phase",
+      "do": [
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 2,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "M",
+                      "add": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 3,
+                "to": 4,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "M",
+                      "add": 2
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 5,
+                "to": 6,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "M",
+                      "add": 3
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

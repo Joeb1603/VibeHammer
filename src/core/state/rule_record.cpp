@@ -1832,7 +1832,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
                          std::string(kWarlordListed) + "\", \"" + std::string(kArmyRuleCopy) + "\", M168: \"" +
                          std::string(kDetachmentListed) + "\", M168b: \"" + std::string(kFortification) + "\", \"" +
                          std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\", M178: \"" +
-                         std::string(kTransportListed) + "\")");
+                         std::string(kTransportListed) + "\", M180: \"" + std::string(kLimitListed) + "\")");
         }
         return RecordHandWritten{name};
     }
@@ -4434,10 +4434,12 @@ void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, co
     }
     if (e.cost_regardless) {
         for (const Stratagem s : e.cost_stratagems) {
-            if (s == Stratagem::CommandReroll || s == Stratagem::InsaneBravery || s == Stratagem::Explosives) {
+            // M180 (D-197): Command Re-roll's too (Cherub: "even if you have already targeted a different unit with
+            // that Stratagem this phase").
+            if (s == Stratagem::InsaneBravery || s == Stratagem::Explosives) {
                 fail(where, "D-167 (own decision): \"regardless\" for " + std::string(stratagem_key(s)) +
-                                " waits for a rule that needs it (Fire Overwatch, Heroic Intervention and the "
-                                "other reactions' once per phase only)");
+                                " waits for a rule that needs it (Command Re-roll, Fire Overwatch, Heroic Intervention "
+                                "and the other reactions' once per phase only)");
             }
         }
     }
@@ -5749,8 +5751,11 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             j.contains("any_army_faction")) {
             fail(where, "D-173: a rule not in play has no effects (\"not_in_play\" alone)");
         }
-        if (r.key.kind != RuleKind::ArmyRule && r.key.kind != RuleKind::DatasheetAbility) {
-            fail(where, "D-173: a rule not in play is a datasheet's (an army rule or a datasheet ability)");
+        // M180 (D-197): or a wargear entry's (Canis Rex's copy of Code Chivalric).
+        if (r.key.kind != RuleKind::ArmyRule && r.key.kind != RuleKind::DatasheetAbility &&
+            r.key.kind != RuleKind::WargearAbility) {
+            fail(where, "D-173: a rule not in play is a datasheet's (an army rule or a datasheet ability; M180, D-197: "
+                        "or a wargear ability)");
         }
         return r;
     }

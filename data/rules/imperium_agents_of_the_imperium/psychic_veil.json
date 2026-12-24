@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f3a6-de9-584e-c394",
+    "name": "Psychic Veil (Psychic)",
+    "hash": "fnv1a64:af35454c34f6f857"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "psychic": true
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 2,
+                "to": 6,
+                "do": [
+                  {
+                    "targetable_within": {
+                      "in": 18
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

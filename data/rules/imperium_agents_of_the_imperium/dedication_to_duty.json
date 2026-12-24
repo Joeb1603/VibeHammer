@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6db9-cede-3810-f1f0",
+    "name": "Dedication to Duty",
+    "hash": "fnv1a64:53949d5188a3a1d1"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "melee": true
+          }
+        }
+      ]
+    }
+  ]
+}

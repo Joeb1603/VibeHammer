@@ -1354,7 +1354,19 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      a faction with an `"at_most"` record, so the identity sets stand. No random roster draws an Emperor's Champion
      yet (its datasheet has no list building), so the change waits for that data and has no test of its own.
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
-    `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
+    `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2). Done:
+    D-197.
+    - Rules: 01.05, 01.06-01.07, 09.05-09.07, 12.07, 13.08, 14.02-14.03, 15.01-15.02, 15.01.01, 18 (transports), 19.01,
+      20, 22.01, 22.03, 24 (core abilities), 25.04, app 05.04.05, app 24.39, D-149-D-154, D-164-D-175, D-180, D-187,
+      D-189, D-191-D-196; the texts of the survey's 80 M180 rows: the Agents of the Imperium and Imperial Knights
+      library datasheets the twelve Space Marines catalogues offer.
+    - Acceptance: every M180 row applied by its record but the ones that wait, each with its reason in D-197
+      (`D197_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D197_*`, the
+      `AR_` tests of Cherub, Code Chivalric, Inquisitorial Henchmen and Authority of the Inquisition); every record
+      worded by the client (`M169_Cards`); `army_problems` lets a leader with Authority of the Inquisition embark where
+      its bodyguard can; the coverage reports regenerated; the identity sets against the pre-M180 binary on `main`, the
+      army-rules set re-recorded where play changes by design; the full `ctest`.
+    - Results: RESULTS_PENDING
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
     "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
     and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).

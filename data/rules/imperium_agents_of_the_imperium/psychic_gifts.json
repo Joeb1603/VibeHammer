@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "3e57-b15c-5580-1de1",
+    "entry": "Psychic gifts",
+    "name": "Psychic gifts",
+    "hash": "fnv1a64:5be6cc2c9b017683"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "keyword": "PSYKER"
+          }
+        }
+      ]
+    }
+  ]
+}
