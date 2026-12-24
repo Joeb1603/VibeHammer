@@ -72,10 +72,12 @@ How to play
      - Watch bot vs bot: the bot plays both sides. In any game with a bot, the sidebar has
        "Pause the bots" (key P); the bar above the board has Step (one action, or the bot's
        next dice roll) and the bot speed (keys N, + and -).
-     - Custom battle...: build an army for each side (Chaos Space Marines against Tyranids, at
-       Incursion (1000 points) or Strike Force (2000 points), with the datasheets' points, unit
-       sizes, wargear options and limits), then play hotseat, against the bot or bot vs bot on the
-       44" x 60" battlefield. The Mission row picks the objective mission, points destroyed, or
+     - Custom battle...: build an army for each side (any faction, at Incursion (1000 points)
+       or Strike Force (2000 points), with its detachments, Warlord, enhancements, the datasheets'
+       points, unit sizes, wargear options and limits), or Import... a roster exported by New
+       Recruit or BattleScribe, then play hotseat, against the bot or bot vs bot on the
+       44" x 60" battlefield. With "Army rules" ticked the armies' own rules are played (Chaos
+       Space Marines, Tyranids and the Space Marines' shared detachments so far). The Mission row picks the objective mission, points destroyed, or
        the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
        "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
        model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
