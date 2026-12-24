@@ -316,9 +316,10 @@ TEST(D164_Reader, EveryStatePartParses) {
 }
 
 TEST(D164_Reader, MalformedConditionsAreRefusedWithTheirReason) {
-    const auto passive = [](Json do_, Json extra = Json::object()) {
+    // The default is null, not Json::object(): MSVC refuses a qualified name in a lambda's default argument (C2653).
+    const auto passive = [](Json do_, Json extra = nullptr) {
         Json e = {{"who", "unit"}, {"do", std::move(do_)}};
-        e.update(extra);
+        if (extra.is_object()) e.update(extra);
         return one_effect(e);
     };
     const Json ld = Json::array({{{"modify", {{"value", "Ld"}, {"improve", 1}}}}});
