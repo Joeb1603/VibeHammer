@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -24,4 +25,24 @@ TEST(M53_Scenarios, ScenarioInfoGivesTheStrikeNameAndSides) {
     EXPECT_EQ(info.name, "Strike - 3 Intercessor Squads vs 4 Termagant units (44x60)");
     EXPECT_EQ(info.sides[0], "Space Marines");
     EXPECT_EQ(info.sides[1], "Tyranids");
+}
+
+// The user's ask of 2026-12-24: the old test boards stay in data/scenarios (the tests, the arena and the replays start
+// from them) but leave the start screen's list.
+TEST(M53_Scenarios, TheStartScreenListLeavesOutTheOldTestBoards) {
+    const std::vector<std::string> all = list_scenarios(repo_root());
+    const std::vector<std::string> shown = list_start_scenarios(repo_root());
+    const char* kHidden[] = {"data/scenarios/v1_skirmish.json", "data/scenarios/strike_44x60.json",
+                             "data/scenarios/rosters_44x60.json", "data/scenarios/bot_termagants_first.json",
+                             "data/scenarios/bot_20_termagants.json"};
+    for (const char* hidden : kHidden) {
+        EXPECT_NE(std::find(all.begin(), all.end(), hidden), all.end()) << hidden;
+        EXPECT_EQ(std::find(shown.begin(), shown.end(), hidden), shown.end()) << hidden;
+        EXPECT_TRUE(hidden_scenario(hidden)) << hidden;
+    }
+    EXPECT_NE(std::find(shown.begin(), shown.end(), kTerrainScenario), shown.end());
+    EXPECT_NE(std::find(shown.begin(), shown.end(), kObjectiveScenario), shown.end());
+    EXPECT_FALSE(hidden_scenario(kTerrainScenario));
+    EXPECT_EQ(shown.size() + std::size(kHidden), all.size());
+    EXPECT_TRUE(std::is_sorted(shown.begin(), shown.end()));
 }
