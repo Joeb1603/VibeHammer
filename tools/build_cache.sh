@@ -48,18 +48,29 @@ case "${1:-}" in
         command -v ccache >/dev/null 2>&1 || { echo "build_cache: ccache is not installed" >&2; exit 1; }
         dir="$(cache_dir)"
         [[ -d "$dir" ]] || { echo "build_cache: no cache at $dir" >&2; exit 1; }
+        # The maximum is set here too: a container whose ccache came from its setup script (no 'restore') has ccache's
+        # default maximum, and the cleanup would trim the cache to it before packing.
+        ccache --max-size "$max_size" >/dev/null
         ccache --cleanup >/dev/null   # trim to max_size before packing
         mkdir -p "$shared"
         start=$SECONDS
         name="save-$(date -u +%Y%m%dT%H%M%SZ)-$$"
         mkdir "$shared/$name"
-        # A new folder, named in "latest" only once it is whole: a restore running meanwhile reads the previous save.
+        # A new folder, named in "latest" only once it is whole (its file "complete"): a restore running meanwhile reads
+        # the previous save, which this save keeps.
         tar -cf - -C "$dir" --exclude='./tmp' --exclude='*.lock' . | split -b "$part_size" -d -a 3 - "$shared/$name/ccache.tar."
+        touch "$shared/$name/complete"
+        previous=""
+        [[ -f "$shared/latest" ]] && previous="$(cat "$shared/latest")"
         echo "$name" > "$shared/latest.tmp"
         mv -f "$shared/latest.tmp" "$shared/latest"
-        # Older saves go, except the one just written (another container's save may finish later: the last one wins).
+        # Older complete saves go, except this one and the previous one (a restore may be reading it). A folder without
+        # "complete" is another container's save in progress: it stays, unless it is over six hours old (its save died).
         for old in "$shared"/save-*; do
-            [[ "$old" == "$shared/$name" ]] || rm -rf "$old"
+            [[ "$old" == "$shared/$name" || ( -n "$previous" && "$old" == "$shared/$previous" ) ]] && continue
+            if [[ -f "$old/complete" ]] || [[ -n "$(find "$old" -maxdepth 0 -mmin +360)" ]]; then
+                rm -rf "$old"
+            fi
         done
         echo "build_cache: saved $(du -sh "$shared/$name" | cut -f1) to $shared/$name in $((SECONDS - start)) s"
         ;;
