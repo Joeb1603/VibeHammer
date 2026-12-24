@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "93f5-604f-2378-4afe",
+    "hash": "fnv1a64:cd35a792a6ba4f45"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "ability": "Torrent"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

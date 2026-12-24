@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010630004",
+    "hash": "fnv1a64:dcafd6730a1a15a6"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_move",
+      "declares_charge"
+    ],
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "MOUNTED"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "MOUNTED"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "keyword": "MOBILE"
+          }
+        }
+      ]
+    }
+  ]
+}

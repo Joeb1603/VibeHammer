@@ -1,0 +1,93 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "ab94-6f80-af0b-a719",
+    "hash": "fnv1a64:4be66b415c4969ed"
+  },
+  "muster": {
+    "name": "Mission Tactics",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "BLOOD ANGELS",
+          "DARK ANGELS",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "SPACE WOLVES",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      },
+      {
+        "keywords": [
+          "AGENTS OF THE IMPERIUM",
+          "DEATHWATCH"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ],
+        "doctrine": "devastator"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ],
+        "doctrine": "tactical"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "KILL TEAM"
+        ],
+        "doctrine": "assault"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Precision",
+            "attacks": {
+              "target": {
+                "within_in": 9
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

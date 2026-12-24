@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "7546-3996-6dcc-4248",
+    "hash": "fnv1a64:cc054d9226461b44"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

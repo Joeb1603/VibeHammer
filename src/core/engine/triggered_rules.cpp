@@ -667,6 +667,12 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
         for (const UnitId id : units) {
             Unit* u = find_any_unit(state, id);
             if (u == nullptr) continue;
+            // M177 (D-193, F3): under a "while" of keywords alone, a unit that has them ("If your unit has KILL TEAM,
+            // your unit has Deep Strike"): read for the unit, as write_grants reads a passive one, so a leader without
+            // the keyword is not left out of its unit's grant.
+            if (e.while_unit && static_filter(*e.while_unit) && !record_unit_matches(state, *e.while_unit, r.side, *u)) {
+                continue;
+            }
             for (Model& m : u->models) {
                 if (!for_selected && !r.models.empty() && !contains(r.models, m.id)) continue;
                 if (e.models && !record_model_matches(*e.models, *u, m)) continue;  // M158 (D-164, W3)
@@ -1507,7 +1513,11 @@ std::vector<UnitId> window_lost_models(const GameState& state, const Trigger& t)
 // play whose has_shot TARGET reads them ("targeted").
 std::vector<UnitId> window_targets(const GameState& state, const Trigger& t) {
     if (t.kind != RecordTrigger::HasShot ||
-        !stratagem_reads(state, [](const RecordStratagem& s) { return s.target.targeted && std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::HasShot) != s.when.on.end(); })) {
+        !stratagem_reads(state, [](const RecordStratagem& s) {
+            // M177 (D-193, the review): or a unit embarked within a TRANSPORT the attacks targeted (Burning Vengeance).
+            return (s.target.targeted || s.target.embarked_in_targeted) &&
+                   std::find(s.when.on.begin(), s.when.on.end(), RecordTrigger::HasShot) != s.when.on.end();
+        })) {
         return {};
     }
     std::vector<UnitId> out = t.targets;

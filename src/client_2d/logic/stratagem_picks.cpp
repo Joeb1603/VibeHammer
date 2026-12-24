@@ -110,6 +110,7 @@ std::string state_words(const Json& f) {
                                      : x == "normal_move"         ? "made a Normal move"
                                      : x == "remained_stationary" ? "Remained Stationary"
                                      : x == "destroyed_model"     ? "destroyed an enemy model"
+                                     : x == "eligible_to_fight"   ? "was eligible to fight"  // M177 (D-193)
                                                           : x;
             parts.push_back(what + (std::string(key) == "this_turn" ? " this turn" : " this phase"));
         }
@@ -1371,6 +1372,10 @@ std::optional<std::string> rule_block_words(const Json& b) {
                 }
                 which += " Stratagem";
             }
+            if (c.contains("wahapedia")) {  // M177 (D-193, F2): a faction stratagem by its record
+                which = c.contains("stratagems") ? which + " or a named Stratagem of your faction"
+                                                 : "a named Stratagem of your faction";
+            }
             std::string s;
             if (c.value("free", false)) {
                 s = "you can use " + which + " for 0 CP";
@@ -1386,6 +1391,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
                 s += ", and that use does not prevent any uses of that Stratagem on other units this phase";
             }
             if (c.value("opponent", false)) s = "when your opponent targets a unit with a Stratagem: " + s;
+            if (c.value("any_target", false)) s += ", whichever unit it targets";  // M177 (D-193, F2)
             if (c.contains("marker")) {  // M174 (D-187, TK1): its unit's token
                 const Json& m = c.at("marker");
                 s = "if this unit's " + m.at("name").get<std::string>() + " is on the battlefield, " + s +
@@ -1930,8 +1936,11 @@ std::string rule_when_words(const Json& record, const Json& e) {
         const std::string range = range_words(a.value("range", Json("?")), record.value("values", Json()));
         // M162 (D-168): a detachment rule's aura is the army's (from every unit of its side).
         const bool army = record.contains("source") && record.at("source").value("kind", std::string()) == "detachment_rule";
+        // M177 (D-193): "from": "unit": every model of the unit the rule's models are in.
+        const bool whole = a.contains("from") && a.at("from").is_string();
         const std::string from = army ? (a.contains("from") ? a_unit(unit_words(a.at("from"), "model")) : std::string("a model")) +
                                             " from your army"
+                                      : whole               ? std::string("its unit")
                                       : a.contains("from") ? unit_words(a.at("from"), "model") + " of its unit"
                                                            : std::string("its models");
         return "Aura (22.01): " + unit_words(a.value("units", Json::object()), "units") + " within " + range + "\" of " +

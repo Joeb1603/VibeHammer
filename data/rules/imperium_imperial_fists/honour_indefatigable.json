@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "b75f-9c58-3606-bde2",
+    "hash": "fnv1a64:bb97667f58999bf9"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2,
+            "wounds": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010369002",
+    "hash": "fnv1a64:df8a4b5288f77fce"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "charge",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES"
+      ],
+      "equipped_with": [
+        "torrent",
+        "melta"
+      ]
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

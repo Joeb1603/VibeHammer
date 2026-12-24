@@ -1258,13 +1258,44 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      have no detachment, so no run plays a chapter's detachment; nothing to re-record. The identity sets were run again on the final engine, identical. The full `ctest` (Release, GCC 13): 4,601 of 4,601 (106
      disabled regeneration and seed-search tests not run).
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
-   Salamanders, White Scars, Deathwatch.
+   Salamanders, White Scars, Deathwatch. Done: D-193.
+   - Rules: 12.02 (eligible to fight), 13 (terrain areas), 14.02, 15.01.01 (cost changes), 18 (transports), 20.02,
+     24.09 (Deep Strike), D-167, D-174, D-180, D-187, D-189, D-191, D-192; the texts of the survey's 66 M177 rows and
+     Thief of Secrets (D-191): the seven detachments' rules, enhancements and stratagems.
+   - Acceptance: every M177 row applied by its record but the ones that wait, each with its reason in D-193
+     (`D193_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D193_*`); every
+     record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
+     pre-M177 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
+   - Results: 66 records (6 in `data/rules/imperium_deathwatch/`, 10 in `imperium_imperial_fists/`, 10 in
+     `imperium_iron_hands/`, 11 in `imperium_raven_guard/`, 11 in `imperium_salamanders/`, 7 in
+     `imperium_ultramarines/`, 11 in `imperium_white_scars/`: the seven detachments' rules, enhancements and stratagems
+     with Thief of Secrets), each tested as `AR_<Rule>` (67 tests), with the forms F1-F4 (D-193 section 2) on six
+     test-only records (`tests/data/rules/d193_*.json`) and the catalogues' own (9 `D193_*` tests). Adept of the
+     Omnissiah waits for M181 (a rule heard when another friendly unit is targeted). `D148_Reader` counts 884 records.
+     The code review's fixes: a static "while" grant read for the unit (an attached leader without KILL TEAM), eligible
+     to fight read in the Fight phase only. After M176's reviews, a fresh reviewer read the records against their texts
+     (D-193 section 4): Burning Vengeance was never offered (its embarked TARGET read the deferred shooting, gone at
+     has_shot: now the window's targets), Medusa's Wrath re-rolled one die of every roll (now once per phase per
+     re-roll, the choice kept), Coronal Susurrant measured from the bearer alone (F4, `"from": "unit"`), six WHENs
+     lacked the Shooting phase's player (39 earlier records have the same: noted for M181), Master of the Machine War
+     is a selection (D-180); the thin tests now play what they name. The final diff's self-review: Burning Vengeance's
+     window records its targets, Medusa's Wrath's limit is per unit, a `"from": "unit"` aura needs its bearer.
+     The Claude review (Codex out of usage), round 1: Forged in Fire and Kraken Rounds at the Shoot step, Target Augury
+     Web from the bearer's unit, two unused shapes tightened (D-193 section 4). The coverage reports regenerated: 10,671 rules,
+     733 by the engine, 3,043 by records, 6,648 not applied, 195 not in play. The identity sets against main before
+     the formations change (f2e41877): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the
+     seven with army rules on, all identical (no stock list or random army plays a chapter's detachment); nothing to
+     re-record. After main's formations change (D-194) was merged in, a spot check against that main (stock A with army
+     rules, random armies and the matrix, 10 games each) was identical too. The full `ctest` (Release, GCC 13): 4,688
+     of 4,688 (106 disabled regeneration and seed-search tests not run).
 8. **M178: the shared datasheet abilities and army rules** (high).
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
-11. **M181: the long tail** (xhigh), split as M168 was if it runs long.
+11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
+    "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
+    and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).
