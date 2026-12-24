@@ -139,6 +139,11 @@ Json outriders(float x = 40.0f) {
 Json kill_team(float x = 20.0f) {
     return sm("deathwatch_veterans", {{"Veteran w/ boltgun and power weapon", 5, {"Boltgun", "Power weapon"}}}, x);
 }
+Json infernus(float x = 20.0f) {
+    return sm("infernus_squad", {{"Infernus Sergeant", 1, {"Pyreblaster", "Bolt pistol", "Ceramite Fists"}},
+                                 {"Infernus Marines", 4, {"Pyreblaster", "Ceramite Fists"}}},
+              x);
+}
 Json termagants(float x = 20.0f) {
     return unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, x);
 }
@@ -456,9 +461,21 @@ TEST(AR_TheTomeOfEctoclades, OnceABattleEveryDoctrineIsActiveForTheUnit) {
 TEST(AR_KrakenRoundsBlackSpear, AKillTeamsRangedAttacksHavePlusSixRAndPlusOneS) {
     GameState gs = at(chapter_battle(kDW, "Black Spear Task Force", {kill_team()}, {carnifex(30)}), Stage::Shoot, Side::A);
     const UnitId k = id_of(gs, Side::A, "Veteran w/ boltgun and power weapon");
-    EXPECT_EQ(use_problem(gs, Side::A, "KRAKEN ROUNDS", moment(WindowTiming::AfterSelectedToShoot, k), k), "");
+    // The review (D-193): used at the Shoot step, before the unit is selected to shoot (D-169's Point Blank
+    // Destruction), so the +6" reaches target selection (D-189's range, read by 10.03).
+    StratagemMoment step;
+    step.shoot_step = true;
+    EXPECT_EQ(use_problem(gs, Side::A, "KRAKEN ROUNDS", step, k), "");
+    EXPECT_NE(use_problem(gs, Side::A, "KRAKEN ROUNDS", moment(WindowTiming::AfterSelectedToShoot, k), k), "");
+    const Unit& before = *gs.find_unit(k);
+    const Model& vet = before.models.front();
+    const float bolt = record_weapon_range_mm(gs, before, vet, weapon_of(vet, "Boltgun"))
+                           .value_or(weapon_of(vet, "Boltgun").range_mm.value_or(0.0f));
     EXPECT_FALSE(use(gs, "KRAKEN ROUNDS", {k}));  // no steps queued: its blocks hold from now
     const Unit& u = *gs.find_unit(k);
+    const std::optional<float> after = record_weapon_range_mm(gs, u, u.models.front(), weapon_of(u.models.front(), "Boltgun"));
+    ASSERT_TRUE(after.has_value());
+    EXPECT_NEAR(*after - bolt, in(6.0f), 0.01f);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Strength, "KRAKEN ROUNDS", WeaponKind::Ranged), 1);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Range, "KRAKEN ROUNDS", WeaponKind::Ranged), 6);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Strength, "KRAKEN ROUNDS", WeaponKind::Melee), 0);
@@ -885,6 +902,29 @@ TEST(AR_ForgedInFire, AnEngagedUnitsTorrentWeaponsHaveCloseQuartersAndPlusOneA) 
     const Json d = record_json("salamanders/forged_in_fire").at("effects").at(0).at("do");
     EXPECT_EQ(d.at(0).at("remove").at("weapon_ability"), "Blast");
     EXPECT_EQ(d.at(1).at("grant").at("weapon_ability"), "Close-Quarters");
+    // The review (D-193): used at the Shoot step, before the unit is selected to shoot, so 10.06's close-quarters check
+    // of the selected weapons sees [CLOSE-QUARTERS] and no [BLAST] (an engaged unit with only Torrent weapons could
+    // not be selected to shoot otherwise).
+    GameState gs = at(chapter_battle(kSA, "Forgefather's Seekers", {infernus()}), Stage::Shoot, Side::A);
+    Unit& i = unit_with(gs, Side::A, "Infernus Sergeant");
+    Unit& g = unit_with(gs, Side::B, "Termagants");
+    const Position p = i.models.front().position;
+    for (std::size_t n = 0; n < g.models.size(); ++n) {
+        g.models[n].position = Position{p.x + in(1.2f * static_cast<float>(n)), p.y + in(1.6f), 0.0f};
+    }
+    StratagemMoment step;
+    step.shoot_step = true;
+    EXPECT_EQ(use_problem(gs, Side::A, "FORGED IN FIRE", step, i.id), "");
+    EXPECT_NE(use_problem(gs, Side::A, "FORGED IN FIRE", moment(WindowTiming::AfterSelectedToShoot, i.id), i.id), "");
+    const Model& before = i.models.front();
+    EXPECT_FALSE(weapon_abilities(gs, i, before, weapon_of(before, "Pyreblaster")).has<ability::CloseQuarters>());
+    EXPECT_FALSE(use(gs, "FORGED IN FIRE", {i.id}));
+    const Unit& u = unit_with(gs, Side::A, "Infernus Sergeant");
+    const Model& m = u.models.front();
+    const WeaponAbilities w = weapon_abilities(gs, u, m, weapon_of(m, "Pyreblaster"));
+    EXPECT_TRUE(w.has<ability::CloseQuarters>());
+    EXPECT_FALSE(w.has<ability::Blast>());
+    EXPECT_FALSE(weapon_abilities(gs, u, m, weapon_of(m, "Bolt pistol")).has<ability::Blast>());
 }
 
 TEST(AR_ImmolationProtocols, RangedTorrentWeaponsHaveBetterAp) {
@@ -1013,7 +1053,8 @@ struct Battle {
     UnitId gants;
 };
 
-Battle test_battle(const std::vector<std::string>& records) {
+// `unit_records` are attached to the Legionaries (a datasheet ability's).
+Battle test_battle(const std::vector<std::string>& records, const std::vector<std::string>& unit_records = {}) {
     Json scenario = small_battle({legionaries()}, {termagants()});
     scenario["points_limit"] = 2000;
     scenario["first_turn"] = "A";
@@ -1029,6 +1070,7 @@ Battle test_battle(const std::vector<std::string>& records) {
     rules.records.clear();
     scenario["army_rules"] = rules;
     for (const std::string& r : records) add_test_record(scenario, Side::A, r, {});
+    for (const std::string& r : unit_records) add_test_record(scenario, Side::A, r, {"Legionaries"});
     Battle out{build(scenario), {}, {}};
     Unit& t = unit_with(out.gs, Side::B, "Termagants");
     Unit& l = unit_with(out.gs, Side::A, "Aspiring Champion");
@@ -1094,6 +1136,15 @@ TEST(D193_NamedFactionStratagem, TheChangeIsForThatStratagemWhateverItTargets) {
     bad = test_record("d193_tactician").json;
     bad["effects"][0]["do"][0]["cp"]["any_target"] = false;
     EXPECT_NE(record_refusal(bad), "accepted");
+    // The review (D-193): a unit's rule reads the trigger's "units" on its holder too.
+    for (const auto& [record, changed] : std::vector<std::pair<std::string, bool>>{{"d193_tactician_unit", true},
+                                                                                   {"d193_tactician_unit_none", false}}) {
+        SCOPED_TRACE(record);
+        Battle u = test_battle({"d193_strat"}, {record});
+        GameState g = at(u.gs, Stage::Shoot, Side::A);
+        const UnitId l = u.legion;
+        EXPECT_EQ(!stratagem_discounts(g, Side::A, 1, {l}, stratagem_named(g, Side::A, "d193_strat")).empty(), changed);
+    }
 }
 
 // F3: a stratagem's core ability under a "while" of keywords alone, written into the models that have them.
@@ -1114,4 +1165,10 @@ TEST(D193_KeywordGrant, ACoreAbilityIsGrantedOnlyToAUnitWithTheKeywords) {
     Json bad = test_record("d193_kill_team").json;
     bad["effects"][1]["while"] = Json{{"engaged", true}};
     EXPECT_NE(record_refusal(bad), "accepted");
+    // The review (D-193): refused for selected units (the "while" would be read on them, not on the rule's unit).
+    bad = test_record("d193_kill_team").json;
+    bad["effects"][1]["who"] = "selected";
+    bad["effects"][1]["do"] = Json::array({Json{{"select", {{"units", {{"side", "friendly"}}}, {"count", 1}}}},
+                                           Json{{"grant", {{"core_ability", "Deep Strike"}}}}});
+    EXPECT_NE(record_refusal(bad).find("D-193"), std::string::npos) << record_refusal(bad);
 }

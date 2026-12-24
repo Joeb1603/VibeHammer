@@ -107,7 +107,11 @@ bool cost_rule_reaches(const GameState& state, const ArmyRulesState& ar, std::ui
             if (a.record != record || a.side != side) continue;
             if (a.unit) {
                 const Unit* holder = on_field(state, *a.unit);
-                if (holder != nullptr && any_source_in(*holder, a)) return true;
+                // The review (D-193): the trigger's "units" read on the holder too.
+                if (holder != nullptr && any_source_in(*holder, a) &&
+                    (f == nullptr || record_unit_matches(state, *f, side, *holder))) {
+                    return true;
+                }
                 continue;
             }
             for (const Unit& u : state.units) {

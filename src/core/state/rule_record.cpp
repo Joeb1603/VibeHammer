@@ -4577,7 +4577,14 @@ void check_conditional_grants(const RecordEffect& e, bool stratagem, const std::
             // effect begins (Site-to-site Teleportation: "If your unit has KILL TEAM, your unit has Deep Strike until
             // the end of your next Movement phase").
             const bool keywords_only = !e.while_on_battlefield && e.while_unit && static_filter(*e.while_unit);
-            if ((e.trigger || stratagem) && keywords_only) continue;
+            if ((e.trigger || stratagem) && keywords_only) {
+                // The review (D-193): for the rule's own unit (its "while" read on the unit it is written into).
+                if (e.who == RecordWho::Selected) {
+                    fail(where, "D-193: a core ability under a \"while\" of keywords is granted to the rule's own unit, "
+                                "not to selected units");
+                }
+                continue;
+            }
             if ((e.trigger || stratagem) && !fnp) {  // a stratagem's WHEN is its record's, not the effect's trigger
                 fail(where, "D-167 (own decision): a triggered effect's or a stratagem's core ability is granted whole (no "
                             "\"while\"; M168, D-174: but Feel No Pain)");

@@ -1279,7 +1279,9 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      re-roll, the choice kept), Coronal Susurrant measured from the bearer alone (F4, `"from": "unit"`), six WHENs
      lacked the Shooting phase's player (39 earlier records have the same: noted for M181), Master of the Machine War
      is a selection (D-180); the thin tests now play what they name. The final diff's self-review: Burning Vengeance's
-     window records its targets, Medusa's Wrath's limit is per unit, a `"from": "unit"` aura needs its bearer. The coverage reports regenerated: 10,671 rules,
+     window records its targets, Medusa's Wrath's limit is per unit, a `"from": "unit"` aura needs its bearer.
+     The Claude review (Codex out of usage), round 1: Forged in Fire and Kraken Rounds at the Shoot step, Target Augury
+     Web from the bearer's unit, two unused shapes tightened (D-193 section 4). The coverage reports regenerated: 10,671 rules,
      733 by the engine, 3,043 by records, 6,648 not applied, 195 not in play. The identity sets against main before
      the formations change (f2e41877): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the
      seven with army rules on, all identical (no stock list or random army plays a chapter's detachment); nothing to
@@ -1292,7 +1294,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
-    "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player (D-193 section 4).
+    "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
+    and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).
