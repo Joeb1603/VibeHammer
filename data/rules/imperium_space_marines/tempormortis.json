@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8dcb-987c-1ab4-b976",
+    "name": "Tempormortis",
+    "hash": "fnv1a64:a5b6d2ea74151ede"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Fights First"
+          }
+        }
+      ]
+    }
+  ]
+}

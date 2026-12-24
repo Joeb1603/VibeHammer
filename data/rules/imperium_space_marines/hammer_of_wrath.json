@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cdd9-efda-95-e7b2",
+    "name": "Hammer of Wrath",
+    "hash": "fnv1a64:37393858ae96def5"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "per": "model_engaged",
+            "on": 4,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

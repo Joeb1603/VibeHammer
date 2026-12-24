@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2544-5189-7806-30f3",
+    "name": "Spectrus Doctrines",
+    "hash": "fnv1a64:c025ea37b5feea9b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "player": "opponent",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Librarius",
+    "hash": "fnv1a64:c8445adda4b8548d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psychic_limit": true
+        }
+      ]
+    }
+  ]
+}

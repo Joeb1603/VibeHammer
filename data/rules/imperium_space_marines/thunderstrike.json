@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "993a-9cbc-8052-e40",
+    "name": "Thunderstrike",
+    "hash": "fnv1a64:8f8ab765194dcb41"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

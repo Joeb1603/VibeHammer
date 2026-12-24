@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fc7f-8176-c10c-ca8",
+    "name": "Never Shall the Standard Fall",
+    "hash": "fnv1a64:d6eea07738b1c3c9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "objective": "any"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

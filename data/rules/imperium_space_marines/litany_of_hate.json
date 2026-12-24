@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Litany of Hate",
+    "hash": "fnv1a64:f656f821b4a687ef"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lance",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

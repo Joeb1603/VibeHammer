@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e671-cd3a-2b03-3954",
+    "name": "Blessing of the Omnissiah",
+    "hash": "fnv1a64:d05478664e69c4d8"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "units": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected"
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "hit",
+              "wound"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

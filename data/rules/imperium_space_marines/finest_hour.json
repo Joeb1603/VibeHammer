@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Finest Hour",
+    "hash": "fnv1a64:a12e0e564dd77620"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "phase": "fight"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 3,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

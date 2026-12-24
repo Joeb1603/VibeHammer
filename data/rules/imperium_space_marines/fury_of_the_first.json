@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4808-a80b-309a-7933",
+    "name": "Fury of the First",
+    "hash": "fnv1a64:6ff6b2106725a1c3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "target": {
+                "within_in": 9
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c570-c6ba-c9dc-5a44",
+    "name": "Total Obliteration",
+    "hash": "fnv1a64:752c643a7463f153"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "damage",
+            "dice": "one",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

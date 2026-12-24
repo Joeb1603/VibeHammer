@@ -1089,7 +1089,7 @@ RecordConsolidation consolidation_block(const Json& b, const std::string& at) {
 
 // M150 (D-152): D-147 block 8 as eligibility (Eager for Vengeance; Black Crusade's first part).
 RecordEligible eligible_block(const Json& b, const std::string& at) {
-    only_keys(b, {"shoot", "charge", "action"}, at);
+    only_keys(b, {"shoot", "charge", "action", "disembarking"}, at);
     RecordEligible e;
     const auto moves = [&](std::string_view key, bool& advance, bool& fall_back, bool* rapid, bool* action = nullptr) {
         if (!b.contains(key)) return;
@@ -1131,6 +1131,12 @@ RecordEligible eligible_block(const Json& b, const std::string& at) {
                          "\"battle_shocked\", not " + m.dump());
             }
         }
+    }
+    if (b.contains("disembarking")) {  // M178 (D-195, F1): Aerial Assault
+        if (!e.charge_after_rapid_disembark) {
+            fail(at, "D-195: \"disembarking\" goes with a charge's \"rapid_disembark\"");
+        }
+        e.disembarking = unit_filter(b.at("disembarking"), at + " disembarking");
     }
     if (e == RecordEligible{}) fail(at, "D-152: an eligibility block names \"shoot\" or \"charge\" (M174b: \"action\")");
     return e;
@@ -1809,7 +1815,8 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
                          std::string(kCoreDefinition) + "\", \"" + std::string(kRuleListed) + "\", M166: \"" +
                          std::string(kWarlordListed) + "\", \"" + std::string(kArmyRuleCopy) + "\", M168: \"" +
                          std::string(kDetachmentListed) + "\", M168b: \"" + std::string(kFortification) + "\", \"" +
-                         std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\")");
+                         std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\", M178: \"" +
+                         std::string(kTransportListed) + "\")");
         }
         return RecordHandWritten{name};
     }
@@ -3580,9 +3587,17 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             }
         } else if (const auto* m = std::get_if<RecordModify>(&b)) {
             // M158 (D-164): or of the attacks against a selected unit ("each time an attack targets that unit").
-            if (m->value == ModifiedValue::AuraRange || (m->attacks.against && e.who != RecordWho::Selected)) {
+            // M178 (D-195, F2): or against the rule's own unit ("attacks that target this unit have -1 to hit rolls":
+            // Bladeguard, Shrouding), read through the entry as the selected unit's are.
+            if (m->value == ModifiedValue::AuraRange ||
+                (m->attacks.against && e.who != RecordWho::Selected && e.who != RecordWho::Unit)) {
                 fail(where, "D-150 (own decision): a triggered modify is of the subject's own values and attacks");
             }
+        } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b);
+                   ig != nullptr && e.who == RecordWho::Selected && !ig->attacks.against) {
+            // M178 (D-195, F3): the selected unit's attacks ignore modifiers for the effect's lifetime ("That VEHICLE
+            // model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement
+            // phase": Blessing of the Omnissiah), read through the entry by record_attack_effects.
         } else if (std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordIgnoreModifiers>(b) || std::holds_alternative<RecordConsolidation>(b) ||
                    std::holds_alternative<RecordFightOnDeath>(b) ||
                    std::holds_alternative<RecordBattleShockStep>(b) || std::holds_alternative<RecordSetUpPermission>(b) ||
@@ -3600,9 +3615,10 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             if (reroll_face_limit(x->dice) == 0 && !x->optional) {
                 fail(where, "D-150: re-rolling \"any\" or \"one\" of a roll is the roller's decision (its \"decision\")");
             }
-        } else if (std::holds_alternative<RecordSetRoll>(b)) {
-            fail(where, "D-150 (own decision): a triggered effect sets no die (it waits for a rule that needs it)");
         }
+        // M178 (D-195, F6): a triggered effect may set a die ("This unit can change that advance roll to a 6": Veil of
+        // Time), the roller's decision as a stratagem's set is (D-191, roll_rule_optional).
+
     }
     if (e.steps.empty() && e.blocks.empty()) fail(where, "D-150: a triggered effect does something");
     if (e.who == RecordWho::Army && !e.blocks.empty() && std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
@@ -4024,8 +4040,8 @@ void check_effect_keys(const Json& j, bool stratagem, const std::string& where) 
                         "trigger)");
         }
     } else {
-        only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "for", "while", "models", "cumulative",
-                      "replaces", "doctrine", "psychic_level"},
+        only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "limit_as", "for", "while", "models",
+                      "cumulative", "replaces", "doctrine", "psychic_level"},
                   where);
     }
 }
@@ -4266,7 +4282,10 @@ void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, co
     e.cost_free = c.contains("free");
     e.cost_regardless = c.contains("regardless");
     e.cost_opponent = c.contains("opponent");
-    if (e.cost_free == c.contains("stratagem_cost")) {
+    // M178 (D-195, F5): or neither, with "regardless": the use's cost stands, 15.01's once per phase waived for it
+    // ("You can target this unit with the Fire Overwatch stratagem, regardless of any other uses of that stratagem this
+    // phase": Sentinel Protocols).
+    if (e.cost_free == c.contains("stratagem_cost") && !(e.cost_regardless && !e.cost_free)) {
         fail(where, "D-167: a cost change has \"stratagem_cost\": N or \"free\" (0CP)");
     }
     if (c.contains("stratagem_cost")) {
@@ -4651,6 +4670,12 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
             fail(where, "D-170: \"limit_for\": \"army\" goes with a triggered effect's \"limit\"");
         }
         e.limit_army = true;
+    }
+    if (j.contains("limit_as")) {  // M178 (D-195, F4): checked against the effect named once every effect is read
+        if (e.limit == RuleLimit::None || !e.trigger) {
+            fail(where, "D-195: \"limit_as\" goes with a triggered effect's \"limit\"");
+        }
+        e.limit_as = static_cast<std::uint32_t>(positive(j, "limit_as", where) - 1);
     }
     if (j.contains("cumulative")) {
         // Codex on PR 121 (D-170): each use of a battle-long effect of blocks adds to those in force.
@@ -5628,6 +5653,17 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     }
     for (std::size_t i = 0; !muster_only && i < j.at("effects").size(); ++i) {
         r.effects.push_back(effect_of(j.at("effects")[i], r, where + " effect " + std::to_string(i + 1)));
+    }
+    // M178 (D-195, F4): a shared limit names an earlier effect with the same limit and the same unit or army count.
+    for (std::size_t i = 0; i < r.effects.size(); ++i) {
+        const RecordEffect& e = r.effects[i];
+        if (!e.limit_as) continue;
+        const std::size_t shared = *e.limit_as;
+        if (shared >= i || r.effects[shared].limit != e.limit || !r.effects[shared].trigger ||
+            r.effects[shared].limit_army != e.limit_army) {
+            fail(where + " effect " + std::to_string(i + 1),
+                 "D-195: \"limit_as\" names an earlier triggered effect with the same \"limit\"");
+        }
     }
     // M175 (D-191, F5): "fight_next" is a Fight phase stratagem's, for its one target.
     const bool fights_next = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {

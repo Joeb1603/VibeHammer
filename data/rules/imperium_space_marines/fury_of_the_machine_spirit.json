@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1d65-c592-2e16-b045",
+    "name": "Fury of the Machine Spirit",
+    "hash": "fnv1a64:21c23567340bf9cf"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_in": 12
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

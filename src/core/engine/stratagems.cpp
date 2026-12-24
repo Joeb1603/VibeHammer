@@ -641,8 +641,9 @@ bool is_whole_roll(const GameState& state, const StratagemWindow& w) {
 
 // 01.03.01: the use a limited effect of `ref` by `side` counts as.
 RuleUse use_of(const GameState& state, const RuleBlockRef& ref, Side side, const StratagemWindow& w) {
-    return RuleUse{ref.record, ref.effect, side, record_use_unit(state, ref.record, side, unit_of(w)),
-                   record_effect(state, ref).limit};
+    const RecordEffect& e = record_effect(state, ref);  // M178 (D-195, F4): a shared limit counts as that effect's
+    return RuleUse{ref.record, e.limit_as.value_or(ref.effect), side, record_use_unit(state, ref.record, side, unit_of(w)),
+                   e.limit};
 }
 
 bool limit_used(const GameState& state, const RuleUse& use) {

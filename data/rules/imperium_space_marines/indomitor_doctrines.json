@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6cb-912c-c43-210b",
+    "name": "Indomitor Doctrines",
+    "hash": "fnv1a64:f80e6d99953aca64"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "closest": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "charged"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

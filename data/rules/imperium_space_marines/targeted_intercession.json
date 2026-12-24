@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a10b-fbfe-b1fa-6f0c",
+    "name": "Targeted Intercession",
+    "hash": "fnv1a64:c818631f138a0226"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "charged"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cfa5-df26-a886-9975",
+    "name": "Watch Master",
+    "hash": "fnv1a64:b9713201e513ceb9"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

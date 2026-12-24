@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "70dc-ed18-2788-b35a",
+    "name": "Omni-scramblers",
+    "hash": "fnv1a64:398939db10f41a89"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true,
+              "within_in": 18
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2543,13 +2543,16 @@ bool record_eligible_after(const GameState& state, const Unit& unit, bool charge
     return eligible;
 }
 
-bool record_charges_after_rapid_disembark(const GameState& state, const Unit& unit) {
+bool record_charges_after_rapid_disembark(const GameState& state, const Unit& unit, const Unit& disembarking) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return false;
     bool eligible = false;
     for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
         const auto* e = std::get_if<RecordEligible>(&b);
-        eligible = eligible || (e != nullptr && e->charge_after_rapid_disembark);
+        // M178 (D-195, F1): only for the disembarking units of its filter.
+        eligible = eligible || (e != nullptr && e->charge_after_rapid_disembark &&
+                                (!e->disembarking ||
+                                 record_unit_matches(state, *e->disembarking, unit.side, disembarking)));
     });
     return eligible;
 }

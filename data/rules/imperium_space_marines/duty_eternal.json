@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1d94-b3c8-9205-827e",
+    "name": "Duty Eternal",
+    "hash": "fnv1a64:5e18313b7ab65a35"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

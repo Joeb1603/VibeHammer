@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a14e-75ca-ef91-397f",
+    "name": "Transport",
+    "hash": "fnv1a64:802e48efbede3011"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "transport_listed"
+        }
+      ]
+    }
+  ]
+}

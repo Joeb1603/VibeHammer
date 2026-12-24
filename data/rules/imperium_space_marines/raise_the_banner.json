@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Raise the Banner",
+    "hash": "fnv1a64:cb8e192c91eda12f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

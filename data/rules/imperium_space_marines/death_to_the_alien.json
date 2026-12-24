@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Death to the Alien",
+    "hash": "fnv1a64:e5d2b1c286af3e32"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "not_keywords": [
+                  "IMPERIUM",
+                  "CHAOS"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

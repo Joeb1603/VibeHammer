@@ -505,8 +505,8 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     if (d.mode == DisembarkMode::Rapid && records_in_play(state)) {
         const Unit* transport = state.find_unit(d.transport);
         if (transport != nullptr && !transport->turn_flags.set_up_this_turn &&
-            (record_charges_after_rapid_disembark(state, unit) ||
-             record_charges_after_rapid_disembark(state, *transport))) {
+            (record_charges_after_rapid_disembark(state, unit, unit) ||
+             record_charges_after_rapid_disembark(state, *transport, unit))) {
             unit.turn_flags.cannot_charge = false;
         }
     }

@@ -581,7 +581,13 @@ detachments with Thief of Secrets (66 records in `data/rules/imperium_{ultramari
 raven_guard,salamanders,white_scars,deathwatch}/`, each tested as `AR_<Rule>`; Adept of the Omnissiah waits for M181),
 with the forms they needed: a unit that was eligible to fight this phase (`"this_phase": ["eligible_to_fight"]`), a cost
 change of named faction stratagems whatever their target (`"cp"`'s `"wahapedia"` and `"any_target"`) and a stratagem's
-core ability granted under a `"while"` of keywords alone; saves and replays keep format 8. The finished milestones are
+core ability granted under a `"while"` of keywords alone; saves and replays keep format 8. M178 wrote the Space Marines' shared abilities (D-195):
+115 records in `data/rules/imperium_space_marines/` and the Ultramarines' folder (100 datasheet abilities, 16 army rules with Combat Doctrines, 2
+wargear abilities; five rows wait for datasheets that don't load), each tested as `AR_<Rule>`, with the forms they
+needed: a Rapid Disembark's charge for some disembarking units (`"disembarking"`), a triggered modifier against the
+rule's own unit, a selection's Ignore Modifiers, a once-per limit shared by two effects (`"limit_as"`), a cost change
+that only waives once per phase, a triggered roll change and the inert hand-written `"transport_listed"`; saves and
+replays keep format 8. The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1258,6 +1264,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   stratagem to `stratagem_discounts` wherever a faction stratagem's changes are listed), and a triggered or stratagem
   grant of a core ability under a static `"while"` (written only into a unit with the keywords, `write_core_grants`
   in `engine/triggered_rules.cpp`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
+- M178's forms (D-195): `RecordEligible::disembarking` (read by `record_charges_after_rapid_disembark(state, holder,
+  disembarking)`), a triggered `"against"` modifier for `"who": "unit"` and a selection's `RecordIgnoreModifiers`
+  (`check_triggered` in `core/state/rule_record.cpp`), `RecordEffect::limit_as` (the use counts as that
+  effect's: `use_of` in `engine/triggered_rules.cpp` and `engine/stratagems.cpp`), a cost change of `"regardless"`
+  alone, a triggered `RecordSetRoll`, and the inert hand-written `kTransportListed`. A rule's two moments or a choice
+  whose options have different subjects are two effects with one shared limit, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

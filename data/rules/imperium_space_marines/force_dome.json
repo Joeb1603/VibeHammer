@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "78eb-9334-f5c0-6095",
+    "name": "[Psychic Abilities] - Force Dome (Psychic Level 1)",
+    "hash": "fnv1a64:577ce94e39026a1c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    }
+  ]
+}

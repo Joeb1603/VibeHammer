@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9259-f166-15f2-7f79",
+    "name": "Executioner",
+    "hash": "fnv1a64:61424e51cf3779a5"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "none_of": [
+                  {
+                    "strength": "below_half"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8da0-4570-c3c-819f",
+    "name": "Tactical Mainstay",
+    "hash": "fnv1a64:cdcad1db7bcbb921"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "action": [
+              "engaged",
+              "battle_shocked"
+            ],
+            "shoot": [
+              "action"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1257,7 +1257,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
      pre-M177 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
    - Results: RESULTS_PENDING
-8. **M178: the shared datasheet abilities and army rules** (high).
+8. **M178: the shared datasheet abilities and army rules** (high). The Space Marines' datasheet abilities, army rules
+   and wargear abilities the twelve catalogues share. Done: D-195.
+   - Rules: 01.05 (re-rolls and roll changes), 01.07, 09, 13.08-13.09, 14.02-14.03, 15.01.01, 15.08-15.10, 18
+     (transports), 20.02, 22.01, 22.03, 24 (core abilities), D-149, D-150, D-164, D-167, D-170, D-174, D-175, D-180,
+     D-187, D-189, D-191; the texts of the survey's 118 M178 rows: 100 datasheet abilities, 16 army rules (Combat
+     Doctrines among them) and 2 wargear abilities.
+   - Acceptance: every M178 row applied by its record but the ones that wait, each with its reason in D-195
+     (`D195_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D195_*`); every
+     record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
+     pre-M178 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
+   - Results: RESULTS_PENDING
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,

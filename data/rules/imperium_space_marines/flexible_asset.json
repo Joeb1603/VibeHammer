@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1117-cda-7f74-196b",
+    "name": "Flexible Asset",
+    "hash": "fnv1a64:cadf1b6a467fb76d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "action": [
+              "advanced",
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

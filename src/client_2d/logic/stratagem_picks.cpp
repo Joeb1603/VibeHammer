@@ -1660,6 +1660,9 @@ std::string block_words(const Json& b) {
             }
             s += (s.empty() ? "" : "; ") + std::string("it is eligible to ") + what + " in a turn in which it " + moves;
         }
+        if (e.contains("disembarking")) {  // M178 (D-195, F1): Aerial Assault's units disembarking from it
+            s = "each " + unit_words(e.at("disembarking")) + " disembarking from it: " + s;
+        }
         return s;
     }
     if (b.contains("fight_on_death")) {  // M151 (D-153): app 05.04.05
@@ -1707,6 +1710,9 @@ std::string block_words(const Json& b) {
         }
         if (name == "detachment_listed") {  // M168 (D-174): an army rule its detachment's rule of that name applies
             return "applied by the detachment rule of the same name, only in that detachment";
+        }
+        if (name == "transport_listed") {  // M178 (D-195): a capacity its datasheet's transport block already reads
+            return "its transport capacity, as its datasheet gives it (applied by the engine, 18)";
         }
         if (name == "army_rule_copy") {  // M166 (D-172): a wargear ability that is the army rule of its name
             return "its unit has the army rule of the same name (applied with that rule)";
@@ -2036,6 +2042,8 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     std::replace(limit.begin(), limit.end(), '_', ' ');
     // Codex on PR 121 (D-170): a limit shared by the army's units with the rule.
     if (!limit.empty() && e.value("limit_for", std::string()) == "army") limit += " for the army";
+    // M178 (D-195, F4): a limit shared with an earlier effect of the rule.
+    if (!limit.empty() && e.contains("limit_as")) limit += ", shared with its use " + text_of(e.at("limit_as"));
     card.limit = limit;
     card.optional = e.value("decision", std::string()) == "optional";
     return card;

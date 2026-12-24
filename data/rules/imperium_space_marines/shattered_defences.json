@@ -1,0 +1,64 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "993a-9cbc-8052-e40",
+    "name": "Shattered Defences",
+    "hash": "fnv1a64:4e2502c4fc3aeb3c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "any_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "count": 1,
+            "as": "shattered_defences"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "keywords": [
+                  "ADEPTUS ASTARTES"
+                ]
+              },
+              "target": {
+                "selected": "shattered_defences"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

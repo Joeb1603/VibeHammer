@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a3ea-7a0d-fef8-23bf",
+    "name": "Targeter Optics",
+    "hash": "fnv1a64:3250a8e3271f0fb6"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "visible_to": {
+                  "side": "friendly",
+                  "keywords": [
+                    "DESOLATION SQUAD"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

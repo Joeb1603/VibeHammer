@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a7ae-e495-683b-7c90",
+    "name": "Terror Troops (Aura)",
+    "hash": "fnv1a64:566a7aaa54a9ab9f"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "enemy"
+          },
+          "models": {}
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

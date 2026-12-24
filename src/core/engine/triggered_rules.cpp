@@ -247,7 +247,8 @@ bool move_ended_near(const GameState& state, const RecordAttachment& a, const Re
 RuleUse use_of(const GameState& state, const TriggeredRule& r) {
     const RecordEffect& e = effect_of(state, r);
     // Codex on PR 121 (D-170): a limit "for the army" counts every unit's use as one (the army's).
-    return RuleUse{r.record, r.effect, r.side,
+    // M178 (D-195, F4): a limit shared with an earlier effect counts as that effect's use.
+    return RuleUse{r.record, e.limit_as.value_or(r.effect), r.side,
                    r.unit && !e.limit_army ? record_use_unit(state, r.record, r.side, *r.unit) : std::optional<UnitId>{},
                    e.limit};
 }

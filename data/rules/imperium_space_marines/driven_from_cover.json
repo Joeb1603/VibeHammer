@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b007-fc7b-8e4a-b017",
+    "name": "Driven from Cover",
+    "hash": "fnv1a64:b7b029c90e85d0ca"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1,
+            "as": "driven_from_cover"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "keywords": [
+                  "ADEPTUS ASTARTES"
+                ]
+              },
+              "target": {
+                "selected": "driven_from_cover"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

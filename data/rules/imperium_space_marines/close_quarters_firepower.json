@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "129d-2da5-66f3-f4ec",
+    "name": "Close-quarters Firepower",
+    "hash": "fnv1a64:0fb9538939e4051b"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "within_in": 9
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

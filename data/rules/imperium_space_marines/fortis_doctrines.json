@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a077-e1c9-f8f0-d38",
+    "name": "Fortis Doctrines",
+    "hash": "fnv1a64:3778f568656e7c6e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "strength": "below_starting"
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "strength": "at_or_below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Librarian (Psyker Level 1)",
+    "hash": "fnv1a64:38ad0576804523b0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psyker_level": 1
+        }
+      ]
+    }
+  ]
+}

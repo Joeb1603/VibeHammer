@@ -1,0 +1,62 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Teleport Homer",
+    "hash": "fnv1a64:4a7ffc9fc813ff64"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "place_marker": {
+            "name": "Teleport Homer token",
+            "anywhere": true,
+            "own": true,
+            "diameter_mm": 40
+          }
+        }
+      ],
+      "limit": "once_per_battle"
+    },
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "RapidIngress"
+            ],
+            "marker": {
+              "name": "Teleport Homer token",
+              "within_in": 3,
+              "more_than_in": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "marker_removal": {
+            "name": "Teleport Homer token",
+            "within_in": 1
+          }
+        }
+      ]
+    }
+  ]
+}

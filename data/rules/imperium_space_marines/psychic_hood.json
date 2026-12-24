@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Psychic Hood",
+    "hash": "fnv1a64:83bb72c6a56d14bc"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against psychic attacks"
+          }
+        }
+      ]
+    }
+  ]
+}
