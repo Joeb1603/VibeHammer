@@ -1242,7 +1242,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      Inexorable Valour's units are recorded as the Fall Back move starts (before a Desperate Escape test can destroy a
      model). Codex being out of usage, a Claude review in its place (fresh reviewers of the engine code and of the
      records against their texts) found four records wrong and the records' tests thin: Grimnar's Mark's use now leaves
-     the stratagem free for other units that phase (F10, `"uncounted"`), Focused Fury's [LANCE] reaches a led unit's
+     the stratagem free for other units that phase (F10, `"uncounted"`; in play only once the end-of-phase window reopens
+     after Heroic Intervention or Rapid Ingress, as for D-167's `"regardless"`: D-192's known limit), Focused Fury's [LANCE] reaches a led unit's
      bodyguard models, Dread Crusaders is the opponent's Charge phase's only, and Death Begets Vengeance needs an enemy
      destroyer (F9, `"by_enemy"`; its TARGET stand-in's 01.07 left as a reading, D-192 section 3), each with a test in
      play; and three small slips (the F7 card's words, `"once_each"` refused on a choice of objective markers alone, no
