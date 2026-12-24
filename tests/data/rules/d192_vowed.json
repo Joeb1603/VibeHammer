@@ -1,0 +1,87 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d192-test-0003",
+    "hash": "fnv1a64:d192000000000003"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "army",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [],
+            "names": [],
+            "objectives": true,
+            "as": "vowed"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "for": "battle",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              []
+            ],
+            "as": "oath",
+            "names": [
+              "First",
+              "Second"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "objective": {
+                  "chosen": "vowed"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "chosen": {
+          "as": "oath",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

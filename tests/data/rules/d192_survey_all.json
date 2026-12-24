@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d192-test-0004",
+    "hash": "fnv1a64:d192000000000004"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "count": "all"
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

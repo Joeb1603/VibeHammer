@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d192-test-0006",
+    "hash": "fnv1a64:d192000000000006"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true,
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "near": {
+                    "engaged": true,
+                    "units": {
+                      "side": "enemy"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

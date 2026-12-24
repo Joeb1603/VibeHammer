@@ -567,8 +567,15 @@ for every chapter's catalogue by their keys, each tested as `AR_<Rule>`; Tactica
 for M177), with the forms they needed: a rule's Normal move of up to M (`MoveInProgress::rule_normal`), a fight on death
 that stays with its unit (`"with_unit"`), a TARGET that lost models to the attacks (`"lost_models"`), a stratagem's
 roll change, 15.12's EFFECT as a step (`"fight_next"`), an end-of-phase rule made for each unit in a state, and an
-attack's target within N" of the attacking unit; saves and replays keep format 8. The finished milestones are in
-`docs/plan_archive.md`.
+attack's target within N" of the attacking unit; saves and replays keep format 8. M176 wrote the chapters'
+detachments, part 1 (D-192): the Black Templars', Blood Angels', Dark Angels' and Space Wolves' twelve detachments (90
+records in `data/rules/imperium_{black_templars,blood_angels,dark_angels,space_wolves,imperial_fists}/`, each tested as
+`AR_<Rule>`; DEVOUT PUSH and Singular Will wait for M181), the chapters' restriction as D-180's `"cannot_include"`, with
+the forms they needed: a has_shot TARGET the attacks targeted (`StratagemWindow::targets`), an army's choice read for
+every unit, a choice of the objective markers alone, a model set back up with N wounds (`SetBackUpEntry::wounds`), a
+selection of every unit of a filter (`"count": "all"`), a TARGET its falling-back enemy unit was engaged with
+(`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands and a reserves
+stratagem's charge bar; saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1230,6 +1237,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `RecordSetRoll`, the step `RecordFightNext` (`detail::counteroffensive`, shared with 15.12), an end_of_phase rule's
   `"units"` with state parts (made for each unit, as a command_phase rule's), and `RecordAttackFilter::target_within_in`
   (read by `attack_matches`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
+- M176's forms (D-192): a has_shot TARGET's `"targeted"` read from the window's targets (`StratagemWindow::targets`,
+  `StratagemMoment::targets`, `window_targets` in `engine/triggered_rules.cpp`), an army's choice (an entry with no unit)
+  read for every unit by `chosen_holds` / `chosen_objective_holds` (`core/rules/record_effects.cpp`), a choice of the
+  objective markers alone (`"options": []`, no decision without a marker), `RecordSetBackUp::wounds`
+  (`SetBackUpEntry::wounds`), `RecordSelect::all` (`select_rule_units`, no decision), a TARGET's `"fell_back_from"`
+  (`fell_back_from` in `engine/movement.cpp`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
+  death's `"near"` modifier, and a reserves stratagem's `ineligible` with its set-up permissions. A new rule of these
+  shapes is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d192-test-0002",
+    "hash": "fnv1a64:d192000000000002"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "moves": [
+      "fall_back"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "unengaged": true,
+    "fell_back_from": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": "D3+3"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -39,8 +39,14 @@
           "ignore_modifiers": {
             "values": [
               "BS",
-              "WS",
               "hit"
+            ]
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "WS"
             ]
           }
         }

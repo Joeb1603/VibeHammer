@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d192-test-0005",
+    "hash": "fnv1a64:d192000000000005"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2,
+            "wounds": 1
+          }
+        }
+      ]
+    }
+  ]
+}

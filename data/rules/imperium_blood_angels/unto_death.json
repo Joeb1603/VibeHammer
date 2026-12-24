@@ -20,13 +20,15 @@
         {
           "reroll": {
             "roll": "advance",
-            "dice": "one"
+            "dice": "one",
+            "decision": "optional"
           }
         },
         {
           "reroll": {
             "roll": "charge",
-            "dice": "one"
+            "dice": "one",
+            "decision": "optional"
           }
         }
       ]
