@@ -10,12 +10,15 @@
 # The repository is public, so standard runners are free. A newer push to the same pull request or to main cancels the
 # run it supersedes. CLAUDE.md ("Build and test") says what a thread does when it fails.
 #
-# Three jobs run side by side, one per test program, each building with Ninja and MSVC through ccache: the cache is
-# kept between runs with actions/cache (one entry per job, restored from the newest one of the branch or, failing that,
-# of main), so a run after a small change recompiles only the files it touched. The test programs build without
-# their precompiled headers (WH40K_TEST_PCH=OFF): ccache caches no MSVC precompiled header, and the check then also
-# finds a test file missing an include. The Release workflow (release.yml) still builds with the Visual Studio
-# generator, as the zip ships, and runs every test before publishing.
+# One 4-core runner compiling everything takes hours (the core tests alone about two), so the compiling is spread:
+#   compile: six runners side by side each compile a fixed share of the build's object files (a file's share is a hash
+#            of its path, so it stays with the same runner from run to run) through ccache, keep their cache between
+#            runs with actions/cache, and hand it to the test job as an artifact;
+#   test:    one runner merges the six caches, builds every target (each compile a cache hit), links, and runs every test.
+# The build uses Ninja and MSVC (Release, as the zip ships) without the test programs' precompiled headers
+# (WH40K_TEST_PCH=OFF): ccache caches no MSVC precompiled header, and the check then also finds a test file missing an
+# include. The Release workflow (release.yml) still builds with the Visual Studio generator and runs every test before
+# publishing.
 name: Windows build
 
 on:
@@ -36,96 +39,102 @@ concurrency:
 env:
   CCACHE_VERSION: 4.13.1
   CCACHE_SHA256: 1c78a0b816a3174d4b170b96294e016a21fb4a577dfd8361e7322f77f85c6348
+  SHARDS: 6
 
 jobs:
-  # Each job builds only its own targets (and what they link), so ctest lists the other test programs as
-  # <target>_NOT_BUILT: exactly those placeholders are excluded, and the Python tests run once, in the core job
-  # (D145_SwapStates runs wh40k_datasheet_check). Together the three jobs build every target and run every test, as
-  # release.yml's test jobs do. A new test program needs its own row here and in release.yml.
-  build-and-test:
+  compile:
     runs-on: windows-latest
-    timeout-minutes: 300
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: core
-            targets: wh40k_tests wh40k_datasheet_check
-            exclude: '^(wh40k_client_tests|wh40k_ai_tests)_NOT_BUILT$'
-          - name: client
-            targets: wh40k_client_tests wh40k_client_2d
-            exclude: '^(wh40k_tests|wh40k_ai_tests)_NOT_BUILT$|^D105_FetchTool$|^D145_SwapStates$'
-          - name: ai
-            targets: wh40k_ai_tests wh40k_bot_arena
-            exclude: '^(wh40k_tests|wh40k_client_tests)_NOT_BUILT$|^D105_FetchTool$|^D145_SwapStates$'
-    name: ${{ matrix.name }}
+        shard: [0, 1, 2, 3, 4, 5]  # SHARDS of them
+    name: compile (${{ matrix.shard }})
     defaults:
       run:
         shell: pwsh
     env:
-      CCACHE_DIR: ${{ github.workspace }}\.ccache
-      CCACHE_MAXSIZE: 2G
+      CCACHE_DIR: ${{ github.workspace }}\ccache-dir
+      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up MSVC for Ninja
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          if (-not $vs) { throw "No Visual Studio with the x64 C++ tools" }
-          $vars = cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
-          if ($LASTEXITCODE -ne 0) { throw "vcvars64.bat failed" }
-          foreach ($line in $vars) {
-            # Only what vcvars64.bat set or changed (PATH, INCLUDE, LIB, ...), so the later steps' logs stay short.
-            if ($line -match '^([^=]+)=(.*)$' -and [Environment]::GetEnvironmentVariable($Matches[1]) -ne $Matches[2]) {
-              "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-            }
-          }
-          Write-Host "Visual Studio at $vs"
+      - name: Set up MSVC, ccache and the build
+        run: ./.github/windows/setup.ps1
 
-      - name: Install ccache
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $name = "ccache-$env:CCACHE_VERSION-windows-x86_64"
-          Invoke-WebRequest "https://github.com/ccache/ccache/releases/download/v$env:CCACHE_VERSION/$name.zip" -OutFile ccache.zip
-          $hash = (Get-FileHash ccache.zip -Algorithm SHA256).Hash
-          if ($hash -ne $env:CCACHE_SHA256) { throw "ccache.zip's SHA-256 is $hash, not $env:CCACHE_SHA256" }
-          Expand-Archive ccache.zip -DestinationPath "$env:RUNNER_TEMP"
-          "$env:RUNNER_TEMP\$name" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-
-      - name: Restore the compiler cache
+      - name: Restore this share's compiler cache
         uses: actions/cache/restore@v4
         with:
-          path: .ccache
-          key: ccache-windows-${{ matrix.name }}-${{ github.ref }}-${{ github.sha }}
+          path: ccache-dir
+          key: ccache-windows-${{ matrix.shard }}-${{ github.ref }}-${{ github.sha }}
           restore-keys: |
-            ccache-windows-${{ matrix.name }}-${{ github.ref }}-
-            ccache-windows-${{ matrix.name }}-refs/heads/main-
+            ccache-windows-${{ matrix.shard }}-${{ github.ref }}-
+            ccache-windows-${{ matrix.shard }}-refs/heads/main-
 
-      - name: Configure
-        run: |
-          ccache --version | Select-Object -First 1
-          ccache --zero-stats
-          cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DWH40K_TEST_PCH=OFF
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-      # Four compiles at once on the 4-core runner (MSVC's Release compiles of the test files are large).
-      - name: Build (Release)
+      # Every object file of the build, C and C++, the dependencies' included; this runner's share by a hash of its path.
+      - name: Compile this share (Release)
         id: build
         run: |
-          cmake --build build/ci --parallel 4 --target ${{ matrix.targets }}
+          ccache --zero-stats
+          $md5 = [Security.Cryptography.MD5]::Create()
+          $all = @(ninja -C build/ci -t targets all | ForEach-Object { if ($_ -match '^(.+\.obj): (C|CXX)_COMPILER__') { $Matches[1] } })
+          if ($all.Count -eq 0) { throw "ninja listed no object files" }
+          $mine = @($all | Where-Object {
+            [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($_)), 0) % [uint32]$env:SHARDS -eq ${{ matrix.shard }}
+          })
+          Write-Host "Compiling $($mine.Count) of $($all.Count) object files"
+          ninja -C build/ci -j 4 $mine
           $built = $LASTEXITCODE
           ccache --show-stats
           if ($built -ne 0) { exit 1 }
 
-      # Saved even when the build failed, so the next run recompiles only what is left.
-      - name: Save the compiler cache
+      # Saved even when a compile failed, so the next run recompiles only what is left.
+      - name: Save this share's compiler cache
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
         uses: actions/cache/save@v4
         with:
-          path: .ccache
-          key: ccache-windows-${{ matrix.name }}-${{ github.ref }}-${{ github.sha }}
+          path: ccache-dir
+          key: ccache-windows-${{ matrix.shard }}-${{ github.ref }}-${{ github.sha }}
+
+      - name: Hand the cache to the test job
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccache-${{ matrix.shard }}
+          path: ccache-dir
+          retention-days: 1
+          compression-level: 0  # ccache's files are compressed already
+
+  test:
+    needs: compile
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CCACHE_DIR: ${{ github.workspace }}\ccache-dir
+      CCACHE_MAXSIZE: 8G
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC, ccache and the build
+        run: ./.github/windows/setup.ps1
+
+      - name: Merge the shares' caches
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ccache-*
+          path: ccache-dir
+          merge-multiple: true
+
+      # Every compile is a cache hit (a miss compiles here: the result is the same, only slower); then the links.
+      - name: Build everything (Release)
+        run: |
+          ccache --zero-stats
+          cmake --build build/ci --parallel 4
+          $built = $LASTEXITCODE
+          ccache --show-stats
+          if ($built -ne 0) { exit 1 }
 
       - name: Test (Release)
-        run: ctest --test-dir build/ci --output-on-failure --parallel 4 -E '${{ matrix.exclude }}'
+        run: ctest --test-dir build/ci --output-on-failure --parallel 4
