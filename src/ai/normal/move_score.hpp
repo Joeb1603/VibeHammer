@@ -308,6 +308,12 @@ struct MoveWeights {
     double set_build = 1.0;
     double late_cards = 0.5;
     double keep_holders = 1.0;
+    // D-194 (the user's ask of 2026-12-24: ranks look better than a really long line), 0 or more: the move score's shape
+    // term, - ranks x line_share (normal/formation_shape.hpp: 0 for two ranks or deeper facing the closest enemy unit, 1
+    // for one long line) for a unit of five models or more not engaged after its move, so a line wins only where it
+    // scores at least that much better; and above 0 the move's candidates also take two ranks wherever they took a
+    // line abreast (beside a partner, on an objective area beyond the move, in and behind terrain). At 0 as before.
+    double ranks = 0.05;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
@@ -334,6 +340,7 @@ struct MoveScore {
     double cohesion = 0.0;
     double objective = 0.0;  // M87 (D-086): the objective terms (the enemy scoring denied, ours held), under a mission
     double cards = 0.0;      // D-182 (card_positions): the cards' VP for where the unit ends, in shares
+    double shape = 0.0;      // D-194 (ranks): - ranks x line_share, a unit of five models or more not engaged
     double total = 0.0;
     // What the reason says.
     float gap_mm = 0.0f;               // edge to edge, the closest pair after the move
