@@ -350,16 +350,21 @@ TEST(D192_Survey, EveryDetachmentsRulesAreInPlayInABattleOfItsChapter) {
         SCOPED_TRACE(detachment);
         const GameState gs = chapter_battle(id, detachment, {chaplain()});
         ASSERT_TRUE(records_in_play(gs));
+        // Its rule and its stratagems (at least the rule and three): every one a record, but those that wait.
+        int listed = 0;
         int records = 0;
         for (const InventoryRule& r : gs.army_rules->sides[0].rules) {
             if (r.key.kind != RuleKind::DetachmentRule && r.key.kind != RuleKind::Stratagem) continue;
-            if (waits(r.key.name)) {
+            // Master of Wolves (Saga of the Great Wolf) is the survey's M181 row from the start (D-178).
+            if (waits(r.key.name) || r.key.name == "Master of Wolves") {
                 EXPECT_EQ(r.status, RuleStatus::NotApplied);
-            } else if (r.status == RuleStatus::Record) {
-                ++records;
+                continue;
             }
+            ++listed;
+            if (r.status == RuleStatus::Record) ++records;
         }
-        EXPECT_GE(records, 5) << "its rule and its stratagems";
+        EXPECT_GE(listed, 4) << "its rule and its stratagems";
+        EXPECT_EQ(records, listed) << "its rule and its stratagems";
     }
 }
 
@@ -617,6 +622,20 @@ TEST(AR_DeathBegetsVengeance, TheDestroyerIsHatedForTheBattle) {
 
 TEST(AR_NoBarrierToRetribution, DeathCompanyDreadnoughtsGainMobile) {
     EXPECT_EQ(first_block(record_json("blood_angels/no_barrier_to_retribution")).at("grant").at("keyword"), "MOBILE");
+    // "selected to make a normal/advance/charge move": the WHEN's moves are its selected_to_move moment's, so a charge
+    // declaration (which has no move type) is its moment too, and a Fall Back move is not.
+    const Json dread = chapter_unit("imperium_blood_angels/death_company_dreadnought",
+                                    {{"Death Company Dreadnought", 1, {"Twin Icarus ironhail heavy stubber", "Twin Heavy Bolter"}}},
+                                    10.0f);
+    GameState gs = at(chapter_battle(kBA, "Wrath of the Doomed", {dread}), Stage::Charge, Side::A);
+    const UnitId d = id_of(gs, Side::A, "Death Company Dreadnought");
+    EXPECT_EQ(use_problem(gs, Side::A, "NO BARRIER TO RETRIBUTION", moment(WindowTiming::AfterChargeDeclared, d), d), "");
+    gs.flow.stage = Stage::MoveUnits;
+    StratagemMoment m = moment(WindowTiming::AfterSelectedToMove, d);
+    m.move = MoveType::Advance;
+    EXPECT_EQ(use_problem(gs, Side::A, "NO BARRIER TO RETRIBUTION", m, d), "");
+    m.move = MoveType::FallBack;
+    EXPECT_NE(use_problem(gs, Side::A, "NO BARRIER TO RETRIBUTION", m, d), "");
 }
 
 // F1: a has_shot TARGET the attacks targeted.
@@ -942,6 +961,12 @@ TEST(D192_ArmyChoice, TheArmysChoicesHoldForEveryUnitAndAnObjectiveAloneIsChosen
     Mission mission;
     mission.objectives.push_back(wh40k::test::objective_area("Gants", unit_with(b.gs, Side::B, "Termagants").models.front().position, 3.0f));
     b.gs.mission = mission;
+    b.gs.result_rule = ResultRule::Mission;  // a mission block needs the mission's result (D-084) and points (D-076)
+    for (Unit& u : b.gs.units) {
+        u.points = u.side == Side::A ? 80 : 55;
+        u.starting_wounds = 0;
+        for (const Model& m : u.models) u.starting_wounds += m.characteristics.wounds;
+    }
     // The start of battle round 1: the oath, the army's (no unit), its second option.
     drive(b.gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A); });
     EXPECT_EQ(std::get<decision::ChooseRuleOption>(b.gs.pending->kind).options, 2u);
@@ -1031,14 +1056,18 @@ TEST(D192_FellBack, ATargetIsAUnitTheFallingBackEnemyWasEngagedWith) {
     EXPECT_NE(use_problem(gs, Side::A, "d192_fell_back", m, b.legion), "");
     m.left = {b.legion};
     EXPECT_EQ(use_problem(gs, Side::A, "d192_fell_back", m, b.legion), "");
-    // A Fall Back move's end records the units engaged at its start: the Termagants began within 2" of the Legionaries.
+    // A Fall Back move records, as it is started (before any Desperate Escape test), the units its unit is engaged
+    // with: the Termagants begin within 2" of the Legionaries; its end copies them.
     Unit& t = *gs.find_unit(b.gants);
     Unit& l = *gs.find_unit(b.legion);
     row_below(t, l.models.front(), 0.5f);
-    MoveInProgress mv;
-    mv.unit = b.gants;
-    mv.type = MoveType::FallBack;
-    for (const Model& x : t.models) mv.starts.push_back(ModelStart{x.id, x.position, x.facing_deg});
+    ScriptedDice dice{std::vector<int>{}};
+    detail::Events events;
+    detail::begin_move(gs, action::StartMove{b.gants, MoveType::FallBack, FallBackMode::OrderedRetreat, {}}, dice, events);
+    ASSERT_TRUE(gs.flow.move.has_value());
+    EXPECT_EQ(gs.flow.move->left, std::vector<UnitId>{b.legion});
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);
+    const MoveInProgress mv = *gs.flow.move;
     detail::note_move_ended(gs, b.gants, MoveType::FallBack, &mv);
     ASSERT_TRUE(gs.flow.ended_move.has_value());
     EXPECT_EQ(gs.flow.ended_move->left, std::vector<UnitId>{b.legion});

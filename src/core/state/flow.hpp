@@ -304,6 +304,10 @@ struct MoveInProgress {
     // its Movement phase as a rule's Normal move of up to X" (09.05: M is its maximum distance). JSON "rule_normal",
     // omitted when false.
     bool rule_normal = false;
+    // M176 (D-192, F6): a Fall Back move's: the enemy units its unit was engaged with as the move began (03.04, before any
+    // Desperate Escape test), in unit order; recorded only with a stratagem in play whose TARGET reads them
+    // ("fell_back_from"). JSON "left", omitted when empty.
+    std::vector<UnitId> left{};
     // M168b (D-175): a surge move that ends as close as possible to this objective marker instead of the surge target
     // (Synaptic Goading's surge_options): each moved model ends closer to it. JSON omitted when absent.
     std::optional<std::size_t> toward_objective{};
@@ -335,9 +339,8 @@ struct EndedMove {
     // M168b (D-175): the enemy units the move passed over (a FLY model's path across one of their models' bases: Flying
     // Horror, Slashing Dive), in unit order; recorded only with a record that reads them. JSON omitted when empty.
     std::vector<UnitId> moved_over{};
-    // M176 (D-192, F6): a Fall Back move's: the enemy units its unit was engaged with as the move began (03.04, from its
-    // models' starting positions), in unit order; recorded only with a stratagem in play whose TARGET reads them
-    // ("fell_back_from"). JSON omitted when empty.
+    // M176 (D-192, F6): a Fall Back move's: its MoveInProgress::left (the enemy units its unit was engaged with as the
+    // move began), copied as the move ends. JSON omitted when empty.
     std::vector<UnitId> left{};
     friend bool operator==(const EndedMove&, const EndedMove&) = default;
 };

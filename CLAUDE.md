@@ -1242,7 +1242,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   read for every unit by `chosen_holds` / `chosen_objective_holds` (`core/rules/record_effects.cpp`), a choice of the
   objective markers alone (`"options": []`, no decision without a marker), `RecordSetBackUp::wounds`
   (`SetBackUpEntry::wounds`), `RecordSelect::all` (`select_rule_units`, no decision), a TARGET's `"fell_back_from"`
-  (`fell_back_from` in `engine/movement.cpp`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
+  (`fell_back_from` in `engine/movement.cpp`, `MoveInProgress::left`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
   death's `"near"` modifier, and a reserves stratagem's `ineligible` with its set-up permissions. A new rule of these
   shapes is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
