@@ -75,9 +75,11 @@ How to play
      - Custom battle...: build an army for each side (any faction, at Incursion (1000 points)
        or Strike Force (2000 points), with its detachments, Warlord, enhancements, the datasheets'
        points, unit sizes, wargear options and limits), or Import... a roster exported by New
-       Recruit or BattleScribe, then play hotseat, against the bot or bot vs bot on the
-       44" x 60" battlefield. With "Army rules" ticked the armies' own rules are played (Chaos
-       Space Marines, Tyranids and the Space Marines' shared detachments so far). The Mission row picks the objective mission, points destroyed, or
+       Recruit or BattleScribe (.rosz, .ros or New Recruit's JSON: put it in a "rosters" folder
+       next to VibeHammer.exe to pick it from the list, or type its path), then play hotseat,
+       against the bot or bot vs bot on the 44" x 60" battlefield. With "Army rules" ticked the
+       armies' own rules are played (Chaos Space Marines, Tyranids and the Space Marines' shared
+       detachments so far). The Mission row picks the objective mission, points destroyed, or
        the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
        "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
        model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
