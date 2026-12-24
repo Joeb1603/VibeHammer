@@ -22,7 +22,8 @@
             "stratagems": [
               "RapidIngress",
               "HeroicIntervention"
-            ]
+            ],
+            "uncounted": true
           }
         }
       ]

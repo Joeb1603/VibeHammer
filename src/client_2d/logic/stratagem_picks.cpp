@@ -315,7 +315,9 @@ std::string when_words(const Json& when) {
     if (on == "selected_to_shoot") return just + " after " + a_unit(units) + " is selected to shoot";
     if (on == "selected_to_fight") return just + " after " + a_unit(units) + " is selected to fight";
     if (on == "targets_selected") return just + " after " + a_unit(units) + " has selected its targets";
-    if (on == "destroyed") return "Any phase, just after " + units + " is destroyed";
+    if (on == "destroyed") {  // M176 (D-192, F9): "by an enemy unit"
+        return "Any phase, just after " + units + " is destroyed" + (when.value("by_enemy", false) ? " by an enemy unit" : "");
+    }
     if (on == "command_phase") {
         Json command = when;
         command["phase"] = "command";
@@ -1380,6 +1382,9 @@ std::optional<std::string> rule_block_words(const Json& b) {
             if (c.value("regardless", false)) {
                 s += ", even if you have already targeted a different unit with that Stratagem this phase";
             }
+            if (c.value("uncounted", false)) {  // M176 (D-192, F10)
+                s += ", and that use does not prevent any uses of that Stratagem on other units this phase";
+            }
             if (c.value("opponent", false)) s = "when your opponent targets a unit with a Stratagem: " + s;
             if (c.contains("marker")) {  // M174 (D-187, TK1): its unit's token
                 const Json& m = c.at("marker");
@@ -1665,7 +1670,8 @@ std::string block_words(const Json& b) {
             if (m.contains("if") && m.at("if").contains("doctrine")) {  // M175 (D-191, F2)
                 mods += " if the " + m.at("if").at("doctrine").get<std::string>() + " doctrine is active for it";
             } else if (m.contains("if") && m.at("if").contains("near")) {  // M176 (D-192, F7): where it stands
-                mods += " if it is within Engagement Range of " + unit_words(m.at("if").at("near").at("units"));
+                const std::string w = state_words(m.at("if"));  // " that is within ..." (any near part)
+                mods += " if it " + (w.rfind(" that ", 0) == 0 ? w.substr(6) : w);
             } else if (m.contains("if")) {
                 mods += " if it is a " + unit_words(m.at("if"));
             }
