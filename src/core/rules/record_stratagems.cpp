@@ -247,7 +247,16 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     }
     if (o.units) {
         const Unit* u = moment.unit ? find_unit_anywhere(state, *moment.unit) : nullptr;
-        if (u == nullptr || !record_unit_matches(state, *o.units, side, *u)) return when;
+        if (u == nullptr) return when;
+        // M176 (D-192, F11): a destroyed unit has no models left: "a friendly unit within range of an objective is
+        // destroyed" is measured from its last model as it was (D-165: destroyed measured to the last model).
+        if (moment.timing == WindowTiming::AfterDestroyed && is_destroyed(*u) && moment.last_model) {
+            Unit as_it_stood = *u;
+            as_it_stood.models.push_back(*moment.last_model);
+            if (!record_unit_matches(state, *o.units, side, as_it_stood)) return when;
+        } else if (!record_unit_matches(state, *o.units, side, *u)) {
+            return when;
+        }
     }
     // M150 (D-152): "just after an enemy unit ends a Normal, Advance or Fall Back move".
     // M176 (D-192): the moves are a selected_to_move or ends_move moment's; a WHEN that also names declares_charge ("a

@@ -575,7 +575,7 @@ the forms they needed: a has_shot TARGET the attacks targeted (`StratagemWindow:
 every unit, a choice of the objective markers alone, a model set back up with N wounds (`SetBackUpEntry::wounds`), a
 selection of every unit of a filter (`"count": "all"`), a TARGET its falling-back enemy unit was engaged with
 (`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands, a reserves
-stratagem's charge bar, a destroyed WHEN's enemy destroyer (`"by_enemy"`) and a stratagem use not counted against once
+stratagem's charge bar, a destroyed WHEN's enemy destroyer (`"by_enemy"`) and its unit measured from its last model, and a stratagem use not counted against once
 per phase (`"uncounted"`); saves and replays keep format 8. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1245,7 +1245,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`SetBackUpEntry::wounds`), `RecordSelect::all` (`select_rule_units`, no decision), a TARGET's `"fell_back_from"`
   (`fell_back_from` in `engine/movement.cpp`, `MoveInProgress::left`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
   death's `"near"` modifier, a reserves stratagem's `ineligible` with its set-up permissions, a destroyed WHEN's
-  `"by_enemy"` (`RecordOn::by_enemy`, the window's destroyer an enemy unit) and a cost change's `"uncounted"`
+  `"by_enemy"` (`RecordOn::by_enemy`, the window's destroyer an enemy unit), its `"units"` read with the destroyed unit's
+  last model (`StratagemMoment::last_model`, in `faction_when_problem`) and a cost change's `"uncounted"`
   (`RecordEffect::cost_uncounted`: not counted against 15.01's once per phase). A new rule of these
   shapes is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
