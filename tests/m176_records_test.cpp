@@ -32,6 +32,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/record_effects.hpp"
@@ -63,6 +64,7 @@ using wh40k::test::test_record;
 using wh40k::test::tyranids_strike_force;
 using wh40k::test::unit_json;
 using wh40k::test::unit_with;
+using wh40k::test::weapon_of;
 using Json = nlohmann::json;
 
 namespace {
@@ -1179,28 +1181,32 @@ TEST(AR_FocusedFury, ACharacterUnitsModelsAllHaveLanceWithTheSecondOption) {
     gs.flow.stage = Stage::Fight;
     Unit* led = nullptr;
     Unit* alone = nullptr;
+    const auto intercessor = [](const Model& m) { return m.type_name == "Intercessor"; };
     for (Unit& u : gs.units) {
-        if (u.side != Side::A || u.models.empty() || u.models.back().type_name != "Intercessor") continue;
+        if (u.side != Side::A || std::none_of(u.models.begin(), u.models.end(), intercessor)) continue;
         (u.attached.empty() ? alone : led) = &u;
     }
     ASSERT_NE(led, nullptr);
     ASSERT_NE(alone, nullptr);
-    const Unit& gants = unit_with(gs, Side::B, "Termagants");
+    // The led unit's bodyguard model (the leader's models follow the bodyguard's): no CHARACTER keyword of its own.
+    const Model& bodyguard = *std::find_if(led->models.begin(), led->models.end(), intercessor);
+    ASSERT_FALSE(model_has_keyword(*led, bodyguard, "CHARACTER"));
     chose(gs, "FOCUSED FURY", led->id, 1);
     chose(gs, "FOCUSED FURY", alone->id, 1);
-    const Model& bodyguard = led->models.back();
-    const AttackProfile p = attack_profile(gs, bodyguard, "Knives and Fists", gants, kFighting);
-    EXPECT_TRUE(has_attack_ability<ability::LethalHits>(p));
-    EXPECT_TRUE(has_attack_ability<ability::Lance>(p));
-    const AttackProfile q = attack_profile(gs, alone->models.back(), "Knives and Fists", gants, kFighting);
-    EXPECT_TRUE(has_attack_ability<ability::LethalHits>(q));
-    EXPECT_FALSE(has_attack_ability<ability::Lance>(q));
+    // [LANCE] is folded into the wound roll after a charge move (24.21), so the weapon's abilities are read.
+    const auto has = [&gs](const Unit& u, const Model& m, auto tag) {
+        return weapon_abilities(gs, u, m, weapon_of(m, "Knives and Fists")).template has<decltype(tag)>();
+    };
+    EXPECT_TRUE(has(*led, bodyguard, ability::LethalHits{}));
+    EXPECT_TRUE(has(*led, bodyguard, ability::Lance{}));
+    const Model& lone = *std::find_if(alone->models.begin(), alone->models.end(), intercessor);
+    EXPECT_TRUE(has(*alone, lone, ability::LethalHits{}));
+    EXPECT_FALSE(has(*alone, lone, ability::Lance{}));
     // The first option: [LETHAL HITS] alone, led or not.
     gs.rule_effects.clear();
     chose(gs, "FOCUSED FURY", led->id, 0);
-    const AttackProfile r = attack_profile(gs, bodyguard, "Knives and Fists", gants, kFighting);
-    EXPECT_TRUE(has_attack_ability<ability::LethalHits>(r));
-    EXPECT_FALSE(has_attack_ability<ability::Lance>(r));
+    EXPECT_TRUE(has(*led, bodyguard, ability::LethalHits{}));
+    EXPECT_FALSE(has(*led, bodyguard, ability::Lance{}));
 }
 
 // "WHEN: Your opponent's Charge phase, when an enemy unit selects charge targets": not in your own Charge phase (an
@@ -1258,6 +1264,8 @@ TEST(AR_GrimnarsMark, ItsUseLeavesTheStratagemFreeForOtherUnitsThisPhase) {
     const std::vector<RuleBlockRef> d = stratagem_discounts(gs, Side::A, 1, {bearer}, Stratagem::HeroicIntervention);
     ASSERT_EQ(d.size(), 1u);
     EXPECT_EQ(discounted_cost(gs, 1, d[0]), 0);
+    // The end of the opponent's Charge phase's window (15.11), which the use closes.
+    gs.flow.window = StratagemWindow{WindowTiming::EndOfPhase, std::nullopt, std::nullopt, 0, {Side::A}, {}, {}};
     GameState marked = gs;
     action::UseStratagem with;
     with.stratagem = Stratagem::HeroicIntervention;
@@ -1295,10 +1303,10 @@ TEST(D192_ArmyChoice, AChoiceOfTheObjectiveMarkersAloneIsNotOnceEach) {
 
 // The bearer's melee attacks: +2 S and AP improved by 1; its ranged attacks unchanged.
 TEST(AR_AncientWeapons, InPlayTheBearersMeleeAttacksHavePlusTwoSAndApImproved) {
-    const GameState plain = chapter_battle(kDA, "Wrath of the Rock", {chaplain()});
-    const GameState borne =
+    GameState plain = chapter_battle(kDA, "Wrath of the Rock", {chaplain()});
+    GameState borne =
         chapter_battle(kDA, "Wrath of the Rock", {bearing(chaplain(), "Ancient Weapons", "Chaplain")}, {termagants()}, "Ancient Weapons");
-    const auto profile = [](const GameState& gs, const std::string& weapon, const AttackContext& c) {
+    const auto profile = [](GameState& gs, const std::string& weapon, const AttackContext& c) {
         return attack_profile(gs, unit_with(gs, Side::A, "Chaplain").models.front(), weapon, unit_with(gs, Side::B, "Termagants"), c);
     };
     const AttackProfile a = profile(plain, "Crozius arcanum", kFighting);
@@ -1310,10 +1318,10 @@ TEST(AR_AncientWeapons, InPlayTheBearersMeleeAttacksHavePlusTwoSAndApImproved) {
 
 // The bearer's unit: +2" M and the WULFEN keyword (for the records' filters).
 TEST(AR_WolfTouched, InPlayTheUnitHasPlusTwoMove) {
-    const GameState plain = chapter_battle(kSW, "Saga of the Beastslayer", {chaplain()});
-    const GameState borne = chapter_battle(kSW, "Saga of the Beastslayer", {bearing(chaplain(), "Wolf-Touched", "Chaplain")},
+    GameState plain = chapter_battle(kSW, "Saga of the Beastslayer", {chaplain()});
+    GameState borne = chapter_battle(kSW, "Saga of the Beastslayer", {bearing(chaplain(), "Wolf-Touched", "Chaplain")},
                                            {termagants()}, "Wolf-Touched");
-    const auto move = [](const GameState& gs) {
+    const auto move = [](GameState& gs) {
         const Unit& u = unit_with(gs, Side::A, "Chaplain");
         return model_move(gs, u, u.models.front()).value_mm;
     };
