@@ -9,7 +9,6 @@
     {
       "who": "bearer",
       "limit": "once_per_battle",
-      "limit_for": "army",
       "do": [
         {
           "set_back_up": {

@@ -1440,9 +1440,15 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
                 x.unit_if = unit_filter(m.at("if"), at + " if");
                 RecordUnitFilter keywords_only = x.unit_if;
                 keywords_only.doctrine.clear();  // M175 (D-191, F2): or a Combat Doctrine active for it
+                // M176 (D-192, F7): or where it stands ("if your unit is engaged with an enemy unit within range of your
+                // vowed objective": a "near" part), read as the model is destroyed.
+                keywords_only.near.clear();
+                keywords_only.near_in = 0;
+                keywords_only.near_engaged = false;
+                keywords_only.near_none = false;
                 if (x.unit_if.friendly || keywords_only.reads_state()) {
                     fail(at, "D-165: a fight on death's modifier is of the unit's keywords (\"if it is a Khorne unit\"; "
-                             "M175: or a doctrine)");
+                             "M175: or a doctrine; M176: or a \"near\" part)");
                 }
                 f.modifiers.push_back(std::move(x));
             }
@@ -4699,9 +4705,12 @@ void check_stratagem_effect_parts(const RecordEffect& e, const RuleRecord& r, co
         });
         if (r.stratagem->target.in_reserves && !sets_up &&
             (!e.steps.empty() || std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
-                 return !std::holds_alternative<RecordSetUpPermission>(b);
+                 // M176 (D-192, F8): or what it can't do once set up this turn ("not eligible to declare a charge until
+                 // the end of this turn": Relic Teleportarium).
+                 return !std::holds_alternative<RecordSetUpPermission>(b) && !std::holds_alternative<RecordIneligible>(b);
              }))) {
-            fail(where, "D-171: a stratagem on a unit in Strategic Reserves gives its set-up's permissions alone");
+            fail(where, "D-171: a stratagem on a unit in Strategic Reserves gives its set-up's permissions alone (D-192: "
+                        "and what it is not eligible to do)");
         }
         if (permits && !r.stratagem->target.in_reserves) {
             fail(where, "D-171: a stratagem's set-up permission is for a TARGET in Strategic Reserves (\"in_reserves\")");

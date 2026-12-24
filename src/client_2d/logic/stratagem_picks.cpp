@@ -501,6 +501,10 @@ std::string target_words(const Json& t) {
     }
     if (t.value("wounded", false)) parts.push_back("lost one or more wounds as a result of those attacks");
     if (t.value("lost_models", false)) parts.push_back("lost one or more models to those attacks");  // M175 (D-191, F3)
+    if (t.value("fell_back_from", false)) {  // M176 (D-192, F6)
+        parts.push_back(std::string(several ? "were" : "was") +
+                        " within Engagement Range of that enemy unit at the start of its Fall Back move");
+    }
     if (t.value("not_selected_to_fight", false)) {
         parts.push_back(several ? "have not been selected to fight this phase" : "has not been selected to fight this phase");
     }
@@ -939,7 +943,10 @@ std::optional<std::string> m168b_block_words(const Json& b) {
     if (b.contains("set_back_up")) {
         return "the first time it is destroyed, roll one D6 at the end of the phase: on a " +
                text_of(b.at("set_back_up").at("on")) + "+, set it back up on the battlefield as close as possible to where "
-               "it was destroyed and not within Engagement Range of any enemy models, with its full wounds remaining";
+               "it was destroyed and not within Engagement Range of any enemy models, with " +
+               (b.at("set_back_up").contains("wounds")  // M176 (D-192, F4)
+                    ? text_of(b.at("set_back_up").at("wounds")) + " wounds remaining"
+                    : std::string("its full wounds remaining"));
     }
     if (b.contains("surge_options")) {
         return std::string("it can end that surge move as close as possible to the closest objective marker instead of the "
@@ -1559,6 +1566,8 @@ std::string block_words(const Json& b) {
             const Json& c = x.at("count");
             s = "select up to " + text_of(c.at("incursion")) + " at Incursion, up to " + text_of(c.at("strike_force")) +
                 " at Strike Force, " + unit_words(x.at("units"), "units");
+        } else if (x.value("count", Json(1)) == "all") {  // M176 (D-192, F5): every unit of the filter
+            s = "select all " + unit_words(x.at("units"), "units");
         } else {
             s = "select " + std::string(x.value("up_to", false) ? "up to " : "") + text_of(x.value("count", Json(1))) + " " +
                 unit_words(x.at("units"));
@@ -1655,6 +1664,8 @@ std::string block_words(const Json& b) {
             mods += m.contains("add") ? ", adding " + text_of(m.at("add")) : ", subtracting " + text_of(m.at("subtract"));
             if (m.contains("if") && m.at("if").contains("doctrine")) {  // M175 (D-191, F2)
                 mods += " if the " + m.at("if").at("doctrine").get<std::string>() + " doctrine is active for it";
+            } else if (m.contains("if") && m.at("if").contains("near")) {  // M176 (D-192, F7): where it stands
+                mods += " if it is within Engagement Range of " + unit_words(m.at("if").at("near").at("units"));
             } else if (m.contains("if")) {
                 mods += " if it is a " + unit_words(m.at("if"));
             }
@@ -1703,6 +1714,8 @@ std::string block_words(const Json& b) {
     if (b.contains("choose")) {  // M148 (D-150); M151 (D-153): the object form, with the options' names
         const Json& c = b.at("choose");
         const Json& opts = c.is_object() ? c.at("options") : c;
+        // M176 (D-192, F3): the objective markers alone.
+        if (opts.empty() && c.is_object() && c.value("objectives", false)) return std::string("select one objective marker");
         std::string s = "select one: ";
         for (std::size_t i = 0; i < opts.size(); ++i) {
             std::string option;

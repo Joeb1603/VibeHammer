@@ -1221,7 +1221,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      `bf59a7b875e4a40b`): the stock and matrix lists are Chaos Space Marines and Tyranids, and format-1 random armies
      have no detachment, so no run plays a Space Marines detachment. The full `ctest` (Release, GCC 13), after the
      review's fixes: 4,489 of 4,489.
-6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves.
+6. **M176: the chapters' detachments, part 1** (high). Black Templars, Blood Angels, Dark Angels, Space Wolves. Done:
+   D-192.
+   - Rules: 03.04 (Engagement Range), 09.07 (Fall Back), 12.07 (pile-in and consolidation), 14.02, 14.03, 20.02, app
+     05.04.05 (fighting on death), D-153, D-165, D-166, D-167, D-174, D-175, D-180, D-187, D-189, D-191; the texts of
+     the survey's 91 M176 rows (92 keys): the twelve detachments' rules, enhancements and stratagems.
+   - Acceptance: every M176 row applied by its record but the ones that wait, each with its reason in D-192
+     (`D192_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D192_*`); every
+     record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
+     pre-M176 binary on `main` (3674979), the army-rules set re-recorded where play changes by design; the full `ctest`.
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch.
 8. **M178: the shared datasheet abilities and army rules** (high).

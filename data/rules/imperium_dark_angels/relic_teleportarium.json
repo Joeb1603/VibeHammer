@@ -22,18 +22,14 @@
   },
   "effects": [
     {
-      "do": [
-        {
-          "place_unit": {
-            "subject": true,
-            "more_than_in": 6
-          }
-        }
-      ]
-    },
-    {
       "for": "turn",
       "do": [
+        {
+          "set_up": {
+            "deep_strike": true,
+            "more_than_in": 6
+          }
+        },
         {
           "ineligible": {
             "charge": true
