@@ -1948,7 +1948,7 @@ class ListReader:
             self.read_exclusions(self.unit, 0)
         if self.third_pass and not self.single:
             self.group_maxima(self.unit, 0)
-        wargear =[self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
+        wargear = [self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
         for name, most in sorted(self.by_name.items()):
             # M181c (D-200): a weapon counted by name over several entries: the unit of the composition's minimum with
             # its defaults carries no more than the limit allows (else the default unit would break it)
