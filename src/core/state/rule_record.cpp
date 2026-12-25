@@ -2569,6 +2569,15 @@ RecordStep select_step(const Json& b, const std::string& at) {
         units.erase("in_reserves");
     }
     x.units = owned_filter(units, at + " units", true, true);  // M159 (D-165): "engaged" and "own" too
+    // M181 (D-198, F5): the units a named weapon targeted "and each other enemy unit within 6\" of the target unit",
+    // measured from each target as it was when targeted; the other trigger-given selections are not measured.
+    const bool measured = x.units.within_in > 0 || x.units.visible || x.units.engaged;
+    if (measured && (x.hit || x.targets || x.destroyer || x.units.moved_over) &&
+        !(x.targets && !x.weapons.empty() && !x.units.visible && !x.units.engaged)) {
+        fail(at, "D-198: a selection of the units hit, targeted, destroying or moved over is not measured (only a "
+                 "named weapon's targets take \"within_in\": the units within that distance of one as it was "
+                 "targeted)");
+    }
     if (x.in_reserves && (x.units.within_in > 0 || x.units.visible || x.units.engaged || x.units.reads_state())) {
         fail(at, "D-196: a unit in Strategic Reserves is selected by keywords (not by range, visibility or state)");
     }

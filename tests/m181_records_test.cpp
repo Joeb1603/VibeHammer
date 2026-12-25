@@ -36,6 +36,7 @@
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/fight.hpp"
 #include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
@@ -554,6 +555,22 @@ TEST(AR_DevoutPush, AnAdeptusAstartesInfantryUnitAboutToPileInMovesUpToD3Plus3) 
     EXPECT_FALSE(record_fight_move_distance(gs, *gs.find_unit(brethren), MoveType::Consolidation).roll.has_value());
 }
 
+TEST(AR_DevoutPush, NotOnAUnitEligibleToPileInWithNoPileInTarget) {
+    // 12.03: a unit eligible to pile in (it made a charge move) with no enemy unit within 5" has no pile-in target, so
+    // the Pile In decision offers it no StartPileIn: DEVOUT PUSH's "about to pile in" TARGET refuses it (the code review
+    // of D-198: its CP would buy nothing).
+    GameState gs = battle(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)});
+    const UnitId brethren = unit_named(gs, Side::A, "Sword Brethren Squad").id;
+    gs = fight_step<decision::PileIn>(gs, brethren);
+    const Stratagem push = stratagem_named(gs, Side::A, "DEVOUT PUSH");
+    ASSERT_EQ(uses_of(gs, Side::A, push).size(), 1u);
+    row_at(unit_with(gs, Side::B, "Termagants"), 20, 50, +1);  // far from the squad now
+    gs.find_unit(brethren)->turn_flags.made_charge_move = true;  // still eligible to pile in
+    ASSERT_TRUE(eligible_to_pile_in(gs, *gs.find_unit(brethren)));
+    ASSERT_TRUE(pile_in_target_options(gs, *gs.find_unit(brethren)).empty());
+    EXPECT_TRUE(uses_of(gs, Side::A, push).empty());
+}
+
 TEST(AR_DevoutPush, ItsWhenIsEitherFightMove) {
     const RuleRecord r = parsed("black_templars/devout_push");
     EXPECT_TRUE(r.stratagem->target.about_to_pile_in);
@@ -757,14 +774,48 @@ TEST(AR_Thundershock, TheHarpoonsTargetAndEachEnemyUnitWithin6OfItAreStruckOnA4P
     EXPECT_EQ(static_cast<int>(gs.find_unit(gants[0])->models.size()), before[0] - 3);
     EXPECT_EQ(static_cast<int>(gs.find_unit(gants[1])->models.size()), before[1]);
     EXPECT_EQ(static_cast<int>(gs.find_unit(gants[2])->models.size()), before[2]);
-    // Without a harpoon target there is nothing to roll for.
-    detail::Trigger none = t;
-    none.aimed_profiles = {"Twin meltagun", "Conflagration cannon"};
-    GameState g2 = at(battle(kSM, "Gladius Task Force", {unit_of("Knight Valiant", kSM, 20)}), Stage::Shoot, Side::A);
-    (void)g2;
     Json bad = record_json("imperial_knights_library/thundershock");
     bad["effects"][0]["when"]["on"] = "has_fought";
     bad["effects"][0]["when"]["phase"] = "fight";
+    EXPECT_TRUE(has(record_refusal(bad), "D-198")) << record_refusal(bad);
+}
+
+TEST(AR_Thundershock, AUnitNearATargetTheHarpoonDestroyedIsStillRolledFor) {
+    // "Each time you select a target ...: roll one D6 for the target unit and one D6 for each other enemy unit within 6\"
+    // of the target unit": the range is measured from the target as it was when targeted (the attacks' snapshot), so a
+    // target the harpoon destroyed still counts (the code review of D-198).
+    GameState gs = battle(kSM, "Gladius Task Force", {unit_of("Knight Valiant", kSM, 20)},
+                          {termagants(10), termagants(30), termagants(50)});
+    const Unit& valiant = unit_named(gs, Side::A, "Knight Valiant");
+    const UnitId vid = valiant.id;
+    const ModelId vm = valiant.models.front().id;
+    std::vector<UnitId> gants;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::B) gants.push_back(u.id);
+    }
+    ASSERT_EQ(gants.size(), 3u);
+    row_at(*gs.find_unit(gants[0]), 10, 40, +1);
+    row_at(*gs.find_unit(gants[1]), 10, 44, +1);  // within 6" of the target as it was targeted
+    row_at(*gs.find_unit(gants[2]), 10, 70, +1);  // far away
+    gs = at(gs, Stage::Shoot, Side::A);
+    const std::uint32_t rec = record_index(gs, "Thundershock");
+    EXPECT_TRUE(detail::shot_targets_read(gs));  // the attacks keep their targets as targeted
+    detail::Trigger t = trigger_of(RecordTrigger::HasShot, vid);
+    t.shooters = {vm};
+    t.aimed = {{vm, gants[0]}};
+    t.aimed_profiles = {"Thundercoil harpoon"};
+    t.targets = {gants[0]};
+    t.targeted = {*gs.find_unit(gants[0])};
+    gs.find_unit(gants[0])->models.clear();  // the harpoon's attacks destroyed it
+    EXPECT_EQ(triggered_effects(gs, t, rec), std::set<std::uint32_t>{0});
+    const int near_before = static_cast<int>(gs.find_unit(gants[1])->models.size());
+    detail::Events events;
+    ASSERT_TRUE(detail::fire_trigger(gs, t, events));
+    run_rules(gs, {5, 3}, events);  // the unit within 6" of it: a 5, then D3 = 2
+    EXPECT_EQ(static_cast<int>(gs.find_unit(gants[1])->models.size()), near_before - 2);
+    // A range on a selection of the units hit (not a named weapon's targets) is refused.
+    Json bad = record_json("imperial_knights_library/thundershock");
+    bad["effects"][0]["do"][0]["select"]["units"].erase("weapons");
     EXPECT_TRUE(has(record_refusal(bad), "D-198")) << record_refusal(bad);
 }
 

@@ -22,7 +22,8 @@
               "targets": true,
               "weapons": [
                 "Thundercoil harpoon"
-              ]
+              ],
+              "within_in": 6
             },
             "count": "all"
           }
@@ -30,11 +31,7 @@
         {
           "roll": {
             "on": 4,
-            "units": {
-              "side": "enemy",
-              "within_in": 6
-            },
-            "from": "selected",
+            "units": "selected",
             "do": [
               {
                 "mortal_wounds": {

@@ -251,8 +251,13 @@ std::string unit_words(const Json& f, const std::string& noun) {
     // M165 (D-171): Surprise Assault's "selected as the target of one or more of your unit's attacks".
     if (f.value("targets", false)) {
         // M181 (D-198, F5): or of the attacks made with named weapons (Thundershock's thundercoil harpoon).
-        return "enemy " + noun + " selected as a target of its attacks" +
-               (f.contains("weapons") ? " made with its " + joined(f.at("weapons"), " or ") : std::string());
+        std::string w = "enemy " + noun + " selected as a target of its attacks" +
+                        (f.contains("weapons") ? " made with its " + joined(f.at("weapons"), " or ") : std::string());
+        if (f.contains("within_in")) {  // measured from each target as it was when targeted
+            w += ", and each other enemy " + noun + " within " + text_of(f.at("within_in")) +
+                 "\" of one as it was targeted";
+        }
+        return w;
     }
     std::string s;
     if (f.contains("keywords")) s = joined(f.at("keywords"), " ") + " ";
@@ -1456,6 +1461,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
         // M159 (D-165, K2): one D6 for each unit of a filter.
         std::string each = r.contains("units") && r.at("units").is_object()
                                ? " for each " + unit_words(r.at("units")) : std::string();
+        if (r.contains("units") && r.at("units") == "selected") each = " for each selected unit";
         // M181 (D-198, F5): measured from each selected unit, that unit included (Thundershock).
         if (!each.empty() && r.value("from", std::string()) == "selected") {
             each = " for each selected unit and each " + unit_words(r.at("units")) + " of it";

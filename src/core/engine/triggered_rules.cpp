@@ -1529,10 +1529,12 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     if (x != nullptr && !x->weapons.empty()) named = &x->weapons;
                 }
                 // M181 (D-198, F5): a selection of the units a named weapon targeted reads the attacks' targets.
-                const bool aimed = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                const RecordSelect* aimed_select = nullptr;
+                for (const RecordStep& st : e.steps) {
                     const auto* x = std::get_if<RecordSelect>(&st);
-                    return x != nullptr && x->targets && !x->weapons.empty();
-                });
+                    if (x != nullptr && x->targets && !x->weapons.empty()) aimed_select = x;
+                }
+                const bool aimed = aimed_select != nullptr;
                 const auto& hits = aimed ? t.aimed : psychic ? t.psychic_hits : t.hits;
                 const auto& profiles = aimed ? t.aimed_profiles : t.hit_profiles;
                 for (std::size_t h = 0; h < hits.size(); ++h) {
@@ -1543,6 +1545,26 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     if ((r.models.empty() || contains(r.models, model)) && (!o.bearer || contains(attackers, model)) &&
                         !contains(r.candidates, hit)) {
                         r.candidates.push_back(hit);
+                    }
+                }
+                if (aimed && aimed_select->units.within_in > 0) {
+                    // M181 (D-198, F5): "and each other enemy unit within 6\" of the target unit", rolled for when the
+                    // target is selected: measured from each target as it was when targeted (its snapshot; one targeted
+                    // without one, 04.03.03's new targets, as it is now), so a target the attacks destroyed still
+                    // counts. Then in unit order.
+                    const std::vector<UnitId> aimed_at = r.candidates;
+                    for (const Unit& x : state.units) {
+                        if (is_destroyed(x) || contains(r.candidates, x.id) ||
+                            !record_unit_matches(state, aimed_select->units, a.side, x)) {
+                            continue;
+                        }
+                        const bool near = std::any_of(aimed_at.begin(), aimed_at.end(), [&](UnitId id) {
+                            const auto then = std::find_if(t.targeted.begin(), t.targeted.end(),
+                                                           [id](const Unit& y) { return y.id == id; });
+                            const Unit* from = then != t.targeted.end() ? &*then : state.find_unit(id);
+                            return from != nullptr && measured_from(state, aimed_select->units, *from, {}, x, nullptr);
+                        });
+                        if (near) r.candidates.push_back(x.id);
                     }
                 }
                 if (!unit_trigger_holds(state, a, o, t, *u, r)) continue;  // M159 (D-165)
@@ -2104,6 +2126,12 @@ bool shot_targets_read(const GameState& state) {
     for (const RecordAttachment& a : ar.attachments) {
         for (const RecordEffect& e : ar.records[a.record].effects) {
             if (e.trigger && e.trigger->targets && contains(e.trigger->on, RecordTrigger::HasShot)) return true;
+            // M181 (D-198, F5): a selection of a named weapon's targets with a range measures from them as targeted.
+            const bool aimed_range = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                const auto* x = std::get_if<RecordSelect>(&st);
+                return x != nullptr && x->targets && !x->weapons.empty() && x->units.within_in > 0;
+            });
+            if (aimed_range && e.trigger && contains(e.trigger->on, RecordTrigger::HasShot)) return true;
         }
     }
     return false;

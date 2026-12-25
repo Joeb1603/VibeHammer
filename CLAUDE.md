@@ -1343,10 +1343,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   friendly units (`triggered_rules`' friend_targeted), the trigger `opponent_gains_cp` (`Trigger::gained_by`, fired by
   `gain_cp` for a record's CP), a `stratagem_targets` D6 for CP (queued after the stratagem's own price), an addition
   bounded on D (`apply_dice_modifiers`), `RecordOn::hit_with` and `destroyed_self` (`TriggeredRule::about_model`), a
-  select step's `"targets"` with `"weapons"` (`Trigger::aimed` / `aimed_profiles`), `RecordFrom::Selected`, a roll
-  modifier's `"if_engaged_with"` (`RecordRollModifier::engaged_with`; a table read by the modified roll), a triggered
-  `lose_rule` of Lone Operative (`record_lone_operative_lost`, read by `lone_operative_mm(state, unit)`), a choice of one
-  option kept under `"as"` (no decision), and the hand-written `kSelflessProtector` (`selfless_protector` in
+  select step's `"targets"` with `"weapons"` (`Trigger::aimed` / `aimed_profiles`) and its `"within_in"` measured from
+  those targets as targeted (`Trigger::targeted`, `shot_targets_read`), `RecordFrom::Selected`, a roll modifier's
+  `"if_engaged_with"` (`RecordRollModifier::engaged_with`; a table read by the modified roll), a triggered `lose_rule`
+  of Lone Operative (`record_lone_operative_lost`, read by `lone_operative_mm(state, unit)`), a choice of one option
+  kept under `"as"` (no decision), and the hand-written `kSelflessProtector` (`selfless_protector` in
   `core/rules/stratagem_targets.hpp`). A new random fight move or CP rule is one of these forms, never code keyed on a
   rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
