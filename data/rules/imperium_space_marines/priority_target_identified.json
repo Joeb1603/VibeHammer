@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "109f-f71d-56-d9eb",
+    "name": "Priority Target Identified",
+    "hash": "fnv1a64:6205e6d49f754338"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "turn",
+      "do": [
+        {
+          "select_feature": {
+            "visible": true,
+            "units": {
+              "side": "enemy"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

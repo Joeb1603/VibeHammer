@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "137c-2add-1a51-ee96",
+    "name": "[Psychic Abilities] - Shrouding (Psychic Level 1)",
+    "hash": "fnv1a64:2477ec4ef9311afb"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "targeted",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "phase",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

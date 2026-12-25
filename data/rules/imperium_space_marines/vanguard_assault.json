@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9e9c-bf4d-2d40-be82",
+    "name": "Vanguard Assault",
+    "hash": "fnv1a64:2ed34d57681de432"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "charged"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

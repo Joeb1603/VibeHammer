@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9ca5-e5f4-f85d-bcca",
+    "name": "Deeds of Legend",
+    "hash": "fnv1a64:e944f93c7d2d5f13"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "objective": "any"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

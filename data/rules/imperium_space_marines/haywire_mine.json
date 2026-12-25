@@ -1,0 +1,88 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "527c-120e-9e4e-9bfe",
+    "name": "Haywire Mine",
+    "hash": "fnv1a64:8b5cba5fbeed142b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true,
+              "within_in": 6,
+              "not_keywords": [
+                "VEHICLE"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3",
+                  "units": "selected"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_as": 1,
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true,
+              "within_in": 6,
+              "keywords": [
+                "VEHICLE"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "2D3",
+                  "units": "selected"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

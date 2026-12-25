@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c6e9-c0c8-5f13-5771",
+    "name": "Vivispectral Analysis Targeting",
+    "hash": "fnv1a64:03c9011e69fa20a6"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "attacks": {
+              "target": {
+                "not_keywords": [
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

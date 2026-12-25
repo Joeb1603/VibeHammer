@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "edf8-643b-cd1-3c11",
+    "name": "Sentinel Protocols",
+    "hash": "fnv1a64:b55d371c14c828f2"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_for": "unit",
+      "do": [
+        {
+          "cp": {
+            "regardless": true,
+            "stratagems": [
+              "FireOverwatch"
+            ],
+            "uncounted": true
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "used": {
+          "rule": "Sentinel Protocols"
+        }
+      },
+      "do": [
+        {
+          "overwatch": {
+            "hits_on": 4
+          }
+        }
+      ]
+    }
+  ]
+}

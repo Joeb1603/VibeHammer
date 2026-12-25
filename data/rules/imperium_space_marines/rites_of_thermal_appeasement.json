@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7102-b3a4-9bfc-1b84",
+    "name": "Rites of Thermal Appeasement",
+    "hash": "fnv1a64:9d53bcf4b9c1817f"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hazard",
+            "add": 1,
+            "attacks": {
+              "weapons": [
+                "Plasma incinerator",
+                "Plasma pistol"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

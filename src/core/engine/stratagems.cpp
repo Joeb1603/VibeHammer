@@ -646,7 +646,8 @@ RuleUse use_of(const GameState& state, const RuleBlockRef& ref, Side side, const
     // M177 (D-193, the review): an army's passive effect for each unit ("who": "unit": Medusa's Wrath's one re-roll
     // each time a unit is selected) is limited per unit, not once for the whole army.
     if (!unit && !e.trigger && e.who == RecordWho::Unit) unit = unit_of(w);
-    return RuleUse{ref.record, ref.effect, side, unit, e.limit};
+    // M178 (D-195, F4): a shared limit counts as that effect's.
+    return RuleUse{ref.record, e.limit_as.value_or(ref.effect), side, unit, e.limit};
 }
 
 bool limit_used(const GameState& state, const RuleUse& use) {
@@ -1512,7 +1513,19 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     used.also = a.also;
     if (a.discount) {
         const RecordEffect& e = record_effect(state, *a.discount);
-        state.rule_uses.push_back(RuleUse{a.discount->record, a.discount->effect, side, std::nullopt, e.limit});
+        // M178 (D-195, F8): a "limit_for": "unit" change's use is its target's.
+        state.rule_uses.push_back(RuleUse{a.discount->record, a.discount->effect, side,
+                                          e.limit_unit ? std::optional<UnitId>(a.unit) : std::nullopt, e.limit});
+        // The review of PR 166 (D-195): a change of its own unit's uses (no "units") is used by that unit, the use's
+        // target, as D-168's "used" reads it ("If you do: ... hit on unmodified hit rolls of 4+": Sentinel Protocols).
+        if (e.trigger && !e.trigger->units &&
+            std::any_of(state.army_rules->records.begin(), state.army_rules->records.end(),
+                        [](const RuleRecord& r) { return r.reads_used; })) {
+            if (Unit* u = state.find_unit(a.unit); u != nullptr) {
+                const std::string name = record_name(state, a.discount->record);
+                if (!detail::contains(u->phase_flags.rules_used, name)) u->phase_flags.rules_used.push_back(name);
+            }
+        }
         used.discount = record_name(state, a.discount->record);
         if (!e.steps.empty()) {
             // M168 (D-174): the price of its use, its unit's (Brutal Example's Bodyguard model), resolved once the

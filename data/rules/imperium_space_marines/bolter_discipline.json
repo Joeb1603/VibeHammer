@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8da0-4570-c3c-819f",
+    "name": "Bolter Discipline",
+    "hash": "fnv1a64:9b42acb6890a3b45"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "objective": "any"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "objective": "none"
+              },
+              "target": {
+                "within_objective_range": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

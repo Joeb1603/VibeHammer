@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheets": [
+      "d861-972b-54f9-bdfa",
+      "8b98-0ac7-a0ba-dedf"
+    ],
+    "name": "Blackstar Cluster Launcher",
+    "hash": "fnv1a64:4b16864a1d3cdb1c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "moves": [
+          "normal"
+        ],
+        "units": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "moved_over": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "dice": 6,
+            "on": 4,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

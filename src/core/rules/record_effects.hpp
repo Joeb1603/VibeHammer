@@ -263,8 +263,10 @@ struct RecordInEffect {
 // Read by 10.02 (unit_shoot_problem, shooting_type_problem) and 11.02 (declare_charge_problem); false with no record.
 [[nodiscard]] bool record_eligible_after(const GameState& state, const Unit& unit, bool charge, MoveType move);
 // M163 (D-169): whether a record keeps `unit` eligible to declare a charge after its Rapid Disembark (18.04) from a
-// TRANSPORT that made a Normal move this turn (Raid Leader).
-[[nodiscard]] bool record_charges_after_rapid_disembark(const GameState& state, const Unit& unit);
+// TRANSPORT that made a Normal move this turn (Raid Leader); M178 (D-195, F1): `unit` holds the rule (the disembarking
+// unit or its TRANSPORT) and `disembarking` is the unit that disembarks (Aerial Assault's filter).
+[[nodiscard]] bool record_charges_after_rapid_disembark(const GameState& state, const Unit& unit,
+                                                        const Unit& disembarking);
 // M161 (D-167, G4): a record's "ineligible" makes `unit` not eligible to declare a charge (`charge`) or to shoot.
 [[nodiscard]] bool record_ineligible(const GameState& state, const Unit& unit, bool charge);
 // M174b (D-189): a record's "ineligible": {"embark": true} (18.02: "not eligible to ... embark within a TRANSPORT",

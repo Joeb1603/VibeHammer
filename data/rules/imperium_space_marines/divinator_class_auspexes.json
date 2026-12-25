@@ -1,0 +1,64 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "527c-120e-9e4e-9bfe",
+    "name": "Divinator-class Auspexes",
+    "hash": "fnv1a64:5a58121a19adfbf6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ADEPTUS ASTARTES"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true,
+              "within_in": 18
+            },
+            "count": 1,
+            "as": "scanned"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "selected": "scanned"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

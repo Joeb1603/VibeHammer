@@ -1,0 +1,75 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Combat Doctrines",
+    "hash": "fnv1a64:a74b2b370257a3a7"
+  },
+  "army_faction": "ADEPTUS ASTARTES",
+  "effects": [
+    {
+      "doctrine": "assault",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "doctrine": "devastator",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "doctrine": "tactical",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ],
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "army",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "select": true,
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES"
+              ],
+              "has_ability": "Combat Doctrines"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

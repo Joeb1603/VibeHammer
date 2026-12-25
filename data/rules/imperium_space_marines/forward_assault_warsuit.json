@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "24df-fdd6-4d7b-fc0e",
+    "name": "Forward Assault Warsuit",
+    "hash": "fnv1a64:0c5e79b5c069c530"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "mark"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "selected": "mark",
+          "own": true
+        }
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "mark"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "selected": "mark",
+                "own": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

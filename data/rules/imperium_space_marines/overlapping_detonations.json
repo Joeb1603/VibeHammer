@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3bc7-8328-a080-3958",
+    "name": "Overlapping Detonations",
+    "hash": "fnv1a64:630201dd6f283bdb"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true
+            },
+            "count": 1,
+            "as": "overlapping_detonations"
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Blast",
+            "attacks": {
+              "weapons": [
+                "Heavy bolter"
+              ],
+              "target": {
+                "selected": "overlapping_detonations"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

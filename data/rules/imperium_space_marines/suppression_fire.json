@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "98db-fff3-b1b2-e22f",
+    "name": "Suppression Fire",
+    "hash": "fnv1a64:26a5d299fca63efe"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_turn",
+      "while": {
+        "on_battlefield": true
+      },
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Twin macro-accelerator cannon"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

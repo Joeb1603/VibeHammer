@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a14e-75ca-ef91-397f",
+    "name": "Veiling Smoke",
+    "hash": "fnv1a64:8ef2fffac3f2980d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_for": "unit",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "Smokescreen"
+            ],
+            "regardless": true,
+            "uncounted": true
+          }
+        }
+      ]
+    }
+  ]
+}

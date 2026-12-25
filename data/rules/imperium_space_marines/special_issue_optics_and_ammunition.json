@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d6c3-e9d2-430d-6c2f",
+    "name": "Special-issue Optics and Ammunition",
+    "hash": "fnv1a64:9563def45a650c51"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "for": "until_has_shot",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_as": 1,
+      "for": "until_has_shot",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 24
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 6
+          }
+        }
+      ]
+    }
+  ]
+}

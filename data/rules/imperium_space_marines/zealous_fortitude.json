@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c026-b762-d0a6-5ef1",
+    "name": "Zealous Fortitude",
+    "hash": "fnv1a64:4bf928031206b42d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

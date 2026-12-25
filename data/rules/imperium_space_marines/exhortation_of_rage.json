@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "23f1-2df2-7085-cf41",
+    "name": "Exhortation of Rage",
+    "hash": "fnv1a64:c342906f307e42c1"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "while": {
+        "strength": "at_or_below_half"
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

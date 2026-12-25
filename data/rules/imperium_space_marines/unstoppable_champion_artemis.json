@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3d7c-2de-31ea-b028",
+    "name": "Unstoppable Champion",
+    "hash": "fnv1a64:70926eee4615fc4f"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2,
+            "wounds": 3
+          }
+        }
+      ]
+    }
+  ]
+}

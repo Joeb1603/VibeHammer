@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "83d3-9dad-4b14-9969",
+    "name": "Into the Fray",
+    "hash": "fnv1a64:e78cbccdf83f6c02"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "charged"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Cleave 1",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

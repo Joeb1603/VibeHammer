@@ -1288,7 +1288,37 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      re-record. After main's formations change (D-194) was merged in, a spot check against that main (stock A with army
      rules, random armies and the matrix, 10 games each) was identical too. The full `ctest` (Release, GCC 13): 4,688
      of 4,688 (106 disabled regeneration and seed-search tests not run).
-8. **M178: the shared datasheet abilities and army rules** (high).
+8. **M178: the shared datasheet abilities and army rules** (high). The Space Marines' datasheet abilities, army rules
+   and wargear abilities the twelve catalogues share. Done: D-195.
+   - Rules: 01.05 (re-rolls and roll changes), 01.07, 09, 13.08-13.09, 14.02-14.03, 15.01.01, 15.08-15.10, 18
+     (transports), 20.02, 22.01, 22.03, 24 (core abilities), D-149, D-150, D-164, D-167, D-170, D-174, D-175, D-180,
+     D-187, D-189, D-191; the texts of the survey's 118 M178 rows: 100 datasheet abilities, 16 army rules (Combat
+     Doctrines among them) and 2 wargear abilities.
+   - Acceptance: every M178 row applied by its record but the ones that wait, each with its reason in D-195
+     (`D195_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D195_*`); every
+     record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
+     pre-M178 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
+   - Results: 115 records (114 in `data/rules/imperium_space_marines/`, read for every chapter's catalogue by their
+     keys, and the Victrix Honour Guard's Raise the Banner in `imperium_ultramarines/`, keyed by BSData's "Raise the
+     Banner" with two spaces): 100 datasheet abilities, 16 army rules (Combat Doctrines among them) and 2 wargear
+     abilities, each tested as `AR_<Rule>` (87 tests, some covering a datasheet's several rules), with the forms F1-F6
+     (D-195 section 2) on the records and the parser (9 `D195_*` tests: the survey row by row, the round trip, one
+     record per key, and every datasheet ability in play on a unit of its datasheet). Five rows wait for their data, not
+     a form: Deployment Complete, Drop Pod Assault and the Drop Pod's Transport (the Drop Pod doesn't load), Aggressive
+     Reconnaissance (the Invader ATV doesn't load) and Thunderhawk Cluster Bombs (display-only wargear). The seven
+     Transport capacities are the inert hand-written `"transport_listed"`. `D148_Reader` counts 999 records. The code
+     review's fixes: a cost change of `"regardless"` alone worded by the client (`M169_Cards`), and `"limit_as"` refused
+     in a chain or on a cost change. The coverage reports regenerated after merging main: 10,671 rules, 733 by the engine,
+     4,420 by records, 5,187 not applied, 195 not in play. The identity sets against main after M177 and D-194
+     (2503971e): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the seven with army rules on,
+     all identical by the SHA-256 of their `game` lines (no stock list or random army has a Space Marines unit); nothing to
+     re-record. The full `ctest` (Release, GCC 13): 4,784 of 4,784 (106 disabled regeneration and seed-search tests not
+     run). The review of PR 166 (Codex out of usage, a Claude review in its place): two forms more, F7 (an attack's
+     target visible to the attacking model: Targeter Optics) and F8 (a cost change's `"limit_for": "unit"`: Sentinel
+     Protocols, Veiling Smoke, Brutalis Charge, with D-192's `"uncounted"`), a this_model rule's condition read on its
+     own models (Transhuman Strategist's Warlord), Aqullon Optics as three once-per-phase re-rolls, Unstoppable Champion
+     once per battle, and Fearsome Assault one roll per enemy unit (2 `D195_*` tests more). Each change reads only a
+     field no other record sets, so the identity sets stand. Its second round: Sentinel Protocols' 4+ only once the unit has used the rule this phase (a cost change of its own unit's uses counts as used by its target), and the client words every condition of a grant's attacks; the use's mark is read only by a `"used"` filter naming the rule (no stock record names one) and not by the bot's hashes, so the identity sets still stand. The full `ctest` after them: 4,787 of 4,787.
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,

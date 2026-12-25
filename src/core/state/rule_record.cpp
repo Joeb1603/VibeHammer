@@ -571,6 +571,12 @@ RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
             if (f.target_within_in < 1) fail(where, "D-151: a range is at least 1\"");
             target.erase("within_in");
         }
+        if (target.is_object() && target.contains("visible")) {
+            // M178 (D-195, F7): the target visible to the attacking model.
+            if (target.at("visible") != true) fail(where, "D-151: \"visible\" is true or omitted");
+            f.target_visible = true;
+            target.erase("visible");
+        }
         f.target = owned_filter(target, where + " target", false, true);  // M159 (D-165): "own"
         if (f.target.friendly) fail(where, "D-148: an attack's target filter has no side");
     }
@@ -910,7 +916,7 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         const bool adds = m.modifier.op == ModifierOp::Add || m.modifier.op == ModifierOp::Set ||
                           m.modifier.op == ModifierOp::Subtract;
         if (!adds || m.attacks.against || m.attacks.target != RecordUnitFilter{} || m.attacks.attacker ||
-            m.attacks.target_within_objective || m.attacks.target_within_in != 0) {
+            m.attacks.target_within_objective || m.attacks.target_within_in != 0 || m.attacks.target_visible) {
             fail(where, "D-150 (own decision): A is added to (or set) for a type of weapon (\"attacks\": {\"type\": ...})");
         }
         // M158 (D-164): the conditions about a target or the S against its T are not known before targets are selected.
@@ -942,7 +948,7 @@ RecordModify modify_block(const Json& j, const std::string& where) {
             fail(where, "D-189: " + what + "'s modifier adds or subtracts a number, with no bound");
         }
         const RecordAttackFilter& a = m.attacks;
-        if (a.against || a.target != RecordUnitFilter{} || a.target_within_objective || a.target_within_in != 0 ||
+        if (a.against || a.target != RecordUnitFilter{} || a.target_within_objective || a.target_within_in != 0 || a.target_visible ||
             a.closest || a.hidden || a.s_greater_than_t || a.s_less_than_t || a.s_at_most_t || a.critical_wound ||
             (m.value == ModifiedValue::Range && a.type == WeaponKind::Melee)) {
             fail(where, "D-189: " + what + "'s modifier is of the weapons of a filter without a target (a ranged "
@@ -1014,7 +1020,7 @@ RecordGrant grant_block(const Json& j, const std::string& where) {
                                        std::holds_alternative<ability::Heavy>(*g.weapon_ability);
             if (before_target && (g.attacks.target != RecordUnitFilter{} || g.attacks.closest || g.attacks.hidden ||
                                   g.attacks.s_greater_than_t || g.attacks.s_less_than_t || g.attacks.s_at_most_t ||
-                                  g.attacks.target_within_objective || g.attacks.target_within_in != 0)) {
+                                  g.attacks.target_within_objective || g.attacks.target_within_in != 0 || g.attacks.target_visible)) {
                 fail(where, "D-167 (own decision): [" + name + "] is read before targets are selected (no target filter)");
             }
         }
@@ -1089,7 +1095,7 @@ RecordConsolidation consolidation_block(const Json& b, const std::string& at) {
 
 // M150 (D-152): D-147 block 8 as eligibility (Eager for Vengeance; Black Crusade's first part).
 RecordEligible eligible_block(const Json& b, const std::string& at) {
-    only_keys(b, {"shoot", "charge", "action"}, at);
+    only_keys(b, {"shoot", "charge", "action", "disembarking"}, at);
     RecordEligible e;
     const auto moves = [&](std::string_view key, bool& advance, bool& fall_back, bool* rapid, bool* action = nullptr) {
         if (!b.contains(key)) return;
@@ -1131,6 +1137,12 @@ RecordEligible eligible_block(const Json& b, const std::string& at) {
                          "\"battle_shocked\", not " + m.dump());
             }
         }
+    }
+    if (b.contains("disembarking")) {  // M178 (D-195, F1): Aerial Assault
+        if (!e.charge_after_rapid_disembark) {
+            fail(at, "D-195: \"disembarking\" goes with a charge's \"rapid_disembark\"");
+        }
+        e.disembarking = unit_filter(b.at("disembarking"), at + " disembarking");
     }
     if (e == RecordEligible{}) fail(at, "D-152: an eligibility block names \"shoot\" or \"charge\" (M174b: \"action\")");
     return e;
@@ -1690,7 +1702,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         }
         if (b.contains("attacks")) x.attacks = attack_filter(b.at("attacks"), at + " attacks");
         const RecordAttackFilter& f = x.attacks;
-        if (f.against || f.target != RecordUnitFilter{} || f.target_within_objective || f.target_within_in != 0 ||
+        if (f.against || f.target != RecordUnitFilter{} || f.target_within_objective || f.target_within_in != 0 || f.target_visible ||
             f.closest || f.hidden || f.s_greater_than_t || f.s_less_than_t || f.s_at_most_t || f.critical_wound) {
             fail(at, "D-189 (own decision): a removed ability is the weapons' (no target): read before a target is "
                      "selected");
@@ -1809,7 +1821,8 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
                          std::string(kCoreDefinition) + "\", \"" + std::string(kRuleListed) + "\", M166: \"" +
                          std::string(kWarlordListed) + "\", \"" + std::string(kArmyRuleCopy) + "\", M168: \"" +
                          std::string(kDetachmentListed) + "\", M168b: \"" + std::string(kFortification) + "\", \"" +
-                         std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\")");
+                         std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\", M178: \"" +
+                         std::string(kTransportListed) + "\")");
         }
         return RecordHandWritten{name};
     }
@@ -3594,9 +3607,17 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             }
         } else if (const auto* m = std::get_if<RecordModify>(&b)) {
             // M158 (D-164): or of the attacks against a selected unit ("each time an attack targets that unit").
-            if (m->value == ModifiedValue::AuraRange || (m->attacks.against && e.who != RecordWho::Selected)) {
+            // M178 (D-195, F2): or against the rule's own unit ("attacks that target this unit have -1 to hit rolls":
+            // Bladeguard, Shrouding), read through the entry as the selected unit's are.
+            if (m->value == ModifiedValue::AuraRange ||
+                (m->attacks.against && e.who != RecordWho::Selected && e.who != RecordWho::Unit)) {
                 fail(where, "D-150 (own decision): a triggered modify is of the subject's own values and attacks");
             }
+        } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b);
+                   ig != nullptr && e.who == RecordWho::Selected && !ig->attacks.against) {
+            // M178 (D-195, F3): the selected unit's attacks ignore modifiers for the effect's lifetime ("That VEHICLE
+            // model's attacks can ignore modifiers to hit rolls and wound rolls until the start of your next Movement
+            // phase": Blessing of the Omnissiah), read through the entry by record_attack_effects.
         } else if (std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordIgnoreModifiers>(b) || std::holds_alternative<RecordConsolidation>(b) ||
                    std::holds_alternative<RecordFightOnDeath>(b) ||
                    std::holds_alternative<RecordBattleShockStep>(b) || std::holds_alternative<RecordSetUpPermission>(b) ||
@@ -3614,9 +3635,10 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             if (reroll_face_limit(x->dice) == 0 && !x->optional) {
                 fail(where, "D-150: re-rolling \"any\" or \"one\" of a roll is the roller's decision (its \"decision\")");
             }
-        } else if (std::holds_alternative<RecordSetRoll>(b)) {
-            fail(where, "D-150 (own decision): a triggered effect sets no die (it waits for a rule that needs it)");
         }
+        // M178 (D-195, F6): a triggered effect may set a die ("This unit can change that advance roll to a 6": Veil of
+        // Time), the roller's decision as a stratagem's set is (D-191, roll_rule_optional).
+
     }
     if (e.steps.empty() && e.blocks.empty()) fail(where, "D-150: a triggered effect does something");
     if (e.who == RecordWho::Army && !e.blocks.empty() && std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
@@ -4038,8 +4060,8 @@ void check_effect_keys(const Json& j, bool stratagem, const std::string& where) 
                         "trigger)");
         }
     } else {
-        only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "for", "while", "models", "cumulative",
-                      "replaces", "doctrine", "psychic_level"},
+        only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "limit_as", "for", "while", "models",
+                      "cumulative", "replaces", "doctrine", "psychic_level"},
                   where);
     }
 }
@@ -4284,7 +4306,10 @@ void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, co
         fail(where, "D-192: \"uncounted\" (the use does not prevent other uses this phase) goes with \"regardless\"");
     }
     e.cost_opponent = c.contains("opponent");
-    if (e.cost_free == c.contains("stratagem_cost")) {
+    // M178 (D-195, F5): or neither, with "regardless": the use's cost stands, 15.01's once per phase waived for it
+    // ("You can target this unit with the Fire Overwatch stratagem, regardless of any other uses of that stratagem this
+    // phase": Sentinel Protocols).
+    if (e.cost_free == c.contains("stratagem_cost") && !(e.cost_regardless && !e.cost_free)) {
         fail(where, "D-167: a cost change has \"stratagem_cost\": N or \"free\" (0CP)");
     }
     if (c.contains("stratagem_cost")) {
@@ -4676,10 +4701,16 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     }
     if (j.contains("limit_for")) {
         // Codex on PR 121 (D-170): a limit shared by every unit with the rule.
-        if (j.at("limit_for") != "army" || e.limit == RuleLimit::None || !e.trigger) {
-            fail(where, "D-170: \"limit_for\": \"army\" goes with a triggered effect's \"limit\"");
+        if ((j.at("limit_for") != "army" && j.at("limit_for") != "unit") || e.limit == RuleLimit::None || !e.trigger) {
+            fail(where, "D-170: \"limit_for\": \"army\" (or \"unit\") goes with a triggered effect's \"limit\"");
         }
-        e.limit_army = true;
+        (j.at("limit_for") == "army" ? e.limit_army : e.limit_unit) = true;
+    }
+    if (j.contains("limit_as")) {  // M178 (D-195, F4): checked against the effect named once every effect is read
+        if (e.limit == RuleLimit::None || !e.trigger) {
+            fail(where, "D-195: \"limit_as\" goes with a triggered effect's \"limit\"");
+        }
+        e.limit_as = static_cast<std::uint32_t>(positive(j, "limit_as", where) - 1);
     }
     if (j.contains("cumulative")) {
         // Codex on PR 121 (D-170): each use of a battle-long effect of blocks adds to those in force.
@@ -5657,6 +5688,31 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     }
     for (std::size_t i = 0; !muster_only && i < j.at("effects").size(); ++i) {
         r.effects.push_back(effect_of(j.at("effects")[i], r, where + " effect " + std::to_string(i + 1)));
+    }
+    // M178 (D-195, F4): a shared limit names an earlier effect with the same limit and the same unit or army count.
+    for (std::size_t i = 0; i < r.effects.size(); ++i) {
+        const RecordEffect& e = r.effects[i];
+        if (!e.limit_as) continue;
+        const std::size_t shared = *e.limit_as;
+        // Not a chain (its use is counted as the named effect's own, never as a third's) and not a cost change
+        // (15.01.01's uses are counted by their own effect: cost_rule_spent, apply_details).
+        if (shared >= i || r.effects[shared].limit != e.limit || !r.effects[shared].trigger ||
+            r.effects[shared].limit_army != e.limit_army || r.effects[shared].limit_as || e.stratagem_cost ||
+            r.effects[shared].stratagem_cost) {
+            fail(where + " effect " + std::to_string(i + 1),
+                 "D-195: \"limit_as\" names an earlier triggered effect with the same \"limit\" (not a cost change, "
+                 "and not one that has a \"limit_as\" itself)");
+        }
+    }
+    // M178 (D-195, F8): "limit_for": "unit" is a cost change's of its own unit's uses.
+    for (std::size_t i = 0; i < r.effects.size(); ++i) {
+        const RecordEffect& e = r.effects[i];
+        if (e.limit_unit && (!e.stratagem_cost || e.cost_opponent || e.cost_multiply != 0 || e.cost_any_target ||
+                             e.trigger->units || e.who != RecordWho::Unit)) {
+            fail(where + " effect " + std::to_string(i + 1),
+                 "D-195: \"limit_for\": \"unit\" goes with a cost change of its own unit's uses (\"who\": \"unit\", "
+                 "no \"units\")");
+        }
     }
     // M175 (D-191, F5): "fight_next" is a Fight phase stratagem's, for its one target.
     const bool fights_next = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {

@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Assault Ramp",
+    "hash": "fnv1a64:2c54010b3c75a073"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "disembark_mode": {
+            "mode": "assault",
+            "after": "normal"
+          }
+        }
+      ]
+    }
+  ]
+}

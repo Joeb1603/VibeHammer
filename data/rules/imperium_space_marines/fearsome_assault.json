@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a7ae-e495-683b-7c90",
+    "name": "Fearsome Assault",
+    "hash": "fnv1a64:9462e734a7fb190d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight",
+        "one_or_more": true
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "near": {
+                "engaged": true,
+                "units": {
+                  "side": "friendly",
+                  "has_ability": "Fearsome Assault"
+                }
+              }
+            },
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

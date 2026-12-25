@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8cca-9318-3bec-d360",
+    "name": "Power of the Machine Spirit",
+    "hash": "fnv1a64:9173580141c534fb"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "one",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "one",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

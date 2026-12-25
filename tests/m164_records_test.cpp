@@ -1008,7 +1008,8 @@ TEST(AR_AssaultRamp, UnitsRapidlyDisembarkingFromTheLandRaiderCanCharge) {
     GameState gs = battle({csm("chaos_land_raider", {{"Chaos Land Raider", 1, {"Armoured tracks", "Soulshatter lascannon"}}},
                                30.0f)});
     // The transport's own record (engine/transports.cpp reads it for each unit disembarking from it, 18.03).
-    EXPECT_TRUE(record_charges_after_rapid_disembark(gs, unit_with(gs, Side::A, "Chaos Land Raider")));
+    const Unit& raider = unit_with(gs, Side::A, "Chaos Land Raider");
+    EXPECT_TRUE(record_charges_after_rapid_disembark(gs, raider, raider));
     EXPECT_TRUE(block<RecordEligible>(parsed("assault_ramp").effects.front()).charge_after_rapid_disembark);
 }
 

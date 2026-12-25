@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Spiritual Leader",
+    "hash": "fnv1a64:352e133e75e8f844"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ]
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES"
+              ],
+              "battle_shocked": true,
+              "within_in": 6
+            },
+            "count": 1
+          }
+        },
+        {
+          "end_battle_shock": "selected"
+        }
+      ]
+    }
+  ]
+}

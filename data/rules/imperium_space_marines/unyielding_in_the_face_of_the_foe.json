@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7324-e591-939b-b675",
+    "name": "Unyielding in the Face of the Foe",
+    "hash": "fnv1a64:1268c5a294a6cf53"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "objective": "controlled"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1
+          }
+        }
+      ]
+    }
+  ]
+}

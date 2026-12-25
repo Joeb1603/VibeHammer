@@ -1,6 +1,7 @@
 #include "core/rules/record_stratagems.hpp"
 
 #include <algorithm>
+#include <span>
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
@@ -87,10 +88,13 @@ bool any_source_in(const Unit& unit, const RecordAttachment& a) {
 }
 
 // The rule's use (01.03.01): 15.01.01's rules are used "once per battle round" by "one unit (model) from your army":
-// one use for the army (own decision, D-151).
-bool cost_rule_spent(const GameState& state, const RuleBlockRef& ref, Side side) {
+// one use for the army (own decision, D-151). M178 (D-195, F8): a "limit_for": "unit" change's are each unit's, by the
+// use's target (`targets`: the use's; none, for an upper bound of the changes left: not spent).
+bool cost_rule_spent(const GameState& state, const RuleBlockRef& ref, Side side, std::span<const UnitId> targets = {}) {
+    const bool per_unit = state.army_rules->records[ref.record].effects[ref.effect].limit_unit;
     return std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& u) {
-        return u.record == ref.record && u.effect == ref.effect && u.side == side && !u.unit && !u.option;
+        if (u.record != ref.record || u.effect != ref.effect || u.side != side || u.option) return false;
+        return per_unit ? u.unit && std::find(targets.begin(), targets.end(), *u.unit) != targets.end() : !u.unit;
     });
 }
 
@@ -634,7 +638,7 @@ std::optional<std::string> discount_problem(const GameState& state, Side side, i
         if (!named) return "15.01.01 (D-167): " + name + " changes the cost of other stratagems";
     }
     if (base <= 0 && !e.cost_regardless) return "15.01.01: the stratagem costs 0CP already (never below 0)";
-    if (cost_rule_spent(state, d, side)) {
+    if (cost_rule_spent(state, d, side, targets)) {
         return "15.01.01 (D-151): " + name + " can be used " + std::string(limit_words(e.limit)) + " (app 01.03.01), and " +
                side_label(side) + " has used it";
     }

@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "390e-706b-a059-378b",
+    "name": "Terminatus Assault",
+    "hash": "fnv1a64:5f44059ba8578b22"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_charge_move"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "modifiers": [
+              {
+                "subtract": 1,
+                "if": {
+                  "none_of": [
+                    {
+                      "keywords": [
+                        "IMPERIUM"
+                      ]
+                    },
+                    {
+                      "keywords": [
+                        "CHAOS"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

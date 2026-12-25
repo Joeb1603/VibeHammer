@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheets": [
+      "3d7c-2de-31ea-b028",
+      "f158-1e0b-585b-bf40"
+    ],
+    "name": "Tactical Instinct",
+    "hash": "fnv1a64:2b562c38109804ff"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1"
+          }
+        }
+      ]
+    }
+  ]
+}

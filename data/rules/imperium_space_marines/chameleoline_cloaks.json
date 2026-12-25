@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d6c3-e9d2-430d-6c2f",
+    "name": "Chameleoline Cloaks",
+    "hash": "fnv1a64:4c1de8fbbcccd8dd"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "detection",
+            "subtract": 3
+          }
+        }
+      ]
+    }
+  ]
+}

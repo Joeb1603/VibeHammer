@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cfa5-df26-a886-9975",
+    "name": "Purgatus Quarry",
+    "hash": "fnv1a64:ed5e33ceec37b7af"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "hunted"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "selected": "hunted",
+          "own": true
+        }
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "hunted"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "selected": "hunted",
+                "own": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

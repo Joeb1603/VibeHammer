@@ -284,6 +284,9 @@ struct RecordAttackFilter {
     // or more of its models; "attacks that target an enemy unit within 9\" of this unit": Purgatus Tactics), read when
     // the attack's batch is gathered. 0: not read.
     int target_within_in = 0;
+    // M178 (D-195, F7): the target's "visible": true: the target unit is visible to the attacking model (10.01; "ranged
+    // attacks that target a visible enemy unit": Targeter Optics), read when the attack's batch is gathered.
+    bool target_visible = false;
     std::optional<RecordUnitFilter> attacker;
     // M149 (D-151): "ability": the weapons with that weapon ability of their own (Let the Galaxy Burn's "Torrent
     // weapons"); read on A only. M174b (D-189, WA2): on any value, and a list ("ability": [...], `any_ability`): the
@@ -474,6 +477,10 @@ struct RecordEligible {
     // M163 (D-169): "is still eligible to declare a charge" after a Rapid Disembark (18.04) from a TRANSPORT that made a
     // Normal move this turn (Raid Leader; not after its ingress move).
     bool charge_after_rapid_disembark = false;
+    // M178 (D-195, F1): "disembarking": the units that disembark from the rule's TRANSPORT that the Rapid Disembark
+    // eligibility is for ("Each time a unit with the Deep Strike ability disembarks from this model after it has made a
+    // Normal move, that unit is still eligible to declare a charge": Aerial Assault); absent: every unit.
+    std::optional<RecordUnitFilter> disembarking;
     // M174b (D-189, AC1): 16.01's eligibility to start an action: "action": ["advanced", "fell_back", "engaged",
     // "battle_shocked"] (an Advance or Fall Back move made this turn, being engaged or battle-shocked does not prevent it:
     // Flexible Asset, Tactical Mainstay), and "shoot": ["action"] (starting an action does not prevent the unit from being
@@ -758,6 +765,10 @@ inline constexpr std::string_view kArmyRuleCopy = "army_rule_copy";
 //   them (Talons of the Norn Queen's Higher Imperatives): nothing in play; the detachment's rule of that name applies it,
 //   only in that detachment.
 inline constexpr std::string_view kDetachmentListed = "detachment_listed";
+// - "transport_listed" (M178, D-195: a Space Marines TRANSPORT's Transport ability): a transport capacity the fetch tool
+//   already reads into the datasheet's "transport" block (M111, D-113: capacity, keywords, exclusions, spaces; 18):
+//   nothing more in play.
+inline constexpr std::string_view kTransportListed = "transport_listed";
 // M168b (D-175): hand-written rules applied in play (D-153: named, never keyed on a rule's name elsewhere):
 // - "fortification" (the FORTIFICATION army rule): while an enemy unit is only within Engagement Range of one or more of
 //   the rule's side's FORTIFICATION units, it can still be selected as the target of ranged attacks (04.02's unengaged
@@ -775,7 +786,7 @@ inline constexpr std::string_view kMortalThralls = "mortal_thralls";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
-           name == kArmyRuleCopy || name == kDetachmentListed;
+           name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed;
 }
 
 // M168 (D-174): "tally": {"destroyed_by": filter}: while its entry holds, each enemy model destroyed by a unit of its side
@@ -1729,6 +1740,14 @@ struct RecordEffect {
     // Codex on PR 121 (D-170): "limit_for": "army": the once-per limit is shared by every unit with the rule ("one
     // PSYKER with this ability can use it": Death Hex), where another's is each unit's own.
     bool limit_army = false;
+    // M178 (D-195, F8): "limit_for": "unit" on a cost change of its own unit's uses (a stratagem_targets trigger
+    // without "units"): the once-per limit is each unit's ("Once per phase, per unit": Sentinel Protocols), counted
+    // by the use's target, where a cost change's is otherwise the army's (D-151).
+    bool limit_unit = false;
+    // M178 (D-195, F4): "limit_as": N (1-based): the once-per limit is shared with the record's effect N, an earlier
+    // effect with the same limit ("once per battle round, ... at the end of your opponent's Shooting phase or Fight
+    // phase": Tactical Fluidity's two moments), counted as that effect's use (0-based here).
+    std::optional<std::uint32_t> limit_as;
     // M173 (D-180, CD1): "doctrine": name: the effect is that Combat Doctrine's own ({"doctrine": "assault", "do":
     // [blocks]}): its blocks hold for a unit of its side while that doctrine is active for it (never otherwise).
     std::string doctrine;

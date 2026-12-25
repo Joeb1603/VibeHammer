@@ -1048,9 +1048,11 @@ TEST(AR_RaidLeader, EligibleToChargeAfterARapidDisembark) {
     Json lord = enhanced(chaos_lord(), "Raid Leader", "Chaos Lord");
     lord["attached_to"] = 0;
     GameState gs = battle("Huron's Marauders", {legionaries(), lord}, {termagants()}, "Raid Leader");
-    EXPECT_TRUE(record_charges_after_rapid_disembark(gs, unit_with(gs, Side::A, "Aspiring Champion")));
+    const Unit& champion = unit_with(gs, Side::A, "Aspiring Champion");
+    EXPECT_TRUE(record_charges_after_rapid_disembark(gs, champion, champion));
     GameState plain = battle("Huron's Marauders", {legionaries()});
-    EXPECT_FALSE(record_charges_after_rapid_disembark(plain, unit_with(plain, Side::A, "Aspiring Champion")));
+    const Unit& plain_champion = unit_with(plain, Side::A, "Aspiring Champion");
+    EXPECT_FALSE(record_charges_after_rapid_disembark(plain, plain_champion, plain_champion));
 }
 
 TEST(AR_VoiceOfTheTyrant, TheBearersUnitHasBothAbilities) {

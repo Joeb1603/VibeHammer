@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Demi-company Commander",
+    "hash": "fnv1a64:52b905a107e64bf7"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Strategic Acumen",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "CAPTAIN"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "doctrine": {
+            "copy": true
+          }
+        }
+      ]
+    }
+  ]
+}

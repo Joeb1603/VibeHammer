@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5dc7-aa6c-7053-cede",
+    "name": "Ballistus Strike",
+    "hash": "fnv1a64:51f1d59082ab5f71"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_in": 24
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

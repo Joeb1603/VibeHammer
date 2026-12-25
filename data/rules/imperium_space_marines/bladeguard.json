@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7044-bf1-f949-c32d",
+    "name": "Bladeguard",
+    "hash": "fnv1a64:19ce7ef743667af4"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_fight",
+          "targeted"
+        ],
+        "phase": "fight"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "for": "phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "hit",
+                    "add": 1,
+                    "attacks": {
+                      "type": "melee"
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "modify": {
+                    "value": "hit",
+                    "subtract": 1,
+                    "attacks": {
+                      "against": true
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "+1 to melee hit rolls",
+              "-1 to hit rolls of attacks that target it"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

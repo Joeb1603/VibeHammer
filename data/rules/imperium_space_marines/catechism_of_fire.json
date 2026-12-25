@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5d1d-2230-8199-3ab3",
+    "name": "Catechism of Fire",
+    "hash": "fnv1a64:cd9da36282e4900a"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true
+            },
+            "count": 1,
+            "as": "catechism_of_fire"
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "selected": "catechism_of_fire"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

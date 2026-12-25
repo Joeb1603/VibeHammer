@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d361-a36e-1448-264d",
+    "name": "Wrath of the Machine Spirit",
+    "hash": "fnv1a64:3c6cb89d2cbabd7e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_in": 12,
+                "not_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
