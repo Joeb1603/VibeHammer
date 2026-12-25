@@ -629,8 +629,8 @@ Repulsors), Miraculous Savior, Primarch of the First Legion, Acrobatic Escape, O
 Captain of the Honour Guard and Assigned Agents (the inert hand-written `"muster_listed"`), each tested as `AR_<Rule>`,
 with the forms they needed: an embark of a charge target within the rule's TRANSPORT and the charging unit's new charge
 targets, a repositioned unit's arrival in the first battle round and a forced one, a rule's Fall Back move of up to D6",
-a set-up engaged with the selected unit, a choice of up to N options, a TARGET that destroyed the WHEN's unit (Death
-Begets Vengeance now targets the enemy destroyer), a unit split in the Declare Battle Formations step (format 2's unit
+a set-up engaged with the selected unit, a choice of up to N options, an aura's Feel No Pain (read through the state),
+a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the enemy destroyer), a unit split in the Declare Battle Formations step (format 2's unit
 `"split"`, the scenario's, the builder's checkbox) and a Leader made Support while the army includes a unit (format 2's
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved, a destroyed WHEN's last

@@ -1468,7 +1468,33 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       reports regenerated; a replay of the milestone's flow; the identity sets against the pre-M181b binary on `main`
       (the army-rules set re-recorded where play changes by design, each changed run named with its reason); the soak
       with army rules on (both missions); the full `ctest`.
-    - Results: pending.
+    - Results: the texts applied by 14 records (D-199 section 1: Combat Embarkation twice, Miraculous Savior, Primarch
+      of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves, Captain of the Honour Guard, Assigned
+      Agents as the inert `"muster_listed"`, and four copies of M178's shared records under the keys the regenerated
+      report still listed: The Emperor's Shield, Legendary Tenacity, Iron Father, Healing Balms) and Death Begets
+      Vengeance re-read, each tested as `AR_<Rule>` (`tests/m181b_records_test.cpp`), with seven forms (F1-F7: an
+      embark of a charge target with new charge targets, a repositioned unit's and a forced arrival, a rule's Fall Back
+      move, a set-up engaged with the selected unit, a choice of up to N options, a TARGET that destroyed the WHEN's
+      unit, an aura's Feel No Pain) and two list-building forms (LS1 a unit split in Declare Battle Formations, format
+      2's unit `"split"`; LS2 a Leader made Support, `roster_role_sheets`); D-192's limits (W1 the window a core
+      stratagem's effect closed opens again, W2 a destroyed WHEN's last model for every part that reads models, W3 the
+      Stratagems panel reading `window_moment`, and Death Begets Vengeance's TARGET the enemy destroyer), each tested
+      (`D199_*`); Cato Sicarius' profile named Leader by the corrections table (`rule_name`). Readings in D-199 section
+      5 (Primarch's "up to two" from Wahapedia, Martial Exemplar's re-rolls mandatory by D-195, the Callidus
+      repositioned and not destroyed at the end of battle round 3). The coverage reports regenerated: 10,671 rules, 733
+      by the engine, 6,435 by records, 339 hand-written, 2,931 not applied, 233 not in play (from 6,393, 319 and 2,993);
+      the twelve Space Marines catalogues have nothing "not applied". The code review fixed six findings (an army
+      rule's muster refusal, option sets in `strip_ended_grants` and a rule_used trigger, a split unit's formation, three
+      stale counts). Replays: `tests/replays/m181b_primarch.json` (`D199_Replay`: Primarch's choice of two, then
+      Mist-wreathed Shadow Realms and the Lion's ingress move in battle round 1, seed 1812); `m110_reserves.json` gains
+      Side B's decline of the reopened End of Movement window after Rapid Ingress (W1, by design; still format 6), every
+      other replay byte for byte the same. The identity sets against `main` (7e9f887b, M181's hashes): the first pass
+      found `reopen_window` left in the game over state when Fire Overwatch's snap shooting ends the game (five runs'
+      final state hashes), fixed in `end_game` with a test; on the final binary all 21 runs identical, line for line
+      (`/mnt/project-files/handoffs/m181b_identity/final_bea4e00d.txt`). The soak with army rules on (`--soak 1 --army-rules 1`, both missions): 36 of 36 faction rows drawn and clean, 72 of
+      72 games clean; 12 games differ from M181's soak, each with an army whose catalogue gained M181b's records
+      (Assigned Agents in every Imperium catalogue, the chapters' new records), every one clean. The full `ctest` (Release, GCC 13) on the final commit:
+      5,005 of 5,005 (108 disabled regeneration and seed-search tests not run).
 11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
     2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
     - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),
