@@ -1115,6 +1115,55 @@ TEST(D199_Windows, AfterFireOverwatchTheEndOfMovementWindowOffersRapidIngress) {
     EXPECT_TRUE(deciding<decision::IngressMove>(gs, Side::A)) << describe(gs, *gs.pending);
 }
 
+// Through play: Fire Overwatch's snap shooting destroys the last enemy model, so the game ends (D-007) there; the window
+// its effect closed opens no more, and none waits in the state (the game over state as before M181b).
+TEST(D199_Windows, AGameEndedByTheSnapShootingKeepsNoWindowToReopen) {
+    GameState gs = battle(kSM, "Gladius Task Force", {unit_of("Intercessor Squad", kSM, 20)});
+    const UnitId squad = unit_with(gs, Side::A, "Intercessor Sergeant").id;
+    const UnitId gants = unit_with(gs, Side::B, "Termagants").id;
+    row_at(*gs.find_unit(squad), 20.0f, 14.0f, -1);
+    Unit& g = *gs.find_unit(gants);
+    g.models.resize(1);  // one Termagant left
+    row_at(g, 20.0f, 30.0f, +1);
+    gs.first_turn = Side::A;
+    start_game_paced(gs);
+    const auto offers_overwatch = [](const GameState& x) {
+        if (!deciding<decision::UseStratagems>(x, Side::A) || x.flow.stage != Stage::EndOfMovementPhase) return false;
+        const std::vector<GameAction> legal = legal_actions(x, Side::A);
+        return std::any_of(legal.begin(), legal.end(), [](const GameAction& a) {
+            const auto* u = std::get_if<action::UseStratagem>(&a);
+            return u != nullptr && u->stratagem == Stratagem::FireOverwatch;
+        });
+    };
+    drive(gs, offers_overwatch, 4000);
+    paced(gs, action::UseStratagem{Stratagem::FireOverwatch, squad, std::nullopt});
+    ASSERT_TRUE(gs.flow.reopen_window.has_value());
+    drive(gs, [](const GameState& x) { return deciding<decision::SnapShoot>(x, Side::A); }, 40);
+    action::Shoot snap{squad, ShootingType::Snap, {}};
+    for (const Model& m : gs.find_unit(squad)->models) {
+        for (std::size_t w = 0; w < m.weapons.size(); ++w) {
+            if (m.weapons[w].kind == WeaponKind::Ranged && m.weapons[w].name.find("istol") == std::string::npos) {
+                snap.shots.push_back(ShotDeclaration{m.id, w, 0, gants});
+                break;
+            }
+        }
+    }
+    paced(gs, snap);
+    // Every hit and wound roll a 6, the Termagant's save a 1; any other decision neutral.
+    for (int i = 0; i < 200 && gs.pending && !gs.result; ++i) {
+        if (roll_pending(gs)) {
+            const RollDiceInfo info = *roll_dice_info(gs);
+            roll(gs, std::vector<int>(static_cast<std::size_t>(info.dice), info.roll == RollKind::Save ? 1 : 6));
+        } else {
+            apply_action_paced(gs, decider(gs), neutral(gs));
+        }
+    }
+    ASSERT_TRUE(gs.result.has_value());
+    EXPECT_EQ(gs.result->winner, std::optional<Side>(Side::A));
+    EXPECT_FALSE(gs.flow.reopen_window.has_value());
+    EXPECT_FALSE(gs.flow.window.has_value());
+}
+
 // ==== W3: the client reads the window's whole moment ====
 
 TEST(D199_Windows, TheWindowsMomentIsTheEnginesOwn) {
