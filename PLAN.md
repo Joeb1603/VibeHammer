@@ -1489,7 +1489,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       Mist-wreathed Shadow Realms and the Lion's ingress move in battle round 1, seed 1812; format 9), every other replay
       byte for byte the same. Saves and replays are format 9 (the second review's finding, PR 171: a window opened again
       is recorded, and formats 3 to 8 decline it, so `m110_reserves.json`, which meets one at its last step, and older
-      saves play as they did; `D199_Format`). The identity sets against `main` (7e9f887b, M181's hashes): the first pass
+      saves play as they did; `D199_Format`), and a save of format 8 or older taken while a core stratagem's effect is
+      resolved loads (the third review's finding). The identity sets against `main` (7e9f887b, M181's hashes): the first pass
       found `reopen_window` left in the game over state when Fire Overwatch's snap shooting ends the game (five runs'
       final state hashes), fixed in `end_game` with a test; on the final binary all 21 runs identical, line for line
       (`/mnt/project-files/handoffs/m181b_identity/final_bea4e00d.txt`). The soak with army rules on (`--soak 1 --army-rules 1`, both missions): 36 of 36 faction rows drawn and clean, 72 of
