@@ -142,6 +142,9 @@ void fight_progress(GameState& state, Events& events);
 bool drop_impossible_forced_fights(GameState& state, Events& events);
 // Called by the movement sub-machine when a pile-in or consolidation move ends (After Moving).
 void fight_move_committed(GameState& state, const MoveInProgress& mv, Events& events);
+// M181 (D-198, F1): a pile-in or consolidation of a rolled random distance committed with no model moved that still
+// can't stand is not made: the unit has had that move this step (its roll is not made again), with no After Moving.
+void fight_move_not_made(GameState& state, const MoveInProgress& mv);
 
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::PileIn& d);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::OverrunPileIn& d);

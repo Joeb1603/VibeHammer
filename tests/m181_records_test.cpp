@@ -571,6 +571,33 @@ TEST(AR_DevoutPush, NotOnAUnitEligibleToPileInWithNoPileInTarget) {
     EXPECT_TRUE(uses_of(gs, Side::A, push).empty());
 }
 
+TEST(AR_DevoutPush, ARolledPileInThatCantStandWithNoModelMovedIsNotMade) {
+    // A rolled move that can't stand goes back to its MoveModels decision with the same distance; committed with no
+    // model moved it is not made, so the unit is never held there (the review of M181): it has had its pile-in, and
+    // DEVOUT PUSH's distance ends with it.
+    GameState gs = battle(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)});
+    const UnitId brethren = unit_named(gs, Side::A, "Sword Brethren Squad").id;
+    gs = fight_step<decision::PileIn>(gs, brethren);
+    row_below(unit_with(gs, Side::B, "Termagants"), gs.find_unit(brethren)->models.front(), 4.0f);  // within 5"
+    gs.find_unit(brethren)->turn_flags.made_charge_move = true;  // eligible, not engaged
+    const Stratagem push = stratagem_named(gs, Side::A, "DEVOUT PUSH");
+    const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, push);
+    ASSERT_EQ(uses.size(), 1u);
+    paced(gs, uses.front());
+    const std::optional<action::StartPileIn> start = legal_of<action::StartPileIn>(gs, Side::A, brethren);
+    ASSERT_TRUE(start.has_value());
+    paced(gs, *start);
+    roll(gs, {1});  // D3 = 1: 4"
+    ASSERT_TRUE(deciding<decision::MoveModels>(gs, Side::A)) << describe(gs, *gs.pending);
+    paced(gs, action::CommitUnitMove{});  // 12.03: it must end engaged, and no model moved
+    EXPECT_FALSE(gs.flow.move.has_value());  // the game goes on (here to the Fight step: no other unit piles in)
+    EXPECT_FALSE(deciding<decision::MoveModels>(gs, Side::A)) << describe(gs, *gs.pending);
+    EXPECT_TRUE(gs.find_unit(brethren)->phase_flags.piled_in);
+    EXPECT_FALSE(legal_of<action::StartPileIn>(gs, Side::A, brethren).has_value());
+    EXPECT_FALSE(record_fight_move_distance(gs, *gs.find_unit(brethren), MoveType::PileIn).roll.has_value());
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);
+}
+
 TEST(AR_DevoutPush, ItsWhenIsEitherFightMove) {
     const RuleRecord r = parsed("black_templars/devout_push");
     EXPECT_TRUE(r.stratagem->target.about_to_pile_in);
