@@ -46,6 +46,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.forced_fights.clear();
     state.flow.battle_shock_tests.clear();  // D-095
     state.flow.window.reset();              // D-096
+    state.flow.reopen_window.reset();       // D-199 (W1): a window an effect closed opens no more
     state.flow.snap_shooter.reset();        // D-097
     state.flow.effect.reset();              // D-099
     state.flow.feel_no_pain.reset();        // D-106
