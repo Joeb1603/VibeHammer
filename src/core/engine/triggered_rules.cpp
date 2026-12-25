@@ -374,13 +374,13 @@ void objective_state_progress(GameState& state, const RuleResolution& res, const
     }
 }
 
-// The review of M181: "each time you target this model's unit with a Stratagem" (Power of the Rosette) is heard and
-// resolved wherever its unit is (Rapid Ingress targets one in Strategic Reserves; a stratagem can target an embarked
-// unit), so its unit counts while it is anywhere and not destroyed.
+// The review of M181: "each time you target this model's unit with a Stratagem, roll one D6" (Power of the Rosette) is
+// heard and resolved wherever its unit is (Rapid Ingress targets one in Strategic Reserves; a stratagem can target an
+// embarked unit), and its D6 is the targeting's: rolled although the unit was destroyed after it (a stratagem used as
+// an enemy unit's targets are selected: its rules wait for that unit's attacks, 05.04.04).
 bool heard_anywhere(const GameState& state, const RecordEffect& e, std::optional<UnitId> unit) {
     if (!unit || !e.trigger || !contains(e.trigger->on, RecordTrigger::StratagemTargets)) return false;
-    const Unit* u = find_unit_anywhere(state, *unit);
-    return u != nullptr && !is_destroyed(*u);
+    return find_unit_anywhere(state, *unit) != nullptr;
 }
 
 // Whether triggered rule `r` can still be used (its subject on the battlefield, its limit not spent).

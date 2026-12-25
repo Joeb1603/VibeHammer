@@ -755,10 +755,15 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
             sel.benefit_of_cover = true;
         }
         // M181 (D-198, F7): Selfless Protector, as Malign Cover with the Knight Defender's models (an IMPERIAL KNIGHTS
-        // target).
+        // target). The review of M181: 13.08's "if every model in that unit meets one or more of the conditions": each
+        // model is an IMPERIAL KNIGHTS model the Knight Defender screens, or meets 13.08's own.
         if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr && records_in_play(state) &&
             selfless_protector(state, unit, *target)) {
-            sel.benefit_of_cover = true;
+            if (!view) view.emplace(state);
+            sel.benefit_of_cover = std::all_of(target->models.begin(), target->models.end(), [&](const Model& m) {
+                return selfless_protector(state, unit, *target, &m).has_value() ||
+                       model_meets_cover(*view, model, *target, m);
+            });
         }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.
         if (cover_can_apply(abilities) && !sel.benefit_of_cover && !state.terrain.empty() && target != nullptr) {
