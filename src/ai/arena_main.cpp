@@ -180,6 +180,18 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "chooser_turn" || key == "rule_positions") {  // M169 (D-176): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "chooser_turn" ? w.chooser_turn : w.rule_positions) = d;
+        } else if (key == "rule_answers" || key == "playout_moves" || key == "playout_offboard" ||
+                   key == "pile_in_chooser") {  // M182b (D-202): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            if (key == "rule_answers") w.rule_answers = d;
+            if (key == "playout_moves") w.playout_moves = d;
+            if (key == "playout_offboard") w.playout_offboard = d;
+            if (key == "pile_in_chooser") w.pile_in_chooser = d;
+        } else if (key == "chooser_budget") {  // M182b (D-202): 0 or more, whole engine steps
+            if (!(d >= 0.0) || d != static_cast<double>(static_cast<long long>(d))) {
+                throw std::invalid_argument("chooser_budget is a whole number, 0 or more");
+            }
+            w.chooser_budget = d;
         } else if (key == "rule_samples") {  // M154 (D-156): 1 or more, whole
             if (!(d >= 1.0) || d != static_cast<double>(static_cast<int>(d))) {
                 throw std::invalid_argument("rule_samples is a whole number, 1 or more");
