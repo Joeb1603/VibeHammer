@@ -896,7 +896,15 @@ TEST(AR_MachineSpiritRules, LethalHitsDevastatingWoundsAndReRollsOfTheLandRaider
     EXPECT_EQ(first_block(record_json("fury_of_the_machine_spirit")).at("grant").at("weapon_ability"), "Lethal Hits");
     EXPECT_EQ(first_block(record_json("wrath_of_the_machine_spirit")).at("grant").at("weapon_ability"),
               "Devastating Wounds");
-    EXPECT_TRUE(parsed("power_of_the_machine_spirit_land_raider").effects.front().optional);
+    // The review of PR 166 (D-195): one hit roll and one wound roll a phase, each its own once-per limit.
+    const RuleRecord p = parsed("power_of_the_machine_spirit_land_raider");
+    ASSERT_EQ(p.effects.size(), 2u);
+    const std::vector<RecordRoll> rolls{RecordRoll::Hit, RecordRoll::Wound};
+    for (std::size_t i = 0; i < 2; ++i) {
+        EXPECT_TRUE(p.effects[i].optional);
+        EXPECT_EQ(p.effects[i].limit, RuleLimit::OncePerPhase);
+        EXPECT_EQ(block<RecordReroll>(p.effects[i]).roll, rolls[i]);
+    }
 }
 
 TEST(AR_HammerOfWrath, AfterAChargeAD6PerModelOnAnEngagedEnemyUnit) {

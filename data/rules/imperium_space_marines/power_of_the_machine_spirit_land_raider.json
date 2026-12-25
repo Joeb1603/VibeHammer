@@ -10,6 +10,7 @@
     {
       "who": "unit",
       "decision": "optional",
+      "limit": "once_per_phase",
       "do": [
         {
           "reroll": {
@@ -19,7 +20,14 @@
               "type": "ranged"
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
         {
           "reroll": {
             "roll": "wound",
