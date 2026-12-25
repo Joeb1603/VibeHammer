@@ -597,7 +597,8 @@ every earlier reading stands; a legal subset of the options), with two copy limi
 upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a slot and
 weapons counted by name; an allied unit's points in another catalogue's army (`ListBuilding::allied`, the file's
 `"allied_points"`, `unit_points(..., army_catalogue)`; the Agents of the Imperium's Assigned Agent costs); 781
-datasheets with list building; the Drop Pod and Invader ATVs still wait for a sourced footprint. The finished milestones are
+datasheets with list building; the Drop Pod and Invader ATVs still wait for a sourced footprint; a query reads an
+active Combat Doctrine only as its own `pre` picks it (the soak found M178's doctrines crashing Explosives' range). The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay

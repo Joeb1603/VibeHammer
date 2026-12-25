@@ -1315,3 +1315,15 @@ TEST(D195_PerUnitCostLimit, OneRhinosUseLeavesTheOthersChange) {
     bad["effects"][0]["limit_for"] = "unit";
     EXPECT_NE(record_refusal(bad), "accepted");
 }
+
+// D-200 (found by M181c's soak): with a Combat Doctrine active for a unit, a query reads the doctrine only as its own
+// blocks pick it; Explosives' range (D-189) found none in the devastator doctrine and read past its blocks.
+TEST(D200_Doctrines, AQueryReadsAnActiveDoctrineOnlyForItsOwnBlocks) {
+    GameState gs = battle({sm_unit("Intercessor Squad")});
+    const Unit& i = unit_with(gs, Side::A, "Intercessor Sergeant");
+    in_force(gs, "Combat Doctrines", i.id, 1);  // devastator: ranged weapons have [ASSAULT], no Explosives block
+    const Unit& u = *gs.find_unit(i.id);
+    EXPECT_FALSE(record_explosives(gs, u).has_value());
+    EXPECT_TRUE(grants<ability::Assault>(gs, u, u.models.front(), "Bolt Rifle"));
+    EXPECT_FALSE(record_eligible_after(gs, u, true, MoveType::Advance));
+}

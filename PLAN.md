@@ -1343,7 +1343,20 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       `data/units/` shows no list building that existed before changed; the coverage reports regenerated
       (`D137_Datasheets`, `D139_RosterData`, `D147_ArmyRulesReport`, `D178_Survey`); the identity sets against the
       pre-M181c binary on `main`; the soak with army rules on; the full `ctest`.
-    - Results: pending.
+    - Results: the fetch tool's third pass (D-200 section 1: two copy limits, a bracket of two counts, allied points,
+      an upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a
+      slot, weapons counted by name, each tested as `D200_*` on synthetic BSData, 10 tests) gives 42 more datasheets
+      that load list building (44 files): 1,003 of 1,086 load, 781 with list building (739 before); no list building
+      that existed before changed (checked file by file); Wahapedia's cross-check 777 agree and the same 3 differ, an
+      allied unit's points checked against the Agents of the Imperium's allied block. The engine reads an allied
+      unit's points in another catalogue's army (`ListBuilding::allied`, `"allied_points"`, `unit_points(...,
+      army_catalogue)`; the self-review found the reserves limit pricing it at its own catalogue's points, fixed). 31
+      of the scope's datasheets keep their reason (D-200 section 5, for M183's review); the Drop Pod and the Invader
+      ATVs stay data absences (no sourced footprint); D-195's five rows still wait (section 4: Cluster Bombs' smallest
+      form is an inventory key for an entry ability, M182 or M183). The soak with army rules on found every game with a
+      Space Marines army throwing once a Combat Doctrine was active (M178's doctrines, read by Explosives' range):
+      fixed (section 6, `D200_Doctrines`); then 36 of 36 rows clean, 72 games clean. Both identity sets identical to
+      the pre-M181c binary on `main` (21 runs). The full `ctest`: 4,794 of 4,794 passed (Release, GCC 13).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).
