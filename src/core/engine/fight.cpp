@@ -263,6 +263,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Overru
         for (auto& s : nonempty_subsets(options)) out.push_back(action::StartPileIn{u.id, std::move(s)});
     }
     out.push_back(action::SkipPileIn{u.id});
+    append_pile_in_step_stratagems(state, u.side, out);  // the review of M181 (D-198, F1): DEVOUT PUSH at 12.06's move
     return out;
 }
 
@@ -313,8 +314,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::Sk
     return ValidationResult::success();
 }
 
-void apply_details(GameState& state, Side, const action::SkipPileIn&, DiceSource&, Events&) {
+void apply_details(GameState& state, Side, const action::SkipPileIn& a, DiceSource&, Events&) {
     state.flow.fight->overrun_pile_in_pending = false;  // 12.06: "can make" the additional pile-in move
+    // The review of M181 (D-198, F1): a pile-in's distance for the move it skips ends with it.
+    end_unit_rule_effects(state, RuleLifetime::FightMove, a.unit);
 }
 
 ValidationResult validate_details(const GameState&, Side, const action::EndPileIns&) {

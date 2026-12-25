@@ -384,6 +384,8 @@ void append_shoot_step_stratagems(const GameState& state, Side side, std::vector
 void append_consolidate_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
 // M181 (D-198, F1): the Pile In decision, as the Consolidate decision ("when a unit is selected to make a pile-in move").
 [[nodiscard]] bool at_pile_in_step(const GameState& state, Side side);
+// The review of M181 (D-198, F1): the unit whose Overrun's additional pile-in move (12.06) is `side`'s decision now.
+[[nodiscard]] std::optional<UnitId> at_overrun_pile_in(const GameState& state, Side side);
 void append_pile_in_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
 // M150 (D-152): a Normal move instead of a consolidation move (Overrun): why `u` can't make one now, and its end.
 [[nodiscard]] std::optional<std::string> normal_move_instead_problem(const GameState& state, const Unit& u);

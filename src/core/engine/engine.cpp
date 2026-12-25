@@ -87,9 +87,12 @@ bool answers(const DecisionKind& d, const GameAction& a) {
             else if constexpr (std::is_same_v<T, action::UseStratagem>)
                 // D-096; D-099 (M97): 15.05 Explosives also answers the Shoot decision (10.02).
                 // M150 (D-152): and a faction stratagem the Consolidate decision (12.07: Overrun). M181 (D-198, F1): and
-                // the Pile In decision (12.03: DEVOUT PUSH).
+                // the Pile In decision (12.03: DEVOUT PUSH), and an Overrun's additional pile-in (12.06; the review of
+                // M181).
                 return std::holds_alternative<decision::UseStratagems>(d) || std::holds_alternative<decision::Shoot>(d) ||
-                       std::holds_alternative<decision::Consolidate>(d) || std::holds_alternative<decision::PileIn>(d);
+                       std::holds_alternative<decision::Consolidate>(d) ||
+                       std::holds_alternative<decision::PileIn>(d) ||
+                       std::holds_alternative<decision::OverrunPileIn>(d);  // 12.06
             else if constexpr (std::is_same_v<T, action::DeclineStratagems>)
                 return std::holds_alternative<decision::UseStratagems>(d);  // D-096
             else if constexpr (std::is_same_v<T, action::SelectModelAndEnemy>)
