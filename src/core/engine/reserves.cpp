@@ -72,6 +72,15 @@ void remove_ingress_token(GameState& state, Side side, UnitId unit, Events& even
     state.markers.erase(it);
 }
 
+// M181b (D-199, F2): "This unit must make an ingress move in your next Movement phase" (Acrobatic Escape): the record that
+// says so, while the unit can be set up (the engine's proposal finds a legal set-up); nullopt: it can stay.
+std::optional<std::uint32_t> must_arrive(const GameState& state, const Unit& unit) {
+    if (!records_in_play(state)) return std::nullopt;
+    const std::optional<std::uint32_t> must = arrival_rules(state, unit).must;
+    if (!must || !propose_set_up(state, unit.id)) return std::nullopt;
+    return must;
+}
+
 }  // namespace
 
 Unit& move_onto_battlefield(GameState& state, std::vector<Unit>& from, UnitId id) {
@@ -93,7 +102,9 @@ bool reserves_to_select(const GameState& state, Side side) {
 void append_reserves_moves(const GameState& state, Side side, std::vector<GameAction>& out) {
     for (const Unit& u : state.reserves) {
         if (u.side != side || u.phase_flags.selected_to_move || !arrivals_open(state, u)) continue;
-        out.push_back(action::StartMove{u.id, MoveType::RemainStationary, std::nullopt});  // app 09.02.01: it stays
+        if (!must_arrive(state, u)) {  // M181b (D-199, F2)
+            out.push_back(action::StartMove{u.id, MoveType::RemainStationary, std::nullopt});  // app 09.02.01: it stays
+        }
         if (auto p = propose_set_up(state, u.id)) out.push_back(std::move(*p));             // 20.04: the proposal
         out.push_back(action::DeployUnit{u.id, {}});                                        // D-004: the template
     }
@@ -113,6 +124,10 @@ ValidationResult validate_reserves_move(const GameState& state, Side side, const
         return ValidationResult::failure("20.04: " + who + " is in strategic reserves: it can make an ingress move (set it "
                                          "up from strategic reserves) or remain stationary, not a " +
                                          std::string(move_type_name(a.move_type)) + " move");
+    }
+    if (const std::optional<std::uint32_t> must = must_arrive(state, unit)) {
+        return ValidationResult::failure("20.04 (D-199): " + who + " must make an ingress move this phase (" +
+                                         record_name(state, *must) + ")");
     }
     return ValidationResult::success();
 }

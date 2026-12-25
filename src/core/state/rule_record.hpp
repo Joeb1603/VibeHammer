@@ -38,6 +38,10 @@
 // M179 (D-196) adds a test's failure that makes the trigger's unit Remain Stationary, an ends_move WHEN's
 // "fell_back_from", a has_shot or has_fought WHEN's destroyed units within N" of the rule's unit, a selection of units
 // in Strategic Reserves, and the muster part "at_most" (a datasheet's limit per army).
+// M181b (D-199) adds a set-up permission for a repositioned unit and a forced arrival, a move step's Fall Back move of
+// up to its distance, a place_unit step engaged with the selected unit, an embark step of the selected unit within the
+// rule's TRANSPORT with new charge targets, a selection of the trigger's charge targets eligible to embark, a choice of
+// up to N options, a TARGET that destroyed the WHEN's unit, and the muster parts "split" and "support_with".
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <algorithm>
@@ -560,6 +564,13 @@ struct RecordSetUpPermission {
     int round_plus = 0;
     int more_than_in = 0;
     bool your_movement_phase = false;
+    // M181b (D-199, F2): "repositioned": true: a "from_round": 1 permission holds for a repositioned unit too (20.02: one
+    // a rule placed into Strategic Reserves: "Place this unit in strategic reserves. This unit can make an ingress move in
+    // your next Movement phase (including in your first turn)": Mist-wreathed Shadow Realms, Acrobatic Escape); "must":
+    // true: in its player's Movement phase the unit must make that ingress move when it can be set up (Acrobatic
+    // Escape's "must make an ingress move"; it stays only when no legal set-up is found).
+    bool repositioned = false;
+    bool must = false;
     friend bool operator==(const RecordSetUpPermission&, const RecordSetUpPermission&) = default;
 };
 
@@ -782,6 +793,10 @@ inline constexpr std::string_view kTransportListed = "transport_listed";
 //   count towards a category's number, which BSData's conditional category limits already count (D-154: "Assigned
 //   Agents - Retinue" raised per INQUISITOR and VOIDFARERS CHARACTER unit): nothing in play.
 inline constexpr std::string_view kLimitListed = "limit_listed";
+// - "muster_listed" (M181b, D-199: Assigned Agents): a Muster Armies rule the muster checks already carry: its caps are
+//   BSData's conditional category limits (D-154) and its DEDICATED TRANSPORT clause is app 18.01's (D-113: a DEDICATED
+//   TRANSPORT that starts with no unit embarked is refused): nothing in play.
+inline constexpr std::string_view kMusterListed = "muster_listed";
 // M168b (D-175): hand-written rules applied in play (D-153: named, never keyed on a rule's name elsewhere):
 // - "fortification" (the FORTIFICATION army rule): while an enemy unit is only within Engagement Range of one or more of
 //   the rule's side's FORTIFICATION units, it can still be selected as the target of ranged attacks (04.02's unengaged
@@ -804,7 +819,8 @@ inline constexpr std::string_view kSelflessProtector = "selfless_protector";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
-           name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed || name == kLimitListed;
+           name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed || name == kLimitListed ||
+           name == kMusterListed;
 }
 
 // M168 (D-174): "tally": {"destroyed_by": filter}: while its entry holds, each enemy model destroyed by a unit of its side
@@ -1273,6 +1289,12 @@ struct RecordSelect {
     // M179 (D-196, F5): the units' "in_reserves": true: units in Strategic Reserves alone ("select up to one friendly
     // SPACE WOLVES unit in strategic reserves": High King of Fenris).
     bool in_reserves = false;
+    // M181b (D-199, F1): "charge_targets": true: one of the charge targets the trigger's charging unit selected (a
+    // selects_charge_targets trigger's: "that was one of those charge targets"); "embark": true: a unit eligible to embark
+    // within the rule's own unit, a TRANSPORT, with every model within 3" of it (18.02: "is eligible to embark within this
+    // TRANSPORT. If every model in that unit is within 3\" of this TRANSPORT").
+    bool charge_targets = false;
+    bool embark = false;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -1292,6 +1314,9 @@ struct RecordChoose {
     // M181 (D-198, F10): a choice of one option, kept under `as`, is made as its step starts, without a decision (an
     // army's rule used for its effect alone: Howling Onslaught's "friendly ... units benefit from the Master of Wolves
     // rule", read by the "chosen" filter part).
+    // M181b (D-199, F5): "up_to": N: one to N of the options, a set (kOptionSet) read by "chosen" for each option in it
+    // ("select up to two Primarch of the First Legion abilities"); 0: one option.
+    int up_to = 0;
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
 // M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
@@ -1395,6 +1420,9 @@ struct RecordMoveStep {
     // M175 (D-191, F1): "up_to": "M": a Normal move of up to the unit's Move characteristic ("your unit can make a normal
     // move": Wind-swift Evasion); `up_to` is then unread.
     bool up_to_m = false;
+    // M181b (D-199, F3): "fall_back": true: the move is a Fall Back move (09.07) of up to `up_to` (D6: rolled first), not
+    // a Normal one ("this unit can make a fall-back move of up to D6\"": Acrobatic Escape).
+    bool fall_back = false;
     friend bool operator==(const RecordMoveStep&, const RecordMoveStep&) = default;
 };
 // M150 (D-152): app 03.02.03: up to `up_to` units of `units` are redeployed, one at a time (in strategic reserves too
@@ -1515,6 +1543,11 @@ struct RecordPlaceUnit {
     bool engage_trigger = false;
     bool at_destroyed = false;
     bool attach = false;
+    // M181b (D-199, F4): "engage_selected": true: the unit (its subject, from Strategic Reserves) is set up engaged with
+    // the unit the effect selected, wholly on the battlefield and within Engagement Range of no other enemy unit, its
+    // ingress move's other area and its 8" replaced ("This unit can make an ingress move and must be set up engaged with
+    // that enemy unit": Miraculous Saviour).
+    bool engage_selected = false;
     friend bool operator==(const RecordPlaceUnit&, const RecordPlaceUnit&) = default;
 };
 // "place_marker": its player places a marker named `name` (a circle of `diameter_mm`) wholly on the battlefield, within
@@ -1571,8 +1604,14 @@ struct RecordShootStep {
 // M174b (D-189, TP1): "embark": {"wholly_within_in": N}: the rule's unit embarks within a friendly TRANSPORT it is
 // wholly within N" of and eligible to embark within (18.01, 18.02 without its 3"), its player's pick (the Embark
 // decision) when more than one can take it (Duty is Never Done).
+// M181b (D-199, F1): "embark": {"selected": true}: the unit the effect selected embarks within the rule's own unit (a
+// TRANSPORT) at once; "new_charge_targets": true: the trigger's charging unit then selects new charge targets for that
+// charge move (11.04: its Charge move not begun; "That enemy unit can then select new charge targets": Combat
+// Embarkation).
 struct RecordEmbarkStep {
     int wholly_within_in = 6;
+    bool selected = false;
+    bool new_charge_targets = false;
     friend bool operator==(const RecordEmbarkStep&, const RecordEmbarkStep&) = default;
 };
 // M174b (D-189, TP1): "disembark": true: the rule's unit, embarked within a TRANSPORT on the battlefield, can make a
@@ -1909,6 +1948,10 @@ struct RecordTarget {
     // ends_move WHEN's of "moves": ["fall_back"]: "an enemy unit that was engaged with a friendly SANGUINARY GUARD unit
     // ends a fall-back move. TARGET: That SANGUINARY GUARD unit": Inexorable Valour).
     bool fell_back_from = false;
+    // M181b (D-199, F6): "destroyer": true: the enemy unit that destroyed the WHEN's unit (the window's destroyer; "TARGET:
+    // That enemy unit": Death Begets Vengeance), with "units" of the enemy's side: the stratagem targets an enemy unit
+    // (15.01's one stratagem per unit per phase counts it; 01.07's battle-shock is its own player's).
+    bool destroyer = false;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit
@@ -1992,6 +2035,16 @@ struct RecordMusterBodyguard {
     RecordUnitFilter leaders;
     friend bool operator==(const RecordMusterBodyguard&, const RecordMusterBodyguard&) = default;
 };
+// M181b (D-199, LS1): a datasheet's (or its linked army rule's) "split": the unit can be split into two units in the
+// Declare Battle Formations step (ArmyUnit::split): the second of the models of `types` ("one containing all Wolf Guard
+// Headtaker models and all leader/support models, the other containing all Hunting Wolves models": Let Loose the
+// Wolves), or (`equal`) of the second half of its models in their list order, each containing as equal a number of
+// models as possible (Old Greymanes); each with a new Starting Strength, its leader and support units in the first.
+struct RecordMusterSplit {
+    std::vector<std::string> types;
+    bool equal = false;
+    friend bool operator==(const RecordMusterSplit&, const RecordMusterSplit&) = default;
+};
 struct RecordMuster {
     std::string rule;  // the detachment rule's name ("name"): what ArmyUnit::selected and a unit's "gains" name
     std::vector<RecordMusterKeywords> keywords;
@@ -2008,6 +2061,12 @@ struct RecordMuster {
     // Leader ability can be attached to a SISTERS OF BATTLE SQUAD, it can be attached to this unit instead": Attached Unit).
     std::vector<RecordMusterBodyguard> bodyguards;
     std::vector<RecordMusterAtMost> at_most;  // M179 (D-196, F6)
+    std::optional<RecordMusterSplit> split;    // M181b (D-199, LS1)
+    // M181b (D-199, LS2): a datasheet ability's "support_with": filter: while the army includes a unit of the filter (its
+    // keywords and datasheet names: AS3's "army_includes"), the datasheet's Leader ability is the Support ability (24.34),
+    // its bodyguard units the same ("If your army includes a Marneus Calgar unit, replace this unit's Leader ability with
+    // the Support ability": Captain of the Honour Guard).
+    std::optional<RecordUnitFilter> support_with;
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 

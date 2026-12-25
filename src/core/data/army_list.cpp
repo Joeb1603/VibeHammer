@@ -367,6 +367,7 @@ void to_json(Json& j, const ArmyUnit& v) {
     if (v.enhancement) j["enhancement"] = *v.enhancement;  // D-141: omitted when none
     if (v.mark) j["mark"] = *v.mark;                       // D-168: omitted when none
     if (!v.selected.empty()) j["selected"] = v.selected;   // D-174: omitted when none
+    if (v.split) j["split"] = true;                        // D-199: omitted when false
 }
 void from_json(const Json& j, ArmyUnit& v) {
     v.unit_file = canonical_unit_file(j.at("unit_file").get<std::string>());  // D-137: an old flat path reads as new
@@ -404,6 +405,11 @@ void from_json(const Json& j, ArmyUnit& v) {
             bad_army("25.04 (D-174): 'selected' must list the detachment rules that selected the unit");
         }
         v.selected = sel.get<std::vector<std::string>>();
+    }
+    v.split = false;
+    if (j.contains("split")) {  // D-199 (format 2 only)
+        if (j.at("split") != true) bad_army("25.04 (D-199): 'split' must be true or omitted");
+        v.split = true;
     }
     v.models = j.at("models").get<std::vector<ArmyModelGroup>>();
 }
@@ -449,7 +455,8 @@ void from_json(const Json& j, ArmyList& v) {
         }
         if (j.contains("units") && j.at("units").is_array()) {
             static constexpr const char* kUnitKeys[] = {"unit_file", "attached_to", "reserves",
-                                                        "embarked_in", "enhancement", "mark", "selected", "models"};
+                                                        "embarked_in", "enhancement", "mark", "selected", "split",
+                                                        "models"};
             for (const Json& u : j.at("units")) {
                 if (!u.is_object()) continue;
                 for (const auto& [key, value] : u.items()) {
@@ -477,6 +484,7 @@ void from_json(const Json& j, ArmyList& v) {
             if (u.enhancement) bad_army("25.04 (D-141): 'enhancement' is a format-2 field (\"format\": 2)");
             if (u.mark) bad_army("25.04 (D-168): 'mark' is a format-2 field (\"format\": 2)");
             if (!u.selected.empty()) bad_army("25.04 (D-174): 'selected' is a format-2 field (\"format\": 2)");
+            if (u.split) bad_army("25.04 (D-199): 'split' is a format-2 field (\"format\": 2)");
         }
         return;
     }
@@ -604,6 +612,7 @@ std::string army_file_text(const ArmyList& list) {
         }
         if (u.mark) uj["mark"] = *u.mark;  // D-168 (M162)
         if (!u.selected.empty()) uj["selected"] = u.selected;  // D-174 (M168)
+        if (u.split) uj["split"] = true;                        // D-199 (M181b)
         uj["models"] = OrderedJson::array();
         for (const ArmyModelGroup& g : u.models) {
             OrderedJson gj;
@@ -1173,6 +1182,20 @@ std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std
 
 namespace {
 
+// M181b (D-199, LS2): a format-2 list's datasheets with each Leader the army makes Support (Captain of the Honour Guard:
+// roster_role_sheets); `sheets` as they are for a format-1 list or without the faction's catalogue.
+std::vector<Datasheet> with_roster_roles(const ArmyList& list, const Faction& faction, std::vector<Datasheet> sheets,
+                                         const std::vector<bool>& resolved) {
+    if (!list.roster || faction.loaded.data == nullptr) return sheets;
+    std::vector<const Datasheet*> ptrs;
+    for (std::size_t i = 0; i < sheets.size(); ++i) ptrs.push_back(i < resolved.size() && resolved[i] ? &sheets[i] : nullptr);
+    std::vector<Datasheet> roles = roster_role_sheets(*faction.loaded.data, faction.loaded.records.get(), list, ptrs);
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        if (ptrs[i] != nullptr) sheets[i] = std::move(roles[i]);
+    }
+    return sheets;
+}
+
 // M139 (D-141): army_problems for a format-2 list: the units' own problems (02.06, 02.07), 19.01 with the roster's
 // pairings, 25.04's support units attached, the points with the enhancements (25.03, D-076), reserves (20.01),
 // transports (18.01) and the auto-layout (D-079), then the roster's checks against the faction's catalogue
@@ -1205,6 +1228,7 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         for (const std::string& p : own) out.push_back({i, p});
         clean_units = clean_units && own.empty();
     }
+    sheets = with_roster_roles(list, faction, std::move(sheets), resolved);  // M181b (D-199, LS2)
     {
         // D-109; 25.04 "ATTACH LEADERS AND SUPPORT UNITS ... following the rules for Forming Attached Units (19.01)": a
         // leader's bodyguards with the roster's detachments and its enhancement (D-139, D-140: bodyguards_with).
@@ -1256,6 +1280,10 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         for (ArmyProblem& p : muster_problems(list, *catalogue, ptrs, muster)) out.push_back(std::move(p));
         for (ArmyProblem& p : mark_problems(list, roster_marks(faction, list), own)) out.push_back(std::move(p));
         for (ArmyProblem& p : selection_problems(list, muster, own)) out.push_back(std::move(p));
+        for (ArmyProblem& p : split_problems(list, *catalogue, faction.loaded.records.get(), own)) {  // M181b (D-199)
+            out.push_back(std::move(p));
+            clean_units = false;
+        }
         // M173 (D-180, AS1, AS2): the units the army can't include, and the allies' limits (each unit's points as
         // D-076 counts them: its copies earlier in the list and its enhancement).
         std::vector<int> unit_costs;
@@ -1609,6 +1637,32 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
                               faction.loaded.records.get());  // M174b (D-189, AT1)
         if (bodyguards != sheet.bodyguards) unit["bodyguards"] = std::move(bodyguards);
     }
+    const RuleRecords* records = faction.loaded.records.get();
+    if (faction.loaded.data != nullptr && records != nullptr && leader_role(sheet) == AttachedRole::Leader &&
+        std::any_of(records->records.begin(), records->records.end(),
+                    [](const RuleRecord& r) { return r.muster && r.muster->support_with; })) {
+        // M181b (D-199, LS2): a Leader the army makes Support (Captain of the Honour Guard): the scenario's "role".
+        std::vector<Datasheet> all;
+        std::vector<bool> resolved;
+        for (const ArmyUnit& u : list.units) {
+            try {
+                all.push_back(resolve(u.unit_file));
+                resolved.push_back(true);
+            } catch (const DataError&) {
+                all.emplace_back();
+                resolved.push_back(false);
+            }
+        }
+        std::vector<const Datasheet*> ptrs;
+        for (std::size_t k = 0; k < all.size(); ++k) ptrs.push_back(resolved[k] ? &all[k] : nullptr);
+        if (roster_support(*faction.loaded.data, records, list, i, sheet, ptrs)) unit["role"] = "support";
+    }
+    if (list.units[i].split && faction.loaded.data != nullptr) {
+        // M181b (D-199, LS1): the unit split in the Declare Battle Formations step, by its rule's form.
+        if (const RecordMusterSplit* s = unit_split_rule(*faction.loaded.data, records, list.units[i].unit_file, sheet)) {
+            unit["split"] = s->equal ? Json{{"equal", true}} : Json{{"types", s->types}};
+        }
+    }
 }
 
 // D-079 / M116 (D-118): the notes' opening, by battle size (an Incursion battle's exactly as before).
@@ -1638,8 +1692,11 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
         const DeploymentZone zone = custom_zone(side);
         std::vector<Datasheet> sheets;
         for (const ArmyUnit& u : list.units) sheets.push_back(resolve(u.unit_file));
+        // M181b (D-199, LS2): a Leader the army makes Support is placed after the leaders (formed_footprints).
+        const std::vector<Datasheet> role_sheets =
+            with_roster_roles(list, *faction, sheets, std::vector<bool>(sheets.size(), true));
         // D-109 (M107): one slot per unit the list forms (an attached unit's bases with its bodyguard's).
-        const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), field, zone);
+        const ZoneLayout layout = layout_zone(formed_footprints(list, role_sheets), field, zone);
         if (!layout.fits()) throw DataError("custom battle: side " + sname + ": " + layout.problem);
         std::vector<std::optional<std::size_t>> slot_of(list.units.size());
         bool any_reserves = false;

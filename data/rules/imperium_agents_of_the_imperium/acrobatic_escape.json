@@ -1,0 +1,69 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1cfe-be05-5603-133",
+    "name": "Acrobatic Escape",
+    "hash": "fnv1a64:6e1503c1bf549738"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "if": {
+          "unit": {
+            "near": {
+              "engaged": true,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "move": {
+            "type": "fall_back",
+            "up_to": "D6"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "end_of_turn",
+        "player": "opponent",
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 3,
+              "units": {
+                "side": "enemy"
+              },
+              "none": true
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_shooting_phase",
+      "do": [
+        {
+          "to_reserves": "subject"
+        },
+        {
+          "set_up": {
+            "from_round": 1,
+            "repositioned": true,
+            "must": true
+          }
+        }
+      ]
+    }
+  ]
+}

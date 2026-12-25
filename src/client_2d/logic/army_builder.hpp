@@ -494,6 +494,12 @@ public:
     std::optional<std::string> set_selected(core::Side side, std::size_t unit, const std::string& rule, bool selected);
     // The roster's rules whose selection the unit can be in (and any that selected it); empty without one.
     [[nodiscard]] std::vector<SelectionOptionView> selection_options(core::Side side, std::size_t unit) const;
+    // M181b (D-199, LS1): split the unit (or not) into two units in the Declare Battle Formations step (ArmyUnit::split)
+    // by its datasheet's rule (Old Greymanes, Let Loose the Wolves). Refused for a format-1 list or a unit the list doesn't
+    // have; whether it may be split is problems()' (and split_option's).
+    std::optional<std::string> set_split(core::Side side, std::size_t unit, bool split);
+    // The rule that can split the unit (its name, whether the list splits it, why it can't); nullopt without one.
+    [[nodiscard]] std::optional<SelectionOptionView> split_option(core::Side side, std::size_t unit) const;
     [[nodiscard]] RosterView roster_view(core::Side side) const;
     // "No Warlord" first, then each model type of each CHARACTER unit.
     [[nodiscard]] std::vector<WarlordOptionView> warlord_options(core::Side side) const;

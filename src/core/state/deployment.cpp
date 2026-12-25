@@ -223,6 +223,9 @@ struct Where {
     float keep_away_mm = 0.0f;
     std::string rule_name{};
     Position anchor{};
+    // M181b (D-199, F4): "must be set up engaged with that enemy unit" (Miraculous Saviour): this enemy unit, the only
+    // one it may be engaged with.
+    std::optional<UnitId> must_engage{};
     // M168b (D-175): an ingress's marker area (ArrivalRules::markers), the alternative to 20.04's (Surprise Assault).
     std::vector<BasePose> ingress_markers{};
     float ingress_marker_mm = 0.0f;
@@ -492,6 +495,27 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             if (!why) continue;
             if (out == nullptr) return false;
             on_field.push_back(SetUpProblem{std::move(*why), {m.id}});
+        }
+        if (where.must_engage) {
+            // M181b (D-199, F4): the unit engaged with that enemy unit (03.04: one of its models within Engagement Range
+            // of one of the enemy unit's).
+            bool engages = false;
+            for (const OnBattlefield& t : v.units) {
+                if (t.id != *where.must_engage) continue;
+                for (const BasePose& e : t.poses) {
+                    for (const PosedModel& m : placed) {
+                        engages = engages || within(base_distance(m.pose(), e), kEngagementRangeMm);
+                    }
+                }
+            }
+            if (!engages) {
+                if (out == nullptr) return false;
+                std::vector<ModelId> ids;
+                for (const PosedModel& m : placed) ids.push_back(m.id);
+                on_field.push_back(SetUpProblem{"D-199: " + unit_text(unit) + " must be set up engaged with " +
+                                                    unit_text(*where.must_engage) + tail,
+                                                std::move(ids)});
+            }
         }
     } else if (where.ingress && !where.ingress_markers.empty() &&
                (where.ingress_marker_required ||
@@ -1088,6 +1112,10 @@ Where rule_where(const GameState& state, const RecordPlaceUnit& p) {
     if (p.more_than_in > 0) w.keep_away_mm = inches_to_mm(static_cast<float>(p.more_than_in));
     if (p.engage_trigger && res.rule.about) w.may_engage.push_back(*res.rule.about);
     if (p.at_destroyed) w.may_engage = res.engage;
+    if (p.engage_selected && !res.selected.empty()) {  // M181b (D-199, F4)
+        w.may_engage = {res.selected.front()};
+        w.must_engage = res.selected.front();
+    }
     // A unit set up from Reserves by the rule (as rule_set_up fires its set_up trigger): a record's denials hold
     // (D-166: "enemy units that are set up on the battlefield from Reserves cannot be set up within N\"").
     if (p.what == PlaceWhat::Subject && !p.again && !p.attach && res.placing) {
@@ -1097,6 +1125,8 @@ Where rule_where(const GameState& state, const RecordPlaceUnit& p) {
     w.anchor = Position{0.5f * state.battlefield.width_mm, 0.5f * state.battlefield.depth_mm, 0.0f};
     if (res.destroyed_at) {
         w.anchor = res.destroyed_at->position;
+    } else if (const Unit* e = w.must_engage ? state.find_unit(*w.must_engage) : nullptr; e != nullptr && !e->models.empty()) {
+        w.anchor = e->models.front().position;  // M181b (D-199, F4): beside the enemy unit it must engage
     } else if (!w.sources.empty()) {
         w.anchor = w.sources.front().pose.position;
     } else if (!w.markers.empty()) {
@@ -1591,8 +1621,11 @@ ArrivalRules arrival_rules(const GameState& state, const Unit& unit) {
                 bonus_record = p.record;
             }
             // "from the first battle round": a unit that started the battle in Reserves (own decision, not a repositioned
-            // one, 20.02: Bestial Raiders' "if this unit begins the game in Strategic Reserves").
-            if (p.permission.from_round == 1 && !unit.repositioned) {
+            // one, 20.02: Bestial Raiders' "if this unit begins the game in Strategic Reserves"). M181b (D-199, F2): or a
+            // repositioned one by a "repositioned" permission ("This unit can make an ingress move in your next Movement
+            // phase (including in your first turn)"), and "must" in its player's Movement phase.
+            if (p.permission.from_round == 1 && (!unit.repositioned || p.permission.repositioned)) {
+                if (p.permission.must && in_own_movement_phase && !r.must) r.must = p.record;
                 std::optional<std::uint32_t>& to = p.permission.deep_strike ? deep_strike_from_first : from_first;
                 if (!to) to = p.record;
             }

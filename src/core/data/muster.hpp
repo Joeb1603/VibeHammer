@@ -120,6 +120,24 @@ struct MusterPart {
 // leading a unit it is eligible to embark within any TRANSPORT its bodyguard unit can.
 [[nodiscard]] bool roster_embarks_as_bodyguard(const Catalogue& c, const RuleRecords* records, const ArmyUnit& unit,
                                                const Datasheet& sheet);
+// M181b (D-199, LS1): the "split" muster part of the datasheet's own abilities or the army rules it lists (Old Greymanes,
+// Let Loose the Wolves) for a unit of datasheet `sheet` at `unit_file`; nullptr: none (the unit can't be split).
+[[nodiscard]] const RecordMusterSplit* unit_split_rule(const Catalogue& c, const RuleRecords* records,
+                                                       const std::string& unit_file, const Datasheet& sheet);
+// M181b (D-199, LS1): the list's problems with its splits, rule-cited "25.04 (D-199): ": a unit split has a "split" part
+// (unit_split_rule) and makes two units of one or more models each.
+[[nodiscard]] std::vector<ArmyProblem> split_problems(const ArmyList& list, const Catalogue& c,
+                                                      const RuleRecords* records, std::span<const Datasheet* const> sheets);
+// M181b (D-199, LS2): whether the list's unit `i` (datasheet `sheet`) has a datasheet ability's "support_with" part whose
+// filter a unit of the list matches (`sheets`: the list's datasheets, nullptr for one not resolved): its Leader ability is
+// then the Support ability (Captain of the Honour Guard). False for a format-1 list or without records.
+[[nodiscard]] bool roster_support(const Catalogue& c, const RuleRecords* records, const ArmyList& list, std::size_t i,
+                                  const Datasheet& sheet, std::span<const Datasheet* const> sheets);
+// The list's datasheets with roster_support's swap made (as_support), each a copy; `sheets[i]` nullptr stays an empty
+// datasheet.
+[[nodiscard]] std::vector<Datasheet> roster_role_sheets(const Catalogue& c, const RuleRecords* records,
+                                                        const ArmyList& list, std::span<const Datasheet* const> sheets);
+
 // The list's problems with its selections, rule-cited "25.04 (D-174): ": a unit is selected only by a rule of the
 // roster's detachments whose selection its datasheet matches, and each selection takes at most its number for the
 // battle size (units, or models with "models").

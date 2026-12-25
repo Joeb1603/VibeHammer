@@ -1443,11 +1443,32 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       after the review's fixes with the same 72 game lines (last on cb1ff450, the PR review's second round, where the 21
       identity runs were the same again too). The full `ctest` (Release, GCC 13) after the review's fixes and the
       replay: 4,972 of 4,972 (106 disabled regeneration and seed-search tests not run).
-11b. **M181b: the long tail, part 2** (xhigh). The heavy texts: Combat Embarkation (two keys), Miraculous Saviour,
-    Primarch of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves, Captain of the Honour Guard,
-    Assigned Agents' DEDICATED TRANSPORT clause, and D-192's known limits (a window that does not reopen after Heroic
-    Intervention or Rapid Ingress). Handoff: `/mnt/project-files/handoffs/m181b_prompt.md`. Batch 4.3 is complete only
-    when M181, M181b and M181c have all merged; M183's review comes after.
+11b. **M181b: the long tail, part 2** (xhigh). The third part of D-178's long tail by the coordinator's split of
+    2026-12-24 (D-198 section 1): the heavy texts M181 left, and D-192's known limits. Done: D-199.
+    - Rules: 01.03.02 (sequencing), 03.02 (set up), 09.07 (Fall Back), 11.02-11.04 (charge targets, the charge move),
+      12.09 (End of Fight phase), 15.01, 15.06, 15.07, 15.08, 15.11 (the windows those stratagems close), 18.01-18.02
+      (transport capacity, embarking), 19.01 (forming attached units), 20.01-20.04 (strategic reserves, repositioned
+      units, ingress), 24.22 (Leader), 24.34 (Support), 25.04 (mustering), D-109, D-112, D-113, D-151, D-154, D-174,
+      D-175, D-192 (its known limits (a)-(d)), D-197; the texts of Combat Embarkation (the Space Marines' and the Black
+      Templars' Repulsors), Miraculous Savior (the Sanguinor), Primarch of the First Legion (Lion El'Jonson), Acrobatic
+      Escape (the Callidus Assassin), Old Greymanes (Grey Hunters), Let Loose the Wolves (Wolf Guard Headtakers),
+      Captain of the Honour Guard (Cato Sicarius) and Assigned Agents' DEDICATED TRANSPORT clause (all twelve
+      catalogues), and the rows the coverage report still lists as not applied in the twelve catalogues.
+    - Scope: each text applied by a record with the smallest new form it needs, read strictly and played, or its reason
+      in D-199 (the coordinator's ruling where that leaves batch 4.3 incomplete); D-192's known limits: (a) the window
+      Fire Overwatch, Heroic Intervention, Rapid Ingress and Crushing Impact close opened again once their effect is
+      resolved, (b) a destroyed WHEN's TARGET read with every filter part of the destroyed unit's last model, (c) the
+      client's Stratagems panel reading the open window's moment, (d) Death Begets Vengeance's TARGET as the enemy
+      destroyer; a split unit (Old Greymanes, Let Loose the Wolves) and a Leader made Support (Captain of the Honour
+      Guard) are list building: format 2's unit, `army_problems`, the scenario, the builder; random rosters, the
+      importer and the bot's attach plan stay as they are (the bot's answers to the new decisions are M182's).
+    - Acceptance: the texts applied by their records, each tested as `AR_<Rule>` (`tests/m181b_records_test.cpp`); each
+      new form read strictly and played (`D199_*`); D-192's limits each tested; every record worded by the client
+      (`M169_Cards`); the twelve Space Marines catalogues with nothing "not applied" but D-199's reasons; the coverage
+      reports regenerated; a replay of the milestone's flow; the identity sets against the pre-M181b binary on `main`
+      (the army-rules set re-recorded where play changes by design, each changed run named with its reason); the soak
+      with army rules on (both missions); the full `ctest`.
+    - Results: pending.
 11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
     2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
     - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),

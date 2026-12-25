@@ -437,7 +437,8 @@ TEST(D198_Survey, TheSurveysM181RowsAreThisPartsFiveAndM181bsNine) {
             EXPECT_EQ(it->second, std::set<std::string>{name == "Selfless Protector" ? "hand_written" : "record"});
             applied.insert(name);
         } else {
-            EXPECT_EQ(it->second, std::set<std::string>{"not_applied"});  // M181b's
+            // M181b's, applied by its records since (D-199; Assigned Agents' a hand-written "muster_listed").
+            EXPECT_EQ(it->second, std::set<std::string>{name == "Assigned Agents" ? "hand_written" : "record"});
             waiting.insert(name);
         }
     }
@@ -1215,9 +1216,21 @@ namespace {
 
 std::filesystem::path m181_path() { return repo_root() / "tests/replays/m181_devout_push.json"; }
 
+// M181b (D-199): the rules M181b applies by its records in the Space Marines catalogues (Assigned Agents is an army rule
+// of every one): the M181 replay's game leaves them out (without_records), so the file stays byte for byte the game it
+// recorded.
+const std::vector<std::string>& m181b_rule_names() {
+    static const std::vector<std::string> names{
+        "Acrobatic Escape", "Assigned Agents", "Captain of the Honour Guard", "Combat Embarkation", "Healing Balms",
+        "Iron Father", "Legendary Tenacity", "Let Loose the Wolves", "Miraculous Savior", "Old Greymanes",
+        "Primarch of the First Legion", "The Emperor's Shield"};
+    return names;
+}
+
 // The Sword Brethren 1" from ten Termagants from the start (Vow-Sworn Crusaders), side A first, seed 181.
 GameState m181_initial() {
-    GameState gs = battle(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)});
+    GameState gs = build(wh40k::test::without_records(
+        battle_json(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)}), m181b_rule_names()));
     Unit& own = unit_named(gs, Side::A, "Sword Brethren Squad");
     row_at(own, 20, 30, +1);
     row_below(unit_with(gs, Side::B, "Termagants"), own.models.front(), 1.0f);

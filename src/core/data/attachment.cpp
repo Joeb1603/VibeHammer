@@ -23,6 +23,14 @@ std::optional<AttachedRole> leader_role(const Datasheet& sheet) {
     return std::nullopt;
 }
 
+Datasheet as_support(const Datasheet& sheet) {
+    Datasheet out = sheet;
+    for (AbilityText& a : out.abilities) {
+        if (a.ability && std::holds_alternative<unit_ability::Leader>(*a.ability)) a = make_ability_text("Support", a.text);
+    }
+    return out;
+}
+
 std::optional<std::string> cannot_lead(const Datasheet& leader, const Datasheet& bodyguard) {
     if (!leader_role(leader)) {
         return "19.01: " + leader.name + " has neither Leader (24.22) nor Support (24.34), so it leads no unit";

@@ -626,6 +626,10 @@ struct FlowState {
     // M168b (D-175, Codex review): the end of the phase's other rules (its records' rules and its window) wait for the
     // set back up rolls of the models destroyed before it. JSON "phase_end_rules_waiting", omitted when false.
     bool phase_end_rules_waiting = false;
+    // M181b (D-199, W1): a window closed by a core stratagem whose effect follows (15.08's snap shooting, 15.11's charge,
+    // 15.07's ingress move, 15.06's mortal wounds), opened again for its sides once that effect is resolved (D-192's
+    // known limit: a second use at that moment). JSON "reopen_window", omitted when absent.
+    std::optional<StratagemWindow> reopen_window{};
     friend bool operator==(const FlowState&, const FlowState&) = default;
 };
 

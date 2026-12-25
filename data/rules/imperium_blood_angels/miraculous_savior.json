@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "29f1-bb28-6424-6d14",
+    "name": "Miraculous Savior",
+    "hash": "fnv1a64:cc65250c2c3dd96f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "charge",
+        "player": "opponent",
+        "from_round": 2
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "this_turn": [
+                "charged"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "place_unit": {
+            "subject": true,
+            "engage": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}
