@@ -287,6 +287,12 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
     const int points_limit = battle_size_points(size);
     SplitMix64 rng(seed);
     std::string last_problem = "no attempt drew a Warlord";
+    // M179 (D-196, F6): whether a record of the faction limits a datasheet per army ("at_most").
+    const RuleRecords* records = faction.loaded.records.get();
+    const bool any_at_most = records != nullptr && std::any_of(records->records.begin(), records->records.end(),
+                                                               [](const RuleRecord& r) {
+                                                                   return r.muster && !r.muster->at_most.empty();
+                                                               });
     constexpr int kAttempts = 64;
     for (int attempt = 0; attempt < kAttempts; ++attempt) {
         if (stats != nullptr) ++stats->attempts;
@@ -397,6 +403,24 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             }
             return true;
         };
+        // M179 (D-196, F6): a datasheet's limit per army ("at_most", Chosen of the Emperor), as selection_problems
+        // checks it, with the unit added.
+        const auto at_most_ok = [&](const ArmyUnit& added) {
+            if (!any_at_most) return true;
+            ArmyList trial = list;
+            trial.roster = roster;
+            trial.units.push_back(added);
+            for (const RecordMuster* m : roster_muster(faction, trial)) {
+                for (const RecordMusterAtMost& a : m->at_most) {
+                    const int count = static_cast<int>(
+                        std::count_if(trial.units.begin(), trial.units.end(), [&](const ArmyUnit& u) {
+                            return muster_filter_matches(a.units, pool.sheets.at(u.unit_file));
+                        }));
+                    if (count > a.count) return false;
+                }
+            }
+            return true;
+        };
         const auto try_add = [&](const std::string& file) {
             const Datasheet& ds = pool.sheets.at(file);
             if (named[ds.name] >= roster_unit_limit(ds, size)) return false;  // 25.03: units with the same datasheet name
@@ -405,6 +429,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             const int cost = unit_points(ds, *unit, copies[file]);
             if (points + cost > points_limit || !category_ok(ds, cost)) return false;
             if (inclusion_problem(parts, ds)) return false;  // M173 (D-180, AS1)
+            if (!at_most_ok(*unit)) return false;            // M179 (D-196, F6)
             for (const MusterPart& p : parts) {
                 // AS2: within the allies' points (enhancements are drawn later, within them too), and the Warlord's unit
                 // (the first drawn) none of theirs with "not_warlord".
