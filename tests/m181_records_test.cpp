@@ -763,6 +763,56 @@ TEST(AR_PowerOfTheRosette, HeardForItsUnitInStrategicReserves) {
     const std::vector<TriggeredRule> heard = detail::triggered_rules(gs, t);
     ASSERT_EQ(heard.size(), 1u);
     EXPECT_EQ(heard.front().unit, std::optional<UnitId>(inquisitor));
+    // The review of M181 (its third round): resolved with its unit still there (a stratagem whose effect leaves it in
+    // reserves, or one on an embarked unit): its D6 rolled and the CP gained.
+    for (const int face : {2, 3}) {
+        SCOPED_TRACE(face);
+        GameState g = gs;
+        g.command_points = {1, 1};
+        g.flow.rule_queue.push_back(QueuedRule{std::nullopt, heard.front(), true});
+        detail::Events events;
+        run_rules(g, {face}, events);
+        EXPECT_EQ(g.command_points[0], face >= 3 ? 2 : 1);
+    }
+}
+
+TEST(AR_PowerOfTheRosette, RapidIngressOnItsUnitInStrategicReservesThenItsD6) {
+    // Through play: Rapid Ingress targets the Inquisitor in Strategic Reserves (15.07); the rule is heard there and
+    // resolved once the stratagem's effect is (D-198 F3), so its D6 follows the unit's ingress move.
+    for (const int face : {2, 3}) {
+        SCOPED_TRACE(face);
+        Json inquisitor = unit_of("Inquisitor", kSM, 20);
+        inquisitor["reserves"] = true;
+        inquisitor.erase("formation");
+        inquisitor["points"] = 55;
+        Json scenario = battle_json(kSM, "Gladius Task Force", {unit_of("Intercessor Squad", kSM, 20), inquisitor});
+        scenario["first_turn"] = "B";
+        GameState gs = build(scenario);
+        ASSERT_EQ(gs.reserves.size(), 1u);
+        const UnitId id = gs.reserves.front().id;
+        start_game_paced(gs);
+        drive(
+            gs,
+            [](const GameState& g) {
+                return g.flow.battle_round == 2 && g.flow.stage == Stage::EndOfMovementPhase && window_pending(g) &&
+                       g.pending->side == Side::A;
+            },
+            4000);
+        gs.command_points[0] = 2;
+        const action::UseStratagem ingress{Stratagem::RapidIngress, id, std::nullopt};
+        const ValidationResult v = validate_action(gs, Side::A, ingress);
+        ASSERT_TRUE(v.ok()) << v.reasons.front();
+        paced(gs, ingress);
+        EXPECT_EQ(gs.command_points[0], 1);
+        EXPECT_EQ(gs.flow.rule_queue.size(), 1u);  // heard for the unit in reserves
+        ASSERT_TRUE(deciding<decision::IngressMove>(gs, Side::A)) << describe(gs, *gs.pending);
+        paced(gs, legal_actions(gs, Side::A).front());
+        EXPECT_EQ(find_in_reserves(gs, id), nullptr);
+        ASSERT_TRUE(roll_pending(gs)) << describe(gs, *gs.pending);
+        EXPECT_EQ(std::get<decision::RollDice>(gs.pending->kind).roll, RollKind::RuleRoll);
+        roll(gs, {face});
+        EXPECT_EQ(gs.command_points[0], face >= 3 ? 2 : 1);
+    }
 }
 
 // ==== F4: an addition bounded on D, and a has_shot trigger's "hit_with" ====
