@@ -39,12 +39,15 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
         }
         std::stable_sort(candidates.begin(), candidates.end(),
                          [&points](std::size_t x, std::size_t y) { return points[x] > points[y]; });
+        // M180 (D-197, own decision): never by Authority of the Inquisition alone (a leader embarked where only its
+        // bodyguard is eligible): the datasheets' transport check too, so the list loads with army rules off. Counted
+        // against the list as it stands, so a leader the list itself already embarks that way blocks no other.
+        const std::size_t datasheet_transport = core::transport_problems(out, resolve).size();
         for (const std::size_t b : candidates) {
             core::ArmyList trial = out;
             trial.units[i].attached_to = b;
-            // M180 (D-197, own decision): never by Authority of the Inquisition alone (a leader embarked where only
-            // its bodyguard is eligible): the datasheets' transport check too, so the list loads with army rules off.
-            if (core::army_problems(trial, faction, resolve).empty() && core::transport_problems(trial, resolve).empty()) {
+            if (core::army_problems(trial, faction, resolve).empty() &&
+                core::transport_problems(trial, resolve).size() <= datasheet_transport) {
                 out = std::move(trial);
                 break;
             }

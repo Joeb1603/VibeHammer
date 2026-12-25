@@ -459,6 +459,33 @@ TEST(AR_Cherub, CommandRerollFor0CPEvenIfUsedOnAnotherUnitThisPhase) {
     EXPECT_TRUE(incensor.effects.front().cost_free);
 }
 
+// The review's finding: the Imperial Knights' shared "Invulnerable Save (4+*)" and "(5+*)" records are keyed by name;
+// the Aeldari's and Drukhari's rules of those names have their own texts, so they are rules still to be written, not
+// stale records of the Knights' (`any_army_faction` army rules are matched by their text too).
+TEST(D197_Forms, AnotherFactionsRuleOfASharedRecordsNameIsNotStale) {
+    const RuleRecords recs = load_rule_records(repo_root());
+    const DatasheetResolver resolve = caching_datasheet_resolver(repo_root());
+    int seen = 0;
+    for (const std::string file : {"data/catalogues/aeldari_craftworlds.json", "data/catalogues/aeldari_drukhari.json"}) {
+        SCOPED_TRACE(file);
+        const CatalogueInventory inv = catalogue_inventory(load_catalogue(repo_root(), file), resolve, &recs);
+        for (const InventoryRule& r : inv.rules) {
+            if (r.key.kind != RuleKind::ArmyRule || r.name.rfind("Invulnerable Save (", 0) != 0) continue;
+            SCOPED_TRACE(r.name);
+            ++seen;
+            EXPECT_EQ(r.status, RuleStatus::NotApplied);
+            EXPECT_EQ(r.reason, "D-147: no record yet");
+        }
+    }
+    EXPECT_EQ(seen, 3);
+    // The Knights' own text is still applied by the record.
+    const CatalogueInventory knights =
+        catalogue_inventory(load_catalogue(repo_root(), "data/catalogues/imperium_imperial_knights.json"), resolve, &recs);
+    EXPECT_TRUE(std::any_of(knights.rules.begin(), knights.rules.end(), [](const InventoryRule& r) {
+        return r.key.kind == RuleKind::ArmyRule && r.name == "Invulnerable Save (4+*)" && r.status == RuleStatus::Record;
+    }));
+}
+
 TEST(D197_Forms, RegardlessIsRefusedForInsaneBraveryAndExplosivesStill) {
     Json r = ag("cherub");
     EXPECT_EQ(record_refusal(r), "accepted");
