@@ -598,7 +598,14 @@ as `AR_<Rule>`, with the forms they needed: a surge move if hit, an `ends_move` 
 unit `"within_in"` N" of the rule's unit, a test that makes its unit remain stationary on a failure, a selection
 `"in_reserves"`, a muster's `"at_most"`, an attack's target near friendly units and a fight on death in a friendly
 aura; `army_problems` counts a model's transport spaces from the records (`roster_transport_spaces`); saves and replays
-keep format 8. M181c gave
+keep format 8. M180 wrote the allied units' rules (D-197): 81 records in
+`data/rules/imperium_agents_of_the_imperium/` and `data/rules/imperium_imperial_knights_library/` for the Agents of
+the Imperium and Imperial Knights library datasheets the Space Marines catalogues offer (Power of the Rosette,
+Tox-cycler and Thundershock wait for M181; Code Chivalric is not in play), each tested as `AR_<Rule>`, with the forms
+they needed: Command Re-roll for 0CP regardless of its other uses this phase (Cherub), a wargear ability not in play,
+the inert hand-written `"limit_listed"` (an allowance BSData's category limits count) and `army_problems` letting a
+leader with Authority of the Inquisition embark where its bodyguard can (`roster_embarks_as_bodyguard`; the bot's
+attach plan never relies on it); saves and replays keep format 8. M181c gave
 the last datasheets list building (D-200): the fetch tool's third pass (for a datasheet the first two can't read, so
 every earlier reading stands; a legal subset of the options), with two copy limits, a bracket of two counts, an
 upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a slot and
@@ -1312,6 +1319,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `selection_problems`), surge's `"if": "hit"`, and `roster_transport_spaces` (`core/data/muster.hpp`, read by
   `transport_problems` with the faction in `core/data/army_list.cpp`). A new transport space or army cap is one of these
   forms, never code keyed on a rule's name.
+- M180's forms (D-197): a cost change's `"regardless"` for Command Re-roll (`roll_problem`'s `regardless` and
+  `roll_usable` in `engine/stratagems.cpp`, as a reaction's `reaction_usable`), `"not_in_play"` on a wargear ability,
+  the inert hand-written `kLimitListed`, and `roster_embarks_as_bodyguard` (`core/data/muster.hpp`, read by
+  `transport_problems` with the faction in `core/data/army_list.cpp`). A muster allowance BSData's category limits
+  already count is `"limit_listed"`, never a count of its own.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

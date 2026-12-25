@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "55fb-9c91-1a4f-3037",
+    "name": "Blast",
+    "hash": "fnv1a64:267e894f0f8a26c3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "core_definition"
+        }
+      ]
+    }
+  ]
+}

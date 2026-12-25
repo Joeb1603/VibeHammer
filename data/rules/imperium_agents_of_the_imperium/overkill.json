@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f201-1f4a-b907-d9d1",
+    "name": "Overkill",
+    "hash": "fnv1a64:10390aab1aa48a98"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "self",
+        "moves": [
+          "normal"
+        ]
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 6
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 3,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

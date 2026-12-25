@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4e74-3710-7a66-9d6c",
+    "name": "Attached Unit",
+    "hash": "fnv1a64:6f08d161acc9b884"
+  },
+  "muster": {
+    "name": "Attached Unit",
+    "bodyguard": [
+      {
+        "as": "Sisters of Battle Squad",
+        "leaders": {
+          "any_keywords": [
+            "MINISTORUM PRIEST",
+            "INQUISITOR"
+          ]
+        }
+      }
+    ]
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "leaders",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Scouts 6\""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4469-7239-717e-9abd",
+    "name": "Inquisitorial Henchmen",
+    "hash": "fnv1a64:d9ad0285ef711dc2"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "limit_listed"
+        }
+      ]
+    }
+  ]
+}

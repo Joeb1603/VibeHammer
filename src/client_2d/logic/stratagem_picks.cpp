@@ -1736,6 +1736,9 @@ std::string block_words(const Json& b) {
         if (name == "transport_listed") {  // M178 (D-195): a capacity its datasheet's transport block already reads
             return "its transport capacity, as its datasheet gives it (applied by the engine, 18)";
         }
+        if (name == "limit_listed") {  // M180 (D-197): an allowance the muster checks' category limits already count
+            return "units it lets the army include beyond a category's limit (checked when the army is mustered)";
+        }
         if (name == "army_rule_copy") {  // M166 (D-172): a wargear ability that is the army rule of its name
             return "its unit has the army rule of the same name (applied with that rule)";
         }
@@ -2306,7 +2309,13 @@ void StratagemPicks::pick(std::size_t die) {
 }
 
 bool StratagemPicks::reroll_ready() const {
-    return offers(core::Stratagem::CommandReroll) && (info_->whole_roll || picked_.has_value());
+    if (!offers(core::Stratagem::CommandReroll) || (!info_->whole_roll && !picked_.has_value())) return false;
+    // M180 (D-197): with records in play the window can offer Command Re-roll only through a 15.01.01 change that
+    // ignores once per phase (Cherub): the plain use is then not legal, and only discounted()'s buttons are.
+    if (!records_) return true;
+    const core::GameAction plain = core::action::UseStratagem{core::Stratagem::CommandReroll, info_->unit.value(),
+                                                              info_->whole_roll ? std::nullopt : picked_};
+    return std::find(legal_.begin(), legal_.end(), plain) != legal_.end();
 }
 
 std::optional<core::GameAction> StratagemPicks::command_reroll() const {

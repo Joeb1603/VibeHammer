@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1e27-a6de-3840-a050",
+    "name": "Punishing Salvoes",
+    "hash": "fnv1a64:f2ee6168c8744010"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "this_turn": [
+          "remained_stationary"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -191,8 +191,9 @@ std::string when_text(Stratagem s) {
 // M95: a roll window's stratagems (15.02, 15.04), their target the window's unit. The reasons and their order are
 // M95's (tests pin the first reason).
 // M149 (D-151): `cost`: what this use costs (15.01.01's changes); absent: the stratagem's own.
+// M180 (D-197): `regardless`: a 15.01.01 change lets this use ignore 15.01's once per phase (Cherub).
 std::optional<std::string> roll_problem(const GameState& state, Side side, Stratagem s, const StratagemWindow& w,
-                                        std::optional<int> cost = std::nullopt) {
+                                        std::optional<int> cost = std::nullopt, bool regardless = false) {
     const std::string name(stratagem_name(s));
     const std::string rule(stratagem_rule(s));
     const std::size_t i = side_index(side);
@@ -208,7 +209,7 @@ std::optional<std::string> roll_problem(const GameState& state, Side side, Strat
         return "15.01: " + side_label(side) + " has " + std::to_string(state.command_points[i]) + " CP; " + name +
                " costs " + std::to_string(cost.value_or(stratagem_cost(s))) + "CP";
     }
-    if (contains(rec.used_this_phase, s)) {
+    if (!regardless && contains(rec.used_this_phase, s)) {
         return "15.01: " + side_label(side) + " has already used " + name + " this phase";
     }
     if (once_per_battle(s) && contains(rec.used_this_battle, s)) {
@@ -461,7 +462,7 @@ std::optional<std::string> problem(const GameState& state, Side side, Stratagem 
                                    std::optional<int> cost = std::nullopt, bool regardless = false,
                                    std::optional<RuleBlockRef> discount = std::nullopt) {
     if (is_roll_stratagem(s) != is_roll_window(w)) return when_text(s);
-    if (is_roll_stratagem(s)) return roll_problem(state, side, s, w, cost);
+    if (is_roll_stratagem(s)) return roll_problem(state, side, s, w, cost, regardless);
     if (!target) return std::string(stratagem_rule(s)) + ": select the friendly unit " + std::string(stratagem_name(s)) +
                         " targets";
     return reaction_problem(state, side, s, w, *target, mode, cost, regardless, discount);
@@ -504,6 +505,30 @@ bool reaction_usable(const GameState& state, Side side, Stratagem s, const Strat
         }
     }
     return false;
+}
+
+// M180 (D-197): `side` can use roll stratagem `s` in `w` with a 15.01.01 change that lets it ignore 15.01's once per
+// phase too ("even if you have already targeted a different unit with that Stratagem this phase": Cherub), as
+// reaction_usable's second half.
+bool roll_usable_regardless(const GameState& state, Side side, Stratagem s, const StratagemWindow& w) {
+    if (!records_in_play(state)) return false;
+    const UnitId target = unit_of(w);
+    const int own = stated_cost(state, side, stratagem_cost(s), {target});
+    const int increased = own + stratagem_increase(state, side, {target});
+    for (const RuleBlockRef& d : stratagem_discounts(state, side, increased, {target}, s)) {
+        if (discount_regardless(state, d) &&
+            !roll_problem(state, side, s, w, capped_stratagem_cost(own, discounted_cost(state, increased, d)), true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// M180 (D-197): `side` can use roll stratagem `s` in `w`: at its cheapest cost, or with a change that ignores once per
+// phase (roll_usable_regardless).
+bool roll_usable(const GameState& state, Side side, Stratagem s, const StratagemWindow& w) {
+    if (!roll_problem(state, side, s, w, cheapest_cost(state, side, s, stratagem_cost(s), {unit_of(w)}))) return true;
+    return roll_usable_regardless(state, side, s, w);
 }
 
 // D-097: the friendly units `side` can target with `s` in `mode` in the window, in unit order.
@@ -832,8 +857,7 @@ bool can_use_any(const GameState& state, Side side, const StratagemWindow& w) {
     for (const Stratagem s : kStratagems) {
         if (is_roll_stratagem(s) != is_roll_window(w)) continue;
         if (is_roll_stratagem(s)) {
-            const int cost = cheapest_cost(state, side, s, stratagem_cost(s), {unit_of(w)});  // M149 (D-151): 15.01.01
-            if (!roll_problem(state, side, s, w, cost)) return true;
+            if (roll_usable(state, side, s, w)) return true;  // M149 (D-151): 15.01.01; M180 (D-197): regardless
             continue;
         }
         if (reaction_when(state, side, s, w)) continue;
@@ -1290,7 +1314,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::UseStr
     for (const Stratagem s : kStratagems) {
         if (is_roll_stratagem(s) != is_roll_window(w)) continue;
         if (is_roll_stratagem(s)) {
-            if (roll_problem(state, side, s, w, cheapest_cost(state, side, s, stratagem_cost(s), {unit_of(w)}))) continue;
+            if (!roll_usable(state, side, s, w)) continue;  // M180 (D-197): or with a change that ignores once per phase
             if (s == Stratagem::CommandReroll && roll_of(w) != RollKind::Charge) {
                 for (const std::size_t die : pickable_dice(state, w)) {
                     add_core_uses(state, side, w, action::UseStratagem{s, unit_of(w), die}, out);
@@ -1441,7 +1465,7 @@ ValidationResult validate_details(const GameState& state, Side side, const actio
         return ValidationResult::failure("15.01: this window is for " + unit_label(unit_of(w)) + "'s roll, not " +
                                          unit_label(a.unit) + "'s");
     }
-    if (auto p = problem(state, side, a.stratagem, w, std::nullopt, std::nullopt, cost)) {
+    if (auto p = problem(state, side, a.stratagem, w, std::nullopt, std::nullopt, cost, regardless)) {  // M180 (D-197)
         return ValidationResult::failure(std::move(*p));
     }
     if (a.stratagem == Stratagem::CommandReroll) {
@@ -1778,7 +1802,10 @@ std::optional<WindowInfo> window_info(const GameState& state) {
             const int own = stated_cost(state, info.side, stratagem_cost(s), {detail::unit_of(w)});  // M167 (D-173)
             cost = capped_stratagem_cost(own, own + stratagem_increase(state, info.side, {detail::unit_of(w)}));
         }
-        if (!detail::roll_problem(state, info.side, s, w, cost)) {
+        // M180 (D-197): or usable only with a change that ignores once per phase (as a reaction's targets_of; a change
+        // that only lowers the cost is StratagemPicks::discounted's, D-172).
+        if (!detail::roll_problem(state, info.side, s, w, cost) ||
+            detail::roll_usable_regardless(state, info.side, s, w)) {
             info.options.push_back(StratagemOption{s, std::string(stratagem_name(s)), std::string(stratagem_rule(s)),
                                                    cost.value_or(stratagem_cost(s))});
         }

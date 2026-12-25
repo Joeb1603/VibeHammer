@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "efa3-2cf5-dcfb-b976",
+    "name": "Shieldbreaker",
+    "hash": "fnv1a64:f813c7476bf8641d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "weapons": [
+                "Exitus rifle"
+              ]
+            }
+          }
+        },
+        {
+          "critical": {
+            "roll": "wound",
+            "on": 2,
+            "successful": true,
+            "attacks": {
+              "weapons": [
+                "Exitus rifle"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

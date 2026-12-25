@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5e5e-d6b2-6a1c-aa69",
+    "name": "Abomination",
+    "hash": "fnv1a64:58216142a463986a"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 2+ against psychic attacks"
+          }
+        }
+      ]
+    }
+  ]
+}

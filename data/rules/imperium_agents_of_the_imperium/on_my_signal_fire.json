@@ -1,0 +1,72 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2a3f-b53b-6ea4-6da9",
+    "name": "On My Signal, Fire!",
+    "hash": "fnv1a64:6acc46b6bfc5552c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1,
+            "as": "on_my_signal"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "attacker": {
+                "any_of": [
+                  {
+                    "keywords": [
+                      "AGENTS OF THE IMPERIUM"
+                    ]
+                  },
+                  {
+                    "keywords": [
+                      "IMPERIUM",
+                      "INFANTRY",
+                      "BATTLELINE"
+                    ]
+                  }
+                ]
+              },
+              "target": {
+                "selected": "on_my_signal"
+              }
+            },
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1654-5c17-474e-2d84",
+    "name": "Storm of Bolts",
+    "hash": "fnv1a64:31986f9058765e62"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_turn",
+      "while": {
+        "on_battlefield": true
+      },
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ],
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

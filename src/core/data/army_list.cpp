@@ -888,6 +888,9 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         }
         int spaces = 0;
         bool eligible = true;
+        const Catalogue* data = faction != nullptr ? faction->loaded.data.get() : nullptr;
+        const RuleRecords* records = faction != nullptr ? faction->loaded.records.get() : nullptr;
+        bool bodyguard_eligible = true;  // M180 (D-197): the bodyguard part's keywords (parts.front() is unit i)
         for (const std::size_t p : parts) {
             if (!sheets[p]) continue;
             const Datasheet& ps = *sheets[p];
@@ -896,14 +899,25 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
                 eligible = false;
                 break;
             }
-            for (const std::string& k : cap.keywords) {
+            const bool keywords_ok = std::all_of(cap.keywords.begin(), cap.keywords.end(),
+                                                 [&](const std::string& k) { return has_sheet_keyword(ps, k); }) &&
+                                     std::none_of(cap.excluded_keywords.begin(), cap.excluded_keywords.end(),
+                                                  [&](const std::string& k) { return has_sheet_keyword(ps, k); });
+            if (p == i) bodyguard_eligible = keywords_ok;
+            // M180 (D-197; D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that
+            // its Bodyguard unit can embark within" (Authority of the Inquisition), as the engine's
+            // embark_problem: a leader part with the record is eligible where its bodyguard is.
+            const bool as_bodyguard = p != i && bodyguard_eligible && data != nullptr &&
+                                      roster_embarks_as_bodyguard(*data, records, list.units[p], ps);
+            static const std::vector<std::string> kNone;
+            for (const std::string& k : as_bodyguard ? kNone : cap.keywords) {
                 if (!has_sheet_keyword(ps, k)) {
                     out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
                                       "' (it is not " + k + ")"});
                     eligible = false;
                 }
             }
-            for (const std::string& k : cap.excluded_keywords) {
+            for (const std::string& k : as_bodyguard ? kNone : cap.excluded_keywords) {
                 if (has_sheet_keyword(ps, k)) {
                     out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
                                       "' (it can't transport " + k + " models)"});
@@ -917,11 +931,9 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             // M179 (D-196, F7): a record's "transport_spaces" for its models (D-189, TP2), counted where it takes
             // more space than the datasheet's own count (own decision): the list then fits whether the battle is
             // played with army rules (the loader's check_embarked_capacity) or without (capacity_problem).
-            const Catalogue* c = faction != nullptr ? faction->loaded.data.get() : nullptr;
             for (const ArmyModelGroup& g : list.units[p].models) {
                 const std::optional<int> own =
-                    c != nullptr ? roster_transport_spaces(*c, faction->loaded.records.get(), list.units[p], ps, g.type)
-                                 : std::nullopt;
+                    data != nullptr ? roster_transport_spaces(*data, records, list.units[p], ps, g.type) : std::nullopt;
                 spaces += std::max(own.value_or(each), each) * g.count;
             }
         }

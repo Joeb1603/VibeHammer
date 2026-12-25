@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9360-d8b2-cd92-9e7f",
+    "name": "Warrant of Trade",
+    "hash": "fnv1a64:c6a07a7181e9f7d0"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "IMPERIUM",
+                "BATTLELINE"
+              ]
+            },
+            "up_to": "D3",
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

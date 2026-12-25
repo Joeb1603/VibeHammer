@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "55cf-8d86-affd-bc9b",
+    "name": "Gaze into the Empyrean (Psychic)",
+    "hash": "fnv1a64:51cdda03fc25bc8f"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "deny_set_up": {
+            "within_in": 12
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "264a-fc24-3a98-31dc",
+    "name": "Malefic Wardings (Psychic)",
+    "hash": "fnv1a64:2338837e838ac421"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 6
+          }
+        },
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4,
+            "attacks": {
+              "psychic": true
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "DAEMON"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

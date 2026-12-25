@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f3a6-de9-584e-c394",
+    "name": "Xenos Hunter",
+    "hash": "fnv1a64:3387e10526c73aab"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "not_keywords": [
+                  "IMPERIUM",
+                  "CHAOS"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

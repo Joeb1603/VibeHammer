@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1cfe-be05-5603-133",
+    "name": "Reign of Confusion",
+    "hash": "fnv1a64:4895be5388d397fc"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "enemy",
+          "within_in": 12
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": 1,
+            "opponent": true
+          }
+        }
+      ]
+    }
+  ]
+}
