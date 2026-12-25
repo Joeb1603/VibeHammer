@@ -598,6 +598,41 @@ TEST(AR_DevoutPush, ARolledPileInThatCantStandWithNoModelMovedIsNotMade) {
     EXPECT_EQ(Json(gs).get<GameState>(), gs);
 }
 
+TEST(AR_DevoutPush, AtAnOverrunsAdditionalPileInMove) {
+    // 12.06: an Overrun fight's unit "can make one additional pile-in move", so DEVOUT PUSH's WHEN ("selected to make a
+    // pile-in move") holds there too (the review of M181); a skipped move ends its distance (else it would reach the
+    // consolidation).
+    for (const bool skip : {false, true}) {
+        SCOPED_TRACE(skip);
+        GameState gs = battle(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)});
+        const UnitId brethren = unit_named(gs, Side::A, "Sword Brethren Squad").id;
+        gs = fight_step<decision::PileIn>(gs, brethren);
+        row_below(unit_with(gs, Side::B, "Termagants"), gs.find_unit(brethren)->models.front(), 4.0f);  // unengaged
+        gs.find_unit(brethren)->turn_flags.made_charge_move = true;  // eligible to fight
+        const Stratagem push = stratagem_named(gs, Side::A, "DEVOUT PUSH");
+        drive(gs, [](const GameState& g) { return deciding<decision::OverrunPileIn>(g, Side::A); });
+        const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, push);
+        ASSERT_EQ(uses.size(), 1u);
+        EXPECT_EQ(uses.front().unit, brethren);
+        paced(gs, uses.front());
+        ASSERT_TRUE(deciding<decision::OverrunPileIn>(gs, Side::A)) << describe(gs, *gs.pending);
+        EXPECT_TRUE(uses_of(gs, Side::A, push).empty());  // once per phase (15.01)
+        const Unit& u = *gs.find_unit(brethren);
+        EXPECT_EQ(record_fight_move_distance(gs, u, MoveType::PileIn).roll, parse_dice_expr("D3+3"));
+        if (skip) {
+            paced(gs, action::SkipPileIn{brethren});
+            EXPECT_FALSE(record_fight_move_distance(gs, *gs.find_unit(brethren), MoveType::Consolidation).roll);
+            continue;
+        }
+        const std::optional<action::StartPileIn> start = legal_of<action::StartPileIn>(gs, Side::A, brethren);
+        ASSERT_TRUE(start.has_value());
+        paced(gs, *start);
+        roll(gs, {3});  // a 3 on the D6: D3 = 2, so 5"
+        ASSERT_TRUE(deciding<decision::MoveModels>(gs, Side::A)) << describe(gs, *gs.pending);
+        EXPECT_NEAR(max_move_distance_mm(gs, gs.find_unit(brethren)->models.front().id).value(), in(5.0f), 0.01f);
+    }
+}
+
 TEST(AR_DevoutPush, ItsWhenIsEitherFightMove) {
     const RuleRecord r = parsed("black_templars/devout_push");
     EXPECT_TRUE(r.stratagem->target.about_to_pile_in);
@@ -710,6 +745,24 @@ TEST(AR_PowerOfTheRosette, EachTimeAStratagemTargetsTheUnitA3PlusGains1CP) {
         EXPECT_TRUE(rolled);
         EXPECT_EQ(gs.command_points[0], face >= 3 ? 2 : 1);
     }
+}
+
+TEST(AR_PowerOfTheRosette, HeardForItsUnitInStrategicReserves) {
+    // "Each time you target this model's unit with a Stratagem": wherever the unit is (Rapid Ingress targets one in
+    // Strategic Reserves; the review of M181).
+    GameState gs = battle(kSM, "Gladius Task Force", {unit_of("Inquisitor", kSM, 20)});
+    const UnitId inquisitor = unit_named(gs, Side::A, "Inquisitor").id;
+    detail::Trigger t;
+    t.kind = RecordTrigger::StratagemTargets;
+    t.unit = inquisitor;
+    EXPECT_EQ(detail::triggered_rules(gs, t).size(), 1u);
+    const auto it = std::find_if(gs.units.begin(), gs.units.end(), [&](const Unit& u) { return u.id == inquisitor; });
+    gs.reserves.push_back(*it);
+    gs.units.erase(it);
+    ASSERT_EQ(gs.find_unit(inquisitor), nullptr);
+    const std::vector<TriggeredRule> heard = detail::triggered_rules(gs, t);
+    ASSERT_EQ(heard.size(), 1u);
+    EXPECT_EQ(heard.front().unit, std::optional<UnitId>(inquisitor));
 }
 
 // ==== F4: an addition bounded on D, and a has_shot trigger's "hit_with" ====

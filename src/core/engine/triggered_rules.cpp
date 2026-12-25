@@ -1296,7 +1296,10 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // there.
                 // M174 (D-187, TK1): or a marker of its own unit set up anywhere (Teleport Homer).
                 // M174b (D-189, TP2): "if this unit is embarked within a Transport unit": heard while it is.
-                holder = t.kind == RecordTrigger::Deployed || places_own_unit(e) || places_own_marker(e) || o.embarked
+                // The review of M181 (D-198, F3): "each time you target this model's unit with a Stratagem" (Power of
+                // the Rosette) wherever the unit is (Rapid Ingress targets one in Strategic Reserves).
+                holder = t.kind == RecordTrigger::Deployed || t.kind == RecordTrigger::StratagemTargets ||
+                                 places_own_unit(e) || places_own_marker(e) || o.embarked
                              ? find_unit_anywhere(state, *a.unit)
                              : state.find_unit(*a.unit);
                 // M181 (D-198, F9): "if this model was destroyed by those attacks": heard with its model gone (and its

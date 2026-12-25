@@ -1180,7 +1180,14 @@ void append_consolidate_step_stratagems(const GameState& state, Side side, std::
     }
 }
 
+std::optional<UnitId> at_overrun_pile_in(const GameState& state, Side side) {
+    if (!state.pending || state.pending->side != side || state.flow.window || state.flow.move) return std::nullopt;
+    const auto* d = std::get_if<decision::OverrunPileIn>(&state.pending->kind);
+    return d != nullptr ? std::optional<UnitId>(d->unit) : std::nullopt;
+}
+
 bool at_pile_in_step(const GameState& state, Side side) {
+    if (at_overrun_pile_in(state, side)) return true;  // the review of M181: 12.06's additional pile-in move
     return state.pending && state.pending->side == side &&
            std::holds_alternative<decision::PileIn>(state.pending->kind) && !state.flow.window && !state.flow.move &&
            !state.flow.activation;
@@ -1188,10 +1195,11 @@ bool at_pile_in_step(const GameState& state, Side side) {
 
 void append_pile_in_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out) {
     // M181 (D-198, F1): "when a unit from your army is selected to make a pile-in move" (DEVOUT PUSH), at the Pile In
-    // decision.
+    // decision; the review of M181: and at an Overrun's additional pile-in move (12.06), for its unit.
     if (!records_in_play(state) || !at_pile_in_step(state, side)) return;
     StratagemMoment moment;
     moment.pile_in_step = true;
+    moment.overrun_pile_in = at_overrun_pile_in(state, side);
     for (const Stratagem s : faction_stratagems(state, side)) add_faction_uses(state, side, s, moment, out);
 }
 
@@ -1405,6 +1413,7 @@ ValidationResult validate_faction(const GameState& state, Side side, const actio
             moment.consolidate_step = true;
         } else if (at_pile_in_step(state, side)) {
             moment.pile_in_step = true;  // M181 (D-198, F1)
+            moment.overrun_pile_in = at_overrun_pile_in(state, side);  // the review of M181: 12.06
         } else {
             return ValidationResult::failure("15.01 (D-151): " + name + "'s WHEN is not now");
         }
@@ -1579,10 +1588,11 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         }
     }
     // M181 (D-198, F3): "each time you target this model's unit with a Stratagem" (Power of the Rosette): its rules,
-    // resolved once the stratagem's effect is (as a cost change's price).
+    // resolved once the stratagem's effect is (as a cost change's price); the review of M181: a unit in Strategic
+    // Reserves or embarked too (Rapid Ingress).
     if (trigger_in_play(state, RecordTrigger::StratagemTargets)) {
         for (const UnitId target : all_targets) {
-            const Unit* u = state.find_unit(target);
+            const Unit* u = find_unit_anywhere(state, target);
             if (u == nullptr || u->side != side) continue;
             Trigger t;
             t.kind = RecordTrigger::StratagemTargets;

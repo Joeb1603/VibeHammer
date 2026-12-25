@@ -33,6 +33,8 @@ struct StratagemMoment {
     std::optional<MoveType> move;
     bool consolidate_step = false;
     bool pile_in_step = false;  // M181 (D-198, F1): the Pile In decision (12.02: "selected to make a pile-in move")
+    // The review of M181: or an Overrun's additional pile-in move (12.06), its unit's OverrunPileIn decision.
+    std::optional<UnitId> overrun_pile_in{};
     // M159 (D-165): the set-up (AfterSetUp) and the test (AfterTest) the window is about.
     std::optional<RecordSetUp> how{};
     std::optional<bool> battle_shock{};
