@@ -448,5 +448,212 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 115
+      },
+      {
+        "min_models": 6,
+        "points": 225
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Raptor Champion",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee weapon",
+            "default": "Astartes chainsword",
+            "options": [
+              {
+                "name": "Astartes chainsword",
+                "weapons": [
+                  "Astartes chainsword"
+                ]
+              },
+              {
+                "name": "Accursed weapon",
+                "weapons": [
+                  "Accursed weapon"
+                ]
+              },
+              {
+                "name": "Heavy melee weapon",
+                "weapons": [
+                  "Heavy melee weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor",
+        "fixed": [
+          "Bolt pistol",
+          "Astartes chainsword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor w/ plasma pistol",
+        "fixed": [
+          "Astartes chainsword",
+          "Plasma pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor w/ heavy melee weapon",
+        "fixed": [
+          "Heavy melee weapon",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor w/ mutations",
+        "fixed": [
+          "Mutations",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor w/ meltagun",
+        "fixed": [
+          "Close combat weapon",
+          "Bolt pistol",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor w/ plasma gun",
+        "fixed": [
+          "Close combat weapon",
+          "Bolt pistol",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Raptor w/ flamer",
+        "fixed": [
+          "Flamer",
+          "Close combat weapon",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Raptor w/ meltagun",
+          "Raptor w/ plasma gun",
+          "Raptor w/ flamer"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "model_types": [
+          "Raptor w/ meltagun",
+          "Raptor w/ plasma gun",
+          "Raptor w/ flamer"
+        ],
+        "max": 4
+      },
+      {
+        "model_type": "Raptor w/ plasma pistol",
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "model_type": "Raptor w/ heavy melee weapon",
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "model_type": "Raptor w/ mutations",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Raptor w/ meltagun",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Raptor w/ plasma gun",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Raptor w/ flamer",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

@@ -442,5 +442,160 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 160
+      },
+      {
+        "min_models": 11,
+        "points": 305
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Sword Brother",
+        "fixed": [
+          "Master-crafted Power Weapon"
+        ],
+        "slots": [
+          {
+            "name": "Pistol",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Initiate w/Bolt Rifle",
+        "fixed": [
+          "Close combat weapon",
+          "Bolt Rifle",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Initiate w/Chainsword & Heavy Bolt Pistol",
+        "fixed": [
+          "Initiate Chainsword",
+          "Heavy Bolt Pistol",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Initiate w/Pyreblaster",
+        "fixed": [
+          "Close combat weapon",
+          "Bolt pistol",
+          "Pyreblaster"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Initiate w/Power Fist & Heavy Bolt Pistol",
+        "fixed": [
+          "Heavy Bolt Pistol",
+          "Power fist",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Neophyte w/ Shotgun",
+        "fixed": [
+          "Shotgun",
+          "Combat knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Neophyte w/ Chainsword",
+        "fixed": [
+          "Neophyte Chainsword",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Initiate w/Pyreblaster",
+          "Initiate w/Power Fist & Heavy Bolt Pistol"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 10,
+          "add": 2
+        }
+      },
+      {
+        "model_types": [
+          "Initiate w/Bolt Rifle",
+          "Initiate w/Power Fist & Heavy Bolt Pistol",
+          "Initiate w/Pyreblaster"
+        ],
+        "max": 11
+      },
+      {
+        "model_types": [
+          "Initiate w/Chainsword & Heavy Bolt Pistol",
+          "Initiate w/Power Fist & Heavy Bolt Pistol",
+          "Initiate w/Pyreblaster"
+        ],
+        "max": 11
+      },
+      {
+        "model_types": [
+          "Initiate w/Bolt Rifle",
+          "Initiate w/Chainsword & Heavy Bolt Pistol",
+          "Initiate w/Pyreblaster",
+          "Initiate w/Power Fist & Heavy Bolt Pistol"
+        ],
+        "max": 11
+      },
+      {
+        "model_types": [
+          "Initiate w/Pyreblaster",
+          "Initiate w/Power Fist & Heavy Bolt Pistol"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Neophyte w/ Shotgun",
+          "Neophyte w/ Chainsword"
+        ],
+        "max": 8
+      }
+    ]
   }
 }

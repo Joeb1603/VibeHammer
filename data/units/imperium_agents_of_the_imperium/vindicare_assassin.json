@@ -153,5 +153,39 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 110
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 1,
+          "points": 125
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Vindicare Assassin",
+        "fixed": [
+          "Exitus pistol",
+          "Exitus rifle",
+          "Vindicare combat knife"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

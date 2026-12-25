@@ -368,8 +368,13 @@ TEST(R25_03_SelectBattleSize, BSDatasForceLimitsCrossCheckTheComputedOnes) {
             lower.insert(ds.name);
         }
     }
-    EXPECT_EQ(lower, (std::set<std::string>{"Chaplain Grimaldus", "Patriarch", "Shadowseer"}));
-    EXPECT_EQ(higher, (std::set<std::string>{"Mucolid Spores"}));
+    // M181c (D-200): the Harlequins' Death Jester and Troupe Master (one each, their own restriction) and, without an
+    // Incursion modifier, the Armigers' and the Purgation Squad's 3 (25.03's 2 holds) read since M181c gave them list
+    // building.
+    EXPECT_EQ(lower, (std::set<std::string>{"Chaplain Grimaldus", "Death Jester", "Patriarch", "Shadowseer",
+                                            "Troupe Master"}));
+    EXPECT_EQ(higher, (std::set<std::string>{"Armiger Helverin", "Armiger Moirax", "Armiger Warglaive", "Mucolid Spores",
+                                             "Purgation Squad"}));
 }
 
 TEST(R25_03_SelectBattleSize, TooManyUnitsWithTheSameDatasheetName) {

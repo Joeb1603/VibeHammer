@@ -219,5 +219,107 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 3
+    },
+    "wargear": [
+      {
+        "model_type": "Armiger Moirax",
+        "fixed": [
+          "Armoured feet"
+        ],
+        "slots": [
+          {
+            "name": "Wargear 1",
+            "default": "Volkite veuglaire",
+            "options": [
+              {
+                "name": "Volkite veuglaire",
+                "weapons": [
+                  "Volkite veuglaire"
+                ]
+              },
+              {
+                "name": "Graviton pulsar",
+                "weapons": [
+                  "Graviton pulsar"
+                ]
+              },
+              {
+                "name": "Lightning lock",
+                "weapons": [
+                  "Lightning lock"
+                ]
+              },
+              {
+                "name": "Conversion beam cannon",
+                "weapons": [
+                  "Conversion beam cannon"
+                ]
+              },
+              {
+                "name": "Siege claw and rad cleanser",
+                "weapons": [
+                  "Siege claw",
+                  "Rad cleanser"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wargear 2",
+            "default": "Graviton pulsar",
+            "options": [
+              {
+                "name": "Volkite veuglaire",
+                "weapons": [
+                  "Volkite veuglaire"
+                ]
+              },
+              {
+                "name": "Graviton pulsar",
+                "weapons": [
+                  "Graviton pulsar"
+                ]
+              },
+              {
+                "name": "Lightning lock",
+                "weapons": [
+                  "Lightning lock"
+                ]
+              },
+              {
+                "name": "Conversion beam cannon",
+                "weapons": [
+                  "Conversion beam cannon"
+                ]
+              },
+              {
+                "name": "Siege claw and rad cleanser",
+                "weapons": [
+                  "Siege claw",
+                  "Rad cleanser"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

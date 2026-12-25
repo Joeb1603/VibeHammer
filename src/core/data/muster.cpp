@@ -1094,7 +1094,7 @@ std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& 
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const int earlier = copies[list.units[i].unit_file]++;
             if (sheets[i] == nullptr || !sheets[i]->list_building) continue;
-            points[i] = unit_points(*sheets[i], list.units[i], earlier);
+            points[i] = unit_points(*sheets[i], list.units[i], earlier, c.name);  // M181c (D-200)
             if (const Enhancement* e = roster_enhancement(c, list, i)) points[i] += e->points;
         }
     }

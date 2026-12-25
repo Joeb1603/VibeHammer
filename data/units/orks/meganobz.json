@@ -284,5 +284,118 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 70
+      },
+      {
+        "min_models": 3,
+        "points": 105
+      },
+      {
+        "min_models": 4,
+        "points": 175
+      },
+      {
+        "min_models": 6,
+        "points": 210
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 40
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Meganob w/ Kustom Shoota and Power Klaw",
+        "fixed": [
+          "Kustom Shoota",
+          "Power Klaw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Meganob w/ Kombi-weapon and Power Klaw",
+        "fixed": [
+          "Kombi-weapon",
+          "Power Klaw"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Meganob w/ Kombi-weapon and Killsaw",
+        "fixed": [
+          "Kombi-weapon"
+        ],
+        "slots": [
+          {
+            "name": "Killsaw",
+            "default": "Killsaw",
+            "options": [
+              {
+                "name": "Killsaw",
+                "weapons": [
+                  "Killsaw"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Meganob w/ Kustom Shoota and Killsaw",
+        "fixed": [
+          "Kustom Shoota"
+        ],
+        "slots": [
+          {
+            "name": "Killsaw",
+            "default": "Killsaw",
+            "options": [
+              {
+                "name": "Killsaw",
+                "weapons": [
+                  "Killsaw"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Meganob w/ Twin Killsaw",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Twin Killsaw",
+            "default": "Twin Killsaw",
+            "options": [
+              {
+                "name": "Twin Killsaw",
+                "weapons": [
+                  "Twin Killsaw"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

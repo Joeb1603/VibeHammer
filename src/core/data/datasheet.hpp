@@ -96,8 +96,16 @@ struct CopySurcharge {  // a copy costs `points` more when `earlier_copies` copi
     int points = 0;
 };
 
+// M181c (D-200): the points a unit costs in an army whose catalogue is not the datasheet's own (BSData's "primary
+// catalogue" condition: the Agents of the Imperium as allies, an "Assigned Agent" in Wahapedia), bracket for bracket.
+struct AlliedPoints {
+    std::string catalogue;               // the catalogue whose armies pay `ListBuilding::points` (its BSData name)
+    std::vector<PointsBracket> points;   // the same brackets' points in any other army
+};
+
 struct ListBuilding {
     std::vector<PointsBracket> points;      // min_models strictly increasing, from the composition's minimum
+    std::optional<AlliedPoints> allied;     // M181c (D-200)
     std::optional<CopySurcharge> surcharge;
     int max_copies_default = 0;             // the Army Roster force
     int max_copies_incursion = 0;           // with the battle size "1. Incursion (1000 Point limit)"

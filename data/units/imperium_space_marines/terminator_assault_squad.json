@@ -161,5 +161,88 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 170
+      },
+      {
+        "min_models": 6,
+        "points": 340
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 40
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Assault Terminator w/ Thunder Hammer & Storm Shield",
+        "fixed": [
+          "Thunder Hammer"
+        ],
+        "slots": [
+          {
+            "name": "Storm Shield",
+            "default": "Storm Shield",
+            "options": [
+              {
+                "name": "Storm Shield",
+                "weapons": [],
+                "wargear": [
+                  "Storm Shield"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Assault Terminator w/ Twin Lightning Claws",
+        "fixed": [
+          "Twin Lightning Claws"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Assault Terminator Sergeant",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Twin Lightning Claws",
+            "options": [
+              {
+                "name": "Thunder Hammer & Storm Shield",
+                "weapons": [
+                  "Thunder Hammer"
+                ],
+                "wargear": [
+                  "Storm Shield"
+                ],
+                "points": 5
+              },
+              {
+                "name": "Twin Lightning Claws",
+                "weapons": [
+                  "Twin Lightning Claws"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

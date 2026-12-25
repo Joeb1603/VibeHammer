@@ -196,5 +196,85 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 55
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 1,
+          "points": 65
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Inquisitor",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee weapon",
+            "default": "Inquisitorial melee weapon",
+            "options": [
+              {
+                "name": "Inquisitorial melee weapon",
+                "weapons": [
+                  "Inquisitorial melee weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged weapon",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Wargear",
+            "default": "Blessed wardings",
+            "options": [
+              {
+                "name": "Blessed wardings",
+                "weapons": [],
+                "wargear": [
+                  "Blessed wardings"
+                ]
+              },
+              {
+                "name": "Psychic gifts",
+                "weapons": [
+                  "Psychic gifts"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

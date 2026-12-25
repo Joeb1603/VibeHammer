@@ -1389,6 +1389,37 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
     "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
     and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
+11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
+    2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
+    - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),
+      D-079, D-138, D-146, D-172, D-179 (the fetch tool's list reader and its passes), D-178 ruling 3 (the ten Chaos
+      Space Marines datasheets), D-195 section 1 (its five rows that wait for data).
+    - Scope: list building for every datasheet of the twelve Space Marines catalogues that loads and has none (the
+      allied Agents of the Imperium and Imperial Knights library datasheets included, the Crucible excepted), and the
+      ten Chaos Space Marines ones of D-178's ruling 3; each BSData form the fetch tool needs read in a third pass that
+      runs only for a datasheet the first two passes can't read, so every datasheet that had list building reads
+      exactly as before, and each form reads a legal subset of the options, never wider (D-179's rule); a footprint for
+      the Drop Pod and the Invader ATVs from a source, or a data absence (never a guess); D-195's five rows written as
+      records once their datasheets load, or each its reason; the coverage reports regenerated.
+    - Acceptance: each form tested on synthetic BSData (`D200_*` in `tools/test_fetch_bsdata.py`); the engine's new
+      list-building field read strictly and costed (`D200_*` in `tests/m181c_datasheets_test.cpp`); `git diff` of
+      `data/units/` shows no list building that existed before changed; the coverage reports regenerated
+      (`D137_Datasheets`, `D139_RosterData`, `D147_ArmyRulesReport`, `D178_Survey`); the identity sets against the
+      pre-M181c binary on `main`; the soak with army rules on; the full `ctest`.
+    - Results: the fetch tool's third pass (D-200 section 1: two copy limits, a bracket of two counts, allied points,
+      an upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a
+      slot, weapons counted by name, each tested as `D200_*` on synthetic BSData, 10 tests) gives 42 more datasheets
+      that load list building (44 files): 1,003 of 1,086 load, 781 with list building (739 before); no list building
+      that existed before changed (checked file by file); Wahapedia's cross-check 777 agree and the same 3 differ, an
+      allied unit's points checked against the Agents of the Imperium's allied block. The engine reads an allied
+      unit's points in another catalogue's army (`ListBuilding::allied`, `"allied_points"`, `unit_points(...,
+      army_catalogue)`; the self-review found the reserves limit pricing it at its own catalogue's points, fixed). 31
+      of the scope's datasheets keep their reason (D-200 section 5, for M183's review); the Drop Pod and the Invader
+      ATVs stay data absences (no sourced footprint); D-195's five rows still wait (section 4: Cluster Bombs' smallest
+      form is an inventory key for an entry ability, M182 or M183). The soak with army rules on found every game with a
+      Space Marines army throwing once a Combat Doctrine was active (M178's doctrines, read by Explosives' range):
+      fixed (section 6, `D200_Doctrines`); then 36 of 36 rows clean, 72 games clean. Both identity sets identical to
+      the pre-M181c binary on `main` (21 runs). The full `ctest` after merging M179: 4,910 of 4,910 passed (Release, GCC 13).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).

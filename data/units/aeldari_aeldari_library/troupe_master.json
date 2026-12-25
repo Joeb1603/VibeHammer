@@ -187,5 +187,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 75
+      }
+    ],
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Troupe Master",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Melee Weapon",
+            "default": "Harlequin's Special Weapon",
+            "options": [
+              {
+                "name": "Harlequin's Special Weapon",
+                "weapons": [
+                  "Harlequin's Special Weapon"
+                ]
+              },
+              {
+                "name": "Troupe Master's Blade",
+                "weapons": [
+                  "Troupe Master's Blade"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pistol",
+            "default": "Shuriken Pistol",
+            "options": [
+              {
+                "name": "Shuriken Pistol",
+                "weapons": [
+                  "Shuriken Pistol"
+                ]
+              },
+              {
+                "name": "Fusion Pistol",
+                "weapons": [
+                  "Fusion Pistol"
+                ]
+              },
+              {
+                "name": "Neuro Disruptor",
+                "weapons": [
+                  "Neuro Disruptor"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

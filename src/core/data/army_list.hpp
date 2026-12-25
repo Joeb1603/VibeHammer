@@ -199,7 +199,13 @@ void save_army(const ArmyList& list, const std::filesystem::path& path);
 // The unit's size bracket, plus each model's option points, plus the copy surcharge when `earlier_copies` copies of
 // its datasheet come earlier in the army. A group whose weapons don't fit the slots adds no option points. Throws
 // DataError if the datasheet has no list data.
-[[nodiscard]] int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies);
+// M181c (D-200): `army_catalogue` is the name of the army's catalogue (army_catalogue(faction)): a datasheet with
+// allied points costs them in an army of another catalogue; with no catalogue known (empty: a format-1 list), the more
+// of the two, so a points limit is never passed by a cheaper reading.
+[[nodiscard]] int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies,
+                              std::string_view army_catalogue = {});
+// M181c (D-200): the name of the faction's catalogue (its BSData name), empty when the faction has none loaded.
+[[nodiscard]] std::string_view army_catalogue(const Faction& faction);
 // Every unit's points, earlier copies counted in list order. A unit whose datasheet can't be resolved or has no list
 // data counts 0 (army_problems reports it).
 [[nodiscard]] int army_points(const ArmyList& list, const DatasheetResolver& resolve);

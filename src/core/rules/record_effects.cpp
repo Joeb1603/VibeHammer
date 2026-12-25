@@ -1272,6 +1272,9 @@ void for_each_effect_of(const GameState& s, const ArmyRulesState& ar, const Unit
                                       return;
                                   }
                                   seen.push_back(e.doctrine);
+                                  // D-200: a doctrine is read to count it once, but f sees it only as `pre` picks it
+                                  // (the callers that find their block in the effect assume it is there).
+                                  if (!pre(e)) return;
                               }
                               f(ri, ei, e, chosen, owner);
                           });
@@ -1279,7 +1282,8 @@ void for_each_effect_of(const GameState& s, const ArmyRulesState& ar, const Unit
         if (listed(parts.never, n) || listed(seen, n)) continue;
         seen.push_back(n);
         if (const std::optional<DoctrineRef> d = find_doctrine(ar, unit.side, n)) {
-            f(d->record, d->effect, ar.records[d->record].effects[d->effect], std::optional<std::uint32_t>{}, unit.side);
+            const RecordEffect& e = ar.records[d->record].effects[d->effect];
+            if (pre(e)) f(d->record, d->effect, e, std::optional<std::uint32_t>{}, unit.side);
         }
     }
 }

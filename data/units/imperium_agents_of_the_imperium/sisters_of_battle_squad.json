@@ -488,5 +488,215 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 100
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 10,
+          "points": 110
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sister Superior",
+        "fixed": [
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Melee Weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged Weapon",
+            "default": "Boltgun",
+            "options": [
+              {
+                "name": "Condemnor boltgun",
+                "weapons": [
+                  "Condemnor boltgun"
+                ]
+              },
+              {
+                "name": "Combi-weapon",
+                "weapons": [
+                  "Combi-weapon"
+                ]
+              },
+              {
+                "name": "Ministorum hand flamer",
+                "weapons": [
+                  "Ministorum hand flamer"
+                ]
+              },
+              {
+                "name": "Inferno pistol",
+                "weapons": [
+                  "Inferno pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Boltgun",
+                "weapons": [
+                  "Boltgun"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Battle Sister",
+        "fixed": [
+          "Bolt pistol",
+          "Boltgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Battle Sister w/ Simulacrum Imperialis",
+        "fixed": [
+          "Bolt pistol",
+          "Boltgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Battle Sister w/ Special or Heavy Weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Ministorum heavy flamer",
+            "options": [
+              {
+                "name": "Ministorum heavy flamer",
+                "weapons": [
+                  "Ministorum heavy flamer"
+                ]
+              },
+              {
+                "name": "Heavy bolter",
+                "weapons": [
+                  "Heavy bolter"
+                ]
+              },
+              {
+                "name": "Artificer-crafted storm bolter",
+                "weapons": [
+                  "Artificer-crafted storm bolter"
+                ]
+              },
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Ministorum flamer",
+                "weapons": [
+                  "Ministorum flamer"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Battle Sister w/ Special Weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Artificer-crafted storm bolter",
+            "options": [
+              {
+                "name": "Artificer-crafted storm bolter",
+                "weapons": [
+                  "Artificer-crafted storm bolter"
+                ]
+              },
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Ministorum flamer",
+                "weapons": [
+                  "Ministorum flamer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

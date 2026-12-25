@@ -605,7 +605,14 @@ Tox-cycler and Thundershock wait for M181; Code Chivalric is not in play), each 
 they needed: Command Re-roll for 0CP regardless of its other uses this phase (Cherub), a wargear ability not in play,
 the inert hand-written `"limit_listed"` (an allowance BSData's category limits count) and `army_problems` letting a
 leader with Authority of the Inquisition embark where its bodyguard can (`roster_embarks_as_bodyguard`; the bot's
-attach plan never relies on it); saves and replays keep format 8. The finished milestones are
+attach plan never relies on it); saves and replays keep format 8. M181c gave
+the last datasheets list building (D-200): the fetch tool's third pass (for a datasheet the first two can't read, so
+every earlier reading stands; a legal subset of the options), with two copy limits, a bracket of two counts, an
+upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a slot and
+weapons counted by name; an allied unit's points in another catalogue's army (`ListBuilding::allied`, the file's
+`"allied_points"`, `unit_points(..., army_catalogue)`; the Agents of the Imperium's Assigned Agent costs); 781
+datasheets with list building; the Drop Pod and Invader ATVs still wait for a sourced footprint; a query reads an
+active Combat Doctrine only as its own `pre` picks it (the soak found M178's doctrines crashing Explosives' range). The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay

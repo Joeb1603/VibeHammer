@@ -680,7 +680,7 @@ DatasheetResolver caching_datasheet_resolver(const std::filesystem::path& repo_r
 
 // ---- Points ----
 
-int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies) {
+int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies, std::string_view army_catalogue) {
     if (!sheet.list_building) throw DataError("D-079: '" + sheet.name + "' has no list-building data");
     const ListBuilding& lb = *sheet.list_building;
     int models = 0;
@@ -691,25 +691,43 @@ int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies
         if (w == nullptr || g.count < 1) continue;
         options += g.count * fit_option_points(*w, loadout_fits_slots(*w, g.weapons));
     }
-    int points = bracket_points(lb, models) + options;
+    int points = bracket_points(lb, models);
+    if (lb.allied && army_catalogue != lb.allied->catalogue) {
+        // M181c (D-200): the points in another catalogue's army; the more of the two when the army's is not known
+        ListBuilding allied;
+        allied.points = lb.allied->points;
+        const int other = bracket_points(allied, models);
+        points = army_catalogue.empty() ? std::max(points, other) : other;
+    }
+    points += options;
     if (lb.surcharge && earlier_copies >= lb.surcharge->earlier_copies) points += lb.surcharge->points;
     return points;
 }
 
-int army_points(const ArmyList& list, const DatasheetResolver& resolve) {
+std::string_view army_catalogue(const Faction& faction) {
+    return faction.loaded.data ? std::string_view(faction.loaded.data->name) : std::string_view();
+}
+
+namespace {
+
+int units_points(const ArmyList& list, const DatasheetResolver& resolve, std::string_view catalogue) {
     int total = 0;
     std::map<std::string, int> copies;
     for (const ArmyUnit& u : list.units) {
         const int earlier = copies[u.unit_file]++;
         try {
             const Datasheet sheet = resolve(u.unit_file);
-            if (sheet.list_building) total += unit_points(sheet, u, earlier);
+            if (sheet.list_building) total += unit_points(sheet, u, earlier, catalogue);
         } catch (const DataError&) {
             // army_problems reports a datasheet that can't be loaded.
         }
     }
     return total;
 }
+
+}  // namespace
+
+int army_points(const ArmyList& list, const DatasheetResolver& resolve) { return units_points(list, resolve, {}); }
 
 int enhancement_points(const ArmyList& list, std::size_t i, const Faction& faction) {
     if (!list.roster || faction.loaded.data == nullptr) return 0;
@@ -718,7 +736,7 @@ int enhancement_points(const ArmyList& list, std::size_t i, const Faction& facti
 }
 
 int army_points(const ArmyList& list, const Faction& faction, const DatasheetResolver& resolve) {
-    int total = army_points(list, resolve);
+    int total = units_points(list, resolve, army_catalogue(faction));  // M181c (D-200)
     for (std::size_t i = 0; i < list.units.size(); ++i) total += enhancement_points(list, i, faction);  // D-141
     return total;
 }
@@ -786,7 +804,10 @@ int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, c
         }
         try {
             const Datasheet sheet = resolve(u.unit_file);
-            if (sheet.list_building) total += unit_points(sheet, u, earlier);
+            // M181c (D-200): at the army's price, as army_points counts it
+            if (sheet.list_building) {
+                total += unit_points(sheet, u, earlier, faction != nullptr ? army_catalogue(*faction) : std::string_view());
+            }
         } catch (const DataError&) {
         }
         if (faction != nullptr) total += enhancement_points(list, i, *faction);
@@ -1243,7 +1264,8 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
             int cost = 0;
             if (resolved[i] && sheets[i].list_building) {
                 try {
-                    cost = unit_points(sheets[i], list.units[i], earlier[list.units[i].unit_file]) +
+                    cost = unit_points(sheets[i], list.units[i], earlier[list.units[i].unit_file],
+                                       army_catalogue(faction)) +
                            enhancement_points(list, i, faction);
                 } catch (const DataError&) {
                     cost = 0;  // unit_problems reports it
@@ -1344,7 +1366,7 @@ std::vector<ArmyProblem> army_problems(const ArmyList& list, const Faction& fact
         out.push_back({std::nullopt, "D-079: an army needs at least one CHARACTER unit" +
                                          (names.empty() ? std::string() : " (" + quoted_list(names) + ")")});
     }
-    const int points = army_points(list, resolve);
+    const int points = units_points(list, resolve, army_catalogue(faction));  // M181c (D-200)
     if (points > points_limit) {
         out.push_back({std::nullopt, "D-079: the army costs " + std::to_string(points) + " points, over the limit of " +
                                          std::to_string(points_limit)});
@@ -1498,7 +1520,7 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
             if (copies[file] >= unit_limit(ds, size)) return false;  // M116 (D-118): 25.03
             const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
-            const int cost = unit_points(ds, *unit, copies[file]);
+            const int cost = unit_points(ds, *unit, copies[file], army_catalogue(faction));
             if (points + cost > points_limit) return false;
             list.units.push_back(*unit);
             points += cost;
@@ -1639,7 +1661,7 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
             Json unit{{"unit_file", u.unit_file},
-                      {"points", unit_points(sheets[i], u, copies[u.unit_file]++)},
+                      {"points", unit_points(sheets[i], u, copies[u.unit_file]++, army_catalogue(*faction))},
                       {"models", u.models}};
             add_roster_fields(unit, list, i, *faction, sheets[i],
                               u.attached_to && *u.attached_to < sheets.size() ? &sheets[*u.attached_to] : nullptr,
@@ -1734,7 +1756,9 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
             const Datasheet sheet = resolve(u.unit_file);
-            Json unit{{"unit_file", u.unit_file}, {"points", unit_points(sheet, u, copies[u.unit_file]++)}, {"models", u.models}};
+            Json unit{{"unit_file", u.unit_file},
+                      {"points", unit_points(sheet, u, copies[u.unit_file]++, army_catalogue(*faction))},
+                      {"models", u.models}};
             const Datasheet bodyguard =
                 u.attached_to && *u.attached_to < list.units.size() ? resolve(list.units[*u.attached_to].unit_file) : Datasheet{};
             add_roster_fields(unit, list, i, *faction, sheet, u.attached_to ? &bodyguard : nullptr, resolve);  // M139 (D-141)

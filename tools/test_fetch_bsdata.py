@@ -2204,5 +2204,161 @@ class D179_Corrections(unittest.TestCase):
                 fb.Corrections({"corrections": [bad]})
 
 
+# ---- D-200 (M181c): the Space Marines datasheets' last forms ----
+
+class D200_ListBuilding(unittest.TestCase):
+    """M181c (D-200): the forms read in the third pass, for a datasheet the first two passes can't read."""
+
+    squad = staticmethod(D170_ListBuilding.squad)
+
+    def test_two_copy_limits_the_least_binds(self):
+        caps = [{"id": "u-roster", "type": "max", "field": "selections", "scope": "roster", "value": 6},
+                {"id": "u-force", "type": "max", "field": "selections", "scope": "force", "value": 3}]
+        out, err = convert(self.squad(unit_kw={"constraints": caps}))
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["max_copies"]["default"], 3)
+        self.assertIn("the least binds (D-200)", err)
+
+    def test_a_groups_own_maximum_over_model_types_is_a_unit_limit(self):
+        # Self-review (Claude's review of PR 169): a group of model types with a maximum below theirs together (the
+        # Exaction Squad's "Up to 2") is written as a unit limit, so the third pass's reading stays a legal subset.
+        caps = [{"id": "u-roster", "type": "max", "field": "selections", "scope": "roster", "value": 6},
+                {"id": "u-force", "type": "max", "field": "selections", "scope": "force", "value": 3}]
+
+        def special(mid: str, name: str, wid: str, weapon: str) -> dict:
+            return {"id": mid, "name": name, "type": "model", "profiles": [profile(name, **STATS, Base="32mm")],
+                    "selectionEntries": [weapon_entry(wid, weapon)],
+                    "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        group = {"id": "g1", "name": "Up to 1", "selectionEntries": [
+            special("m3", "Marine w/ meltagun", "w3", "Meltagun"), special("m4", "Marine w/ plasma gun", "w4", "Plasma gun")],
+            "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        out, err = convert(self.squad(unit_kw={"constraints": caps, "selectionEntryGroups": [group]}))
+        self.assertIn("list_building", out, err)
+        self.assertIn({"model_types": ["Marine w/ meltagun", "Marine w/ plasma gun"], "max": 1},
+                      out["list_building"]["unit_limits"])
+
+    def test_a_size_bracket_of_a_lower_and_an_upper_count(self):
+        def count(kind: str, n: int) -> dict:
+            return {"childId": "model", "field": "selections", "scope": "u", "type": kind, "value": n}
+        squad = self.squad()
+        squad["modifiers"] = [
+            {"field": PTS, "type": "set", "value": 150, "conditionGroups": [
+                {"type": "and", "conditions": [count("greaterThan", 5), count("lessThan", 9)]}]},
+            {"field": PTS, "type": "set", "value": 250, "conditions": [count("atLeast", 9)]}]
+        out, err = convert(squad)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["points"], [{"min_models": 5, "points": 100},
+                                                          {"min_models": 6, "points": 150},
+                                                          {"min_models": 9, "points": 250}])
+        # a bracket that ends with no bracket after it: not read
+        squad["modifiers"] = squad["modifiers"][:1]
+        out, err = convert(squad)
+        self.assertNotIn("list_building", out)
+        self.assertIn("a size bracket of 6-8 models with no bracket from 9 models", err)
+
+    def test_the_points_in_another_catalogues_army(self):
+        other = {"id": "cat-aoi", "name": "Imperium - Agents of the Imperium", "sharedSelectionEntries": []}
+        allied = {"field": PTS, "type": "increment", "value": 10, "conditions": [
+            {"childId": "cat-aoi", "field": "selections", "scope": "primary-catalogue", "type": "notInstanceOf",
+             "value": 1}]}
+        unit_ = hero(weapon_entry("w1", "Sword"), modifiers=[allied])
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            out = fb.extract_entry(unit_, [{"sharedSelectionEntries": [unit_]}, other],
+                                   fb.Index([{"sharedSelectionEntries": [unit_]}, other]))
+        self.assertIn("list_building", out, err.getvalue())
+        self.assertEqual(out["list_building"]["points"], [{"min_models": 1, "points": 100}])
+        self.assertEqual(out["list_building"]["allied_points"], {
+            "catalogue": "Imperium - Agents of the Imperium", "points": [{"min_models": 1, "points": 110}]})
+
+    def test_an_entry_raised_from_a_maximum_of_0_is_not_offered(self):
+        raise_ = {"field": "fw-max", "type": "set", "value": 1, "conditions": [
+            {"childId": "gift", "field": "selections", "scope": "parent", "type": "atLeast", "value": 1}]}
+        fw = weapon_entry("fw", "Force weapon", lo=0, hi=0, modifiers=[raise_])
+        out, err = convert(hero(weapon_entry("w1", "Sword"), fw))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Force weapon", json.dumps(out["list_building"]))
+        self.assertIn("its maximum 0 raised under conditions; not offered (D-200)", err)
+
+    def test_an_upgrade_shown_only_by_a_detachment_is_left_to_its_muster_rule(self):
+        show = {"type": "and", "conditions": [
+            {"childId": "det-x", "field": "selections", "scope": "roster", "type": "atLeast", "value": 1}],
+            "modifiers": [{"field": "hidden", "type": "set", "value": False},
+                          {"field": "biotech-min", "type": "set", "value": 1}]}
+        biotech = gear("biotech", "Biotech", pts=15, hidden=True, modifierGroups=[show])
+        u = hero(weapon_entry("w1", "Sword"), biotech)
+        dets = D172_ListBuilding.DETACHMENTS
+        out, err = convert(u, dets)
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Biotech", json.dumps(out["list_building"]))
+        self.assertIn("hidden unless a detachment is chosen; left to its muster rule (D-200)", err)
+
+    def test_a_model_types_own_minimum_set_unconditionally(self):
+        squad = self.squad({"constraints": [
+            {"id": "m2-min", "type": "min", "field": "selections", "scope": "parent", "value": 4},
+            {"id": "m2-max", "type": "max", "field": "selections", "scope": "parent", "value": 9}],
+            "modifiers": [{"field": "m2-min", "type": "set", "value": 0}]})
+        out, err = convert(squad)
+        self.assertIn("list_building", out, err)
+        self.assertEqual([(m["name"], m["min"]) for m in out["model_types"]], [("Sergeant", 1), ("Marine", 0)])
+        self.assertIn("its minimum set to 0 (D-200)", err)
+
+    def test_a_required_part_with_points_is_a_slot_of_one_option(self):
+        out, err = convert(hero(weapon_entry("w1", "Sword"), gear("ss", "Storm shield", lo=1, pts=5)))
+        self.assertIn("list_building", out, err)
+        w = out["list_building"]["wargear"][0]
+        self.assertEqual(w["fixed"], ["Sword"])
+        self.assertEqual(w["slots"], [{"name": "Storm shield", "default": "Storm shield", "options": [
+            {"name": "Storm shield", "weapons": [], "wargear": ["Storm shield"], "points": 5}]}])
+
+    def test_an_entry_that_removes_another_slot_is_not_offered(self):
+        zero = {"type": "and", "conditions": [
+            {"childId": "axe", "field": "selections", "scope": "hero", "type": "atLeast", "value": 1}],
+            "modifiers": [{"field": "cannon-slot-max", "type": "set", "value": 0},
+                          {"field": "cannon-slot-min", "type": "set", "value": 0},
+                          {"field": "hidden", "type": "set", "value": True}]}
+        cannon = {"id": "cannon", "name": "Main weapon", "modifierGroups": [zero], "constraints": [
+            {"id": "cannon-slot-min", "type": "min", "field": "selections", "scope": "parent", "value": 1},
+            {"id": "cannon-slot-max", "type": "max", "field": "selections", "scope": "parent", "value": 1}],
+            "selectionEntries": [weapon_entry("c1", "Cannon", lo=0), weapon_entry("c2", "Lascannon", lo=0)]}
+        axe = {"id": "axe", "name": "Great axe and shield", "type": "upgrade", "constraints": [
+            {"type": "max", "field": "selections", "scope": "parent", "value": 1}],
+            "selectionEntries": [weapon_entry("ax", "Great axe"), gear("bs", "Blizzard shield", lo=1)]}
+        out, err = convert(hero(weapon_entry("w1", "Fist"), axe, selectionEntryGroups=[cannon]))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Great axe", json.dumps(out["list_building"]))
+        self.assertIn("'Great axe and shield' not offered (an exclusion read strictly, D-200)", err)
+
+    def test_allied_points_are_cross_checked_against_wahapedias_two_blocks(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            folder = root / "wh"
+            folder.mkdir()
+            (folder / "Datasheets.csv").write_text(
+                "id|name|faction_id|source_id|legend|role|\n000000001|Inquisitor|AoI|1||Character|\n", encoding="utf-8")
+            head = '<div class="dsHeaderAoI">{}</div>'
+            (folder / "Datasheets_models_cost.csv").write_text(
+                "datasheet_id|line|description|cost|\n"
+                f"000000001|1|{head.format('AGENTS OF THE IMPERIUM Detachment')}||\n000000001|2|YOUR UNIT COSTS||\n"
+                f"000000001|3|1 model|55|\n000000001|4|{head.format('Assigned Agent')}||\n"
+                "000000001|5|YOUR UNIT COSTS||\n000000001|6|1 model|65|\n", encoding="utf-8")
+            for name, allied in (("right", 65), ("wrong", 60)):
+                (root / f"{name}.json").write_text(json.dumps({"list_building": {
+                    "points": [{"min_models": 1, "points": 55}],
+                    "allied_points": {"catalogue": "Imperium - Agents of the Imperium",
+                                      "points": [{"min_models": 1, "points": allied}]}}}), encoding="utf-8")
+            sheets = [{"path": f"{n}.json", "name": "Inquisitor", "engine": {"list_building": True}}
+                      for n in ("right", "wrong")]
+            got = fb.points_crosscheck(sheets, root, folder)
+        self.assertEqual(got["agree"], 1)
+        self.assertEqual([(d["path"], d["ours"]["allied"]) for d in got["differ"]], [("wrong.json", {"1": 60})])
+
+    def test_a_form_of_the_third_pass_leaves_an_earlier_read_unchanged(self):
+        # a datasheet the first pass reads is read by it: the third pass never runs
+        out, err = convert(hero(weapon_entry("w1", "Sword")))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("D-200", err)
+
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)

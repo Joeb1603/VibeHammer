@@ -1012,7 +1012,8 @@ int ArmyBuilder::unit_points(Side side, std::size_t unit) const {
     const auto& units = list(side).units;
     int earlier = 0;
     for (std::size_t i = 0; i < unit; ++i) earlier += units[i].unit_file == units[unit].unit_file ? 1 : 0;
-    return core::unit_points(*sheet, units[unit], earlier) + core::enhancement_points(list(side), unit, faction(side));
+    return core::unit_points(*sheet, units[unit], earlier, core::army_catalogue(faction(side))) +
+           core::enhancement_points(list(side), unit, faction(side));
 }
 
 int ArmyBuilder::models(Side side, std::size_t unit) const {
@@ -1117,7 +1118,7 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
             } else {
                 v.limit = core::unit_limit(sheet, battle_size_);  // M116 (D-118): 25.03
                 if (const std::optional<core::ArmyUnit> u = core::default_unit(sheet, file)) {
-                    v.points = core::unit_points(sheet, *u, 0);
+                    v.points = core::unit_points(sheet, *u, 0, core::army_catalogue(faction(side)));
                 } else {
                     v.refusal = "D-079: no playable '" + sheet.name + "' unit can be made";
                 }
@@ -1400,6 +1401,12 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
         return v;
     }
     v.points = *info.points;
+    if (sheet != nullptr && sheet->list_building && sheet->list_building->allied) {
+        // M181c (D-200): a datasheet with allied points costs the army's price
+        if (const std::optional<core::ArmyUnit> u = core::default_unit(*sheet, unit_file)) {
+            v.points = core::unit_points(*sheet, *u, 0, core::army_catalogue(faction(side)));
+        }
+    }
     if (v.copies >= v.limit) v.refusal = list_limit_text(list(side), v.limit, info.name);
     return v;
 }
@@ -1751,7 +1758,8 @@ std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::Arm
             int cost = 0;
             if (s != nullptr && s->list_building) {
                 try {
-                    cost = core::unit_points(*s, l.units[i], earlier[l.units[i].unit_file]) +
+                    cost = core::unit_points(*s, l.units[i], earlier[l.units[i].unit_file],
+                                             core::army_catalogue(faction(side))) +
                            core::enhancement_points(l, i, faction(side));
                 } catch (const core::DataError&) {
                     cost = 0;

@@ -161,5 +161,48 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 3
+    },
+    "wargear": [
+      {
+        "model_type": "Armiger Helverin",
+        "fixed": [
+          "Armiger autocannon",
+          "Armoured feet"
+        ],
+        "slots": [
+          {
+            "name": "Heavy Stubber",
+            "default": "Questoris heavy stubber",
+            "options": [
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              },
+              {
+                "name": "Questoris heavy stubber",
+                "weapons": [
+                  "Questoris heavy stubber"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

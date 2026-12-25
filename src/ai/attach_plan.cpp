@@ -23,7 +23,7 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
     for (const core::ArmyUnit& u : list.units) {
         try {
             sheets.push_back(resolve(u.unit_file));
-            points.push_back(core::unit_points(*sheets.back(), u, copies[u.unit_file]++));
+            points.push_back(core::unit_points(*sheets.back(), u, copies[u.unit_file]++, core::army_catalogue(faction)));
         } catch (const core::DataError&) {
             return list;
         }

@@ -229,5 +229,72 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 4,
+        "points": 70
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Heavy Weapons Gunners w/ Krieg heavy flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol"
+        ],
+        "slots": [
+          {
+            "name": "Krieg heavy flamer",
+            "default": "Krieg heavy flamer",
+            "options": [
+              {
+                "name": "Krieg heavy flamer",
+                "weapons": [
+                  "Krieg heavy flamer"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Heavy Weapons Gunners w/ Twin Krieg heavy stubber",
+        "fixed": [
+          "Twin Krieg heavy stubber",
+          "Close combat weapon",
+          "Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Heavy Weapons Gunners w/ Lascannon",
+        "fixed": [
+          "Close combat weapon",
+          "Lascannon",
+          "Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Fire Coordinator",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

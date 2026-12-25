@@ -219,5 +219,75 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 130
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Venerable Dreadnought",
+        "fixed": [
+          "Dreadnought Combat Weapon"
+        ],
+        "slots": [
+          {
+            "name": "Replace assault cannon",
+            "default": "Assault Cannon",
+            "options": [
+              {
+                "name": "Helfrost cannon",
+                "weapons": [
+                  "Helfrost cannon"
+                ]
+              },
+              {
+                "name": "Assault Cannon",
+                "weapons": [
+                  "Assault Cannon"
+                ]
+              },
+              {
+                "name": "Multi-melta",
+                "weapons": [
+                  "Multi-melta"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged Weapon",
+            "default": "Storm bolter",
+            "options": [
+              {
+                "name": "Heavy Flamer",
+                "weapons": [
+                  "Heavy Flamer"
+                ]
+              },
+              {
+                "name": "Storm bolter",
+                "weapons": [
+                  "Storm bolter"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }
