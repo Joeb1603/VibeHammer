@@ -1366,7 +1366,26 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       worded by the client (`M169_Cards`); `army_problems` lets a leader with Authority of the Inquisition embark where
       its bodyguard can; the coverage reports regenerated; the identity sets against the pre-M180 binary on `main`, the
       army-rules set re-recorded where play changes by design; the full `ctest`.
-    - Results: RESULTS_PENDING
+    - Results: 81 records in `data/rules/imperium_agents_of_the_imperium/` (43) and
+      `data/rules/imperium_imperial_knights_library/` (38), each tested as `AR_<Rule>` (`tests/m180_records_test.cpp`):
+      77 of the survey's 80 M180 rows applied, Code Chivalric not in play (the Imperial Knights' army rule, D-173, and
+      Canis Rex's wargear copy), Power of the Rosette, Tox-cycler and Thundershock waiting for M181 with their reasons
+      (D-197 section 3). The new forms: Command Re-roll for 0CP regardless of its other uses this phase (Cherub,
+      Incensor Cherub: `roll_problem`'s `regardless`, `roll_usable`, the window's offer through
+      `roll_usable_regardless`), `"not_in_play"` on a wargear ability, the inert hand-written `"limit_listed"`
+      (Inquisitorial Henchmen, Navy Bodyguards: BSData's Retinue limit already counts them) and `army_problems` letting
+      a leader with Authority of the Inquisition embark where its bodyguard can (`roster_embarks_as_bodyguard`; the
+      bot's attach plan never relies on it, so its lists load with army rules off too). Protection Protocols is D-167's
+      `"regardless"` with M176's `"uncounted"`, as Blackwing Mantle. `D148_Reader` counts 1,225 records. The coverage
+      reports regenerated after merging main (M179, c34ae2ab): 10,671 rules, 733 by the engine, 6,276 by records,
+      3,130 not applied, 233 not in play, none stale. The code review's fixes (D-197 section 6): the plain Command
+      Re-roll button only when its use is legal, the bot's attach plan counting the list's own transport problems, and
+      another faction's rule named as a shared record (the Aeldari's and Drukhari's Invulnerable Saves) "no record yet"
+      instead of stale. The identity sets against main after M179 (c34ae2ab; its hashes are M179's d555079a, whose
+      tree differs only by a random-roster check no identity run reaches): the thirteen runs at 40 games and the matrix
+      at 75 with army rules off, and the seven with army rules on, all identical by the SHA-256 of their `game` lines
+      (no stock list or random army has an allied unit of these catalogues); nothing to re-record. The full `ctest`
+      (Release, GCC 13): 4,936 of 4,936 (106 disabled regeneration and seed-search tests not run).
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
     "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
     and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
