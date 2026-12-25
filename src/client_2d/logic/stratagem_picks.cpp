@@ -579,8 +579,9 @@ std::string weapons_words(const Json& attacks) {
         } else if (t.contains("within_objective_range")) {
             out += t.at("within_objective_range").get<bool>() ? " against a unit within range of an objective"
                                                               : " against a unit not within range of an objective";
-        } else if (t.contains("selected") || t.contains("keywords") || t.contains("any_keywords")) {
-            out += " against " + unit_words(t);
+        } else if (t.contains("selected") || t.contains("keywords") || t.contains("any_keywords") ||
+                   t.contains("not_keywords")) {
+            out += " against " + unit_words(t, "units");
         } else if (const std::string st = state_words(t); !st.empty()) {
             out += " against a unit" + st;  // M162 (D-168)
         }
@@ -1548,21 +1549,14 @@ std::string block_words(const Json& b) {
     if (b.contains("grant")) {
         const Json& g = b.at("grant");
         if (g.contains("weapon_ability")) {
-            std::string s = weapons_words(g.value("weapons", Json::object())) + " have [" +
-                            upper(g.at("weapon_ability").get<std::string>()) + "]";
-            // M151 (D-153): the targets it is for (Hyper Adaptations).
-            if (g.contains("attacks") && g.at("attacks").contains("target")) {
-                const Json& t = g.at("attacks").at("target");
-                for (const char* key : {"keywords", "any_keywords"}) {
-                    if (!t.contains(key)) continue;
-                    std::string list;
-                    for (const Json& k : t.at(key)) {
-                        list += (list.empty() ? "" : (std::string(key) == "keywords" ? " " : " or ")) + k.get<std::string>();
-                    }
-                    s += " against " + list + " units";
-                }
+            // M151 (D-153): the attacks it is for (Hyper Adaptations' targets); the review of PR 166 (D-195): every
+            // condition of its "attacks" worded as a modify block's are (a target within range, visible, selected or
+            // not of some keywords), with the "weapons" filter's type or ability where "attacks" has none.
+            Json attacks = g.value("weapons", Json::object());
+            if (g.contains("attacks")) {
+                for (const auto& [key, value] : g.at("attacks").items()) attacks[key] = value;
             }
-            return s;
+            return weapons_words(attacks) + " have [" + upper(g.at("weapon_ability").get<std::string>()) + "]";
         }
         if (g.contains("core_ability")) return "its models have " + g.at("core_ability").get<std::string>();
     }

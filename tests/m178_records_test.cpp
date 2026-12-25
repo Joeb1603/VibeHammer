@@ -1045,6 +1045,38 @@ TEST(AR_SentinelProtocols, FireOverwatchEvenIfUsedThisPhaseAndHitsOnFourPlus) {
     EXPECT_EQ(block<RecordOverwatch>(r.effects[1]).hits_on, 4);
 }
 
+// The review of PR 166 (D-195): "If you do": the 4+ only once the unit has used the rule this phase, which a use of the
+// change through Fire Overwatch records on its target.
+TEST(AR_SentinelProtocols, SnapShotsHitOnFourPlusOnlyWhenTheRuleWasUsed) {
+    GameState gs = at(battle({sm_unit("Firestrike Servo-Turrets", 20)}, {termagants(20)}), Stage::EndOfMovementPhase,
+                      Side::B);
+    UnitId turrets{0};
+    UnitId gants{0};
+    for (const Unit& u : gs.units) (u.side == Side::A ? turrets : gants) = u.id;
+    AttackContext snap{AttackType::Shooting};
+    snap.snap_shooting = true;
+    const auto hits_on = [&gs, turrets, gants, &snap] {
+        const Model& m = gs.find_unit(turrets)->models.front();
+        return attack_profile(gs, m, ranged_weapon(m), *gs.find_unit(gants), snap).snap_hits_on;
+    };
+    EXPECT_EQ(hits_on(), std::nullopt);  // declined: 15.09's 6+
+    const std::vector<RuleBlockRef> d = stratagem_discounts(gs, Side::A, 1, {turrets}, Stratagem::FireOverwatch);
+    ASSERT_EQ(d.size(), 1u);
+    gs.flow.window = StratagemWindow{WindowTiming::EndOfPhase, std::nullopt, std::nullopt, 0, {Side::A}, {}, {}};
+    action::UseStratagem with;
+    with.stratagem = Stratagem::FireOverwatch;
+    with.unit = turrets;
+    with.discount = d[0];
+    ScriptedDice dice{std::vector<int>{}};
+    detail::Events events;
+    detail::apply_details(gs, Side::A, with, dice, events);
+    const Unit& t = *gs.find_unit(turrets);
+    EXPECT_NE(std::find(t.phase_flags.rules_used.begin(), t.phase_flags.rules_used.end(), "Sentinel Protocols"),
+              t.phase_flags.rules_used.end());
+    EXPECT_EQ(hits_on(), std::optional<int>(4));
+    EXPECT_TRUE(gs.stratagems[0].used_this_phase.empty());  // "uncounted"
+}
+
 TEST(D195_Regardless, RegardlessAloneIsACostChangeAndFreeStillNeedsNoCost) {
     Json r = record_json("sentinel_protocols");
     EXPECT_EQ(record_refusal(r), "accepted");

@@ -29,6 +29,11 @@
     },
     {
       "who": "unit",
+      "while": {
+        "used": {
+          "rule": "Sentinel Protocols"
+        }
+      },
       "do": [
         {
           "overwatch": {

@@ -1318,7 +1318,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      Protocols, Veiling Smoke, Brutalis Charge, with D-192's `"uncounted"`), a this_model rule's condition read on its
      own models (Transhuman Strategist's Warlord), Aqullon Optics as three once-per-phase re-rolls, Unstoppable Champion
      once per battle, and Fearsome Assault one roll per enemy unit (2 `D195_*` tests more). Each change reads only a
-     field no other record sets, so the identity sets stand; the full `ctest` after them: 4,786 of 4,786.
+     field no other record sets, so the identity sets stand. Its second round: Sentinel Protocols' 4+ only once the unit has used the rule this phase (a cost change of its own unit's uses counts as used by its target), and the client words every condition of a grant's attacks; the use's mark is read only by a `"used"` filter naming the rule (no stock record names one) and not by the bot's hashes, so the identity sets still stand. The full `ctest` after them: 4,787 of 4,787.
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
