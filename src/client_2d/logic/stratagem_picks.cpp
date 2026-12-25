@@ -2309,7 +2309,13 @@ void StratagemPicks::pick(std::size_t die) {
 }
 
 bool StratagemPicks::reroll_ready() const {
-    return offers(core::Stratagem::CommandReroll) && (info_->whole_roll || picked_.has_value());
+    if (!offers(core::Stratagem::CommandReroll) || (!info_->whole_roll && !picked_.has_value())) return false;
+    // M180 (D-197): with records in play the window can offer Command Re-roll only through a 15.01.01 change that
+    // ignores once per phase (Cherub): the plain use is then not legal, and only discounted()'s buttons are.
+    if (!records_) return true;
+    const core::GameAction plain = core::action::UseStratagem{core::Stratagem::CommandReroll, info_->unit.value(),
+                                                              info_->whole_roll ? std::nullopt : picked_};
+    return std::find(legal_.begin(), legal_.end(), plain) != legal_.end();
 }
 
 std::optional<core::GameAction> StratagemPicks::command_reroll() const {

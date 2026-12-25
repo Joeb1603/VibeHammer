@@ -8,7 +8,7 @@
     "hand_written": 299,
     "not_applied": 3130,
     "not_in_play": 233,
-    "stale": 3,
+    "stale": 0,
     "not_selectable": 4878,
     "empty_links": 74
   },
@@ -220,7 +220,7 @@
             "name": "Invulnerable Save (4+*)"
           },
           "name": "Invulnerable Save (4+*)",
-          "reason": "D-146/D-147: stale record (its source text changed)",
+          "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
             "Howling Banshees",
@@ -234,7 +234,7 @@
             "name": "Invulnerable Save (5+*)"
           },
           "name": "Invulnerable Save (5+*)",
-          "reason": "D-146/D-147: stale record (its source text changed)",
+          "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
             "Rangers",
@@ -4133,7 +4133,7 @@
             "name": "Invulnerable Save (4+*)"
           },
           "name": "Invulnerable Save (4+*)",
-          "reason": "D-146/D-147: stale record (its source text changed)",
+          "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
             "Wyches"

@@ -176,6 +176,9 @@ void apply_records(std::vector<InventoryRule>& rules, const RuleRecords* records
         const RuleRecord* rec = records->find(r.key);
         if (rec == nullptr) continue;
         if (!rec->hash_matches(r.hash)) {  // M168b (D-175): or one of its other texts'
+            // M180 (D-197): a shared rule that is each datasheet's own (BSData's "Invulnerable Save (4+*)") is named
+            // alike by other factions with their own text: such a rule is theirs, still to be written, not stale.
+            if (rec->any_army_faction && r.key.kind == RuleKind::ArmyRule) continue;
             r.reason = std::string(kStale);
             continue;
         }
