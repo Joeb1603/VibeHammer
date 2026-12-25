@@ -483,24 +483,26 @@ TEST(D128_Battle, TheMostVictoryPointsWinsAndEqualVictoryPointsIsADrawWithNoPoin
 // ==== D128_Format: format 8 ====
 
 TEST(D128_Format, SavesAndReplaysAreWrittenInFormatEightAndFormatSevenReadsAsTheSameSteps) {
-    EXPECT_EQ(kReplayFormatCurrent, 8);
+    // M181b (D-199): format 9 since (a window opened again recorded); formats 7 and 8 convert to it.
+    EXPECT_EQ(kReplayFormatCurrent, kReplayFormatReopenedWindows);
     EXPECT_EQ(kReplayFormatMissionSequence, 8);
     EXPECT_TRUE(replay_format_paced(7));
     EXPECT_TRUE(replay_format_paced(8));
+    EXPECT_TRUE(replay_format_paced(9));
     EXPECT_FALSE(replay_format_paced(6));
     const Replay seven = load_replay(repo_root() / "tests/replays/m125_primaries.json");
     ASSERT_EQ(seven.format, kReplayFormatLastCoreStratagems);
     const Replay eight = with_roll_steps(seven, repo_root());
-    EXPECT_EQ(eight.format, 8);
+    EXPECT_EQ(eight.format, kReplayFormatCurrent);  // 8 in M126; 9 since M181b (D-199)
     EXPECT_EQ(eight.steps, seven.steps);
     EXPECT_EQ(with_roll_steps(eight, repo_root()), eight);
     Json j = eight;
     EXPECT_EQ(j.get<Replay>(), eight);
-    j["format"] = 9;
+    j["format"] = 10;
     EXPECT_THROW((void)j.get<Replay>(), DataError);
-    // A paced Match writes format 8.
+    // A paced Match writes the current format (8 in M126).
     Match match(fixture(), RollMode::Paced);
-    EXPECT_EQ(match.to_replay("x").format, 8);
+    EXPECT_EQ(match.to_replay("x").format, kReplayFormatCurrent);
 }
 
 // ==== D128_Replay: tests/replays/m126_mission_pack.json ====
@@ -529,7 +531,7 @@ Match m126_match() {
 
 TEST(D128_Replay, TheM126ReplayDeterminesTheAttackerAndDefender) {
     const Replay saved = load_replay(m126_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatMissionSequence);  // written before format 9 (D-199)
     ASSERT_TRUE(saved.initial.scenario.has_value());
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();

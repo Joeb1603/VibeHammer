@@ -779,6 +779,7 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (!v.lost_models.empty()) j["lost_models"] = v.lost_models;  // D-191: omitted when empty
     if (!v.targets.empty()) j["targets"] = v.targets;              // D-192: omitted when empty
     if (!v.left.empty()) j["left"] = v.left;
+    if (v.reopened) j["reopened"] = true;  // D-199: omitted when false
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -823,6 +824,7 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("targets"); it != j.end()) it->get_to(v.targets);
     v.left.clear();
     if (const auto it = j.find("left"); it != j.end()) it->get_to(v.left);
+    v.reopened = j.value("reopened", false);  // D-199
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).

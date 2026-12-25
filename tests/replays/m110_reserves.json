@@ -3531,12 +3531,6 @@
         "unit": 5
       },
       "side": "B"
-    },
-    {
-      "action": {
-        "kind": "DeclineStratagems"
-      },
-      "side": "B"
     }
   ]
 }
