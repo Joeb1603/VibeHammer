@@ -108,6 +108,9 @@ void apply_details(GameState& state, Side side, const action::RollDice& a, DiceS
         case RollKind::SetBackUp:
             make_set_back_up_roll(state, dice, events);  // M168b (D-175): a model set back up at the end of the phase
             return;
+        case RollKind::FightMove:
+            make_fight_move_roll(state, dice, events);  // M181 (D-198): a record's random pile-in or consolidation
+            return;
     }
     throw std::logic_error("D-095: unknown roll");
 }
@@ -230,6 +233,9 @@ RollDiceInfo detail::describe_roll(const GameState& state, const decision::RollD
             break;
         case RollKind::SetBackUp:
             detail::describe_set_back_up_roll(state, info);  // M168b (D-175): one D6, its success the rule's
+            break;
+        case RollKind::FightMove:
+            detail::describe_fight_move_roll(state, info);  // M181 (D-198): the record's dice (D3+3)
             break;
     }
     return info;

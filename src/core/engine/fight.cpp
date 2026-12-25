@@ -249,6 +249,7 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::PileIn
             for (auto& s : nonempty_subsets(options)) out.push_back(action::StartPileIn{u.id, std::move(s)});
         }
     }
+    append_pile_in_step_stratagems(state, side, out);  // M181 (D-198, F1): "selected to make a pile-in move"
     return out;
 }
 
@@ -323,6 +324,10 @@ ValidationResult validate_details(const GameState&, Side, const action::EndPileI
 void apply_details(GameState& state, Side side, const action::EndPileIns&, DiceSource&, Events&) {
     note_step_actor(state, side);
     state.flow.step_done[side_index(side)] = true;
+    // M181 (D-198, F1): a pile-in's distance for a unit that made none ends with its player's pile-ins.
+    for (const Unit& u : state.units) {
+        if (u.side == side) end_unit_rule_effects(state, RuleLifetime::FightMove, u.id);
+    }
 }
 
 // ---- 12.04 Fight: select a unit to fight, or pass ----
@@ -686,6 +691,9 @@ ValidationResult validate_details(const GameState&, Side, const action::EndConso
 void apply_details(GameState& state, Side side, const action::EndConsolidations&, DiceSource&, Events&) {
     note_step_actor(state, side);
     state.flow.step_done[side_index(side)] = true;
+    for (const Unit& u : state.units) {  // M181 (D-198, F1): as its pile-ins'
+        if (u.side == side) end_unit_rule_effects(state, RuleLifetime::FightMove, u.id);
+    }
 }
 
 // M150 (D-152): why `u` can't make a Normal move instead of its consolidation move now, or nullopt: it is about to
@@ -735,6 +743,8 @@ std::optional<PendingDecision> forced_fight_decision(const GameState& state) {
 // ---- pile-in and consolidation moves that ended (called by the movement sub-machine) ----
 
 void fight_move_committed(GameState& state, const MoveInProgress& mv, Events& events) {
+    // M181 (D-198, F1): "can move up to D3+3\"" for that move: its distance ends with it.
+    end_unit_rule_effects(state, RuleLifetime::FightMove, mv.unit);
     Unit& u = *state.find_unit(mv.unit);
     if (mv.type == MoveType::PileIn) {
         if (state.flow.fight && state.flow.fight->unit == u.id && state.flow.fight->overrun_pile_in_pending) {

@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f12b-ca2a-9c87-79bb",
+    "name": "Selfless Protector",
+    "hash": "fnv1a64:4627a49a29efd16a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "selfless_protector"
+        }
+      ]
+    }
+  ]
+}

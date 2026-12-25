@@ -605,14 +605,25 @@ Tox-cycler and Thundershock wait for M181; Code Chivalric is not in play), each 
 they needed: Command Re-roll for 0CP regardless of its other uses this phase (Cherub), a wargear ability not in play,
 the inert hand-written `"limit_listed"` (an allowance BSData's category limits count) and `army_problems` letting a
 leader with Authority of the Inquisition embark where its bodyguard can (`roster_embarks_as_bodyguard`; the bot's
-attach plan never relies on it); saves and replays keep format 8. M181c gave
-the last datasheets list building (D-200): the fetch tool's third pass (for a datasheet the first two can't read, so
-every earlier reading stands; a legal subset of the options), with two copy limits, a bracket of two counts, an
-upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a slot and
-weapons counted by name; an allied unit's points in another catalogue's army (`ListBuilding::allied`, the file's
-`"allied_points"`, `unit_points(..., army_catalogue)`; the Agents of the Imperium's Assigned Agent costs); 781
-datasheets with list building; the Drop Pod and Invader ATVs still wait for a sourced footprint; a query reads an
-active Combat Doctrine only as its own `pre` picks it (the soak found M178's doctrines crashing Explosives' range). The finished milestones are
+attach plan never relies on it); saves and replays keep format 8. M181 wrote the long tail, part 1 (D-198; the
+coordinator's ruling split D-178's long tail into M181, M181b and M181c): 12 records (Tactical Focus, DEVOUT PUSH,
+Singular Will, Adept of the Omnissiah, Power of the Rosette, Tox-cycler, Thundershock, Dead-shot, Spy Network, Selfless
+Protector, Death Vision of Sanguinius, Master of Wolves), each tested as `AR_<Rule>`, with the forms they needed: a
+pile-in or consolidation move of up to D3+3" rolled as the move starts (`RollDice{FightMove}`, a stratagem's
+`pile_in_step` WHEN, the lifetime `"fight_move"`), a rule heard when another friendly unit is targeted, a D6 for CP when
+a stratagem targets the unit, an addition bounded on D, `"hit_with"`, the units a named weapon targeted and the units
+within range of a selection, `opponent_gains_cp`, the hand-written `selfless_protector`, Lone Operative lost by a
+triggered effect, a rule heard when its own model was destroyed (`"destroyed": "self"`, `"if_engaged_with"`) and a
+choice of one option kept under a name; and three fixes to earlier records: the 39 WHENs `["shooting", "fight"]`
+qualified by the Shooting phase's player, Kraken Rounds and Point-Blank Brutality at the Shoot step, and four cost
+changes made `"uncounted"`; saves and replays keep format 8. M181c gave the last datasheets list building (D-200): the
+fetch tool's third pass (for a datasheet the first two can't read, so every earlier reading stands; a legal subset of
+the options), with two copy limits, a bracket of two counts, an upgrade a detachment shows, a model type's minimum set,
+a required part with points, an entry that removes a slot and weapons counted by name; an allied unit's points in
+another catalogue's army (`ListBuilding::allied`, the file's `"allied_points"`, `unit_points(..., army_catalogue)`; the
+Agents of the Imperium's Assigned Agent costs); 781 datasheets with list building; the Drop Pod and Invader ATVs still
+wait for a sourced footprint; a query reads an active Combat Doctrine only as its own `pre` picks it (the soak found
+M178's doctrines crashing Explosives' range). The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1324,6 +1335,20 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   the inert hand-written `kLimitListed`, and `roster_embarks_as_bodyguard` (`core/data/muster.hpp`, read by
   `transport_problems` with the faction in `core/data/army_list.cpp`). A muster allowance BSData's category limits
   already count is `"limit_listed"`, never a count of its own.
+- M181's forms (D-198): a pile-in's or consolidation's random distance (`RecordPileIn::set_dice`,
+  `RecordConsolidation::set_dice`, read by `record_fight_move_distance`'s `roll`; rolled as the move starts,
+  `RollDice{FightMove}`, `make_fight_move_roll`, `MoveInProgress::fight_move_in`), the WHEN `pile_in_step` with a TARGET
+  `"about_to_pile_in"` (`at_pile_in_step`, `StratagemMoment::pile_in_step`) and the lifetime `RuleLifetime::FightMove`
+  (ended at the move's commit, its player's `EndPileIns` / `EndConsolidations` and the phase's end); a targeted rule of
+  friendly units (`triggered_rules`' friend_targeted), the trigger `opponent_gains_cp` (`Trigger::gained_by`, fired by
+  `gain_cp` for a record's CP), a `stratagem_targets` D6 for CP (queued after the stratagem's own price), an addition
+  bounded on D (`apply_dice_modifiers`), `RecordOn::hit_with` and `destroyed_self` (`TriggeredRule::about_model`), a
+  select step's `"targets"` with `"weapons"` (`Trigger::aimed` / `aimed_profiles`), `RecordFrom::Selected`, a roll
+  modifier's `"if_engaged_with"` (`RecordRollModifier::engaged_with`; a table read by the modified roll), a triggered
+  `lose_rule` of Lone Operative (`record_lone_operative_lost`, read by `lone_operative_mm(state, unit)`), a choice of one
+  option kept under `"as"` (no decision), and the hand-written `kSelflessProtector` (`selfless_protector` in
+  `core/rules/stratagem_targets.hpp`). A new random fight move or CP rule is one of these forms, never code keyed on a
+  rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

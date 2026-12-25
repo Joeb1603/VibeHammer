@@ -44,6 +44,7 @@ enum class RollKind : std::uint8_t {
     RuleRoll,       // M148 (D-150): a triggered rule's D6 (Eye of Abaddon's 4+), the rule's player's
     FightOnDeath,   // M151 (D-153): app 05.04.05's D6 for a model destroyed under a fight-on-death rule (Death Frenzy)
     SetBackUp,      // M168b (D-175): a set_back_up rule's D6 at the end of the phase (Chirurgeon), the model's player's
+    FightMove,      // M181 (D-198): a pile-in or consolidation move's random distance a record sets ("up to D3+3\"")
 };
 
 [[nodiscard]] std::string_view roll_kind_name(RollKind roll);  // "Hit"; also the JSON name

@@ -76,6 +76,9 @@ enum class RuleLifetime : std::uint8_t {
     // M174 (D-187, DU1): "until the end of your opponent's next Movement phase": armed as the opponent's Movement phase
     // starts, ended as it ends.
     UntilEndOfOpponentsNextMovementPhase,
+    // M181 (D-198, F1): "fight_move": until the unit's next pile-in or consolidation move ends (DEVOUT PUSH's "that pile-in
+    // or consolidation move"), or the phase ends.
+    FightMove,
 };
 
 [[nodiscard]] std::string_view to_string(RuleLifetime l);  // "phase", "turn", "battle_round", ...

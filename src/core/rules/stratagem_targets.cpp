@@ -137,4 +137,32 @@ bool malign_cover(const GameState& state, const Unit& attacking, const Unit& tar
     return false;
 }
 
+std::optional<std::uint32_t> selfless_protector(const GameState& state, const Unit& attacking, const Unit& target,
+                                                const Model* model) {
+    if (!records_in_play(state)) return std::nullopt;
+    const auto knight = [&target](const Model& m) { return model_has_keyword(target, m, "IMPERIAL KNIGHTS"); };
+    if (model != nullptr ? !knight(*model) : std::none_of(target.models.begin(), target.models.end(), knight)) {
+        return std::nullopt;
+    }
+    for (const Unit& defender : state.units) {
+        if (defender.side != target.side || defender.id == target.id || is_destroyed(defender)) continue;
+        const std::optional<std::uint32_t> record = hand_written_record(state, defender, kSelflessProtector);
+        if (!record) continue;
+        std::vector<TerrainShape> shapes;
+        for (const Model& m : defender.models) shapes.push_back(base_shape(m));
+        std::vector<const TerrainShape*> blockers;
+        blockers.reserve(shapes.size());
+        for (const TerrainShape& s : shapes) blockers.push_back(&s);
+        for (const Model& attacker : attacking.models) {
+            const PosedModel from = posed_of(attacker);
+            for (const Model& m : target.models) {
+                if (model != nullptr && m.id != model->id) continue;
+                if (!knight(m)) continue;
+                if (!fully_visible_past(from, posed_of(m), blockers)) return record;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 }  // namespace wh40k::core

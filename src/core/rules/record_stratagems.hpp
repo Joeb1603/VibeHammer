@@ -32,6 +32,7 @@ struct StratagemMoment {
     // before a unit Consolidates", used before the unit starts its consolidation move).
     std::optional<MoveType> move;
     bool consolidate_step = false;
+    bool pile_in_step = false;  // M181 (D-198, F1): the Pile In decision (12.02: "selected to make a pile-in move")
     // M159 (D-165): the set-up (AfterSetUp) and the test (AfterTest) the window is about.
     std::optional<RecordSetUp> how{};
     std::optional<bool> battle_shock{};

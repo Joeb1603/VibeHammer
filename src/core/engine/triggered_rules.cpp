@@ -397,7 +397,9 @@ bool usable(const GameState& state, const TriggeredRule& r) {
     if (r.unit && ((re.trigger && re.trigger->embarked) || (st && (st->target.embarked || st->target.embarked_in_targeted)))) {
         return embarked_on_battlefield(state, *r.unit) && !limit_spent(state, r);
     }
-    if (r.unit && !just_destroyed && !on_battlefield(state, *r.unit)) return false;
+    // M181 (D-198, F9): "if this model was destroyed by those attacks" is used with its unit gone too.
+    const bool killed = re.trigger && re.trigger->destroyed_self;
+    if (r.unit && !just_destroyed && !killed && !on_battlefield(state, *r.unit)) return false;
     // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
     // Soulforge's contract is invoked as the Dark Pact is made, not after it).
     const RecordEffect& e = effect_of(state, r);
@@ -432,6 +434,20 @@ void gain_cp(GameState& state, Side side, int amount, Events& events) {
     int& cp = state.command_points[side_index(side)];
     cp += amount;  // 15.01 / 08.02: CP gained (no cap on other sources in 08.02, 15.01 or the app; D-150)
     events.push_back(event::CommandPointGained{side, cp});
+    // M181 (D-198, F6): "each time your opponent gains a CP as the result of an ability" (Spy Network): once per CP a
+    // rule gains (every record gain is an ability's), but not one such a rule gains itself (own decision: two of them
+    // would answer each other without end).
+    if (!trigger_in_play(state, RecordTrigger::OpponentGainsCp)) return;
+    if (state.flow.rule_running) {
+        const RecordEffect& e = effect_of(state, state.flow.rule_running->rule);
+        if (e.trigger && contains(e.trigger->on, RecordTrigger::OpponentGainsCp)) return;
+    }
+    for (int n = 0; n < amount; ++n) {
+        Trigger t;
+        t.kind = RecordTrigger::OpponentGainsCp;
+        t.gained_by = side;
+        (void)fire_trigger(state, t, events);
+    }
 }
 
 // The mortal wounds the current step inflicts: a failed test's, or a mortal_wounds step's.
@@ -531,6 +547,20 @@ std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const Re
                 }
                 break;
             }
+            if (from == RecordFrom::Selected) {
+                // M181 (D-198, F5): measured from each unit the effect selected, those units included ("the target and
+                // each other enemy unit within 6\" of it": Thundershock).
+                for (const Unit& u : state.units) {
+                    if (is_destroyed(u) || !record_unit_matches(state, filter, res.rule.side, u, res.rule.unit)) continue;
+                    const bool near = std::any_of(res.selected.begin(), res.selected.end(), [&](UnitId id) {
+                        const Unit* s = state.find_unit(id);
+                        return s != nullptr && !is_destroyed(*s) &&
+                               (s->id == u.id || measured_from(state, filter, *s, {}, u, nullptr));
+                    });
+                    if (near) out.push_back(u.id);
+                }
+                break;
+            }
             // M159 (D-165, K2): measured from the rule's models (or the trigger's unit), "own" its own selection.
             const Unit* origin = measures(filter) ? measured_unit(state, res, from) : nullptr;
             if (measures(filter) && origin == nullptr) break;
@@ -575,7 +605,9 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
     std::vector<UnitId> out;
     const std::optional<UnitId> owner = res.rule.unit;  // M159 (D-165): "own": the rule's own selection
     // M168b (D-175): "moved_over": the enemy units the trigger's move passed over (its candidates).
-    if (sel.hit || sel.destroyer || sel.units.moved_over) {  // M168 (D-174): the destroyer is the trigger's candidate too
+    // M181 (D-198, F5): and the units a named weapon targeted (the has_shot trigger's candidates).
+    if (sel.hit || sel.destroyer || sel.units.moved_over ||
+        (sel.targets && !sel.weapons.empty())) {  // M168 (D-174): the destroyer is the trigger's candidate too
         for (const UnitId u : res.rule.candidates) {
             const Unit* x = state.find_unit(u);
             if (x != nullptr && !is_destroyed(*x) && record_unit_matches(state, sel.units, res.rule.side, *x, owner)) {
@@ -642,6 +674,16 @@ int roll_step_modifier(const GameState& state, const RuleResolution& res, const 
         } else if (m.per) {
             for (const Unit& u : state.units) {
                 if (!is_destroyed(u) && record_unit_matches(state, *m.per, res.rule.side, u)) net += m.add;
+            }
+        } else if (m.engaged_with && res.rule.about_model) {
+            // M181 (D-198, F9): "+2 if this model was engaged with an enemy WARLORD unit": the rule's model as it stood
+            // when destroyed (its last position, 05.04.06).
+            for (const UnitId id : engaged_with_model(state, *res.rule.about_model, res.rule.side)) {
+                const Unit* e = state.find_unit(id);
+                if (e != nullptr && record_unit_matches(state, *m.engaged_with, res.rule.side, *e)) {
+                    net += m.add;
+                    break;
+                }
             }
         }
     }
@@ -1205,6 +1247,8 @@ WindowTiming trigger_window(RecordTrigger kind) {
         case RecordTrigger::StratagemTargets:  // M149 (D-151): a cost change, read when a stratagem is used
         case RecordTrigger::ConsolidateStep:   // M150 (D-152): a stratagem's WHEN at the Consolidate decision
         case RecordTrigger::Deployed:          // M150 (D-152): mandatory only (a redeploy): no window
+        case RecordTrigger::PileInStep:        // M181 (D-198, F1): a stratagem's WHEN at the Pile In decision
+        case RecordTrigger::OpponentGainsCp:   // M181 (D-198, F6): mandatory (a D6 for CP)
             break;
     }
     return WindowTiming::AfterDestroyed;
@@ -1255,7 +1299,12 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 holder = t.kind == RecordTrigger::Deployed || places_own_unit(e) || places_own_marker(e) || o.embarked
                              ? find_unit_anywhere(state, *a.unit)
                              : state.find_unit(*a.unit);
-                if (holder == nullptr || is_destroyed(*holder) || sources_in(*holder, a.models).empty()) continue;
+                // M181 (D-198, F9): "if this model was destroyed by those attacks": heard with its model gone (and its
+                // unit, if that was its last).
+                if (o.destroyed_self ? holder == nullptr
+                                     : holder == nullptr || is_destroyed(*holder) || sources_in(*holder, a.models).empty()) {
+                    continue;
+                }
                 if (o.embarked && !embarked_on_battlefield(state, *a.unit)) continue;
                 // Codex on PR 121 (D-170): unless the rule asks for its unit on the battlefield (or its TRANSPORT).
                 if (o.on_battlefield && state.find_unit(*a.unit) == nullptr) {
@@ -1363,8 +1412,41 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const bool friend_used = t.kind == RecordTrigger::RuleUsed && holder != nullptr &&
                                              u->side == a.side && o.units &&
                                              o.units->friendly == std::optional<bool>(true);
-                    if (!enemy_fights && !enemy_shot && !friend_used) continue;
+                    // M181 (D-198, F9): "when an enemy unit has fought, if this model was destroyed by those attacks"
+                    // (Death Vision of Sanguinius): the rule's unit hears it, about the enemy unit, with the model as it
+                    // was (its last position, 05.04.06).
+                    const bool killed_self = t.kind == RecordTrigger::HasFought && holder != nullptr && o.destroyed_self &&
+                                             u->side != a.side && o.units &&
+                                             o.units->friendly == std::optional<bool>(false);
+                    // M181 (D-198, F2): "when an enemy unit targets a friendly ... unit within 6\" of the bearer"
+                    // (Adept of the Omnissiah): the rule's unit hears a friendly unit targeted, the friendly unit its
+                    // subject, about the attacking unit.
+                    const bool friend_targeted = t.kind == RecordTrigger::Targeted && holder != nullptr &&
+                                                 u->side == a.side && o.units &&
+                                                 o.units->friendly == std::optional<bool>(true);
+                    if (!enemy_fights && !enemy_shot && !friend_used && !killed_self && !friend_targeted) continue;
                     r.about = u->id;
+                    if (killed_self) {
+                        if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
+                        const auto victim = std::find_if(t.destroyed.begin(), t.destroyed.end(), [&](const AttackVictim& v) {
+                            return v.unit == holder->id && (a.models.empty() || contains(a.models, v.model.id));
+                        });
+                        if (victim == t.destroyed.end()) continue;
+                        r.unit = holder->id;
+                        r.about_model = victim->model;
+                        rest(std::move(r));
+                        continue;
+                    }
+                    if (friend_targeted) {
+                        if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
+                        // "within 6\" of this unit": the rule's whole unit (an enhancement's bearer's too).
+                        if (measures(*o.units) && !measured_from(state, *o.units, *holder, {}, *u, nullptr)) continue;
+                        if (!t.other) continue;
+                        r.unit = u->id;
+                        r.about = t.other;
+                        rest(std::move(r));
+                        continue;
+                    }
                     if (friend_used) {
                         if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
                         r.unit = holder->id;
@@ -1418,6 +1500,16 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         if (attackers.empty()) continue;
                     }
                 }
+                if (!o.hit_with.empty()) {
+                    // M181 (D-198, F4): "if this model scored a hit with its Jindarii tox-cycler": a batch of that
+                    // weapon's attacks by one of the rule's models scored a hit.
+                    const std::vector<ModelId> own = sources_in(*u, a.models);
+                    bool scored = false;
+                    for (std::size_t h = 0; h < t.hits.size() && h < t.hit_profiles.size(); ++h) {
+                        scored = scored || (contains(own, t.hits[h].first) && profile_named(t.hit_profiles[h], o.hit_with));
+                    }
+                    if (!scored) continue;
+                }
                 if (t.kind == RecordTrigger::AttackAllocated) {
                     // M163 (D-169, T12): a unit's rule hears an attack allocated to any model of its unit.
                     if (!t.model || (e.who == RecordWho::Models && !contains(r.models, *t.model))) continue;
@@ -1434,11 +1526,16 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const auto* x = std::get_if<RecordSelect>(&st);
                     if (x != nullptr && !x->weapons.empty()) named = &x->weapons;
                 }
-                const auto& hits = psychic ? t.psychic_hits : t.hits;
+                // M181 (D-198, F5): a selection of the units a named weapon targeted reads the attacks' targets.
+                const bool aimed = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                    const auto* x = std::get_if<RecordSelect>(&st);
+                    return x != nullptr && x->targets && !x->weapons.empty();
+                });
+                const auto& hits = aimed ? t.aimed : psychic ? t.psychic_hits : t.hits;
+                const auto& profiles = aimed ? t.aimed_profiles : t.hit_profiles;
                 for (std::size_t h = 0; h < hits.size(); ++h) {
                     const auto& [model, hit] = hits[h];
-                    if (named != nullptr && (psychic || h >= t.hit_profiles.size() ||
-                                             !profile_named(t.hit_profiles[h], *named))) {
+                    if (named != nullptr && (psychic || h >= profiles.size() || !profile_named(profiles[h], *named))) {
                         continue;
                     }
                     if ((r.models.empty() || contains(r.models, model)) && (!o.bearer || contains(attackers, model)) &&
@@ -1447,6 +1544,20 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     }
                 }
                 if (!unit_trigger_holds(state, a, o, t, *u, r)) continue;  // M159 (D-165)
+            } else if (t.kind == RecordTrigger::OpponentGainsCp) {
+                // M181 (D-198, F6): the rule's opponent gained the CP.
+                if (!t.gained_by || *t.gained_by == a.side) continue;
+                if (holder != nullptr && !army) {
+                    r.unit = holder->id;
+                    if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
+                }
+            } else if (t.kind == RecordTrigger::StratagemTargets) {
+                // M181 (D-198, F3): its player targets the rule's unit with a stratagem: a roll (a cost change is read
+                // when the stratagem is used, never queued).
+                if (e.stratagem_cost || e.cost_multiply != 0 || holder == nullptr || !t.unit || holder->id != *t.unit) {
+                    continue;
+                }
+                r.unit = holder->id;
             } else if (t.kind == RecordTrigger::EndsAnyMove) {
                 // M168b (D-175): the rule's own unit or any enemy unit ends a move (Floating Death).
                 const Unit* u = t.unit ? state.find_unit(*t.unit) : nullptr;
@@ -1823,7 +1934,8 @@ bool records_read_victims(const GameState& state) {
     return std::any_of(ar.attachments.begin(), ar.attachments.end(), [&ar](const RecordAttachment& a) {
         const RuleRecord& r = ar.records[a.record];
         return std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
-            return e.trigger && (e.trigger->destroyed_units || e.trigger->destroyed_models);
+            // M181 (D-198, F9): or "if this model was destroyed by those attacks" (Death Vision of Sanguinius).
+            return e.trigger && (e.trigger->destroyed_units || e.trigger->destroyed_models || e.trigger->destroyed_self);
         });
     }) || std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) {
         return r.stratagem && r.stratagem->target.lost_models;  // M175 (D-191, F3): a TARGET's "lost_models"
@@ -2151,6 +2263,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     if (const auto* choose = std::get_if<RecordChoose>(&st)) {
         if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
         if (every_option_rider(state, res.rule)) return std::nullopt;  // M161 (D-167, G6): progress
+        if (choose->options == 1 && !choose->objectives) return std::nullopt;  // M181 (D-198, F10): made by progress
         if (shared_option(state, res.rule)) return std::nullopt;  // M151 (D-153): made for an earlier target: progress
         if (choose->once_each) {  // M158 (D-164): every option chosen before (or "unlike"'s): nothing to choose
             const std::optional<std::uint32_t> excluded = excluded_option(state, res.rule, *choose);
@@ -2229,7 +2342,9 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
             if (!res.started || res.owed.empty() || !on_battlefield(state, res.owed.front())) return std::nullopt;
             return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.owed.front()}};
         }
-        if (res.rule.unit && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
+        // M181 (D-198, F9): "if this model was destroyed by those attacks": rolled for with its unit gone.
+        const bool killed = e.trigger && e.trigger->destroyed_self;
+        if (res.rule.unit && !killed && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.rule.unit.value()}};
     }
     if (std::holds_alternative<RecordPool>(st)) {
@@ -2557,8 +2672,12 @@ void triggered_rule_progress(GameState& state, Events& events) {
     if (std::holds_alternative<RecordChoose>(st)) {
         // M151 (D-153): the option chosen for an earlier target of the same stratagem holds for this one too. M161
         // (D-167, G6): a rider's "select both abilities": every option.
+        // M181 (D-198, F10): a choice of one option kept under its name is that option.
+        const auto& ch = std::get<RecordChoose>(st);
         const std::optional<std::uint32_t> shared =
-            every_option_rider(state, res.rule) ? std::optional<std::uint32_t>(kEveryOption) : shared_option(state, res.rule);
+            every_option_rider(state, res.rule) ? std::optional<std::uint32_t>(kEveryOption)
+            : ch.options == 1 && !ch.objectives ? std::optional<std::uint32_t>(0)
+                                                 : shared_option(state, res.rule);
         ActiveRuleEffect* x = entry_of(state, res.rule);
         if (shared && x != nullptr && (!res.rule.unit || on_battlefield(state, *res.rule.unit))) {
             x->option = *shared;
@@ -2735,9 +2854,11 @@ std::optional<std::string> triggered_use_problem(const GameState& state, Side si
     if (it->side != side) return "D-150: " + name + " is " + side_label(it->side) + "'s rule (app 01.03.01)";
     // M174 (D-187, TK1): a token set up for its unit wherever the unit is (Strategic Reserves too). M174b (D-189): a
     // rule of a unit embarked within a TRANSPORT on the battlefield ("if": {"embarked": true}).
+    // M181 (D-198, F9): "if this model was destroyed by those attacks": its unit may be gone.
     const RecordEffect& used = effect_of(state, *it);
     if (it->unit && !on_battlefield(state, *it->unit) && !(places_own_marker(used) && usable(state, *it)) &&
-        !(used.trigger && used.trigger->embarked && embarked_on_battlefield(state, *it->unit))) {
+        !(used.trigger && used.trigger->embarked && embarked_on_battlefield(state, *it->unit)) &&
+        !(used.trigger && used.trigger->destroyed_self)) {
         return "D-150: " + unit_label(*it->unit) + " is no longer on the battlefield";
     }
     if (limit_spent(state, *it)) {
@@ -3077,10 +3198,15 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             if (!x.table.empty()) {
                 // M149 (D-151): a table's D6 (Fleshy Curse): its row's mortal wounds follow.
                 const int face = dice.roll_d6();
+                // M181 (D-198, F9): a modified roll reads its row by the modified result (Death Vision of Sanguinius'
+                // "+2 to that roll"; own decision: kept within the table's 1-6).
+                const int modifier = roll_step_modifier(state, res, x);
+                const int result = std::clamp(face + modifier, 1, 6);
                 for (std::uint32_t k = 0; k < x.table.size(); ++k) {
-                    if (face >= x.table[k].from && face <= x.table[k].to) res.row = k;
+                    if (result >= x.table[k].from && result <= x.table[k].to) res.row = k;
                 }
                 event::RuleDiceRolled rolled{name, res.rule.side, res.rule.unit, {face}, 0, 0, false};
+                rolled.modifier = modifier;
                 rolled.row = res.row;
                 events.push_back(std::move(rolled));
                 res.started = false;

@@ -223,6 +223,7 @@ void on_leave_stage(GameState& state, Events& events) {
         end_rule_effects(state, RuleLifetime::Phase, side);  // M148 (D-150): app 01.02.02 "until the end of the phase"
         end_rule_effects(state, RuleLifetime::Attacks, side);  // M149 (D-151): attacks never made end with the phase
         end_rule_effects(state, RuleLifetime::UntilHasShot, side);  // M158 (D-164): a unit that never shot: the phase
+        end_rule_effects(state, RuleLifetime::FightMove, side);  // M181 (D-198): a fight move never made: the phase
         if (stage == Stage::EndOfFightPhase) end_rule_effects(state, RuleLifetime::UntilEndOfYourNextFightPhase, side);
         if (stage == Stage::EndOfMovementPhase) {  // M174 (D-187, DU1)
             end_rule_effects(state, RuleLifetime::UntilEndOfOpponentsNextMovementPhase, side);

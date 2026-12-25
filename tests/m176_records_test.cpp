@@ -287,12 +287,10 @@ const std::vector<std::string>& m176_files() {
     return files;
 }
 
-// The texts that wait for M181 (a pile-in or consolidation move of up to D3+3").
-bool waits(const std::string& name) { return name == "DEVOUT PUSH" || name == "Singular Will"; }
 
 }  // namespace
 
-// ==== The survey: every M176 row is applied but DEVOUT PUSH and Singular Will (M181) ====
+// ==== The survey: every M176 row is applied (DEVOUT PUSH and Singular Will by M181, D-198) ====
 
 TEST(D192_Survey, EveryM176RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch43_survey.json");
@@ -316,11 +314,11 @@ TEST(D192_Survey, EveryM176RowIsAppliedByItsRecord) {
         SCOPED_TRACE(name);
         const auto it = status.find({row.at("hash").get<std::string>(), row.at("kind").get<std::string>()});
         ASSERT_NE(it, status.end());
-        for (const std::string& s : it->second) EXPECT_EQ(s, waits(name) ? "not_applied" : "record");
-        if (!waits(name)) ++applied;
+        for (const std::string& s : it->second) EXPECT_EQ(s, "record");
+        ++applied;
     }
     EXPECT_EQ(rows, 91);
-    EXPECT_EQ(applied, 89);
+    EXPECT_EQ(applied, 91);
 }
 
 TEST(D192_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -353,16 +351,12 @@ TEST(D192_Survey, EveryDetachmentsRulesAreInPlayInABattleOfItsChapter) {
         SCOPED_TRACE(detachment);
         const GameState gs = chapter_battle(id, detachment, {chaplain()});
         ASSERT_TRUE(records_in_play(gs));
-        // Its rule and its stratagems (at least the rule and three): every one a record, but those that wait.
+        // Its rule and its stratagems (at least the rule and three): every one a record (DEVOUT PUSH and Master of
+        // Wolves, the survey's M181 row from the start, are M181's: D-198).
         int listed = 0;
         int records = 0;
         for (const InventoryRule& r : gs.army_rules->sides[0].rules) {
             if (r.key.kind != RuleKind::DetachmentRule && r.key.kind != RuleKind::Stratagem) continue;
-            // Master of Wolves (Saga of the Great Wolf) is the survey's M181 row from the start (D-178).
-            if (waits(r.key.name) || r.key.name == "Master of Wolves") {
-                EXPECT_EQ(r.status, RuleStatus::NotApplied);
-                continue;
-            }
             ++listed;
             if (r.status == RuleStatus::Record) ++records;
         }
@@ -372,14 +366,15 @@ TEST(D192_Survey, EveryDetachmentsRulesAreInPlayInABattleOfItsChapter) {
 }
 
 // The chapters' restriction ("it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter", AS1): the nine
-// detachment rules of the Black Templars, Blood Angels and Dark Angels; none on the Space Wolves' (their texts say none).
+// detachment rules of the Black Templars, Blood Angels and Dark Angels, and M181's Master of Wolves (D-198); none on the
+// other Space Wolves' rules (their texts say none).
 TEST(D192_Survey, TheChaptersRestrictionIsOnEveryDetachmentRuleThatSaysSo) {
     const std::vector<std::pair<std::string, std::string>> rules{
         {"black_templars/templar_vows", "BLACK TEMPLARS"},          {"black_templars/fist_of_the_god_emperor", "BLACK TEMPLARS"},
         {"black_templars/faith_fuelled_resolve", "BLACK TEMPLARS"}, {"blood_angels/legacy_of_the_angel", "BLOOD ANGELS"},
         {"blood_angels/sanguinius_fury", "BLOOD ANGELS"},           {"blood_angels/wrath_of_angels", "BLOOD ANGELS"},
         {"dark_angels/vowed_target", "DARK ANGELS"},                {"dark_angels/dutiful_tenacity", "DARK ANGELS"},
-        {"dark_angels/black_winged_vigilance", "DARK ANGELS"}};
+        {"dark_angels/black_winged_vigilance", "DARK ANGELS"},      {"space_wolves/master_of_wolves", "SPACE WOLVES"}};
     for (const auto& [file, own] : rules) {
         SCOPED_TRACE(file);
         const RuleRecord r = parsed(file);

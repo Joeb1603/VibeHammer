@@ -16,6 +16,7 @@
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/rules/stratagem_targets.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/rules/unit_strength.hpp"
 #include "core/state/battlefield_roles.hpp"
@@ -1633,6 +1634,16 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
             if (std::find(ig->values.begin(), ig->values.end(), value) != ig->values.end()) out.ignore.detrimental = true;
         }
     });
+    // M181 (D-198, F7): Selfless Protector's 4+ invulnerable save against a ranged attack allocated to the model (judged
+    // for the attacking unit, which a batch's attacks share).
+    if (value == ModifiedValue::InvulnSave && against.kind == WeaponKind::Ranged && attacker != nullptr) {
+        if (const std::optional<std::uint32_t> ri = selfless_protector(state, *attacker, unit, &model)) {
+            Modifier m;
+            m.op = ModifierOp::Set;
+            m.amount = DiceExpr::fixed(4);
+            out.modifiers.push_back(sourced(m, *ri));
+        }
+    }
     return out;
 }
 
@@ -2933,15 +2944,24 @@ FightMoveDistance record_fight_move_distance(const GameState& state, const Unit&
     FightMoveDistance out;
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return out;
-    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t, const RecordBlock& b) {
+    // M181 (D-198, F1): a random distance set ("up to D3+3\"": DEVOUT PUSH), the first in force.
+    const auto random = [&out](const std::optional<DiceExpr>& d, std::uint32_t ri) {
+        if (d && !out.roll) {
+            out.roll = d;
+            out.roll_record = ri;
+        }
+    };
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
         if (type == MoveType::PileIn) {
             if (const auto* x = std::get_if<RecordPileIn>(&b)) {
                 out.base_in = std::max(out.base_in, x->set);
                 out.add_in += x->add;
+                random(x->set_dice, ri);
             }
         } else if (const auto* c = std::get_if<RecordConsolidation>(&b)) {
             out.base_in = std::max(out.base_in, c->set);
             (c->end_engaged ? out.engaged_add_in : out.add_in) += c->add;
+            random(c->set_dice, ri);
         }
     });
     return out;
@@ -3128,6 +3148,36 @@ bool has_hand_written_block(const GameState& state, const Unit& unit, std::strin
         found = found || hand_written_block(b, name) != nullptr;
     });
     return found;
+}
+
+std::optional<std::uint32_t> hand_written_record(const GameState& state, const Unit& unit, std::string_view name) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<std::uint32_t> found;
+    for_each_block(state, *ar, unit, nullptr, [&](std::uint32_t ri, const RecordBlock& b) {
+        if (!found && hand_written_block(b, name) != nullptr) found = ri;
+    });
+    return found;
+}
+
+bool record_lone_operative_lost(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    const auto lone = [](const RecordBlock& b) {
+        const auto* x = std::get_if<RecordLoseRule>(&b);
+        return x != nullptr && x->rule == "Lone Operative";
+    };
+    bool lost = false;
+    const auto pre = [&lone](const RecordEffect& e) {
+        return e.trigger && std::any_of(e.blocks.begin(), e.blocks.end(), lone);
+    };
+    for_each_effect_of(state, *ar, unit, nullptr, pre,
+                       [&](std::uint32_t, std::uint32_t, const RecordEffect& e, std::optional<std::uint32_t> chosen, Side) {
+                           for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+                               lost = lost || (lone(e.blocks[bi]) && block_holds(e, bi, chosen));
+                           }
+                       });
+    return lost;
 }
 
 bool fortification_engaged_only(const GameState& state, const Unit& unit) {

@@ -351,7 +351,20 @@ ModifiedDice apply_dice_modifiers(ModifiedValue v, const DiceExpr& base, std::sp
         switch (m.op) {
             case ModifierOp::Set: out.value = m.amount; break;
             case ModifierOp::Add:
-                if (m.amount.is_fixed()) {
+                if (m.bound && out.value.is_fixed() && m.amount.is_fixed()) {
+                    // M181 (D-198, F4): an addition's own maximum ("to a maximum Damage characteristic of 6"); a value
+                    // already above it is not lowered.
+                    const int was = out.value.fixed_value();
+                    const int added = was + m.amount.fixed_value();
+                    out.value = DiceExpr::fixed(added > *m.bound ? std::max(was, *m.bound) : added);
+                } else if (m.bound && m.amount.is_fixed() && out.value.max_value() + m.amount.fixed_value() <= *m.bound) {
+                    // A random value that can't pass the maximum (D3 + 2 to a maximum of 6): the addition alone.
+                    out.value.modifier = static_cast<std::int16_t>(out.value.modifier + m.amount.fixed_value());
+                } else if (m.bound) {
+                    // One that could would bound its roll, which a DiceExpr can't say (as multiplying one: D-148).
+                    throw std::logic_error("02.02.01 (D-198): a bounded addition that a random " + to_string(v) +
+                                           " could pass is not supported");
+                } else if (m.amount.is_fixed()) {
                     out.value.modifier = static_cast<std::int16_t>(out.value.modifier + m.amount.fixed_value());
                 } else {
                     out.extra_dice.push_back(m.amount);

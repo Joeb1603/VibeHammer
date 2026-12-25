@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "20d3-fa34-33e0-99c0",
+    "hash": "fnv1a64:0164e448665cf921"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "targeted",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ADEPTUS ASTARTES",
+            "VEHICLE"
+          ],
+          "within_in": 6
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "limit_for": "army",
+      "for": "attacks",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    }
+  ]
+}

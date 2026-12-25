@@ -40,6 +40,7 @@ std::string_view roll_noun(RollKind roll) {
         case RollKind::RuleRoll: return "the rule's roll";                      // D-150
         case RollKind::FightOnDeath: return "the fight on death roll";          // D-153 (app 05.04.05)
         case RollKind::SetBackUp: return "the roll to set a model back up";     // D-175
+        case RollKind::FightMove: return "the pile-in or consolidation distance";  // D-198
     }
     return "the roll";
 }
@@ -74,6 +75,7 @@ std::string_view roll_kind_name(RollKind roll) {
         case RollKind::RuleRoll: return "RuleRoll";                  // D-150
         case RollKind::FightOnDeath: return "FightOnDeath";          // D-153
         case RollKind::SetBackUp: return "SetBackUp";                // D-175
+        case RollKind::FightMove: return "FightMove";                // D-198
     }
     return "?";
 }
@@ -86,7 +88,7 @@ std::optional<RollKind> roll_kind_from_name(std::string_view name) {
                              RollKind::DeadlyDemise, RollKind::DeadlyDemiseWounds, RollKind::Surge,
                              RollKind::Mobile, RollKind::RollOff, RollKind::SecondaryDraw, RollKind::Reroll,
                              RollKind::RuleTest, RollKind::RuleMortalWounds, RollKind::RuleRoll,
-                             RollKind::FightOnDeath, RollKind::SetBackUp}) {
+                             RollKind::FightOnDeath, RollKind::SetBackUp, RollKind::FightMove}) {
         if (roll_kind_name(r) == name) return r;
     }
     return std::nullopt;
@@ -120,6 +122,7 @@ std::string_view roll_rule(RollKind roll) {
         case RollKind::RuleRoll: return "D-150";
         case RollKind::FightOnDeath: return "05.04.05";  // D-153: app-only (D-093)
         case RollKind::SetBackUp: return "D-175";
+        case RollKind::FightMove: return "12.03";  // D-198: a pile-in's (12.08: a consolidation's)
     }
     return "?";
 }

@@ -1,0 +1,84 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Death Vision of Sanguinius",
+    "hash": "fnv1a64:6c8a3da74adc31e6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought",
+        "phase": "fight",
+        "units": {
+          "side": "enemy"
+        },
+        "if": {
+          "destroyed": "self"
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "roll": {
+            "modifiers": [
+              {
+                "add": 2,
+                "if_engaged_with": {
+                  "side": "enemy",
+                  "keywords": [
+                    "WARLORD"
+                  ]
+                }
+              }
+            ],
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": []
+              },
+              {
+                "from": 2,
+                "to": 3,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "units": "trigger"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 4,
+                "to": 5,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": 3,
+                      "units": "trigger"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3+3",
+                      "units": "trigger"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

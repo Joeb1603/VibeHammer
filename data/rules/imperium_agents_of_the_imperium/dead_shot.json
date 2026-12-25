@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "efa3-2cf5-dcfb-b976",
+    "name": "Dead-shot",
+    "hash": "fnv1a64:95c54acdaea82643"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot"
+      },
+      "who": "selected",
+      "for": "until_has_shot",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": "all"
+          }
+        },
+        {
+          "lose_rule": {
+            "rule": "Lone Operative"
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 15
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -31,6 +31,7 @@
 #include "core/rules/leadership.hpp"
 #include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/mortal_wounds.hpp"
+#include "core/rules/random_characteristics.hpp"
 #include "core/rules/super_heavy_walker.hpp"
 #include "core/rules/surging.hpp"
 #include "core/rules/terrain.hpp"
@@ -149,7 +150,10 @@ void revert_move(GameState& state, std::vector<std::string> reasons, Events& eve
     // M150 (D-152): a rule's move (outside the unit's Movement phase) goes back to its MoveModels decision, with the same
     // distance (as D-018's charge move); a Normal move instead of a consolidation goes back to the Consolidate decision
     // (as D-022's).
-    if (mv.rule_move() && !mv.instead_of_consolidation) {  // M160 (D-166): a rule's Fall Back move too
+    // M181 (D-198, F1): a pile-in or consolidation whose random distance was rolled goes back to its MoveModels decision
+    // with the same distance (as D-018's charge move), so a reverted move never rolls it again.
+    const bool rolled = (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) && mv.fight_move_in;
+    if ((mv.rule_move() && !mv.instead_of_consolidation) || rolled) {  // M160 (D-166): a rule's Fall Back move too
         mv.paths.clear();
         mv.take_to_the_skies.reset();
         mv.mobile.reset();
@@ -527,6 +531,53 @@ void apply_move_roll(GameState& state, RollKind roll, const std::vector<int>& fa
     }
 }
 
+namespace {
+
+// M181 (D-198, F1): a record's random pile-in or consolidation distance ("up to D3+3\"" instead of 3": DEVOUT PUSH),
+// owed before the move (12.03 / 12.08), once (it stands for the move).
+std::optional<FightMoveDistance> fight_move_roll_owed(const GameState& state, const MoveInProgress& mv, const Unit& u) {
+    if ((mv.type != MoveType::PileIn && mv.type != MoveType::Consolidation) || mv.fight_move_in ||
+        !records_in_play(state)) {
+        return std::nullopt;
+    }
+    FightMoveDistance d = record_fight_move_distance(state, u, mv.type);
+    if (!d.roll) return std::nullopt;
+    return d;
+}
+
+// The base distance of a pile-in or consolidation move: 3", a record's set (the largest), or its random set as rolled.
+float fight_move_base_in(const MoveInProgress& mv, const FightMoveDistance& d) {
+    const float core = mv.type == MoveType::PileIn ? kPileInDistanceInches : kConsolidationDistanceInches;
+    float base = std::max(core, static_cast<float>(d.base_in));
+    if (mv.fight_move_in) base = std::max(base, static_cast<float>(*mv.fight_move_in));
+    return base;
+}
+
+}  // namespace
+
+void make_fight_move_roll(GameState& state, DiceSource& dice, Events& events) {
+    MoveInProgress& mv = move_of(state);
+    const Unit& u = *state.find_unit(mv.unit);
+    const FightMoveDistance d = record_fight_move_distance(state, u, mv.type);
+    if (!d.roll) throw std::logic_error("D-198: no record sets a random distance for this move");
+    const CharacteristicRoll roll = roll_characteristic(dice, *d.roll);  // 01.05
+    mv.fight_move_in = std::max(0, roll.value);
+    event::RuleDiceRolled rolled{record_name(state, *d.roll_record), u.side, u.id, roll.dice};
+    rolled.move_in = *mv.fight_move_in;
+    events.push_back(std::move(rolled));
+}
+
+void describe_fight_move_roll(const GameState& state, RollDiceInfo& info) {
+    if (!state.flow.move) return;
+    const Unit* u = state.find_unit(state.flow.move->unit);
+    if (u == nullptr) return;
+    const FightMoveDistance d = record_fight_move_distance(state, *u, state.flow.move->type);
+    if (!d.roll) return;
+    info.dice = d.roll->num_dice;
+    info.expression = to_string(*d.roll);
+    info.rule = record_name(state, *d.roll_record);
+}
+
 // ---- the sub-machine ----
 
 std::optional<PendingDecision> move_decision(const GameState& state) {
@@ -558,6 +609,8 @@ std::optional<PendingDecision> move_decision(const GameState& state) {
         // always asked, even when the selection is forced (D-051).
         return PendingDecision{u.side, decision::OrderCasualties{u.id}};
     }
+    // M181 (D-198, F1): a record's random distance, rolled by the unit's player (D-095) before the move.
+    if (fight_move_roll_owed(state, mv, u)) return PendingDecision{u.side, decision::RollDice{RollKind::FightMove, u.id}};
     return PendingDecision{u.side, decision::MoveModels{u.id}};
 }
 
@@ -1018,7 +1071,9 @@ std::optional<float> max_move_distance_mm(const GameState& state, ModelId model)
         const float base = mv.type == MoveType::PileIn ? kPileInDistanceInches : kConsolidationDistanceInches;
         if (!records_in_play(state)) return inches_to_mm(base);
         const FightMoveDistance d = record_fight_move_distance(state, *u, mv.type);
-        return inches_to_mm(std::max(base, static_cast<float>(d.base_in)) + static_cast<float>(d.add_in + d.engaged_add_in));
+        // M181 (D-198, F1): a random distance not yet rolled isn't known.
+        if (d.roll && !mv.fight_move_in) return std::nullopt;
+        return inches_to_mm(detail::fight_move_base_in(mv, d) + static_cast<float>(d.add_in + d.engaged_add_in));
     }
     if (mv.type == MoveType::Surge) return surge_move_distance_mm(state, *u);  // M113 (D-115): 21.02, rolled
     // M113 (D-115): 21.03: while a FLYING unit's declaration waits, the maximum distance isn't known.
@@ -1496,8 +1551,7 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         const FightMoveDistance d = records_in_play(state) ? record_fight_move_distance(state, u, MoveType::Consolidation)
                                                            : FightMoveDistance{};
         if (d.engaged_add_in > 0 && !is_engaged(state, u)) {
-            const float without = std::max(kConsolidationDistanceInches, static_cast<float>(d.base_in)) +
-                                  static_cast<float>(d.add_in);
+            const float without = detail::fight_move_base_in(mv, d) + static_cast<float>(d.add_in);  // M181 (D-198, F1)
             for (const ModelPath& p : mv.paths) {
                 if (more_than(path_length(p.points), inches_to_mm(without))) {
                     char inches[16];

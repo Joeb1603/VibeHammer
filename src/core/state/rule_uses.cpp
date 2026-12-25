@@ -18,7 +18,7 @@ constexpr std::array<std::pair<RuleLimit, std::string_view>, 4> kLimits{{
     {RuleLimit::OncePerBattle, "once_per_battle"},
 }};
 
-constexpr std::array<std::pair<RuleLifetime, std::string_view>, 13> kLifetimes{{
+constexpr std::array<std::pair<RuleLifetime, std::string_view>, 14> kLifetimes{{
     {RuleLifetime::Phase, "phase"},
     {RuleLifetime::Turn, "turn"},
     {RuleLifetime::BattleRound, "battle_round"},
@@ -33,6 +33,7 @@ constexpr std::array<std::pair<RuleLifetime, std::string_view>, 13> kLifetimes{{
     {RuleLifetime::UntilEndOfOpponentsNextTurn, "until_end_of_opponents_next_turn"},
     {RuleLifetime::UntilHasShot, "until_has_shot"},
     {RuleLifetime::UntilEndOfOpponentsNextMovementPhase, "until_end_of_opponents_next_movement_phase"},  // M174 (D-187)
+    {RuleLifetime::FightMove, "fight_move"},  // M181 (D-198, F1)
 }};
 
 }  // namespace

@@ -778,6 +778,10 @@ void finish_attacks(GameState& state, Events& events) {
             if (std::find(t.targets.begin(), t.targets.end(), sel.target) == t.targets.end()) {
                 t.targets.push_back(sel.target);  // M168b (D-175)
             }
+            // M181 (D-198, F5): each attacking model's target with its weapon (Thundershock: "the target of that
+            // weapon").
+            t.aimed.emplace_back(sel.attacker, sel.target);
+            t.aimed_profiles.push_back(selected_profile_name(state, f.attacker, sel));
         }
         t.targeted = f.targeted;  // M168b (D-175): as they were when targeted
         for (const std::size_t b : f.hit_batches) {
@@ -1175,6 +1179,7 @@ void make_attack_roll(GameState& state, RollKind roll, DiceSource& dice, Events&
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
         case RollKind::SetBackUp:     // M168b (D-175): at the end of the phase (long_tail.cpp)
+        case RollKind::FightMove:     // M181 (D-198): before a pile-in or consolidation move (movement.cpp)
             break;
     }
     throw std::logic_error("attack flow: an attack makes no " + std::string(roll_kind_name(roll)) + " roll");
@@ -1244,6 +1249,7 @@ void apply_attack_roll(GameState& state, RollKind roll, std::size_t batch, const
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
         case RollKind::SetBackUp:     // M168b (D-175): at the end of the phase (long_tail.cpp)
+        case RollKind::FightMove:     // M181 (D-198): before a pile-in or consolidation move (movement.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll waits in a window");
@@ -1300,6 +1306,7 @@ event::RerolledRoll attack_roll_result(const GameState& state, RollKind roll, st
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: after the attacks (unit_abilities.cpp)
         case RollKind::SetBackUp:     // M168b (D-175): at the end of the phase (long_tail.cpp)
+        case RollKind::FightMove:     // M181 (D-198): before a pile-in or consolidation move (movement.cpp)
             break;
     }
     throw std::logic_error("attack flow: no " + std::string(roll_kind_name(roll)) + " roll is re-rolled here");
@@ -1388,6 +1395,7 @@ void describe_attack_roll(const GameState& state, RollKind roll, RollDiceInfo& i
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: unit_abilities.cpp
         case RollKind::SetBackUp:     // M168b (D-175): long_tail.cpp
+        case RollKind::FightMove:     // M181 (D-198): movement.cpp
             return;
     }
 }

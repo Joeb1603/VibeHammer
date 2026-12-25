@@ -928,6 +928,7 @@ void apply_roll(GameState& state, const StratagemWindow& w, Events& events) {
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: 15.02 doesn't list it (own decision: no window)
         case RollKind::SetBackUp:     // D-175: nor this one (own decision: no window)
+        case RollKind::FightMove:     // D-198: 15.02 doesn't list it (own decision: no window)
             break;
     }
     throw std::logic_error("D-096: a " + std::string(roll_kind_name(roll)) + " roll has no window after it");
@@ -978,6 +979,7 @@ event::RerolledRoll rerolled_result(const GameState& state, const StratagemWindo
         case RollKind::RuleRoll:
         case RollKind::FightOnDeath:  // D-153: 15.02 doesn't list it (own decision: no window)
         case RollKind::SetBackUp:     // D-175: nor this one (own decision: no window)
+        case RollKind::FightMove:     // D-198: 15.02 doesn't list it (own decision: no window)
             break;
     }
     throw std::logic_error("D-096: an Explosives or Crushing Impact roll is not re-rolled");
@@ -1176,6 +1178,21 @@ void append_consolidate_step_stratagems(const GameState& state, Side side, std::
     for (const Stratagem s : faction_stratagems(state, side)) {
         add_faction_uses(state, side, s, StratagemMoment{std::nullopt, std::nullopt, false, std::nullopt, true}, out);
     }
+}
+
+bool at_pile_in_step(const GameState& state, Side side) {
+    return state.pending && state.pending->side == side &&
+           std::holds_alternative<decision::PileIn>(state.pending->kind) && !state.flow.window && !state.flow.move &&
+           !state.flow.activation;
+}
+
+void append_pile_in_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out) {
+    // M181 (D-198, F1): "when a unit from your army is selected to make a pile-in move" (DEVOUT PUSH), at the Pile In
+    // decision.
+    if (!records_in_play(state) || !at_pile_in_step(state, side)) return;
+    StratagemMoment moment;
+    moment.pile_in_step = true;
+    for (const Stratagem s : faction_stratagems(state, side)) add_faction_uses(state, side, s, moment, out);
 }
 
 // D-096: the open window's roll as its event, judged from its dice now (window_info's result).
@@ -1386,6 +1403,8 @@ ValidationResult validate_faction(const GameState& state, Side side, const actio
             moment.shoot_step = true;
         } else if (at_consolidate_step(state, side)) {
             moment.consolidate_step = true;
+        } else if (at_pile_in_step(state, side)) {
+            moment.pile_in_step = true;  // M181 (D-198, F1)
         } else {
             return ValidationResult::failure("15.01 (D-151): " + name + "'s WHEN is not now");
         }
@@ -1557,6 +1576,20 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
             // rules triggered as its unit is selected to shoot first).
             TriggeredRule r{a.discount->record, a.discount->effect, side, a.unit, {}, {}};
             state.flow.rule_queue.push_back(QueuedRule{std::nullopt, r, true});
+        }
+    }
+    // M181 (D-198, F3): "each time you target this model's unit with a Stratagem" (Power of the Rosette): its rules,
+    // resolved once the stratagem's effect is (as a cost change's price).
+    if (trigger_in_play(state, RecordTrigger::StratagemTargets)) {
+        for (const UnitId target : all_targets) {
+            const Unit* u = state.find_unit(target);
+            if (u == nullptr || u->side != side) continue;
+            Trigger t;
+            t.kind = RecordTrigger::StratagemTargets;
+            t.unit = target;
+            for (TriggeredRule& r : triggered_rules(state, t)) {
+                state.flow.rule_queue.push_back(QueuedRule{std::nullopt, std::move(r), true});
+            }
         }
     }
     events.push_back(std::move(used));

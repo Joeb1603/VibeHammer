@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "264a-fc24-3a98-31dc",
+    "name": "Spy Network",
+    "hash": "fnv1a64:e9a5797844df7052"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "opponent_gains_cp"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "cp": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
