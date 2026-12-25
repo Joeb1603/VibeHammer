@@ -1,69 +1,155 @@
-# Builds VibeHammer with MSVC on Windows. Cloud sessions build only on Linux with GCC, and MSVC's /W4 /WX flags warnings
-# GCC does not (shadowing, unused parameters): the Windows build broke silently from M95 until the v0.2.0 release found it.
-# On demand only (2026-12-06): Actions minutes are metered and Windows runners count
-# double; running on every pull request and push spent a month's minutes in a week. Start it from the Actions tab, or
-# `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`, before a release or after a
-# change likely to trip MSVC.
-# By default it builds the program only (2026-12-11): the engine, the client and the tools, about half an hour. The test
-# programs are three quarters of a full build (2-3 hours), and no Windows failure so far was a program bug only the tests
-# found. Tick "tests" (or add `-f "inputs[tests]=true"`) to build and run every test too; the Release workflow always does.
+# Builds VibeHammer with MSVC on Windows and runs every test there: the engine, the client, the tools and the three test
+# programs. Cloud sessions build only on Linux with GCC, and MSVC rejects code GCC accepts (/W4 /WX's shadowing and
+# unused parameters, and front-end differences such as v0.4.0's qualified name in a lambda's default argument, which
+# only a test file had). Until 2026-12-24 this workflow ran on demand only and built the program only by default
+# (Actions minutes were metered while the repository was private), so a test file MSVC rejects reached main and was
+# found only by the release.
+#
+# Since 2026-12-24 it runs on every pull request and every push to main that changes anything but documentation (the
+# files under docs/ the tests read count as code: docs/rules/00_index.md, docs/dev/coverage/, docs/wahapedia/), and on
+# demand (Actions tab, or `gh api -X POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=<branch>`).
+# The repository is public, so standard runners are free. A newer push to the same pull request or to main cancels the
+# run it supersedes. CLAUDE.md ("Build and test") says what a thread does when it fails.
+#
+# One 4-core runner compiling everything takes hours (the core tests alone about two), so the compiling is spread:
+#   compile: eight runners side by side each compile a fixed share of the build's object files (a file's share is a hash
+#            of its path, so it stays with the same runner from run to run) through ccache, keep their cache between
+#            runs with actions/cache, and hand it to the test job as an artifact;
+#   test:    one runner merges the eight caches, builds every target (each compile a cache hit), links, and runs every test.
+# The build uses Ninja and MSVC (Release, as the zip ships) without the test programs' precompiled headers
+# (WH40K_TEST_PCH=OFF): ccache caches no MSVC precompiled header, and the check then also finds a test file missing an
+# include. The Release workflow (release.yml) still builds with the Visual Studio generator and runs every test before
+# publishing.
 name: Windows build
 
 on:
+  # Everything but documentation; the files under docs/ the tests read count as code (the last matching pattern wins).
+  pull_request:
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'docs/rules/00_index.md'
+      - 'docs/dev/coverage/**'
+      - 'docs/wahapedia/**'
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'docs/rules/00_index.md'
+      - 'docs/dev/coverage/**'
+      - 'docs/wahapedia/**'
   workflow_dispatch:
-    inputs:
-      tests:
-        description: 'Also build and run every test (2-3 hours instead of about half an hour)'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  CCACHE_VERSION: 4.13.1
+  CCACHE_SHA256: 1c78a0b816a3174d4b170b96294e016a21fb4a577dfd8361e7322f77f85c6348
+  SHARDS: 8
+
 jobs:
-  build-and-test:
+  compile:
     runs-on: windows-latest
-    timeout-minutes: 300
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]  # SHARDS of them
+    name: compile (${{ matrix.shard }})
     defaults:
       run:
         shell: pwsh
+    env:
+      CCACHE_DIR: ${{ github.workspace }}\ccache-dir
+      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v4
 
-      - name: Pick the Visual Studio generator
-        run: |
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $major = (& $vswhere -latest -property installationVersion).Split('.')[0]
-          $generator = switch ($major) {
-            '18' { 'Visual Studio 18 2026' }
-            '17' { 'Visual Studio 17 2022' }
-            default { throw "Unsupported Visual Studio major version '$major'" }
-          }
-          Write-Host "Using $generator"
-          "GENERATOR=$generator" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Set up MSVC, ccache and the build
+        run: ./.github/windows/setup.ps1
 
-      - name: Configure
-        run: |
-          cmake -S . -B build/default -G "$env:GENERATOR" -A x64
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Restore this share's compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ccache-dir
+          key: ccache-windows-${{ matrix.shard }}-${{ github.ref }}-${{ github.sha }}
+          restore-keys: |
+            ccache-windows-${{ matrix.shard }}-${{ github.ref }}-
+            ccache-windows-${{ matrix.shard }}-refs/heads/main-
 
-      # The program: the executables pull in wh40k_core, wh40k_client_logic and wh40k_ai.
-      - name: Build the program (Release)
-        if: ${{ !inputs.tests }}
+      # Every object file of the build, C and C++, the dependencies' included; this runner's share by a hash of its path.
+      - name: Compile this share (Release)
+        id: build
         run: |
-          cmake --build build/default --config Release --target wh40k_client_2d wh40k_bot_arena wh40k_datasheet_check
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ccache --zero-stats
+          $md5 = [Security.Cryptography.MD5]::Create()
+          $all = @(ninja -C build/ci -t targets all | ForEach-Object { if ($_ -match '^(.+\.obj): (C|CXX)_COMPILER__') { $Matches[1] } })
+          if ($all.Count -eq 0) { throw "ninja listed no object files" }
+          $mine = @($all | Where-Object {
+            [BitConverter]::ToUInt32($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes($_)), 0) % [uint32]$env:SHARDS -eq ${{ matrix.shard }}
+          })
+          Write-Host "Compiling $($mine.Count) of $($all.Count) object files"
+          # -k 0: every file of the share is compiled even after an error, so one run lists every error.
+          ninja -C build/ci -j 4 -k 0 $mine
+          $built = $LASTEXITCODE
+          ccache --show-stats
+          if ($built -ne 0) { exit 1 }
 
+      # Saved even when a compile failed, so the next run recompiles only what is left.
+      - name: Save this share's compiler cache
+        if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ccache-dir
+          key: ccache-windows-${{ matrix.shard }}-${{ github.ref }}-${{ github.sha }}
+
+      - name: Hand the cache to the test job
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccache-${{ matrix.shard }}
+          path: ccache-dir
+          retention-days: 1
+          compression-level: 0  # ccache's files are compressed already
+
+  test:
+    needs: compile
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CCACHE_DIR: ${{ github.workspace }}\ccache-dir
+      CCACHE_MAXSIZE: 8G
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC, ccache and the build
+        run: ./.github/windows/setup.ps1
+
+      - name: Merge the shares' caches
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ccache-*
+          path: ccache-dir
+          merge-multiple: true
+
+      # Every compile is a cache hit (a miss compiles here: the result is the same, only slower); then the links.
       - name: Build everything (Release)
-        if: ${{ inputs.tests }}
         run: |
-          cmake --build build/default --config Release
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ccache --zero-stats
+          cmake --build build/ci --parallel 4
+          $built = $LASTEXITCODE
+          ccache --show-stats
+          if ($built -ne 0) { exit 1 }
 
       - name: Test (Release)
-        if: ${{ inputs.tests }}
-        run: ctest --test-dir build/default -C Release --output-on-failure --parallel 4
+        run: ctest --test-dir build/ci --output-on-failure --parallel 4

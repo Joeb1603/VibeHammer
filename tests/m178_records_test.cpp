@@ -8,7 +8,8 @@
 // Ignore Modifiers (F3: Blessing of the Omnissiah), a once-per limit shared by two effects (F4: Haywire Mine, Tactical
 // Fluidity, Special-issue Optics and Ammunition), a cost change that only waives once per phase (F5: Sentinel
 // Protocols), a triggered roll change (F6: Veil of Time) and the inert hand-written "transport_listed" (the Transport
-// capacities the fetch tool already reads).
+// capacities the fetch tool already reads); the review of PR 166's: an attack's target visible to the attacking model
+// (F7: Targeter Optics) and a cost change's per-unit limit (F8: Veiling Smoke).
 
 #include <gtest/gtest.h>
 
@@ -29,16 +30,21 @@
 #include "core/data/rules_inventory.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/geometry/terrain_shape.hpp"
+#include "core/geometry/units.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/charge.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/rules/record_stratagems.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/rules/weapon_abilities.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/state/rule_uses.hpp"
+#include "core/state/terrain.hpp"
 #include "core/state/triggered_rules.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "test_helpers.hpp"
@@ -664,11 +670,18 @@ TEST(AR_AngelsWrath, PlusOneToAdvanceAndChargeRolls) {
 }
 
 TEST(AR_AqullonOptics, OneHitWoundAndDamageRollReRolledAgainstMonstersAndVehicles) {
-    const RecordEffect e = parsed("aqullon_optics").effects.front();
-    EXPECT_TRUE(e.optional);
-    ASSERT_EQ(e.blocks.size(), 3u);
-    EXPECT_EQ(block<RecordReroll>(e, 2).roll, RecordRoll::Damage);
-    EXPECT_EQ(block<RecordReroll>(e, 0).dice, RecordDice::One);
+    // The review (D-195): one of each a phase, each its own once-per limit.
+    const RuleRecord r = parsed("aqullon_optics");
+    ASSERT_EQ(r.effects.size(), 3u);
+    const std::vector<RecordRoll> rolls{RecordRoll::Hit, RecordRoll::Wound, RecordRoll::Damage};
+    for (std::size_t i = 0; i < 3; ++i) {
+        const RecordEffect& e = r.effects[i];
+        EXPECT_TRUE(e.optional);
+        EXPECT_EQ(e.limit, RuleLimit::OncePerPhase);
+        ASSERT_EQ(e.blocks.size(), 1u);
+        EXPECT_EQ(block<RecordReroll>(e).roll, rolls[i]);
+        EXPECT_EQ(block<RecordReroll>(e).dice, RecordDice::One);
+    }
 }
 
 TEST(AR_BallistusStrike, SustainedHitsAgainstTargetsWithin24) {
@@ -704,6 +717,14 @@ TEST(AR_BlessingOfTheOmnissiah, AVehicleWithin3IsHealedAndIgnoresHitAndWoundModi
     const RecordIgnoreModifiers ig = block<RecordIgnoreModifiers>(e);
     EXPECT_EQ(ig.values, (std::vector<ModifiedValue>{ModifiedValue::HitRoll, ModifiedValue::WoundRoll}));
     EXPECT_EQ(e.lifetime, RuleLifetime::UntilYourNextMovementPhase);
+    // The review of PR 166 (D-195): "at the start or end of this unit's move": two moments, one use a phase.
+    const RuleRecord r = parsed("blessing_of_the_omnissiah");
+    ASSERT_EQ(r.effects.size(), 2u);
+    ASSERT_TRUE(r.effects[0].trigger && r.effects[1].trigger);
+    EXPECT_EQ(r.effects[0].trigger->on, std::vector<RecordTrigger>{RecordTrigger::SelectedToMove});
+    EXPECT_EQ(r.effects[1].trigger->on, std::vector<RecordTrigger>{RecordTrigger::EndsMove});
+    EXPECT_EQ(r.effects[0].limit, RuleLimit::OncePerPhase);
+    EXPECT_EQ(r.effects[1].limit_as, std::optional<std::uint32_t>(0));
 }
 
 TEST(D195_SelectedIgnoreModifiers, OnlyASelectionsOwnIgnoreModifiersIsTriggered) {
@@ -728,6 +749,10 @@ TEST(AR_BrutalisCharge, CrushingImpactForOneLessAndEvenIfAnotherUnitUsedIt) {
     const RecordEffect e = parsed("brutalis_charge").effects.front();
     EXPECT_EQ(e.stratagem_cost, std::optional<int>(-1));
     EXPECT_TRUE(e.cost_regardless);
+    // The review (D-195): once per phase, per unit, and not counted against 15.01's once per phase.
+    EXPECT_EQ(e.limit, RuleLimit::OncePerPhase);
+    EXPECT_TRUE(e.limit_unit);
+    EXPECT_TRUE(e.cost_uncounted);
 }
 
 TEST(AR_CatechismOfFire, AVisibleEnemyUnitTargetedWithDevastatingWounds) {
@@ -829,7 +854,11 @@ TEST(AR_ExhortationOfRage, BelowHalfStrengthMeleeWoundRollsReRolled) {
 TEST(AR_FearsomeAssault, EngagedEnemyUnitsTestAtTheStartOfTheFightPhase) {
     const RecordEffect e = parsed("fearsome_assault").effects.front();
     ASSERT_TRUE(e.trigger);
+    // The review (D-195): one roll for each enemy unit, however many units with the ability it is engaged with.
+    EXPECT_TRUE(e.trigger->one_or_more);
     EXPECT_TRUE(std::holds_alternative<RecordTest>(e.steps.at(0)));
+    const Json units = record_json("fearsome_assault").at("effects")[0].at("do")[0].at("test").at("units");
+    EXPECT_EQ(units.at("near").at("units").at("has_ability"), "Fearsome Assault");
 }
 
 TEST(AR_FlexibleAssetAndTacticalMainstay, ActionsAfterMovingEngagedOrBattleShocked) {
@@ -875,7 +904,15 @@ TEST(AR_MachineSpiritRules, LethalHitsDevastatingWoundsAndReRollsOfTheLandRaider
     EXPECT_EQ(first_block(record_json("fury_of_the_machine_spirit")).at("grant").at("weapon_ability"), "Lethal Hits");
     EXPECT_EQ(first_block(record_json("wrath_of_the_machine_spirit")).at("grant").at("weapon_ability"),
               "Devastating Wounds");
-    EXPECT_TRUE(parsed("power_of_the_machine_spirit_land_raider").effects.front().optional);
+    // The review of PR 166 (D-195): one hit roll and one wound roll a phase, each its own once-per limit.
+    const RuleRecord p = parsed("power_of_the_machine_spirit_land_raider");
+    ASSERT_EQ(p.effects.size(), 2u);
+    const std::vector<RecordRoll> rolls{RecordRoll::Hit, RecordRoll::Wound};
+    for (std::size_t i = 0; i < 2; ++i) {
+        EXPECT_TRUE(p.effects[i].optional);
+        EXPECT_EQ(p.effects[i].limit, RuleLimit::OncePerPhase);
+        EXPECT_EQ(block<RecordReroll>(p.effects[i]).roll, rolls[i]);
+    }
 }
 
 TEST(AR_HammerOfWrath, AfterAChargeAD6PerModelOnAnEngagedEnemyUnit) {
@@ -1019,7 +1056,41 @@ TEST(AR_SentinelProtocols, FireOverwatchEvenIfUsedThisPhaseAndHitsOnFourPlus) {
     const RuleRecord r = parsed("sentinel_protocols");
     EXPECT_TRUE(r.effects[0].cost_regardless);
     EXPECT_EQ(r.effects[0].stratagem_cost, std::optional<int>(0));
+    EXPECT_TRUE(r.effects[0].limit_unit);
+    EXPECT_TRUE(r.effects[0].cost_uncounted);
     EXPECT_EQ(block<RecordOverwatch>(r.effects[1]).hits_on, 4);
+}
+
+// The review of PR 166 (D-195): "If you do": the 4+ only once the unit has used the rule this phase, which a use of the
+// change through Fire Overwatch records on its target.
+TEST(AR_SentinelProtocols, SnapShotsHitOnFourPlusOnlyWhenTheRuleWasUsed) {
+    GameState gs = at(battle({sm_unit("Firestrike Servo-Turrets", 20)}, {termagants(20)}), Stage::EndOfMovementPhase,
+                      Side::B);
+    UnitId turrets{0};
+    UnitId gants{0};
+    for (const Unit& u : gs.units) (u.side == Side::A ? turrets : gants) = u.id;
+    AttackContext snap{AttackType::Shooting};
+    snap.snap_shooting = true;
+    const auto hits_on = [&gs, turrets, gants, &snap] {
+        const Model& m = gs.find_unit(turrets)->models.front();
+        return attack_profile(gs, m, ranged_weapon(m), *gs.find_unit(gants), snap).snap_hits_on;
+    };
+    EXPECT_EQ(hits_on(), std::nullopt);  // declined: 15.09's 6+
+    const std::vector<RuleBlockRef> d = stratagem_discounts(gs, Side::A, 1, {turrets}, Stratagem::FireOverwatch);
+    ASSERT_EQ(d.size(), 1u);
+    gs.flow.window = StratagemWindow{WindowTiming::EndOfPhase, std::nullopt, std::nullopt, 0, {Side::A}, {}, {}};
+    action::UseStratagem with;
+    with.stratagem = Stratagem::FireOverwatch;
+    with.unit = turrets;
+    with.discount = d[0];
+    ScriptedDice dice{std::vector<int>{}};
+    detail::Events events;
+    detail::apply_details(gs, Side::A, with, dice, events);
+    const Unit& t = *gs.find_unit(turrets);
+    EXPECT_NE(std::find(t.phase_flags.rules_used.begin(), t.phase_flags.rules_used.end(), "Sentinel Protocols"),
+              t.phase_flags.rules_used.end());
+    EXPECT_EQ(hits_on(), std::optional<int>(4));
+    EXPECT_TRUE(gs.stratagems[0].used_this_phase.empty());  // "uncounted"
 }
 
 TEST(D195_Regardless, RegardlessAloneIsACostChangeAndFreeStillNeedsNoCost) {
@@ -1046,9 +1117,11 @@ TEST(AR_TalonstrikeDoctrines, InATurnItWasSetUpPlusOneAPAndLance) {
     EXPECT_EQ(parsed("talonstrike_doctrines").effects.front().while_unit->this_turn, std::vector<RecordEvent>{RecordEvent::SetUp});
 }
 
-TEST(AR_TargeterOptics, IgnoresCoverAtTargetsVisibleToADesolationSquad) {
+TEST(AR_TargeterOptics, IgnoresCoverAtVisibleTargets) {
+    // The review (D-195, F7): a target visible to the attacking model.
     const RecordGrant g = block<RecordGrant>(parsed("targeter_optics").effects.front());
-    EXPECT_EQ(g.attacks.target.visible_to.size(), 1u);
+    EXPECT_TRUE(g.attacks.target_visible);
+    EXPECT_TRUE(g.attacks.target == RecordUnitFilter{});
 }
 
 TEST(AR_Techmarine, LoneOperativeWithin3OfAFriendlyVehicle) {
@@ -1106,6 +1179,7 @@ TEST(AR_Transport, TheCapacityIsTheDatasheetsTransportBlock) {
 TEST(AR_UnstoppableChampion, OnceABattleArtemisIsSetBackUpOnATwoWithThreeWounds) {
     for (const std::string file : {"unstoppable_champion", "unstoppable_champion_artemis"}) {
         const RecordSetBackUp s = block<RecordSetBackUp>(parsed(file).effects.front());
+        EXPECT_EQ(parsed(file).effects.front().limit, RuleLimit::OncePerBattle);  // the review (D-195)
         EXPECT_EQ(s.on, 2);
         EXPECT_EQ(s.wounds, 3);
     }
@@ -1125,6 +1199,8 @@ TEST(AR_VeilingSmoke, SmokescreenForOneLessEvenIfUsedThisPhase) {
     const RecordEffect e = parsed("veiling_smoke").effects.front();
     EXPECT_EQ(e.stratagem_cost, std::optional<int>(-1));
     EXPECT_TRUE(e.cost_regardless);
+    EXPECT_TRUE(e.limit_unit);
+    EXPECT_TRUE(e.cost_uncounted);
 }
 
 TEST(AR_VivispectralAnalysisTargeting, LethalHitsAgainstNonVehicleUnits) {
@@ -1169,3 +1245,73 @@ TEST(AR_SuppressionFire, AUnitHitByTheMacroAcceleratorHasMinusOneToHitUntilYourN
     EXPECT_EQ(hit(), 0);
 }
 
+
+// ==== The review's forms (D-195) ====
+
+// F7: "ranged attacks that target a visible enemy unit" (Targeter Optics): the target visible to the attacking model.
+TEST(D195_TargetVisible, IgnoresCoverOnlyAtATargetTheAttackingModelCanSee) {
+    GameState gs = battle({sm_unit("Desolation Squad", 20)}, {termagants(20)});
+    Unit& d = unit_with(gs, Side::A, "Desolation Sergeant");
+    Unit& t = unit_with(gs, Side::B, "Termagants");
+    row_at(d, 10, 10);
+    row_at(t, 10, 30);
+    const auto ignores_cover = [&gs, &d, &t] {
+        const Unit& u = *gs.find_unit(d.id);
+        const Model& m = u.models.front();
+        return record_denies_cover(gs, u, m, weapon_of(m, ranged_weapon(m)), *gs.find_unit(t.id));
+    };
+    ASSERT_TRUE(unit_visible_to_model(gs, d.models.front(), t));
+    EXPECT_TRUE(ignores_cover());
+    // A solid wall (13.11: 5" Dense) between them: no line of sight, no [IGNORES COVER].
+    TerrainFeature wall;
+    wall.name = "Wall";
+    wall.category = TerrainCategory::Dense;
+    wall.height_mm = inches_to_mm(5.0f);
+    const float y0 = inches_to_mm(20.0f);
+    wall.shape = polygon_shape({Position{inches_to_mm(-10.0f), y0, 0}, Position{inches_to_mm(80.0f), y0, 0},
+                                Position{inches_to_mm(80.0f), y0 + inches_to_mm(0.5f), 0},
+                                Position{inches_to_mm(-10.0f), y0 + inches_to_mm(0.5f), 0}});
+    TerrainArea area;
+    area.name = "Ruin";
+    area.shape = wall.shape;
+    area.features.push_back(wall);
+    gs.terrain.push_back(area);
+    ASSERT_FALSE(unit_visible_to_model(gs, gs.find_unit(d.id)->models.front(), *gs.find_unit(t.id)));
+    EXPECT_FALSE(ignores_cover());
+    // Refused: "visible" other than true.
+    Json bad = record_json("targeter_optics");
+    bad["effects"][0]["do"][0]["grant"]["attacks"]["target"]["visible"] = false;
+    EXPECT_NE(record_refusal(bad), "accepted");
+}
+
+// F8: "(Once per phase, per unit)" on a cost change (Veiling Smoke): each unit's own use, counted by its target.
+TEST(D195_PerUnitCostLimit, OneRhinosUseLeavesTheOthersChange) {
+    // Each DEDICATED TRANSPORT with a unit embarked within it (18.01).
+    std::vector<Json> units = carried(sm_unit("Rhino", 15));
+    for (Json& u : carried(sm_unit("Rhino", 45))) {
+        if (u.contains("embarked_in")) u["embarked_in"] = 2;
+        units.push_back(u);
+    }
+    GameState gs = battle(units);
+    std::vector<UnitId> rhinos;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::A && u.models.front().type_name == "Rhino") rhinos.push_back(u.id);
+    }
+    ASSERT_EQ(rhinos.size(), 2u);
+    const std::uint32_t veiling = record_index(gs, "Veiling Smoke");
+    const auto changed = [&gs](UnitId target) {
+        return !stratagem_discounts(gs, Side::A, 1, {target}, Stratagem::Smokescreen).empty();
+    };
+    EXPECT_TRUE(changed(rhinos[0]));
+    EXPECT_TRUE(changed(rhinos[1]));
+    gs.rule_uses.push_back(RuleUse{veiling, 0, Side::A, rhinos[0], RuleLimit::OncePerPhase});
+    EXPECT_FALSE(changed(rhinos[0]));  // that Rhino's use this phase
+    EXPECT_TRUE(changed(rhinos[1]));   // the other's own
+    // Refused: "limit_for": "unit" without a cost change of the unit's own uses.
+    Json bad = record_json("veiling_smoke");
+    bad["effects"][0]["when"]["units"] = Json{{"side", "friendly"}};
+    EXPECT_NE(record_refusal(bad), "accepted");
+    bad = record_json("aqullon_optics");
+    bad["effects"][0]["limit_for"] = "unit";
+    EXPECT_NE(record_refusal(bad), "accepted");
+}

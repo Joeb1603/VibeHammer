@@ -117,7 +117,7 @@ TEST(D178_Survey, EveryRuleNotAppliedInTheTwelveCataloguesHasARow) {
         for (const Json& r : entry.at("rules")) {
             const std::string status = r.at("status").get<std::string>();
             // M171 (D-178): the Crucible's rules were not applied at M171; its records make them not in play.
-            const bool out = status == "not_in_play" && r.at("reason") == kCrucibleReason;
+            const bool out = status == "not_in_play" && r.at("reason").get<std::string>() == kCrucibleReason;
             if (status != "not_applied" && !out) continue;
             const auto it = rows.find(r.at("hash").get<std::string>());
             ASSERT_NE(it, rows.end()) << entry.at("catalogue") << ": " << r.at("key").dump()
@@ -319,7 +319,7 @@ TEST(D178_Crucible, TheReportNamesTheReasonWhereverTheCrucibleIsOffered) {
             if (r.at("key") != Json{{"kind", "army_rule"}, {"name", "Crucible"}}) continue;
             ++catalogues;
             EXPECT_EQ(r.at("status"), "not_in_play") << entry.at("catalogue");
-            EXPECT_EQ(r.at("reason"), kCrucibleReason) << entry.at("catalogue");
+            EXPECT_EQ(r.at("reason").get<std::string>(), kCrucibleReason) << entry.at("catalogue");
         }
     }
     EXPECT_EQ(catalogues, 20);

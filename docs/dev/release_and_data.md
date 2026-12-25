@@ -13,14 +13,15 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
   `docs/releases/vX.Y.Z.md`, then push tag `vX.Y.Z` (or run the Release workflow by hand with that tag). Cloud
   sessions can't push tags (the git proxy refuses them): they start it with
   `gh api -X POST repos/{owner}/{repo}/actions/workflows/release.yml/dispatches -f ref=main -f "inputs[tag]=vX.Y.Z"`.
-  The `Windows build` workflow runs on demand only (Actions minutes) and builds the program only unless its `tests`
-  input is ticked; the Release workflow builds and runs every test.
+  The `Windows build` workflow checks every pull request and push to `main` (since 2026-12-24: every target and test,
+  with Ninja, MSVC and a compiler cache; CLAUDE.md's "Build and test"); the Release workflow builds and runs every test
+  again with the Visual Studio generator, as the zip ships.
   `.github/workflows/release.yml` builds on Windows, runs ctest, packages and attaches
   `VibeHammer-vX.Y.Z-windows-x64.zip`. Since v0.4.0 (2026-12-24) its jobs run side by side on their own runners: the
   client and the zip in one, and each test program (core with the Python tests, client, ai) built and run in its
   own; the release is published only once all of them pass (one runner building everything outgrew the 5-hour job
   limit). A new test program needs its own row in the `test` job's matrix, and its `_NOT_BUILT` placeholder added to
-  the other rows' `exclude`.
+  the other rows' `exclude` (`windows.yml` needs no change: it builds every target and runs every test).
 
 ## Regenerating source material
 

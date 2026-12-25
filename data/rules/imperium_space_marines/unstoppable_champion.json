@@ -9,6 +9,7 @@
   "effects": [
     {
       "who": "this_model",
+      "limit": "once_per_battle",
       "do": [
         {
           "set_back_up": {

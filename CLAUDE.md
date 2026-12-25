@@ -718,14 +718,21 @@ The three test targets precompile the headers their files share (`cmake/TestPch.
 about 10% off their build on GCC and MSVC). A test file can then compile without an include it needs: configure with
 `-DWH40K_TEST_PCH=OFF` to check a file's own includes.
 GCC's `-Wshadow=local` stands in for MSVC's shadowing warnings, but not every MSVC warning has a GCC twin (an unused
-generic-lambda parameter, C4100). The `Windows build` workflow (`.github/workflows/windows.yml`) builds the program
-with MSVC (the engine, the client and the tools; about half an hour), on demand only (since 2026-12-06: Actions minutes
-are metered and Windows counts double). Its `tests` input (`-f "inputs[tests]=true"`) builds and runs every test too,
-2-3 hours: the test programs are three quarters of a full build (since 2026-12-11, the user's call). While working,
-avoid what MSVC flags and GCC doesn't (shadowing, unused parameters, narrowing conversions); start a run (`gh api -X
-POST repos/{owner}/{repo}/actions/workflows/windows.yml/dispatches -f ref=main`) after a change likely to trip MSVC,
-and fix a red one first; add the tests before a release, or after a change whose behaviour could differ on MSVC
-(evaluation order, floating point, the standard library). The Release workflow builds and runs every test itself.
+generic-lambda parameter, C4100), and MSVC's front end rejects some code GCC accepts (v0.4.0's release found a test
+file with a qualified name in a lambda's default argument). The `Windows build` workflow (`.github/workflows/windows.yml`)
+checks every change with MSVC (since 2026-12-24; the repository is public, so its runners are free): on every pull
+request and push to `main` that changes anything but documentation (the files under `docs/` the tests read count as
+code) it builds every target (the engine, the client, the tools and the three test programs) and runs every test: eight
+jobs side by side each compile a share of the object files through a compiler cache kept between runs, then one job
+merges their caches, builds every target, links and runs every test (a change to a header most files include still
+recompiles most files). It starts by itself when the pull request is opened, so it runs alongside Codex's
+review. Its result arrives with the pull request's CI events (`subscribe_pr_activity`). A pull request merges only once
+it is green on the latest head, as it merges only once Codex is clean: a red run is fixed on the branch first (read the
+failing job's log, `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`; fix the code, never the check), and a
+run that failed for a reason outside the code (a runner or download failure) is re-run once
+(`rerun-failed-jobs`). If it goes red on `main`, the next thread fixes it before its own work. While working, avoid
+what MSVC flags and GCC doesn't (shadowing, unused parameters, narrowing conversions). The Release workflow builds with
+the Visual Studio generator, as the zip ships, and runs every test itself.
 Regenerating `tests/replays/` (on purpose only) and the rules for saved replays: `docs/dev/replays.md`.
 
 - Packaging (`tools\package.ps1`), GitHub
@@ -1286,7 +1293,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   disembarking)`), a triggered `"against"` modifier for `"who": "unit"` and a selection's `RecordIgnoreModifiers`
   (`check_triggered` in `core/state/rule_record.cpp`), `RecordEffect::limit_as` (the use counts as that
   effect's: `use_of` in `engine/triggered_rules.cpp` and `engine/stratagems.cpp`), a cost change of `"regardless"`
-  alone, a triggered `RecordSetRoll`, and the inert hand-written `kTransportListed`. A rule's two moments or a choice
+  alone, a triggered `RecordSetRoll`, the inert hand-written `kTransportListed`, an attack's target visible to the
+  attacking model (`RecordAttackFilter::target_visible`, read by `attack_matches`), a cost change's per-unit limit
+  (`RecordEffect::limit_unit`: `cost_rule_spent` counts it by the use's target), and a this_model rule's `"if"`
+  keywords read on its own models (`triggered_rules`). A rule's two moments or a choice
   whose options have different subjects are two effects with one shared limit, never code keyed on a rule's name.
 - M179's forms (D-196): `RecordOn::fell_back_from` (an `ends_move` WHEN of enemy fall_back moves, read by
   `move_ended_near` from `Trigger::left`) and `destroyed_within_in` (read by `unit_trigger_holds`),
@@ -1349,7 +1359,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
      `@codex review`, and keep going round by round until a review comes back clean (no new findings): there is no cap
      on review rounds (since 2026-12-16, the user's ruling, D-172). If Codex can't review (a usage limit, no answer),
      leave the pull request open and tell the user.
-  5. Once a Codex review has come back clean on the latest head (no more fixes to push): if nothing blocks the merge (no unresolved
+  5. Once a Codex review has come back clean on the latest head (no more fixes to push) and the `Windows build` workflow
+     is green on that head (see "Build and test"; it doesn't run on a documentation-only change, except for the files under `docs/`
+     the tests read): if nothing blocks the merge (no unresolved
      conversation), merge directly (rebase, with the reviewed head: `PUT .../pulls/N/merge` with `merge_method=rebase`
      and `sha`); GitHub refuses auto-merge on a pull request that is already mergeable. While a conversation is still
      open, turn on auto-merge instead (`PUT .../pulls/N/ccr/auto_merge` with `merge_method=rebase`), and GitHub merges

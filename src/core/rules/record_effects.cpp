@@ -693,6 +693,8 @@ bool attack_matches(const GameState& s, const RecordAttackFilter& f, const Weapo
         });
         if (!near) return false;
     }
+    // M178 (D-195, F7): the target visible to the attacking model (10.01).
+    if (f.target_visible && !unit_visible_to_model(s, model, target)) return false;
     // M147 (D-149): the target within range of an objective (14.02), or of none.
     return !f.target_within_objective || unit_within_range_of_objective(s, target) == *f.target_within_objective;
 }
@@ -712,7 +714,7 @@ bool against_matches(const GameState& s, const RecordAttackFilter& f, const Weap
 
 // M151 (D-153): the filter reads nothing of a target (a grant applied before one is selected).
 bool target_free(const RecordAttackFilter& f) {
-    return f.target == RecordUnitFilter{} && !f.target_within_objective && f.target_within_in == 0 && !f.closest &&
+    return f.target == RecordUnitFilter{} && !f.target_within_objective && f.target_within_in == 0 && !f.target_visible && !f.closest &&
            !f.hidden && !reads_s_vs_t(f);
 }
 

@@ -571,6 +571,12 @@ RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
             if (f.target_within_in < 1) fail(where, "D-151: a range is at least 1\"");
             target.erase("within_in");
         }
+        if (target.is_object() && target.contains("visible")) {
+            // M178 (D-195, F7): the target visible to the attacking model.
+            if (target.at("visible") != true) fail(where, "D-151: \"visible\" is true or omitted");
+            f.target_visible = true;
+            target.erase("visible");
+        }
         if (target.is_object() && target.contains("side")) fail(where, "D-148: an attack's target filter has no side");
         // M179 (D-196, F8): the target is an enemy unit, so its Engagement Range is of friendly units ("an enemy unit
         // within Engagement Range of one or more friendly VEHICLE units"): read as an enemy filter, then sideless.
@@ -914,7 +920,7 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         const bool adds = m.modifier.op == ModifierOp::Add || m.modifier.op == ModifierOp::Set ||
                           m.modifier.op == ModifierOp::Subtract;
         if (!adds || m.attacks.against || m.attacks.target != RecordUnitFilter{} || m.attacks.attacker ||
-            m.attacks.target_within_objective || m.attacks.target_within_in != 0) {
+            m.attacks.target_within_objective || m.attacks.target_within_in != 0 || m.attacks.target_visible) {
             fail(where, "D-150 (own decision): A is added to (or set) for a type of weapon (\"attacks\": {\"type\": ...})");
         }
         // M158 (D-164): the conditions about a target or the S against its T are not known before targets are selected.
@@ -946,7 +952,7 @@ RecordModify modify_block(const Json& j, const std::string& where) {
             fail(where, "D-189: " + what + "'s modifier adds or subtracts a number, with no bound");
         }
         const RecordAttackFilter& a = m.attacks;
-        if (a.against || a.target != RecordUnitFilter{} || a.target_within_objective || a.target_within_in != 0 ||
+        if (a.against || a.target != RecordUnitFilter{} || a.target_within_objective || a.target_within_in != 0 || a.target_visible ||
             a.closest || a.hidden || a.s_greater_than_t || a.s_less_than_t || a.s_at_most_t || a.critical_wound ||
             (m.value == ModifiedValue::Range && a.type == WeaponKind::Melee)) {
             fail(where, "D-189: " + what + "'s modifier is of the weapons of a filter without a target (a ranged "
@@ -1018,7 +1024,7 @@ RecordGrant grant_block(const Json& j, const std::string& where) {
                                        std::holds_alternative<ability::Heavy>(*g.weapon_ability);
             if (before_target && (g.attacks.target != RecordUnitFilter{} || g.attacks.closest || g.attacks.hidden ||
                                   g.attacks.s_greater_than_t || g.attacks.s_less_than_t || g.attacks.s_at_most_t ||
-                                  g.attacks.target_within_objective || g.attacks.target_within_in != 0)) {
+                                  g.attacks.target_within_objective || g.attacks.target_within_in != 0 || g.attacks.target_visible)) {
                 fail(where, "D-167 (own decision): [" + name + "] is read before targets are selected (no target filter)");
             }
         }
@@ -1706,7 +1712,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         }
         if (b.contains("attacks")) x.attacks = attack_filter(b.at("attacks"), at + " attacks");
         const RecordAttackFilter& f = x.attacks;
-        if (f.against || f.target != RecordUnitFilter{} || f.target_within_objective || f.target_within_in != 0 ||
+        if (f.against || f.target != RecordUnitFilter{} || f.target_within_objective || f.target_within_in != 0 || f.target_visible ||
             f.closest || f.hidden || f.s_greater_than_t || f.s_less_than_t || f.s_at_most_t || f.critical_wound) {
             fail(at, "D-189 (own decision): a removed ability is the weapons' (no target): read before a target is "
                      "selected");
@@ -4756,10 +4762,10 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     }
     if (j.contains("limit_for")) {
         // Codex on PR 121 (D-170): a limit shared by every unit with the rule.
-        if (j.at("limit_for") != "army" || e.limit == RuleLimit::None || !e.trigger) {
-            fail(where, "D-170: \"limit_for\": \"army\" goes with a triggered effect's \"limit\"");
+        if ((j.at("limit_for") != "army" && j.at("limit_for") != "unit") || e.limit == RuleLimit::None || !e.trigger) {
+            fail(where, "D-170: \"limit_for\": \"army\" (or \"unit\") goes with a triggered effect's \"limit\"");
         }
-        e.limit_army = true;
+        (j.at("limit_for") == "army" ? e.limit_army : e.limit_unit) = true;
     }
     if (j.contains("limit_as")) {  // M178 (D-195, F4): checked against the effect named once every effect is read
         if (e.limit == RuleLimit::None || !e.trigger) {
@@ -5778,6 +5784,16 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             fail(where + " effect " + std::to_string(i + 1),
                  "D-195: \"limit_as\" names an earlier triggered effect with the same \"limit\" (not a cost change, "
                  "and not one that has a \"limit_as\" itself)");
+        }
+    }
+    // M178 (D-195, F8): "limit_for": "unit" is a cost change's of its own unit's uses.
+    for (std::size_t i = 0; i < r.effects.size(); ++i) {
+        const RecordEffect& e = r.effects[i];
+        if (e.limit_unit && (!e.stratagem_cost || e.cost_opponent || e.cost_multiply != 0 || e.cost_any_target ||
+                             e.trigger->units || e.who != RecordWho::Unit)) {
+            fail(where + " effect " + std::to_string(i + 1),
+                 "D-195: \"limit_for\": \"unit\" goes with a cost change of its own unit's uses (\"who\": \"unit\", "
+                 "no \"units\")");
         }
     }
     // M175 (D-191, F5): "fight_next" is a Fight phase stratagem's, for its one target.

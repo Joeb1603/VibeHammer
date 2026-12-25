@@ -9,6 +9,46 @@
   "effects": [
     {
       "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected"
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "hit",
+              "wound"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
         "on": "ends_move",
         "phase": "movement",
         "player": "self",
@@ -16,6 +56,8 @@
       },
       "who": "selected",
       "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_as": 1,
       "for": "until_your_next_movement_phase",
       "do": [
         {

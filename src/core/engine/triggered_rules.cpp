@@ -1287,6 +1287,17 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const std::vector<ModelId> own = bearer ? sources_in(*u, a.models) : std::vector<ModelId>{};
                     if (bearer && own.empty()) return;  // the bearer is not on the battlefield
                     if (!record_unit_matches_from(state, *o.unit_if, a.side, *u, own)) return;
+                    // M178 (D-195, the review): a rule of the model's own ("if a model with this ability is your
+                    // WARLORD": Transhuman Strategist) reads the condition's keywords on its models (19.04: each model
+                    // of an attached unit has its own keywords), not on another model of the unit.
+                    if (e.who == RecordWho::Models && !a.models.empty() && !o.unit_if->keywords.empty()) {
+                        const bool held = std::any_of(u->models.begin(), u->models.end(), [&](const Model& m) {
+                            return contains(a.models, m.id) && m.wounds_remaining > 0 &&
+                                   std::all_of(o.unit_if->keywords.begin(), o.unit_if->keywords.end(),
+                                               [&](const std::string& k) { return model_has_keyword(*u, m, k); });
+                        });
+                        if (!held) return;
+                    }
                 }
                 if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
                     // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.

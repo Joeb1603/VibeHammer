@@ -13,6 +13,8 @@
       },
       "who": "unit",
       "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_for": "unit",
       "do": [
         {
           "cp": {
@@ -20,7 +22,8 @@
             "stratagems": [
               "CrushingImpact"
             ],
-            "regardless": true
+            "regardless": true,
+            "uncounted": true
           }
         }
       ]
