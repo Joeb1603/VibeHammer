@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "60ce-47ea-50fa-53f2",
+    "name": "Cunning Hunters",
+    "hash": "fnv1a64:e6fc574674c0534d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "objective": "any"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

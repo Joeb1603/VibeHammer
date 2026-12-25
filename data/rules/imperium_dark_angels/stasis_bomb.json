@@ -1,0 +1,112 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9b3d-e812-4248-522",
+    "name": "Stasis Bomb",
+    "hash": "fnv1a64:7719441385046ed8"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "player": "opponent"
+      },
+      "who": "unit",
+      "for": "until_end_of_opponents_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 24,
+              "visible": true,
+              "not_keywords": [
+                "AIRCRAFT"
+              ],
+              "none_of": [
+                {
+                  "has_ability": "Lone Operative"
+                }
+              ]
+            },
+            "count": 1,
+            "as": "slowed"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "opponent",
+        "moves": [
+          "normal",
+          "advance",
+          "fall_back"
+        ],
+        "units": {
+          "side": "enemy",
+          "selected": "slowed"
+        }
+      },
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "selected": "slowed"
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 4,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "units": "selected"
+                    }
+                  },
+                  {
+                    "modify": {
+                      "value": "M",
+                      "subtract": 2
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 5,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "2D3",
+                      "units": "selected"
+                    }
+                  },
+                  {
+                    "modify": {
+                      "value": "M",
+                      "subtract": 3
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

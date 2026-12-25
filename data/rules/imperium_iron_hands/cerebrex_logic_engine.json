@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "efbb-2823-7b70-5a7a",
+    "name": "Cerebrex Logic Engine",
+    "hash": "fnv1a64:4670e5108822ed2f"
+  },
+  "muster": {
+    "name": "Cerebrex Logic Engine",
+    "select": [
+      {
+        "units": {
+          "keywords": [
+            "ADEPTUS ASTARTES",
+            "INFANTRY"
+          ]
+        },
+        "up_to": 1,
+        "abilities": [
+          "Scouts 6\""
+        ]
+      }
+    ]
+  }
+}

@@ -282,6 +282,9 @@ struct ArmyProblem {
 // the units embarked within each TRANSPORT fit its capacity; each DEDICATED TRANSPORT carries a unit (app 18.01).
 // Unit-level problems name the unit. Part of army_problems.
 [[nodiscard]] std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve);
+// M179 (D-196, F7): with the faction's catalogue and records, a record's "transport_spaces" counted (D-189, TP2).
+[[nodiscard]] std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve,
+                                                          const Faction* faction);
 // M111 (D-113): the list's unit at `i` starts embarked (it, or the bodyguard it is attached to, has "embarked_in").
 [[nodiscard]] bool starts_embarked(const ArmyList& list, std::size_t i);
 

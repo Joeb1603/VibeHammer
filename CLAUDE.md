@@ -591,7 +591,14 @@ rules with Combat Doctrines, 2 wargear abilities; five rows wait for datasheets 
 `AR_<Rule>`, with the forms they needed: a Rapid Disembark's charge for some disembarking units (`"disembarking"`), a
 triggered modifier against the rule's own unit, a selection's Ignore Modifiers, a once-per limit shared by two effects
 (`"limit_as"`), a cost change that only waives once per phase, a triggered roll change and the inert hand-written
-`"transport_listed"`; saves and replays keep format 8. M181c gave
+`"transport_listed"`; saves and replays keep format 8. M179 wrote the chapters' datasheet abilities (D-196): 145 records in
+`data/rules/imperium_<chapter>/` for the ten chapter catalogues' own datasheets (Storm Shield has no key; Force of
+Untamed Destruction and Supreme Commander are the catalogues' Warlord rules, the inert `"warlord_listed"`), each tested
+as `AR_<Rule>`, with the forms they needed: a surge move if hit, an `ends_move` WHEN's `"fell_back_from"`, a destroyed
+unit `"within_in"` N" of the rule's unit, a test that makes its unit remain stationary on a failure, a selection
+`"in_reserves"`, a muster's `"at_most"`, an attack's target near friendly units and a fight on death in a friendly
+aura; `army_problems` counts a model's transport spaces from the records (`roster_transport_spaces`); saves and replays
+keep format 8. M181c gave
 the last datasheets list building (D-200): the fetch tool's third pass (for a datasheet the first two can't read, so
 every earlier reading stands; a legal subset of the options), with two copy limits, a bracket of two counts, an
 upgrade a detachment shows, a model type's minimum set, a required part with points, an entry that removes a slot and
@@ -1298,6 +1305,13 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`RecordEffect::limit_unit`: `cost_rule_spent` counts it by the use's target), and a this_model rule's `"if"`
   keywords read on its own models (`triggered_rules`). A rule's two moments or a choice
   whose options have different subjects are two effects with one shared limit, never code keyed on a rule's name.
+- M179's forms (D-196): `RecordOn::fell_back_from` (an `ends_move` WHEN of enemy fall_back moves, read by
+  `move_ended_near` from `Trigger::left`) and `destroyed_within_in` (read by `unit_trigger_holds`),
+  `RecordTest::fail_stationary` (`remain_stationary_instead` as the test fails), `RecordSelect::in_reserves`
+  (`select_candidates_of` reads `GameState::reserves`), `RecordMusterAtMost` (`RecordMuster::at_most`, checked by
+  `selection_problems`), surge's `"if": "hit"`, and `roster_transport_spaces` (`core/data/muster.hpp`, read by
+  `transport_problems` with the faction in `core/data/army_list.cpp`). A new transport space or army cap is one of these
+  forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

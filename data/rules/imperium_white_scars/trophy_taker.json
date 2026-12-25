@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "63f3-6aeb-c9ed-abfc",
+    "name": "Trophy Taker",
+    "hash": "fnv1a64:063292a2d91641a6"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

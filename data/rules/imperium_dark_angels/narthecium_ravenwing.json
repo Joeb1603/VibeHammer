@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "e87d-f173-88b9-aa84",
+    "name": "Narthecium",
+    "hash": "fnv1a64:60ab15358a2162a3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "models": {
+              "contains": [
+                "Ravenwing Apothecary"
+              ]
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3+1"
+          }
+        }
+      ]
+    }
+  ]
+}

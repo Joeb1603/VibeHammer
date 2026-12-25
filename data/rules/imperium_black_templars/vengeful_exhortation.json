@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dca2-b12f-d1a9-5822",
+    "name": "Vengeful Exhortation",
+    "hash": "fnv1a64:8411a9fda4f01fd8"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f943-72c8-581c-e6f2",
+    "name": "Redeemer of the Lost",
+    "hash": "fnv1a64:74234f5675d972da"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true,
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "near": {
+                    "engaged": true,
+                    "toughness_at_least_own": true,
+                    "units": {
+                      "side": "enemy"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

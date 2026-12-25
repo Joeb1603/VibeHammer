@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bf62-244b-f9db-6cf",
+    "name": "Grand Master of the Deathwing",
+    "hash": "fnv1a64:99dfca0ed590a580"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

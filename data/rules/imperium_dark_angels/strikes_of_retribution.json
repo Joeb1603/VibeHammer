@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bf62-244b-f9db-6cf",
+    "name": "Strikes of Retribution",
+    "hash": "fnv1a64:f6cc0d190082cede"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 2,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

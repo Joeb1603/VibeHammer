@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fa27-4bc1-72c9-894f",
+    "name": "Rapid Disembarkation",
+    "hash": "fnv1a64:b6190b7638b2fb7a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "disembark_mode": {
+            "mode": "shock",
+            "after": "advance"
+          }
+        }
+      ]
+    }
+  ]
+}

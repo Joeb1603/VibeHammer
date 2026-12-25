@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5704-ffe4-4a53-8789",
+    "name": "Priority Target Acquisition",
+    "hash": "fnv1a64:3cff0aa8a2807d36"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_in": 12
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c65-46c6-3a62-80c",
+    "name": "High King of Fenris",
+    "hash": "fnv1a64:1216f0dc4d2bffe6"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "SPACE WOLVES"
+              ],
+              "in_reserves": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "set_up": {
+            "round_plus": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3212-bec7-a50e-3363",
+    "name": "Gift of the Iron Wolf",
+    "hash": "fnv1a64:43e8765c9bb70a6c"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_move",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "SPACE WOLVES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected"
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "hit",
+              "wound"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "units": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "limit_as": 1,
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "SPACE WOLVES",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected"
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "hit",
+              "wound"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -616,7 +616,9 @@ std::optional<std::string> ArmyBuilder::set_embarked_in(Side side, std::size_t u
         if (*transport >= list(side).units.size() || *transport == unit) return "no such unit";
         core::ArmyList trial = list(side);
         trial.units[unit].embarked_in = transport;
-        for (const core::ArmyProblem& p : core::transport_problems(trial, resolve_)) {
+        // M179 (D-196, F7): a roster's records' transport spaces, as army_problems counts them.
+        const core::Faction* f = trial.roster ? faction_of(trial.faction) : nullptr;
+        for (const core::ArmyProblem& p : core::transport_problems(trial, resolve_, f)) {
             if (p.unit == unit) return p.reason;
         }
     }
@@ -637,7 +639,8 @@ std::vector<AttachOptionView> ArmyBuilder::embark_options(Side side, std::size_t
         std::optional<std::string> refusal;
         core::ArmyList trial = l;
         trial.units[unit].embarked_in = t;
-        for (const core::ArmyProblem& p : core::transport_problems(trial, resolve_)) {
+        const core::Faction* f = trial.roster ? faction_of(trial.faction) : nullptr;  // M179 (D-196, F7)
+        for (const core::ArmyProblem& p : core::transport_problems(trial, resolve_, f)) {
             if (p.unit == unit && !refusal) refusal = p.reason;
         }
         out.push_back(AttachOptionView{t, unit_label(side, t), refusal, now == t});

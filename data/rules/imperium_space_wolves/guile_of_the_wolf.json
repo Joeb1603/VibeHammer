@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c65-46c6-3a62-80c",
+    "name": "Guile of the Wolf",
+    "hash": "fnv1a64:214d4ab1fd8528f0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "doctrine_active": [
+            "assault",
+            "devastator",
+            "tactical"
+          ]
+        }
+      ]
+    }
+  ]
+}

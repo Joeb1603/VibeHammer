@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b4a0-d2fe-a988-f28b",
+    "name": "Storm of Vengeance",
+    "hash": "fnv1a64:eda6fe043c955f86"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "opponent",
+        "units": {
+          "side": "enemy"
+        },
+        "if": {
+          "destroyed": {
+            "units": {
+              "keywords": [
+                "DARK ANGELS"
+              ],
+              "within_in": 6
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "shoot": {
+            "at": "trigger",
+            "as": "normal"
+          }
+        }
+      ]
+    }
+  ]
+}

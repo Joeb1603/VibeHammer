@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "38c9-66a1-fe60-46af",
+    "name": "Psychic Hood (Ezekiel)",
+    "hash": "fnv1a64:2743f28043fe3d3c"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against psychic attacks"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ee6b-3815-3a1a-6458",
+    "name": "Deadly Stalkers",
+    "hash": "fnv1a64:e7cf924c79a31e92"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "near": {
+                  "within_in": 6,
+                  "none": true,
+                  "units": {
+                    "side": "enemy"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

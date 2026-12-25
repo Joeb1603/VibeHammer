@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f80-be5-d17c-db23",
+    "name": "Blood Chalice",
+    "hash": "fnv1a64:d18f0c52be8357f3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

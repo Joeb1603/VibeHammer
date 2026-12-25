@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "98c-87ea-f51b-1475",
+    "name": "Lord of the Pyroclasts",
+    "hash": "fnv1a64:6b9c2cadde77b7b1"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 2,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

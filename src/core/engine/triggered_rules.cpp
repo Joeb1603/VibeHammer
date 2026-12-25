@@ -153,10 +153,24 @@ bool measured_from(const GameState& state, const RecordUnitFilter& f, const Unit
 bool unit_trigger_holds(const GameState& state, const RecordAttachment& a, const RecordOn& o, const Trigger& t,
                         const Unit& u, TriggeredRule& r) {
     if (o.destroyed_units || o.destroyed_models) {
+        // M179 (D-196, F3): a destroyed unit within N" of the rule's unit: one of its models those attacks destroyed,
+        // where it was destroyed (own decision: the unit's last models stood there).
+        const Unit* holder = o.destroyed_within_in > 0 && a.unit ? state.find_unit(*a.unit) : nullptr;
+        if (o.destroyed_within_in > 0 && (holder == nullptr || is_destroyed(*holder))) return false;
+        const auto near = [&](const AttackVictim& v) {
+            if (holder == nullptr) return true;
+            const float range = inches_to_mm(static_cast<float>(o.destroyed_within_in));
+            return std::any_of(holder->models.begin(), holder->models.end(), [&](const Model& m) {
+                return (a.models.empty() || contains(a.models, m.id)) &&
+                       within(base_distance(pose_of(m), pose_of(v.model)), range);
+            });
+        };
         const bool any = std::any_of(t.destroyed.begin(), t.destroyed.end(), [&](const AttackVictim& v) {
             const Unit* x = find_unit_anywhere(state, v.unit);
             if (x == nullptr) return false;
-            if (o.destroyed_units) return is_destroyed(*x) && record_unit_matches(state, *o.destroyed_units, a.side, *x);
+            if (o.destroyed_units) {
+                return is_destroyed(*x) && record_unit_matches(state, *o.destroyed_units, a.side, *x) && near(v);
+            }
             return record_model_matches(*o.destroyed_models, *x, v.model);
         });
         if (!any) return false;
@@ -235,6 +249,8 @@ bool move_ended_near(const GameState& state, const RecordAttachment& a, const Re
     if (o.self && moved->id != holder->id) return false;  // M164 (D-170): "after this unit ends a Normal move"
     if (!record_unit_matches(state, *o.units, a.side, *moved)) return false;
     if (!o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) return false;
+    // M179 (D-196, F2): "an enemy unit that was engaged with this unit ends a fall-back move".
+    if (o.fell_back_from && !contains(t.left, holder->id)) return false;
     if (o.units->within_in == 0) return true;
     const float range = inches_to_mm(static_cast<float>(o.units->within_in));
     return std::any_of(holder->models.begin(), holder->models.end(), [&](const Model& m) {
@@ -385,9 +401,17 @@ bool usable(const GameState& state, const TriggeredRule& r) {
     // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
     // Soulforge's contract is invoked as the Dark Pact is made, not after it).
     const RecordEffect& e = effect_of(state, r);
-    if (r.unit && e.trigger && e.trigger->units && state.army_rules->records.at(r.record).reads_used) {
+    if (r.unit && e.trigger && state.army_rules->records.at(r.record).reads_used) {
         const Unit* u = state.find_unit(*r.unit);
-        if (u == nullptr || !record_unit_matches(state, *e.trigger->units, r.side, *u)) return false;
+        if (u == nullptr) return false;
+        // M179 (D-196): an enemy unit's trigger names that unit ("each time an enemy unit within 6\" of this Psyker is
+        // selected to Fall Back": Transfixing Gaze), so its units are read for the trigger's unit and the rule's own
+        // condition ("if": {"unit": {"used": ...}}) for the rule's.
+        const bool enemy = e.trigger->units && e.trigger->units->friendly == std::optional<bool>(false) && r.about &&
+                           *r.about != *r.unit;
+        const Unit* x = enemy ? state.find_unit(*r.about) : u;
+        if (e.trigger->units && (x == nullptr || !record_unit_matches(state, *e.trigger->units, r.side, *x))) return false;
+        if (e.trigger->unit_if && !record_unit_matches(state, *e.trigger->unit_if, r.side, *u)) return false;
     }
     if (psychic_spent(state, r)) return false;  // M174 (D-187, PS1)
     return !limit_spent(state, r);
@@ -594,6 +618,11 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
     const auto add = [&](const Unit& u) {
         if (!is_destroyed(u) && record_unit_matches(state, sel.units, res.rule.side, u, owner)) out.push_back(u.id);
     };
+    if (sel.in_reserves) {  // M179 (D-196, F5): "a friendly SPACE WOLVES unit in strategic reserves"
+        for (const Unit& u : state.reserves) add(u);
+        std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
+        return out;
+    }
     for (const Unit& u : state.units) add(u);
     for (const Unit& u : state.reserves) add(u);
     for (const EmbarkedUnit& e : state.embarked) add(e.unit);
@@ -1321,8 +1350,13 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                                               o.units->friendly == std::optional<bool>(false);
                     // M168b (D-175): "after that enemy unit has shot", where its attacks targeted a unit of the
                     // trigger's "targets" (Guns Blazing): the rule's own unit hears it, about the enemy unit.
-                    const bool enemy_shot = t.kind == RecordTrigger::HasShot && holder != nullptr && o.targets &&
-                                            u->side != a.side;
+                    // M179 (D-196, F3): or where those attacks destroyed a unit of the trigger's "destroyed" (Storm of
+                    // Vengeance: "a friendly unit within 6\" of this unit was destroyed").
+                    // Only a trigger that names enemy units ("units": {"side": "enemy"}) hears an enemy unit's
+                    // shooting: a has_shot rule of the rule's own unit (no "units", or no side) is not about it.
+                    const bool enemy_shot = t.kind == RecordTrigger::HasShot && holder != nullptr &&
+                                            (o.targets || o.destroyed_units) && u->side != a.side && o.units &&
+                                            o.units->friendly == std::optional<bool>(false);
                     // M173 (D-180, CD1): "when a friendly CAPTAIN unit uses its Strategic Acumen ability" (Demi-company
                     // Commander): a rule_used rule whose "units" are friendly hears another friendly unit's use, about
                     // that unit (its doctrines for a "copy").
@@ -1350,7 +1384,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                             return record_unit_matches(state, *o.targets, a.side, x) &&
                                    (!measures(*o.targets) || measured_from(state, *o.targets, *holder, a.models, x, nullptr));
                         };
-                        const bool targeted = std::any_of(t.targets.begin(), t.targets.end(), [&](UnitId id) {
+                        const bool targeted = !o.targets || std::any_of(t.targets.begin(), t.targets.end(), [&](UnitId id) {
                             const auto then = std::find_if(t.targeted.begin(), t.targeted.end(),
                                                            [id](const Unit& x) { return x.id == id; });
                             if (then != t.targeted.end()) return qualifies(*then);
@@ -1358,6 +1392,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                             return x != nullptr && !is_destroyed(*x) && qualifies(*x);
                         });
                         if (!targeted) continue;
+                        if (o.destroyed_units && !unit_trigger_holds(state, a, o, t, *u, r)) continue;
                         r.unit = holder->id;
                         if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                         rest(std::move(r));
@@ -2887,6 +2922,8 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
             }
             // M159 (D-165, T10): once the test's outcome is applied (its rules read the unit battle-shocked).
             test_taken(state, id, test.battle_shock, lr.success, events);
+            // M179 (D-196, F4): "if that test is failed, that unit must Remain Stationary instead".
+            if (!test.battle_shock && !lr.success && test.fail_stationary) remain_stationary_instead(state, id, events);
             if (!test.battle_shock && !lr.success && test.fail) {
                 res.wounded = id;  // 06.02: the failed test's mortal wounds
                 res.mortal_rolled = test.fail->amount.is_fixed();

@@ -381,8 +381,12 @@ std::vector<UnitId> fell_back_from(const GameState& state, const Unit& u) {
     std::vector<UnitId> out;
     if (!records_in_play(state)) return out;
     const ArmyRulesState& ar = *state.army_rules;
-    const bool reads = std::any_of(ar.records.begin(), ar.records.end(),
-                                   [](const RuleRecord& r) { return r.stratagem && r.stratagem->target.fell_back_from; });
+    // M179 (D-196, F2): or a rule's ends_move trigger that reads them.
+    const bool reads = std::any_of(ar.records.begin(), ar.records.end(), [](const RuleRecord& r) {
+        return (r.stratagem && r.stratagem->target.fell_back_from) ||
+               std::any_of(r.effects.begin(), r.effects.end(),
+                           [](const RecordEffect& e) { return e.trigger && e.trigger->fell_back_from; });
+    });
     if (!reads) return out;
     const std::vector<PosedModel> own = posed_models(u);
     for (const Unit& other : state.units) {

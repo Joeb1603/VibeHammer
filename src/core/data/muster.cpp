@@ -833,11 +833,53 @@ std::vector<ArmyProblem> selection_problems(const ArmyList& list, std::span<cons
                                                  std::to_string(taken)});
             }
         }
+        // M179 (D-196, F6): "You cannot include more than one EMPEROR'S CHAMPION unit in your army".
+        for (const RecordMusterAtMost& a : m->at_most) {
+            int count = 0;
+            for (std::size_t i = 0; i < list.units.size(); ++i) {
+                const Datasheet* sheet = i < sheets.size() ? sheets[i] : nullptr;
+                if (sheet != nullptr && sheet_matches(a.units, *sheet)) ++count;
+            }
+            if (count > a.count) {
+                out.push_back({std::nullopt, "25.04 (D-196): " + m->rule + ": the army can include at most " +
+                                                 std::to_string(a.count) + " of these units, not " + std::to_string(count)});
+            }
+        }
     }
     return out;
 }
 
 bool muster_filter_matches(const RecordUnitFilter& filter, const Datasheet& sheet) { return sheet_matches(filter, sheet); }
+
+std::optional<int> roster_transport_spaces(const Catalogue& c, const RuleRecords* records, const ArmyUnit& unit,
+                                           const Datasheet& sheet, const std::string& model_type) {
+    std::optional<int> out;
+    if (records == nullptr) return out;
+    const CatalogueDatasheet* d = offered_by_path(c, unit.unit_file);  // D-145: a frozen copy too
+    for (const RuleRecord& r : records->records) {
+        const bool own = d != nullptr && r.key.kind == RuleKind::DatasheetAbility &&
+                         record_is_for(r, RuleKey{RuleKind::DatasheetAbility, d->id, r.key.name, {}});
+        // An army rule its datasheet lists (22.02: the faction's units, Curse of the Wulfen).
+        const bool army = r.key.kind == RuleKind::ArmyRule &&
+                          std::any_of(sheet.abilities.begin(), sheet.abilities.end(),
+                                      [&r](const AbilityText& a) { return a.name == r.key.name; });
+        if (!own && !army) continue;
+        for (const RecordEffect& e : r.effects) {
+            if (e.trigger || e.when != RecordWhen::Always) continue;
+            for (const RecordBlock& b : e.blocks) {
+                const auto* x = std::get_if<RecordTransportSpaces>(&b);
+                if (x == nullptr || !sheet_matches(x->models, sheet)) continue;
+                if (!x->models.types.empty() &&
+                    std::none_of(x->models.types.begin(), x->models.types.end(),
+                                 [&model_type](const std::string& t) { return same_keyword(t, model_type); })) {
+                    continue;
+                }
+                out = std::max(out.value_or(x->spaces), x->spaces);
+            }
+        }
+    }
+    return out;
+}
 
 std::optional<std::string> inclusion_problem(std::span<const MusterPart> parts, const Datasheet& sheet) {
     for (const MusterPart& p : parts) {

@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a136-76f7-34d1-8035",
+    "name": "Master Tactician",
+    "hash": "fnv1a64:881577d8c9254daa"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES"
+              ],
+              "within_in": 9,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "doctrine": {
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

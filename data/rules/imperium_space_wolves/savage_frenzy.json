@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d937-bd7d-618d-4e2d",
+    "name": "Savage Frenzy",
+    "hash": "fnv1a64:ae71b35b49d92336"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "enemy_fall_back": {
+            "units": {
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "hazard": [
+              {
+                "subtract": 1,
+                "if": {
+                  "battle_shocked": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

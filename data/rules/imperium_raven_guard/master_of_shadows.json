@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cbb9-15e9-16ae-6597",
+    "name": "Master of Shadows",
+    "hash": "fnv1a64:d7a0b9dafb266877"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES",
+                "INFANTRY"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

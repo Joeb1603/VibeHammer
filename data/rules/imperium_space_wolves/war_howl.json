@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "23d2-ea9a-cc45-476",
+    "name": "War Howl",
+    "hash": "fnv1a64:f090e1bf3c3e57d2"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Blood Claw"
+          ]
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Wolf Guard Headtaker w/ Storm Shield"
+          ]
+        }
+      },
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

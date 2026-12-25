@@ -1,0 +1,115 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Curse of the Wulfen",
+    "hash": "fnv1a64:a01f835c5f40cc98"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "INFANTRY"
+        ],
+        "battle_shocked": false,
+        "any_of": [
+          {
+            "near": {
+              "within_in": 6,
+              "units": {
+                "side": "friendly",
+                "keywords": [
+                  "SPACE WOLVES",
+                  "CHARACTER"
+                ],
+                "not_keywords": [
+                  "WULFEN"
+                ]
+              }
+            }
+          },
+          {
+            "near": {
+              "within_in": 12,
+              "units": {
+                "side": "friendly",
+                "keywords": [
+                  "WOLF PRIEST"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "VEHICLE"
+        ],
+        "battle_shocked": false,
+        "any_of": [
+          {
+            "near": {
+              "within_in": 6,
+              "units": {
+                "side": "friendly",
+                "keywords": [
+                  "SPACE WOLVES",
+                  "CHARACTER"
+                ],
+                "not_keywords": [
+                  "WULFEN"
+                ]
+              }
+            }
+          },
+          {
+            "near": {
+              "within_in": 12,
+              "units": {
+                "side": "friendly",
+                "keywords": [
+                  "WOLF PRIEST"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 3
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "transport_spaces": {
+            "models": {
+              "keywords": [
+                "WULFEN"
+              ]
+            },
+            "spaces": 2
+          }
+        }
+      ]
+    }
+  ]
+}

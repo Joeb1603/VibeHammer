@@ -1,0 +1,84 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3ef1-1647-cd7b-a40b",
+    "name": "Chief Librarian (psyker level 3)",
+    "hash": "fnv1a64:3e9da2ccedceaae3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psyker_level": 3
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 2,
+      "for": "until_your_next_turn",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "phase",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 24,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "mortal_wounds": {
+            "dice": "2D3",
+            "units": "selected",
+            "psychic": true
+          }
+        }
+      ]
+    }
+  ]
+}

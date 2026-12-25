@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a9c8-1a6-a0e1-7698",
+    "name": "Anvil of Endurance",
+    "hash": "fnv1a64:10ab70c1bd562333"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

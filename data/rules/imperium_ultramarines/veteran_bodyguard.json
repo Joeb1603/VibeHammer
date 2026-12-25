@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3a3c-2481-fcc6-41cb",
+    "name": "Veteran Bodyguard",
+    "hash": "fnv1a64:bfc058849a29ca6d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "models": {
+        "keywords": [
+          "CHARACTER"
+        ],
+        "not_keywords": [
+          "KAIUS KONORIUS"
+        ]
+      },
+      "while": {
+        "attached": true
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}
