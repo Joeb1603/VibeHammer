@@ -112,6 +112,11 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
 - `set_build`, `late_cards` (0 or more each) and `keep_holders` (0 or 1) (M156d, D-188): an objective not held worth its
   share of a set, the end of the battle's scorings x late_cards, and a unit alone on an objective worth VP kept out of
   the attack groups; each changes nothing outside a mission-pack game's cards. On at 1, 0.5 and 1 by D-186's standard.
+- `ranks` (0 or more, D-194): the move score's shape term, `- ranks x line_share` for a unit of five models or more out
+  of combat (0 for two ranks or deeper facing the closest enemy unit, 1 for one long line), and above 0 two-rank
+  candidates wherever a line abreast was offered. Default 0.05 by D-186's standard; at 0 the bot plays as before. The
+  summary's line "units in a line at their turn's end (D-194)" counts, per side, its units of five or more out of combat
+  at the end of its turn and of them those in a line (`line_share` 0.75 or more).
 - `--stand-in <unit name>=<ability>` (M106, repeatable): every unit of that name (set up or waiting) gets that core
   ability as a stand-in, e.g. `--stand-in Genestealers=Infiltrators`, for measuring a key no datasheet exercises. M113
   (D-115): `<unit name>=keyword:<KEYWORD>` gives it that keyword instead (e.g. `"Hive Tyrant=keyword:Fly"`).

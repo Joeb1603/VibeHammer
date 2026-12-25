@@ -12,6 +12,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -31,6 +32,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/model/keywords.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/record_effects.hpp"
@@ -62,6 +64,7 @@ using wh40k::test::test_record;
 using wh40k::test::tyranids_strike_force;
 using wh40k::test::unit_json;
 using wh40k::test::unit_with;
+using wh40k::test::weapon_of;
 using Json = nlohmann::json;
 
 namespace {
@@ -727,6 +730,30 @@ TEST(AR_InSacrificeVictory, ADestroyedUnitOnAnObjectiveSecuresIt) {
     EXPECT_EQ(s.at("controlled"), "previous_phase");
 }
 
+// F11: "when a friendly DEATHWING unit within range of an objective is destroyed": the destroyed unit has no models, so
+// the WHEN is measured from its last model as it was.
+TEST(AR_InSacrificeVictory, TheDestroyedUnitIsMeasuredFromItsLastModel) {
+    const Json knights = chapter_unit("imperium_dark_angels/deathwing_knights",
+                                      {{"Deathwing Knight", 4, {"Mace of Absolution"}}, {"Knight Master", 1, {"Great Weapon of the Unforgiven"}}},
+                                      10.0f);
+    GameState gs = at(chapter_battle(kDA, "Wrath of the Rock", {knights}), Stage::Shoot, Side::B);
+    const UnitId k = id_of(gs, Side::A, "Deathwing Knight");
+    Model last = gs.find_unit(k)->models.front();
+    Mission mission;
+    mission.objectives.push_back(wh40k::test::objective_area("Rock", last.position, 3.0f));
+    gs.mission = mission;
+    gs.find_unit(k)->models.clear();  // just destroyed
+    StratagemMoment m = moment(WindowTiming::AfterDestroyed, k);
+    // Without its last model nothing of the unit is within range of an objective.
+    EXPECT_NE(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+    m.last_model = last;
+    EXPECT_EQ(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+    // Its last model away from the objective.
+    last.position.x += 20.0f * MM_PER_INCH;
+    m.last_model = last;
+    EXPECT_NE(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+}
+
 TEST(AR_InescapableJustice, MeleeWeaponsHavePrecision) {
     EXPECT_EQ(record_json("dark_angels/inescapable_justice").at("effects"), record_json("black_templars/for_the_emperors_honour").at("effects"));
 }
@@ -1134,4 +1161,258 @@ TEST(D192_FightOnDeathNear, TheModifierHoldsWhileTheUnitIsEngaged) {
     const std::optional<RecordFightOnDeathInForce> engaged = record_fight_on_death(b.gs, *b.gs.find_unit(b.legion));
     ASSERT_TRUE(engaged.has_value());
     EXPECT_EQ(engaged->on, 3);
+}
+
+// ==== The Claude review's round 1 (Codex was out of usage): the records' effects in play ====
+
+namespace {
+
+Json intercessors(float x = 10.0f) {
+    return chapter_unit("imperium_space_marines/intercessor_squad",
+                        {{"Intercessor Sergeant", 1, {"Bolt pistol", "Bolt Rifle", "Knives and Fists"}},
+                         {"Intercessor", 4, {"Knives and Fists", "Bolt pistol", "Bolt Rifle"}}},
+                        x);
+}
+
+Json leading(Json unit, std::size_t bodyguard) {
+    unit["attached_to"] = bodyguard;
+    unit.erase("formation");
+    return unit;
+}
+
+// The stratagem's choice made for `unit` (its option, 0-based) for the phase, as its EFFECT writes it.
+void chose(GameState& gs, const std::string& record, UnitId unit, std::uint32_t option) {
+    ActiveRuleEffect e;
+    e.record = record_index(gs, record);
+    e.effect = 0;
+    e.side = Side::A;
+    e.unit = unit;
+    e.option = option;
+    gs.rule_effects.push_back(e);
+}
+
+template <class T>
+bool has(const std::vector<T>& v, const T& x) {
+    return std::find(v.begin(), v.end(), x) != v.end();
+}
+
+}  // namespace
+
+// "Or: If your unit is a CHARACTER unit, have [LETHAL HITS], [LANCE]": a unit led by a CHARACTER is one (19.03), so
+// its bodyguard models' melee attacks have [LANCE] too; a unit with no CHARACTER has only [LETHAL HITS].
+TEST(AR_FocusedFury, ACharacterUnitsModelsAllHaveLanceWithTheSecondOption) {
+    GameState gs = chapter_battle(kBA, "Angelic Inheritors", {leading(ba_captain(), 1), intercessors(10), intercessors(40)});
+    gs.flow.stage = Stage::Fight;
+    Unit* led = nullptr;
+    Unit* alone = nullptr;
+    const auto intercessor = [](const Model& m) { return m.type_name == "Intercessor"; };
+    for (Unit& u : gs.units) {
+        if (u.side != Side::A || std::none_of(u.models.begin(), u.models.end(), intercessor)) continue;
+        (u.attached.empty() ? alone : led) = &u;
+    }
+    ASSERT_NE(led, nullptr);
+    ASSERT_NE(alone, nullptr);
+    // The led unit's bodyguard model (the leader's models follow the bodyguard's): no CHARACTER keyword of its own.
+    const Model& bodyguard = *std::find_if(led->models.begin(), led->models.end(), intercessor);
+    ASSERT_FALSE(model_has_keyword(*led, bodyguard, "CHARACTER"));
+    chose(gs, "FOCUSED FURY", led->id, 1);
+    chose(gs, "FOCUSED FURY", alone->id, 1);
+    // [LANCE] is folded into the wound roll after a charge move (24.21), so the weapon's abilities are read.
+    const auto has = [&gs](const Unit& u, const Model& m, auto tag) {
+        return weapon_abilities(gs, u, m, weapon_of(m, "Knives and Fists")).template has<decltype(tag)>();
+    };
+    EXPECT_TRUE(has(*led, bodyguard, ability::LethalHits{}));
+    EXPECT_TRUE(has(*led, bodyguard, ability::Lance{}));
+    const Model& lone = *std::find_if(alone->models.begin(), alone->models.end(), intercessor);
+    EXPECT_TRUE(has(*alone, lone, ability::LethalHits{}));
+    EXPECT_FALSE(has(*alone, lone, ability::Lance{}));
+    // The first option: [LETHAL HITS] alone, led or not.
+    gs.rule_effects.clear();
+    chose(gs, "FOCUSED FURY", led->id, 0);
+    EXPECT_TRUE(has(*led, bodyguard, ability::LethalHits{}));
+    EXPECT_FALSE(has(*led, bodyguard, ability::Lance{}));
+}
+
+// "WHEN: Your opponent's Charge phase, when an enemy unit selects charge targets": not in your own Charge phase (an
+// enemy unit's Heroic Intervention selects charge targets there too).
+TEST(AR_DreadCrusaders, OnlyInTheOpponentsChargePhaseAtAUnitTheEnemySelectedAsAChargeTarget) {
+    GameState theirs = at(chapter_battle(kBT, "Vow-Sworn Crusaders", {sword_brethren()}), Stage::Charge, Side::B);
+    const UnitId swords = id_of(theirs, Side::A, "Sword Brother");
+    const UnitId gants = id_of(theirs, Side::B, "Termagants");
+    MoveInProgress charge;
+    charge.unit = gants;
+    charge.type = MoveType::Charge;
+    charge.targets = {swords};
+    theirs.flow.move = charge;
+    const StratagemMoment m = moment(WindowTiming::AfterChargeTargetsSelected, gants);
+    EXPECT_EQ(use_problem(theirs, Side::A, "DREAD CRUSADERS", m, swords), "");
+    GameState ours = theirs;
+    ours.flow.turn_in_round = ours.flow.turn_in_round == 0 ? 1 : 0;  // Side A's own Charge phase
+    EXPECT_NE(use_problem(ours, Side::A, "DREAD CRUSADERS", m, swords).find("WHEN"), std::string::npos);
+    // Not a charge target: refused.
+    theirs.flow.move->targets.clear();
+    EXPECT_NE(use_problem(theirs, Side::A, "DREAD CRUSADERS", m, swords), "");
+}
+
+// F9: "when a friendly DEATH COMPANY unit is destroyed by an enemy unit": the window's destroyer, an enemy unit.
+TEST(AR_DeathBegetsVengeance, OnlyWhenAnEnemyUnitDestroyedTheDeathCompanyUnit) {
+    const Json dread = chapter_unit("imperium_blood_angels/death_company_dreadnought",
+                                    {{"Death Company Dreadnought", 1, {"Twin Icarus ironhail heavy stubber", "Twin Heavy Bolter"}}},
+                                    10.0f);
+    GameState gs = at(chapter_battle(kBA, "Wrath of the Doomed", {dread}), Stage::Shoot, Side::B);
+    const UnitId d = id_of(gs, Side::A, "Death Company Dreadnought");
+    const UnitId gants = id_of(gs, Side::B, "Termagants");
+    gs.find_unit(d)->models.clear();  // just destroyed
+    StratagemMoment m = moment(WindowTiming::AfterDestroyed, d);
+    EXPECT_NE(use_problem(gs, Side::A, "DEATH BEGETS VENGEANCE", m, d).find("destroyed by an enemy unit"), std::string::npos);
+    m.hit = {gants};
+    EXPECT_EQ(use_problem(gs, Side::A, "DEATH BEGETS VENGEANCE", m, d).find("destroyed by an enemy unit"), std::string::npos);
+    EXPECT_TRUE(parsed("blood_angels/death_begets_vengeance").stratagem->when.by_enemy);
+    // Only a stratagem's destroyed WHEN.
+    Json bad = record_json("blood_angels/death_begets_vengeance");
+    bad["when"]["on"] = "destroys_unit";
+    EXPECT_NE(record_refusal(bad).find("by_enemy"), std::string::npos);
+}
+
+// F10: "That use does not prevent any uses of that stratagem on other units this phase": the Mark's use is not counted
+// against 15.01's once per phase; a use without it is.
+TEST(AR_GrimnarsMark, ItsUseLeavesTheStratagemFreeForOtherUnitsThisPhase) {
+    const RuleRecord r = parsed("space_wolves/grimnars_mark");
+    EXPECT_TRUE(r.effects.front().cost_regardless);
+    EXPECT_TRUE(r.effects.front().cost_uncounted);
+    EXPECT_EQ(r.effects.front().limit_army, true);
+    GameState gs = at(chapter_battle(kSW, "Saga of the Great Wolf", {bearing(chaplain(), "Grimnar's Mark", "Chaplain"), grey_hunters()},
+                                     {termagants(20)}, "Grimnar's Mark"),
+                      Stage::Charge, Side::B);
+    const UnitId bearer = id_of(gs, Side::A, "Chaplain");
+    const std::vector<RuleBlockRef> d = stratagem_discounts(gs, Side::A, 1, {bearer}, Stratagem::HeroicIntervention);
+    ASSERT_EQ(d.size(), 1u);
+    EXPECT_EQ(discounted_cost(gs, 1, d[0]), 0);
+    // The end of the opponent's Charge phase's window (15.11), which the use closes.
+    gs.flow.window = StratagemWindow{WindowTiming::EndOfPhase, std::nullopt, std::nullopt, 0, {Side::A}, {}, {}};
+    GameState marked = gs;
+    action::UseStratagem with;
+    with.stratagem = Stratagem::HeroicIntervention;
+    with.unit = bearer;
+    with.mode = StratagemMode::LeapToDefend;
+    with.discount = d[0];
+    ScriptedDice dice{std::vector<int>{}};
+    detail::Events events;
+    detail::apply_details(marked, Side::A, with, dice, events);
+    EXPECT_FALSE(has(marked.stratagems[0].used_this_phase, Stratagem::HeroicIntervention));
+    EXPECT_TRUE(has(marked.stratagems[0].targeted_this_phase, bearer));
+    GameState plain = gs;
+    action::UseStratagem without = with;
+    without.discount.reset();
+    detail::apply_details(plain, Side::A, without, dice, events);
+    EXPECT_TRUE(has(plain.stratagems[0].used_this_phase, Stratagem::HeroicIntervention));
+    // "uncounted" goes with "regardless".
+    Json bad = record_json("space_wolves/grimnars_mark");
+    bad["effects"][0]["do"][0]["cp"].erase("regardless");
+    EXPECT_NE(record_refusal(bad).find("uncounted"), std::string::npos);
+}
+
+// F3: a choice of the objective markers alone has no named option to spend once each.
+TEST(D192_ArmyChoice, AChoiceOfTheObjectiveMarkersAloneIsNotOnceEach) {
+    Json bad = test_record("d192_vowed").json;
+    for (Json& e : bad.at("effects")) {
+        for (Json& st : e.at("do")) {
+            if (st.contains("choose") && st.at("choose").is_object() && st.at("choose").value("objectives", false)) {
+                st["choose"]["once_each"] = true;
+            }
+        }
+    }
+    EXPECT_NE(record_refusal(bad).find("once_each"), std::string::npos);
+}
+
+// The bearer's melee attacks: +2 S and AP improved by 1; its ranged attacks unchanged.
+TEST(AR_AncientWeapons, InPlayTheBearersMeleeAttacksHavePlusTwoSAndApImproved) {
+    GameState plain = chapter_battle(kDA, "Wrath of the Rock", {chaplain()});
+    GameState borne =
+        chapter_battle(kDA, "Wrath of the Rock", {bearing(chaplain(), "Ancient Weapons", "Chaplain")}, {termagants()}, "Ancient Weapons");
+    const auto profile = [](GameState& gs, const std::string& weapon, const AttackContext& c) {
+        return attack_profile(gs, unit_with(gs, Side::A, "Chaplain").models.front(), weapon, unit_with(gs, Side::B, "Termagants"), c);
+    };
+    const AttackProfile a = profile(plain, "Crozius arcanum", kFighting);
+    const AttackProfile b = profile(borne, "Crozius arcanum", kFighting);
+    EXPECT_EQ(b.strength, a.strength + 2);
+    EXPECT_EQ(std::abs(b.armour_penetration), std::abs(a.armour_penetration) + 1);
+    EXPECT_EQ(profile(borne, "Absolvor bolt pistol", kShooting).strength, profile(plain, "Absolvor bolt pistol", kShooting).strength);
+}
+
+// The bearer's unit: +2" M and the WULFEN keyword (for the records' filters).
+TEST(AR_WolfTouched, InPlayTheUnitHasPlusTwoMove) {
+    GameState plain = chapter_battle(kSW, "Saga of the Beastslayer", {chaplain()});
+    GameState borne = chapter_battle(kSW, "Saga of the Beastslayer", {bearing(chaplain(), "Wolf-Touched", "Chaplain")},
+                                           {termagants()}, "Wolf-Touched");
+    const auto move = [](GameState& gs) {
+        const Unit& u = unit_with(gs, Side::A, "Chaplain");
+        return model_move(gs, u, u.models.front()).value_mm;
+    };
+    EXPECT_NEAR(move(borne), move(plain) + 2.0f * MM_PER_INCH, 0.01f);
+}
+
+// The window a destroyed unit's trigger queued for `side` (01.03.02: windows wait in the rule queue), if any.
+std::optional<StratagemWindow> queued_window(const GameState& gs, Side side) {
+    for (const QueuedRule& q : gs.flow.rule_queue) {
+        if (q.offer && q.offer->timing == WindowTiming::AfterDestroyed && q.offer->sides == std::vector<Side>{side}) {
+            return q.offer;
+        }
+    }
+    return std::nullopt;
+}
+
+// F11 through the engine: the unit destroyed (detail::unit_destroyed, as every destroyed path calls it) opens the
+// window with its last model kept, and the WHEN holds there; only a positional WHEN is read with it.
+TEST(AR_InSacrificeVictory, TheWindowOfADestroyedUnitOnAnObjectiveOffersIt) {
+    const Json knights = chapter_unit("imperium_dark_angels/deathwing_knights",
+                                      {{"Deathwing Knight", 4, {"Mace of Absolution"}}, {"Knight Master", 1, {"Great Weapon of the Unforgiven"}}},
+                                      10.0f);
+    GameState gs = at(chapter_battle(kDA, "Wrath of the Rock", {knights}), Stage::Shoot, Side::B);
+    const UnitId k = id_of(gs, Side::A, "Deathwing Knight");
+    const UnitId gants = id_of(gs, Side::B, "Termagants");
+    const Model last = gs.find_unit(k)->models.front();
+    Mission mission;
+    mission.objectives.push_back(wh40k::test::objective_area("Rock", last.position, 3.0f));
+    gs.mission = mission;
+    gs.find_unit(k)->models.clear();
+    detail::Events events;
+    detail::unit_destroyed(gs, k, gants, true, events, &last);
+    const std::optional<StratagemWindow> w = queued_window(gs, Side::A);
+    ASSERT_TRUE(w.has_value());
+    ASSERT_TRUE(w->last_model.has_value());
+    EXPECT_EQ(w->last_model->position, last.position);
+    StratagemMoment m = moment(WindowTiming::AfterDestroyed, k);
+    m.last_model = w->last_model;
+    EXPECT_EQ(use_problem(gs, Side::A, "IN SACRIFICE, VICTORY", m, k).find("WHEN is not now"), std::string::npos);
+    // Which WHENs are positional: the objective (also in a branch), not keywords alone.
+    EXPECT_TRUE(positional_filter(*parsed("dark_angels/in_sacrifice_victory").stratagem->when.units));
+    EXPECT_FALSE(positional_filter(*parsed("blood_angels/death_begets_vengeance").stratagem->when.units));
+    RecordUnitFilter branch;
+    branch.any_of.push_back(*parsed("dark_angels/in_sacrifice_victory").stratagem->when.units);
+    EXPECT_TRUE(positional_filter(branch));
+}
+
+// F9 through the engine: the window's destroyer is the enemy unit that destroyed it, none for a friendly one.
+TEST(AR_DeathBegetsVengeance, TheWindowKeepsOnlyAnEnemyDestroyer) {
+    const Json dread = chapter_unit("imperium_blood_angels/death_company_dreadnought",
+                                    {{"Death Company Dreadnought", 1, {"Twin Icarus ironhail heavy stubber", "Twin Heavy Bolter"}}},
+                                    10.0f);
+    GameState start = at(chapter_battle(kBA, "Wrath of the Doomed", {dread, intercessors(40.0f)}), Stage::Shoot, Side::B);
+    const UnitId d = id_of(start, Side::A, "Death Company Dreadnought");
+    const UnitId own = id_of(start, Side::A, "Intercessor");
+    const UnitId gants = id_of(start, Side::B, "Termagants");
+    const auto destroy = [&](std::optional<UnitId> by) {
+        GameState gs = start;
+        const Model last = gs.find_unit(d)->models.front();
+        gs.find_unit(d)->models.clear();
+        detail::Events events;
+        detail::unit_destroyed(gs, d, by, true, events, &last);
+        return gs;
+    };
+    const std::optional<StratagemWindow> by_enemy = queued_window(destroy(gants), Side::A);
+    ASSERT_TRUE(by_enemy.has_value());
+    EXPECT_EQ(by_enemy->hit, std::vector<UnitId>{gants});
+    const std::optional<StratagemWindow> by_friend = queued_window(destroy(own), Side::A);
+    EXPECT_TRUE(!by_friend || by_friend->hit.empty());
 }

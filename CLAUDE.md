@@ -536,7 +536,9 @@ guard against clearly weaker or slower, replacing D-092's keep rule); tests pin 
 `wh40k::test::without_d182`. M156d (the third playtest, D-188) reads the cards further through `CardReading`
 (`normal/mission_values.hpp`, on `ArmyPlan::reading`): a set building up (`set_build`, `objective_values_with_sets`),
 the end of the battle's scorings (`late_cards`, `ForecastPoints::end`) and a unit alone on an objective worth VP kept out
-of the attack groups (`keep_holders`), all on. The whole-codebase review's fixes (D-183): write a file the player keeps through
+of the attack groups (`keep_holders`), all on. D-194 has the bot's units of five models or more stand in two ranks over one long line
+(`ranks`, the move score's shape term, `normal/formation_shape.hpp`, and two-rank candidates on areas, beside partners
+and in terrain), on at 0.05; tests pin the older bot with `wh40k::test::without_d194`. The whole-codebase review's fixes (D-183): write a file the player keeps through
 `write_text_file` (`core/data/text_file.hpp`), look a datasheet up in a catalogue with `offered_at` / `offered_by_path`
 (a frozen path is the file it was copied from), and use `point_around` for a point round a centre, never the standard
 library's sine and cosine. M174 added psychic levels, tokens, terrain and the other conditions (D-187): a psyker level
@@ -574,20 +576,22 @@ records in `data/rules/imperium_{black_templars,blood_angels,dark_angels,space_w
 the forms they needed: a has_shot TARGET the attacks targeted (`StratagemWindow::targets`), an army's choice read for
 every unit, a choice of the objective markers alone, a model set back up with N wounds (`SetBackUpEntry::wounds`), a
 selection of every unit of a filter (`"count": "all"`), a TARGET its falling-back enemy unit was engaged with
-(`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands and a reserves
-stratagem's charge bar; saves and replays keep format 8. M177 wrote the chapters' detachments, part 2 (D-193): the
+(`"fell_back_from"`, `EndedMove::left`), a fight on death's modifier read where its unit stands, a reserves
+stratagem's charge bar, a destroyed WHEN's enemy destroyer (`"by_enemy"`) and its unit measured from its last model, and a stratagem use not counted against once
+per phase (`"uncounted"`); saves and replays keep format 8. M177 wrote the chapters' detachments, part 2 (D-193): the
 Ultramarines', Imperial Fists', Iron Hands', Raven Guard's, Salamanders', White Scars' and Deathwatch's seven
 detachments with Thief of Secrets (66 records in `data/rules/imperium_{ultramarines,imperial_fists,iron_hands,
 raven_guard,salamanders,white_scars,deathwatch}/`, each tested as `AR_<Rule>`; Adept of the Omnissiah waits for M181),
 with the forms they needed: a unit that was eligible to fight this phase (`"this_phase": ["eligible_to_fight"]`), a cost
 change of named faction stratagems whatever their target (`"cp"`'s `"wahapedia"` and `"any_target"`) and a stratagem's
-core ability granted under a `"while"` of keywords alone; saves and replays keep format 8. M178 wrote the Space Marines' shared abilities (D-195):
-115 records in `data/rules/imperium_space_marines/` and the Ultramarines' folder (100 datasheet abilities, 16 army rules with Combat Doctrines, 2
-wargear abilities; five rows wait for datasheets that don't load), each tested as `AR_<Rule>`, with the forms they
-needed: a Rapid Disembark's charge for some disembarking units (`"disembarking"`), a triggered modifier against the
-rule's own unit, a selection's Ignore Modifiers, a once-per limit shared by two effects (`"limit_as"`), a cost change
-that only waives once per phase, a triggered roll change and the inert hand-written `"transport_listed"`; saves and
-replays keep format 8. M179 wrote the chapters' datasheet abilities (D-196): 145 records in
+core ability granted under a `"while"` of keywords alone, and (the records' review) an aura measured from the bearer's
+whole unit (`"from": "unit"`); saves and replays keep format 8. M178 wrote the Space Marines' shared abilities (D-195):
+115 records in `data/rules/imperium_space_marines/` and the Ultramarines' folder (100 datasheet abilities, 16 army
+rules with Combat Doctrines, 2 wargear abilities; five rows wait for datasheets that don't load), each tested as
+`AR_<Rule>`, with the forms they needed: a Rapid Disembark's charge for some disembarking units (`"disembarking"`), a
+triggered modifier against the rule's own unit, a selection's Ignore Modifiers, a once-per limit shared by two effects
+(`"limit_as"`), a cost change that only waives once per phase, a triggered roll change and the inert hand-written
+`"transport_listed"`; saves and replays keep format 8. M179 wrote the chapters' datasheet abilities (D-196): 145 records in
 `data/rules/imperium_<chapter>/` for the ten chapter catalogues' own datasheets (Storm Shield has no key; Force of
 Untamed Destruction and Supreme Commander are the catalogues' Warlord rules, the inert `"warlord_listed"`), each tested
 as `AR_<Rule>`, with the forms they needed: a surge move if hit, an `ends_move` WHEN's `"fell_back_from"`, a destroyed
@@ -1263,14 +1267,21 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   objective markers alone (`"options": []`, no decision without a marker), `RecordSetBackUp::wounds`
   (`SetBackUpEntry::wounds`), `RecordSelect::all` (`select_rule_units`, no decision), a TARGET's `"fell_back_from"`
   (`fell_back_from` in `engine/movement.cpp`, `MoveInProgress::left`, `EndedMove::left`, `Trigger::left`, `StratagemWindow::left`), a fight on
-  death's `"near"` modifier, and a reserves stratagem's `ineligible` with its set-up permissions. A new rule of these
+  death's `"near"` modifier, a reserves stratagem's `ineligible` with its set-up permissions, a destroyed WHEN's
+  `"by_enemy"` (`RecordOn::by_enemy`, the window's destroyer an enemy unit), its `"units"` read with the destroyed unit's
+  last model (`StratagemMoment::last_model`, in `faction_when_problem`) and a cost change's `"uncounted"`
+  (`RecordEffect::cost_uncounted`: not counted against 15.01's once per phase). A new rule of these
   shapes is one of these forms, never code keyed on a rule's name.
 - M177's forms (D-193): `RecordEvent::EligibleToFight` (a filter's `"this_phase"`, read from
   `UnitPhaseFlags::eligible_to_fight_this_phase` by `events_hold`), a cost change's `RecordEffect::cost_wahapedia` and
   `cost_any_target` (read by `discount_problem` and `cost_rule_reaches` in `core/rules/record_stratagems.cpp`; pass the
   stratagem to `stratagem_discounts` wherever a faction stratagem's changes are listed), and a triggered or stratagem
   grant of a core ability under a static `"while"` (written only into a unit with the keywords, `write_core_grants`
-  in `engine/triggered_rules.cpp`). A new rule of these shapes is one of these forms, never code keyed on a rule's name.
+  in `engine/triggered_rules.cpp`), an aura measured from the whole unit of the rule's models (`"from": "unit"`,
+  `RecordAura::from_unit`, read by `aura_holds` and `auras_in_play`), and a has_shot TARGET embarked within a targeted
+  TRANSPORT read from the window's targets. A WHEN "Your Shooting phase or the Fight phase" names the Shooting phase's
+  player (`[{"phase": "shooting", "player": "self"}, "fight"]`). A new rule of these shapes is one of these forms,
+  never code keyed on a rule's name.
 - M178's forms (D-195): `RecordEligible::disembarking` (read by `record_charges_after_rapid_disembark(state, holder,
   disembarking)`), a triggered `"against"` modifier for `"who": "unit"` and a selection's `RecordIgnoreModifiers`
   (`check_triggered` in `core/state/rule_record.cpp`), `RecordEffect::limit_as` (the use counts as that

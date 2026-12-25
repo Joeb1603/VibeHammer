@@ -9,10 +9,12 @@
 namespace wh40k::test {
 
 // M156 (D-162): the bot as it was before M156: no heading for a unit with nowhere to go (`purpose`) and its own losses
-// counted in full (`aggression`). The per-game pins of the older bots are played with it.
+// counted in full (`aggression`). The per-game pins of the older bots are played with it. D-194: and no shape term
+// (`ranks`), which every bot before M156 also lacked.
 inline wh40k::ai::normal::MoveWeights without_m156(wh40k::ai::normal::MoveWeights w) {
     w.purpose = 0.0;
     w.aggression = 0.0;
+    w.ranks = 0.0;
     return w;
 }
 inline wh40k::ai::BotConfig without_m156(wh40k::ai::BotConfig c = {}) {
@@ -80,6 +82,16 @@ inline wh40k::ai::normal::MoveWeights without_d188(wh40k::ai::normal::MoveWeight
 }
 inline wh40k::ai::BotConfig without_d188(wh40k::ai::BotConfig c = {}) {
     c.move = without_d188(c.move);
+    return c;
+}
+
+// D-194: the bot before ranks (no shape term, no two-rank candidates beyond M43's). Pins the bot games recorded before.
+inline wh40k::ai::normal::MoveWeights without_d194(wh40k::ai::normal::MoveWeights w) {
+    w.ranks = 0.0;
+    return w;
+}
+inline wh40k::ai::BotConfig without_d194(wh40k::ai::BotConfig c = {}) {
+    c.move = without_d194(c.move);
     return c;
 }
 

@@ -1298,6 +1298,7 @@ TEST(AR_BlackwingMantle, HeroicInterventionForOneLessRegardless) {
     const RecordEffect e = parsed("raven_guard/blackwing_mantle").effects.front();
     EXPECT_EQ(e.stratagem_cost, std::optional<int>(-1));
     EXPECT_TRUE(e.cost_regardless);
+    EXPECT_TRUE(e.cost_uncounted);
     EXPECT_TRUE(e.limit_army);
 }
 

@@ -16,7 +16,11 @@ Moved verbatim from `CLAUDE.md` in M84. `CLAUDE.md` keeps a pointer here; read t
   The `Windows build` workflow runs on demand only (Actions minutes) and builds the program only unless its `tests`
   input is ticked; the Release workflow builds and runs every test.
   `.github/workflows/release.yml` builds on Windows, runs ctest, packages and attaches
-  `VibeHammer-vX.Y.Z-windows-x64.zip`.
+  `VibeHammer-vX.Y.Z-windows-x64.zip`. Since v0.4.0 (2026-12-24) its jobs run side by side on their own runners: the
+  client and the zip in one, and each test program (core with the Python tests, client, ai) built and run in its
+  own; the release is published only once all of them pass (one runner building everything outgrew the 5-hour job
+  limit). A new test program needs its own row in the `test` job's matrix, and its `_NOT_BUILT` placeholder added to
+  the other rows' `exclude`.
 
 ## Regenerating source material
 

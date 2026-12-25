@@ -1240,12 +1240,22 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      Retribution's WHEN ("a normal/advance/charge move") holds at a charge declaration (a WHEN's `"moves"` are read only
      at a move's moments), the survey test requires every non-waiting rule of each detachment to be a record, and
      Inexorable Valour's units are recorded as the Fall Back move starts (before a Desperate Escape test can destroy a
-     model). The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,977 by records, 6,714 not applied,
+     model). Codex being out of usage, a Claude review in its place (fresh reviewers of the engine code and of the
+     records against their texts) found four records wrong and the records' tests thin: Grimnar's Mark's use now leaves
+     the stratagem free for other units that phase (F10, `"uncounted"`; in play only once the end-of-phase window reopens
+     after Heroic Intervention or Rapid Ingress, as for D-167's `"regardless"`: D-192's known limit), Focused Fury's [LANCE] reaches a led unit's
+     bodyguard models, Dread Crusaders is the opponent's Charge phase's only, and Death Begets Vengeance needs an enemy
+     destroyer (F9, `"by_enemy"`; its TARGET stand-in's 01.07 left as a reading, D-192 section 3), each with a test in
+     play; a third round found In Sacrifice, Victory never offered (a destroyed unit has no models to be within range of
+     an objective: its WHEN is now measured from its last model, F11; a fourth narrowed that to a positional WHEN, so that no other
+     army's games change, `positional_filter`), with tests through a destroyed unit's window; a fifth came back with no
+     bug (three latent gaps written into D-192 for M181); and three small slips (the F7 card's words, `"once_each"` refused on a choice of objective markers alone, no
+     event for an empty `"count": "all"`). The coverage reports regenerated: 10,671 rules, 733 by the engine, 2,977 by records, 6,714 not applied,
      195 not in play (from 2,887 and 6,804). The identity sets against the pre-M176 binary on `main` (3674979):
      the thirteen runs at 40 games and the matrix at 75 (army rules off) identical, line for line (595 of 595 games),
      and the seven army-rules runs (315 games) too, the `state` hash included (`ar_matrix`'s first line
      `c97c1632e36ce678`): the stock and matrix lists are Chaos Space Marines and Tyranids, and format-1 random armies
-     have no detachment, so no run plays a chapter's detachment; nothing to re-record. The full `ctest` (Release, GCC 13): 4,591 of 4,591 (106
+     have no detachment, so no run plays a chapter's detachment; nothing to re-record. The identity sets were run again on the final engine, identical. The full `ctest` (Release, GCC 13): 4,601 of 4,601 (106
      disabled regeneration and seed-search tests not run).
 7. **M177: the chapters' detachments, part 2** (high). Ultramarines, Imperial Fists, Iron Hands, Raven Guard,
    Salamanders, White Scars, Deathwatch. Done: D-193.
@@ -1256,7 +1266,28 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (`D193_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D193_*`); every
      record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
      pre-M177 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
-   - Results: RESULTS_PENDING
+   - Results: 66 records (6 in `data/rules/imperium_deathwatch/`, 10 in `imperium_imperial_fists/`, 10 in
+     `imperium_iron_hands/`, 11 in `imperium_raven_guard/`, 11 in `imperium_salamanders/`, 7 in
+     `imperium_ultramarines/`, 11 in `imperium_white_scars/`: the seven detachments' rules, enhancements and stratagems
+     with Thief of Secrets), each tested as `AR_<Rule>` (67 tests), with the forms F1-F4 (D-193 section 2) on six
+     test-only records (`tests/data/rules/d193_*.json`) and the catalogues' own (9 `D193_*` tests). Adept of the
+     Omnissiah waits for M181 (a rule heard when another friendly unit is targeted). `D148_Reader` counts 884 records.
+     The code review's fixes: a static "while" grant read for the unit (an attached leader without KILL TEAM), eligible
+     to fight read in the Fight phase only. After M176's reviews, a fresh reviewer read the records against their texts
+     (D-193 section 4): Burning Vengeance was never offered (its embarked TARGET read the deferred shooting, gone at
+     has_shot: now the window's targets), Medusa's Wrath re-rolled one die of every roll (now once per phase per
+     re-roll, the choice kept), Coronal Susurrant measured from the bearer alone (F4, `"from": "unit"`), six WHENs
+     lacked the Shooting phase's player (39 earlier records have the same: noted for M181), Master of the Machine War
+     is a selection (D-180); the thin tests now play what they name. The final diff's self-review: Burning Vengeance's
+     window records its targets, Medusa's Wrath's limit is per unit, a `"from": "unit"` aura needs its bearer.
+     The Claude review (Codex out of usage), round 1: Forged in Fire and Kraken Rounds at the Shoot step, Target Augury
+     Web from the bearer's unit, two unused shapes tightened (D-193 section 4). The coverage reports regenerated: 10,671 rules,
+     733 by the engine, 3,043 by records, 6,648 not applied, 195 not in play. The identity sets against main before
+     the formations change (f2e41877): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the
+     seven with army rules on, all identical (no stock list or random army plays a chapter's detachment); nothing to
+     re-record. After main's formations change (D-194) was merged in, a spot check against that main (stock A with army
+     rules, random armies and the matrix, 10 games each) was identical too. The full `ctest` (Release, GCC 13): 4,688
+     of 4,688 (106 disabled regeneration and seed-search tests not run).
 8. **M178: the shared datasheet abilities and army rules** (high). The Space Marines' datasheet abilities, army rules
    and wargear abilities the twelve catalogues share. Done: D-195.
    - Rules: 01.05 (re-rolls and roll changes), 01.07, 09, 13.08-13.09, 14.02-14.03, 15.01.01, 15.08-15.10, 18
@@ -1282,7 +1313,9 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
    - Results: RESULTS_PENDING
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
-11. **M181: the long tail** (xhigh), split as M168 was if it runs long.
+11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
+    "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
+    and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).
@@ -1371,6 +1404,20 @@ objective worth VP stays out of the attack groups).
 **Done when:** both of the user's exported games replayed with the keys at 0 and at their defaults and the differences
 read (D-188 section 5); the arena guard over the matrix and random rosters, paired by seed, not clearly weaker or slower
 (D-186's standard); the full `ctest` green.
+
+### Ranks: the bot's units in two ranks over a long line (D-194)
+
+From the user's ask of 2026-12-24 (ranks look better than a really long line; a nice-to-have, relayed by the
+coordinator as a modest yes). The coordinator's thread, bot, arena and tests only.
+
+**Scope.** One `MoveWeights` key, `ranks`: the move score's shape term (`- ranks x line_share` for a unit of five models
+or more out of combat, `normal/formation_shape.hpp`) and two-rank candidates wherever a line abreast was offered (beside
+a partner, on an objective area, in and behind terrain); the arena's summary counts units in a line at the end of their
+turn.
+
+**Done when:** the arena guard over the matrix, paired by seed against the current bot on each side, not clearly weaker
+or slower (D-186's standard), and fewer units in a line (D-194 section 5); the older bot-game pins played with
+`wh40k::test::without_d194`; the full `ctest` green.
 
 ---
 

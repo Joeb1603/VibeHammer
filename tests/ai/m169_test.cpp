@@ -318,9 +318,10 @@ TEST(M169_Replay, TheM168bBotPlaysItDifferently) {
 }
 
 TEST(M169_Replay, TheSavedFileMatchesTheGame) {
-    // The bot at the default weights plays exactly the saved game now (D-054).
+    // The bot at the default weights plays exactly the saved game now (D-054); D-194: with `ranks` at 0, as it was
+    // when the file was written.
     const Replay saved = load_replay(m169_replay_path());
-    const Replay played = play_m169_replay();
+    const Replay played = play_m169_replay(wh40k::test::without_d194());
     ASSERT_EQ(saved.steps.size(), played.steps.size());
     for (std::size_t i = 0; i < saved.steps.size(); ++i) {
         ASSERT_EQ(nlohmann::json(saved.steps[i]).dump(), nlohmann::json(played.steps[i]).dump()) << "step " << i;

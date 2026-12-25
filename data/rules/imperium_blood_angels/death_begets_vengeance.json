@@ -9,6 +9,7 @@
   "when": {
     "on": "destroyed",
     "player": "any",
+    "by_enemy": true,
     "units": {
       "side": "friendly",
       "keywords": [

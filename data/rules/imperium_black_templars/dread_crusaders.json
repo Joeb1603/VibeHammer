@@ -8,6 +8,8 @@
   "cp": 1,
   "when": {
     "on": "selects_charge_targets",
+    "phase": "charge",
+    "player": "opponent",
     "units": {
       "side": "enemy"
     }

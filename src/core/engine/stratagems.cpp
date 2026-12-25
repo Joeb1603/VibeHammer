@@ -641,9 +641,13 @@ bool is_whole_roll(const GameState& state, const StratagemWindow& w) {
 
 // 01.03.01: the use a limited effect of `ref` by `side` counts as.
 RuleUse use_of(const GameState& state, const RuleBlockRef& ref, Side side, const StratagemWindow& w) {
-    const RecordEffect& e = record_effect(state, ref);  // M178 (D-195, F4): a shared limit counts as that effect's
-    return RuleUse{ref.record, e.limit_as.value_or(ref.effect), side, record_use_unit(state, ref.record, side, unit_of(w)),
-                   e.limit};
+    const RecordEffect& e = record_effect(state, ref);
+    std::optional<UnitId> unit = record_use_unit(state, ref.record, side, unit_of(w));
+    // M177 (D-193, the review): an army's passive effect for each unit ("who": "unit": Medusa's Wrath's one re-roll
+    // each time a unit is selected) is limited per unit, not once for the whole army.
+    if (!unit && !e.trigger && e.who == RecordWho::Unit) unit = unit_of(w);
+    // M178 (D-195, F4): a shared limit counts as that effect's.
+    return RuleUse{ref.record, e.limit_as.value_or(ref.effect), side, unit, e.limit};
 }
 
 bool limit_used(const GameState& state, const RuleUse& use) {
@@ -1493,7 +1497,9 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         }
     }
     state.command_points[i] -= cost;
-    rec.used_this_phase.push_back(a.stratagem);
+    // M176 (D-192, F10): a use that "does not prevent any uses of that stratagem on other units this phase" (Grimnar's
+    // Mark) is not counted against 15.01's once per phase.
+    if (!a.discount || !record_effect(state, *a.discount).cost_uncounted) rec.used_this_phase.push_back(a.stratagem);
     rec.targeted_this_phase.push_back(a.unit);
     for (const UnitId u : a.also) rec.targeted_this_phase.push_back(u);
     // M168b (D-175): a faction stratagem's own once-per-battle restriction too.

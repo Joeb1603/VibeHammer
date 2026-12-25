@@ -7,9 +7,11 @@
   },
   "cp": 1,
   "when": {
-    "on": "selected_to_shoot",
+    "on": "shoot_step",
     "phase": "shooting",
-    "player": "self",
+    "player": "self"
+  },
+  "target": {
     "units": {
       "side": "friendly",
       "keywords": [
@@ -21,16 +23,8 @@
           "side": "enemy"
         }
       }
-    }
-  },
-  "target": {
-    "units": {
-      "side": "friendly",
-      "keywords": [
-        "ADEPTUS ASTARTES"
-      ]
     },
-    "the_trigger_unit": true
+    "not_selected_to_shoot": true
   },
   "effects": [
     {

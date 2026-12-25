@@ -56,8 +56,15 @@
                   "attacks": {
                     "type": "melee",
                     "attacker": {
-                      "keywords": [
-                        "CHARACTER"
+                      "any_of": [
+                        {
+                          "keywords": [
+                            "CHARACTER"
+                          ]
+                        },
+                        {
+                          "led": true
+                        }
                       ]
                     }
                   }
