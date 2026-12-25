@@ -59,11 +59,16 @@ inline constexpr int kReplayFormatLastCoreStratagems = 7;
 // M126 (D-128): format 8 may also record a mission-pack game's mission sequence (each roll-off's RollDice{RollOff} and
 // the winner's ChooseAttacker), which format 7 never met. A format-7 file is its format-8 form with the same steps.
 inline constexpr int kReplayFormatMissionSequence = 8;
-inline constexpr int kReplayFormatCurrent = kReplayFormatMissionSequence;  // what a paced Match and a GameSession write
+// M181b (D-199, W1): format 9 also records the answers to a window opened again once the effect of the core stratagem
+// that closed it is resolved (15.06, 15.07, 15.08, 15.11; `StratagemWindow::reopened`), which formats 1 to 8 never met:
+// converted, each such window waiting before a recorded step or at the end is declined (as D-114's).
+inline constexpr int kReplayFormatReopenedWindows = 9;
+inline constexpr int kReplayFormatCurrent = kReplayFormatReopenedWindows;  // what a paced Match and a GameSession write
 
-// Formats 7 and 8 record every roll, window and answer as a step (played paced).
+// Formats 7 to 9 record every roll, window and answer as a step (played paced).
 [[nodiscard]] constexpr bool replay_format_paced(int format) noexcept {
-    return format == kReplayFormatLastCoreStratagems || format == kReplayFormatMissionSequence;
+    return format == kReplayFormatLastCoreStratagems || format == kReplayFormatMissionSequence ||
+           format == kReplayFormatReopenedWindows;
 }
 
 struct Replay {
@@ -133,9 +138,13 @@ struct ReplayResult {
 // waiting before a recorded step or at the end is declined.
 [[nodiscard]] std::vector<ReplayStep> with_roll_steps_from_format6(GameState initial,
                                                                    const std::vector<ReplayStep>& steps);
-// The same for a replay: a format-7 replay is returned as it is (D-114); a format-1 to 6 one comes back as format 7, its other
-// fields unchanged (its expect block holds: the final state is the same). D-108: every format before 6 has the scout
-// moves skipped (none of them recorded the step).
+// M181b (D-199): the same from a format-7 or format-8 step list: each window opened again (`StratagemWindow::reopened`)
+// waiting before a recorded step or at the end is declined. Formats 3 to 6 have them declined too.
+[[nodiscard]] std::vector<ReplayStep> with_roll_steps_from_format8(GameState initial,
+                                                                   const std::vector<ReplayStep>& steps);
+// The same for a replay: a format-9 replay is returned as it is (D-199); a format-1 to 8 one comes back as format 9, its
+// other fields unchanged (its expect block holds: the final state is the same). D-108: every format before 6 has the
+// scout moves skipped (none of them recorded the step).
 [[nodiscard]] Replay with_roll_steps(const Replay& replay, const std::filesystem::path& repo_root);
 
 // D-108: whether `state` waits for a PreBattleAbilities answer, and the skip an older file stands for there (the

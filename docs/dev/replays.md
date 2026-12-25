@@ -496,13 +496,15 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   as it starts (a `RollDice{FightMove}` step), and commit it where they stand; it stops there. `D095_Closure` checks it
   paced only. A later milestone that adds records to those catalogues changes the generator's game (record indices),
   not the saved file: keep its rules out as M168 did (`without_records`).
-- M181b (D-199): no format change. New: `m181b_primarch.json` (`D199_Replay`), army rules on: Lion El'Jonson and an
+- M181b (D-199): **format 9** (`kReplayFormatReopenedWindows`): a file may record an answer to a window opened again
+  once a core stratagem's effect is resolved (D-199 W1, `StratagemWindow::reopened`). A file of formats 3 to 8 never
+  met it, so replaying one declines it (as D-097, D-099 and D-114 decline the windows of their day), and
+  `with_roll_steps` writes the decline as a step; no existing file changes (the tests that read a format-8 file name
+  `kReplayFormatMissionSequence`). `m110_reserves.json` (format 6) meets one at its last step, the End of Movement
+  window after Rapid Ingress (Side B can still use Fire Overwatch there), and declines it (`D199_Format`). New:
+  `m181b_primarch.json` (`D199_Replay`, format 9), army rules on: Lion El'Jonson and an
   Intercessor Squad against ten Termagants (Inner Circle Task Force), seed 1812: at side A's first Command phase the
   Lion uses Primarch of the First Legion and selects Mist-wreathed Shadow Realms and Martial Exemplar (a
   `ChooseRuleOption` of a set of two options), then uses Mist-wreathed Shadow Realms (into Strategic Reserves as a
   repositioned unit); in that turn's Move Units step, battle round 1, he makes an ingress move where the engine proposes;
-  it stops there. `D095_Closure` checks it paced only. Changed on purpose: `m110_reserves.json` gains one step at its
-  end, Side B's `DeclineStratagems` (D-199 W1: the End of Movement window that Rapid Ingress's effect closed opens again
-  once the Termagants are set up, and Side B can still use Fire Overwatch there); the file stays format 6 (its
-  generator writes the current format, so the format line was kept by hand), and every other replay is byte for byte
-  the same. `m181_devout_push.json`'s generator keeps M181b's rules out (`without_records`).
+  it stops there. `D095_Closure` checks it paced only. Every other replay is byte for byte the same. `m181_devout_push.json`'s generator keeps M181b's rules out (`without_records`).

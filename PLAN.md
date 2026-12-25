@@ -1486,15 +1486,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       the twelve Space Marines catalogues have nothing "not applied". The code review fixed six findings (an army
       rule's muster refusal, option sets in `strip_ended_grants` and a rule_used trigger, a split unit's formation, three
       stale counts). Replays: `tests/replays/m181b_primarch.json` (`D199_Replay`: Primarch's choice of two, then
-      Mist-wreathed Shadow Realms and the Lion's ingress move in battle round 1, seed 1812); `m110_reserves.json` gains
-      Side B's decline of the reopened End of Movement window after Rapid Ingress (W1, by design; still format 6), every
-      other replay byte for byte the same. The identity sets against `main` (7e9f887b, M181's hashes): the first pass
+      Mist-wreathed Shadow Realms and the Lion's ingress move in battle round 1, seed 1812; format 9), every other replay
+      byte for byte the same. Saves and replays are format 9 (the second review's finding, PR 171: a window opened again
+      is recorded, and formats 3 to 8 decline it, so `m110_reserves.json`, which meets one at its last step, and older
+      saves play as they did; `D199_Format`). The identity sets against `main` (7e9f887b, M181's hashes): the first pass
       found `reopen_window` left in the game over state when Fire Overwatch's snap shooting ends the game (five runs'
       final state hashes), fixed in `end_game` with a test; on the final binary all 21 runs identical, line for line
       (`/mnt/project-files/handoffs/m181b_identity/final_bea4e00d.txt`). The soak with army rules on (`--soak 1 --army-rules 1`, both missions): 36 of 36 faction rows drawn and clean, 72 of
       72 games clean; 12 games differ from M181's soak, each with an army whose catalogue gained M181b's records
       (Assigned Agents in every Imperium catalogue, the chapters' new records), every one clean. The full `ctest` (Release, GCC 13) on the final commit:
-      5,005 of 5,005 (108 disabled regeneration and seed-search tests not run).
+      5,007 of 5,007 (108 disabled regeneration and seed-search tests not run; the two bot games' file checks, which
+      compare a format-9 game with a format-8 file, rerun after their fix).
 11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
     2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
     - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),

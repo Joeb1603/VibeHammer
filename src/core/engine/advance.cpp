@@ -488,6 +488,7 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // effect is resolved (a second use there: D-192's known limit).
             StratagemWindow w = std::move(*state.flow.reopen_window);
             state.flow.reopen_window.reset();
+            w.reopened = true;  // format 8 and older never met it (D-199: declined there)
             open_offer_window(state, std::move(w));
             continue;
         }

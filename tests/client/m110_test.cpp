@@ -207,6 +207,29 @@ TEST(M110_Session, ReservesSaveAndLoad) {
     EXPECT_EQ(loaded.state().reserves.size(), 2u);
 }
 
+// M181b (D-199): a format-8 save (written before format 9) has no step for the window opened again after Rapid Ingress:
+// it is declined as the save loads, the game it recorded.
+TEST(M181b_Session, AFormatEightSaveLoadsWithTheReopenedWindowDeclined) {
+    const Replay nine = with_roll_steps(load_replay(wh40k::test::repo_root() / "tests/replays/m110_reserves.json"),
+                                        wh40k::test::repo_root());
+    ASSERT_FALSE(nine.steps.empty());
+    ASSERT_TRUE(std::holds_alternative<action::DeclineStratagems>(nine.steps.back().action));
+    const GameState initial = replay_initial_state(nine, wh40k::test::repo_root());
+    const ReplayResult run = run_replay(nine, wh40k::test::repo_root());
+    ASSERT_TRUE(run.ok());
+    std::vector<ReplayStep> old_steps = nine.steps;
+    old_steps.pop_back();  // the reopened window's decline, which format 8 never recorded
+    const nlohmann::json save{{"format", kReplayFormatMissionSequence},
+                              {"kind", "vibehammer-save"},
+                              {"initial", initial},
+                              {"steps", old_steps},
+                              {"state", run.final_state}};
+    const GameSession loaded = GameSession::from_save_json(save);
+    EXPECT_EQ(loaded.state(), run.final_state);
+    EXPECT_EQ(loaded.history(), nine.steps);
+    EXPECT_EQ(loaded.to_save_json().at("format").get<int>(), kReplayFormatReopenedWindows);
+}
+
 // Saves for the screenshots (docs/dev/client_flags.md): `--load <save> --screenshot <png>`. Run on purpose only, with
 // WH40K_SCREEN_DIR set:
 //   wh40k_client_tests --gtest_also_run_disabled_tests --gtest_filter=M110_Screens.DISABLED_WriteSaves

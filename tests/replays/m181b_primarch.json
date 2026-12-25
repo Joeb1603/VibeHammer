@@ -119,7 +119,7 @@
     "result": null,
     "stage": "MoveUnits"
   },
-  "format": 8,
+  "format": 9,
   "initial": {
     "state": {
       "army_rules": {

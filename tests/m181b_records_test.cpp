@@ -1164,6 +1164,79 @@ TEST(D199_Windows, AGameEndedByTheSnapShootingKeepsNoWindowToReopen) {
     EXPECT_FALSE(gs.flow.window.has_value());
 }
 
+// ==== W1's saves and replays: format 9 ====
+
+namespace {
+
+// tests/replays/m110_reserves.json (format 6): at the end of Side A's Movement phase Side B uses Rapid Ingress; the
+// window opens again once its Termagants are set up (Side B can still use Fire Overwatch there), and the file stops
+// at Side A's Shoot step.
+Replay m110_saved() { return load_replay(repo_root() / "tests/replays/m110_reserves.json"); }
+
+bool reopened_window_pending(const GameState& gs) {
+    return window_pending(gs) && gs.flow.window && gs.flow.window->reopened;
+}
+
+}  // namespace
+
+TEST(D199_Format, FormatNineRecordsTheReopenedWindowAndOlderFormatsDeclineIt) {
+    EXPECT_EQ(kReplayFormatCurrent, kReplayFormatReopenedWindows);
+    EXPECT_EQ(kReplayFormatReopenedWindows, 9);
+    EXPECT_TRUE(replay_format_paced(kReplayFormatReopenedWindows));
+    const Replay six = m110_saved();
+    ASSERT_EQ(six.format, kReplayFormatPreBattle);
+    // An older file never met the window: it is declined, so the file plays the game it recorded.
+    const ReplayResult old_run = run_replay(six, repo_root());
+    ASSERT_TRUE(old_run.ok()) << *old_run.failed_step << ": " << old_run.reasons.front();
+    EXPECT_EQ(replay_expectation(old_run.final_state), six.expect);
+    // Converted to format 9, the decline is a step of its own: Side B's, the last.
+    const Replay nine = with_roll_steps(six, repo_root());
+    EXPECT_EQ(nine.format, kReplayFormatReopenedWindows);
+    ASSERT_FALSE(nine.steps.empty());
+    EXPECT_EQ(nine.steps.back(), (ReplayStep{Side::B, action::DeclineStratagems{}}));
+    const ReplayResult new_run = run_replay(nine, repo_root());
+    ASSERT_TRUE(new_run.ok()) << *new_run.failed_step << ": " << new_run.reasons.front();
+    EXPECT_EQ(new_run.final_state, old_run.final_state);
+    EXPECT_EQ(Json(nine).get<Replay>(), nine);
+    // Format 9 without that step stops at the window (it is recorded, never declined for it).
+    Replay unanswered = nine;
+    unanswered.steps.pop_back();
+    const ReplayResult stopped = run_replay(unanswered, repo_root());
+    ASSERT_TRUE(stopped.ok());
+    EXPECT_TRUE(reopened_window_pending(stopped.final_state));
+    EXPECT_EQ(stopped.final_state.pending->side, Side::B);
+    // A format-8 file (written before M181b, as a paced Match then wrote it) has no step for the window, before a
+    // recorded step or at the end: each is declined, the same game as format 9.
+    for (const bool more : {false, true}) {
+        SCOPED_TRACE(more ? "before a recorded step" : "at the end");
+        Replay eight = unanswered;
+        eight.format = kReplayFormatMissionSequence;
+        Replay with_decline = nine;
+        if (more) {
+            eight.steps.push_back(ReplayStep{Side::A, action::EndShootStep{}});
+            with_decline.steps.push_back(ReplayStep{Side::A, action::EndShootStep{}});
+        }
+        const ReplayResult r8 = run_replay(eight, repo_root());
+        ASSERT_TRUE(r8.ok()) << *r8.failed_step << ": " << r8.reasons.front();
+        const ReplayResult r9 = run_replay(with_decline, repo_root());
+        ASSERT_TRUE(r9.ok()) << *r9.failed_step << ": " << r9.reasons.front();
+        EXPECT_EQ(r8.final_state, r9.final_state);
+        EXPECT_FALSE(reopened_window_pending(r8.final_state));
+        EXPECT_EQ(with_roll_steps(eight, repo_root()).steps, with_decline.steps);
+        EXPECT_EQ(with_roll_steps_from_format8(replay_initial_state(eight, repo_root()), eight.steps), with_decline.steps);
+        // Format 7 is format 8 with the same steps (D-128).
+        Replay seven = eight;
+        seven.format = kReplayFormatLastCoreStratagems;
+        EXPECT_EQ(with_roll_steps(seven, repo_root()).steps, with_decline.steps);
+    }
+    // StratagemWindow::reopened round-trips, omitted when false.
+    StratagemWindow w{WindowTiming::EndOfPhase, std::nullopt, std::nullopt, 0, {Side::B}, {}, {}};
+    EXPECT_FALSE(Json(w).contains("reopened"));
+    w.reopened = true;
+    EXPECT_EQ(Json(w).get<StratagemWindow>(), w);
+    EXPECT_TRUE(Json(w).at("reopened").get<bool>());
+}
+
 // ==== W3: the client reads the window's whole moment ====
 
 TEST(D199_Windows, TheWindowsMomentIsTheEnginesOwn) {

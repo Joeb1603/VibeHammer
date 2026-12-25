@@ -633,9 +633,9 @@ a set-up engaged with the selected unit, a choice of up to N options, an aura's 
 a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the enemy destroyer), a unit split in the Declare Battle Formations step (format 2's unit
 `"split"`, the scenario's, the builder's checkbox) and a Leader made Support while the army includes a unit (format 2's
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
-limits: the window a core stratagem's effect closed opens again once the effect is resolved, a destroyed WHEN's last
-model for every part that reads models, and the Stratagems panel reading the open window's moment; and four keys M178
-left (copies of shared records); saves and replays keep format 8. The finished milestones are
+limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
+format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
+panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -849,6 +849,8 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // MoveInProgress::rule_move_in; Redeploy answers decision::Redeploy in Stage::Redeploy (inline play stops there).
 // D-153 (M151): a fight on death's D6 is RollDice{FightOnDeath} (the destroyed model's player, answered inline); its unit
 // then answers 12.08's ForcedFight.
+// D-199 (M181b): a window a core stratagem's effect closed opens again once the effect is resolved
+// (StratagemWindow::reopened); replays and saves are format 9, and formats 3-8 decline it.
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
