@@ -742,6 +742,24 @@ std::optional<PendingDecision> forced_fight_decision(const GameState& state) {
 
 // ---- pile-in and consolidation moves that ended (called by the movement sub-machine) ----
 
+void fight_move_not_made(GameState& state, const MoveInProgress& mv) {
+    // M181 (D-198, F1, the review of M181): its random distance ends with it, as at a commit, and the unit can't be
+    // selected for that move again this step (D-018's "the same roll": no second roll), but nothing happens After
+    // Moving (no Engaging Consolidation's forced fights: the move was not made).
+    end_unit_rule_effects(state, RuleLifetime::FightMove, mv.unit);
+    Unit& u = *state.find_unit(mv.unit);
+    if (mv.type == MoveType::PileIn) {
+        if (state.flow.fight && state.flow.fight->unit == u.id && state.flow.fight->overrun_pile_in_pending) {
+            state.flow.fight->overrun_pile_in_pending = false;  // 12.06: as SkipPileIn
+        } else {
+            u.phase_flags.piled_in = true;
+        }
+    } else {
+        u.phase_flags.consolidated = true;
+    }
+    if (state.flow.stage == Stage::Fight) refresh_fight_eligibility(state);
+}
+
 void fight_move_committed(GameState& state, const MoveInProgress& mv, Events& events) {
     // M181 (D-198, F1): "can move up to D3+3\"" for that move: its distance ends with it.
     end_unit_rule_effects(state, RuleLifetime::FightMove, mv.unit);

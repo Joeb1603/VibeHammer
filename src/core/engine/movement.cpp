@@ -858,6 +858,18 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
             finish_move(state);
             return;
         }
+        if ((rule.type == MoveType::PileIn || rule.type == MoveType::Consolidation) && rule.fight_move_in &&
+            rule.paths.empty()) {
+            // M181 (D-198, F1, the review of M181): a rolled pile-in or consolidation goes back to its MoveModels
+            // decision with the same distance (revert_move); committed with no model moved where staying put would not
+            // stand, it is not made, so the unit is never held at a move it can't make (as D-168's rule move).
+            problems.push_back("D-198: no model was moved, so the move of the rolled distance is not made");
+            events.push_back(event::UnitMoveReverted{rule.unit, std::move(problems)});
+            const MoveInProgress not_made = rule;
+            finish_move(state);
+            fight_move_not_made(state, not_made);
+            return;
+        }
         revert_move(state, std::move(problems), events);  // 03.01: the unit cannot make that move
         return;
     }
