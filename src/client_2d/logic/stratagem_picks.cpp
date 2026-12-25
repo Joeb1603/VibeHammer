@@ -571,20 +571,26 @@ std::string weapons_words(const Json& attacks) {
     if (attacks.value("critical_wound", false)) out += "' attacks that score a Critical Wound";
     // M153 (D-155): the attacks' conditions (Focus of Hatred's target, Eager for Vengeance's fall back).
     if (attacks.contains("target")) {
-        const Json& t = attacks.at("target");
-        if (t.contains("within_in")) {  // M175 (D-191, F7)
-            out += " against a unit within " + text_of(t.at("within_in")) + "\" of this unit";
-        } else if (t.contains("visible")) {  // M178 (D-195, F7)
-            out += " against a unit visible to the attacking model";
-        } else if (t.contains("within_objective_range")) {
-            out += t.at("within_objective_range").get<bool>() ? " against a unit within range of an objective"
-                                                              : " against a unit not within range of an objective";
-        } else if (t.contains("selected") || t.contains("keywords") || t.contains("any_keywords") ||
-                   t.contains("not_keywords")) {
-            out += " against " + unit_words(t, "units");
-        } else if (const std::string st = state_words(t); !st.empty()) {
-            out += " against a unit" + st;  // M162 (D-168)
+        // The review of PR 166 (D-195): every condition of the target together, the attack's own ones (a range from
+        // this unit, M175's F7; visible to the attacking model, M178's F7; an objective's range, M147) after the unit's.
+        Json rest = attacks.at("target");
+        std::string where;
+        if (rest.contains("within_in")) where += " within " + text_of(rest.at("within_in")) + "\" of this unit";
+        if (rest.value("visible", false)) where += (where.empty() ? "" : " and") + std::string(" visible to the attacking model");
+        if (rest.contains("within_objective_range")) {
+            where += (where.empty() ? "" : " and") + std::string(rest.at("within_objective_range").get<bool>()
+                                                                      ? " within range of an objective"
+                                                                      : " not within range of an objective");
         }
+        for (const char* key : {"within_in", "visible", "within_objective_range"}) rest.erase(key);
+        std::string who;
+        if (rest.contains("selected") || rest.contains("keywords") || rest.contains("any_keywords") ||
+            rest.contains("not_keywords")) {
+            who = unit_words(rest, rest.contains("selected") ? "unit" : "units");
+        } else if (const std::string st = state_words(rest); !st.empty() || !where.empty()) {
+            who = "a unit" + st;  // M162 (D-168)
+        }
+        if (!who.empty()) out += " against " + who + where;
     }
     if (attacks.value("fell_back", false)) out += " in a turn in which it Fell Back";
     // M162 (D-168): the attacks' other conditions (D-164's attacker and S > T, a rule on the attacked unit).

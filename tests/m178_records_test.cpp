@@ -717,6 +717,14 @@ TEST(AR_BlessingOfTheOmnissiah, AVehicleWithin3IsHealedAndIgnoresHitAndWoundModi
     const RecordIgnoreModifiers ig = block<RecordIgnoreModifiers>(e);
     EXPECT_EQ(ig.values, (std::vector<ModifiedValue>{ModifiedValue::HitRoll, ModifiedValue::WoundRoll}));
     EXPECT_EQ(e.lifetime, RuleLifetime::UntilYourNextMovementPhase);
+    // The review of PR 166 (D-195): "at the start or end of this unit's move": two moments, one use a phase.
+    const RuleRecord r = parsed("blessing_of_the_omnissiah");
+    ASSERT_EQ(r.effects.size(), 2u);
+    ASSERT_TRUE(r.effects[0].trigger && r.effects[1].trigger);
+    EXPECT_EQ(r.effects[0].trigger->on, std::vector<RecordTrigger>{RecordTrigger::SelectedToMove});
+    EXPECT_EQ(r.effects[1].trigger->on, std::vector<RecordTrigger>{RecordTrigger::EndsMove});
+    EXPECT_EQ(r.effects[0].limit, RuleLimit::OncePerPhase);
+    EXPECT_EQ(r.effects[1].limit_as, std::optional<std::uint32_t>(0));
 }
 
 TEST(D195_SelectedIgnoreModifiers, OnlyASelectionsOwnIgnoreModifiersIsTriggered) {
