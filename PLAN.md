@@ -1298,7 +1298,22 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (`D195_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D195_*`); every
      record worded by the client (`M169_Cards`); the coverage reports regenerated; the identity sets against the
      pre-M178 binary on `main`, the army-rules set re-recorded where play changes by design; the full `ctest`.
-   - Results: RESULTS_PENDING
+   - Results: 115 records (114 in `data/rules/imperium_space_marines/`, read for every chapter's catalogue by their
+     keys, and the Victrix Honour Guard's Raise the Banner in `imperium_ultramarines/`, keyed by BSData's "Raise the
+     Banner" with two spaces): 100 datasheet abilities, 16 army rules (Combat Doctrines among them) and 2 wargear
+     abilities, each tested as `AR_<Rule>` (87 tests, some covering a datasheet's several rules), with the forms F1-F6
+     (D-195 section 2) on the records and the parser (9 `D195_*` tests: the survey row by row, the round trip, one
+     record per key, and every datasheet ability in play on a unit of its datasheet). Five rows wait for their data, not
+     a form: Deployment Complete, Drop Pod Assault and the Drop Pod's Transport (the Drop Pod doesn't load), Aggressive
+     Reconnaissance (the Invader ATV doesn't load) and Thunderhawk Cluster Bombs (display-only wargear). The seven
+     Transport capacities are the inert hand-written `"transport_listed"`. `D148_Reader` counts 999 records. The code
+     review's fixes: a cost change of `"regardless"` alone worded by the client (`M169_Cards`), and `"limit_as"` refused
+     in a chain or on a cost change. The coverage reports regenerated after merging main: 10,671 rules, 733 by the engine,
+     4,420 by records, 5,187 not applied, 195 not in play. The identity sets against main after M177 and D-194
+     (2503971e): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the seven with army rules on,
+     all identical by the SHA-256 of their `game` lines (no stock list or random army has a Space Marines unit); nothing to
+     re-record. The full `ctest` (Release, GCC 13): 4,784 of 4,784 (106 disabled regeneration and seed-search tests not
+     run).
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
