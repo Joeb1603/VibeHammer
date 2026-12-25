@@ -243,5 +243,114 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 170
+      },
+      {
+        "min_models": 11,
+        "points": 330
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Khorne Berzerker Champion",
+        "fixed": [
+          "Chainblade"
+        ],
+        "slots": [
+          {
+            "name": "Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Khorne Berzerker",
+        "fixed": [
+          "Chainblade",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Berzerker w/ chainblade and plasma pistol",
+        "fixed": [
+          "Plasma pistol",
+          "Chainblade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Berzerker w/ eviscerator and plasma pistol",
+        "fixed": [
+          "Plasma pistol",
+          "Khornate eviscerator"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Berzerker w/ eviscerator and bolt pistol",
+        "fixed": [
+          "Bolt pistol",
+          "Khornate eviscerator"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 4
+      },
+      {
+        "weapons": [
+          "Khornate eviscerator"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      }
+    ]
   }
 }

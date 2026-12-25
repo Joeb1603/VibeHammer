@@ -359,5 +359,108 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 85
+      },
+      {
+        "min_models": 4,
+        "points": 170
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hernkyn Pioneer",
+        "fixed": [
+          "Bolt revolver",
+          "Bolt shotgun",
+          "Magna-coil autocannon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hernkyn Pioneer w/ comms array",
+        "fixed": [
+          "Bolt revolver",
+          "Bolt shotgun",
+          "Magna-coil autocannon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hernkyn Pioneer w/ pan-spectral scanner",
+        "fixed": [
+          "Bolt revolver",
+          "Bolt shotgun",
+          "Magna-coil autocannon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hernkyn Pioneer w/ searchlight",
+        "fixed": [
+          "Bolt revolver",
+          "Bolt shotgun",
+          "Magna-coil autocannon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hernkyn Pioneer w/ HYLas rotary cannon",
+        "fixed": [
+          "HYLas rotary cannon",
+          "Bolt revolver",
+          "Bolt shotgun",
+          "Magna-coil autocannon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hernkyn Pioneer w/ ion beamer",
+        "fixed": [
+          "Ion beamer",
+          "Bolt revolver",
+          "Bolt shotgun",
+          "Magna-coil autocannon",
+          "Plasma knife"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Hernkyn Pioneer w/ HYLas rotary cannon",
+          "Hernkyn Pioneer w/ ion beamer"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 3,
+          "add": 1
+        }
+      }
+    ]
   }
 }

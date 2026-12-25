@@ -540,5 +540,215 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 90
+      },
+      {
+        "min_models": 6,
+        "points": 125
+      },
+      {
+        "min_models": 8,
+        "points": 175
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Plague Champion",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Plague knives",
+            "default": "Plague knives",
+            "options": [
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Plague knives",
+                "weapons": [
+                  "Plague knives"
+                ]
+              },
+              {
+                "name": "Bubotic weapons",
+                "weapons": [
+                  "Bubotic weapons"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Boltgun",
+            "default": "Boltgun",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Boltgun",
+                "weapons": [
+                  "Boltgun"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Plasma gun",
+                "weapons": [
+                  "Plasma gun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ bubotic weapons",
+        "fixed": [
+          "Plague knives",
+          "Bubotic weapons"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ heavy plague weapon",
+        "fixed": [
+          "Plague knives",
+          "Heavy plague weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ blight launcher",
+        "fixed": [
+          "Blight launcher",
+          "Plague knives"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ boltgun",
+        "fixed": [
+          "Plague knives",
+          "Boltgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ plague spewer",
+        "fixed": [
+          "Plague spewer",
+          "Plague knives"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ icon of despair",
+        "fixed": [
+          "Plague knives",
+          "Boltgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ meltagun",
+        "fixed": [
+          "Plague knives",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ plague belcher",
+        "fixed": [
+          "Plague belcher",
+          "Plague knives"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Plague Marine w/ plasma gun",
+        "fixed": [
+          "Plague knives",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Plague Marine w/ meltagun",
+          "Plague Marine w/ plague belcher",
+          "Plague Marine w/ plasma gun"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "model_type": "Plague Marine w/ bubotic weapons",
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "model_type": "Plague Marine w/ heavy plague weapon",
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "model_type": "Plague Marine w/ blight launcher",
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "model_type": "Plague Marine w/ plague spewer",
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      }
+    ]
   }
 }

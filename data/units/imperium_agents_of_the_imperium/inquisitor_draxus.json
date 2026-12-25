@@ -147,5 +147,39 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 75
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 1,
+          "points": 110
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Inquisitor Draxus",
+        "fixed": [
+          "Dirgesinger",
+          "Psychic Tempest",
+          "Power fist"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

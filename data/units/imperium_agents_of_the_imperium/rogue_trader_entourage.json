@@ -282,5 +282,65 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 4,
+        "points": 75
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 4,
+          "points": 105
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Rogue Trader",
+        "fixed": [
+          "Monomolecular cane-rapier",
+          "Household pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Cult Assassin",
+        "fixed": [
+          "Dartmask",
+          "Death Cult power blade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Lectro-maester",
+        "fixed": [
+          "Voltaic pistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Rejuvenant Adept",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

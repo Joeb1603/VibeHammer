@@ -175,5 +175,84 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 1,
+          "points": 105
+        }
+      ]
+    },
+    "copy_surcharge": {
+      "earlier_copies": 3,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Sisters of Battle Immolator",
+        "fixed": [
+          "Armoured tracks",
+          "Heavy bolter"
+        ],
+        "slots": [
+          {
+            "name": "Turret weapon",
+            "default": "Immolation flamers",
+            "options": [
+              {
+                "name": "Immolation flamers",
+                "weapons": [
+                  "Immolation flamers"
+                ]
+              },
+              {
+                "name": "Twin heavy bolter",
+                "weapons": [
+                  "Twin heavy bolter"
+                ]
+              },
+              {
+                "name": "Twin multi-melta",
+                "weapons": [
+                  "Twin multi-melta"
+                ],
+                "points": 15
+              }
+            ]
+          },
+          {
+            "name": "Hunter-killer missile",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Hunter-killer missile",
+                "weapons": [
+                  "Hunter-killer missile"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

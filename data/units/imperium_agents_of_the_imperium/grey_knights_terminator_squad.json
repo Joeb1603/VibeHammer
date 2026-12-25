@@ -281,5 +281,98 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 175
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 5,
+          "points": 190
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Terminator Justicar",
+        "fixed": [
+          "Storm bolter",
+          "Nemesis force weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Terminator",
+        "fixed": [
+          "Storm bolter",
+          "Nemesis force weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Terminator w/ heavy weapon",
+        "fixed": [
+          "Nemesis force weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Incinerator",
+            "options": [
+              {
+                "name": "Incinerator",
+                "weapons": [
+                  "Incinerator"
+                ]
+              },
+              {
+                "name": "Psilencer",
+                "weapons": [
+                  "Psilencer"
+                ]
+              },
+              {
+                "name": "Psycannon",
+                "weapons": [
+                  "Psycannon"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Terminator w/ narthecium",
+        "fixed": [
+          "Nemesis force weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Terminator w/ Ancient's Banner",
+        "fixed": [
+          "Storm bolter",
+          "Nemesis force weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

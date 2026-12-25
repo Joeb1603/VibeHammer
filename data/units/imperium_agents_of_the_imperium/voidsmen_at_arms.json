@@ -246,5 +246,67 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 6,
+        "points": 50
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 6,
+          "points": 70
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Voidmaster",
+        "fixed": [
+          "Artificer shotgun",
+          "Laspistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Canid",
+        "fixed": [
+          "Vicious bite"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Voidsman",
+        "fixed": [
+          "Lasgun",
+          "Laspistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Voidsman w/ rotor cannon",
+        "fixed": [
+          "Voidsman rotor cannon",
+          "Close combat weapon",
+          "Laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

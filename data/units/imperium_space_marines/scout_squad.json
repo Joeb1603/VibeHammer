@@ -44,7 +44,7 @@
   "model_types": [
     {
       "name": "Scouts w/ Boltgun",
-      "min": 4,
+      "min": 0,
       "max": 9,
       "stats": {
         "M": 6,
@@ -334,5 +334,127 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 65
+      },
+      {
+        "min_models": 6,
+        "points": 120
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Scouts w/ Boltgun",
+        "fixed": [
+          "Combat Knife",
+          "Boltgun",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Scout Sergeant",
+        "fixed": [
+          "Bolt pistol"
+        ],
+        "slots": [
+          {
+            "name": "Ranged",
+            "default": "Boltgun",
+            "options": [
+              {
+                "name": "Boltgun",
+                "weapons": [
+                  "Boltgun"
+                ]
+              },
+              {
+                "name": "Shotgun",
+                "weapons": [
+                  "Shotgun"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee",
+            "default": "Combat Knife",
+            "options": [
+              {
+                "name": "Combat Knife",
+                "weapons": [
+                  "Combat Knife"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Scouts w/ Shotgun",
+        "fixed": [
+          "Shotgun",
+          "Bolt pistol",
+          "Combat Knife"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Scout w/ Heavy Weapon",
+        "fixed": [
+          "Bolt pistol",
+          "Combat Knife"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Heavy Bolter",
+            "options": [
+              {
+                "name": "Heavy Bolter",
+                "weapons": [
+                  "Heavy Bolter"
+                ]
+              },
+              {
+                "name": "Missile Launcher",
+                "weapons": [
+                  "Missile Launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Scout w/ Sniper Rifle",
+        "fixed": [
+          "Sniper Rifle",
+          "Combat Knife",
+          "Bolt pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

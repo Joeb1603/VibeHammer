@@ -168,5 +168,55 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 11,
+        "points": 85
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 11,
+          "points": 100
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Proctor Subductor",
+        "fixed": [
+          "Arbites shotpistol",
+          "Shock maul"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Subductor",
+        "fixed": [
+          "Arbites shotpistol",
+          "Shock maul"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Cyber-mastiff",
+        "fixed": [
+          "Mechanical bite"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

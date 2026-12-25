@@ -6,7 +6,7 @@
     "datasheets": 1086,
     "converted": 1086,
     "loads": 1003,
-    "list_building": 739,
+    "list_building": 781,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
@@ -20,9 +20,9 @@
       "sourced": 42,
       "unsourced": 82
     },
-    "without_list_building_reported": 264,
+    "without_list_building_reported": 222,
     "points_crosscheck": {
-      "agree": 735,
+      "agree": 777,
       "differ": 3,
       "not_in_wahapedia": 1
     }
@@ -40,7 +40,7 @@
       "excluded_missing": 0,
       "converted": 82,
       "loads": 77,
-      "list_building": 50,
+      "list_building": 52,
       "not_converted": 0,
       "written_here": 0
     },
@@ -56,7 +56,7 @@
       "excluded_missing": 0,
       "converted": 39,
       "loads": 39,
-      "list_building": 25,
+      "list_building": 27,
       "not_converted": 0,
       "written_here": 0
     },
@@ -72,7 +72,7 @@
       "excluded_missing": 0,
       "converted": 107,
       "loads": 100,
-      "list_building": 89,
+      "list_building": 93,
       "not_converted": 0,
       "written_here": 0
     },
@@ -88,7 +88,7 @@
       "excluded_missing": 0,
       "converted": 93,
       "loads": 86,
-      "list_building": 76,
+      "list_building": 79,
       "not_converted": 0,
       "written_here": 0
     },
@@ -104,7 +104,7 @@
       "excluded_missing": 0,
       "converted": 147,
       "loads": 139,
-      "list_building": 122,
+      "list_building": 128,
       "not_converted": 0,
       "written_here": 61
     },
@@ -120,7 +120,7 @@
       "excluded_missing": 0,
       "converted": 69,
       "loads": 62,
-      "list_building": 50,
+      "list_building": 52,
       "not_converted": 0,
       "written_here": 39
     },
@@ -136,7 +136,7 @@
       "excluded_missing": 0,
       "converted": 56,
       "loads": 51,
-      "list_building": 44,
+      "list_building": 45,
       "not_converted": 0,
       "written_here": 26
     },
@@ -152,7 +152,7 @@
       "excluded_missing": 0,
       "converted": 68,
       "loads": 63,
-      "list_building": 54,
+      "list_building": 55,
       "not_converted": 0,
       "written_here": 38
     },
@@ -168,7 +168,7 @@
       "excluded_missing": 0,
       "converted": 86,
       "loads": 79,
-      "list_building": 69,
+      "list_building": 72,
       "not_converted": 0,
       "written_here": 0
     },
@@ -184,7 +184,7 @@
       "excluded_missing": 0,
       "converted": 63,
       "loads": 57,
-      "list_building": 45,
+      "list_building": 47,
       "not_converted": 0,
       "written_here": 33
     },
@@ -200,7 +200,7 @@
       "excluded_missing": 0,
       "converted": 103,
       "loads": 65,
-      "list_building": 39,
+      "list_building": 41,
       "not_converted": 0,
       "written_here": 27
     },
@@ -216,7 +216,7 @@
       "excluded_missing": 0,
       "converted": 97,
       "loads": 86,
-      "list_building": 53,
+      "list_building": 71,
       "not_converted": 0,
       "written_here": 36
     },
@@ -232,7 +232,7 @@
       "excluded_missing": 0,
       "converted": 93,
       "loads": 81,
-      "list_building": 48,
+      "list_building": 66,
       "not_converted": 0,
       "written_here": 32
     },
@@ -248,7 +248,7 @@
       "excluded_missing": 0,
       "converted": 98,
       "loads": 88,
-      "list_building": 61,
+      "list_building": 79,
       "not_converted": 0,
       "written_here": 37
     },
@@ -264,7 +264,7 @@
       "excluded_missing": 0,
       "converted": 61,
       "loads": 53,
-      "list_building": 30,
+      "list_building": 48,
       "not_converted": 0,
       "written_here": 0
     },
@@ -280,7 +280,7 @@
       "excluded_missing": 0,
       "converted": 61,
       "loads": 53,
-      "list_building": 30,
+      "list_building": 48,
       "not_converted": 0,
       "written_here": 32
     },
@@ -296,7 +296,7 @@
       "excluded_missing": 0,
       "converted": 136,
       "loads": 97,
-      "list_building": 56,
+      "list_building": 76,
       "not_converted": 0,
       "written_here": 0
     },
@@ -312,7 +312,7 @@
       "excluded_missing": 0,
       "converted": 158,
       "loads": 148,
-      "list_building": 104,
+      "list_building": 125,
       "not_converted": 0,
       "written_here": 15
     },
@@ -328,7 +328,7 @@
       "excluded_missing": 0,
       "converted": 157,
       "loads": 147,
-      "list_building": 105,
+      "list_building": 125,
       "not_converted": 0,
       "written_here": 14
     },
@@ -344,7 +344,7 @@
       "excluded_missing": 0,
       "converted": 159,
       "loads": 149,
-      "list_building": 107,
+      "list_building": 127,
       "not_converted": 0,
       "written_here": 16
     },
@@ -360,7 +360,7 @@
       "excluded_missing": 0,
       "converted": 143,
       "loads": 133,
-      "list_building": 93,
+      "list_building": 113,
       "not_converted": 0,
       "written_here": 0
     },
@@ -376,7 +376,7 @@
       "excluded_missing": 0,
       "converted": 90,
       "loads": 80,
-      "list_building": 47,
+      "list_building": 66,
       "not_converted": 0,
       "written_here": 29
     },
@@ -392,7 +392,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 95,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -408,7 +408,7 @@
       "excluded_missing": 0,
       "converted": 66,
       "loads": 58,
-      "list_building": 35,
+      "list_building": 53,
       "not_converted": 0,
       "written_here": 0
     },
@@ -424,7 +424,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 95,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -440,7 +440,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 95,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -456,7 +456,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 95,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -472,7 +472,7 @@
       "excluded_missing": 0,
       "converted": 143,
       "loads": 133,
-      "list_building": 93,
+      "list_building": 113,
       "not_converted": 0,
       "written_here": 82
     },
@@ -488,7 +488,7 @@
       "excluded_missing": 0,
       "converted": 164,
       "loads": 154,
-      "list_building": 109,
+      "list_building": 131,
       "not_converted": 0,
       "written_here": 21
     },
@@ -504,7 +504,7 @@
       "excluded_missing": 0,
       "converted": 151,
       "loads": 141,
-      "list_building": 100,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 8
     },
@@ -520,7 +520,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 95,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -536,7 +536,7 @@
       "excluded_missing": 0,
       "converted": 28,
       "loads": 23,
-      "list_building": 14,
+      "list_building": 15,
       "not_converted": 0,
       "written_here": 25
     },
@@ -552,7 +552,7 @@
       "excluded_missing": 0,
       "converted": 58,
       "loads": 51,
-      "list_building": 29,
+      "list_building": 32,
       "not_converted": 0,
       "written_here": 55
     },
@@ -568,7 +568,7 @@
       "excluded_missing": 0,
       "converted": 61,
       "loads": 51,
-      "list_building": 44,
+      "list_building": 46,
       "not_converted": 0,
       "written_here": 58
     },
@@ -632,7 +632,7 @@
       "excluded_missing": 0,
       "converted": 62,
       "loads": 57,
-      "list_building": 48,
+      "list_building": 50,
       "not_converted": 0,
       "written_here": 59
     },
@@ -648,7 +648,7 @@
       "excluded_missing": 0,
       "converted": 20,
       "loads": 18,
-      "list_building": 17,
+      "list_building": 18,
       "not_converted": 0,
       "written_here": 20
     },
@@ -680,7 +680,7 @@
       "excluded_missing": 0,
       "converted": 22,
       "loads": 20,
-      "list_building": 17,
+      "list_building": 20,
       "not_converted": 0,
       "written_here": 22
     },
@@ -924,11 +924,10 @@
       },
       "notes": [
         "note: 'Corsair Voidreavers' ability 'Fights First' is hidden for this datasheet (D-105) and left out",
-        "warning: D-079: Corsair Voidreavers/Voidreaver with special weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 Special weapon per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '6233-f7e5-3337-389f', 'field': 'selections', 'includeChildSelections': True, 's",
         "warning: D-079: Corsair Voidreavers/Voidreaver with Heavy weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Can only be taken if there are 10 models in the squad', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, '",
         "warning: D-079: 'Corsair Voidreavers': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Corsair Voidreavers/Voidreaver with special weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 Special weapon per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '6233-f7e5-3337-389f', 'field': 'selections', 'includeChildSelections': True, 's"
+      "list_building_reason": "Corsair Voidreavers/Voidreaver with Heavy weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Can only be taken if there are 10 models in the squad', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, '"
     },
     {
       "path": "data/units/aeldari_aeldari_library/corsair_voidscarred.json",
@@ -1071,14 +1070,12 @@
       "id": "5768-1f87-3a16-d901",
       "catalogue": "Aeldari - Aeldari Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Death Jester: constraint {'id': '9dfb-fc9f-c911-9678', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 1}",
-        "warning: D-079: 'Death Jester': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Death Jester: constraint {'id': '9dfb-fc9f-c911-9678', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 1}"
+        "note: D-079: Death Jester: copy limits [1, 3]: the least binds (D-200)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/dire_avengers.json",
@@ -2088,14 +2085,12 @@
       "id": "dada-b81b-37bd-1f3b",
       "catalogue": "Aeldari - Aeldari Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Troupe Master: constraint {'id': '758c-6fd4-8f13-4a75', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 1}",
-        "warning: D-079: 'Troupe Master': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Troupe Master: constraint {'id': '758c-6fd4-8f13-4a75', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 1}"
+        "note: D-079: Troupe Master: copy limits [1, 3]: the least binds (D-200)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/venom.json",
@@ -2583,14 +2578,10 @@
       "id": "2de0-5897-f724-a592",
       "catalogue": "Chaos - Chaos Daemons Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Beasts of Nurgle: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 150, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]}",
-        "warning: D-079: 'Beasts of Nurgle': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Beasts of Nurgle: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 150, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]}"
+      "notes": []
     },
     {
       "path": "data/units/chaos_chaos_daemons_library/belakor.json",
@@ -3006,14 +2997,10 @@
       "id": "e8d-bf22-b29-d20e",
       "catalogue": "Chaos - Chaos Daemons Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Hellflayers/Hellflayer: a hidden model type, or one with its own points",
-        "warning: D-079: 'Hellflayers': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Hellflayers/Hellflayer: a hidden model type, or one with its own points"
+      "notes": []
     },
     {
       "path": "data/units/chaos_chaos_daemons_library/horticulous_slimux.json",
@@ -3779,7 +3766,7 @@
       "id": "ae7c-3679-a88-6895",
       "catalogue": "Chaos - Chaos Knights Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true,
         "refused_profiles": [
           {
@@ -3793,11 +3780,8 @@
         "note: 'War Dog Moirax': InSv '5+*' is conditional; written as its unconditional part (D-138)",
         "note: D-079: War Dog Moirax: a copy limit times 2 with a detachment, left to its muster rule (D-172)",
         "note: D-079: 'War Dog Moirax/War Dog Moirax/Houndpack Lance Character': a detachment's upgrade, left to its muster rule (D-172)",
-        "warning: D-079: 'War Dog Moirax/War Dog Moirax': the slot defaults differ from default_weapons",
-        "warning: D-079: War Dog Moirax: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditionGroups': [{'type': 'and', 'localConditionGroups': [{'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'repeats': 1, 'scope': 'parent', 'type': 'atLea",
-        "warning: D-079: 'War Dog Moirax': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "War Dog Moirax: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditionGroups': [{'type': 'and', 'localConditionGroups': [{'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'repeats': 1, 'scope': 'parent', 'type': 'atLea"
+        "warning: D-079: 'War Dog Moirax/War Dog Moirax': the slot defaults differ from default_weapons"
+      ]
     },
     {
       "path": "data/units/chaos_chaos_knights_library/war_dog_stalker.json",
@@ -4287,18 +4271,13 @@
         "flags": [
           "surge move"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Khorne Berzerkers/Icon of Khorne': an optional unit-level upgrade, not offered (D-179)",
-        "note: D-079: 'Khorne Berzerkers/Khorne Berzerker': its maximum less the Berzerker w/ chainblade and plasma pistol, Berzerker w/ eviscerator and bolt pistol, Berzerker w/ eviscerator and plasma pistol is the composition's (D-179)",
-        "warning: D-079: Khorne Berzerkers/Berzerker w/ chainblade and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'sele",
-        "warning: D-079: Khorne Berzerkers/Berzerker w/ eviscerator and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name",
-        "warning: D-079: Khorne Berzerkers/Berzerker w/ eviscerator and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'sel",
-        "warning: D-079: 'Khorne Berzerkers': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Khorne Berzerkers/Berzerker w/ chainblade and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'sele"
+        "note: D-079: 'Khorne Berzerkers/Khorne Berzerker': its maximum less the Berzerker w/ chainblade and plasma pistol, Berzerker w/ eviscerator and bolt pistol, Berzerker w/ eviscerator and plasma pistol is the composition's (D-179)"
+      ]
     },
     {
       "path": "data/units/chaos_chaos_space_marines/khorne_lord_of_skulls.json",
@@ -4468,14 +4447,12 @@
       "id": "9030-f62d-417-fc92",
       "catalogue": "Chaos - Chaos Space Marines",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Plague Marines/Special weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue':",
-        "warning: D-079: 'Plague Marines': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Plague Marines/Special weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue':"
+        "note: D-079: 'Plague Marines/Plague Marine w/ icon of despair': carries 'Icon of Despair', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/chaos_chaos_space_marines/possessed.json",
@@ -4497,15 +4474,12 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "note: D-079: 'Raptors/Raptor': its maximum less the Raptor w/ flamer, Raptor w/ heavy melee weapon, Raptor w/ meltagun, Raptor w/ mutations, Raptor w/ plasma gun, Raptor w/ plasma pistol is the composition's (D-179)",
-        "warning: D-079: Raptors/2 selections per 5 models: modifier {'id': 'ffd-99b8-efea-e359', 'field': 'error', 'type': 'add', 'value': 'Max 2 special weapons per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'fac6-d312-55ad-1d99', 'childId': 'model', 'field': 'selections', 'includ",
-        "warning: D-079: 'Raptors': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Raptors/2 selections per 5 models: modifier {'id': 'ffd-99b8-efea-e359', 'field': 'error', 'type': 'add', 'value': 'Max 2 special weapons per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'fac6-d312-55ad-1d99', 'childId': 'model', 'field': 'selections', 'includ"
+        "note: D-079: 'Raptors/Raptor': its maximum less the Raptor w/ flamer, Raptor w/ heavy melee weapon, Raptor w/ meltagun, Raptor w/ mutations, Raptor w/ plasma gun, Raptor w/ plasma pistol is the composition's (D-179)"
+      ]
     },
     {
       "path": "data/units/chaos_chaos_space_marines/red_corsairs_raiders.json",
@@ -4519,8 +4493,6 @@
       "notes": [
         "note: D-079: 'Red Corsairs Raiders/Red Corsairs Raider': its maximum less the Red Corsairs Raider w/ meltagun, Red Corsairs Raider w/ power fist, Red Corsairs Raider w/ power fist and meltagun is the composition's (D-179)",
         "warning: D-079: Red Corsairs Raiders/Raiders with alternate weapons: modifier {'field': '8c32-b9dd-2e65-9c4d', 'type': 'decrement', 'value': 1, 'repeats': [{'childId': '01d4-d8ad-0b62-34e2', 'field': 'selections', 'repeats': 1, 'roundUp': False, 'scope': '2078-97ce-8793-3382', 'shared': True, 'value",
-        "warning: D-079: Red Corsairs Raiders/Raiders with alternate weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 power fist per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'scope': '2078-97ce-8793-3382', 'shared': True, 'ty",
-        "warning: D-079: Red Corsairs Raiders/Raiders with alternate weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 meltagun per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'scope': '2078-97ce-8793-3382', 'shared': True, 'type",
         "warning: D-079: 'Red Corsairs Raiders': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Red Corsairs Raiders/Raiders with alternate weapons: modifier {'field': '8c32-b9dd-2e65-9c4d', 'type': 'decrement', 'value': 1, 'repeats': [{'childId': '01d4-d8ad-0b62-34e2', 'field': 'selections', 'repeats': 1, 'roundUp': False, 'scope': '2078-97ce-8793-3382', 'shared': True, 'value"
@@ -4760,14 +4732,10 @@
       "id": "5f38-3bbb-ce09-485b",
       "catalogue": "Chaos - Death Guard",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Beasts of Nurgle/Beast of Nurgle: a hidden model type, or one with its own points",
-        "warning: D-079: 'Beasts of Nurgle': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Beasts of Nurgle/Beast of Nurgle: a hidden model type, or one with its own points"
+      "notes": []
     },
     {
       "path": "data/units/chaos_death_guard/biologus_putrifier.json",
@@ -5191,13 +5159,12 @@
       "notes": [
         "warning: D-079: 'Plague Marines/Plague Champion': the slots don't cover the weapon options exactly",
         "warning: D-079: 'Plague Marines/Plague Champion': the slot defaults differ from default_weapons",
-        "warning: D-079: Plague Marines/Special weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'ebcb-0273-09c6-c1c3', 'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '8467-",
         "warning: D-079: Plague Marines/Plague Champion/Wargear: 'Plague knives options' in slot 'Wargear'",
         "warning: D-079: Plague Marines/Plague Champion/Wargear: 'Boltgun options' in slot 'Wargear'",
         "warning: D-079: Plague Marines/Plague Champion/Wargear: slot 'Wargear' has no options, or two of one name",
         "warning: D-079: 'Plague Marines': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Plague Marines/Special weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'id': 'ebcb-0273-09c6-c1c3', 'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '8467-"
+      "list_building_reason": "Plague Marines/Plague Champion/Wargear: 'Plague knives options' in slot 'Wargear'"
     },
     {
       "path": "data/units/chaos_death_guard/plague_sorcerer_crucible.json",
@@ -6789,20 +6756,14 @@
         "flags": [
           "surge move"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: 'Khorne Berzerkers' ability 'Deep Strike' is hidden for this datasheet (D-105) and left out",
         "note: D-079: 'Khorne Berzerkers/Icon of Khorne': an optional unit-level upgrade, not offered (D-179)",
-        "note: D-079: 'Khorne Berzerkers/Khorne Berzerker': its maximum less the Khorne Berzerker w/ chainblade and plasma pistol, Khorne Berzerker w/ eviscerator and bolt pistol, Khorne Berzerker w/ eviscerator and plasma pistol is the composition's (D-179)",
-        "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ eviscerator and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name",
-        "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ eviscerator and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field",
-        "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ chainblade and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name",
-        "warning: D-079: Khorne Berzerkers/Khorne Berzerker w/ chainblade and plasma pistol/Plasma pistol: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 plasma pistol per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field'",
-        "warning: D-079: 'Khorne Berzerkers': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Khorne Berzerkers/Khorne Berzerker w/ eviscerator and plasma pistol/Plasma pistol: 'Plasma pistol' comes from several BSData entries; it can't be counted by name"
+        "note: D-079: 'Khorne Berzerkers/Khorne Berzerker': its maximum less the Khorne Berzerker w/ chainblade and plasma pistol, Khorne Berzerker w/ eviscerator and bolt pistol, Khorne Berzerker w/ eviscerator and plasma pistol is the composition's (D-179)"
+      ]
     },
     {
       "path": "data/units/chaos_world_eaters/khorne_lord_of_skulls.json",
@@ -7007,7 +6968,6 @@
       "notes": [
         "note: D-079: 'Atalan Jackals/Atalan Wolfquad': its maximum raised by 1 under conditions; read without it (D-172)",
         "note: D-079: Atalan Jackals: size bracket {'min_models': 10, 'points': 150} is above the composition's 9 models; left out (D-170)",
-        "warning: D-079: Atalan Jackals: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 160, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': ",
         "warning: D-079: Atalan Jackals: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName': ",
         "warning: D-079: Atalan Jackals/Atalan Jackal w/ Grenade launcher/Grenade launcher: modifier {'field': 'e425-482c-6e1b-e62a', 'type': 'set', 'value': 2, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-4f85', 'shared': T",
         "warning: D-079: Atalan Jackals/Atalan Jackal w/ Atalan power weapon/Atalan power weapon: modifier {'field': '54dc-43f2-3586-9997', 'type': 'set', 'value': 4, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-4f85', 'shar",
@@ -7015,7 +6975,7 @@
         "warning: D-079: Atalan Jackals/Atalan Jackal w/ Grenade launcher & power weapon/Atalan power weapon: modifier {'field': 'fe5d-413b-7f3b-e24f', 'type': 'set', 'value': 4, 'conditions': [{'childId': '5742-90b0-3164-cb74', 'field': 'selections', 'includeChildSelections': True, 'scope': '3a81-2b84-bf4c-",
         "warning: D-079: 'Atalan Jackals': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Atalan Jackals: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 160, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': "
+      "list_building_reason": "Atalan Jackals: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName': "
     },
     {
       "path": "data/units/genestealer_cults/benefictus.json",
@@ -8753,12 +8713,10 @@
       },
       "notes": [
         "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis autocannon)/Totemic Presence upgrade': a detachment's upgrade, left to its muster rule (D-172)",
+        "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)/Wargear/Twin cognis lascannon': required, 10 points a model: a slot of one option (D-200)",
         "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)/Totemic Presence upgrade': a detachment's upgrade, left to its muster rule (D-172)",
-        "warning: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)': the slot defaults differ from default_weapons",
         "warning: D-079: Ironstrider Ballistarii: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 80, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]}",
         "warning: D-079: Ironstrider Ballistarii: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 90, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 3}]}",
-        "warning: D-079: Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)/Wargear/Twin cognis lascannon: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Ironstrider Ballistarii': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Ironstrider Ballistarii: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 80, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]}"
@@ -9167,15 +9125,13 @@
       "id": "1cfe-be05-5603-133",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: Callidus Assassin: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Callidus Assassin/Callidus Assassin/Decoy Targets: a hidden entry or group",
-        "warning: D-079: 'Callidus Assassin': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Callidus Assassin/Callidus Assassin/Decoy Targets: a hidden entry or group"
+        "note: D-079: 'Callidus Assassin/Callidus Assassin/Decoy Targets': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/corvus_blackstar.json",
@@ -9203,7 +9159,7 @@
       "id": "5e5e-d6b2-6a1c-aa69",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true,
         "refused_profiles": [
           {
@@ -9215,10 +9171,8 @@
       },
       "notes": [
         "note: D-079: Culexus Assassin: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Culexus Assassin/Culexus Assassin/Esoteric Explosives: a hidden entry or group",
-        "warning: D-079: 'Culexus Assassin': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Culexus Assassin/Culexus Assassin/Esoteric Explosives: a hidden entry or group"
+        "note: D-079: 'Culexus Assassin/Culexus Assassin/Esoteric Explosives': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/deathwatch_agent_crucible.json",
@@ -9280,14 +9234,13 @@
       "id": "0744-61ce-619d-ffe1",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Deathwatch Kill Team/Storm Shield models: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'scope': '0744-61ce-619d-ffe1', 'shared': True, 'type': 'lessThan'",
-        "warning: D-079: 'Deathwatch Kill Team': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Deathwatch Kill Team/Storm Shield models: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'scope': '0744-61ce-619d-ffe1', 'shared': True, 'type': 'lessThan'"
+        "note: D-079: 'Deathwatch Kill Team/Veteran w/ Storm shield and boltgun': carries 'Storm Shield', no weapon; not listed (D-179)",
+        "note: D-079: 'Deathwatch Kill Team/Veteran w/ Storm shield and power weapon': carries 'Storm Shield', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/enthroned_agent_crucible.json",
@@ -9350,16 +9303,13 @@
       "id": "f201-1f4a-b907-d9d1",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: Eversor Assassin: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Eversor Assassin: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: Eversor Assassin/Eversor Assassin/Intra-neural Biotech: a hidden entry or group",
-        "warning: D-079: 'Eversor Assassin': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Eversor Assassin: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "note: D-079: 'Eversor Assassin/Eversor Assassin/Intra-neural Biotech': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/exaction_squad.json",
@@ -9367,14 +9317,14 @@
       "id": "ec63-524d-55a-3065",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Exaction Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'decrement', 'value': 5, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: 'Exaction Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Exaction Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'decrement', 'value': 5, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "note: D-079: 'Exaction Squad/Proctor-Exactant': option 'Nuncio-aquila' gives non-weapon wargear (Nuncio-aquila) and the weapons of another option; not offered (D-179)",
+        "note: D-079: 'Exaction Squad/Exaction Vigilant w/ medi-kit': carries 'Arbites medi-kit', no weapon; not listed (D-179)",
+        "note: D-079: 'Exaction Squad/Exaction Vigilant w/ soulguilt scanner': carries 'Soulguilt scanner', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/grey_knights_terminator_squad.json",
@@ -9382,15 +9332,14 @@
       "id": "15c0-9294-7eb8-f3a7",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Grey Knights Terminator Squad/Terminator': its maximum less the Terminator w/ Ancient's Banner, Terminator w/ heavy weapon, Terminator w/ narthecium is the composition's (D-179)",
-        "warning: D-079: Grey Knights Terminator Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', '",
-        "warning: D-079: 'Grey Knights Terminator Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Grey Knights Terminator Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', '"
+        "note: D-079: 'Grey Knights Terminator Squad/Terminator w/ narthecium': carries 'Narthecium', no weapon; not listed (D-179)",
+        "note: D-079: 'Grey Knights Terminator Squad/Terminator w/ Ancient's Banner': carries 'Ancient's Banner', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/imperial_navy_breachers.json",
@@ -9431,16 +9380,14 @@
       "id": "3e57-b15c-5580-1de1",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "warning: weapon 'Force weapon': profile 'Force weapon': 'append' modifier of D not applied (its conditions depend on more than the datasheet as fetched)",
-        "warning: D-079: Inquisitor: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: Inquisitor/Inquisitor/Wargear/Melee weapon/Force weapon: modifier {'field': '576-85dd-a7a5-bef1', 'type': 'set', 'value': 1, 'conditions': [{'id': 'dd67-fc60-38d4-1e59', 'childId': 'f6fb-daea-6116-f221', 'field': 'selections', 'includeChildSelections': True, 'scope': '3e57-b15c-5580-",
-        "warning: D-079: 'Inquisitor': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Inquisitor: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "note: D-079: 'Inquisitor/Force weapon': its maximum 0 raised under conditions; not offered (D-200)",
+        "warning: D-079: 'Inquisitor/Inquisitor': the slots don't cover the weapon options exactly"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/inquisitor_coteaz.json",
@@ -9448,15 +9395,13 @@
       "id": "264a-fc24-3a98-31dc",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: Inquisitor Coteaz: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Inquisitor Coteaz: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 20, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: 'Inquisitor Coteaz': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Inquisitor Coteaz: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 20, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "note: D-079: 'Inquisitor Coteaz/Inquisitor Coteaz': carries 'Glovodan Psyber-eagle', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/inquisitor_draxus.json",
@@ -9464,15 +9409,12 @@
       "id": "f3a6-de9-584e-c394",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "note: D-079: Inquisitor Draxus: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Inquisitor Draxus: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 35, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: 'Inquisitor Draxus': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Inquisitor Draxus: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 35, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "note: D-079: Inquisitor Draxus: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json",
@@ -9615,14 +9557,10 @@
       "id": "55cf-8d86-affd-bc9b",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Navigator: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: 'Navigator': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Navigator: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+      "notes": []
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/rogue_trader_entourage.json",
@@ -9630,14 +9568,12 @@
       "id": "9360-d8b2-cd92-9e7f",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Rogue Trader Entourage: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 30, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value':",
-        "warning: D-079: 'Rogue Trader Entourage': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Rogue Trader Entourage: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 30, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value':"
+        "note: D-079: 'Rogue Trader Entourage/Rejuvenant Adept': carries 'Healing Serum', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/sanctifiers.json",
@@ -9673,9 +9609,7 @@
         "warning: 'Immolator': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
         "warning: 'Sisters of Battle Immolator' model type 'Sisters of Battle Immolator' has a missing max, base or profile; the engine's loader will refuse this file",
         "note: D-079: 'Sisters of Battle Immolator/Sisters of Battle Immolator/Wargear/Turret weapon': slot 'Turret weapon': its default 3661-576a-2df7-506e is no entry; the first entry (D-179)",
-        "warning: D-079: 'Sisters of Battle Immolator/Sisters of Battle Immolator': the slot defaults differ from default_weapons",
-        "warning: D-079: Sisters of Battle Immolator: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'va",
-        "warning: D-079: 'Sisters of Battle Immolator': no list_building written (unrecognised data above)"
+        "warning: D-079: 'Sisters of Battle Immolator/Sisters of Battle Immolator': the slot defaults differ from default_weapons"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -9686,14 +9620,10 @@
       "id": "73fc-a193-7da1-d9c4",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Sisters of Battle Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value'",
-        "warning: D-079: 'Sisters of Battle Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Sisters of Battle Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value'"
+      "notes": []
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/subductor_squad.json",
@@ -9701,14 +9631,12 @@
       "id": "6db9-cede-3810-f1f0",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Subductor Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: 'Subductor Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Subductor Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "note: D-079: 'Subductor Squad/Proctor Subductor': option 'Nuncio-aquila' gives non-weapon wargear (Nuncio-aquila) and the weapons of another option; not offered (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/vigilant_squad.json",
@@ -9729,17 +9657,14 @@
       "id": "efa3-2cf5-dcfb-b976",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "warning: weapon 'Exitus rifle': profile 'Exitus rifle': 'set' modifier of Keywords not applied (its conditions depend on more than the datasheet as fetched)",
         "note: D-079: Vindicare Assassin: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Vindicare Assassin: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]",
-        "warning: D-079: Vindicare Assassin/Vindicare Assassin/Micromelta Rounds: a hidden entry or group",
-        "warning: D-079: 'Vindicare Assassin': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Vindicare Assassin: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 15, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]"
+        "note: D-079: 'Vindicare Assassin/Vindicare Assassin/Micromelta Rounds': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/voidsmen_at_arms.json",
@@ -9747,15 +9672,12 @@
       "id": "3953-4e12-fe7b-97e9",
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: 'Voidsmen-at-Arms' ability 'Navy Bodyguards': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'scope': 'primary-catalogue', 'shared': T",
-        "warning: D-079: Voidsmen-at-Arms: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 20, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}",
-        "warning: D-079: 'Voidsmen-at-Arms': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Voidsmen-at-Arms: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 20, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'includeChildSelections': False, 'scope': 'primary-catalogue', 'shared': True, 'type': 'notInstanceOf', 'value': 1}]}"
+        "warning: 'Voidsmen-at-Arms' ability 'Navy Bodyguards': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': 'b00-cd86-4b4c-97ba', 'field': 'selections', 'scope': 'primary-catalogue', 'shared': T"
+      ]
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/watch_captain_artemis.json",
@@ -10298,16 +10220,12 @@
       "id": "64a9-4cb2-400e-efd1",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: 'Field Ordnance Battery/Ordnance Team w/ Bombast field gun': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Field Ordnance Battery/Ordnance Team w/ Bombast field gun': the slot defaults differ from default_weapons",
-        "warning: D-079: Field Ordnance Battery/Ordnance Team w/ Bombast field gun/Bombast field gun: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Field Ordnance Battery': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Field Ordnance Battery/Ordnance Team w/ Bombast field gun/Bombast field gun: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Field Ordnance Battery/Ordnance Team w/ Bombast field gun/Bombast field gun': required, 10 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/front_line_commander_crucible.json",
@@ -10495,16 +10413,12 @@
       "id": "1669-d311-eff9-243b",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: 'Krieg Heavy Weapons Squad/Heavy Weapons Gunners w/ Krieg heavy flamer': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Krieg Heavy Weapons Squad/Heavy Weapons Gunners w/ Krieg heavy flamer': the slot defaults differ from default_weapons",
-        "warning: D-079: Krieg Heavy Weapons Squad/Heavy Weapons Gunners w/ Krieg heavy flamer/Krieg heavy flamer: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Krieg Heavy Weapons Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Krieg Heavy Weapons Squad/Heavy Weapons Gunners w/ Krieg heavy flamer/Krieg heavy flamer: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Krieg Heavy Weapons Squad/Heavy Weapons Gunners w/ Krieg heavy flamer/Krieg heavy flamer': required, 5 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_battle_tank.json",
@@ -11131,14 +11045,10 @@
         "flags": [
           "surge move"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Crusader Squad/Max 2 per 10 models: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 per 10 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'e74e-4232-b921-33b4', 'childName': 'Max 2 per 10 models', 'field': 'selections', 'includeChildSelections': Tr",
-        "warning: D-079: 'Crusader Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Crusader Squad/Max 2 per 10 models: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 per 10 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'e74e-4232-b921-33b4', 'childName': 'Max 2 per 10 models', 'field': 'selections', 'includeChildSelections': Tr"
+      "notes": []
     },
     {
       "path": "data/units/imperium_black_templars/emperors_champion.json",
@@ -11294,13 +11204,11 @@
         "loads": true
       },
       "notes": [
-        "warning: D-079: Sword Brethren Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 250, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True, 'type': 'atLeast",
         "warning: D-079: Sword Brethren Squad/Sword Brother: modifier {'field': 'c707-6035-e75a-14b8', 'type': 'set', 'value': 3, 'conditions': [{'id': '9321-cb30-c04-17c4', 'childId': '3378-f713-ff02-3d7c', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True",
         "warning: D-079: Sword Brethren Squad/Sword Brother/Pistol Option/Hand flamer: modifier {'field': 'error', 'type': 'add', 'value': 'Max 2 {this} per 4 models', 'conditions': [{'childId': '9dc6-6ad8-818e-db2e', 'childName': 'Hand flamer', 'field': 'selections', 'includeChildSelections': True, 'scope':",
-        "warning: D-079: Sword Brethren Squad: an 'equalTo 5' size bracket with no bracket from 6 models",
         "warning: D-079: 'Sword Brethren Squad': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Sword Brethren Squad: modifier {'field': '51b2-306e-1021-d207', 'type': 'set', 'value': 250, 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True, 'type': 'atLeast"
+      "list_building_reason": "Sword Brethren Squad/Sword Brother: modifier {'field': 'c707-6035-e75a-14b8', 'type': 'set', 'value': 3, 'conditions': [{'id': '9321-cb30-c04-17c4', 'childId': '3378-f713-ff02-3d7c', 'field': 'selections', 'includeChildSelections': True, 'scope': '206c-6b4d-4aaa-7e79', 'shared': True"
     },
     {
       "path": "data/units/imperium_blood_angels/astorath.json",
@@ -12099,18 +12007,14 @@
       "id": "e8ad-bd40-5952-6859",
       "catalogue": "Imperium - Grey Knights",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Purgation Squad/Purgator': its maximum less the Purgator w/ incinerator, Purgator w/ psilencer, Purgator w/ psycannon is the composition's (D-179)",
         "note: D-079: 'Purgation Squad/Purgator': its minimum 4 read as 0, the Purgator w/ incinerator, Purgator w/ psilencer, Purgator w/ psycannon taking its places (D-179)",
-        "warning: D-079: 'Purgation Squad/Purgator w/ psycannon': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Purgation Squad/Purgator w/ psycannon': the slot defaults differ from default_weapons",
-        "warning: D-079: Purgation Squad/Purgator w/ psycannon/Psycannon: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Purgation Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Purgation Squad/Purgator w/ psycannon/Psycannon: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Purgation Squad/Purgator w/ psycannon/Psycannon': required, 5 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_grey_knights/purifier_squad.json",
@@ -12356,15 +12260,13 @@
       "id": "7314-3c4a-36ab-a594",
       "catalogue": "Imperium - Imperial Knights - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: 'Armiger Helverin': InSv '5+*' is conditional; written as its unconditional part (D-138)",
-        "warning: D-079: Armiger Helverin: constraint {'id': '343f-6550-4c70-e1f8', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: 'Armiger Helverin': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Armiger Helverin: constraint {'id': '343f-6550-4c70-e1f8', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}"
+        "note: D-079: Armiger Helverin: copy limits [6, 3]: the least binds (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_imperial_knights_library/armiger_moirax.json",
@@ -12372,7 +12274,7 @@
       "id": "e3dd-7e90-140a-b3ab",
       "catalogue": "Imperium - Imperial Knights - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true,
         "refused_profiles": [
           {
@@ -12384,10 +12286,8 @@
       },
       "notes": [
         "note: 'Armiger Moirax': InSv '5+*' is conditional; written as its unconditional part (D-138)",
-        "warning: D-079: Armiger Moirax: constraint {'id': 'b709-d5c0-252e-e42a', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: 'Armiger Moirax': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Armiger Moirax: constraint {'id': 'b709-d5c0-252e-e42a', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}"
+        "note: D-079: Armiger Moirax: copy limits [6, 3]: the least binds (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_imperial_knights_library/armiger_warglaive.json",
@@ -12395,15 +12295,13 @@
       "id": "5bbd-c5d3-58d7-e391",
       "catalogue": "Imperium - Imperial Knights - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: 'Armiger Warglaive': InSv '5+*' is conditional; written as its unconditional part (D-138)",
-        "warning: D-079: Armiger Warglaive: constraint {'id': 'c063-d9a3-57a3-01f9', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}",
-        "warning: D-079: 'Armiger Warglaive': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Armiger Warglaive: constraint {'id': 'c063-d9a3-57a3-01f9', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'scope': 'force', 'shared': True, 'type': 'max', 'value': 3}"
+        "note: D-079: Armiger Warglaive: copy limits [6, 3]: the least binds (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_imperial_knights_library/canis_rex.json",
@@ -13461,11 +13359,7 @@
       },
       "notes": [
         "warning: 'Invader ATV': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Invader ATVs' model type 'Invader ATV' has a missing max, base or profile; the engine's loader will refuse this file",
-        "warning: D-079: Invader ATVs: no pts cost",
-        "warning: D-079: Invader ATVs: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 10, 'conditionGroups': [{'type': 'and', 'localConditionGroups': [{'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'repeats': 1, 'scope': 'parent', 'type': 'atLeast",
-        "warning: D-079: Invader ATVs/Invader ATV: a hidden model type, or one with its own points",
-        "warning: D-079: 'Invader ATVs': no list_building written (unrecognised data above)"
+        "warning: 'Invader ATVs' model type 'Invader ATV' has a missing max, base or profile; the engine's loader will refuse this file"
       ],
       "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
       "sizeless": "unsourced"
@@ -13787,16 +13681,14 @@
       "id": "1117-cda-7f74-196b",
       "catalogue": "Imperium - Space Marines",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
+        "note: D-079: 'Scout Squad/Scouts w/ Boltgun': its minimum set to 0 (D-200)",
         "note: D-079: 'Scout Squad/Scout w/ Heavy Weapon': its maximum raised to 2 under conditions; read without it (D-179)",
-        "note: D-079: 'Scout Squad/Scout w/ Sniper Rifle': its maximum raised to 2 under conditions; read without it (D-179)",
-        "warning: D-079: Scout Squad/Scouts w/ Boltgun: modifier {'field': '8d74-363-99cc-e6ce', 'type': 'set', 'value': 0}",
-        "warning: D-079: 'Scout Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Scout Squad/Scouts w/ Boltgun: modifier {'field': '8d74-363-99cc-e6ce', 'type': 'set', 'value': 0}"
+        "note: D-079: 'Scout Squad/Scout w/ Sniper Rifle': its maximum raised to 2 under conditions; read without it (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_space_marines/spectrus_kill_team.json",
@@ -13907,14 +13799,12 @@
       "id": "ae9a-10e3-8091-20",
       "catalogue": "Imperium - Space Marines",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Terminator Assault Squad/Assault Terminator w/ Thunder Hammer & Storm Shield/Storm Shield: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Terminator Assault Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Terminator Assault Squad/Assault Terminator w/ Thunder Hammer & Storm Shield/Storm Shield: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Terminator Assault Squad/Assault Terminator w/ Thunder Hammer & Storm Shield/Storm Shield': required, 5 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_space_marines/terminator_squad.json",
@@ -14188,14 +14078,12 @@
       "id": "7a50-3722-8195-5877",
       "catalogue": "Imperium - Space Wolves",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Thunderwolf Cavalry/Thunderwolf w/ boltgun and storm shield/Storm shield: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Thunderwolf Cavalry': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Thunderwolf Cavalry/Thunderwolf w/ boltgun and storm shield/Storm shield: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Thunderwolf Cavalry/Thunderwolf w/ boltgun and storm shield/Storm shield': required, 5 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/imperium_space_wolves/ulrik_the_slayer.json",
@@ -14216,20 +14104,15 @@
       "id": "c125-1106-f06d-9682",
       "catalogue": "Imperium - Space Wolves",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: Venerable Dreadnought: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: Venerable Dreadnought/Venerable Dreadnought/Wargear/Replace assault cannon: modifier {'id': 'c59-c014-132-5b35', 'field': 'a60a-2185-a39e-ecdd', 'type': 'set', 'value': 0}",
-        "warning: D-079: Venerable Dreadnought/Venerable Dreadnought/Wargear/Replace assault cannon: modifier {'field': '83b1-bc1d-ebaf-23da', 'type': 'set', 'value': 0}",
-        "warning: D-079: Venerable Dreadnought/Venerable Dreadnought/Wargear/Replace assault cannon: modifier {'field': 'hidden', 'type': 'set', 'value': True}",
-        "warning: D-079: Venerable Dreadnought/Venerable Dreadnought/Wargear/Dreadnought Combat Weapon: modifier {'id': 'd1bd-60f5-b841-6d5f', 'field': '9130-a495-2876-0f8a', 'type': 'set', 'value': 0}",
-        "warning: D-079: Venerable Dreadnought/Venerable Dreadnought/Wargear/Dreadnought Combat Weapon: modifier {'field': '5d1f-9a0f-5f4d-fc6a', 'type': 'set', 'value': 0}",
-        "warning: D-079: Venerable Dreadnought/Venerable Dreadnought/Wargear/Dreadnought Combat Weapon: modifier {'field': 'hidden', 'type': 'set', 'value': True}",
-        "warning: D-079: 'Venerable Dreadnought': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Venerable Dreadnought/Venerable Dreadnought/Wargear/Replace assault cannon: modifier {'id': 'c59-c014-132-5b35', 'field': 'a60a-2185-a39e-ecdd', 'type': 'set', 'value': 0}"
+        "note: D-079: 'Venerable Dreadnought/Replace assault cannon': 'Fenrisian great axe and blizzard shield' not offered (an exclusion read strictly, D-200)",
+        "note: D-079: 'Venerable Dreadnought/Dreadnought Combat Weapon': 'Fenrisian great axe and blizzard shield' not offered (an exclusion read strictly, D-200)",
+        "warning: D-079: 'Venerable Dreadnought/Venerable Dreadnought': the slots don't cover the weapon options exactly"
+      ]
     },
     {
       "path": "data/units/imperium_space_wolves/wolf_guard_battle_leader.json",
@@ -14439,10 +14322,10 @@
       },
       "notes": [
         "note: D-079: 'Victrix Honour Guard/Victrix Honour Guard': its maximum less the Chapter Ancient, Chapter Champion is the composition's (D-179)",
+        "note: D-079: 'Victrix Honour Guard/Chapter Ancient/Banner of Macragge': required, 15 points a model: a slot of one option (D-200)",
         "warning: D-079: Victrix Honour Guard/Victrix Honour Guard: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 20, 'conditionGroups': [{'type': 'and', 'localConditionGroups': [{'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'repeats': 1, 'scope",
         "warning: D-079: Victrix Honour Guard/Chapter Champion: constraint {'id': '28f1-1db5-1087-2786', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Victrix Honour Guard/Chapter Ancient: constraint {'id': 'e90f-0c60-344e-48a6', 'field': 'selections', 'includeChildSelections': True, 'scope': 'roster', 'shared': True, 'type': 'max', 'value': 1}",
-        "warning: D-079: Victrix Honour Guard/Chapter Ancient/Banner of Macragge: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: 'Victrix Honour Guard': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Victrix Honour Guard/Victrix Honour Guard: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 20, 'conditionGroups': [{'type': 'and', 'localConditionGroups': [{'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'repeats': 1, 'scope"
@@ -14686,14 +14569,14 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Hernkyn Pioneers/Heavy weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 heavy weapon per 3 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '087f-002e-3cc1-7623', 'field': 'selections', 'scope': '9086-5272-398b-bbce', 'shared': True, 'type': ",
-        "warning: D-079: 'Hernkyn Pioneers': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Hernkyn Pioneers/Heavy weapons: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 heavy weapon per 3 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '087f-002e-3cc1-7623', 'field': 'selections', 'scope': '9086-5272-398b-bbce', 'shared': True, 'type': "
+        "note: D-079: 'Hernkyn Pioneers/Hernkyn Pioneer w/ comms array': carries 'Comms array', no weapon; not listed (D-179)",
+        "note: D-079: 'Hernkyn Pioneers/Hernkyn Pioneer w/ pan-spectral scanner': carries 'Pan-spectral scanner', no weapon; not listed (D-179)",
+        "note: D-079: 'Hernkyn Pioneers/Hernkyn Pioneer w/ searchlight': carries 'Rollbar searchlight', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/leagues_of_votann/hernkyn_yaegirs.json",
@@ -15671,15 +15554,13 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: C'tan Shard of the Deceiver: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: C'tan Shard of the Deceiver/C'tan Shard of the Deceiver/Singularity Matrix: a hidden entry or group",
-        "warning: D-079: 'C'tan Shard of the Deceiver': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "C'tan Shard of the Deceiver/C'tan Shard of the Deceiver/Singularity Matrix: a hidden entry or group"
+        "note: D-079: 'C'tan Shard of the Deceiver/C'tan Shard of the Deceiver/Singularity Matrix': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/necrons/ctan_shard_of_the_nightbringer.json",
@@ -15690,15 +15571,13 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: C'tan Shard of the Nightbringer: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: C'tan Shard of the Nightbringer/C'tan Shard of the Nightbringer/Quantum Goad: a hidden entry or group",
-        "warning: D-079: 'C'tan Shard of the Nightbringer': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "C'tan Shard of the Nightbringer/C'tan Shard of the Nightbringer/Quantum Goad: a hidden entry or group"
+        "note: D-079: 'C'tan Shard of the Nightbringer/C'tan Shard of the Nightbringer/Quantum Goad': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/necrons/ctan_shard_of_the_void_dragon.json",
@@ -15709,15 +15588,13 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: C'tan Shard of the Void Dragon: no copy limit in BSData; 25.03's 1 (1 at Incursion) from its keywords (D-138)",
-        "warning: D-079: C'tan Shard of the Void Dragon/C'tan Shard of the Void Dragon/Animus Damper: a hidden entry or group",
-        "warning: D-079: 'C'tan Shard of the Void Dragon': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "C'tan Shard of the Void Dragon/C'tan Shard of the Void Dragon/Animus Damper: a hidden entry or group"
+        "note: D-079: 'C'tan Shard of the Void Dragon/C'tan Shard of the Void Dragon/Animus Damper': hidden unless a detachment is chosen; left to its muster rule (D-200)"
+      ]
     },
     {
       "path": "data/units/necrons/deathmarks.json",
@@ -16420,8 +16297,8 @@
       },
       "notes": [
         "note: D-079: Transcendent C'tan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
+        "note: D-079: 'Transcendent C'tan/Transcendent C'tan/Wargear/Reletavistic Tether': hidden unless a detachment is chosen; left to its muster rule (D-200)",
         "warning: D-079: Transcendent C'tan/Transcendent C'tan/Wargear/Crackling tendrils: 'Tachyon Field Phase Inducer upgrade' inside 'Crackling tendrils'",
-        "warning: D-079: Transcendent C'tan/Transcendent C'tan/Wargear/Reletavistic Tether: a hidden entry or group",
         "warning: D-079: 'Transcendent C'tan': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Transcendent C'tan/Transcendent C'tan/Wargear/Crackling tendrils: 'Tachyon Field Phase Inducer upgrade' inside 'Crackling tendrils'"
@@ -17030,7 +16907,7 @@
       "id": "7067-34f4-5272-e05f",
       "catalogue": "Orks",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
@@ -17040,20 +16917,12 @@
         "note: D-079: 'Meganobz/Meganob w/ Kustom Shoota and Power Klaw': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Meganobz/Meganob w/ Kombi-weapon and Power Klaw': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Meganobz/Meganob w/ Kombi-weapon and Killsaw': a detachment's modifier group, left to its muster rule (D-172)",
-        "warning: D-079: 'Meganobz/Meganob w/ Kombi-weapon and Killsaw': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Meganobz/Meganob w/ Kombi-weapon and Killsaw': the slot defaults differ from default_weapons",
+        "note: D-079: 'Meganobz/Meganob w/ Kombi-weapon and Killsaw/Killsaw': required, 5 points a model: a slot of one option (D-200)",
         "note: D-079: 'Meganobz/Meganob w/ Kustom Shoota and Killsaw': a detachment's modifier group, left to its muster rule (D-172)",
-        "warning: D-079: 'Meganobz/Meganob w/ Kustom Shoota and Killsaw': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Meganobz/Meganob w/ Kustom Shoota and Killsaw': the slot defaults differ from default_weapons",
+        "note: D-079: 'Meganobz/Meganob w/ Kustom Shoota and Killsaw/Killsaw': required, 5 points a model: a slot of one option (D-200)",
         "note: D-079: 'Meganobz/Meganob w/ Twin Killsaw': a detachment's modifier group, left to its muster rule (D-172)",
-        "warning: D-079: 'Meganobz/Meganob w/ Twin Killsaw': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Meganobz/Meganob w/ Twin Killsaw': the slot defaults differ from default_weapons",
-        "warning: D-079: Meganobz/Meganob w/ Kombi-weapon and Killsaw/Killsaw: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: Meganobz/Meganob w/ Kustom Shoota and Killsaw/Killsaw: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: Meganobz/Meganob w/ Twin Killsaw/Twin Killsaw: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Meganobz': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Meganobz/Meganob w/ Kombi-weapon and Killsaw/Killsaw: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Meganobz/Meganob w/ Twin Killsaw/Twin Killsaw': required, 5 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/orks/mek.json",
@@ -17143,16 +17012,14 @@
       "id": "b16a-7132-3f8a-abe5",
       "catalogue": "Orks",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Nobz': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Nobz': a detachment's modifier group, left to its muster rule (D-172)",
-        "warning: D-079: Nobz/Nob w/ Kustom Krumpa and Paired Krumpas/Paired Krumpas: an entry outside a slot that is not a required weapon without points",
-        "warning: D-079: 'Nobz': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Nobz/Nob w/ Kustom Krumpa and Paired Krumpas/Paired Krumpas: an entry outside a slot that is not a required weapon without points"
+        "note: D-079: 'Nobz/Nob w/ Kustom Krumpa and Paired Krumpas/Paired Krumpas': required, 5 points a model: a slot of one option (D-200)"
+      ]
     },
     {
       "path": "data/units/orks/painboss.json",
@@ -18115,12 +17982,10 @@
         "loads": true
       },
       "notes": [
-        "warning: D-079: 'Pathfinder Team/Pathfinders w/ ion rifle': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Pathfinder Team/Pathfinders w/ ion rifle': the slot defaults differ from default_weapons",
+        "note: D-079: 'Pathfinder Team/Pathfinders w/ ion rifle/Ion rifle': required, 5 points a model: a slot of one option (D-200)",
         "warning: D-079: 'Pathfinder Team/Pathfinder Shas'ui': the slots don't cover the weapon options exactly",
         "warning: D-079: Pathfinder Team/Pathfinders w/ pulse carbine: modifier {'field': '850f-6d92-773b-312f', 'type': 'decrement', 'value': 3}",
         "warning: D-079: Pathfinder Team/Pathfinders w/ pulse carbine: modifier {'field': '850f-6d92-773b-312f', 'type': 'decrement', 'value': 1, 'conditions': [{'childId': 'f1ca-59d2-49db-849f', 'field': 'selections', 'includeChildSelections': True, 'scope': 'parent', 'shared': True, 'type': 'greaterThan', ",
-        "warning: D-079: Pathfinder Team/Pathfinders w/ ion rifle/Ion rifle: an entry outside a slot that is not a required weapon without points",
         "warning: D-079: Pathfinder Team/Pathfinder Shas'ui/Wargear/Drones (0-2): a group with min None and max 2",
         "warning: D-079: 'Pathfinder Team': no list_building written (unrecognised data above)"
       ],
@@ -21476,7 +21341,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 735,
+    "agree": 777,
     "differ": [
       {
         "path": "data/units/imperium_space_marines/astraeus.json",

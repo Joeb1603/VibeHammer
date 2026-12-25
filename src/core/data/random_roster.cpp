@@ -236,7 +236,7 @@ std::optional<std::string> undrawable_reason(const Faction& faction, const Datas
             if (!size) return std::nullopt;
             // 25.03 (D-146): the Warlord's unit fits the battle size's points (the Titans: none fits Incursion).
             const std::optional<ArmyUnit> unit = default_unit(ds, path);
-            const int cost = unit ? unit_points(ds, *unit, 0) : battle_size_points(*size) + 1;
+            const int cost = unit ? unit_points(ds, *unit, 0, c.name) : battle_size_points(*size) + 1;
             if (cost <= battle_size_points(*size)) return std::nullopt;
             if (!cheapest || cost < cheapest->second) cheapest = std::make_pair(ds.name, cost);
         }
@@ -391,7 +391,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                     if (std::find(limit.datasheets.begin(), limit.datasheets.end(), us.name) == limit.datasheets.end()) {
                         continue;
                     }
-                    count += limit.per == LimitPer::Points ? unit_points(us, u, e) : 1;
+                    count += limit.per == LimitPer::Points ? unit_points(us, u, e, c.name) : 1;
                 }
                 if (count > *cap) return false;
             }
@@ -402,7 +402,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             if (named[ds.name] >= roster_unit_limit(ds, size)) return false;  // 25.03: units with the same datasheet name
             const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
-            const int cost = unit_points(ds, *unit, copies[file]);
+            const int cost = unit_points(ds, *unit, copies[file], c.name);
             if (points + cost > points_limit || !category_ok(ds, cost)) return false;
             if (inclusion_problem(parts, ds)) return false;  // M173 (D-180, AS1)
             for (const MusterPart& p : parts) {

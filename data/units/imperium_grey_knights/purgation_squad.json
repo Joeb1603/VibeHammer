@@ -39,7 +39,7 @@
   "model_types": [
     {
       "name": "Purgator",
-      "min": 4,
+      "min": 0,
       "max": 9,
       "stats": {
         "M": 6,
@@ -272,5 +272,86 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 115
+      },
+      {
+        "min_models": 6,
+        "points": 230
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 3
+    },
+    "wargear": [
+      {
+        "model_type": "Purgator",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Purgator w/ incinerator",
+        "fixed": [
+          "Close combat weapon",
+          "Incinerator"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Purgator w/ psilencer",
+        "fixed": [
+          "Close combat weapon",
+          "Psilencer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Purgator w/ psycannon",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Psycannon",
+            "default": "Psycannon",
+            "options": [
+              {
+                "name": "Psycannon",
+                "weapons": [
+                  "Psycannon"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Justicar",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

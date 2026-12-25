@@ -228,5 +228,66 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 2,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ordnance Team w/ Malleus rocket launcher",
+        "fixed": [
+          "Malleus rocket launcher",
+          "Lasgun",
+          "Laspistol",
+          "Battery close combat weapons"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ordnance Team w/ Bombast field gun",
+        "fixed": [
+          "Lasgun",
+          "Laspistol",
+          "Battery close combat weapons"
+        ],
+        "slots": [
+          {
+            "name": "Bombast field gun",
+            "default": "Bombast field gun",
+            "options": [
+              {
+                "name": "Bombast field gun",
+                "weapons": [
+                  "Bombast field gun"
+                ],
+                "points": 10
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Ordnance Team w/ Heavy lascannon",
+        "fixed": [
+          "Heavy lascannon",
+          "Lasgun",
+          "Laspistol",
+          "Battery close combat weapons"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

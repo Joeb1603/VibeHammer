@@ -335,6 +335,24 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                              " models) and stay within its maximum (" + std::to_string(ds.max_models) + ")");
     }
 
+    if (j.contains("allied_points")) {
+        // M181c (D-200): the points in another catalogue's army, the same brackets
+        const Json& aj = j.at("allied_points");
+        AlliedPoints allied{require_string(aj, "catalogue", where), {}};
+        const Json& ap = require(aj, "points", where);
+        if (allied.catalogue.empty() || !ap.is_array() || ap.size() != lb.points.size()) {
+            list_fail(where, "'allied_points' must name a catalogue and give one bracket per size bracket (D-200)");
+        }
+        for (std::size_t i = 0; i < ap.size(); ++i) {
+            const PointsBracket pb{require_int(ap[i], "min_models", where), require_int(ap[i], "points", where)};
+            if (pb.min_models != lb.points[i].min_models || pb.points < 1 || pb.points > kMaxUnitPoints) {
+                list_fail(where, "'allied_points' brackets must have the size brackets' min_models and points 1.." +
+                                     std::to_string(kMaxUnitPoints) + " (D-200)");
+            }
+            allied.points.push_back(pb);
+        }
+        lb.allied = std::move(allied);
+    }
     if (j.contains("copy_surcharge")) {
         const Json& sc = j.at("copy_surcharge");
         lb.surcharge = CopySurcharge{int_at_least(sc, "earlier_copies", 1, where), int_at_least(sc, "points", 1, where)};

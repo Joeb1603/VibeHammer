@@ -1326,6 +1326,24 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
     "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
     and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
+11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
+    2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
+    - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),
+      D-079, D-138, D-146, D-172, D-179 (the fetch tool's list reader and its passes), D-178 ruling 3 (the ten Chaos
+      Space Marines datasheets), D-195 section 1 (its five rows that wait for data).
+    - Scope: list building for every datasheet of the twelve Space Marines catalogues that loads and has none (the
+      allied Agents of the Imperium and Imperial Knights library datasheets included, the Crucible excepted), and the
+      ten Chaos Space Marines ones of D-178's ruling 3; each BSData form the fetch tool needs read in a third pass that
+      runs only for a datasheet the first two passes can't read, so every datasheet that had list building reads
+      exactly as before, and each form reads a legal subset of the options, never wider (D-179's rule); a footprint for
+      the Drop Pod and the Invader ATVs from a source, or a data absence (never a guess); D-195's five rows written as
+      records once their datasheets load, or each its reason; the coverage reports regenerated.
+    - Acceptance: each form tested on synthetic BSData (`D200_*` in `tools/test_fetch_bsdata.py`); the engine's new
+      list-building field read strictly and costed (`D200_*` in `tests/m181c_datasheets_test.cpp`); `git diff` of
+      `data/units/` shows no list building that existed before changed; the coverage reports regenerated
+      (`D137_Datasheets`, `D139_RosterData`, `D147_ArmyRulesReport`, `D178_Survey`); the identity sets against the
+      pre-M181c binary on `main`; the soak with army rules on; the full `ctest`.
+    - Results: pending.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).

@@ -507,5 +507,128 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 11,
+        "points": 90
+      }
+    ],
+    "allied_points": {
+      "catalogue": "Imperium - Agents of the Imperium",
+      "points": [
+        {
+          "min_models": 11,
+          "points": 85
+        }
+      ]
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Proctor-Exactant",
+        "fixed": [
+          "Close combat weapon",
+          "Arbites combat shotgun",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Cyber-mastiff",
+        "fixed": [
+          "Mechanical bite"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ medi-kit",
+        "fixed": [
+          "Arbites combat shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ excruciator maul",
+        "fixed": [
+          "Excruciator maul",
+          "Arbites combat shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ soulguilt scanner",
+        "fixed": [
+          "Arbites combat shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ shotgun",
+        "fixed": [
+          "Arbites combat shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ grenade launcher",
+        "fixed": [
+          "Arbites grenade launcher",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ executioner shotgun",
+        "fixed": [
+          "Executioner shotgun",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ heavy stubber",
+        "fixed": [
+          "Heavy stubber",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Exaction Vigilant w/ webber",
+        "fixed": [
+          "Webber",
+          "Close combat weapon",
+          "Arbites shotpistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

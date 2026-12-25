@@ -200,5 +200,107 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "War Dog Moirax",
+        "fixed": [
+          "Armoured feet"
+        ],
+        "slots": [
+          {
+            "name": "Weapons 1",
+            "default": "Volkite veuglaire",
+            "options": [
+              {
+                "name": "Volkite veuglaire",
+                "weapons": [
+                  "Volkite veuglaire"
+                ]
+              },
+              {
+                "name": "Conversion beam cannon",
+                "weapons": [
+                  "Conversion beam cannon"
+                ]
+              },
+              {
+                "name": "Graviton pulsar",
+                "weapons": [
+                  "Graviton pulsar"
+                ]
+              },
+              {
+                "name": "Lightning lock",
+                "weapons": [
+                  "Lightning lock"
+                ]
+              },
+              {
+                "name": "Siege claw and rad cleanser",
+                "weapons": [
+                  "Rad cleanser",
+                  "Siege claw"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Weapons 2",
+            "default": "Volkite veuglaire",
+            "options": [
+              {
+                "name": "Volkite veuglaire",
+                "weapons": [
+                  "Volkite veuglaire"
+                ]
+              },
+              {
+                "name": "Conversion beam cannon",
+                "weapons": [
+                  "Conversion beam cannon"
+                ]
+              },
+              {
+                "name": "Graviton pulsar",
+                "weapons": [
+                  "Graviton pulsar"
+                ]
+              },
+              {
+                "name": "Lightning lock",
+                "weapons": [
+                  "Lightning lock"
+                ]
+              },
+              {
+                "name": "Siege claw and rad cleanser",
+                "weapons": [
+                  "Rad cleanser",
+                  "Siege claw"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -326,5 +326,134 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 115
+      },
+      {
+        "min_models": 6,
+        "points": 230
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Nob w/ Kustom Shoota and Kustom Krumpa",
+        "fixed": [
+          "Kustom Krumpa",
+          "Kustom Shoota"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob w/ Kombi-rokkit and Kustom Krumpa",
+        "fixed": [
+          "Kustom Krumpa",
+          "Kombi-rokkit"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob w/ Big Choppa",
+        "fixed": [
+          "Big Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob w/ Big Skorcha and Kustom Choppa",
+        "fixed": [
+          "Big Skorcha",
+          "Kustom Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob w/ Kustom Big Shoota and Kustom Choppa",
+        "fixed": [
+          "Kustom Big Shoota",
+          "Kustom Choppa"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Nob w/ Kustom Krumpa and Paired Krumpas",
+        "fixed": [
+          "Kustom Krumpa"
+        ],
+        "slots": [
+          {
+            "name": "Paired Krumpas",
+            "default": "Paired Krumpas",
+            "options": [
+              {
+                "name": "Paired Krumpas",
+                "weapons": [],
+                "wargear": [
+                  "Paired Krumpas"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Big Choppa"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Big Skorcha"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Kustom Big Shoota"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "option": "Paired Krumpas",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }
