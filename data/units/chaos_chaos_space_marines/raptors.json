@@ -599,6 +599,14 @@
         }
       },
       {
+        "model_types": [
+          "Raptor w/ meltagun",
+          "Raptor w/ plasma gun",
+          "Raptor w/ flamer"
+        ],
+        "max": 4
+      },
+      {
         "model_type": "Raptor w/ plasma pistol",
         "max": 4,
         "below_models": {

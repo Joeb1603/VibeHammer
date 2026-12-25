@@ -718,6 +718,14 @@
         }
       },
       {
+        "model_types": [
+          "Plague Marine w/ meltagun",
+          "Plague Marine w/ plague belcher",
+          "Plague Marine w/ plasma gun"
+        ],
+        "max": 2
+      },
+      {
         "model_type": "Plague Marine w/ bubotic weapons",
         "max": 0,
         "per_models": {

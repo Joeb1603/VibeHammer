@@ -2219,6 +2219,24 @@ class D200_ListBuilding(unittest.TestCase):
         self.assertEqual(out["list_building"]["max_copies"]["default"], 3)
         self.assertIn("the least binds (D-200)", err)
 
+    def test_a_groups_own_maximum_over_model_types_is_a_unit_limit(self):
+        # Self-review (Claude's review of PR 169): a group of model types with a maximum below theirs together (the
+        # Exaction Squad's "Up to 2") is written as a unit limit, so the third pass's reading stays a legal subset.
+        caps = [{"id": "u-roster", "type": "max", "field": "selections", "scope": "roster", "value": 6},
+                {"id": "u-force", "type": "max", "field": "selections", "scope": "force", "value": 3}]
+
+        def special(mid: str, name: str, wid: str, weapon: str) -> dict:
+            return {"id": mid, "name": name, "type": "model", "profiles": [profile(name, **STATS, Base="32mm")],
+                    "selectionEntries": [weapon_entry(wid, weapon)],
+                    "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        group = {"id": "g1", "name": "Up to 1", "selectionEntries": [
+            special("m3", "Marine w/ meltagun", "w3", "Meltagun"), special("m4", "Marine w/ plasma gun", "w4", "Plasma gun")],
+            "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        out, err = convert(self.squad(unit_kw={"constraints": caps, "selectionEntryGroups": [group]}))
+        self.assertIn("list_building", out, err)
+        self.assertIn({"model_types": ["Marine w/ meltagun", "Marine w/ plasma gun"], "max": 1},
+                      out["list_building"]["unit_limits"])
+
     def test_a_size_bracket_of_a_lower_and_an_upper_count(self):
         def count(kind: str, n: int) -> dict:
             return {"childId": "model", "field": "selections", "scope": "u", "type": kind, "value": n}

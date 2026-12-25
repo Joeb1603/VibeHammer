@@ -629,6 +629,16 @@
         "limits": []
       }
     ],
-    "unit_limits": []
+    "unit_limits": [
+      {
+        "model_types": [
+          "Exaction Vigilant w/ grenade launcher",
+          "Exaction Vigilant w/ executioner shotgun",
+          "Exaction Vigilant w/ heavy stubber",
+          "Exaction Vigilant w/ webber"
+        ],
+        "max": 2
+      }
+    ]
   }
 }

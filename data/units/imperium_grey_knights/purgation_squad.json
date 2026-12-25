@@ -352,6 +352,15 @@
         "limits": []
       }
     ],
-    "unit_limits": []
+    "unit_limits": [
+      {
+        "model_types": [
+          "Purgator w/ incinerator",
+          "Purgator w/ psilencer",
+          "Purgator w/ psycannon"
+        ],
+        "max": 4
+      }
+    ]
   }
 }

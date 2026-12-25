@@ -673,6 +673,13 @@
         }
       },
       {
+        "model_types": [
+          "Veteran w/ Storm shield and boltgun",
+          "Veteran w/ Storm shield and power weapon"
+        ],
+        "max": 4
+      },
+      {
         "model_type": "Veteran w/ Deathwatch thunder hammer",
         "max": 4,
         "below_models": {

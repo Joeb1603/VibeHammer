@@ -1946,7 +1946,9 @@ class ListReader:
         if self.second_pass:
             self.read_pools(comp_min, comp_max)
             self.read_exclusions(self.unit, 0)
-        wargear = [self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
+        if self.third_pass and not self.single:
+            self.group_maxima(self.unit, 0)
+        wargear =[self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
         for name, most in sorted(self.by_name.items()):
             # M181c (D-200): a weapon counted by name over several entries: the unit of the composition's minimum with
             # its defaults carries no more than the limit allows (else the default unit would break it)
@@ -2263,6 +2265,34 @@ class ListReader:
                 else:
                     continue
                 self.handled.add(id(m))
+
+    def group_maxima(self, node: "LNode", depth: int) -> None:
+        """M181c (D-200): a unit-level group's own maximum over the model types it holds (the Exaction Squad's "Up to 2"
+        of four heavy weapon Vigilants, the Purgation Squad's 4 "Heavy Weapons"), which check_unit_children accepts:
+        a unit limit on those model types together where their own maximums add up to more, so the third pass's
+        reading stays a legal subset. A maximum a modifier changes is not read here (not a legal subset either way)."""
+        if depth > 32:
+            return
+        maxes = {mt["name"]: mt["max"] for mt in self.model_types}
+        for k in node.kids():
+            if not k.is_group or lb_skipped(k.name) or crusade_content(k):
+                continue
+            members = self.pool_members(k.id)
+            for c in k.cons:
+                if not (c.get("field") == "selections" and c.get("scope") == "parent" and c.get("type") == "max"):
+                    continue
+                if not members or any(m.get("field") == c.get("id") for m in k.mods) or any(
+                        m.get("field") == c.get("id") for g in k.modgroups for m in g.get("modifiers", [])):
+                    continue
+                cap = int(float(c.get("value", 0)))
+                if sum(maxes.get(n) if maxes.get(n) is not None else cap + 1 for n in members) <= cap:
+                    continue
+                if self.comp and sum(self.min_changes.get(mt["name"], mt["min"]) or 0 for mt in self.model_types
+                                     if mt["name"] not in members) + cap >= self.comp[1]:
+                    continue   # the composition's maximum holds it
+                self.add_unit_limit({"model_types": members, "max": cap} if len(set(members)) > 1
+                                    else {"model_type": members[0], "max": cap})
+            self.group_maxima(k, depth + 1)
 
     def removed_by_group(self, k: "LNode", cons: dict) -> None:
         """M181c (D-200): a modifier group that, when another entry of the model is selected (one "at least 1"), sets

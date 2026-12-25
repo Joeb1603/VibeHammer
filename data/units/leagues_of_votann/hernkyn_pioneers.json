@@ -460,6 +460,13 @@
           "models": 3,
           "add": 1
         }
+      },
+      {
+        "model_types": [
+          "Hernkyn Pioneer w/ HYLas rotary cannon",
+          "Hernkyn Pioneer w/ ion beamer"
+        ],
+        "max": 2
       }
     ]
   }

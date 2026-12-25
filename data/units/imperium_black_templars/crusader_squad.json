@@ -572,6 +572,29 @@
           "Initiate w/Pyreblaster"
         ],
         "max": 11
+      },
+      {
+        "model_types": [
+          "Initiate w/Bolt Rifle",
+          "Initiate w/Chainsword & Heavy Bolt Pistol",
+          "Initiate w/Pyreblaster",
+          "Initiate w/Power Fist & Heavy Bolt Pistol"
+        ],
+        "max": 11
+      },
+      {
+        "model_types": [
+          "Initiate w/Pyreblaster",
+          "Initiate w/Power Fist & Heavy Bolt Pistol"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Neophyte w/ Shotgun",
+          "Neophyte w/ Chainsword"
+        ],
+        "max": 8
       }
     ]
   }
