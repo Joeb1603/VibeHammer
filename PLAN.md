@@ -1388,7 +1388,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       form is an inventory key for an entry ability, M182 or M183). The soak with army rules on found every game with a
       Space Marines army throwing once a Combat Doctrine was active (M178's doctrines, read by Explosives' range):
       fixed (section 6, `D200_Doctrines`); then 36 of 36 rows clean, 72 games clean. Both identity sets identical to
-      the pre-M181c binary on `main` (21 runs). The full `ctest`: 4,794 of 4,794 passed (Release, GCC 13).
+      the pre-M181c binary on `main` (21 runs). The full `ctest` after merging M179: 4,910 of 4,910 passed (Release, GCC 13).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3).
