@@ -465,6 +465,10 @@ struct FightMoveDistance {
     int base_in = 3;
     int add_in = 0;
     int engaged_add_in = 0;
+    // M181 (D-198, F1): a block's random distance instead ("set": "D3+3"), the first in force, and its record: rolled as
+    // the move starts (MoveInProgress::fight_move_in).
+    std::optional<DiceExpr> roll{};
+    std::optional<std::uint32_t> roll_record{};
 };
 [[nodiscard]] FightMoveDistance record_fight_move_distance(const GameState& state, const Unit& unit, MoveType type);
 
@@ -522,6 +526,12 @@ struct DatasheetSwitch {
 [[nodiscard]] bool record_starts_in_reserves(const ArmyRulesState& rules, UnitId unit);
 // A hand-written block `name` in force for `unit`.
 [[nodiscard]] bool has_hand_written_block(const GameState& state, const Unit& unit, std::string_view name);
+// M181 (D-198): the first record whose hand-written block `name` is in force for `unit`, or nullopt.
+[[nodiscard]] std::optional<std::uint32_t> hand_written_record(const GameState& state, const Unit& unit,
+                                                              std::string_view name);
+// M181 (D-198, F8): a triggered effect's "lose_rule": "Lone Operative" holds for `unit` (Dead-shot's "Enemy units do not
+// have Lone Operative"): it has no Lone Operative while the entry holds.
+[[nodiscard]] bool record_lone_operative_lost(const GameState& state, const Unit& unit);
 // "fortification": `unit` is within Engagement Range only of enemy FORTIFICATION units with the rule (and of one at least).
 [[nodiscard]] bool fortification_engaged_only(const GameState& state, const Unit& unit);
 // "close_quarters": `model`'s `profile` is a weapon its block names, and `target` (engaged with `unit`) is engaged with

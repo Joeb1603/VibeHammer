@@ -15,7 +15,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|---|
-| 10671 | 733 | 6276 | 299 | 3130 | 233 | 0 | 4878 | 74 |
+| 10671 | 733 | 6393 | 319 | 2993 | 233 | 3 | 4878 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -37,26 +37,26 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/chaos_titanicus_traitoris.json` | 4 / 4 | 162 / 162 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
 | `data/catalogues/chaos_world_eaters.json` | 3 / 6 | 63 / 122 | 0 / 0 | 0 / 8 | 0 / 26 | 0 / 39 | 16 / 16 |
 | `data/catalogues/genestealer_cults.json` | 6 / 13 | 23 / 95 | 1 / 4 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
-| `data/catalogues/imperium_adepta_sororitas.json` | 7 / 13 | 96 / 162 | 10 / 12 | 0 / 9 | 0 / 25 | 0 / 36 | 21 / 21 |
-| `data/catalogues/imperium_adeptus_custodes.json` | 7 / 18 | 96 / 131 | 10 / 13 | 0 / 13 | 0 / 29 | 0 / 41 | 27 / 27 |
-| `data/catalogues/imperium_adeptus_mechanicus.json` | 7 / 12 | 96 / 162 | 10 / 10 | 0 / 11 | 0 / 34 | 0 / 51 | 21 / 22 |
-| `data/catalogues/imperium_adeptus_titanicus.json` | 7 / 9 | 96 / 102 | 10 / 10 | 0 / 0 | 0 / 0 | 0 / 0 | 19 / 19 |
-| `data/catalogues/imperium_agents_of_the_imperium.json` | 7 / 9 | 96 / 102 | 10 / 10 | 0 / 5 | 0 / 16 | 0 / 30 | 19 / 19 |
-| `data/catalogues/imperium_astra_militarum.json` | 7 / 15 | 96 / 168 | 10 / 14 | 1 / 16 | 0 / 38 | 0 / 57 | 21 / 22 |
-| `data/catalogues/imperium_black_templars.json` | 22 / 24 | 214 / 222 | 10 / 10 | 19 / 19 | 41 / 41 | 62 / 64 | 25 / 25 |
-| `data/catalogues/imperium_blood_angels.json` | 23 / 26 | 210 / 218 | 10 / 10 | 19 / 19 | 41 / 41 | 63 / 64 | 25 / 25 |
-| `data/catalogues/imperium_dark_angels.json` | 22 / 24 | 220 / 229 | 13 / 13 | 19 / 19 | 40 / 41 | 63 / 64 | 28 / 28 |
-| `data/catalogues/imperium_deathwatch.json` | 22 / 24 | 192 / 199 | 10 / 10 | 16 / 16 | 36 / 36 | 53 / 54 | 25 / 25 |
-| `data/catalogues/imperium_grey_knights.json` | 7 / 12 | 96 / 143 | 10 / 10 | 0 / 9 | 0 / 30 | 0 / 45 | 20 / 20 |
-| `data/catalogues/imperium_imperial_fists.json` | 22 / 24 | 196 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 57 / 58 | 25 / 25 |
-| `data/catalogues/imperium_imperial_knights.json` | 7 / 12 | 96 / 110 | 10 / 11 | 2 / 17 | 0 / 26 | 0 / 39 | 20 / 20 |
-| `data/catalogues/imperium_iron_hands.json` | 22 / 24 | 196 / 204 | 10 / 10 | 17 / 17 | 36 / 37 | 57 / 58 | 25 / 25 |
-| `data/catalogues/imperium_raven_guard.json` | 22 / 24 | 196 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 57 / 58 | 25 / 25 |
-| `data/catalogues/imperium_salamanders.json` | 22 / 24 | 196 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 57 / 58 | 25 / 25 |
-| `data/catalogues/imperium_space_marines.json` | 22 / 24 | 192 / 199 | 10 / 10 | 16 / 16 | 33 / 33 | 51 / 52 | 25 / 25 |
-| `data/catalogues/imperium_space_wolves.json` | 25 / 28 | 222 / 232 | 12 / 12 | 18 / 19 | 41 / 41 | 63 / 64 | 26 / 26 |
-| `data/catalogues/imperium_ultramarines.json` | 23 / 25 | 211 / 219 | 10 / 10 | 17 / 17 | 37 / 37 | 57 / 58 | 25 / 25 |
-| `data/catalogues/imperium_white_scars.json` | 22 / 24 | 196 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 57 / 58 | 25 / 25 |
+| `data/catalogues/imperium_adepta_sororitas.json` | 8 / 13 | 101 / 162 | 10 / 12 | 0 / 9 | 0 / 25 | 0 / 36 | 21 / 21 |
+| `data/catalogues/imperium_adeptus_custodes.json` | 8 / 18 | 101 / 131 | 10 / 13 | 0 / 13 | 0 / 29 | 0 / 41 | 27 / 27 |
+| `data/catalogues/imperium_adeptus_mechanicus.json` | 8 / 12 | 101 / 162 | 10 / 10 | 0 / 11 | 0 / 34 | 0 / 51 | 21 / 22 |
+| `data/catalogues/imperium_adeptus_titanicus.json` | 8 / 9 | 101 / 102 | 10 / 10 | 0 / 0 | 0 / 0 | 0 / 0 | 19 / 19 |
+| `data/catalogues/imperium_agents_of_the_imperium.json` | 8 / 9 | 101 / 102 | 10 / 10 | 0 / 5 | 0 / 16 | 0 / 30 | 19 / 19 |
+| `data/catalogues/imperium_astra_militarum.json` | 8 / 15 | 101 / 168 | 10 / 14 | 1 / 16 | 0 / 38 | 0 / 57 | 21 / 22 |
+| `data/catalogues/imperium_black_templars.json` | 23 / 24 | 219 / 222 | 10 / 10 | 19 / 19 | 41 / 41 | 64 / 64 | 25 / 25 |
+| `data/catalogues/imperium_blood_angels.json` | 25 / 26 | 215 / 218 | 10 / 10 | 19 / 19 | 41 / 41 | 64 / 64 | 25 / 25 |
+| `data/catalogues/imperium_dark_angels.json` | 23 / 24 | 225 / 229 | 13 / 13 | 19 / 19 | 41 / 41 | 64 / 64 | 28 / 28 |
+| `data/catalogues/imperium_deathwatch.json` | 23 / 24 | 197 / 199 | 10 / 10 | 16 / 16 | 36 / 36 | 54 / 54 | 25 / 25 |
+| `data/catalogues/imperium_grey_knights.json` | 8 / 12 | 101 / 143 | 10 / 10 | 0 / 9 | 0 / 30 | 0 / 45 | 20 / 20 |
+| `data/catalogues/imperium_imperial_fists.json` | 23 / 24 | 201 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 58 / 58 | 25 / 25 |
+| `data/catalogues/imperium_imperial_knights.json` | 8 / 12 | 101 / 110 | 10 / 11 | 2 / 17 | 0 / 26 | 0 / 39 | 20 / 20 |
+| `data/catalogues/imperium_iron_hands.json` | 23 / 24 | 201 / 204 | 10 / 10 | 17 / 17 | 37 / 37 | 58 / 58 | 25 / 25 |
+| `data/catalogues/imperium_raven_guard.json` | 23 / 24 | 201 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 58 / 58 | 25 / 25 |
+| `data/catalogues/imperium_salamanders.json` | 23 / 24 | 201 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 58 / 58 | 25 / 25 |
+| `data/catalogues/imperium_space_marines.json` | 23 / 24 | 197 / 199 | 10 / 10 | 16 / 16 | 33 / 33 | 52 / 52 | 25 / 25 |
+| `data/catalogues/imperium_space_wolves.json` | 26 / 28 | 227 / 232 | 12 / 12 | 19 / 19 | 41 / 41 | 64 / 64 | 26 / 26 |
+| `data/catalogues/imperium_ultramarines.json` | 24 / 25 | 216 / 219 | 10 / 10 | 17 / 17 | 37 / 37 | 58 / 58 | 25 / 25 |
+| `data/catalogues/imperium_white_scars.json` | 23 / 24 | 201 / 203 | 10 / 10 | 17 / 17 | 37 / 37 | 58 / 58 | 25 / 25 |
 | `data/catalogues/leagues_of_votann.json` | 0 / 3 | 0 / 35 | 0 / 3 | 0 / 10 | 0 / 34 | 0 / 51 | 9 / 9 |
 | `data/catalogues/necrons.json` | 0 / 5 | 0 / 83 | 0 / 2 | 0 / 12 | 0 / 38 | 0 / 63 | 16 / 16 |
 | `data/catalogues/orks.json` | 0 / 10 | 0 / 76 | 0 / 0 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 16 |

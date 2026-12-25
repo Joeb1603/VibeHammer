@@ -1,0 +1,191 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d02f-b1eb-9dcc-fd33",
+    "hash": "fnv1a64:b68761ff49237466"
+  },
+  "muster": {
+    "name": "Master of Wolves",
+    "cannot_include": [
+      {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "any_keywords": [
+          "BLACK TEMPLARS",
+          "BLOOD ANGELS",
+          "DARK ANGELS",
+          "DEATHWATCH",
+          "IMPERIAL FISTS",
+          "IRON HANDS",
+          "RAPTORS",
+          "RAVEN GUARD",
+          "SALAMANDERS",
+          "TOME KEEPERS",
+          "ULTRAMARINES",
+          "WHITE SCARS"
+        ]
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "doctrine": "assault",
+        "any_of": [
+          {
+            "none_of": [
+              {
+                "keywords": [
+                  "MONSTER"
+                ]
+              },
+              {
+                "keywords": [
+                  "VEHICLE"
+                ]
+              }
+            ]
+          },
+          {
+            "chosen": {
+              "as": "howling onslaught",
+              "option": 1
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "advance",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "doctrine": "devastator",
+        "any_of": [
+          {
+            "none_of": [
+              {
+                "keywords": [
+                  "MONSTER"
+                ]
+              },
+              {
+                "keywords": [
+                  "VEHICLE"
+                ]
+              }
+            ]
+          },
+          {
+            "chosen": {
+              "as": "howling onslaught",
+              "option": 1
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ADEPTUS ASTARTES"
+        ],
+        "doctrine": "tactical",
+        "any_of": [
+          {
+            "none_of": [
+              {
+                "keywords": [
+                  "MONSTER"
+                ]
+              },
+              {
+                "keywords": [
+                  "VEHICLE"
+                ]
+              }
+            ]
+          },
+          {
+            "chosen": {
+              "as": "howling onslaught",
+              "option": 1
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "target": {
+                "within_in": 9
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "LOGAN GRIMNAR"
+          ]
+        }
+      },
+      "who": "army",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              []
+            ],
+            "as": "howling onslaught"
+          }
+        }
+      ]
+    }
+  ]
+}

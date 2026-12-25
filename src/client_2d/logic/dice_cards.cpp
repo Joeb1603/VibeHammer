@@ -1354,6 +1354,10 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                            unit + " is destroyed";
             card.need = "One D6: on a " + need + " it is not removed yet and fights with its unit after the attacking unit";
             break;
+        case core::RollKind::FightMove:  // M181 (D-198): DEVOUT PUSH, Tactical Focus, Singular Will
+            card.purpose = info->rule + ": " + unit + "'s move distance";
+            card.need = info->expression + ": the distance in inches it can move instead of 3\"";
+            break;
         case core::RollKind::SetBackUp:  // M168b (D-175): Chirurgeon, Delightful Agonies
             card.purpose = info->rule + ": " + (info->model ? "model " + std::to_string(info->model->v) + " of " : std::string()) +
                            unit + " was destroyed";

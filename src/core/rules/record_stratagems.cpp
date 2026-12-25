@@ -201,6 +201,8 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::StratagemTargets:
         case RecordTrigger::ConsolidateStep:  // M150 (D-152): at the Consolidate decision, no window
         case RecordTrigger::Deployed:         // M150 (D-152): the Redeploy stage's mandatory rules
+        case RecordTrigger::PileInStep:       // M181 (D-198, F1): at the Pile In decision, no window
+        case RecordTrigger::OpponentGainsCp:  // M181 (D-198, F6): a rule's (no stratagem)
             break;
     }
     return std::nullopt;
@@ -265,12 +267,19 @@ std::optional<std::string> faction_when_problem(const GameState& state, Side sid
     const RecordOn& o = r->stratagem->when;
     const RecordTrigger on = o.on.front();
     const std::string when = "15.01 (D-151): " + name + "'s WHEN is not now";
+    const bool pile_in = std::find(o.on.begin(), o.on.end(), RecordTrigger::PileInStep) != o.on.end();
+    const bool consolidates = std::find(o.on.begin(), o.on.end(), RecordTrigger::ConsolidateStep) != o.on.end();
     if (on == RecordTrigger::ShootStep) {
         if (!moment.shoot_step) return when + " (your Shooting phase, before a unit is selected to shoot)";
-    } else if (on == RecordTrigger::ConsolidateStep) {
-        // M150 (D-152): "just before a unit from your army Consolidates": at the Consolidate decision.
-        if (!moment.consolidate_step) return when + " (just before one of your units Consolidates)";
-    } else if (moment.shoot_step || moment.consolidate_step ||
+    } else if (pile_in || consolidates) {
+        // M150 (D-152): "just before a unit from your army Consolidates": at the Consolidate decision. M181 (D-198,
+        // F1): "selected to make a pile-in move": at the Pile In decision (DEVOUT PUSH: either).
+        if (!(pile_in && moment.pile_in_step) && !(consolidates && moment.consolidate_step)) {
+            return when + (pile_in && consolidates ? " (as one of your units piles in or Consolidates)"
+                           : pile_in              ? " (as one of your units is selected to pile in)"
+                                                  : " (just before one of your units Consolidates)");
+        }
+    } else if (moment.shoot_step || moment.consolidate_step || moment.pile_in_step ||
                std::none_of(o.on.begin(), o.on.end(),  // M162 (D-168): "selected to shoot or fight": either
                             [&](RecordTrigger t) { return moment.timing == trigger_timing(t); })) {
         return when;
@@ -449,8 +458,13 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
                                          [&](UnitId e) { return in_named_selection(state, side, t.engaged_with, e); });
         if (!engaged) return not_target + " (it is not within Engagement Range of its " + t.engaged_with + ")";
     }
-    if (t.about_to_consolidate && !eligible_to_consolidate(state, *u)) {
+    // M181 (D-198, F1): a WHEN of either step: the unit about to make that step's move.
+    if (t.about_to_consolidate && (!t.about_to_pile_in || moment.consolidate_step) && !eligible_to_consolidate(state, *u)) {
         return not_target + " (the unit about to Consolidate, 12.08)";
+    }
+    if (t.about_to_pile_in && (!t.about_to_consolidate || moment.pile_in_step) &&
+        (!eligible_to_pile_in(state, *u) || u->phase_flags.piled_in)) {
+        return not_target + " (the unit about to pile in, 12.02)";
     }
     // An effect's Normal move needs a unit that can make one now (09.05, app 09.05.01); M160 (D-166, M4): or its Fall
     // Back move, where the step makes one while the unit is engaged.

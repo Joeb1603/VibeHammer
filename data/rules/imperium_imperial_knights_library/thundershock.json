@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8fb9-50b2-adc6-161a",
+    "name": "Thundershock",
+    "hash": "fnv1a64:1527033e7109a081"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "targets": true,
+              "weapons": [
+                "Thundercoil harpoon"
+              ]
+            },
+            "count": "all"
+          }
+        },
+        {
+          "roll": {
+            "on": 4,
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "from": "selected",
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

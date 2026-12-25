@@ -5,6 +5,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/model/attached.hpp"
 #include "core/geometry/units.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -275,6 +276,7 @@ std::optional<float> lone_operative_mm(const Unit& unit) {
 }
 
 std::optional<float> lone_operative_mm(const GameState& state, const Unit& unit) {
+    if (record_lone_operative_lost(state, unit)) return std::nullopt;  // M181 (D-198, F8): Dead-shot
     if (!any_grant(unit)) return lone_operative_mm(unit);
     return lone_operative_bounded(lone_operative_of(
         per_model_with_grants(unit, [&](const GrantedRule& g) { return grant_holds_now(state, unit, g); })));

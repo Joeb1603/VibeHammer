@@ -142,6 +142,7 @@ std::string roll_label(core::RollKind roll) {
         case core::RollKind::RuleRoll: return "Rule's roll";                   // D-150
         case core::RollKind::FightOnDeath: return "Fight on death roll";       // D-153 (app 05.04.05)
         case core::RollKind::SetBackUp: return "Set back up roll";             // D-175
+        case core::RollKind::FightMove: return "Pile-in or consolidation distance";  // D-198
     }
     return "Roll";
 }
@@ -700,6 +701,7 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
             case core::RuleLifetime::UntilHasShot: return "until this unit has shot";
             case core::RuleLifetime::UntilEndOfOpponentsNextMovementPhase:  // M174 (D-187, DU1)
                 return "until the end of your opponent's next Movement phase";
+            case core::RuleLifetime::FightMove: return "until it has made that move";  // M181 (D-198, F1)
         }
         return "";
     };

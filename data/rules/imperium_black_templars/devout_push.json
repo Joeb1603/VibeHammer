@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011173007",
+    "hash": "fnv1a64:e59e6ad0c5e0281e"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "pile_in_step",
+      "consolidate_step"
+    ],
+    "phase": "fight",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ADEPTUS ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "about_to_pile_in": true,
+    "about_to_consolidate": true
+  },
+  "effects": [
+    {
+      "for": "fight_move",
+      "do": [
+        {
+          "pile_in": {
+            "set": "D3+3"
+          }
+        },
+        {
+          "consolidation": {
+            "set": "D3+3"
+          }
+        }
+      ]
+    }
+  ]
+}

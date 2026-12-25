@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011193004",
+    "hash": "fnv1a64:549687b96b82d807"
+  },
+  "cp": 1,
+  "when": {
+    "on": "consolidate_step",
+    "phase": "fight",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "TACTICUS"
+      ]
+    },
+    "about_to_consolidate": true
+  },
+  "effects": [
+    {
+      "for": "fight_move",
+      "do": [
+        {
+          "consolidation": {
+            "set": "D3+3"
+          }
+        }
+      ]
+    }
+  ]
+}

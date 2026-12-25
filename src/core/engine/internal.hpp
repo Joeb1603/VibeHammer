@@ -379,6 +379,9 @@ void append_shoot_step_stratagems(const GameState& state, Side side, std::vector
 // (Overrun) answers it; and those answers, appended to its legal actions.
 [[nodiscard]] bool at_consolidate_step(const GameState& state, Side side);
 void append_consolidate_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
+// M181 (D-198, F1): the Pile In decision, as the Consolidate decision ("when a unit is selected to make a pile-in move").
+[[nodiscard]] bool at_pile_in_step(const GameState& state, Side side);
+void append_pile_in_step_stratagems(const GameState& state, Side side, std::vector<GameAction>& out);
 // M150 (D-152): a Normal move instead of a consolidation move (Overrun): why `u` can't make one now, and its end.
 [[nodiscard]] std::optional<std::string> normal_move_instead_problem(const GameState& state, const Unit& u);
 void rule_move_instead_of_consolidation(GameState& state, UnitId unit, Events& events);
@@ -762,6 +765,9 @@ void apply_details(GameState& state, Side side, const action::TakeToTheSkies& a,
 void apply_details(GameState& state, Side side, const action::GainMobile& a, DiceSource& dice, Events& events);
 [[nodiscard]] std::optional<PendingDecision> mobile_roll_decision(const GameState& state);
 void make_mobile_roll(GameState& state, DiceSource& dice, Events& events);
+// M181 (D-198, F1): a pile-in or consolidation move's random distance a record sets (movement.cpp).
+void make_fight_move_roll(GameState& state, DiceSource& dice, Events& events);
+void describe_fight_move_roll(const GameState& state, RollDiceInfo& info);
 
 // ---- triggered_rules.cpp: M148 (D-150) the records' triggered rules ----
 
@@ -799,6 +805,11 @@ struct Trigger {
     std::optional<std::uint32_t> option;
     // M173 (D-180): rule_used: the Combat Doctrines the used rule made active (TriggeredRule::doctrines).
     std::vector<std::string> doctrines;
+    // M181 (D-198, F6): opponent_gains_cp: the side that gained CP (the rules of its opponent hear it).
+    std::optional<Side> gained_by;
+    // M181 (D-198, F5): has_shot: each attacking model and a unit it targeted (Select Targets), with its profile's name.
+    std::vector<std::pair<ModelId, UnitId>> aimed;
+    std::vector<std::string> aimed_profiles;
 };
 // The window a trigger's optional rules are offered in.
 [[nodiscard]] WindowTiming trigger_window(RecordTrigger kind);

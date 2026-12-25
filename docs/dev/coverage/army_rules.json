@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10671,
     "engine": 733,
-    "record": 6276,
-    "hand_written": 299,
-    "not_applied": 3130,
+    "record": 6393,
+    "hand_written": 319,
+    "not_applied": 2993,
     "not_in_play": 233,
     "stale": 0,
     "not_selectable": 4878,
@@ -40673,16 +40673,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 6,
+          "not_applied": 5,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 66,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 61,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -40992,8 +40992,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -43091,8 +43091,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -43315,8 +43315,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -43357,8 +43357,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -43664,8 +43664,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -44153,8 +44153,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -44649,16 +44649,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 11,
+          "not_applied": 10,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 35,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 30,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -45051,8 +45051,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -46866,8 +46866,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -47090,8 +47090,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -47132,8 +47132,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -47499,8 +47499,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -48002,8 +48002,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -48542,16 +48542,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 5,
+          "not_applied": 4,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 66,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 61,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -48854,8 +48854,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -51132,8 +51132,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -51356,8 +51356,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -51398,8 +51398,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -51705,8 +51705,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -52194,8 +52194,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -52789,16 +52789,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 6,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 1,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -53020,8 +53020,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -53766,8 +53766,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -53990,8 +53990,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -54032,8 +54032,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -54436,8 +54436,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -54965,8 +54965,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -54978,16 +54978,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 6,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 1,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -55099,8 +55099,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -55622,8 +55622,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -56043,8 +56043,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -56595,8 +56595,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -57301,8 +57301,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -57525,8 +57525,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -57728,16 +57728,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 8,
+          "not_applied": 7,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 72,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 67,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -58079,8 +58079,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -60639,8 +60639,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -60863,8 +60863,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -60905,8 +60905,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -61199,8 +61199,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -61688,8 +61688,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -62327,16 +62327,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 205,
-          "hand_written": 9,
-          "not_applied": 8,
+          "record": 209,
+          "hand_written": 10,
+          "not_applied": 3,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -62362,9 +62362,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 62,
+          "record": 64,
           "hand_written": 0,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -62774,8 +62774,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -63404,8 +63404,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -63723,8 +63723,8 @@
             "name": "DEVOUT PUSH"
           },
           "name": "DEVOUT PUSH",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:efe7763e8111be0a",
@@ -65952,8 +65952,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -66259,8 +66259,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -66722,8 +66722,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -67410,8 +67410,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -67634,8 +67634,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -68112,16 +68112,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 20,
+          "record": 22,
           "hand_written": 3,
-          "not_applied": 3,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 201,
-          "hand_written": 9,
-          "not_applied": 8,
+          "record": 205,
+          "hand_written": 10,
+          "not_applied": 3,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -68147,9 +68147,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 63,
+          "record": 64,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -68346,8 +68346,8 @@
             "name": "Death Vision of Sanguinius"
           },
           "name": "Death Vision of Sanguinius",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Company Captain",
             "Death Company Captain with Jump Pack"
@@ -68598,8 +68598,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -69327,8 +69327,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -71740,8 +71740,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -72047,8 +72047,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -72510,8 +72510,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -73198,8 +73198,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -73422,8 +73422,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -73900,16 +73900,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 211,
-          "hand_written": 9,
-          "not_applied": 9,
+          "record": 215,
+          "hand_written": 10,
+          "not_applied": 4,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -73928,16 +73928,16 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 40,
+          "record": 41,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 63,
+          "record": 64,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -74359,8 +74359,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -75088,8 +75088,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -77726,8 +77726,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -78033,8 +78033,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -78496,8 +78496,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -79184,8 +79184,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -79408,8 +79408,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -79535,8 +79535,8 @@
             "name": "Singular Will"
           },
           "name": "Singular Will",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:46d81c08f378bbe8",
@@ -79886,16 +79886,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 183,
-          "hand_written": 9,
-          "not_applied": 7,
+          "record": 187,
+          "hand_written": 10,
+          "not_applied": 2,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -79921,9 +79921,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 53,
+          "record": 54,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -80323,8 +80323,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -80953,8 +80953,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -83027,8 +83027,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -83334,8 +83334,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -83797,8 +83797,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -84485,8 +84485,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -84709,8 +84709,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -85132,16 +85132,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 5,
+          "not_applied": 4,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 47,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 42,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -85437,8 +85437,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -87276,8 +87276,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -87500,8 +87500,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -87542,8 +87542,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -87909,8 +87909,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -88398,8 +88398,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -88949,16 +88949,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
-          "hand_written": 9,
-          "not_applied": 7,
+          "record": 191,
+          "hand_written": 10,
+          "not_applied": 2,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -88984,9 +88984,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 58,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -89184,8 +89184,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -90031,8 +90031,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -90485,8 +90485,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -90896,8 +90896,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -91470,8 +91470,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -92178,8 +92178,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -92402,8 +92402,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -94324,16 +94324,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 4,
+          "record": 5,
           "hand_written": 3,
-          "not_applied": 5,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 94,
-          "hand_written": 2,
-          "not_applied": 14,
+          "record": 98,
+          "hand_written": 3,
+          "not_applied": 9,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -94586,8 +94586,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -95935,8 +95935,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -96159,8 +96159,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -96201,8 +96201,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -96568,8 +96568,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -97070,8 +97070,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -97577,16 +97577,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
-          "hand_written": 9,
-          "not_applied": 8,
+          "record": 191,
+          "hand_written": 10,
+          "not_applied": 3,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -97605,16 +97605,16 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 36,
+          "record": 37,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 58,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -98018,8 +98018,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -98593,8 +98593,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -100852,8 +100852,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -101159,8 +101159,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -101622,8 +101622,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -102310,8 +102310,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -102534,8 +102534,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -102914,8 +102914,8 @@
             "name": "Adept of the Omnissiah"
           },
           "name": "Adept of the Omnissiah",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:abdb1dd7789d015d",
@@ -102968,16 +102968,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
-          "hand_written": 9,
-          "not_applied": 7,
+          "record": 191,
+          "hand_written": 10,
+          "not_applied": 2,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -103003,9 +103003,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 58,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -103409,8 +103409,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -104050,8 +104050,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -106230,8 +106230,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -106537,8 +106537,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -107000,8 +107000,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -107688,8 +107688,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -107912,8 +107912,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -108346,16 +108346,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
-          "hand_written": 9,
-          "not_applied": 7,
+          "record": 191,
+          "hand_written": 10,
+          "not_applied": 2,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -108381,9 +108381,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 58,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -108787,8 +108787,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -109428,8 +109428,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -111605,8 +111605,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -111912,8 +111912,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -112375,8 +112375,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -113063,8 +113063,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -113287,8 +113287,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -113721,16 +113721,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 183,
-          "hand_written": 9,
-          "not_applied": 7,
+          "record": 187,
+          "hand_written": 10,
+          "not_applied": 2,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -113756,9 +113756,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 51,
+          "record": 52,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -114158,8 +114158,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -114722,8 +114722,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -116840,8 +116840,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -117147,8 +117147,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -117610,8 +117610,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -118298,8 +118298,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -118522,8 +118522,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -118912,16 +118912,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 22,
+          "record": 23,
           "hand_written": 3,
-          "not_applied": 3,
+          "not_applied": 2,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 212,
-          "hand_written": 10,
-          "not_applied": 10,
+          "record": 216,
+          "hand_written": 11,
+          "not_applied": 5,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -118933,9 +118933,9 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 18,
+          "record": 19,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "enhancement": {
@@ -118947,9 +118947,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 63,
+          "record": 64,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -119430,8 +119430,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -119609,8 +119609,8 @@
             "name": "Master of Wolves"
           },
           "name": "Master of Wolves",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9925c96b7f60e8d5",
@@ -120159,8 +120159,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -122800,8 +122800,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -123107,8 +123107,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -123570,8 +123570,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -124258,8 +124258,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -124482,8 +124482,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -124960,16 +124960,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 20,
+          "record": 21,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 201,
-          "hand_written": 10,
-          "not_applied": 8,
+          "record": 205,
+          "hand_written": 11,
+          "not_applied": 3,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -124995,9 +124995,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 58,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -125424,8 +125424,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -126065,8 +126065,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -128472,8 +128472,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -128779,8 +128779,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -129242,8 +129242,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -129930,8 +129930,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -130154,8 +130154,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]
@@ -130588,16 +130588,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 3,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
-          "hand_written": 9,
-          "not_applied": 7,
+          "record": 191,
+          "hand_written": 10,
+          "not_applied": 2,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -130623,9 +130623,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 57,
+          "record": 58,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -131029,8 +131029,8 @@
             "name": "Power of the Rosette"
           },
           "name": "Power of the Rosette",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor"
           ]
@@ -131670,8 +131670,8 @@
             "name": "TACTICAL FOCUS"
           },
           "name": "TACTICAL FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:97df71fa19b2ab6d",
@@ -133846,8 +133846,8 @@
             "name": "Dead-shot"
           },
           "name": "Dead-shot",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Vindicare Assassin"
           ]
@@ -134153,8 +134153,8 @@
             "name": "Spy Network"
           },
           "name": "Spy Network",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Coteaz"
           ]
@@ -134616,8 +134616,8 @@
             "name": "Tox‑cycler"
           },
           "name": "Tox‑cycler",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Inquisitor Kroyle"
           ]
@@ -135304,8 +135304,8 @@
             "name": "Thundershock"
           },
           "name": "Thundershock",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Knight Valiant"
           ]
@@ -135528,8 +135528,8 @@
             "name": "Selfless Protector"
           },
           "name": "Selfless Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Knight Defender"
           ]

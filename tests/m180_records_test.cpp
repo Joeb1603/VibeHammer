@@ -259,6 +259,10 @@ const std::vector<std::string>& m180_files() {
         for (const std::string& folder : {kAG, kIK}) {
             std::vector<std::string> names;
             for (const auto& e : std::filesystem::directory_iterator(repo_root() / "data/rules" / ("imperium_" + folder))) {
+                // M181's records in these folders (D-198) are tested there.
+                static const std::set<std::string> m181{"dead_shot",  "power_of_the_rosette", "spy_network",
+                                                        "tox_cycler", "selfless_protector",   "thundershock"};
+                if (m181.count(e.path().stem().string()) != 0) continue;
                 names.push_back(folder + "/" + e.path().stem().string());
             }
             std::sort(names.begin(), names.end());
@@ -269,8 +273,9 @@ const std::vector<std::string>& m180_files() {
     return files;
 }
 
-// The rows that wait for M181 (D-197 section 3) and those whose rule is BSData's or the muster checks' alone.
-const std::set<std::string> kWaiting{"Power of the Rosette", "Tox\xE2\x80\x91" "cycler", "Thundershock"};
+// The rows whose rule is BSData's or the muster checks' alone. The three that waited for M181 (D-197 section 3: Power
+// of the Rosette, Tox-cycler, Thundershock) are M181's records (D-198), read as such here.
+const std::set<std::string> kWaiting{};
 const std::set<std::string> kHandWritten{"Shadow Assignment", "Inquisitorial Henchmen", "Navy Bodyguards", "Blast",
                                          "Deadly Demise", "Super-Heavy Walker", "Sustained Hits", "Devastating Wounds"};
 
@@ -325,7 +330,7 @@ TEST(D197_Survey, EveryM180RowWithAKeyIsAppliedByItsRecord) {
         }
     }
     EXPECT_EQ(rows, 80);
-    EXPECT_EQ(applied, 77);
+    EXPECT_EQ(applied, 80);
     EXPECT_EQ(waiting, kWaiting);
     EXPECT_TRUE(keyless.empty());
 }

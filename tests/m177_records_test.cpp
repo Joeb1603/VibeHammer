@@ -313,12 +313,10 @@ const std::vector<std::string>& m177_files() {
     return files;
 }
 
-// The text that waits for M181.
-bool waits(const std::string& name) { return name == "Adept of the Omnissiah"; }
 
 }  // namespace
 
-// ==== The survey: every M177 row is applied but Adept of the Omnissiah (M181) ====
+// ==== The survey: every M177 row is applied (Adept of the Omnissiah by M181, D-198) ====
 
 TEST(D193_Survey, EveryM177RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch43_survey.json");
@@ -342,11 +340,11 @@ TEST(D193_Survey, EveryM177RowIsAppliedByItsRecord) {
         SCOPED_TRACE(name);
         const auto it = status.find({row.at("hash").get<std::string>(), row.at("kind").get<std::string>()});
         ASSERT_NE(it, status.end());
-        for (const std::string& s : it->second) EXPECT_EQ(s, waits(name) ? "not_applied" : "record");
-        if (!waits(name)) ++applied;
+        for (const std::string& s : it->second) EXPECT_EQ(s, "record");
+        ++applied;
     }
     EXPECT_EQ(rows, 66);
-    EXPECT_EQ(applied, 65);
+    EXPECT_EQ(applied, 66);
     // Thief of Secrets (D-191 left it to M177): no row of its own (its text is empty, the hash of Imperium's Sword's
     // row), a record in the Deathwatch catalogue.
     int thief = 0;

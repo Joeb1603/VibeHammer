@@ -321,6 +321,10 @@ struct MoveInProgress {
     // ends unengaged (Establish Supremacy). JSON "end_in_objective_range" / "objective_regardless", omitted when false.
     bool end_in_objective_range = false;
     bool objective_regardless = false;
+    // M181 (D-198, F1): a pile-in or consolidation move's random distance in inches, rolled as the move starts when a
+    // record sets one ("can move up to D3+3\"": RollDice{FightMove}); absent until rolled. JSON "fight_move_in", omitted
+    // when absent.
+    std::optional<int> fight_move_in{};
     // Whether `model` may be moved through enemy models as a Desperate Escape (09.07; D-175's Fortification).
     [[nodiscard]] bool escapes_through(ModelId model) const {
         return mode == FallBackMode::DesperateEscape &&

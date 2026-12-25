@@ -467,6 +467,9 @@ struct RecordConsolidation {
     // "your unit can move out of engagement range"); it ends that move unengaged and within range (app 12.08 After
     // Moving).
     bool objective_mode = false;
+    // M181 (D-198, F1): "set": "D3+3": a random distance instead of 3" ("can move up to D3+3\"": Tactical Focus, Singular
+    // Will), rolled as the move starts (RollDice{FightMove}, the unit's player's; MoveInProgress::fight_move_in).
+    std::optional<DiceExpr> set_dice{};
     friend bool operator==(const RecordConsolidation&, const RecordConsolidation&) = default;
 };
 
@@ -605,6 +608,7 @@ struct RecordSurge {
 struct RecordPileIn {
     int set = 0;
     int add = 0;
+    std::optional<DiceExpr> set_dice{};  // M181 (D-198, F1): "set": "D3+3" (DEVOUT PUSH), as RecordConsolidation's
     friend bool operator==(const RecordPileIn&, const RecordPileIn&) = default;
 };
 
@@ -678,6 +682,8 @@ struct RecordRider {
 
 // G6: "lose_rule": the effect's units do not have the rule of that name ("HERETIC ASTARTES models from your army lose
 // the Dark Pacts ability"): its attachment to them is not made when the game is built.
+// M181 (D-198, F8): in a triggered effect, "Lone Operative": its units do not have that core ability while the entry
+// holds ("Enemy units do not have Lone Operative": Dead-shot), read by lone_operative_mm(state, unit).
 struct RecordLoseRule {
     std::string rule;
     friend bool operator==(const RecordLoseRule&, const RecordLoseRule&) = default;
@@ -790,6 +796,11 @@ inline constexpr std::string_view kLimitListed = "limit_listed";
 inline constexpr std::string_view kFortification = "fortification";
 inline constexpr std::string_view kMalignCover = "malign_cover";
 inline constexpr std::string_view kMortalThralls = "mortal_thralls";
+// M181 (D-198, F7): "selfless_protector" (Selfless Protector): each ranged attack allocated to an IMPERIAL KNIGHTS model
+// of the rule's side, other than the rule's own, when that model is not fully visible to the attacking unit's models
+// because of the rule's model: the benefit of cover (decided when the targets are selected, as Malign Cover's) and a 4+
+// invulnerable save against that attack (read at 05.03's groups, SaveAgainst's attacker).
+inline constexpr std::string_view kSelflessProtector = "selfless_protector";
 // The hand-written names with nothing to apply in play (a passive effect's only block).
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
@@ -1063,6 +1074,12 @@ enum class RecordTrigger : std::uint8_t {
     // M174 (D-187, TG1): "selects_charge_targets": a unit selects its charge targets (11.04 Before Moving: its
     // StartChargeMove), before its Charge move; a stratagem's WHEN too ("when an enemy unit selects charge targets").
     SelectsChargeTargets,
+    // M181 (D-198, F1): "pile_in_step": a stratagem's WHEN "when a unit is selected to make a pile-in move", used at the
+    // Pile In decision (12.02; TARGET "about_to_pile_in"), as consolidate_step at the Consolidate decision.
+    PileInStep,
+    // M181 (D-198, F6): "opponent_gains_cp": the rule's opponent gains CP as the result of a rule (a record's CP gained;
+    // never 08.02's, nor a gain made by an opponent_gains_cp rule: Spy Network).
+    OpponentGainsCp,
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -1141,6 +1158,13 @@ struct RecordOn {
     // the trigger fires ("if this unit is embarked within a Transport unit": Damocles-Class Uplink); its rule is found
     // while it is embarked, its steps' "from": "transport" measured from that TRANSPORT.
     bool embarked = false;
+    // M181 (D-198, F4): has_shot's "hit_with": the rule's models scored a hit with one of these weapons (a profile's name
+    // or its stem, as `weapons` elsewhere; "if this model scored a hit with its Jindarii tox-cycler": Tox-cycler).
+    std::vector<std::string> hit_with{};
+    // M181 (D-198, F9): has_fought's "if": {"destroyed": "self"}: the rule's own model was destroyed by those attacks
+    // ("when an enemy unit has fought, if this model was destroyed by those attacks": Death Vision of Sanguinius): heard
+    // by its destroyed model, about the enemy unit (TriggeredRule::about_model: the model as it was).
+    bool destroyed_self = false;
     // M179 (D-196, F2): an ends_move WHEN's "if": {"fell_back_from": true}: the trigger's unit, ending a Fall Back
     // move, was engaged with the rule's unit as that move began ("when an enemy unit that was engaged with this unit
     // ends a fall-back move": Exploit Their Cowardice; EndedMove::left).
@@ -1166,7 +1190,9 @@ enum class RecordUnits : std::uint8_t { Subject, Selected, Filter, Trigger, Each
 // army that is within 3\" of it ... before removing the last model in that unit": Executioner).
 // M174b (D-189, TP2): Transport: measured from the TRANSPORT the rule's unit is embarked within ("within 6\" of that
 // Transport unit").
-enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit, Victim, Transport };
+// M181 (D-198, F5): Selected: measured from each unit the effect's select step selected, a selected unit within 0" of
+// itself ("the target unit and each other enemy unit within 6\" of the target unit": Thundershock).
+enum class RecordFrom : std::uint8_t { Rule, Trigger, Unit, Victim, Transport, Selected };
 
 // "test": a Leadership test (01.06.01) or a battle-shock test (01.07.02) for each of `units`, each modifier added to it
 // (an amount, or only for a unit within "within" of a unit of "of"); on a failed Leadership test, the "fail" mortal
@@ -1263,6 +1289,9 @@ struct RecordChoose {
     // M168 (D-174): "objectives": true: the options after the named ones are the battlefield's objective markers, in the
     // mission's order (Singular Purpose: "Select one objective marker"), read by "objective": {"chosen": as}.
     bool objectives = false;
+    // M181 (D-198, F10): a choice of one option, kept under `as`, is made as its step starts, without a decision (an
+    // army's rule used for its effect alone: Howling Onslaught's "friendly ... units benefit from the Master of Wolves
+    // rule", read by the "chosen" filter part).
     friend bool operator==(const RecordChoose&, const RecordChoose&) = default;
 };
 // M149 (D-151): a row of a roll's table: on a face from `from` to `to`, these mortal wounds.
@@ -1285,6 +1314,9 @@ struct RecordRollModifier {
     int add = 1;
     std::optional<RecordUnitFilter> if_subject;
     std::optional<RecordUnitFilter> per;
+    // M181 (D-198, F9): "if_engaged_with": a unit of this filter was within Engagement Range of the rule's model where it
+    // was destroyed (TriggeredRule::about_model; "+2 to that roll if this model was engaged with an enemy WARLORD unit").
+    std::optional<RecordUnitFilter> engaged_with;
     friend bool operator==(const RecordRollModifier&, const RecordRollModifier&) = default;
 };
 // "roll": one D6; on "on"+ the player gains "cp" CP. M149 (D-151): or a table of results ("table": Fleshy Curse's D6).
@@ -1840,6 +1872,7 @@ struct RecordTarget {
     int near_trigger_unit = 0;
     std::string engaged_with;
     bool about_to_consolidate = false;
+    bool about_to_pile_in = false;  // M181 (D-198, F1): the unit about to pile in (pile_in_step)
     // M161 (D-167, S3): "more than N\" away from all enemy units" (Ignore it, Strike Hard).
     int away_in = 0;
     // M168 (D-174): "just_destroyed": the destroyed unit its WHEN is about ("One HARVESTER unit from your army that was

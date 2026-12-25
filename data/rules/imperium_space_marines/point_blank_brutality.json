@@ -7,15 +7,9 @@
   },
   "cp": 1,
   "when": {
-    "on": "selected_to_shoot",
+    "on": "shoot_step",
     "phase": "shooting",
-    "player": "self",
-    "units": {
-      "side": "friendly",
-      "keywords": [
-        "TACTICUS"
-      ]
-    }
+    "player": "self"
   },
   "target": {
     "units": {
@@ -30,7 +24,7 @@
         }
       }
     },
-    "the_trigger_unit": true
+    "not_selected_to_shoot": true
   },
   "effects": [
     {

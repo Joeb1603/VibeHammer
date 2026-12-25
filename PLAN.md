@@ -1386,9 +1386,30 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       at 75 with army rules off, and the seven with army rules on, all identical by the SHA-256 of their `game` lines
       (no stock list or random army has an allied unit of these catalogues); nothing to re-record. The full `ctest`
       (Release, GCC 13): 4,936 of 4,936 (106 disabled regeneration and seed-search tests not run).
-11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
-    "Your (opponent's) Shooting phase or the Fight phase" lacks the Shooting phase's player, and M175's Kraken Rounds
-    and Point Blank Brutality, used after their unit is selected to shoot (D-193 section 4).
+11. **M181: the long tail, part 1** (xhigh). The coordinator's ruling of 2026-12-25 split D-178's long tail into M181,
+    M181b and M181c (D-198 section 1); this part is the twelve texts that need small forms and three fixes to earlier
+    records. Done: D-198.
+    - Rules: 01.03.02 (sequencing), 01.05 (rolls), 02.02.01 (modifiers), 04.03, 05.03, 06.02 (mortal wounds), 08.02
+      (CP), 10.05-10.06 (Select Targets), 12.03 (Pile In), 12.08 (Consolidate), 13.08-13.09 (cover, hidden), 15.01,
+      15.01.01, 22.01, 24.24 (Lone Operative), app 05.04.06, D-149-D-197; the texts of Tactical Focus (D-191), DEVOUT
+      PUSH and Singular Will (D-192), Adept of the Omnissiah (D-193), Power of the Rosette, Tox-cycler and Thundershock
+      (D-197), and five of the survey's 14 M181 rows (Dead-shot, Spy Network, Selfless Protector, Death Vision of
+      Sanguinius, Master of Wolves with Howling Onslaught); the fixes D-192 and D-193 noted for M181: the 39 WHENs
+      `["shooting", "fight"]` qualified by the Shooting phase's player, Kraken Rounds and Point-Blank Brutality at the
+      Shoot step, and the cost changes that "do not prevent any uses of that stratagem on other units" made
+      `"uncounted"`.
+    - Acceptance: the twelve texts applied by their records, each tested as `AR_<Rule>` (`tests/m181_records_test.cpp`);
+      each new form read strictly and played (`D198_*`); the survey's M181 rows read as this part's five records and
+      M181b's nine waiting (`D198_Survey`); every record worded by the client (`M169_Cards`); the 39 WHENs fixed in a
+      commit of their own, with the identity runs they change and why recorded apart from the new forms' effect; the
+      coverage reports regenerated; the identity sets against the pre-M181 binary on `main`, the army-rules set
+      re-recorded where play changes by design; the full `ctest`.
+    - Results: RESULTS_PENDING
+11b. **M181b: the long tail, part 2** (xhigh). The heavy texts: Combat Embarkation (two keys), Miraculous Saviour,
+    Primarch of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves, Captain of the Honour Guard,
+    Assigned Agents' DEDICATED TRANSPORT clause, and D-192's known limits (a window that does not reopen after Heroic
+    Intervention or Rapid Ingress). Handoff: `/mnt/project-files/handoffs/m181b_prompt.md`. Batch 4.3 is complete only
+    when M181, M181b and M181c have all merged; M183's review comes after.
 11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
     2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
     - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),
@@ -1422,7 +1443,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       the pre-M181c binary on `main` (21 runs). The full `ctest` after merging M179: 4,910 of 4,910 passed (Release, GCC 13).
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
-    `roster_bodyguards` (D-189 section 3).
+    `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
+    stratagem such as DEVOUT PUSH).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the

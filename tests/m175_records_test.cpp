@@ -326,7 +326,7 @@ const std::vector<std::string>& m175_files() {
 
 }  // namespace
 
-// ==== The survey: every M175 row is applied but Tactical Focus (M181) and Thief of Secrets' key (M177) ====
+// ==== The survey: every M175 row is applied (Tactical Focus by M181, D-198; Thief of Secrets' key by M177) ====
 
 TEST(D191_Survey, EveryM175RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch43_survey.json");
@@ -351,17 +351,16 @@ TEST(D191_Survey, EveryM175RowIsAppliedByItsRecord) {
         SCOPED_TRACE(name);
         const auto it = status.find({row.at("hash").get<std::string>(), row.at("kind").get<std::string>()});
         ASSERT_NE(it, status.end());
-        const bool waits = name == "TACTICAL FOCUS";  // M181: a consolidation move of up to D3+3"
         for (const auto& [key, s] : it->second) {
             SCOPED_TRACE(key);
             // Thief of Secrets (Black Spear Task Force's, a Deathwatch enhancement with the same empty text) is M177's
-            // record (D-193).
-            EXPECT_EQ(s, waits ? "not_applied" : "record");
+            // record (D-193); Tactical Focus is M181's (a consolidation move of up to D3+3", D-198).
+            EXPECT_EQ(s, "record");
         }
-        if (!waits) ++applied;
+        ++applied;
     }
     EXPECT_EQ(rows, 92);
-    EXPECT_EQ(applied, 91);
+    EXPECT_EQ(applied, 92);
 }
 
 TEST(D191_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
@@ -1091,17 +1090,22 @@ TEST(AR_PointBlankBrutality, RangedWeaponsWithoutBlastHaveCloseQuartersAndIgnore
     ASSERT_EQ(e.blocks.size(), 2u);
     EXPECT_EQ(block<RecordGrant>(e, 0).attacks.without.size(), 1u);
     EXPECT_EQ(block<RecordGrant>(e, 1).attacks.without.size(), 1u);
-    // "when a friendly engaged Tacticus unit is selected to shoot": an unengaged one is no TARGET.
+    // "when a friendly engaged Tacticus unit is selected to shoot": an unengaged one is no TARGET. M181 (D-198 section
+    // 5, D-193 section 4): used at the Shoot step, before the unit is selected (D-169's Point Blank Destruction), so
+    // [CLOSE-QUARTERS] reaches 10.06's check of the selected weapons.
     GameState gs = at(battle("Tacticus Firestorm Force", {intercessors()}), Stage::Shoot, Side::A);
     const UnitId i = id_of(gs, Side::A, "Intercessor Sergeant");
-    const StratagemMoment m = moment(WindowTiming::AfterSelectedToShoot, i);
+    StratagemMoment m;
+    m.shoot_step = true;
     EXPECT_NE(use_problem(gs, Side::A, "POINT-BLANK BRUTALITY", m, i), "");
+    EXPECT_TRUE(stratagem_of(parsed("point_blank_brutality")).target.not_selected_to_shoot);
     const Model& sergeant = gs.find_unit(i)->models.front();
     for (Unit& u : gs.units) {
         if (u.side != Side::B) continue;
         for (Model& t : u.models) t.position = {sergeant.position.x + 30.0f, sergeant.position.y};
     }
     EXPECT_EQ(use_problem(gs, Side::A, "POINT-BLANK BRUTALITY", m, i), "");
+    EXPECT_NE(use_problem(gs, Side::A, "POINT-BLANK BRUTALITY", moment(WindowTiming::AfterSelectedToShoot, i), i), "");
 }
 
 TEST(AR_ForTheEmperor, ATacticusUnitOnAnObjectiveHasPlusOneOcThisTurn) {
@@ -1198,6 +1202,12 @@ TEST(AR_AggressiveDisembarkation, AnEmbarkedUnitDisembarksWithinItsSetUpDistance
 TEST(AR_KrakenRounds, RangedWeaponsHavePlus6RangeAndPlus1S) {
     GameState gs = at(battle("Deathwatch Support", {kill_team()}), Stage::Shoot, Side::A);
     const UnitId k = id_of(gs, Side::A, "Veteran w/ boltgun and power weapon");
+    // M181 (D-198 section 5, D-193 section 4): used at the Shoot step, before the unit is selected to shoot, so the +6"
+    // reaches target selection.
+    StratagemMoment step;
+    step.shoot_step = true;
+    EXPECT_EQ(use_problem(gs, Side::A, "KRAKEN ROUNDS", step, k), "");
+    EXPECT_NE(use_problem(gs, Side::A, "KRAKEN ROUNDS", moment(WindowTiming::AfterSelectedToShoot, k), k), "");
     use(gs, "KRAKEN ROUNDS", {k});
     const Unit& u = *gs.find_unit(k);
     EXPECT_EQ(record_shift(gs, u, u.models.front(), ModifiedValue::Strength, "KRAKEN ROUNDS", WeaponKind::Ranged), 1);

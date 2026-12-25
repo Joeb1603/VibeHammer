@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2a3f-b53b-6ea4-6da9",
+    "name": "Tox\u2011cycler",
+    "hash": "fnv1a64:d5ff69dfa54f5a8d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self",
+        "hit_with": [
+          "Jindarii tox-cycler"
+        ]
+      },
+      "who": "unit",
+      "for": "battle",
+      "cumulative": true,
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 2,
+            "attacks": {
+              "weapons": [
+                "Jindarii tox-cycler"
+              ]
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 2,
+            "bound": 6,
+            "attacks": {
+              "weapons": [
+                "Jindarii tox-cycler"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

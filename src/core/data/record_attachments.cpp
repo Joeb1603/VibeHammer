@@ -214,6 +214,7 @@ void lose_rules(GameState& state, ArmyRulesState& rules) {
     std::vector<Loss> losses;
     for (const RecordAttachment& a : rules.attachments) {
         for (const RecordEffect& e : rules.records[a.record].effects) {
+            if (e.trigger) continue;  // M181 (D-198, F8): a rule lost in play (Dead-shot) is read by its reader
             for (const RecordBlock& b : e.blocks) {
                 const auto* x = std::get_if<RecordLoseRule>(&b);
                 if (x == nullptr) continue;

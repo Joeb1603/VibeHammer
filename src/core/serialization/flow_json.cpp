@@ -160,6 +160,7 @@ void to_json(Json& j, const MoveInProgress& v) {
     if (v.take_to_the_skies) j["take_to_the_skies"] = *v.take_to_the_skies;  // D-115 (21.03): omitted when absent
     if (v.mobile) j["mobile"] = *v.mobile;  // D-117 (24.35): omitted when absent
     if (v.rule_move_in) j["rule_move_in"] = *v.rule_move_in;                     // D-152: omitted when absent
+    if (v.fight_move_in) j["fight_move_in"] = *v.fight_move_in;                   // D-198: omitted when absent
     if (v.instead_of_consolidation) j["instead_of_consolidation"] = true;  // D-152: omitted when false
     if (v.rule_fall_back) j["rule_fall_back"] = true;                      // D-166: omitted when false
     if (v.rule_normal) j["rule_normal"] = true;                            // D-191: omitted when false
@@ -190,6 +191,8 @@ void from_json(const Json& j, MoveInProgress& v) {
     if (const auto it = j.find("mobile"); it != j.end() && !it->is_null()) v.mobile = it->get<bool>();  // D-117
     v.rule_move_in.reset();
     if (const auto it = j.find("rule_move_in"); it != j.end() && !it->is_null()) v.rule_move_in = it->get<int>();  // D-152
+    v.fight_move_in.reset();
+    if (const auto it = j.find("fight_move_in"); it != j.end() && !it->is_null()) v.fight_move_in = it->get<int>();  // D-198
     v.instead_of_consolidation = j.value("instead_of_consolidation", false);  // D-152
     v.rule_fall_back = j.value("rule_fall_back", false);                      // D-166
     v.rule_normal = j.value("rule_normal", false);                            // D-191
