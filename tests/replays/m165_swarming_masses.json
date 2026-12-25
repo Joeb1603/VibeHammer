@@ -995,7 +995,10 @@
             "when": {
               "on": "targets_selected",
               "phase": [
-                "shooting",
+                {
+                  "phase": "shooting",
+                  "player": "opponent"
+                },
                 "fight"
               ],
               "units": {
@@ -1054,7 +1057,10 @@
                 "selected_to_fight"
               ],
               "phase": [
-                "shooting",
+                {
+                  "phase": "shooting",
+                  "player": "self"
+                },
                 "fight"
               ],
               "units": {
@@ -1642,7 +1648,10 @@
             "when": {
               "on": "targets_selected",
               "phase": [
-                "shooting",
+                {
+                  "phase": "shooting",
+                  "player": "opponent"
+                },
                 "fight"
               ],
               "units": {

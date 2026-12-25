@@ -12,7 +12,10 @@
       "selected_to_fight"
     ],
     "phase": [
-      "shooting",
+      {
+        "phase": "shooting",
+        "player": "self"
+      },
       "fight"
     ],
     "units": {
