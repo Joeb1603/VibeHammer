@@ -78,13 +78,12 @@ How to play
        Recruit or BattleScribe (.rosz, .ros or New Recruit's JSON: put it in a "rosters" folder
        next to VibeHammer.exe to pick it from the list, or type its path), then play hotseat,
        against the bot or bot vs bot on the 44" x 60" battlefield. With "Army rules" ticked the
-       armies' own rules are played (Chaos Space Marines, Tyranids, the Space Marines' shared
-       detachments and the Black Templars', Blood Angels', Dark Angels' and Space Wolves'
-       detachments so far). The Mission row picks the objective mission, points destroyed, or
-       the Mission pack (see below). Deployment: "Auto-place" sets the armies up for you;
-       "Place by hand" has the sides set up one unit at a time (drag a unit, Shift-drag one
-       model, Q / E turn an oval; the bot sets its own units up). Save and Load keep your lists
-       in an "armies" folder created next to the exe.
+       armies' own rules are played (Chaos Space Marines, Tyranids, and the Space Marines'
+       detachments, the shared ones and every chapter's own, so far). The Mission row picks
+       the objective mission, points destroyed, or the Mission pack (see below). Deployment:
+       "Auto-place" sets the armies up for you; "Place by hand" has the sides set up one unit at
+       a time (drag a unit, Shift-drag one model, Q / E turn an oval; the bot sets its own units
+       up). Save and Load keep your lists in an "armies" folder created next to the exe.
      - Continue saved game (when there is one), Watch a replay, Quit.
   3. Follow the decision panel at the top; click the board to pick units, targets and moves.
      The start screen's Scenario list has two scenarios:
