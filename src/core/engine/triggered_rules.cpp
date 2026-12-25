@@ -374,6 +374,15 @@ void objective_state_progress(GameState& state, const RuleResolution& res, const
     }
 }
 
+// The review of M181: "each time you target this model's unit with a Stratagem" (Power of the Rosette) is heard and
+// resolved wherever its unit is (Rapid Ingress targets one in Strategic Reserves; a stratagem can target an embarked
+// unit), so its unit counts while it is anywhere and not destroyed.
+bool heard_anywhere(const GameState& state, const RecordEffect& e, std::optional<UnitId> unit) {
+    if (!unit || !e.trigger || !contains(e.trigger->on, RecordTrigger::StratagemTargets)) return false;
+    const Unit* u = find_unit_anywhere(state, *unit);
+    return u != nullptr && !is_destroyed(*u);
+}
+
 // Whether triggered rule `r` can still be used (its subject on the battlefield, its limit not spent).
 bool usable(const GameState& state, const TriggeredRule& r) {
     // Codex on PR 125 (D-174): a stratagem used on a unit just destroyed (Broodguard Impulse: "even though it was just
@@ -399,7 +408,9 @@ bool usable(const GameState& state, const TriggeredRule& r) {
     }
     // M181 (D-198, F9): "if this model was destroyed by those attacks" is used with its unit gone too.
     const bool killed = re.trigger && re.trigger->destroyed_self;
-    if (r.unit && !just_destroyed && !killed && !on_battlefield(state, *r.unit)) return false;
+    if (r.unit && !just_destroyed && !killed && !on_battlefield(state, *r.unit) && !heard_anywhere(state, re, r.unit)) {
+        return false;
+    }
     // M163 (D-169): a trigger's units that read the rules used this phase are read again as it is used (Debt to the
     // Soulforge's contract is invoked as the Dark Pact is made, not after it).
     const RecordEffect& e = effect_of(state, r);
@@ -2377,7 +2388,10 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         }
         // M181 (D-198, F9): "if this model was destroyed by those attacks": rolled for with its unit gone.
         const bool killed = e.trigger && e.trigger->destroyed_self;
-        if (res.rule.unit && !killed && !on_battlefield(state, *res.rule.unit)) return std::nullopt;
+        if (res.rule.unit && !killed && !on_battlefield(state, *res.rule.unit) &&
+            !heard_anywhere(state, e, res.rule.unit)) {
+            return std::nullopt;
+        }
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, res.rule.unit.value()}};
     }
     if (std::holds_alternative<RecordPool>(st)) {
