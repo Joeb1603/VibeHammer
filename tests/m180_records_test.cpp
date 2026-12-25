@@ -259,9 +259,10 @@ const std::vector<std::string>& m180_files() {
         for (const std::string& folder : {kAG, kIK}) {
             std::vector<std::string> names;
             for (const auto& e : std::filesystem::directory_iterator(repo_root() / "data/rules" / ("imperium_" + folder))) {
-                // M181's records in these folders (D-198) are tested there.
-                static const std::set<std::string> m181{"dead_shot",  "power_of_the_rosette", "spy_network",
-                                                        "tox_cycler", "selfless_protector",   "thundershock"};
+                // M181's records in these folders (D-198) are tested there, M181b's (D-199) in its own file.
+                static const std::set<std::string> m181{"dead_shot",          "power_of_the_rosette", "spy_network",
+                                                        "tox_cycler",         "selfless_protector",   "thundershock",
+                                                        "acrobatic_escape"};
                 if (m181.count(e.path().stem().string()) != 0) continue;
                 names.push_back(folder + "/" + e.path().stem().string());
             }

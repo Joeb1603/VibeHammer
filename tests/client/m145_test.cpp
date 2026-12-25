@@ -247,13 +247,17 @@ TEST(M145_Builder, TheDetachmentEnhancementAndAddUnitLabelsReadTheRecords) {
     ASSERT_NE(legionaries, csm.end());
     EXPECT_EQ(legionaries->coverage.find("not applied"), std::string::npos) << legionaries->coverage;
     EXPECT_EQ(legionaries->coverage.find("implemented"), std::string::npos) << legionaries->coverage;
-    // Space Marines' datasheet abilities have no records yet (batch 4.3): their rows say so. M175 (D-191): the shared
-    // detachments' rules are applied.
-    ASSERT_EQ(b.set_faction(Side::B, "imperium_space_marines"), std::nullopt);
-    const std::vector<AddUnitView> sm = b.add_list(Side::B, AddUnitFilter{});
-    EXPECT_TRUE(std::any_of(sm.begin(), sm.end(), [](const AddUnitView& v) {
+    // A faction's datasheet abilities without records (Genestealer Cults): their rows say so.
+    ASSERT_EQ(b.set_faction(Side::B, "genestealer_cults"), std::nullopt);
+    const std::vector<AddUnitView> gsc = b.add_list(Side::B, AddUnitFilter{});
+    EXPECT_TRUE(std::any_of(gsc.begin(), gsc.end(), [](const AddUnitView& v) {
         return v.coverage.find("not applied") != std::string::npos;
     }));
+    // M181b (D-199): batch 4.3 applies every Space Marines datasheet ability: no row says "not applied". M175 (D-191):
+    // the shared detachments' rules are applied.
+    ASSERT_EQ(b.set_faction(Side::B, "imperium_space_marines"), std::nullopt);
+    const std::vector<AddUnitView> sm = b.add_list(Side::B, AddUnitFilter{});
+    for (const AddUnitView& v : sm) EXPECT_EQ(v.coverage.find("not applied"), std::string::npos) << v.name << ": " << v.coverage;
     if (b.start_roster(Side::B) == std::nullopt) {
         for (const DetachmentView& d : b.roster_view(Side::B).detachments) {
             for (const RuleStatusView& x : d.rules) EXPECT_TRUE(x.applied) << d.name << ": " << x.name << ": " << x.reason;

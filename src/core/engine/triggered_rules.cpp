@@ -216,7 +216,8 @@ bool unit_trigger_holds(const GameState& state, const RecordAttachment& a, const
     // M162 (D-168, T11): "gains [LETHAL HITS] as the result of a Dark Pact": the used rule's choice was that option (or
     // every option, a rider's "select both abilities").
     if (t.kind == RecordTrigger::RuleUsed && o.option != 0 &&
-        (!t.option || (*t.option != kEveryOption && *t.option + 1 != o.option))) {
+        (!t.option || (*t.option != kEveryOption && *t.option + 1 != o.option &&
+                       !option_set_holds(*t.option, o.option - 1)))) {  // M181b (D-199, F5): or a set holding it
         return false;
     }
     return true;
@@ -2907,7 +2908,8 @@ void strip_ended_grants(GameState& state, const std::vector<ActiveRuleEffect>& e
                 const auto* g = std::get_if<RecordGrant>(&e->blocks[bi]);
                 if (g == nullptr || !g->core_ability || *g->core_ability != ability) continue;
                 const std::uint32_t o = bi < e->block_option.size() ? e->block_option[bi] : 0;
-                if (o == 0 || (y.option && o == *y.option + 1)) return true;
+                // M181b (D-199, F5): or a set of options holding this one, as write_core_grants writes it.
+                if (o == 0 || (y.option && (o == *y.option + 1 || option_set_holds(*y.option, o - 1)))) return true;
             }
             return false;
         });

@@ -823,6 +823,27 @@ TEST(AR_OldGreymanes, TheGreyHuntersSplitIntoTwoUnitsOfFiveWithNewStartingStreng
     EXPECT_EQ(Json(gs).get<GameState>(), gs);
 }
 
+TEST(AR_OldGreymanes, ASplitUnitsLeaderIsSetUpBesideTheFirstUnitInItsFormation) {
+    // Review of M181b: one formation for both units, the first unit's models (its leader's too) before the second's, so
+    // each unit is set up in coherency (03.03) in a single rank too.
+    Json hunters = unit_of("Grey Hunters", kSW, 20);
+    hunters["split"] = {{"equal", true}};
+    hunters["formation"]["ranks"] = 1;
+    Json leader = unit_of("Wolf Guard Battle Leader", kSW, 20);
+    leader.erase("formation");
+    leader["attached_to"] = 0;
+    const GameState gs = battle(kSW, "Saga of the Great Wolf", {hunters, leader});
+    std::vector<const Unit*> units;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::A) units.push_back(&u);
+    }
+    ASSERT_EQ(units.size(), 2u);
+    EXPECT_EQ(units[0]->models.size(), 6u);  // five Grey Hunters and the leader
+    EXPECT_EQ(units[1]->models.size(), 5u);
+    EXPECT_EQ(units[0]->attached.size(), 1u);
+    EXPECT_TRUE(units[1]->attached.empty());
+}
+
 TEST(AR_OldGreymanes, ARosterSplitsItAndArmyProblemsChecksIt) {
     const Json hunters = unit_of("Grey Hunters", kSW, 20);
     ArmyList l = list_for(kSW, "Saga of the Great Wolf", {hunters});

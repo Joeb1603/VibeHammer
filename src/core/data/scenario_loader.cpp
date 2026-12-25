@@ -1507,11 +1507,11 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
             // D-109: the bodyguard's formation places every model of the attached unit.
             if (second) {
-                // M181b (D-199, LS1): one formation for both units' models in the unit's order (as the auto-layout's
-                // slot: its models by number), then each unit its own.
+                // M181b (D-199, LS1): one formation for both units' models (the auto-layout's slot), the first unit's
+                // (its leader's and support's too) before the second's, so each unit stands together in coherency
+                // (03.03); then each unit its own.
                 std::vector<Model> both = unit.models;
                 both.insert(both.end(), second->models.begin(), second->models.end());
-                std::sort(both.begin(), both.end(), [](const Model& a, const Model& b) { return a.id < b.id; });
                 place_formation(both, parse_formation(require(uj, "formation", uwhere), uwhere), gs.battlefield,
                                 info.deployment_zone.value(), uwhere);
                 for (Unit* u : {&unit, &*second}) {
