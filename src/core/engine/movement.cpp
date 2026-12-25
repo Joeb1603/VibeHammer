@@ -1436,7 +1436,8 @@ std::optional<MoveReach> move_reach(const GameState& state, ModelId model, float
 
 namespace {
 
-// D-047: starting a pile-in or consolidation rolls nothing, so a roll here is a programmer error.
+// D-047: starting a pile-in or consolidation rolls nothing, so a roll here is a programmer error. M181 (D-198, F1): a
+// record's random distance is a RollDice decision of its own, which the paced preview stops at (never rolled here).
 class NoDice final : public DiceSource {
 public:
     int roll_d6() override { throw std::logic_error("preview_fight_move: starting the move rolled a die"); }
@@ -1456,7 +1457,8 @@ std::optional<GameState> preview_fight_move(const GameState& state, Side side, c
     if (!validate_action(state, side, start).ok()) return std::nullopt;
     GameState copy = state;
     NoDice dice;
-    (void)apply_action(copy, side, start, dice);
+    // M181 (D-198, F1): paced, so a random distance owed (RollDice{FightMove}) is left pending, not rolled.
+    (void)apply_action_paced(copy, side, start, dice);
     if (!copy.flow.move) return std::nullopt;
     return copy;
 }

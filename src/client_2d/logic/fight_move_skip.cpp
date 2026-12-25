@@ -6,6 +6,7 @@
 #include <numbers>
 #include <variant>
 
+#include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/engagement.hpp"
@@ -138,6 +139,9 @@ bool fight_move_worthwhile(const core::GameState& state, core::Side side, const 
     if (!id) return true;
     const std::optional<core::GameState> preview = core::preview_fight_move(state, side, start);
     if (!preview) return true;
+    // M181 (D-198, F1): a random distance not yet rolled (DEVOUT PUSH's D3+3"): its reach isn't known, so the move
+    // counts as worthwhile (never skipped for it).
+    if (core::roll_pending(*preview)) return true;
     const core::Unit* unit = preview->find_unit(*id);
     if (unit == nullptr) return true;
     for (const core::Model& m : unit->models) {
