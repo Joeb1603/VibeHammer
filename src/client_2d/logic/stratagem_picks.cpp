@@ -1793,7 +1793,8 @@ std::string block_words(const Json& b) {
         // M176 (D-192, F3): the objective markers alone.
         if (opts.empty() && c.is_object() && c.value("objectives", false)) return std::string("select one objective marker");
         // M181 (D-198, F10): one option kept under a name, made without a decision (Howling Onslaught).
-        if (opts.size() == 1 && opts.at(0).empty() && c.is_object() && c.contains("as")) {
+        if (opts.size() == 1 && opts.at(0).empty() && c.is_object() && c.contains("as") && !c.contains("names") &&
+            !c.value("objectives", false)) {
             return "your " + name_words(c.at("as").get<std::string>()) + " holds";
         }
         std::string s = "select one: ";
