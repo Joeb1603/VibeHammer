@@ -4572,8 +4572,10 @@ RecordChoose read_choose_step(RecordEffect& e, const Json& j, const Json& c, con
     }
     const Json& opts = c.is_object() ? c.at("options") : c;
     // M176 (D-192, F3): a choice of the objective markers alone ("select one objective": Vowed Target).
-    // M181 (D-198, F10): or one option kept under "as" (made without a decision: Howling Onslaught).
-    const bool one_kept = !chosen.as.empty() && !chosen.objectives && opts.is_array() && opts.size() == 1;
+    // M181 (D-198, F10): or one option kept under "as" (made without a decision: Howling Onslaught); a named option is
+    // offered to its player, so named options still need two.
+    const bool one_kept = !chosen.as.empty() && !chosen.objectives && !c.contains("names") && opts.is_array() &&
+                          opts.size() == 1;
     if (!opts.is_array() || (opts.size() < (chosen.objectives ? 0U : 2U) && !one_kept)) {
         fail(at, "D-150: a choice is of two or more options (M168, D-174: the objective markers and any others; D-192: "
                  "or them alone)");
