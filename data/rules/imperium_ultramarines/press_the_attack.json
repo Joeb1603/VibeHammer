@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "596f-dbdc-41e7-088a",
+    "name": "Press the Attack",
+    "hash": "fnv1a64:c7cd2568d4e28b7a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "none_of": [
+          {
+            "doctrine": "assault"
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "not_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "doctrine": "assault"
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

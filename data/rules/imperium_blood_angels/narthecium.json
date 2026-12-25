@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f80-be5-d17c-db23",
+    "name": "Narthecium",
+    "hash": "fnv1a64:f214a2a8adcc9f6e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3+1"
+          }
+        }
+      ]
+    }
+  ]
+}

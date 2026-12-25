@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4b0d-45ff-fab3-7472",
+    "name": "Intractable Will",
+    "hash": "fnv1a64:143499b4a1caf074"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

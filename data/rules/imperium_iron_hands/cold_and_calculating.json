@@ -1,0 +1,119 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "efbb-2823-7b70-5a7a",
+    "name": "Cold and Calculating",
+    "hash": "fnv1a64:618f2fc1d95756ca"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": [
+          "selected_to_shoot",
+          "selected_to_fight"
+        ],
+        "player": "self",
+        "if": {
+          "unit": {
+            "none_of": [
+              {
+                "doctrine": "tactical"
+              }
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Lethal Hits",
+                    "attacks": {
+                      "target": {
+                        "any_keywords": [
+                          "MONSTER",
+                          "VEHICLE"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "weapon_ability": "Sustained Hits 1",
+                    "attacks": {
+                      "target": {
+                        "not_keywords": [
+                          "MONSTER",
+                          "VEHICLE"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "[LETHAL HITS] against MONSTER and VEHICLE units",
+              "[SUSTAINED HITS 1] against other units"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": [
+          "selected_to_shoot",
+          "selected_to_fight"
+        ],
+        "player": "self",
+        "if": {
+          "unit": {
+            "doctrine": "tactical"
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "target": {
+                "not_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

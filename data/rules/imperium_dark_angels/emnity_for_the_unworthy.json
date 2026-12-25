@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f34-e2f9-c98e-1916",
+    "name": "Emnity for the Unworthy",
+    "hash": "fnv1a64:3b81705b16416a82"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "CHARACTER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

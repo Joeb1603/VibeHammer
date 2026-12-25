@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "596f-dbdc-41e7-088a",
+    "name": "Honour of Ultramar",
+    "hash": "fnv1a64:69ca3b3addfdddc3"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 2,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

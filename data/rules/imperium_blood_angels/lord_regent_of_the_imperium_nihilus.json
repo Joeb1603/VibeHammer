@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7323-ebf-9afe-7e7a",
+    "name": "Lord Regent of the Imperium Nihilus",
+    "hash": "fnv1a64:e94f58d03bff712a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "doctrine_active": [
+            "assault",
+            "tactical"
+          ]
+        }
+      ]
+    }
+  ]
+}

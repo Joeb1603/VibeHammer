@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5936-83d6-4e30-915c",
+    "name": "Signum Array",
+    "hash": "fnv1a64:1a9a4109752744e1"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 18,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "no_cover": {}
+        }
+      ]
+    }
+  ]
+}

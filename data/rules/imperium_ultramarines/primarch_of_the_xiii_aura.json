@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4aea-b1cc-6c69-1c44",
+    "name": "Primarch of the XIII (Aura)",
+    "hash": "fnv1a64:14a145c8043f2459"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ADEPTUS ASTARTES"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "decision": "optional"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

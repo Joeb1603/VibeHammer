@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "29f1-bb28-6424-6d14",
+    "name": "Aura of Fervour",
+    "hash": "fnv1a64:a87d7330197e77a0"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 12,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ADEPTUS ASTARTES"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "leadership",
+            "dice": "one",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

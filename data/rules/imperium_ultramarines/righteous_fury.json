@@ -1,0 +1,85 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "596f-dbdc-41e7-088a",
+    "name": "Righteous Fury",
+    "hash": "fnv1a64:67f8ccce6625e1f3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "phase": "fight"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_for": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "has_fought",
+        "phase": "fight",
+        "if": {
+          "unit": {
+            "used": {
+              "rule": "Righteous Fury"
+            },
+            "none_of": [
+              {
+                "this_phase": [
+                  "destroyed_model"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "has_fought",
+        "phase": "fight",
+        "if": {
+          "unit": {
+            "used": {
+              "rule": "Righteous Fury"
+            },
+            "this_phase": [
+              "destroyed_model"
+            ]
+          }
+        }
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "heal": {
+            "dice": "2D3"
+          }
+        }
+      ]
+    }
+  ]
+}

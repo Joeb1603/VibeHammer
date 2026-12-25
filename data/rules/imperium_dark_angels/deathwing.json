@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6135-d842-8e61-889d",
+    "name": "Deathwing",
+    "hash": "fnv1a64:86c72308a61b92b4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit"
+            ]
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "WS"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4aea-b1cc-6c69-1c44",
+    "name": "Author of the Codex",
+    "hash": "fnv1a64:803343a06693f050"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES"
+              ],
+              "within_in": 12,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "doctrine": {
+            "units": "selected",
+            "in_addition": true
+          }
+        }
+      ]
+    }
+  ]
+}

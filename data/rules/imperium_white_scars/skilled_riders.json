@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d72d-b930-9849-924e",
+    "name": "Skilled Riders",
+    "hash": "fnv1a64:2d3f6ae208737231"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "keyword": "MOBILE"
+          }
+        }
+      ]
+    }
+  ]
+}

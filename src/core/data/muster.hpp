@@ -109,6 +109,12 @@ struct MusterPart {
                                                           std::span<const MusterPart> parts,
                                                           std::span<const Datasheet* const> sheets,
                                                           std::span<const int> points);
+// M179 (D-196, F7; D-189, TP2): the transport capacity each model of type `model_type` of the list's unit `unit` (its
+// datasheet `sheet`) takes up by a record's "transport_spaces" (the highest where several hold), read from its
+// datasheet's abilities and the army rules it lists; nullopt: none (the TRANSPORT's own count).
+[[nodiscard]] std::optional<int> roster_transport_spaces(const Catalogue& c, const RuleRecords* records,
+                                                         const ArmyUnit& unit, const Datasheet& sheet,
+                                                         const std::string& model_type);
 // The list's problems with its selections, rule-cited "25.04 (D-174): ": a unit is selected only by a rule of the
 // roster's detachments whose selection its datasheet matches, and each selection takes at most its number for the
 // battle size (units, or models with "models").

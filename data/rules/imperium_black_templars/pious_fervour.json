@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "68dd-5f49-4f17-cd84",
+    "name": "Pious Fervour",
+    "hash": "fnv1a64:776442d0bd75d50b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "phase": "fight"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            },
+            "per": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "max": 3
+          }
+        }
+      ]
+    }
+  ]
+}

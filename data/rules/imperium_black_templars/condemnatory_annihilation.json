@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ea3d-f2b8-cce7-0762",
+    "name": "Condemnatory Annihilation",
+    "hash": "fnv1a64:618d3e3693028aed"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_fought",
+        "if": {
+          "unit": {
+            "this_phase": [
+              "destroyed_model"
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

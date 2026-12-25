@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d72d-b930-9849-924e",
+    "name": "Spear of Chogoris",
+    "hash": "fnv1a64:8cb06fb9ca85e849"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "doctrine": "assault"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "advance",
+            "add": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

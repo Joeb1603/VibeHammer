@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "640-9969-d5b9-875c",
+    "name": "Overcharged Engines",
+    "hash": "fnv1a64:7988ca8093930eb0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

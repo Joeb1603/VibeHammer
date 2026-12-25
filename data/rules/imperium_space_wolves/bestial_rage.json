@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "91fa-49ac-5b0a-c155",
+    "name": "Bestial Rage",
+    "hash": "fnv1a64:c17a873ca3135b68"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6+1",
+            "if": "lost_wound"
+          }
+        }
+      ]
+    }
+  ]
+}

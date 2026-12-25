@@ -1,0 +1,88 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "38c9-66a1-fe60-46af",
+    "name": "Chief Librarian (psyker level 3)",
+    "hash": "fnv1a64:3e9da2ccedceaae3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "psyker_level": 3
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "phase",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected",
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "targeted",
+        "if": {
+          "unit": {
+            "battle_shocked": false
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "psychic_level": 1,
+      "for": "phase",
+      "do": [
+        {
+          "psychic_roll": true
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

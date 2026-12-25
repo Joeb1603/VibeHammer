@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Codex Adept",
+    "hash": "fnv1a64:46db07ccad168c9d"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "doctrine_active": [
+            "assault",
+            "devastator",
+            "tactical"
+          ]
+        }
+      ]
+    }
+  ]
+}

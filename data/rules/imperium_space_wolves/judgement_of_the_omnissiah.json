@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3212-bec7-a50e-3363",
+    "name": "Judgement of the Omnissiah",
+    "hash": "fnv1a64:080997b838c73d4f"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "near": {
+                  "engaged": true,
+                  "units": {
+                    "side": "friendly",
+                    "keywords": [
+                      "SPACE WOLVES",
+                      "VEHICLE"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

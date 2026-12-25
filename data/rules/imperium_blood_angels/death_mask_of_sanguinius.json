@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7323-ebf-9afe-7e7a",
+    "name": "Death Mask of Sanguinius",
+    "hash": "fnv1a64:91bd3503c662b5ce"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

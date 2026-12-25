@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4f36-6609-efac-baa6",
+    "name": "Lightning-fast Manoeuvres",
+    "hash": "fnv1a64:25ba6566b70096cf"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "type": "ranged",
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

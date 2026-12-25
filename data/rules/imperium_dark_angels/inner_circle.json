@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a6cc-9a65-dbf1-71b0",
+    "name": "Inner Circle",
+    "hash": "fnv1a64:9791f1b2ff416deb"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "no_stratagems": {
+            "wahapedia": [
+              "000011201002"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

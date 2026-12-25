@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4743-6dc9-fda7-0a8c",
+    "name": "Forlorn Hero",
+    "hash": "fnv1a64:f5bc9e070d695b2a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Scouts 6\""
+          }
+        }
+      ]
+    }
+  ]
+}

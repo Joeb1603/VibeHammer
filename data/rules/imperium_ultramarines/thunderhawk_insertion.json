@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a136-76f7-34d1-8035",
+    "name": "Thunderhawk Insertion",
+    "hash": "fnv1a64:c4500334881a4be3"
+  },
+  "muster": {
+    "name": "Thunderhawk Insertion",
+    "select": [
+      {
+        "units": {
+          "any_keywords": [
+            "GRAVIS",
+            "PHOBOS",
+            "TACTICUS"
+          ]
+        },
+        "up_to": 1,
+        "abilities": [
+          "Deep Strike"
+        ]
+      }
+    ]
+  }
+}

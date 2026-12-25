@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8bbe-e7fc-44b7-ed94",
+    "name": "Righteous Zeal",
+    "hash": "fnv1a64:c5407db41bc3a395"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "surge": {
+            "distance": "D6+1",
+            "if": "model_destroyed"
+          }
+        }
+      ]
+    }
+  ]
+}

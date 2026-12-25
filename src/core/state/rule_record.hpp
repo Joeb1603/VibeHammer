@@ -35,6 +35,9 @@
 // "doctrine" (doctrines made active for units), the blocks "doctrine_active", "doctrine_never" and "doctrine_extra",
 // the filter parts "doctrine" and "army_includes", rule_used's "units" (another friendly unit's use), and the muster
 // parts "cannot_include", "allies" and a datasheet ability's "select" (with "leads").
+// M179 (D-196) adds a test's failure that makes the trigger's unit Remain Stationary, an ends_move WHEN's
+// "fell_back_from", a has_shot or has_fought WHEN's destroyed units within N" of the rule's unit, a selection of units
+// in Strategic Reserves, and the muster part "at_most" (a datasheet's limit per army).
 // Each record is kept as read (`json`: written back exactly, compared by ==); the typed form is derived from it.
 
 #include <algorithm>
@@ -1134,6 +1137,14 @@ struct RecordOn {
     // the trigger fires ("if this unit is embarked within a Transport unit": Damocles-Class Uplink); its rule is found
     // while it is embarked, its steps' "from": "transport" measured from that TRANSPORT.
     bool embarked = false;
+    // M179 (D-196, F2): an ends_move WHEN's "if": {"fell_back_from": true}: the trigger's unit, ending a Fall Back
+    // move, was engaged with the rule's unit as that move began ("when an enemy unit that was engaged with this unit
+    // ends a fall-back move": Exploit Their Cowardice; EndedMove::left).
+    bool fell_back_from = false;
+    // M179 (D-196, F3): "destroyed"'s "within_in": N: a unit those attacks destroyed had one or more of its models they
+    // destroyed within N" of the rule's unit where it was destroyed ("if those attacks destroyed a friendly DARK ANGELS
+    // unit within 6\" of this unit": Storm of Vengeance).
+    int destroyed_within_in = 0;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -1189,6 +1200,10 @@ struct RecordTest {
     std::vector<RecordTestModifier> modifiers;
     std::optional<RecordMortalWounds> fail;
     RecordFrom from = RecordFrom::Rule;
+    // M179 (D-196, F4): "fail": [{"remain_stationary": "trigger"}]: a failed test makes the tested unit, the trigger's
+    // unit selected to Fall Back, Remain Stationary instead ("that unit must take a Leadership test: if that test is
+    // failed, that unit must Remain Stationary instead": Transfixing Gaze).
+    bool fail_stationary = false;
     friend bool operator==(const RecordTest&, const RecordTest&) = default;
 };
 // "select": `count` units of "units" (on the battlefield; "hit": hit by the subject's attacks), kept as "as".
@@ -1225,6 +1240,9 @@ struct RecordSelect {
     // M176 (D-192, F5): "count": "all": every unit of the filter, selected without a decision ("Visible enemy units within
     // 6\" of your unit": Skyborne Surveillance).
     bool all = false;
+    // M179 (D-196, F5): the units' "in_reserves": true: units in Strategic Reserves alone ("select up to one friendly
+    // SPACE WOLVES unit in strategic reserves": High King of Fenris).
+    bool in_reserves = false;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -1925,6 +1943,13 @@ struct RecordMusterAllies {
     std::optional<RecordUnitFilter> enhancement_units;
     friend bool operator==(const RecordMusterAllies&, const RecordMusterAllies&) = default;
 };
+// M179 (D-196, F6): "at_most": [{"units": filter, "count": N}]: the army can include at most N units of the filter
+// ("You cannot include more than one EMPEROR'S CHAMPION unit in your army": Chosen of the Emperor).
+struct RecordMusterAtMost {
+    RecordUnitFilter units;
+    int count = 1;
+    friend bool operator==(const RecordMusterAtMost&, const RecordMusterAtMost&) = default;
+};
 struct RecordMusterBodyguard {
     std::string as;
     RecordUnitFilter leaders;
@@ -1945,6 +1970,7 @@ struct RecordMuster {
     // be attached to the record's datasheet instead ("If a MINISTORUM PRIEST or INQUISITOR model from your army with the
     // Leader ability can be attached to a SISTERS OF BATTLE SQUAD, it can be attached to this unit instead": Attached Unit).
     std::vector<RecordMusterBodyguard> bodyguards;
+    std::vector<RecordMusterAtMost> at_most;  // M179 (D-196, F6)
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 

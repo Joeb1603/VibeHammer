@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b351-fccc-2121-1e1e",
+    "name": "Seeker of the Unfound",
+    "hash": "fnv1a64:b199acaf1dc54c5e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "choose": {
+            "options": [],
+            "names": [],
+            "objectives": true,
+            "as": "unfound objective"
+          }
+        }
+      ]
+    },
+    {
+      "who": "this_model",
+      "while": {
+        "objective": {
+          "chosen": "unfound objective"
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "set": 10
+          }
+        },
+        {
+          "modify": {
+            "value": "Ld",
+            "set": 5
+          }
+        },
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

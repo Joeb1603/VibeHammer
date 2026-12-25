@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3ef1-1647-cd7b-a40b",
+    "name": "Hood of Hellfire",
+    "hash": "fnv1a64:2743f28043fe3d3c"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against psychic attacks"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

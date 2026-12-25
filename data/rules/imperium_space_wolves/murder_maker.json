@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6ef5-6700-d888-df3b",
+    "name": "Murder-maker",
+    "hash": "fnv1a64:fb9a77fe4f890c50"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "WULFEN"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "with_unit": true
+          }
+        }
+      ]
+    }
+  ]
+}

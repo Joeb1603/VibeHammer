@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ca2f-f408-c1bd-b87f",
+    "name": "Chosen of the Emperor",
+    "hash": "fnv1a64:096f7af458a2e57d"
+  },
+  "muster": {
+    "name": "Chosen of the Emperor",
+    "at_most": [
+      {
+        "units": {
+          "keywords": [
+            "EMPEROR'S CHAMPION"
+          ]
+        },
+        "count": 1
+      }
+    ]
+  }
+}

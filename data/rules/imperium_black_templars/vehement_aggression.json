@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f151-e676-d3b8-200c",
+    "name": "Vehement Aggression",
+    "hash": "fnv1a64:aef97972711166ae"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_fight",
+        "phase": "fight"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "test": {
+            "kind": "leadership"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee"
+            },
+            "decision": "optional"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee"
+            },
+            "decision": "optional"
+          },
+          "if_test": {
+            "passed": true
+          }
+        }
+      ]
+    }
+  ]
+}

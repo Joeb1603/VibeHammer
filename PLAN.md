@@ -1320,7 +1320,39 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      once per battle, and Fearsome Assault one roll per enemy unit (2 `D195_*` tests more). Each change reads only a
      field no other record sets, so the identity sets stand. Its second round: Sentinel Protocols' 4+ only once the unit has used the rule this phase (a cost change of its own unit's uses counts as used by its target), and the client words every condition of a grant's attacks; the use's mark is read only by a `"used"` filter naming the rule (no stock record names one) and not by the bot's hashes, so the identity sets still stand. The full `ctest` after them: 4,787 of 4,787.
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
-   records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
+   records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2). Done: D-196.
+   - Rules: 01.05, 01.06-01.07, 09.05-09.07, 13.08-13.09, 14.02, 15.01.01, 15.08-15.11, 18 (transports), 20.02, 21.02,
+     22.01, 22.03, 24 (core abilities), 25.04, app 05.04.05, D-149-D-152, D-164-D-167, D-170-D-175, D-180, D-187, D-189,
+     D-191-D-195; the texts of the survey's 139 M179 rows: the datasheet and wargear abilities of the ten chapter
+     catalogues' own datasheets.
+   - Acceptance: every M179 row applied by its record but the ones that wait, each with its reason in D-196
+     (`D196_Survey`); each record tested as `AR_<Rule>`; each new form read strictly and played (`D196_*`); every
+     record worded by the client (`M169_Cards`); `army_problems` counts a model's transport spaces from the records;
+     the coverage reports regenerated; the identity sets against the pre-M179 binary on `main`, the army-rules set
+     re-recorded where play changes by design; the full `ctest`.
+   - Results: 145 records in `data/rules/imperium_{black_templars,blood_angels,dark_angels,imperial_fists,iron_hands,
+     raven_guard,salamanders,space_wolves,ultramarines,white_scars}/` (22, 19, 31, 4, 4, 4, 4, 34, 19 and 4) for 138 of
+     the 139 texts (Storm Shield has no key; a datasheet's several abilities or a rule shared by several datasheets
+     are records of their own), each tested as `AR_<Rule>` (109 tests), with the forms F1-F10 (D-196 section 2) on the
+     records, the parser and the engine (7 `D196_*` tests: the survey row by row, one record per key, the round trip,
+     every datasheet ability in play on a unit of its datasheet, and the forms). Force of Untamed Destruction and
+     Supreme Commander are the catalogues' Warlord rules (the inert `"warlord_listed"`). `army_problems` counts a
+     model's transport spaces from the records (`roster_transport_spaces`, F7; a list is held to the larger of the
+     records' count and the datasheet's, so it loads with army rules off too). The play tests found two triggers that
+     never reached their rules (F10): an enemy unit's `has_shot` with a destroyed condition but no targets
+     (Storm of Vengeance) and a `reads_used` re-read of an enemy-units trigger (Transfixing Gaze). The code review's
+     fixes: an own `has_shot` rule doesn't hear enemy shooting, random rosters count the records' transport spaces,
+     Driven by Fury's card words, and the larger transport count. Blackwing Mantle's second clause is M176's
+     `"uncounted"` (read once main had it). `D148_Reader` counts 1,144 records. The coverage reports regenerated after
+     merging main (M178, 490bb038): 10,671 rules, 733 by the engine, 4,564 by records, 5,041 not applied, 195 not in
+     play. The identity sets against main after M178 (490bb038, built from its tree b5b87ae9): the thirteen runs at 40
+     games and the matrix at 75 with army rules off, and the seven with army rules on, all identical by the SHA-256 of
+     their `game` lines (no stock list or random army has a chapter unit); nothing to re-record. The full
+     `ctest` (Release, GCC 13): 4,903 of 4,903 (106 disabled regeneration and seed-search tests not run). The review of
+     PR 167 (Codex out of usage, a Claude review in its place) found random rosters drawing past a muster's `"at_most"`
+     (a second Emperor's Champion, refused only at the end): `random_roster_army` now refuses such a draw; it reads only
+     a faction with an `"at_most"` record, so the identity sets stand. No random roster draws an Emperor's Champion
+     yet (its datasheet has no list building), so the change waits for that data and has no test of its own.
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
