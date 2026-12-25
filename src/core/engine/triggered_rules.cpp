@@ -1384,7 +1384,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             }
             if (army && !is_unit_trigger(t.kind) && !is_either_trigger(t.kind) && t.kind != RecordTrigger::Destroyed &&
                 t.kind != RecordTrigger::EndsMove) {
-                // the army's rule, once (any of its units on the battlefield)
+                // the army's rule, once (any of its units on the battlefield); M181 (D-198, F6): an opponent_gains_cp
+                // rule hears its opponent's CP only.
+                if (t.kind == RecordTrigger::OpponentGainsCp && (!t.gained_by || *t.gained_by == a.side)) continue;
             } else if (is_unit_trigger(t.kind)) {
                 if (!t.unit) continue;
                 const Unit* u = state.find_unit(*t.unit);

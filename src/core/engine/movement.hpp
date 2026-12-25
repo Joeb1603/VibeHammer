@@ -160,7 +160,8 @@ struct MoveReach {
 
 // D-047: the state just after `side` starts the pile-in (12.03) or consolidation (12.08) `start`, with the
 // move in progress, so move_reach can be asked about a move before it is made. nullopt if `start` is not a
-// StartPileIn or StartConsolidation, or is not valid now. Starting these moves rolls no dice. Read-only:
+// StartPileIn or StartConsolidation, or is not valid now. Starting these moves rolls no dice: a record's random
+// distance (D-198) is left pending as its RollDice decision (roll_pending), so the reach isn't known yet. Read-only:
 // `state` is not changed.
 [[nodiscard]] std::optional<GameState> preview_fight_move(const GameState& state, Side side,
                                                           const GameAction& start);

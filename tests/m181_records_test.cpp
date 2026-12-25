@@ -32,6 +32,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/engine/movement.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
@@ -538,6 +539,11 @@ TEST(AR_DevoutPush, AnAdeptusAstartesInfantryUnitAboutToPileInMovesUpToD3Plus3) 
     EXPECT_EQ(record_fight_move_distance(gs, *gs.find_unit(brethren), MoveType::PileIn).roll, parse_dice_expr("D3+3"));
     const std::optional<action::StartPileIn> start = legal_of<action::StartPileIn>(gs, Side::A, brethren);
     ASSERT_TRUE(start.has_value());
+    // The review of M181: a preview of the move (D-047's skip, the bot) leaves the distance's roll pending, unknown.
+    const std::optional<GameState> preview = preview_fight_move(gs, Side::A, *start);
+    ASSERT_TRUE(preview.has_value());
+    EXPECT_TRUE(roll_pending(*preview));
+    EXPECT_FALSE(max_move_distance_mm(*preview, gs.find_unit(brethren)->models.front().id).has_value());
     paced(gs, *start);
     roll(gs, {1});  // D3 = 1: 4"
     ASSERT_TRUE(deciding<decision::MoveModels>(gs, Side::A)) << describe(gs, *gs.pending);
