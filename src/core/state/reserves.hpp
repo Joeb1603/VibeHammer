@@ -56,6 +56,9 @@ struct ArrivalRules {
     float marker_mm = 0.0f;
     float marker_keep_away_mm = 0.0f;
     std::optional<std::uint32_t> marker_record;
+    // M181b (D-199, F2): a "must" permission in force in its player's Movement phase (Acrobatic Escape): the unit can't
+    // stay in Strategic Reserves while it can be set up; the record that says so.
+    std::optional<std::uint32_t> must;
 };
 [[nodiscard]] ArrivalRules arrival_rules(const GameState& state, const Unit& unit);
 

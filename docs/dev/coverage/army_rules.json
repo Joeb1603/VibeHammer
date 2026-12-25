@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10671,
     "engine": 733,
-    "record": 6393,
-    "hand_written": 319,
-    "not_applied": 2993,
+    "record": 6435,
+    "hand_written": 339,
+    "not_applied": 2931,
     "not_in_play": 233,
     "stale": 0,
     "not_selectable": 4878,
@@ -40674,15 +40674,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 5,
+          "hand_written": 4,
+          "not_applied": 4,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 61,
+          "not_applied": 60,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -40819,8 +40819,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Sanctifiers",
             "Vindicare Assassin",
@@ -43468,8 +43468,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -44650,15 +44650,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 10,
+          "hand_written": 4,
+          "not_applied": 9,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 30,
+          "not_applied": 29,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -44988,8 +44988,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -47290,8 +47290,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -48543,15 +48543,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 4,
+          "hand_written": 4,
+          "not_applied": 3,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 61,
+          "not_applied": 60,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -48791,8 +48791,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -51496,8 +51496,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -52790,15 +52790,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -52957,8 +52957,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -54205,8 +54205,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -54979,15 +54979,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -55036,8 +55036,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -55812,8 +55812,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -57729,15 +57729,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 7,
+          "hand_written": 4,
+          "not_applied": 6,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 67,
+          "not_applied": 66,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -58016,8 +58016,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -61003,8 +61003,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -62328,15 +62328,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 209,
+          "record": 212,
           "hand_written": 10,
-          "not_applied": 3,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -62711,8 +62711,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -64146,8 +64146,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -65388,8 +65388,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -66063,8 +66063,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -68113,15 +68113,15 @@
         "army_rule": {
           "engine": 0,
           "record": 22,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 205,
+          "record": 208,
           "hand_written": 10,
-          "not_applied": 3,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -68535,8 +68535,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -70048,8 +70048,8 @@
             "name": "Miraculous Savior"
           },
           "name": "Miraculous Savior",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Sanguinor"
           ]
@@ -71189,8 +71189,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -71851,8 +71851,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -73901,15 +73901,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 215,
+          "record": 219,
           "hand_written": 10,
-          "not_applied": 4,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -74296,8 +74296,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -75663,8 +75663,8 @@
             "name": "Primarch of the First Legion"
           },
           "name": "Primarch of the First Legion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lion El'Jonson"
           ]
@@ -75677,8 +75677,8 @@
             "name": "The Emperor's Shield"
           },
           "name": "The Emperor's Shield",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lion El'Jonson"
           ]
@@ -77162,8 +77162,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -77837,8 +77837,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -79887,15 +79887,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
+          "record": 189,
           "hand_written": 10,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -80260,8 +80260,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -82463,8 +82463,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -83138,8 +83138,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -85133,15 +85133,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 4,
+          "hand_written": 4,
+          "not_applied": 3,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 42,
+          "not_applied": 41,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -85374,8 +85374,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -87700,8 +87700,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -88950,15 +88950,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 191,
+          "record": 193,
           "hand_written": 10,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -89121,8 +89121,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -90686,8 +90686,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -93415,8 +93415,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -94325,15 +94325,15 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 3,
-          "not_applied": 4,
+          "hand_written": 4,
+          "not_applied": 3,
           "not_in_play": 0
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 98,
+          "record": 99,
           "hand_written": 3,
-          "not_applied": 9,
+          "not_applied": 8,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -94523,8 +94523,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -96359,8 +96359,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -97578,15 +97578,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 191,
+          "record": 194,
           "hand_written": 10,
-          "not_applied": 3,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -97955,8 +97955,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -98981,8 +98981,8 @@
             "name": "Iron Father"
           },
           "name": "Iron Father",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Iron Father Feirros"
           ]
@@ -100288,8 +100288,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -100963,8 +100963,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -102969,15 +102969,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 191,
+          "record": 193,
           "hand_written": 10,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -103346,8 +103346,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -105666,8 +105666,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -106341,8 +106341,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -108347,15 +108347,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 191,
+          "record": 193,
           "hand_written": 10,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -108724,8 +108724,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -111054,8 +111054,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -111716,8 +111716,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -113722,15 +113722,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 187,
+          "record": 189,
           "hand_written": 10,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -114095,8 +114095,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -116276,8 +116276,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -116951,8 +116951,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -118912,16 +118912,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 23,
-          "hand_written": 3,
-          "not_applied": 2,
+          "record": 24,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 216,
+          "record": 221,
           "hand_written": 11,
-          "not_applied": 5,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -119147,8 +119147,8 @@
             "name": "Let Loose the Wolves"
           },
           "name": "Let Loose the Wolves",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Guard Headtakers"
           ]
@@ -119367,8 +119367,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -120607,8 +120607,8 @@
             "name": "Legendary Tenacity"
           },
           "name": "Legendary Tenacity",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Bjorn the Fell-Handed"
           ]
@@ -120793,8 +120793,8 @@
             "name": "Old Greymanes"
           },
           "name": "Old Greymanes",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Grey Hunters"
           ]
@@ -121031,8 +121031,8 @@
             "name": "Healing Balms"
           },
           "name": "Healing Balms",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Wolf Priest"
           ]
@@ -122249,8 +122249,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -122911,8 +122911,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -124961,15 +124961,15 @@
         "army_rule": {
           "engine": 0,
           "record": 21,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 205,
+          "record": 208,
           "hand_written": 11,
-          "not_applied": 3,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -125361,8 +125361,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -126391,6 +126391,7 @@
           "units": [
             "Chief Librarian Tigurius",
             "Marneus Calgar",
+            "Cato Sicarius",
             "Captain Titus",
             "Captain in Gravis Armour",
             "Captain in Phobos Armour",
@@ -126598,30 +126599,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:8a17f54107dddff0",
-          "key": {
-            "kind": "core_ability",
-            "name": "Support"
-          },
-          "name": "Support",
-          "reason": "core ability (24.34)",
-          "status": "engine",
-          "units": [
-            "Cato Sicarius",
-            "Wardens of Ultramar",
-            "Kaius Konorius",
-            "Ancient in Terminator Armour",
-            "Apothecary Biologis",
-            "Bladeguard Ancient",
-            "Judiciar",
-            "Lieutenant in Phobos Armour",
-            "Apothecary",
-            "Lieutenant",
-            "Ancient",
-            "Ministorum Priest"
-          ]
-        },
-        {
           "hash": "fnv1a64:3f6bf1cbc48cf7c9",
           "key": {
             "id": "b014-911d-271a-5b8e",
@@ -126629,8 +126606,8 @@
             "name": "Captain of the Honour Guard"
           },
           "name": "Captain of the Honour Guard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cato Sicarius"
           ]
@@ -126731,6 +126708,29 @@
           "status": "record",
           "units": [
             "Wardens of Ultramar"
+          ]
+        },
+        {
+          "hash": "fnv1a64:55305ae7c61e645b",
+          "key": {
+            "kind": "core_ability",
+            "name": "Support"
+          },
+          "name": "Support",
+          "reason": "core ability (24.34)",
+          "status": "engine",
+          "units": [
+            "Wardens of Ultramar",
+            "Kaius Konorius",
+            "Ancient in Terminator Armour",
+            "Apothecary Biologis",
+            "Bladeguard Ancient",
+            "Judiciar",
+            "Lieutenant in Phobos Armour",
+            "Apothecary",
+            "Lieutenant",
+            "Ancient",
+            "Ministorum Priest"
           ]
         },
         {
@@ -127908,8 +127908,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -128583,8 +128583,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]
@@ -130589,15 +130589,15 @@
         "army_rule": {
           "engine": 0,
           "record": 20,
-          "hand_written": 3,
-          "not_applied": 1,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 191,
+          "record": 193,
           "hand_written": 10,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 7
         },
         "wargear_ability": {
@@ -130966,8 +130966,8 @@
             "name": "Assigned Agents"
           },
           "name": "Assigned Agents",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -133282,8 +133282,8 @@
             "name": "Combat Embarkation"
           },
           "name": "Combat Embarkation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Repulsor"
           ]
@@ -133957,8 +133957,8 @@
             "name": "Acrobatic Escape"
           },
           "name": "Acrobatic Escape",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Callidus Assassin"
           ]

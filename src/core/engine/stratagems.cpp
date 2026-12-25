@@ -1063,6 +1063,16 @@ void command_reroll(GameState& state, std::optional<std::size_t> die, DiceSource
 
 }  // namespace
 
+void close_window_for_effect(GameState& state, Events& events) {
+    // M181b (D-199, W1): the window opens again for its sides once the stratagem's effect is resolved (advance), so a
+    // second use there is offered (D-192's known limit). Own decision: a window closed while another waits to reopen is
+    // not kept (no stock effect nests one: Crushing Impact is used in your own Charge phase, Heroic Intervention in your
+    // opponent's).
+    StratagemWindow w = window_of(state);
+    close_window(state, events);
+    if (!state.flow.reopen_window) state.flow.reopen_window = std::move(w);
+}
+
 // 15.12 EFFECT: Fights First until the end of the phase, and the next unit its player selects to fight. Used in the
 // Resolve Remaining Combats step, play returns to Resolve Fights First Combats at once (D-097, the user's ruling).
 // M175 (D-191, F5): a record's "fight_next" step too.
@@ -1627,12 +1637,12 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
             break;
         case Stratagem::FireOverwatch:
             // 15.08 EFFECT: the unit shoots using snap shooting (the SnapShoot decision follows).
-            close_window(state, events);
+            close_window_for_effect(state, events);
             state.flow.snap_shooter = a.unit;
             return;
         case Stratagem::HeroicIntervention:
             // 15.11 EFFECT: resolve a charge (11.02) in the mode chosen before the charge roll.
-            close_window(state, events);
+            close_window_for_effect(state, events);
             declare_charge(state, a.unit, a.mode, events);
             return;
         case Stratagem::Counteroffensive:
@@ -1645,12 +1655,12 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
             return;
         case Stratagem::CrushingImpact:
             // 15.06 EFFECT (D-099): the window closes, as Fire Overwatch's and Heroic Intervention's do; the effect follows.
-            close_window(state, events);
+            close_window_for_effect(state, events);
             start_effect(state, Stratagem::CrushingImpact, a.unit);
             return;
         case Stratagem::RapidIngress:
             // 15.07 EFFECT (D-112): the window closes, as Fire Overwatch's does; the unit's ingress move follows (20.04).
-            close_window(state, events);
+            close_window_for_effect(state, events);
             state.flow.ingress = a.unit;
             // M174 (D-187, TK1): its use with a token (Teleport Homer): the set-up is within the token's range.
             if (a.discount && !record_effect(state, *a.discount).cost_marker.empty()) state.flow.ingress_marker = a.discount;
@@ -1780,6 +1790,12 @@ void apply_details(GameState& state, Side side, const action::UseRule& a, DiceSo
 
 bool window_pending(const GameState& state) {
     return state.pending.has_value() && std::holds_alternative<decision::UseStratagems>(state.pending->kind);
+}
+
+std::optional<StratagemMoment> window_moment(const GameState& state) {
+    // M181b (D-199, W3): the open window's moment, as the engine reads a faction stratagem's WHEN and TARGET there.
+    if (!state.flow.window) return std::nullopt;
+    return detail::moment_of(*state.flow.window);
 }
 
 std::optional<WindowInfo> window_info(const GameState& state) {

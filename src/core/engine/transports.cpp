@@ -303,17 +303,21 @@ ValidationResult validate_details(const GameState& state, Side, const action::Em
 void apply_details(GameState& state, Side side, const action::Embark& a, DiceSource&, Events& events) {
     state.flow.embark.reset();
     state.flow.embark_rule_in = 0;  // M174b (D-189)
-    Unit* u = state.find_unit(a.unit);
+    embark_unit(state, side, a.unit, a.transport, events);
+}
+
+void embark_unit(GameState& state, Side side, UnitId unit, UnitId transport, Events& events) {
+    Unit* u = state.find_unit(unit);
     // M108 (D-110): 16.01: leaving the battlefield ends the action it performs (its move already has).
-    end_action(state, *u, "16.01: " + unit_label(a.unit) + " left the battlefield (it embarked within a TRANSPORT)", events);
+    end_action(state, *u, "16.01: " + unit_label(unit) + " left the battlefield (it embarked within a TRANSPORT)", events);
     record_left_battlefield(state, *u, LeftHow::Embarked);  // M119 (D-121): the Companion's "Leaves the Battlefield"
-    const auto it = std::find_if(state.units.begin(), state.units.end(), [&a](const Unit& x) { return x.id == a.unit; });
-    EmbarkedUnit e{a.transport, std::move(*it)};
+    const auto it = std::find_if(state.units.begin(), state.units.end(), [unit](const Unit& x) { return x.id == unit; });
+    EmbarkedUnit e{transport, std::move(*it)};
     state.units.erase(it);
-    const auto at = std::upper_bound(state.embarked.begin(), state.embarked.end(), a.unit,
+    const auto at = std::upper_bound(state.embarked.begin(), state.embarked.end(), unit,
                                      [](UnitId value, const EmbarkedUnit& x) { return value < x.unit.id; });
     state.embarked.insert(at, std::move(e));
-    events.push_back(event::UnitEmbarked{a.unit, a.transport, side});
+    events.push_back(event::UnitEmbarked{unit, transport, side});
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::DeclineEmbark& a) {

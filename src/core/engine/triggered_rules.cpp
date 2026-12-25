@@ -8,6 +8,7 @@
 // in play nothing here runs: every trigger site falls back to what it did before.
 
 #include <algorithm>
+#include <bit>
 #include <cctype>
 #include <cstdlib>
 #include <iterator>
@@ -383,8 +384,30 @@ bool heard_anywhere(const GameState& state, const RecordEffect& e, std::optional
     return find_unit_anywhere(state, *unit) != nullptr;
 }
 
+std::vector<UnitId> select_candidates(const GameState& state, const RuleResolution& res, const RecordSelect& sel);
+
+// M181b (D-199, F1, F4): an effect whose later step needs the unit its selection makes (Combat Embarkation's embark,
+// Miraculous Saviour's set-up engaged with it) is used only while that selection has a unit to select.
+bool selection_found(const GameState& state, const TriggeredRule& r, const RecordEffect& e) {
+    const bool needs = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* p = std::get_if<RecordPlaceUnit>(&st);
+        const auto* em = std::get_if<RecordEmbarkStep>(&st);
+        return (p != nullptr && p->engage_selected) || (em != nullptr && em->selected);
+    });
+    if (!needs) return true;
+    for (const RecordStep& st : e.steps) {
+        if (const auto* sel = std::get_if<RecordSelect>(&st)) {
+            RuleResolution res;
+            res.rule = r;
+            return !select_candidates(state, res, *sel).empty();
+        }
+    }
+    return true;
+}
+
 // Whether triggered rule `r` can still be used (its subject on the battlefield, its limit not spent).
 bool usable(const GameState& state, const TriggeredRule& r) {
+    if (!selection_found(state, r, effect_of(state, r))) return false;  // M181b (D-199)
     // Codex on PR 125 (D-174): a stratagem used on a unit just destroyed (Broodguard Impulse: "even though it was just
     // destroyed") is resolved although its TARGET is no longer on the battlefield.
     const std::optional<RecordStratagem>& st = state.army_rules->records.at(r.record).stratagem;
@@ -528,6 +551,12 @@ bool move_step_falls_back(const GameState& state, const RecordMoveStep& mv, cons
     return mv.fall_back_if_engaged && is_engaged(state, u) && !engaged_solely_with_aircraft(state, u);
 }
 
+// M181b (D-199, F3): a move step that is a Fall Back move of up to its distance (Acrobatic Escape), made while its unit
+// can make it (engaged, and not barred from falling back by a rule).
+bool fall_back_step_blocked(const GameState& state, const RecordEffect& e, const Unit& u) {
+    return record_move_step_problem(state, u, e).has_value() || record_cannot_fall_back(state, u);
+}
+
 std::vector<UnitId> units_of(const GameState& state, RecordUnits which, const RecordUnitFilter& filter,
                              const RuleResolution& res, RecordFrom from = RecordFrom::Rule) {
     std::vector<UnitId> out;
@@ -635,6 +664,21 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
                 out.push_back(u);
             }
         }
+        return out;
+    }
+    if (sel.charge_targets) {
+        // M181b (D-199, F1): "one ... unit that was one of those charge targets and is eligible to embark within this
+        // TRANSPORT ... If every model in that unit is within 3\" of this TRANSPORT" (18.02): the charge targets the
+        // trigger's unit selected, its charge move not begun.
+        const std::optional<MoveInProgress>& mv = state.flow.move;
+        if (!mv || mv->type != MoveType::Charge || !res.rule.about || mv->unit != *res.rule.about) return out;
+        for (const UnitId u : mv->targets) {
+            const Unit* x = state.find_unit(u);
+            if (x == nullptr || is_destroyed(*x) || !record_unit_matches(state, sel.units, res.rule.side, *x, owner)) continue;
+            if (sel.embark && (!res.rule.unit || rule_embark_problem(state, u, *res.rule.unit, 0))) continue;
+            out.push_back(u);
+        }
+        std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
         return out;
     }
     // M149 (D-151): "within X\" of and visible to your unit": measured from the subject (on the battlefield, as the
@@ -746,7 +790,10 @@ void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEff
         // M163 (D-169): a stratagem's keyword for the battle too (never removed: its entry lasts the battle).
         if (g == nullptr || (!g->core_ability && g->keyword.empty())) continue;
         const std::uint32_t o = bi < e.block_option.size() ? e.block_option[bi] : 0;
-        if (option ? (*option != kEveryOption && o != *option + 1) : o != 0) continue;  // M161 (D-167): every option
+        // M161 (D-167): every option; M181b (D-199, F5): or a set of options holding this one.
+        if (option ? (*option != kEveryOption && o != *option + 1 && !(o > 0 && option_set_holds(*option, o - 1))) : o != 0) {
+            continue;
+        }
         for (const UnitId id : units) {
             Unit* u = find_any_unit(state, id);
             if (u == nullptr) continue;
@@ -955,6 +1002,16 @@ std::optional<UnitId> option_roll_unit(const GameState& state, const RuleResolut
         if (u.side == res.rule.side && !is_destroyed(u)) return u.id;
     }
     return std::nullopt;
+}
+
+// M181b (D-199, F5): the running choice's "up_to" (one to N of its options, a set); 0: one option.
+int running_choose_up_to(const GameState& state) {
+    if (!state.flow.rule_running) return 0;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& e = effect_of(state, res.rule);
+    if (res.step >= e.steps.size()) return 0;
+    const auto* c = std::get_if<RecordChoose>(&e.steps[res.step]);
+    return c != nullptr ? c->up_to : 0;
 }
 
 std::optional<std::uint32_t> running_excluded_option(const GameState& state) {
@@ -1769,7 +1826,7 @@ std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
         // enemy unit that just destroyed"), or a WHEN's "by_enemy" (M176, D-192, F9): an enemy unit of the destroyed one.
         if (!t.other || !t.unit) return out;
         if (!selects_destroyer(state) &&
-            !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.by_enemy; })) {
+            !stratagem_reads(state, [](const RecordStratagem& s) { return s.when.by_enemy || s.target.destroyer; })) {
             return out;
         }
         const Unit* by = find_unit_anywhere(state, *t.other);
@@ -2194,6 +2251,23 @@ namespace {
 bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st, Events& events) {
     const std::string name = record_name(state, res.rule.record);
     if (const auto* embark = std::get_if<RecordEmbarkStep>(&st)) {
+        if (embark->selected) {
+            // M181b (D-199, F1): "that unit can embark within this TRANSPORT. That enemy unit can then select new charge
+            // targets for that charge move" (Combat Embarkation): the selected unit embarks at once (still eligible, as
+            // the selection read it), then the charging unit's targets are cleared, back to its Before Moving (11.04).
+            const std::optional<UnitId> u = res.selected.empty() ? std::nullopt : std::optional<UnitId>(res.selected.front());
+            if (u && res.rule.unit && on_battlefield(state, *u) && !rule_embark_problem(state, *u, *res.rule.unit, 0)) {
+                embark_unit(state, res.rule.side, *u, *res.rule.unit, events);
+                std::optional<MoveInProgress>& mv = state.flow.move;
+                if (embark->new_charge_targets && res.rule.about && mv && mv->type == MoveType::Charge &&
+                    mv->unit == *res.rule.about) {
+                    mv.reset();
+                    events.push_back(event::ChargeTargetsCleared{name, *res.rule.about, res.rule.side});
+                }
+            }
+            next_step(res);
+            return true;
+        }
         // M174b (D-189, TP1): "Your unit embarks within that TRANSPORT unit" (Duty Is Never Done): the Embark decision.
         if (res.rule.unit && on_battlefield(state, *res.rule.unit)) offer_rule_embark(state, *res.rule.unit, embark->wholly_within_in);
         next_step(res);
@@ -2345,7 +2419,10 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         if (u == nullptr || move_step_falls_back(state, *mv, *u) || move_step_fixed_in(state, res, *mv, *u)) {
             return std::nullopt;
         }
-        if (rule_move_problem(state, *u)) return std::nullopt;
+        if (mv->fall_back ? fall_back_step_blocked(state, e, *u)
+                          : rule_move_problem(state, *u).has_value()) {
+            return std::nullopt;
+        }
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *res.rule.unit}};
     }
     if (const auto* d = std::get_if<RecordDestroyModel>(&st)) {
@@ -2649,6 +2726,15 @@ void triggered_rule_progress(GameState& state, Events& events) {
         res.started = true;
         const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
         if (u == nullptr) return;
+        if (mv->fall_back) {
+            // M181b (D-199, F3): "this unit can make a fall-back move of up to D6\"" (09.07, its maximum the distance).
+            const int inches = move_step_fixed_in(state, res, *mv, *u).value_or(res.distance.value_or(0));
+            if (inches > 0 && !fall_back_step_blocked(state, e, *u)) {
+                begin_rule_fall_back(state, u->id, events);
+                state.flow.move->rule_move_in = inches;
+            }
+            return;
+        }
         if (move_step_falls_back(state, *mv, *u)) {
             // M160 (D-166, M4): "Otherwise, your unit can make a Fall Back move" (of up to M, 09.07).
             // M174b (D-189, MV5): not by a unit that "cannot make a fall-back move".
@@ -2902,8 +2988,10 @@ std::optional<std::string> triggered_use_problem(const GameState& state, Side si
     // M174 (D-187, TK1): a token set up for its unit wherever the unit is (Strategic Reserves too). M174b (D-189): a
     // rule of a unit embarked within a TRANSPORT on the battlefield ("if": {"embarked": true}).
     // M181 (D-198, F9): "if this model was destroyed by those attacks": its unit may be gone.
+    // M181b (D-199, F4): a rule that sets its own unit up from Strategic Reserves (Miraculous Savior) while it is there.
     const RecordEffect& used = effect_of(state, *it);
-    if (it->unit && !on_battlefield(state, *it->unit) && !(places_own_marker(used) && usable(state, *it)) &&
+    if (it->unit && !on_battlefield(state, *it->unit) &&
+        !((places_own_marker(used) || places_own_unit(used)) && usable(state, *it)) &&
         !(used.trigger && used.trigger->embarked && embarked_on_battlefield(state, *it->unit)) &&
         !(used.trigger && used.trigger->destroyed_self)) {
         return "D-150: " + unit_label(*it->unit) + " is no longer on the battlefield";
@@ -3496,6 +3584,16 @@ void open_allocation_window(GameState& state, UnitId target, ModelId model, std:
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseRuleOption& d) {
     std::vector<GameAction> out;
+    if (const int up_to = running_choose_up_to(state); up_to > 0 && d.options < 31) {
+        // M181b (D-199, F5): "select up to two": each set of one to N options (the larger first, own decision, as
+        // SelectRuleTargets' up to N), in option order.
+        for (int size = up_to; size >= 1; --size) {
+            for (std::uint32_t bits = 1; bits < (1u << d.options); ++bits) {
+                if (std::popcount(bits) == size) out.push_back(action::ChooseRuleOption{kOptionSet | bits});
+            }
+        }
+        return out;
+    }
     const std::optional<std::uint32_t> excluded = running_excluded_option(state);  // M151 (D-153)
     for (std::uint32_t o = 0; o < d.options; ++o) {
         if (o != excluded && !running_option_spent(state, o)) out.push_back(action::ChooseRuleOption{o});
@@ -3537,6 +3635,18 @@ std::vector<GameAction> legal_for(const GameState&, const decision::SelectRuleTa
 
 ValidationResult validate_details(const GameState& state, Side, const action::ChooseRuleOption& a) {
     const auto& d = std::get<decision::ChooseRuleOption>(state.pending->kind);
+    if (const int up_to = running_choose_up_to(state); up_to > 0) {
+        // M181b (D-199, F5): a set of one to N of its options.
+        const std::uint32_t bits = a.option & ~kOptionSet;
+        const int n = std::popcount(bits);
+        if ((a.option & kOptionSet) == 0 || a.option == kEveryOption || d.options >= 31 || bits >= (1u << d.options) ||
+            n < 1 || n > up_to) {
+            return ValidationResult::failure("D-199: " + record_name(state, d.record) + " selects one to " +
+                                             std::to_string(up_to) + " of its " + std::to_string(d.options) +
+                                             " options (a set of them)");
+        }
+        return ValidationResult::success();
+    }
     if (a.option >= d.options) {
         return ValidationResult::failure("D-150: " + record_name(state, d.record) + " has " + std::to_string(d.options) +
                                          " options (0-" + std::to_string(d.options - 1) + "), not " +

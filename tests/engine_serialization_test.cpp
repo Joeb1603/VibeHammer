@@ -558,6 +558,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::LeaderAttached{"Falsehood", UnitId{12}, UnitId{2}},                                             // M168b
         event::DoctrineActive{"Combat Doctrines", Side::A, UnitId{3}, "assault", true},                       // M173
         event::ObjectiveStateChanged{"MORTIS SNARES", Side::B, 2, "North", "snared", true},                    // M174
+        event::ChargeTargetsCleared{"Combat Embarkation", UnitId{7}, Side::B},                                 // M181b
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
     for (const auto& e : all) {

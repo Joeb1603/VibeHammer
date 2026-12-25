@@ -1,0 +1,15 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "60ce-47ea-50fa-53f2",
+    "name": "Old Greymanes",
+    "hash": "fnv1a64:748b98bf4b232099"
+  },
+  "muster": {
+    "name": "Old Greymanes",
+    "split": {
+      "equal": true
+    }
+  }
+}

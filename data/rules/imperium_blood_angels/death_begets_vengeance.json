@@ -19,29 +19,14 @@
   },
   "target": {
     "units": {
-      "side": "friendly",
-      "keywords": [
-        "DEATH COMPANY"
-      ]
+      "side": "enemy"
     },
-    "the_trigger_unit": true,
-    "just_destroyed": true
+    "destroyer": true
   },
   "effects": [
     {
-      "who": "selected",
       "for": "battle",
       "do": [
-        {
-          "select": {
-            "units": {
-              "side": "enemy",
-              "destroyer": true
-            },
-            "count": 1,
-            "as": "hated"
-          }
-        },
         {
           "modify": {
             "value": "wound",

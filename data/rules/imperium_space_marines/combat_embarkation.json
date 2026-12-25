@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e8e-fc5c-c689-99ca",
+    "name": "Combat Embarkation",
+    "hash": "fnv1a64:c28a90e9097e2422"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selects_charge_targets",
+        "phase": "charge",
+        "player": "opponent",
+        "units": {
+          "side": "enemy"
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ADEPTUS ASTARTES"
+              ],
+              "near": {
+                "engaged": true,
+                "units": {
+                  "side": "enemy"
+                },
+                "none": true
+              },
+              "charge_targets": true,
+              "embark": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "embark": {
+            "selected": true,
+            "new_charge_targets": true
+          }
+        }
+      ]
+    }
+  ]
+}

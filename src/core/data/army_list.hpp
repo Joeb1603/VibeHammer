@@ -101,6 +101,10 @@ struct ArmyUnit {
     // M168 (D-174): the detachment rules whose muster selection selected it ("you can select up to 2 TRYGON models",
     // RecordMuster::rule), by name (format 2 only; JSON "selected", after "mark", omitted when empty).
     std::vector<std::string> selected;
+    // M181b (D-199, LS1): the unit is split into two units in the Declare Battle Formations step, by its datasheet's (or a
+    // linked army rule's) "split" (Old Greymanes, Let Loose the Wolves; format 2 only; JSON "split", after "selected",
+    // omitted when false).
+    bool split = false;
     friend bool operator==(const ArmyUnit&, const ArmyUnit&) = default;
 };
 

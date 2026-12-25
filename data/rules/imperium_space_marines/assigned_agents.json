@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Assigned Agents",
+    "hash": "fnv1a64:0b178651aa6912ad"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "muster_listed"
+        }
+      ]
+    }
+  ]
+}

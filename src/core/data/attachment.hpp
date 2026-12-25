@@ -21,6 +21,11 @@ namespace wh40k::core {
 // neither.
 [[nodiscard]] std::optional<AttachedRole> leader_role(const Datasheet& sheet);
 
+// M181b (D-199, LS2): the datasheet with its Leader ability replaced with the Support ability (24.34; "replace this
+// unit's Leader ability with the Support ability (this unit can still be attached to the same units)"); unchanged without
+// a Leader ability.
+[[nodiscard]] Datasheet as_support(const Datasheet& sheet);
+
 // 19.01: why `leader` can't lead `bodyguard` (no Leader or Support, or the bodyguard's datasheet isn't in its
 // `bodyguards`), rule-cited; nullopt when it can.
 [[nodiscard]] std::optional<std::string> cannot_lead(const Datasheet& leader, const Datasheet& bodyguard);

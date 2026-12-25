@@ -140,8 +140,10 @@ bool entrenched_now(const GameState& s, const Unit& unit);
 // (1-based).
 bool chosen_holds(const GameState& s, const std::string& as, std::uint32_t option, Side side, const Unit& unit) {
     return std::any_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
-        // M176 (D-192, F2): an army's choice (no unit: Templar Vows) is in force for every unit.
-        return x.side == side && x.name == as && (!x.unit || *x.unit == unit.id) && x.option && *x.option + 1 == option;
+        // M176 (D-192, F2): an army's choice (no unit: Templar Vows) is in force for every unit. M181b (D-199, F5): or a
+        // set of options holding this one ("select up to two ... abilities").
+        return x.side == side && x.name == as && (!x.unit || *x.unit == unit.id) && x.option &&
+               (*x.option + 1 == option || (option > 0 && option_set_holds(*x.option, option - 1)));
     });
 }
 
@@ -1563,11 +1565,12 @@ std::optional<std::string> rule_move_problem(const GameState& state, const Unit&
 std::optional<std::string> record_move_step_problem(const GameState& state, const Unit& unit, const RecordEffect& e) {
     if (!has_move_step(e)) return std::nullopt;
     const auto& mv = std::get<RecordMoveStep>(e.steps.back());
-    if (!mv.fall_back_if_engaged || !is_engaged(state, unit) || engaged_solely_with_aircraft(state, unit)) {
-        return rule_move_problem(state, unit);
-    }
-    // "Otherwise, your unit can make a Fall Back move" (09.07): no app 09.05.01 limit (it is no Normal move).
+    const bool engaged = is_engaged(state, unit) && !engaged_solely_with_aircraft(state, unit);
     const std::string u = "unit " + std::to_string(unit.id.v);
+    // M181b (D-199, F3): a Fall Back move of up to its distance (09.07: "ELIGIBLE IF: Your unit is engaged").
+    if (mv.fall_back && !engaged) return "09.07 (D-199): a Fall Back move needs " + u + " to be engaged";
+    if (!mv.fall_back && (!mv.fall_back_if_engaged || !engaged)) return rule_move_problem(state, unit);
+    // "Otherwise, your unit can make a Fall Back move" (09.07): no app 09.05.01 limit (it is no Normal move).
     if (state.find_unit(unit.id) == nullptr || is_destroyed(unit)) return "D-152: " + u + " is not on the battlefield";
     if (!std::all_of(unit.models.begin(), unit.models.end(),
                      [&](const Model& m) { return move_mm(state, unit, m).has_value(); })) {

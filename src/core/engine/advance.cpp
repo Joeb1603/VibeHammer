@@ -482,6 +482,14 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             end_of_phase_rules(state, events);
             continue;
         }
+        if (state.flow.reopen_window) {
+            // M181b (D-199, W1): the window a core stratagem's effect closed opens again for its sides now that the
+            // effect is resolved (a second use there: D-192's known limit).
+            StratagemWindow w = std::move(*state.flow.reopen_window);
+            state.flow.reopen_window.reset();
+            open_offer_window(state, std::move(w));
+            continue;
+        }
         if (auto d = stage_decision(state)) {
             state.pending = std::move(d);
             return;

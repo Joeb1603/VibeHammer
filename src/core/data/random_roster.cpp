@@ -178,13 +178,12 @@ bool may_lead(const Catalogue& c, const std::string& path, const Datasheet& ds, 
 // names `unit`.
 bool attachment_ok(const Catalogue& c, const ArmyList& list, const std::vector<const Datasheet*>& sheets,
                    std::size_t unit, const RecordMarks* marks, const RuleRecords* records) {
-    std::vector<Datasheet> leading;
-    leading.reserve(sheets.size());
+    // M181b (D-199, LS2): each unit in the role the army gives it (a Leader made Support: roster_role_sheets).
+    std::vector<Datasheet> leading = roster_role_sheets(c, records, list, sheets);
     std::vector<const Datasheet*> ptrs;
     std::vector<std::optional<std::size_t>> attached_to;
     for (std::size_t i = 0; i < sheets.size(); ++i) {
-        leading.push_back(*sheets[i]);
-        if (leader_role(*sheets[i])) leading.back().bodyguards = roster_bodyguards(c, list, i, *sheets[i], marks, records);
+        if (leader_role(*sheets[i])) leading[i].bodyguards = roster_bodyguards(c, list, i, *sheets[i], marks, records);
     }
     for (std::size_t i = 0; i < sheets.size(); ++i) {
         ptrs.push_back(&leading[i]);
@@ -595,7 +594,10 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
         // 25.04, 19.01: every support unit attached to a bodyguard it can lead, else left out.
         for (std::size_t i = 0; i < list.units.size();) {
             const Datasheet& ds = pool.sheets.at(list.units[i].unit_file);
-            if (list.units[i].attached_to || leader_role(ds) != AttachedRole::Support) {
+            // M181b (D-199, LS2): or a Leader the army makes Support (Captain of the Honour Guard).
+            const bool support = leader_role(ds) == AttachedRole::Support ||
+                                 roster_support(c, faction.loaded.records.get(), list, i, ds, sheets_of());
+            if (list.units[i].attached_to || !support) {
                 ++i;
                 continue;
             }

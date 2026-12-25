@@ -6,7 +6,10 @@
 #include "core/model/attached.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/state/game_state.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/rule_record.hpp"
+#include "core/state/rule_uses.hpp"
 
 namespace wh40k::core {
 
@@ -153,17 +156,58 @@ std::optional<int> granted_feel_no_pain_now(const GameState& state, const Unit& 
     return best;
 }
 
+// M181b (D-199, F7): an aura effect's Feel No Pain grant (No Hiding from the Watchers), never written into the models.
+const unit_ability::FeelNoPain* aura_feel_no_pain_of(const RecordBlock& b) {
+    const auto* g = std::get_if<RecordGrant>(&b);
+    if (g == nullptr || !g->core_ability || !g->core_ability->ability) return nullptr;
+    return std::get_if<unit_ability::FeelNoPain>(&*g->core_ability->ability);
+}
+
+bool has_aura_feel_no_pain(const RecordEffect& e) {
+    return e.when == RecordWhen::Aura && !e.trigger &&
+           std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) { return aura_feel_no_pain_of(b) != nullptr; });
+}
+
+// The lowest X of the aura Feel No Pain grants holding for `unit` now (each effect read as the readers read it, its
+// "while" and its aura's reach: records_in_effect); nullopt with none in play.
+std::optional<int> aura_feel_no_pain(const GameState& state, const Unit& unit, WoundOrigin origin) {
+    if (!records_in_play(state)) return std::nullopt;
+    const std::vector<RuleRecord>& records = state.army_rules->records;
+    const bool any = std::any_of(records.begin(), records.end(), [](const RuleRecord& r) {
+        return !r.stratagem && std::any_of(r.effects.begin(), r.effects.end(), has_aura_feel_no_pain);
+    });
+    if (!any) return std::nullopt;
+    std::optional<int> best;
+    for (const RecordInEffect& in : records_in_effect(state, unit, nullptr)) {
+        const RecordEffect& e = records.at(in.record).effects.at(in.effect);
+        if (!has_aura_feel_no_pain(e)) continue;
+        for (std::size_t bi = 0; bi < e.blocks.size(); ++bi) {
+            // A block of one of the effect's options holds only with that option chosen (as the readers' block_holds).
+            const std::uint32_t o = bi < e.block_option.size() ? e.block_option[bi] : 0;
+            if (o != 0 && !(in.option && (*in.option == kEveryOption || *in.option + 1 == o ||
+                                          option_set_holds(*in.option, o - 1)))) {
+                continue;
+            }
+            const unit_ability::FeelNoPain* f = aura_feel_no_pain_of(e.blocks[bi]);
+            if (f != nullptr && f->applies_to(origin)) best = lowest_of(best, f->x);
+        }
+    }
+    return best;
+}
+
 }  // namespace
 
 std::optional<int> model_feel_no_pain(const GameState& state, const Unit& unit, const Model& model, WoundOrigin origin) {
-    const std::optional<int> own = feel_no_pain(model_abilities(unit, model), origin);
+    const std::optional<int> own = lowest_of(feel_no_pain(model_abilities(unit, model), origin),
+                                             aura_feel_no_pain(state, unit, origin));  // M181b (D-199, F7)
     if (model.granted.empty()) return own;
     return lowest_of(own, granted_feel_no_pain_now(state, unit, model, origin));
 }
 
 std::optional<int> unit_feel_no_pain(const GameState& state, const Unit& unit, WoundOrigin origin) {
     if (unit.attached.empty()) {
-        std::optional<int> best = feel_no_pain(unit.abilities, origin);
+        // M181b (D-199, F7): and an aura's.
+        std::optional<int> best = lowest_of(feel_no_pain(unit.abilities, origin), aura_feel_no_pain(state, unit, origin));
         for (const Model& m : unit.models) {
             if (!m.granted.empty()) best = lowest_of(best, granted_feel_no_pain_now(state, unit, m, origin));
         }

@@ -1175,7 +1175,9 @@ RecordEligible eligible_block(const Json& b, const std::string& at) {
 
 // R2: a set-up permission (20.03, 20.04, 24.09).
 RecordSetUpPermission set_up_block(const Json& b, const std::string& at) {
-    only_keys(b, {"deep_strike", "from_round", "round_plus", "more_than_in", "your_movement_phase", "marker"}, at);
+    only_keys(b, {"deep_strike", "from_round", "round_plus", "more_than_in", "your_movement_phase", "marker",
+                  "repositioned", "must"},
+              at);
     RecordSetUpPermission x;
     if (b.contains("marker")) {
         // M168b (D-175): wholly within X" of one of its side's markers and more than Y" from every enemy unit, in the
@@ -1215,6 +1217,17 @@ RecordSetUpPermission set_up_block(const Json& b, const std::string& at) {
     if (x.from_round == 0 && x.round_plus == 0 && x.more_than_in == 0) {
         fail(at, "D-166: a set-up permission has \"from_round\", \"round_plus\" or \"more_than_in\"");
     }
+    // M181b (D-199, F2): a repositioned unit's arrival in its next Movement phase (including in its first turn), and its
+    // forced ingress move.
+    for (const char* k : {"repositioned", "must"}) {
+        if (!b.contains(k)) continue;
+        if (b.at(k) != true) fail(at, std::string("D-199: \"") + k + "\" is true or omitted");
+        (std::string_view(k) == "repositioned" ? x.repositioned : x.must) = true;
+    }
+    if ((x.repositioned || x.must) && (x.from_round != 1 || x.deep_strike || x.round_plus != 0)) {
+        fail(at, "D-199: \"repositioned\" and \"must\" go with \"from_round\": 1 alone");
+    }
+    if (x.must && !x.repositioned) fail(at, "D-199: \"must\" goes with \"repositioned\"");
     return x;
 }
 
@@ -1854,7 +1867,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
                          std::string(kDetachmentListed) + "\", M168b: \"" + std::string(kFortification) + "\", \"" +
                          std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\", M178: \"" +
                          std::string(kTransportListed) + "\", M180: \"" + std::string(kLimitListed) + "\", M181: \"" +
-                         std::string(kSelflessProtector) + "\")");
+                         std::string(kSelflessProtector) + "\", M181b: \"" + std::string(kMusterListed) + "\")");
         }
         return RecordHandWritten{name};
     }
@@ -2568,7 +2581,20 @@ RecordStep select_step(const Json& b, const std::string& at) {
         x.in_reserves = true;
         units.erase("in_reserves");
     }
+    for (const char* k : {"charge_targets", "embark"}) {
+        // M181b (D-199, F1): one of the trigger's charge targets, eligible to embark within the rule's TRANSPORT.
+        if (!units.is_object() || !units.contains(k)) continue;
+        if (x.hit || x.targets || x.destroyer || x.in_reserves || units.at(k) != true) {
+            fail(at, std::string("D-199: \"") + k +
+                         "\" is true or omitted (not with \"hit\", \"targets\", \"destroyer\" or \"in_reserves\")");
+        }
+        (std::string_view(k) == "charge_targets" ? x.charge_targets : x.embark) = true;
+        units.erase(k);
+    }
     x.units = owned_filter(units, at + " units", true, true);  // M159 (D-165): "engaged" and "own" too
+    if ((x.charge_targets || x.embark) && x.units.friendly != std::optional<bool>(true)) {
+        fail(at, "D-199: \"charge_targets\" and \"embark\" select friendly units (\"side\": \"friendly\")");
+    }
     // M181 (D-198, F5): the units a named weapon targeted "and each other enemy unit within 6\" of the target unit",
     // measured from each target as it was when targeted; the other trigger-given selections are not measured.
     const bool measured = x.units.within_in > 0 || x.units.visible || x.units.engaged;
@@ -2765,9 +2791,20 @@ RecordStep move_step(const Json& b, const std::string& at) {
     // M160 (D-166, M4): D3+3\" too, another distance for a unit of a filter ("instead"), a Fall Back move when its
     // unit is engaged ("engaged": "fall_back") and an end closer to the trigger's unit ("toward": "trigger").
     only_keys(b, {"type", "up_to", "instead", "engaged", "toward", "end"}, at);
-    if (text(b, "type", at) != "normal") fail(at, "D-152: the move read is a Normal move (\"type\": \"normal\")");
+    const std::string type = text(b, "type", at);
+    if (type != "normal" && type != "fall_back") {
+        fail(at, "D-152: the move read is a Normal move (\"type\": \"normal\"; M181b: or \"fall_back\")");
+    }
     if (!b.contains("up_to")) fail(at, "D-152: a move has its \"up_to\" (a number or D6)");
     RecordMoveStep m;
+    if (type == "fall_back") {
+        // M181b (D-199, F3): "this unit can make a fall-back move of up to D6\"" (09.07, its maximum the distance).
+        m.fall_back = true;
+        if (b.contains("instead") || b.contains("engaged") || b.contains("toward") || b.contains("end") ||
+            b.at("up_to") == "M") {
+            fail(at, "D-199: a Fall Back move has its \"up_to\" alone (a number, D6 or D3+3)");
+        }
+    }
     const Json& d = b.at("up_to");
     if (d == "M") {
         // M175 (D-191, F1): "your unit can make a normal move" (up to M, 09.05).
@@ -3042,11 +3079,21 @@ RecordStep place_unit_step(const Json& b, const std::string& at) {
         }
     }
     if (b.contains("engage")) {
-        if (b.at("engage") != "trigger") fail(at, "D-175: \"engage\" is \"trigger\"");
-        x.engage_trigger = true;
+        if (b.at("engage") == "selected") {
+            // M181b (D-199, F4): "must be set up engaged with that enemy unit" (the unit the effect selected).
+            x.engage_selected = true;
+            if (x.what != PlaceWhat::Subject || x.within_in != 0 || x.wholly_within_in != 0 || x.more_than_in != 0 ||
+                b.contains("marker") || x.at_destroyed || x.again) {
+                fail(at, "D-199: \"engage\": \"selected\" sets up its \"subject\" with no other area");
+            }
+        } else if (b.at("engage") != "trigger") {
+            fail(at, "D-175: \"engage\" is \"trigger\" (M181b: or \"selected\")");
+        } else {
+            x.engage_trigger = true;
+        }
     }
     if (x.reserves && (x.within_in != 0 || x.wholly_within_in != 0 || x.more_than_in != 0 || !x.marker.empty() ||
-                       x.engage_trigger || x.at_destroyed)) {
+                       x.engage_trigger || x.engage_selected || x.at_destroyed)) {
         fail(at, "D-175: a unit placed in Strategic Reserves has no set-up area");
     }
     if (x.attach && !x.at_destroyed) fail(at, "D-175: \"attach\" goes with \"at_destroyed\"");
@@ -3149,8 +3196,21 @@ RecordStep shoot_step(const Json& b, const std::string& at) {
 
 // M174b (D-189, TP1): "that unit can embark within a friendly TRANSPORT wholly within 6\"" (Fall Back and Embark).
 RecordStep embark_step(const Json& b, const std::string& at) {
-    only_keys(b, {"wholly_within_in"}, at);
+    only_keys(b, {"wholly_within_in", "selected", "new_charge_targets"}, at);
     RecordEmbarkStep x;
+    if (b.contains("selected")) {
+        // M181b (D-199, F1): the selected unit embarks within the rule's own unit (Combat Embarkation).
+        if (b.at("selected") != true || b.contains("wholly_within_in")) {
+            fail(at, "D-199: \"selected\" is true, with no \"wholly_within_in\" (the selection's own 3\")");
+        }
+        x.selected = true;
+        if (b.contains("new_charge_targets")) {
+            if (b.at("new_charge_targets") != true) fail(at, "D-199: \"new_charge_targets\" is true or omitted");
+            x.new_charge_targets = true;
+        }
+        return x;
+    }
+    if (b.contains("new_charge_targets")) fail(at, "D-199: \"new_charge_targets\" goes with \"selected\"");
     x.wholly_within_in = positive(b, "wholly_within_in", at);
     return x;
 }
@@ -3774,6 +3834,13 @@ void check_triggered(RecordEffect& e, const std::string& where) {
                    })) {
             // M179 (D-196, F5): a set-up permission for the units in Strategic Reserves the rule selected (High King of
             // Fenris), read by arrival_rules through the entry.
+        } else if (std::holds_alternative<RecordSetUpPermission>(b) && e.who == RecordWho::Unit &&
+                   std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                       const auto* x = std::get_if<RecordToReserves>(&st);
+                       return x != nullptr && x->units == RecordUnits::Subject;
+                   })) {
+            // M181b (D-199, F2): a set-up permission for its own unit, which its "to_reserves" step places into Strategic
+            // Reserves (Mist-wreathed Shadow Realms, Acrobatic Escape), read by arrival_rules through the entry.
         } else if (std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordIgnoreModifiers>(b) || std::holds_alternative<RecordConsolidation>(b) ||
                    std::holds_alternative<RecordFightOnDeath>(b) ||
                    std::holds_alternative<RecordBattleShockStep>(b) || std::holds_alternative<RecordSetUpPermission>(b) ||
@@ -3958,10 +4025,24 @@ void check_m160_blocks(const RecordEffect& e, bool stratagem, const std::string&
                     const auto* x = std::get_if<RecordSelect>(&st);
                     return x != nullptr && x->in_reserves;
                 });
-            if ((!passive && !stratagem && !reserves_selection) ||
+            // M181b (D-199, F2): or a triggered rule's on its own unit that its "to_reserves" step places into Strategic
+            // Reserves, for its "for" ("Place this unit in strategic reserves. This unit can make an ingress move in your
+            // next Movement phase": Mist-wreathed Shadow Realms, Acrobatic Escape); only such a permission is
+            // "repositioned".
+            const bool own_reserves =
+                e.trigger && e.who == RecordWho::Unit && !stratagem &&
+                std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+                    const auto* x = std::get_if<RecordToReserves>(&st);
+                    return x != nullptr && x->units == RecordUnits::Subject;
+                });
+            if ((!passive && !stratagem && !reserves_selection && !own_reserves) ||
                 (e.when != RecordWhen::Always && e.when != RecordWhen::Led) || e.while_unit || e.while_on_battlefield) {
                 fail(where, "D-166 (own decision): a set-up permission is the unit's own ability, always or while led "
                             "(no trigger, aura or \"while\"; M165: or a stratagem's on a unit in Strategic Reserves)");
+            }
+            if (std::get<RecordSetUpPermission>(b).repositioned != own_reserves) {
+                fail(where, "D-199: a \"repositioned\" set-up permission is a triggered rule's, for its own unit that its "
+                            "\"to_reserves\" step places into Strategic Reserves (and only such a permission is)");
             }
         }
         if (std::holds_alternative<RecordSurge>(b) && (!passive || e.when == RecordWhen::Aura)) {
@@ -4560,7 +4641,17 @@ RecordChoose read_choose_step(RecordEffect& e, const Json& j, const Json& c, con
     // M151 (D-153): or {"options": [...], "as": name, "unlike": name}.
     RecordChoose chosen;
     if (c.is_object()) {
-        only_keys(c, {"options", "as", "unlike", "names", "once_each", "objectives"}, at);
+        only_keys(c, {"options", "as", "unlike", "names", "once_each", "objectives", "up_to"}, at);
+        if (c.contains("up_to")) {
+            // M181b (D-199, F5): "select up to two ... abilities": one to N of its named options, kept under "as".
+            chosen.up_to = integer(c.at("up_to"), "up_to", at);
+            const std::size_t n = c.contains("options") && c.at("options").is_array() ? c.at("options").size() : 0;
+            if (chosen.up_to < 2 || static_cast<std::size_t>(chosen.up_to) >= n || !c.contains("as") ||
+                !c.contains("names") || c.contains("unlike") || c.contains("once_each") || c.contains("objectives")) {
+                fail(at, "D-199: \"up_to\" is 2 or more and fewer than the options, kept (\"as\") with \"names\" (no "
+                         "\"unlike\", \"once_each\" or \"objectives\")");
+            }
+        }
         if (c.contains("objectives")) {  // M168 (D-174)
             if (c.at("objectives") != true) fail(at, "D-174: \"objectives\" is true or omitted");
             if (!c.contains("as") || !c.contains("names")) {
@@ -5073,9 +5164,14 @@ void check_block_combinations(const RecordEffect& e, bool stratagem, const std::
             fail(where, "D-152 (own decision): a charge roll's modifier is the rule's unit's (\"who\": \"unit\")");
         }
         if (const auto* g = std::get_if<RecordGrant>(&b)) {
-            if ((g->core_ability || !g->keyword.empty()) && e.when == RecordWhen::Aura) {
+            // M181b (D-199, F7): or an aura's Feel No Pain, read through the state where it holds, never written into the
+            // models ("While a friendly DARK ANGELS unit is within 6\" of this unit, that unit has Feel No Pain 5+ against
+            // psychic attacks and mortal wounds": No Hiding from the Watchers).
+            const bool aura_feel_no_pain = g->core_ability && g->core_ability->ability && !e.trigger && !stratagem &&
+                                           std::holds_alternative<unit_ability::FeelNoPain>(*g->core_ability->ability);
+            if ((g->core_ability || !g->keyword.empty()) && e.when == RecordWhen::Aura && !aura_feel_no_pain) {
                 fail(where, "D-148 (own decision): a core ability or keyword is granted to the rule's own unit, not by "
-                            "an aura (written into the models, 19.04)");
+                            "an aura (written into the models, 19.04; M181b: but an aura's Feel No Pain)");
             }
             // M167 (D-173): or to the unit ("while this model is leading a unit, models in that unit have the Feel No
             // Pain 4+ ability": Swallow Energy), held while the rule's own models are in it (19.04).
@@ -5255,11 +5351,21 @@ RecordTarget target_of(const Json& j, const std::string& where) {
     only_keys(j, {"units", "the_trigger_unit", "targeted", "not_selected_to_shoot", "eligible_to_fight", "count",
                   "unengaged", "near_trigger_unit", "engaged_with", "about_to_consolidate", "about_to_pile_in", "away_in",
                   "was_eligible_to_fight", "hit", "in_reserves", "just_destroyed", "not_selected_to_fight",
-                  "wounded", "model", "charge_target", "embarked", "lost_models", "fell_back_from"},
+                  "wounded", "model", "charge_target", "embarked", "lost_models", "fell_back_from", "destroyer"},
               where);
     RecordTarget t;
     if (!j.contains("units")) fail(where, "D-151: a TARGET names its units");
     t.units = unit_filter(j.at("units"), where + " units");
+    if (j.contains("destroyer")) {
+        // M181b (D-199, F6): "TARGET: That enemy unit" (the one that destroyed the WHEN's unit): an enemy unit.
+        if (j.at("destroyer") != true) fail(where, "D-199: \"destroyer\" is true or omitted");
+        t.destroyer = true;
+        if (t.units.friendly != std::optional<bool>(false) || t.units.reads_state() || !t.units.selected.empty() ||
+            j.size() != 2) {
+            fail(where, "D-199: the destroyer is the one target, an enemy unit of keywords (\"side\": \"enemy\")");
+        }
+        return t;
+    }
     if (t.units.friendly != std::optional<bool>(true)) {
         fail(where, "D-151: a stratagem targets units of its player's army (\"side\": \"friendly\", 15.01)");
     }
@@ -5534,8 +5640,30 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
             out.at_most.push_back(std::move(m));
         }
     }
+    if (j.contains("split")) {
+        // M181b (D-199, LS1): the unit split in two in the Declare Battle Formations step.
+        const Json& x = j.at("split");
+        const std::string at = where + " split";
+        only_keys(x, {"types", "equal"}, at);
+        RecordMusterSplit sp;
+        if (x.contains("types")) sp.types = keywords(x, "types", at);
+        if (x.contains("equal")) {
+            if (x.at("equal") != true) fail(at, "D-199: \"equal\" is true or omitted");
+            sp.equal = true;
+        }
+        if (sp.equal == !sp.types.empty()) fail(at, "D-199: a split names the second unit's model \"types\" or \"equal\"");
+        out.split = std::move(sp);
+    }
+    if (j.contains("support_with")) {
+        // M181b (D-199, LS2): the Leader ability is the Support ability while the army includes a unit of the filter.
+        out.support_with = muster_units(j.at("support_with"), where + " support_with");
+        if (out.support_with->keywords.empty() && out.support_with->any_keywords.empty()) {
+            fail(where, "D-199: \"support_with\" names keywords or datasheet names");
+        }
+    }
     if (!j.contains("keywords") && !j.contains("warlord") && !j.contains("select") && !j.contains("cannot_include") &&
-        !j.contains("allies") && !j.contains("bodyguard") && !j.contains("at_most")) {
+        !j.contains("allies") && !j.contains("bodyguard") && !j.contains("at_most") && !j.contains("split") &&
+        !j.contains("support_with")) {
         fail(where, "D-174: \"name\" goes with a muster part (\"keywords\", \"warlord\" or \"select\"; D-180: "
                     "\"cannot_include\" or \"allies\"; D-189: \"bodyguard\"; D-196: \"at_most\")");
     }
@@ -5851,25 +5979,36 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         if (r.key.kind == RuleKind::DatasheetAbility) {
             // M173 (D-180, AS4): a datasheet ability's selection in the Declare Battle Formations step ("you can select
             // one friendly ... unit. That unit has Scouts 6\"").
-            only_keys(m, {"select", "name", "bodyguard", "at_most"}, at);
-            if (!m.contains("select") && !m.contains("bodyguard") && !m.contains("at_most")) {
+            only_keys(m, {"select", "name", "bodyguard", "at_most", "split", "support_with"}, at);
+            if (!m.contains("select") && !m.contains("bodyguard") && !m.contains("at_most") && !m.contains("split") &&
+                !m.contains("support_with")) {
                 fail(at, "D-180: a datasheet ability's \"muster\" is a selection (\"select\"; D-189: or \"bodyguard\"; "
-                         "D-196: or \"at_most\")");
+                         "D-196: or \"at_most\"; D-199: or \"split\" or \"support_with\")");
             }
+        } else if (r.key.kind == RuleKind::ArmyRule) {
+            // M181b (D-199, LS1): a core army rule a datasheet lists (Let Loose the Wolves) splits its unit.
+            only_keys(m, {"name", "split"}, at);
+            if (!m.contains("split")) fail(at, "D-199: an army rule's \"muster\" is a \"split\"");
         } else if (r.key.kind != RuleKind::DetachmentRule) {
             fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet ability's "
-                     "selection)");
+                     "selection; D-199: or an army rule's split)");
         }
-        only_keys(m, {"marks", "keywords", "warlord", "select", "name", "cannot_include", "allies", "bodyguard", "at_most"},
+        if (r.key.kind == RuleKind::DetachmentRule && (m.contains("split") || m.contains("support_with"))) {
+            fail(at, "D-199: \"split\" and \"support_with\" are a datasheet's (its ability or the army rule it lists)");
+        }
+        only_keys(m, {"marks", "keywords", "warlord", "select", "name", "cannot_include", "allies", "bodyguard", "at_most",
+                      "split", "support_with"},
                   at);
         if (!m.contains("marks") && !m.contains("keywords") && !m.contains("warlord") && !m.contains("select") &&
-            !m.contains("cannot_include") && !m.contains("allies") && !m.contains("bodyguard") && !m.contains("at_most")) {
+            !m.contains("cannot_include") && !m.contains("allies") && !m.contains("bodyguard") && !m.contains("at_most") &&
+            !m.contains("split") && !m.contains("support_with")) {
             fail(at, "D-168: \"muster\" names its part (\"marks\", \"keywords\", \"warlord\" or \"select\"; D-180: "
                      "\"cannot_include\" or \"allies\")");
         }
         if (m.contains("marks")) r.marks = marks_of(m, at);  // M162 (D-168)
         if (m.contains("keywords") || m.contains("warlord") || m.contains("select") || m.contains("name") ||
-            m.contains("cannot_include") || m.contains("allies") || m.contains("bodyguard") || m.contains("at_most")) {
+            m.contains("cannot_include") || m.contains("allies") || m.contains("bodyguard") || m.contains("at_most") ||
+            m.contains("split") || m.contains("support_with")) {
             r.muster = muster_parts_of(m, at);  // M168 (D-174)
         }
     }
