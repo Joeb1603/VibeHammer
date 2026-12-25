@@ -612,8 +612,8 @@ Protector, Death Vision of Sanguinius, Master of Wolves), each tested as `AR_<Ru
 pile-in or consolidation move of up to D3+3" rolled as the move starts (`RollDice{FightMove}`, a stratagem's
 `pile_in_step` WHEN, the lifetime `"fight_move"`), a rule heard when another friendly unit is targeted, a D6 for CP when
 a stratagem targets the unit, an addition bounded on D, `"hit_with"`, the units a named weapon targeted and the units
-within range of a selection, `opponent_gains_cp`, the hand-written `selfless_protector`, Lone Operative lost by a
-triggered effect, a rule heard when its own model was destroyed (`"destroyed": "self"`, `"if_engaged_with"`) and a
+within range of one as it was targeted, `opponent_gains_cp`, the hand-written `selfless_protector`, Lone Operative lost
+by a triggered effect, a rule heard when its own model was destroyed (`"destroyed": "self"`, `"if_engaged_with"`) and a
 choice of one option kept under a name; and three fixes to earlier records: the 39 WHENs `["shooting", "fight"]`
 qualified by the Shooting phase's player, Kraken Rounds and Point-Blank Brutality at the Shoot step, and four cost
 changes made `"uncounted"`; saves and replays keep format 8. M181c gave the last datasheets list building (D-200): the
