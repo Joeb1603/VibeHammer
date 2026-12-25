@@ -482,6 +482,7 @@ TEST(AR_TacticalFocus, ATacticusUnitAboutToConsolidateMovesUpToD3Plus3) {
     EXPECT_FALSE(record_fight_move_distance(gs, *gs.find_unit(squad), MoveType::Consolidation).roll.has_value());
     paced(gs, uses.front());
     EXPECT_EQ(gs.command_points[0], 2);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);  // the effect's lifetime "fight_move" round-trips
     const FightMoveDistance d = record_fight_move_distance(gs, *gs.find_unit(squad), MoveType::Consolidation);
     ASSERT_TRUE(d.roll.has_value());
     EXPECT_EQ(*d.roll, parse_dice_expr("D3+3"));
@@ -492,11 +493,15 @@ TEST(AR_TacticalFocus, ATacticusUnitAboutToConsolidateMovesUpToD3Plus3) {
     paced(gs, *start);
     ASSERT_TRUE(roll_pending(gs));
     EXPECT_EQ(std::get<decision::RollDice>(gs.pending->kind).roll, RollKind::FightMove);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);  // RollKind::FightMove round-trips
     const ModelId first = gs.find_unit(squad)->models.front().id;
     EXPECT_FALSE(max_move_distance_mm(gs, first).has_value());
     roll(gs, {5});  // D3 = 3: 6"
     ASSERT_TRUE(deciding<decision::MoveModels>(gs, Side::A)) << describe(gs, *gs.pending);
     EXPECT_NEAR(max_move_distance_mm(gs, first).value(), in(6.0f), 0.01f);
+    ASSERT_TRUE(gs.flow.move.has_value());
+    EXPECT_EQ(gs.flow.move->fight_move_in, 6);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);  // MoveInProgress::fight_move_in round-trips
     // A move taken back (its player's ResetUnitMove, as a commit 03.03 or 12.08 refuses) goes back to its MoveModels
     // decision with the same distance: the distance is never rolled again (D-198, as D-018's charge).
     const std::vector<GameEvent> back = paced(gs, action::ResetUnitMove{});
@@ -523,9 +528,7 @@ TEST(AR_TacticalFocus, OnlyATacticusUnitAboutToConsolidate) {
 
 TEST(AR_DevoutPush, AnAdeptusAstartesInfantryUnitAboutToPileInMovesUpToD3Plus3) {
     GameState gs = battle(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)});
-    const UnitId squad = gs.units.front().side == Side::A ? gs.units.front().id : UnitId{};
     const UnitId brethren = unit_named(gs, Side::A, "Sword Brethren Squad").id;
-    (void)squad;
     gs = fight_step<decision::PileIn>(gs, brethren);
     const Stratagem push = stratagem_named(gs, Side::A, "DEVOUT PUSH");
     const std::vector<action::UseStratagem> uses = uses_of(gs, Side::A, push);
