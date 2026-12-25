@@ -5987,8 +5987,13 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             }
         } else if (r.key.kind == RuleKind::ArmyRule) {
             // M181b (D-199, LS1): a core army rule a datasheet lists (Let Loose the Wolves) splits its unit.
-            only_keys(m, {"name", "split"}, at);
-            if (!m.contains("split")) fail(at, "D-199: an army rule's \"muster\" is a \"split\"");
+            // Its other muster parts are a detachment rule's (D-168), named so before the keys are read.
+            if (!m.contains("split") || std::any_of(m.items().begin(), m.items().end(), [](const auto& kv) {
+                    return kv.key() != "name" && kv.key() != "split";
+                })) {
+                fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet "
+                         "ability's selection; D-199: an army rule's \"muster\" is a \"split\" alone, with its \"name\")");
+            }
         } else if (r.key.kind != RuleKind::DetachmentRule) {
             fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet ability's "
                      "selection; D-199: or an army rule's split)");
