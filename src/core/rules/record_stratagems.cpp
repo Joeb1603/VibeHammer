@@ -462,8 +462,9 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
     if (t.about_to_consolidate && (!t.about_to_pile_in || moment.consolidate_step) && !eligible_to_consolidate(state, *u)) {
         return not_target + " (the unit about to Consolidate, 12.08)";
     }
+    // The review of M181: and one that can pile in now (12.03's pile-in targets, as the Pile In decision's StartPileIn).
     if (t.about_to_pile_in && (!t.about_to_consolidate || moment.pile_in_step) &&
-        (!eligible_to_pile_in(state, *u) || u->phase_flags.piled_in)) {
+        (!eligible_to_pile_in(state, *u) || u->phase_flags.piled_in || pile_in_target_options(state, *u).empty())) {
         return not_target + " (the unit about to pile in, 12.02)";
     }
     // An effect's Normal move needs a unit that can make one now (09.05, app 09.05.01); M160 (D-166, M4): or its Fall
