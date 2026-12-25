@@ -18,6 +18,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
+#include "core/serialization/json.hpp"
 #include "core/state/reserves.hpp"
 #include "deploy_plan.hpp"
 #include "event_text.hpp"
