@@ -100,7 +100,11 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
             steps = core::with_roll_steps_from_format8(initial, steps);
         }
         GameSession s = from_steps(initial, steps);
-        if (!(s.state() == j.at("state").get<core::GameState>())) {
+        // D-199 (M181b): a save of format 8 or older taken while a core stratagem's effect was resolved (15.06, 15.07,
+        // 15.08, 15.11) never kept the window that opens again after it; the game it plays keeps it, the rest the same.
+        core::GameState played = s.state();
+        if (format != core::kReplayFormatReopenedWindows) played.flow.reopen_window.reset();
+        if (!(played == j.at("state").get<core::GameState>())) {
             throw core::DataError("the save's state does not match its initial state and steps");
         }
         return s;
