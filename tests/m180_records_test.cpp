@@ -800,6 +800,7 @@ TEST(AR_KnightsStratagems, ProtectionProtocolsShockChargeAndLegendaryFreeblade) 
     const RuleRecord protection = parsed(ik("protection_protocols"));
     EXPECT_EQ(protection.effects.front().stratagem_cost, std::optional<int>(-1));
     EXPECT_TRUE(protection.effects.front().cost_regardless);
+    EXPECT_TRUE(protection.effects.front().cost_uncounted);  // D-192 F10: "does not prevent any uses ... this phase"
     const RuleRecord shock = parsed(ik("shock_charge_imperial_knights"));
     EXPECT_TRUE(shock.effects.front().cost_free);
     EXPECT_EQ(shock.effects.front().cost_stratagems, std::vector<Stratagem>{Stratagem::CrushingImpact});
