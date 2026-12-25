@@ -804,7 +804,10 @@ int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, c
         }
         try {
             const Datasheet sheet = resolve(u.unit_file);
-            if (sheet.list_building) total += unit_points(sheet, u, earlier);
+            // M181c (D-200): at the army's price, as army_points counts it
+            if (sheet.list_building) {
+                total += unit_points(sheet, u, earlier, faction != nullptr ? army_catalogue(*faction) : std::string_view());
+            }
         } catch (const DataError&) {
         }
         if (faction != nullptr) total += enhancement_points(list, i, *faction);
