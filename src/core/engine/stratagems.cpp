@@ -1513,7 +1513,9 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     used.also = a.also;
     if (a.discount) {
         const RecordEffect& e = record_effect(state, *a.discount);
-        state.rule_uses.push_back(RuleUse{a.discount->record, a.discount->effect, side, std::nullopt, e.limit});
+        // M178 (D-195, F8): a "limit_for": "unit" change's use is its target's.
+        state.rule_uses.push_back(RuleUse{a.discount->record, a.discount->effect, side,
+                                          e.limit_unit ? std::optional<UnitId>(a.unit) : std::nullopt, e.limit});
         used.discount = record_name(state, a.discount->record);
         if (!e.steps.empty()) {
             // M168 (D-174): the price of its use, its unit's (Brutal Example's Bodyguard model), resolved once the

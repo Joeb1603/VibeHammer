@@ -1313,7 +1313,12 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      (2503971e): the thirteen runs at 40 games and the matrix at 75 with army rules off, and the seven with army rules on,
      all identical by the SHA-256 of their `game` lines (no stock list or random army has a Space Marines unit); nothing to
      re-record. The full `ctest` (Release, GCC 13): 4,784 of 4,784 (106 disabled regeneration and seed-search tests not
-     run).
+     run). The review of PR 166 (Codex out of usage, a Claude review in its place): two forms more, F7 (an attack's
+     target visible to the attacking model: Targeter Optics) and F8 (a cost change's `"limit_for": "unit"`: Sentinel
+     Protocols, Veiling Smoke, Brutalis Charge, with D-192's `"uncounted"`), a this_model rule's condition read on its
+     own models (Transhuman Strategist's Warlord), Aqullon Optics as three once-per-phase re-rolls, Unstoppable Champion
+     once per battle, and Fearsome Assault one roll per enemy unit (2 `D195_*` tests more). Each change reads only a
+     field no other record sets, so the identity sets stand; the full `ctest` after them: 4,786 of 4,786.
 9. **M179: the chapters' datasheet abilities** (high). With them, `army_problems`' transport capacity reads the
    records' transport spaces (Curse of the Wulfen, Faithful Cenobytes; D-189 section 2).
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,

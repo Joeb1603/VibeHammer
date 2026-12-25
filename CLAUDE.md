@@ -1286,7 +1286,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   disembarking)`), a triggered `"against"` modifier for `"who": "unit"` and a selection's `RecordIgnoreModifiers`
   (`check_triggered` in `core/state/rule_record.cpp`), `RecordEffect::limit_as` (the use counts as that
   effect's: `use_of` in `engine/triggered_rules.cpp` and `engine/stratagems.cpp`), a cost change of `"regardless"`
-  alone, a triggered `RecordSetRoll`, and the inert hand-written `kTransportListed`. A rule's two moments or a choice
+  alone, a triggered `RecordSetRoll`, the inert hand-written `kTransportListed`, an attack's target visible to the
+  attacking model (`RecordAttackFilter::target_visible`, read by `attack_matches`), a cost change's per-unit limit
+  (`RecordEffect::limit_unit`: `cost_rule_spent` counts it by the use's target), and a this_model rule's `"if"`
+  keywords read on its own models (`triggered_rules`). A rule's two moments or a choice
   whose options have different subjects are two effects with one shared limit, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot

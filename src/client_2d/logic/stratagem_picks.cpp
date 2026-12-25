@@ -574,6 +574,8 @@ std::string weapons_words(const Json& attacks) {
         const Json& t = attacks.at("target");
         if (t.contains("within_in")) {  // M175 (D-191, F7)
             out += " against a unit within " + text_of(t.at("within_in")) + "\" of this unit";
+        } else if (t.contains("visible")) {  // M178 (D-195, F7)
+            out += " against a unit visible to the attacking model";
         } else if (t.contains("within_objective_range")) {
             out += t.at("within_objective_range").get<bool>() ? " against a unit within range of an objective"
                                                               : " against a unit not within range of an objective";
@@ -2054,6 +2056,7 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     std::replace(limit.begin(), limit.end(), '_', ' ');
     // Codex on PR 121 (D-170): a limit shared by the army's units with the rule.
     if (!limit.empty() && e.value("limit_for", std::string()) == "army") limit += " for the army";
+    if (!limit.empty() && e.value("limit_for", std::string()) == "unit") limit += " per unit";  // M178 (D-195, F8)
     // M178 (D-195, F4): a limit shared with an earlier effect of the rule.
     if (!limit.empty() && e.contains("limit_as")) limit += ", shared with its use " + text_of(e.at("limit_as"));
     card.limit = limit;

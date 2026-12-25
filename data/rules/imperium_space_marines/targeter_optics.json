@@ -16,12 +16,7 @@
             "attacks": {
               "type": "ranged",
               "target": {
-                "visible_to": {
-                  "side": "friendly",
-                  "keywords": [
-                    "DESOLATION SQUAD"
-                  ]
-                }
+                "visible": true
               }
             }
           }
