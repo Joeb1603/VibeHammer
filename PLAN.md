@@ -1425,22 +1425,24 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       make; and its second round's: Power of the Rosette heard and resolved for a unit in Strategic Reserves or embarked
       (the third round's fix), and DEVOUT PUSH at an Overrun's additional pile-in move (12.06); and its fourth round's:
       Power of the Rosette's D6 rolled after its unit is destroyed, Selfless Protector's cover by 13.08's every model,
-      and a table for each unit refusing "modifiers". The coverage reports regenerated: 10,671 rules, 733 by the engine,
-      6,393 by records, 319 hand-written, 2,993 not applied, 233 not in play (from 6,276, 299 and 3,130); the twelve
-      Space Marines catalogues miss only M181b's texts. The identity sets against the pre-M181 binary (M180's head
-      rebased on `main` after M179, 7a3c180c, whose 21 hashes are `main`'s): the thirteen runs at 40 games and the
-      matrix at 75 (army rules off) identical, line for line, and `ar_random_*` too; `ar_stockA`, `ar_stockB` and
-      `ar_matrix` differ in each game's final `state` hash only (the actions, trace, winner, steps and VP of all 155
-      games the same), from the 39 WHENs alone (the stock lists' records are embedded in the state): the M181 binary
-      with the WHENs reverted gives the base's hashes, so the new forms and the other two fixes change no game.
-      Re-recorded: `ar_stockA` `42c3398d23671487`, `ar_stockB` `a299bbb9d5a24d29`, `ar_matrix` `ac1d4a20f2129f60`. After
-      the code review and bringing in `main` with M181c (c3751d35), the final binary against the same base (`main`'s
-      hashes since M179: M180 and M181c changed none): the eighteen other runs identical again, and `ar_stockA`,
-      `ar_stockB` and `ar_matrix` give the re-recorded hashes. The soak with army rules on (`--soak 1 --army-rules 1`):
-      36 of 36 faction rows drawn and clean, 72 of 72 games clean (house mission and pack), and rerun after the review's
-      fixes with the same 72 game lines (last on cb1ff450, the PR review's second round, where the 21 identity runs were
-      the same again too). The full `ctest` (Release, GCC 13) after the review's fixes: 4,971 of 4,971 (106 disabled
-      regeneration and seed-search tests not run).
+      and a table for each unit refusing "modifiers"; its fifth round found none, and noted the milestone replay
+      CLAUDE.md asks for: `tests/replays/m181_devout_push.json` (`D198_Replay`: DEVOUT PUSH, then the pile-in move's
+      D3+3" rolled as a step of its own, seed 181; `D095_Closure` checks it paced). The coverage reports regenerated:
+      10,671 rules, 733 by the engine, 6,393 by records, 319 hand-written, 2,993 not applied, 233 not in play (from
+      6,276, 299 and 3,130); the twelve Space Marines catalogues miss only M181b's texts. The identity sets against the
+      pre-M181 binary (M180's head rebased on `main` after M179, 7a3c180c, whose 21 hashes are `main`'s): the thirteen
+      runs at 40 games and the matrix at 75 (army rules off) identical, line for line, and `ar_random_*` too;
+      `ar_stockA`, `ar_stockB` and `ar_matrix` differ in each game's final `state` hash only (the actions, trace,
+      winner, steps and VP of all 155 games the same), from the 39 WHENs alone (the stock lists' records are embedded in
+      the state): the M181 binary with the WHENs reverted gives the base's hashes, so the new forms and the other two
+      fixes change no game. Re-recorded: `ar_stockA` `42c3398d23671487`, `ar_stockB` `a299bbb9d5a24d29`, `ar_matrix`
+      `ac1d4a20f2129f60`. After the code review and bringing in `main` with M181c (c3751d35), the final binary against
+      the same base (`main`'s hashes since M179: M180 and M181c changed none): the eighteen other runs identical again,
+      and `ar_stockA`, `ar_stockB` and `ar_matrix` give the re-recorded hashes. The soak with army rules on (`--soak 1
+      --army-rules 1`): 36 of 36 faction rows drawn and clean, 72 of 72 games clean (house mission and pack), and rerun
+      after the review's fixes with the same 72 game lines (last on cb1ff450, the PR review's second round, where the 21
+      identity runs were the same again too). The full `ctest` (Release, GCC 13) after the review's fixes and the
+      replay: 4,972 of 4,972 (106 disabled regeneration and seed-search tests not run).
 11b. **M181b: the long tail, part 2** (xhigh). The heavy texts: Combat Embarkation (two keys), Miraculous Saviour,
     Primarch of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves, Captain of the Honour Guard,
     Assigned Agents' DEDICATED TRANSPORT clause, and D-192's known limits (a window that does not reopen after Heroic
