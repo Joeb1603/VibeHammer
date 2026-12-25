@@ -616,7 +616,8 @@ within range of one as it was targeted, `opponent_gains_cp`, the hand-written `s
 by a triggered effect, a rule heard when its own model was destroyed (`"destroyed": "self"`, `"if_engaged_with"`) and a
 choice of one option kept under a name; and three fixes to earlier records: the 39 WHENs `["shooting", "fight"]`
 qualified by the Shooting phase's player, Kraken Rounds and Point-Blank Brutality at the Shoot step, and four cost
-changes made `"uncounted"`; saves and replays keep format 8. M181c gave the last datasheets list building (D-200): the
+changes made `"uncounted"`; a replay with DEVOUT PUSH's rolled pile-in move (`tests/replays/m181_devout_push.json`);
+saves and replays keep format 8. M181c gave the last datasheets list building (D-200): the
 fetch tool's third pass (for a datasheet the first two can't read, so every earlier reading stands; a legal subset of
 the options), with two copy limits, a bracket of two counts, an upgrade a detachment shows, a model type's minimum set,
 a required part with points, an entry that removes a slot and weapons counted by name; an allied unit's points in

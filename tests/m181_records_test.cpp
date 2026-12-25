@@ -13,6 +13,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -33,6 +34,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/engine/movement.hpp"
+#include "core/engine/replay.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
@@ -1205,4 +1207,106 @@ TEST(AR_MasterOfWolves, ItsAbilitiesHoldForUnitsButMonstersAndVehiclesUntilHowli
     Json bad = record_json("space_wolves/master_of_wolves");
     bad["effects"][3]["do"][0]["choose"].erase("as");
     EXPECT_NE(record_refusal(bad), "accepted");
+}
+
+// ==== D198_Replay: tests/replays/m181_devout_push.json (army rules on, a rolled pile-in move) ====
+
+namespace {
+
+std::filesystem::path m181_path() { return repo_root() / "tests/replays/m181_devout_push.json"; }
+
+// The Sword Brethren 1" from ten Termagants from the start (Vow-Sworn Crusaders), side A first, seed 181.
+GameState m181_initial() {
+    GameState gs = battle(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)});
+    Unit& own = unit_named(gs, Side::A, "Sword Brethren Squad");
+    row_at(own, 20, 30, +1);
+    row_below(unit_with(gs, Side::B, "Termagants"), own.models.front(), 1.0f);
+    gs.first_turn = Side::A;
+    gs.dice.seed = 181;
+    return gs;
+}
+
+// At side A's first Pile In decision, DEVOUT PUSH on the Sword Brethren, then their pile-in move: its D3+3" rolled as
+// it starts (RollDice{FightMove}) and committed where they stand (engaged already); every other answer neutral. It stops
+// once the move is committed.
+Match m181_match(GameState initial) {
+    Match match(std::move(initial), RollMode::Paced);
+    GameState copy = match.state();
+    const UnitId brethren = unit_named(copy, Side::A, "Sword Brethren Squad").id;
+    bool used = false;
+    bool started = false;
+    bool committed = false;
+    for (int guard = 0; guard < 800 && match.state().pending && !committed; ++guard) {
+        const GameState& gs = match.state();
+        GameAction a = neutral(gs);
+        if (!used && deciding<decision::PileIn>(gs, Side::A)) {
+            const std::vector<action::UseStratagem> uses =
+                uses_of(gs, Side::A, stratagem_named(gs, Side::A, "DEVOUT PUSH"));
+            if (uses.empty()) {
+                ADD_FAILURE() << "DEVOUT PUSH not offered: " << describe(gs, *gs.pending);
+                break;
+            }
+            a = uses.front();
+            used = true;
+        } else if (used && !started && deciding<decision::PileIn>(gs, Side::A)) {
+            const std::optional<action::StartPileIn> start = legal_of<action::StartPileIn>(gs, Side::A, brethren);
+            if (!start) {
+                ADD_FAILURE() << "no pile-in move: " << describe(gs, *gs.pending);
+                break;
+            }
+            a = *start;
+            started = true;
+        } else if (started && deciding<decision::MoveModels>(gs, Side::A)) {
+            a = action::CommitUnitMove{};
+            committed = true;
+        }
+        const ValidationResult v = match.submit(decider(match.state()), a);
+        if (!v.ok()) {
+            ADD_FAILURE() << describe(match.state(), *match.state().pending) << ": " << v.reasons.front();
+            break;
+        }
+    }
+    EXPECT_TRUE(committed);
+    return match;
+}
+
+}  // namespace
+
+TEST(D198_Replay, TheM181ReplayPlaysDevoutPush) {
+    const Replay saved = load_replay(m181_path());
+    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    const ReplayResult r = run_replay(saved, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    EXPECT_EQ(replay_expectation(r.final_state), saved.expect);
+    ASSERT_TRUE(r.final_state.army_rules);
+    // The distance's roll is a step of its own (D-095), and the move was made with it.
+    EXPECT_TRUE(std::any_of(saved.steps.begin(), saved.steps.end(), [](const ReplayStep& s) {
+        const auto* d = std::get_if<action::RollDice>(&s.action);
+        return d != nullptr && d->roll == RollKind::FightMove;
+    }));
+    const Unit* brethren = nullptr;
+    for (const Unit& u : r.final_state.units) {
+        if (u.side == Side::A && u.name == "Sword Brethren Squad") brethren = &u;
+    }
+    ASSERT_NE(brethren, nullptr);
+    EXPECT_TRUE(brethren->phase_flags.piled_in);
+    const Match match = m181_match(m181_initial());
+    EXPECT_EQ(match.steps(), saved.steps);
+    EXPECT_EQ(match.state(), r.final_state);
+}
+
+// Writes tests/replays/m181_devout_push.json. Run on purpose only:
+//   wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D198_Replay.DISABLED_RegenerateM181Replay
+TEST(D198_Replay, DISABLED_RegenerateM181Replay) {
+    const Match match = m181_match(m181_initial());
+    Replay replay = match.to_replay(
+        "M181 (D-198): a battle with army rules on (Vow-Sworn Crusaders): Sword Brethren 1\" from ten Termagants, "
+        "seed 181. At side A's first Pile In decision the Sword Brethren use DEVOUT PUSH, then start their pile-in "
+        "move: its D3+3\" is rolled as it starts (RollDice{FightMove}), and the move is committed where they stand; "
+        "every other answer neutral; it stops there.");
+    const ReplayResult r = run_replay(replay, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    replay.expect = replay_expectation(r.final_state);
+    std::printf("steps %zu\n", replay.steps.size());
+    save_replay(replay, m181_path());
 }

@@ -115,6 +115,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D174_Replay.DISABLED_RegenerateM168Replay
 # and m168b_seed_spore_mines.json (army rules on: Biovores' Seed Spore Mines, seed 1682) (M168b):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D175_Replay.DISABLED_RegenerateM168bReplay
+# and m181_devout_push.json (army rules on: DEVOUT PUSH, then a pile-in move of a rolled D3+3", seed 181) (M181):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D198_Replay.DISABLED_RegenerateM181Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -485,3 +487,9 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   selected to shoot the Legionaries and use Seed Spore Mines (a `UseRule`): no attack is made, and a new Spore Mines
   unit of three models is added to the army and set up where the engine proposes (a `SetUpByRule`'s `DeployUnit`); it
   stops there. `D095_Closure` checks it paced only.
+- M181 (D-198): no format change. New: `m181_devout_push.json` (`D198_Replay`), army rules on: the Vow-Sworn
+  Crusaders' Sword Brethren 1" from ten Termagants, with the Black Templars' and the stock Tyranids' records, seed 181:
+  at side A's first Pile In decision the Sword Brethren use DEVOUT PUSH, then start their pile-in move, its D3+3" rolled
+  as it starts (a `RollDice{FightMove}` step), and commit it where they stand; it stops there. `D095_Closure` checks it
+  paced only. A later milestone that adds records to those catalogues changes the generator's game (record indices),
+  not the saved file: keep its rules out as M168 did (`without_records`).
