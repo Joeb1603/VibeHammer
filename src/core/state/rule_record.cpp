@@ -2663,8 +2663,12 @@ RecordStep roll_table_step(const Json& b, const std::string& at) {
     }
     x.from = from_of(b, at);
     check_from(x.from, x.units, x.filter, at);
-    // M181 (D-198, F9): the D6's modifiers; its row is read for the modified roll (at most 6: "6+").
-    if (b.contains("modifiers")) x.modifiers = roll_modifiers_of(b.at("modifiers"), at);
+    // M181 (D-198, F9): the D6's modifiers; its row is read for the modified roll (at most 6: "6+"). The review of
+    // M181: only a roll for the subject's (a table for each unit reads its rows by the unmodified D6).
+    if (b.contains("modifiers")) {
+        if (x.units != RecordUnits::Subject) fail(at, "D-198: a table for each unit has no \"modifiers\"");
+        x.modifiers = roll_modifiers_of(b.at("modifiers"), at);
+    }
     const bool each = x.units != RecordUnits::Subject;
     const Json& t = b.at("table");
     if (!t.is_array() || t.size() < 2) fail(at, "D-151: a table has two or more rows");

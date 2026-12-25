@@ -774,6 +774,17 @@ TEST(AR_PowerOfTheRosette, HeardForItsUnitInStrategicReserves) {
         run_rules(g, {face}, events);
         EXPECT_EQ(g.command_points[0], face >= 3 ? 2 : 1);
     }
+    // The review of M181 (its fourth round): the D6 is the targeting's, rolled although its unit was destroyed after it
+    // (a stratagem used as an enemy unit's targets are selected waits for that unit's attacks, 05.04.04).
+    GameState g = gs;
+    g.units.push_back(g.reserves.front());
+    g.reserves.clear();
+    g.units.back().models.clear();  // destroyed
+    g.command_points = {1, 1};
+    g.flow.rule_queue.push_back(QueuedRule{std::nullopt, heard.front(), true});
+    detail::Events events;
+    run_rules(g, {3}, events);
+    EXPECT_EQ(g.command_points[0], 2);
 }
 
 TEST(AR_PowerOfTheRosette, RapidIngressOnItsUnitInStrategicReservesThenItsD6) {
@@ -1008,6 +1019,41 @@ TEST(AR_SelflessProtector, AKnightNotFullyVisibleBecauseOfTheDefenderHasCoverAnd
     EXPECT_FALSE(selfless_protector(gs, *gs.find_unit(gid), *gs.find_unit(did)).has_value());
 }
 
+TEST(AR_SelflessProtector, ItsCoverIsTheUnitsWhenEveryModelIsScreened) {
+    // The review of M181: 13.08 "if every model in that unit meets one or more of the conditions": a unit of two
+    // IMPERIAL KNIGHTS models has the benefit of cover from the Knight Defender only while both are screened.
+    GameState gs =
+        battle(kSM, "Gladius Task Force", {unit_of("Knight Defender", kSM, 20), unit_of("Knight Valiant", kSM, 50)});
+    Unit& valiant = unit_named(gs, Side::A, "Knight Valiant");
+    Unit& gants = unit_with(gs, Side::B, "Termagants");
+    const UnitId vid = valiant.id;
+    const UnitId gid = gants.id;
+    row_at(gants, 30, 50, +1);
+    unit_named(gs, Side::A, "Knight Defender").models.front().position = Position{in(30.0f), in(32.0f), 0.0f};
+    valiant.models.front().position = Position{in(30.0f), in(20.0f), 0.0f};
+    Model second = valiant.models.front();  // a stand-in second model of the unit
+    second.id = ModelId{900};
+    second.position = Position{in(30.0f), in(8.0f), 0.0f};  // behind the Defender too
+    valiant.models.push_back(second);
+    const auto covered = [&](const GameState& g) {
+        std::vector<ShotDeclaration> shots;
+        for (const Model& m : g.find_unit(gid)->models) shots.push_back(ShotDeclaration{m.id, 0, 0, vid});
+        const std::vector<WeaponSelection> sels =
+            make_weapon_selections(g, *g.find_unit(gid), ShootingType::Normal, shots);
+        EXPECT_FALSE(sels.empty());
+        return !sels.empty() &&
+               std::all_of(sels.begin(), sels.end(), [](const WeaponSelection& s) { return s.benefit_of_cover; });
+    };
+    EXPECT_TRUE(covered(gs));
+    // The second model in the open: one model screened is not the unit's cover (its 4+ save stays the screened
+    // model's, as each attack is allocated).
+    gs.find_unit(vid)->models.back().position = Position{in(70.0f), in(20.0f), 0.0f};
+    EXPECT_TRUE(selfless_protector(gs, *gs.find_unit(gid), *gs.find_unit(vid)).has_value());
+    EXPECT_FALSE(covered(gs));
+    EXPECT_FALSE(
+        selfless_protector(gs, *gs.find_unit(gid), *gs.find_unit(vid), &gs.find_unit(vid)->models.back()).has_value());
+}
+
 // ==== F8: Lone Operative lost by a triggered effect ====
 
 TEST(AR_DeadShot, UntilTheUnitHasShotEnemyUnitsDoNotHaveLoneOperative) {
@@ -1108,6 +1154,10 @@ TEST(AR_DeathVisionOfSanguinius, OnlyWhenThisModelWasDestroyedByThoseAttacks) {
     Json bad = record_json("blood_angels/death_vision_of_sanguinius");
     bad["effects"][0]["when"]["units"]["side"] = "friendly";
     EXPECT_TRUE(has(record_refusal(bad), "D-198")) << record_refusal(bad);
+    // The review of M181: a table's modifiers are a roll for the subject's; a table for each unit has none.
+    Json each = record_json("blood_angels/death_vision_of_sanguinius");
+    each["effects"][0]["do"][0]["roll"]["units"] = "trigger";
+    EXPECT_TRUE(has(record_refusal(each), "D-198: a table for each unit has no \"modifiers\"")) << record_refusal(each);
 }
 
 // ==== F10: a choice of one option kept under a name ====

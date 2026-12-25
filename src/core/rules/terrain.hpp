@@ -147,5 +147,9 @@ struct VisibilityProblem {
 // models.
 [[nodiscard]] bool benefit_of_cover(TerrainView& view, const Model& attacker, const Unit& target);
 [[nodiscard]] bool benefit_of_cover(const GameState& state, const Model& attacker, const Unit& target);
+// 13.08 (D-089): whether `model` (of `target`) meets one or more of 13.08's conditions against `attacker`'s ranged
+// attacks (benefit_of_cover's test for one model). The review of M181: for a rule that adds a condition of its own
+// (Selfless Protector). False without terrain.
+[[nodiscard]] bool model_meets_cover(TerrainView& view, const Model& attacker, const Unit& target, const Model& model);
 
 }  // namespace wh40k::core

@@ -321,4 +321,12 @@ bool benefit_of_cover(const GameState& state, const Model& attacker, const Unit&
     return benefit_of_cover(view, attacker, target);
 }
 
+bool model_meets_cover(TerrainView& view, const Model& attacker, const Unit& target, const Model& model) {
+    if (view.empty()) return false;
+    const std::uint32_t mask = view.within_mask(model);
+    if (takes_cover_and_hides(target, model) && mask != 0) return true;
+    const std::uint32_t attacker_mask = view.within_mask(attacker);
+    return !fully_visible_past(posed_of(attacker), posed_of(model), view.cover_blockers(attacker_mask | mask));
+}
+
 }  // namespace wh40k::core

@@ -56,8 +56,9 @@ inline constexpr float kEpicChallengeReachInches = 5.0f;
 // at `target`, an IMPERIAL KNIGHTS unit: the record of a unit of the target's side with the rule (the Knight Defender,
 // other than the target) whose models stop `model` (absent: one or more models of `target`) being fully visible to
 // every model of `attacking` (one attacking model screened is enough, as Malign Cover), or nullopt. Its benefit of
-// cover is decided when the targets are selected (for the unit); its 4+ invulnerable save for each model the attack is
-// allocated to (05.03's groups).
+// cover is decided when the targets are selected (for the unit, 13.08: every model screened or meeting 13.08's own
+// conditions; the review of M181); its 4+ invulnerable save for each model the attack is allocated to (05.03's
+// groups).
 [[nodiscard]] std::optional<std::uint32_t> selfless_protector(const GameState& state, const Unit& attacking,
                                                              const Unit& target, const Model* model = nullptr);
 
