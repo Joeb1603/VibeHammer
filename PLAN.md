@@ -1351,7 +1351,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
      `ctest` (Release, GCC 13): 4,903 of 4,903 (106 disabled regeneration and seed-search tests not run). The review of
      PR 167 (Codex out of usage, a Claude review in its place) found random rosters drawing past a muster's `"at_most"`
      (a second Emperor's Champion, refused only at the end): `random_roster_army` now refuses such a draw; it reads only
-     a faction with an `"at_most"` record, so the identity sets stand.
+     a faction with an `"at_most"` record, so the identity sets stand. No random roster draws an Emperor's Champion
+     yet (its datasheet has no list building), so the change waits for that data and has no test of its own.
 10. **M180: the allied units** (high). Agents of the Imperium and the Imperial Knights library (ruling 2). With them,
     `army_problems` lets a leader embark where its bodyguard can (Authority of the Inquisition; D-189 section 2).
 11. **M181: the long tail** (xhigh), split as M168 was if it runs long. With it, the 39 earlier records whose WHEN
