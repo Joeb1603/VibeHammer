@@ -79,6 +79,18 @@ bool embarked_on_battlefield(const GameState& state, UnitId id) {
     return in != nullptr && !in->unit.models.empty() && on_battlefield(state, in->transport);
 }
 
+// M202 (D-232, OR3): an OFFICER embarked within a TRANSPORT on the battlefield hears its rule that issues Orders while it
+// can issue some there (an "embarked" range: VOX-RELAY's, or its TRANSPORT's Mobile Command Vehicle).
+bool embarked_officer(const GameState& state, const RecordEffect& e, UnitId id) {
+    const bool issues = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* io = std::get_if<RecordIssueOrder>(&st);
+        return io != nullptr && !io->by_unit;
+    });
+    if (!issues || !embarked_on_battlefield(state, id)) return false;
+    const Unit& u = find_embarked(state, id)->unit;
+    return std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) { return orders_left(state, u, m) > 0; });
+}
+
 bool phase_matches(RecordPhase p, Stage stage) {
     switch (p) {
         case RecordPhase::Any: return true;
@@ -381,6 +393,8 @@ void objective_state_progress(GameState& state, const RuleResolution& res, const
 // embarked unit), and its D6 is the targeting's: rolled although the unit was destroyed after it (a stratagem used as
 // an enemy unit's targets are selected: its rules wait for that unit's attacks, 05.04.04).
 bool heard_anywhere(const GameState& state, const RecordEffect& e, std::optional<UnitId> unit) {
+    // M202 (D-232, OR3): an OFFICER embarked within a TRANSPORT that can issue Orders there.
+    if (unit && state.army_rules && orders_in_play(*state.army_rules) && embarked_officer(state, e, *unit)) return true;
     if (!unit || !e.trigger || !contains(e.trigger->on, RecordTrigger::StratagemTargets)) return false;
     return find_unit_anywhere(state, *unit) != nullptr;
 }
@@ -1454,7 +1468,8 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // The review of M181 (D-198, F3): "each time you target this model's unit with a Stratagem" (Power of
                 // the Rosette) wherever the unit is (Rapid Ingress targets one in Strategic Reserves).
                 holder = t.kind == RecordTrigger::Deployed || t.kind == RecordTrigger::StratagemTargets ||
-                                 places_own_unit(e) || places_own_marker(e) || o.embarked
+                                 places_own_unit(e) || places_own_marker(e) || o.embarked ||
+                                 (orders_in_play(ar) && embarked_officer(state, e, *a.unit))
                              ? find_unit_anywhere(state, *a.unit)
                              : state.find_unit(*a.unit);
                 // M181 (D-198, F9): "if this model was destroyed by those attacks": heard with its model gone (and its
@@ -3101,7 +3116,8 @@ std::optional<std::string> triggered_use_problem(const GameState& state, Side si
     if (it->unit && !on_battlefield(state, *it->unit) &&
         !((places_own_marker(used) || places_own_unit(used)) && usable(state, *it)) &&
         !(used.trigger && used.trigger->embarked && embarked_on_battlefield(state, *it->unit)) &&
-        !(used.trigger && used.trigger->destroyed_self)) {
+        !(used.trigger && used.trigger->destroyed_self) &&
+        !(state.army_rules && orders_in_play(*state.army_rules) && embarked_officer(state, used, *it->unit))) {  // D-232
         return "D-150: " + unit_label(*it->unit) + " is no longer on the battlefield";
     }
     if (limit_spent(state, *it)) {

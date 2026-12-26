@@ -25,6 +25,7 @@
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/weapon_abilities.hpp"
+#include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/queries.hpp"
@@ -95,6 +96,7 @@ Json scenario_with(const std::vector<Rec>& records, Units units = {}) {
     if (units.embarked_lord) {
         a.push_back(transport());
         a[1]["embarked_in"] = static_cast<int>(a.size()) - 1;
+        a[1].erase("formation");  // 18.01 (D-113): not set up
     }
     Json scenario = small_battle(a, {termagants()});
     scenario["points_limit"] = 2000;
@@ -159,6 +161,7 @@ Battle battle(const std::vector<Rec>& records, Units units = {}, std::optional<s
         row_at(lord, 30, 10);
         out.lord = lord.id;
     }
+    start_game_paced(gs);
     return out;
 }
 
@@ -197,9 +200,10 @@ bool deciding(const GameState& gs, Side side) {
 bool window_at(const GameState& gs, WindowTiming timing, Side side) {
     return window_pending(gs) && window_info(gs)->timing == timing && gs.pending->side == side;
 }
-bool command_start(const GameState& gs, int round) {
-    return gs.flow.battle_round == round && window_at(gs, WindowTiming::StartOfPhase, Side::A) &&
-           phase_of(gs.flow.stage) == Phase::Command;
+// Any decision in side B's turn of `round`.
+bool opponents_turn(const GameState& gs, int round) {
+    const Side turn = gs.flow.turn_in_round == 0 ? gs.first_turn : opponent(gs.first_turn);
+    return gs.flow.battle_round == round && turn == Side::B && phase_of(gs.flow.stage) == Phase::Movement;
 }
 bool command_rules(const GameState& gs, int round) {
     return gs.flow.battle_round == round && window_at(gs, WindowTiming::CommandAbilities, Side::A);
@@ -331,21 +335,25 @@ TEST(D232_Records, EveryTestRecordReadsAndNamesOrders) {
     ASSERT_TRUE(v.effects[3].order_to.has_value());
     EXPECT_EQ(v.effects[3].order_to->keywords, std::vector<std::string>{"BATTLELINE"});
     EXPECT_TRUE(std::holds_alternative<RecordIssueOrder>(v.effects[4].steps.at(0)));
-    const auto& a = std::get<RecordOrders>(test_record("d232_orders").effects[0].blocks.at(0));
+    const RuleRecord orders = test_record("d232_orders");
+    const auto& a = std::get<RecordOrders>(orders.effects[0].blocks.at(0));
     EXPECT_EQ(a.kind, OrderBlockKind::Allowance);
     EXPECT_EQ(a.count, 2);
-    const auto& also = std::get<RecordOrders>(test_record("d232_vox").effects[1].blocks.at(0));
+    const RuleRecord vox = test_record("d232_vox");
+    const auto& also = std::get<RecordOrders>(vox.effects[1].blocks.at(0));
     EXPECT_EQ(also.kind, OrderBlockKind::Also);
     EXPECT_EQ(also.also.up_to, 2);
     EXPECT_TRUE(also.also.own_unit);
     EXPECT_TRUE(also.also.regardless);
-    const auto& step = std::get<RecordIssueOrder>(test_record("d232_spearhead").effects[0].steps.at(0));
+    const RuleRecord spearhead = test_record("d232_spearhead");
+    const auto& step = std::get<RecordIssueOrder>(spearhead.effects[0].steps.at(0));
     EXPECT_TRUE(step.to_trigger);
     EXPECT_TRUE(step.uncounted);
     EXPECT_EQ(step.up_to, 1);
     EXPECT_EQ(test_record("d232_readers").effects[0].while_unit->order, kAim);
     EXPECT_TRUE(test_record("d232_readers").effects[1].while_unit->order_any);
-    EXPECT_TRUE(test_record("d232_command").effects[3].when.has_value());
+    ASSERT_TRUE(test_record("d232_command").effects[3].trigger.has_value());
+    EXPECT_TRUE(test_record("d232_command").effects[3].trigger->holders.has_value());
     // A record without Orders doesn't read them: the off path.
     EXPECT_FALSE(test_record("d180_doctrines").orders);
 }
@@ -354,20 +362,19 @@ TEST(D232_Records, MalformedOrderFormsAreRefusedWithTheirReason) {
     const Json move = {{"modify", {{"value", "M"}, {"add", 3}}}};
     const Json command = {{"on", "command_phase"}, {"player", "self"}};
     const std::vector<std::pair<Json, std::string>> cases{
-        {Json::array({{{"order", ""}, {"do", {move}}}}), "D-232: an Order's name is a non-empty string"},
-        {Json::array({{{"order", "Move!"}, {"who", "unit"}, {"do", {move}}}}),
-         "D-232: an Order's definition is its blocks"},
+        {Json::array({{{"order", ""}, {"do", {move}}}}), "D-148: 'order' must be a non-empty string"},
+        {Json::array({{{"order", "Move!"}, {"who", "unit"}, {"do", {move}}}}), "'who' is not a key here"},
         {Json::array({{{"order", "Move!"}, {"do", {{{"grant", {{"keyword", "FLY"}}}}}}}}),
          "D-232 (own decision): an Order grants no core ability or keyword"},
         {Json::array({{{"order", "Move!"}, {"do", {{{"modify", {{"value", "W"}, {"add", 1}}}}}}}}),
          "D-232 (own decision): an Order adds no W"},
         {Json::array({{{"order", "Move!"}, {"models", {{"side", "friendly"}}}, {"do", {move}}}}),
-         "D-232: an Order's \"models\" are keywords"},
+         "D-164: an effect's \"models\" are of model keywords"},
         {Json::array({{{"to", {{"keywords", {"INFANTRY"}}}}, {"do", {move}}}}), "D-232: \"to\" is an Order definition's"},
         {Json::array({{{"do", {{{"order_allowance", {{"count", 2}}}}}}}}),
          "D-232: an allowance names the units its Orders are issued to (\"units\")"},
         {Json::array({{{"do", {{{"order_range", {{"in", 12}, {"regardless", true}}}}}}}}),
-         "D-232: \"in\" is a range of its own"},
+         "D-232: a range is one of \"in\", \"marker\", \"regardless\" and \"embarked\""},
         {Json::array({{{"do", {{{"order_range", {{"marker", "Beacon"}, {"within_in", 6}}}}}}}}),
          "D-232: a marker's or regardless range names its units (\"units\")"},
         {Json::array({{{"do", {{{"order_eligible", Json::object()}}}}}}),
@@ -382,9 +389,10 @@ TEST(D232_Records, MalformedOrderFormsAreRefusedWithTheirReason) {
         {Json::array({{{"do", {{{"share_orders", true}}}}}}),
          "D-232 (own decision): \"share_orders\" is a stratagem's"},
         {Json::array({{{"do", {{{"order_range", {{"in", 24}, {"next", true}}}}}}, {"limit", "once_per_battle"}}}),
+         "D-150: 'limit' is on re-rolls and roll changes"},
+        {Json::array({{{"do", {{{"order_also", {{"up_to", 1}, {"units", {{"keywords", {"INFANTRY"}}}}, {"next", true}}}}}},
+                       {"limit", "once_per_turn"}}}),
          "D-232: \"next\" is a limit of its own"},
-        {Json::array({{{"when", command}, {"who", "unit"}, {"do", {{{"issue_order", {{"to", "trigger"}}}}}}}}),
-         "D-232: \"to\": \"trigger\" is a triggered rule's"},
         {Json::array({{{"when", command}, {"who", "unit"}, {"do", {{{"issue_order", {{"in_addition", true}}}}}}}}),
          "D-232 (own decision): \"in_addition\" goes with \"by\": \"unit\""},
         {Json::array({{{"when", command}, {"who", "army"}, {"do", {{{"issue_order", Json::object()}}}}}}),
@@ -488,11 +496,10 @@ TEST(D232_Issue, OrdersEndAtYourNextCommandPhaseAndTheAllowanceResets) {
     stop_issuing(b.gs);
     EXPECT_EQ(orders_of(b.gs, b.legion), std::vector<std::string>{kMove});
     // Through the opponent's turn: still affected.
-    drive(b.gs, [](const GameState& g) { return g.flow.battle_round == 1 && g.flow.turn_in_round == 1 &&
-                                                phase_of(g.flow.stage) == Phase::Movement; });
+    drive(b.gs, [](const GameState& g) { return opponents_turn(g, 1); });
     EXPECT_EQ(orders_of(b.gs, b.legion), std::vector<std::string>{kMove});
     // OR1: "until the start of your next Command phase".
-    drive(b.gs, [](const GameState& g) { return command_start(g, 2); });
+    drive(b.gs, [](const GameState& g) { return command_rules(g, 2); });
     EXPECT_TRUE(orders_of(b.gs, b.legion).empty());
     EXPECT_FLOAT_EQ(move_in(b.gs, b.legion), 6.0f);
     // OR2: "N Orders each battle round": two again.
@@ -725,9 +732,9 @@ TEST(D232_Lasting, AFailedBattleShockTestEndsALastingOrder) {
     start_issuing(b.gs, 1);
     issue(b.gs, kMove, b.legion);
     stop_issuing(b.gs);
-    drive(b.gs, [](const GameState& g) { return command_start(g, 2); });
+    // Three of the five destroyed after round 1's Battle-shock step: round 2's tests them.
     Unit& l = unit_of(b.gs, b.legion);
-    for (std::size_t i = 2; i < l.models.size(); ++i) l.models[i].wounds_remaining = 0;
+    l.models.erase(l.models.begin() + 2, l.models.end());
     const UnitId legion = b.legion;
     drive(b.gs, [legion](const GameState& g) {
         const auto* r = g.pending ? std::get_if<decision::RollDice>(&g.pending->kind) : nullptr;
@@ -852,11 +859,11 @@ TEST(D232_Holders, ARuleOfEachUnitAffectedByAnOrder) {
 
 TEST(D232_Embarked, AnEmbarkedOfficerIssuesOrdersOnlyWithAnEmbarkedRange) {
     Battle plain = battle({lord_rec("d232_voice"), lord_rec("d232_orders")}, {.cultists = true, .embarked_lord = true});
-    drive(plain.gs, [](const GameState& g) { return command_rules(g, 1); });
-    if (const std::optional<action::UseRule> use = offered(plain.gs, "d232_voice")) {
-        paced(plain.gs, *use);
-        EXPECT_FALSE(issuing(plain.gs));
-    }
+    // Without an "embarked" range its rule isn't heard: no Command phase rules' window.
+    drive(plain.gs, [](const GameState& g) {
+        return command_rules(g, 1) || (g.flow.battle_round == 1 && phase_of(g.flow.stage) == Phase::Movement);
+    });
+    EXPECT_FALSE(command_rules(plain.gs, 1));
     Battle relay = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_relay")},
                           {.cultists = true, .embarked_lord = true});
     start_issuing(relay.gs, 1);
@@ -884,6 +891,9 @@ TEST(D232_Json, TheNewStateRoundTripsAndAGameWithoutOrdersWritesNone) {
     EXPECT_EQ(Json(GameEvent{issued}).get<GameEvent>(), GameEvent{issued});
     const event::OrderEnded ended{Side::A, b.legion, kMove, true};
     EXPECT_EQ(Json(GameEvent{ended}).get<GameEvent>(), GameEvent{ended});
-    const IssuedOrder x{Side::A, b.lord, ModelId{7}, 2, RuleBlockRef{1, 2, 0}, false, true};
+    const IssuedOrder x{Side::A, b.lord, ModelId{7}, 2, RuleBlockRef{1, 2, 0}, true, true};
     EXPECT_EQ(Json(x).get<IssuedOrder>(), x);
+    const IssuedOrder uncounted{Side::B, b.lord, std::nullopt, 3, RuleBlockRef{}, false, false};
+    EXPECT_EQ(Json(uncounted).get<IssuedOrder>(), uncounted);
+    EXPECT_FALSE(Json(uncounted).contains("allowance"));
 }
