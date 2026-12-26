@@ -37,6 +37,9 @@
       "wargear": "Preymark crest",
       "model_types": [
         "Steeljack Theyn"
+      ],
+      "carried": [
+        "Steeljack Theyn"
       ]
     }
   ],

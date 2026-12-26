@@ -41,6 +41,9 @@
       "wargear": "Ancient's Banner",
       "model_types": [
         "Terminator with Ancient's Banner"
+      ],
+      "carried": [
+        "Terminator with Ancient's Banner"
       ]
     },
     {
@@ -48,6 +51,9 @@
       "text": "In your Command phase, if the bearer is not destroyed, you can return 1 destroyed model (excluding ^^**Characters^^**) to the bearer’s unit.",
       "wargear": "Apothecary's narthecium",
       "model_types": [
+        "Terminator with Narthecium"
+      ],
+      "carried": [
         "Terminator with Narthecium"
       ]
     }

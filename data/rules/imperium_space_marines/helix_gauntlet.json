@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "2544-5189-7806-30f3",
+    "entry": "Helix Gauntlet",
+    "name": "Helix Gauntlet",
+    "hash": "fnv1a64:a5f0c4400cafa767"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3"
+          }
+        }
+      ]
+    }
+  ]
+}

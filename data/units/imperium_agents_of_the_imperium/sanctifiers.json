@@ -47,6 +47,9 @@
       "wargear": "Salvationist Medikit",
       "model_types": [
         "Salvationist"
+      ],
+      "carried": [
+        "Salvationist"
       ]
     },
     {
@@ -54,6 +57,9 @@
       "text": "Improve the Leadership characteristic of models in the bearer’s unit by 1.",
       "wargear": "Simulacrum Imperialis",
       "model_types": [
+        "Sanctifier w/ simulacrum imperialis"
+      ],
+      "carried": [
         "Sanctifier w/ simulacrum imperialis"
       ]
     }

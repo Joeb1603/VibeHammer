@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <map>
 
+#include "core/data/army_rules.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
 #include "core/data/rule_records.hpp"
@@ -90,7 +91,9 @@ public:
 
 // An entry ability is in play when list building can select its entry (D-147 6.3): a model type's own (no wargear)
 // when the model type is in the unit, or a weapon entry a model of the unit carries. `types` and `weapons` empty: any
-// (the catalogue's view: a datasheet's weapon entries).
+// (the catalogue's view: a datasheet's weapon entries). M181d (D-203): or non-weapon wargear, carried by every model
+// of a model type in the unit (EntryAbility::carried) or given by an option a model of the unit took
+// (WargearOption::wargear: the Thunderhawk Gunship's cluster bombs).
 bool entry_in_play(const EntryAbility& e, const Datasheet& ds, const std::vector<ArmyModelGroup>* models) {
     if (e.wargear.empty()) {
         if (models == nullptr) return true;
@@ -98,9 +101,16 @@ bool entry_in_play(const EntryAbility& e, const Datasheet& ds, const std::vector
             return std::find(e.model_types.begin(), e.model_types.end(), g.type) != e.model_types.end();
         });
     }
-    if (models == nullptr) return ds.find_weapon(e.wargear) != nullptr;
-    return std::any_of(models->begin(), models->end(), [&e](const ArmyModelGroup& g) {
-        return std::find(g.weapons.begin(), g.weapons.end(), e.wargear) != g.weapons.end();
+    const ListBuilding* lb = ds.list_building ? &*ds.list_building : nullptr;
+    if (models == nullptr) {
+        return ds.find_weapon(e.wargear) != nullptr || !e.carried.empty() ||
+               (lb != nullptr && offers_wargear(*lb, e.wargear));
+    }
+    return std::any_of(models->begin(), models->end(), [&e, lb](const ArmyModelGroup& g) {
+        if (std::find(g.weapons.begin(), g.weapons.end(), e.wargear) != g.weapons.end()) return true;
+        if (std::find(e.carried.begin(), e.carried.end(), g.type) != e.carried.end()) return true;
+        const ModelWargear* mw = lb != nullptr ? lb->find_wargear(g.type) : nullptr;
+        return mw != nullptr && loadout_gives_wargear(*mw, g.weapons, e.wargear);
     });
 }
 
