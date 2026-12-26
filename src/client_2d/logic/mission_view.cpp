@@ -99,10 +99,15 @@ struct BlockTiming {
     bool passed = false;
     bool this_turn = false;
 };
-BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock& b, core::Side side) {
+// `tactical`: a Tactical secondary card scores its End of Turn moment only when its player achieves it, so that moment
+// stays open while the End of Turn step waits for their decision (end_of_turn_rules_done is set before it).
+BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock& b, core::Side side, bool tactical) {
     BlockTiming t;
     if (b.trigger == core::ScoringTrigger::EndOfBattle) return t;  // after the last battle round: never this turn
-    const std::size_t scored = moments_scored(state);
+    std::size_t scored = moments_scored(state);
+    if (tactical && state.flow.stage == core::Stage::EndOfTurn && state.flow.end_of_turn_rules_done && scored > 0) {
+        --scored;
+    }
     bool any_due = false;
     for (std::size_t k = 0; k < kRoundMoments.size(); ++k) {
         const RoundMoment& m = kRoundMoments[k];
@@ -226,13 +231,15 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
         card_room = std::max(0, *c.cap - total);
     }
     card_room = std::min(card_room, source_room(state, c.side, c.kind));
+    const bool tactical = c.kind == core::CardKind::Secondary && core::has_secondaries(state) &&
+                          core::secondary_hand(state, c.side)->mode == core::SecondaryMode::Tactical;
     for (std::size_t bi = 0; bi < c.blocks.size(); ++bi) {
         const core::ScoringBlock& b = c.blocks[bi];
         const int last = b.last_round == 0 ? state.battle_rounds : b.last_round;
         if (round < b.first_round || round > last) continue;
         if (b.trigger == core::ScoringTrigger::EndOfBattle && round != state.battle_rounds) continue;
         const std::vector<core::RowOutcome> outcomes = core::evaluate_block(state, c.side, b);
-        const BlockTiming timing = block_timing(state, b, c.side);
+        const BlockTiming timing = block_timing(state, b, c.side, tactical);
         const bool passed = timing.passed;
         const bool this_turn = timing.this_turn && core::turn_side(state) == c.side;
         int block_room = std::min(card_room, b.cap ? *b.cap : std::numeric_limits<int>::max());
@@ -255,6 +262,7 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
                 if (v.vp > 0) scored_shown = true;
             } else {
                 block_room -= now;
+                card_room -= now;  // the card's and the source's room, shared by its blocks
                 v.vp = now;
                 v.status = now > 0 ? RowStatus::OnTrack : this_turn ? RowStatus::AtRisk : RowStatus::Later;
             }
