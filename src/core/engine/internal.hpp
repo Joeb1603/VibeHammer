@@ -806,6 +806,7 @@ struct Trigger {
     std::vector<AttackVictim> destroyed;
     std::vector<std::pair<ModelId, UnitId>> psychic_hits;  // has_shot / has_fought: the hits of [PSYCHIC] attacks
     std::vector<std::string> hit_profiles;  // M167 (D-173): the profile's name of each of `hits`, in its order
+    std::vector<std::vector<WeaponAbility>> hit_abilities;  // M203 (D-233, AT3): the profile's own abilities, likewise
     std::vector<UnitId> wounded;            // M168 (D-174): has_shot: the units that lost wounds to the attacks
     std::string weapon;                     // M168 (D-174) destroys_model: the destroying attack's weapon (profile name)
     std::vector<UnitId> moved_over;         // M168b (D-175) ends_move: the enemy units the move passed over
@@ -952,7 +953,8 @@ void apply_details(GameState& state, Side side, const action::PlaceMarker& a, Di
 void remove_markers_after_move(GameState& state, UnitId mover, Events& events);
 // "each time this unit or an enemy unit ends a move" (EndsAnyMove: Floating Death) and the markers a move removes, after
 // any move of `unit` ends (every move type, an ingress and a disembark). Nothing without records in play.
-void any_move_ended(GameState& state, UnitId unit, Events& events);
+// M203 (D-233, CN5): `move`: the move's type (none: a set-up), for an ends_any_move trigger's "moves".
+void any_move_ended(GameState& state, UnitId unit, Events& events, std::optional<MoveType> move = std::nullopt);
 // M168b (D-175): a moment's optional rules and stratagems offered at once in one window for both sides in 01.03.02's
 // order (a moment that can't wait for the queue: "just before ... makes a surge move", "when ... suffers a mortal
 // wound"). False when nobody can use anything there.
