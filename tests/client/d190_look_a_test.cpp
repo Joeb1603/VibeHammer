@@ -367,3 +367,48 @@ TEST(D190_UnitScores, TheLineNamesEachScoreOutOfTen) {
               "Shooting 4/10  \u00b7  Melee -  \u00b7  Toughness 7/10");
     EXPECT_NE(unit_scores_explained().find("out of 10"), std::string::npos);
 }
+
+// Look A part 8 (D-190): an active card's ways to score this battle round, each with its status. A row "on track"
+// gives what core's evaluate_block gives it now; "at risk" scores in its player's turn and gives nothing now; a card no
+// longer active has no rows; the brief drops the VP the panel shows beside it.
+TEST(D190_MissionRows, EachRowsStatusFollowsWhatItWouldGiveNow) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t rows = 0;
+    bool on_track = false;
+    bool at_risk = false;
+    for (std::size_t f = 0; f < t.size(); f += 25) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        for (const SideMissionView& s : view->sides) {
+            for (const std::vector<CardVpView>* cards : {&s.primaries, &s.secondaries}) {
+                for (const CardVpView& c : *cards) {
+                    if (!c.active || gs.flow.battle_round < 1 || gs.result) {
+                        EXPECT_TRUE(c.rows.empty()) << c.name << " frame " << f;
+                        continue;
+                    }
+                    for (const MissionRowView& r : c.rows) {
+                        ++rows;
+                        EXPECT_FALSE(r.text.empty());
+                        EXPECT_FALSE(r.brief.empty());
+                        EXPECT_EQ(r.brief.find(" VP if "), std::string::npos) << r.brief;
+                        if (r.status == RowStatus::OnTrack) {
+                            on_track = true;
+                            EXPECT_GT(r.vp, 0) << r.text;
+                        }
+                        if (r.status == RowStatus::AtRisk) {
+                            at_risk = true;
+                            EXPECT_EQ(r.vp, 0) << r.text;
+                            EXPECT_EQ(turn_side(gs), s.side) << r.text;
+                        }
+                        if (r.status == RowStatus::Later) EXPECT_EQ(r.vp, 0) << r.text;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(rows, 50u);
+    EXPECT_TRUE(on_track);
+    EXPECT_TRUE(at_risk);
+}

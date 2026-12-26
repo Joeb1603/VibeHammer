@@ -8,6 +8,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/engine/engine.hpp"
+#include "core/rules/scoring.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/rules/unit_actions.hpp"
@@ -40,6 +41,111 @@ std::string tag_label(std::string name) {
 
 bool contains(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 
+// Look A part 8 (D-190): a block's moment in a few words.
+std::string trigger_words(core::ScoringTrigger t) {
+    using T = core::ScoringTrigger;
+    if (t == T::EndOfYourTurn) return "end of your turn";
+    if (t == T::EndOfYourCommandPhase) return "end of your Command phase";
+    if (t == T::StartOfYourCommandPhase) return "start of your Command phase";
+    if (t == T::EndOfATurn) return "end of each turn";
+    if (t == T::EndOfOpponentsTurn || t == T::EndOfOpponentsTurnOrLastRound) return "end of their turn";
+    if (t == T::EndOfBattle) return "end of the battle";
+    return "";
+}
+
+// Whether a block's moment of this battle round has passed for the card's player `side`, by the turn and phase now:
+// only the moments in that player's own Command phase (scored as it starts or ends) can have passed while a later
+// moment of the round is still to come.
+bool moment_passed(const core::GameState& state, core::ScoringTrigger t, core::Side side) {
+    using T = core::ScoringTrigger;
+    if (t != T::EndOfYourCommandPhase && t != T::StartOfYourCommandPhase) return false;
+    const core::Phase phase = core::phase_of(state.flow.stage);
+    if (core::turn_side(state) == side) return phase != core::Phase::None && phase != core::Phase::Command;
+    // The opponent's turn: the card's player's turn came first this round when the opponent's is the round's second.
+    return state.flow.turn_in_round == 1;
+}
+
+std::string counted_names(const core::GameState& state, const core::ScoringCount& count,
+                          const std::vector<std::uint32_t>& items) {
+    std::vector<std::string> names;
+    for (const std::uint32_t item : items) {
+        if (count.set == core::ScoringSet::Objectives && item < state.mission->objectives.size()) {
+            names.push_back(state.mission->objectives[item].name);
+        } else if (count.set == core::ScoringSet::Units) {
+            names.push_back(unit_display_name(state, core::UnitId{item}));
+        } else {
+            return "";
+        }
+    }
+    std::string out;
+    for (std::size_t n = 0; n < names.size() && n < 3; ++n) out += (n == 0 ? "" : ", ") + names[n];
+    if (names.size() > 3) out += " +" + std::to_string(names.size() - 3) + " more";
+    return out;
+}
+
+// A row's words without the VP the panel shows beside them: "3 VP if you control ..." reads "You control ...", "+5 VP for
+// each objective ..." reads "Each objective ...", "or instead: 5 VP if ..." reads "Or: ...".
+std::string brief_row(std::string text) {
+    std::string lead;
+    for (const char* p : {"or instead: ", "plus: "}) {
+        if (text.rfind(p, 0) == 0) {
+            lead = text.rfind("or", 0) == 0 ? "Or: " : "Plus: ";
+            text.erase(0, std::string(p).size());
+        }
+    }
+    std::size_t i = 0;
+    if (i < text.size() && text[i] == '+') ++i;
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+    if (text.compare(i, 4, " VP ") == 0) {
+        i += 4;
+        if (text.compare(i, 3, "if ") == 0) {
+            i += 3;
+        } else if (text.compare(i, 4, "for ") == 0) {
+            i += 4;
+        }
+        text.erase(0, i);
+    }
+    if (lead.empty() && !text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    return lead + text;
+}
+
+std::vector<MissionRowView> card_rows_now(const core::GameState& state, const core::ScoringCard& c) {
+    std::vector<MissionRowView> out;
+    const int round = state.flow.battle_round;
+    if (!c.active || state.result || round < 1 || round > state.battle_rounds) return out;
+    const std::size_t r = static_cast<std::size_t>(round - 1);
+    const int scored_this_round = r < c.vp_by_round.size() ? c.vp_by_round[r] : 0;
+    for (const core::ScoringBlock& b : c.blocks) {
+        const int last = b.last_round == 0 ? state.battle_rounds : b.last_round;
+        if (round < b.first_round || round > last) continue;
+        if (b.trigger == core::ScoringTrigger::EndOfBattle && round != state.battle_rounds) continue;
+        const std::vector<core::RowOutcome> outcomes = core::evaluate_block(state, c.side, b);
+        const bool passed = moment_passed(state, b.trigger, c.side);
+        const bool this_turn = core::turn_side(state) == c.side &&
+                               b.trigger != core::ScoringTrigger::EndOfOpponentsTurn &&
+                               b.trigger != core::ScoringTrigger::EndOfOpponentsTurnOrLastRound;
+        for (std::size_t i = 0; i < b.rows.size(); ++i) {
+            MissionRowView v;
+            v.text = row_text(b.rows[i]);
+            v.brief = brief_row(v.text);
+            v.when = trigger_words(b.trigger);
+            const int now = i < outcomes.size() ? outcomes[i].vp : 0;
+            if (passed) {
+                // Its moment has passed this round: what the card gave this round (one block a moment, so the card's
+                // VP this round is the block's while no later block of the card has scored).
+                v.status = scored_this_round > 0 ? RowStatus::Scored : RowStatus::Later;
+                v.vp = scored_this_round > 0 && i == 0 ? scored_this_round : 0;
+            } else {
+                v.vp = now;
+                v.status = now > 0 ? RowStatus::OnTrack : this_turn ? RowStatus::AtRisk : RowStatus::Later;
+            }
+            if (i < outcomes.size() && !passed) v.counting = counted_names(state, b.rows[i].test.count, outcomes[i].items);
+            out.push_back(std::move(v));
+        }
+    }
+    return out;
+}
+
 CardVpView card_view(const core::GameState& state, std::size_t i, const core::SecondaryHand* hand) {
     const core::ScoringCard& c = state.mission->cards[i];
     CardVpView v;
@@ -63,6 +169,7 @@ CardVpView card_view(const core::GameState& state, std::size_t i, const core::Se
         v.status = "set aside";  // WHEN DRAWN: shuffled back into the deck
     }
     v.lines = card_lines(c, state.battle_rounds);
+    v.rows = card_rows_now(state, c);
     return v;
 }
 
