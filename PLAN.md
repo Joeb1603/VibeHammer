@@ -1689,7 +1689,9 @@ writes its own rows' records** (D-210 section 3).
    coordinator's ruling 5). ✅ Done: D-212; 69 records, each tested as `AR_<Rule>`, `D212_Survey` and `D212_Loader`.
 4. **M187: the datasheets' texts with no new case** (high, D-213): 53 rows (five handed back, D-210 own decision 8); done: 53 records (55
    keys), each tested in play (`tests/m187_necrons_abilities_{1..5}_test.cpp`, `D213_Survey`), no engine change.
-5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows.
+5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows. ✅ Done: D-214; 11
+   records (the survey's eleventh row is M181d's Nanoscarab Projector), each tested in play as `AR_<Rule>`, the forms as
+   `D214_*` (`tests/m188_necrons_reanimation_test.cpp`).
 6. **M189: conditions, choices and costs** (xhigh, D-215): CN6-CN8, CN10-CN14, CH2, MS1 and their 16 rows.
 7. **M190: Pantheon of Woe, the Power Matrix and the Eternity Gate** (xhigh, D-216): UN1-UN4, AU1, PM1, EG1-EG3, LT17
    and their 16 rows (needs M188 for one row, M185 for the bindings).
