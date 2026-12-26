@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "3de9-689b-62a5-3cac",
+    "hash": "fnv1a64:0c530d1ce974576f"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "Sv",
+            "set": 2
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "any"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "heal": {
+            "dice": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

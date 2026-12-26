@@ -18,7 +18,7 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     float width = ImGui::CalcTextSize(e.label.c_str()).x;
     width = std::max(width, ImGui::CalcTextSize(e.detail.c_str()).x);
     width = std::max(width, ImGui::CalcTextSize(forecast.c_str()).x);
-    for (const EffectLine& l : e.effects) width = std::max(width, ImGui::CalcTextSize(("+ " + l.text).c_str()).x);
+    for (const EffectLine& l : e.effects) width = std::max(width, ImGui::CalcTextSize(("+ " + plain_text(l.text)).c_str()).x);
     const ImVec2 start = ImGui::GetCursorPos();
     const float height = spacing * static_cast<float>(lines) - ImGui::GetStyle().ItemSpacing.y;
     const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(width, height));
@@ -487,7 +487,20 @@ void App::draw_phase_bar() {
     ImGui::TextUnformatted(round_text(t).c_str());  // D-081, D-108
     if (t.result) {
         ImGui::SameLine(0.0f, gap);
-        ImGui::TextColored(theme::kGood, "Game over: %s", plain_text(*t.result).c_str());
+        // D-283: the winner in a few words; the whole result (the engine's reason, the VP) on hover.
+        const std::optional<GameOverText> over = game_over_text(s);
+        ImGui::TextColored(theme::kGood, "Game over: %s", over ? over->title.c_str() : "");
+        if (over && ImGui::IsItemHovered()) {
+            ImGui::BeginTooltip();
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
+            // The VP line says what the reason says, by army, when the result was decided on VP; otherwise (no VP, or a
+            // wipe-out, D-007, decided without them) the reason too, so the VP never seem to contradict the title.
+            if (over->vp) ImGui::TextUnformatted(over->vp->c_str());
+            if (over->points) ImGui::TextUnformatted(over->points->c_str());
+            if (!over->vp || !s.result->vp) ImGui::TextUnformatted(sentence(over->reason).c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
         return;
     }
     if (t.turn) {
@@ -692,7 +705,14 @@ void App::draw_decision_cards(bool floating) {
     // panel (they were a window over the board's corner). One card is open; more are headings opened by a click. While
     // a dice card covers the panel they are a window beside it, so a rule offered after a roll can still be read.
     if (mode_ != Mode::Play || !state().pending || bot_sides_[core::side_index(state().pending->side)]) return;
-    const std::vector<DecisionCard> cards = decision_cards(state());
+    // D-282: once per step (core's legal actions and window, about 0.2 s in a Debug build), not every frame.
+    const std::tuple<std::size_t, std::uint64_t, bool> key{session_->history().size(), generation_,
+                                                           showing_held_state()};
+    if (decision_cards_key_ != key) {
+        decision_cards_key_ = key;
+        decision_cards_ = decision_cards(state());
+    }
+    const std::vector<DecisionCard>& cards = decision_cards_;
     if (cards.empty()) return;
     if (floating) {
         const Rectangle area = board_area();

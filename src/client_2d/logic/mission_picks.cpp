@@ -52,7 +52,12 @@ MissionPicks::MissionPicks(const core::GameState& state) {
         item.id = id;
         switch (sel->kind) {
             case core::ItemKind::Objective: item.label = core::subject_label(state, core::objective_subject(id)); break;
-            case core::ItemKind::TerrainArea: item.label = core::subject_label(state, core::area_subject(id)); break;
+            case core::ItemKind::TerrainArea:
+                // D-282: the area as the board labels it ("Area 4", "Defender home"), not "terrain area 9 (Area 4)".
+                item.label = id < state.terrain.size() && !state.terrain[id].name.empty()
+                                 ? state.terrain[id].name
+                                 : core::subject_label(state, core::area_subject(id));
+                break;
             default: item.label = unit_display_name(state, core::UnitId{id}); break;
         }
         items_.push_back(std::move(item));

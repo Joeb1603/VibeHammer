@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "fe66-2b8b-6ded-dd43",
+    "hash": "fnv1a64:7b8415240825293c"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Stealth"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "attack_allocated"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "set": 0,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
