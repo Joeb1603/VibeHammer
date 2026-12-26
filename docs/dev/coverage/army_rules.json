@@ -4,9 +4,9 @@
   "totals": {
     "rules": 11463,
     "engine": 733,
-    "record": 6824,
+    "record": 6825,
     "hand_written": 397,
-    "not_applied": 3020,
+    "not_applied": 3019,
     "not_in_play": 489,
     "stale": 0,
     "not_selectable": 4425,
@@ -148988,9 +148988,9 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
-          "not_applied": 4,
+          "not_applied": 3,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -150554,8 +150554,8 @@
             "name": "Dispersion Shield"
           },
           "name": "Dispersion Shield",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lychguard"
           ]

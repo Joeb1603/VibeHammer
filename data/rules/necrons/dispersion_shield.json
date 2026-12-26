@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "c4e3-f6b0-f3aa-9d90",
+    "entry": "Dispersion shield",
+    "name": "Dispersion Shield",
+    "hash": "fnv1a64:78c45442e62bb28f"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    }
+  ]
+}

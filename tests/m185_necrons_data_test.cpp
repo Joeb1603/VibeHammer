@@ -142,13 +142,11 @@ ArmyList roster_with(const std::vector<ArmyUnit>& units) {
 }
 
 // Side A the Necrons units (army rules on), side B the stock Tyranids' Termagants.
-GameState battle(const std::vector<std::string>& names, float spacing = 14.0f) {
-    std::vector<ArmyUnit> units;
+GameState battle_of(const std::vector<ArmyUnit>& units, float spacing = 14.0f) {
     std::vector<Json> a;
     float x = 10.0f;
-    for (const std::string& n : names) {
-        units.push_back(unit_of(n));
-        a.push_back(scenario_unit(units.back(), x));
+    for (const ArmyUnit& u : units) {
+        a.push_back(scenario_unit(u, x));
         x += spacing;
     }
     const Json gants =
@@ -158,6 +156,12 @@ GameState battle(const std::vector<std::string>& names, float spacing = 14.0f) {
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
     add_army_rules(scenario, roster_with(units), tyranids_strike_force(), factions().all, resolver());
     return build_game_state(scenario, resolver());
+}
+
+GameState battle(const std::vector<std::string>& names, float spacing = 14.0f) {
+    std::vector<ArmyUnit> units;
+    for (const std::string& n : names) units.push_back(unit_of(n));
+    return battle_of(units, spacing);
 }
 
 // ---- the records ----
@@ -526,6 +530,27 @@ TEST(AR_Damaged, 1To9WoundsRemainingSubtract5FromOCAnd1FromHits) {
 }
 
 // ==== D-210's checklist: every row of M185 ====
+
+TEST(AR_DispersionShield, TheBearerHasAFourPlusInvulnerableSave) {
+    // M185's list building gives the Lychguard their option of a hyperphase sword and dispersion shield, which brings
+    // the shield's wargear ability (D-203's form) into the inventory: "The bearer has a 4+ invulnerable save."
+    const RuleRecord r = parsed("dispersion_shield");
+    ASSERT_EQ(r.effects.size(), 1u);
+    EXPECT_EQ(r.effects.front().who, RecordWho::Models);
+    const auto invuln_of = [](const std::string& weapon) {
+        ArmyUnit u = unit_of("Lychguard");
+        for (ArmyModelGroup& g : u.models) g.weapons = {weapon};
+        const GameState gs = battle_of({u});
+        for (const Unit& unit : gs.units) {
+            if (unit.side == Side::A && unit.name == "Lychguard") {
+                return model_invuln_save(gs, unit, unit.models.front()).number();
+            }
+        }
+        return std::optional<int>(-1);
+    };
+    EXPECT_EQ(invuln_of("Hyperphase sword"), std::optional<int>(4));
+    EXPECT_EQ(invuln_of("Warscythe"), std::nullopt);
+}
 
 TEST(D211_Survey, EveryM185RowIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch44_survey.json");
