@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d233-test-0035",
+    "hash": "fnv1a64:d233000000000035"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged",
+              "half_range": true
+            }
+          }
+        }
+      ],
+      "for": "phase"
+    }
+  ]
+}

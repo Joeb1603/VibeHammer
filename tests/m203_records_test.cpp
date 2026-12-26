@@ -59,7 +59,7 @@ const std::vector<std::string> kRecords{
     "d233_diversion",       "d233_cannonade",     "d233_barrage",      "d233_coordinated",   "d233_grim",
     "d233_engine_of_wrath", "d233_fusillade_only", "d233_servo_sentry", "d233_fiery",        "d233_fields",
     "d233_death_mask",      "d233_flares",        "d233_designated",   "d233_steel_hammer",  "d233_war_dogs",
-    "d233_guerrilla",       "d233_others",        "d233_plain"};
+    "d233_guerrilla",       "d233_others",        "d233_plain",        "d233_conquering"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -557,6 +557,20 @@ TEST(D233_Attacks, AnAttackOfMoreAttacksWithinHalfRange) {
         const int before = batch_of(b.gs, l.models[1], "Boltgun", t).attack_dice;
         in_force(b.gs, "d233_fusillade", b.legion);
         EXPECT_EQ(batch_of(b.gs, b.gs.find_unit(b.legion)->models[1], "Boltgun", t).attack_dice, before + (gap < 12.0f ? 1 : 0));
+    }
+}
+
+// The Necrons' variant (forms_necrons.md): a stratagem's re-roll of the attacks within half range.
+TEST(D233_Attacks, AStratagemsRerollOfTheAttacksWithinHalfRange) {
+    for (const float gap : {14.0f, 10.0f}) {
+        SCOPED_TRACE(gap);
+        Battle b = battle({A("d233_conquering", {})}, gap);
+        b.gs = at(b.gs, Stage::Shoot, Side::A);
+        const Unit& t = *b.gs.find_unit(b.gants);
+        EXPECT_TRUE(batch_of(b.gs, b.gs.find_unit(b.legion)->models[1], "Boltgun", t).profile.roll_rules.empty());
+        in_force(b.gs, "d233_conquering", b.legion);
+        EXPECT_EQ(batch_of(b.gs, b.gs.find_unit(b.legion)->models[1], "Boltgun", t).profile.roll_rules.size(),
+                  gap < 12.0f ? 1u : 0u);
     }
 }
 
