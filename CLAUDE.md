@@ -650,7 +650,12 @@ the chooser weighing the Pile In decision (`pile_in_chooser`: DEVOUT PUSH), maki
 9. M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the coordinator): the 214 texts left
 (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone, each engine milestone writing its
 own rows' records, the forms shared with Astra Militarum's batch built once (its M201, M203 and M204), and the
-Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
+Crucible's Implacable Resistance out. M183 reviewed batch 4.3 (D-209, `docs/dev/reviews/2026-12-26_phase4_batch43_review.md`): every batch 4.3 card
+read against its source text, the records right and about twenty of the cards' phrases that misread a record's
+condition fixed in `stratagem_picks.cpp` (`D209_Cards`), the coverage regenerated unchanged, the reader re-measured
+(`--as-of m182`; still no drafting tool). M187 (D-213) wrote the Necrons datasheet and wargear
+abilities with no new form: 53 records in `data/rules/necrons/` from D-210's drafts, each tested in play
+(`tests/support/m187_fixtures.hpp` builds the Necrons battles); five rows wait for an engine form or M185's data. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
 with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
 hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
 (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the
@@ -663,8 +668,15 @@ built once. M225 wrote the Chaos Knights' records that need no new form (D-255):
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
-milestones are in `docs/plan_archive.md`.
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M201 (batch 4.5,
+D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
+(Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
+weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance).
+M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
+`data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
+as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the
+coordinator's ruling); saves and replays keep format 9. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

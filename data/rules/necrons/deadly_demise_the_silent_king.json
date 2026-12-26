@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "7422-7fbf-8694-364c",
+    "name": "Deadly Demise",
+    "hash": "fnv1a64:a24eebcdac4a6d90"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "core_definition"
+        }
+      ]
+    }
+  ]
+}

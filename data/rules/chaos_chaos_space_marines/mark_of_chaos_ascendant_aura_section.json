@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "76b4-a2c4-208e-ceb9",
+    "name": "Mark of Chaos Ascendant (Aura)",
+    "hash": "fnv1a64:233e07e99f129fbb"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

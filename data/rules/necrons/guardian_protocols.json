@@ -1,0 +1,63 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c4e3-f6b0-f3aa-9d90",
+    "name": "Guardian Protocols",
+    "hash": "fnv1a64:63bbf998d7bd4f75"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "while": {
+        "any_of": [
+          {
+            "models": {
+              "contains": [
+                "Overlord"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Overlord with Translocation Shroud"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Imotekh the Stormlord"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Trazyn the Infinite"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

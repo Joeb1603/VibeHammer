@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "eb4-4a67-11e9-3cb8",
+    "name": "Gallant's Duty (Bondsman)",
+    "hash": "fnv1a64:b07d7af780e50c29"
+  },
+  "not_in_play": {
+    "army_faction": "Imperial Knights"
+  }
+}

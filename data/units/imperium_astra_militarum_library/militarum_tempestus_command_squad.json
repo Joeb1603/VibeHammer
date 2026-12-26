@@ -21,6 +21,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This unit’s **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit."
+    },
+    {
       "name": "Leader",
       "text": "This unit can be attached to the following unit:\n- **^^Tempestus Scions^^**"
     },

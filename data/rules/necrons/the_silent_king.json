@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7422-7fbf-8694-364c",
+    "name": "The Silent King (Aura)",
+    "hash": "fnv1a64:1e9bd79a1cad9f98"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "types": [
+              "Szarekh"
+            ]
+          },
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        }
+      ]
+    }
+  ]
+}

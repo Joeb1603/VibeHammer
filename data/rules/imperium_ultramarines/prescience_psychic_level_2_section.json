@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3ef1-1647-cd7b-a40b",
+    "name": "Prescience (Psychic level 2)",
+    "hash": "fnv1a64:d7c9c0ee297348ba"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "f76c-6a78-a77d-1988",
+    "hash": "fnv1a64:ad51696a264363e2"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "IMMORTALS",
+          "NECRON WARRIORS"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "IMMORTALS",
+          "NECRON WARRIORS"
+        ]
+      },
+      "do": [
+        {
+          "eligible": {
+            "action": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

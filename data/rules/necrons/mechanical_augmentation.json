@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d977-6a26-bc03-4722",
+    "name": "Mechanical Augmentation (Aura)",
+    "hash": "fnv1a64:fb7eb14faf98436d"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS",
+              "BATTLELINE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "worsen": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e046-8220-d8a2-1d19",
+    "name": "Overwhelming Obliteration",
+    "hash": "fnv1a64:51cd810117f942ab"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "this_turn": [
+          "remained_stationary"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "attacks": {
+              "weapons": [
+                "Doomsday cannon"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
