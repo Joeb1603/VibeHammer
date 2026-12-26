@@ -1417,7 +1417,7 @@ struct RecordHeal {
     // M168b (D-175): "w_at_most": N: only destroyed models with a Wounds characteristic of N or less return ("destroyed
     // models with a Wounds characteristic of 1": Replenishing Swarms).
     int w_at_most = 0;
-    // M188 (D-214, HL1): "dice": "mortal_wounds": as many wounds as the mortal wounds the effect's last set inflicted
+    // M188 (D-214, HL1): "dice": "mortal_wounds": as many wounds as the mortal wounds the effect inflicted before it
     // ("that enemy unit suffers D3 mortal wounds and this model regains up to that many lost wounds": Matter Absorption;
     // RuleResolution::inflicted), none where it inflicted none.
     bool from_mortal_wounds = false;

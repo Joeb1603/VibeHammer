@@ -23,6 +23,7 @@
 #include "core/state/game_state.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 
 namespace wh40k::core {
@@ -1526,10 +1527,23 @@ ActivationChanges activation_changes(const GameState& state, const Unit& unit, s
     ActivationChanges out;
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return out;
-    const auto relevant = [](const RecordBlock& b) { return std::holds_alternative<RecordOnActivation>(b); };
-    for_each_owned_block_of(state, *ar, unit, nullptr, relevant, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
-        const auto* x = std::get_if<RecordOnActivation>(&b);
-        if (x == nullptr || owner != unit.side || x->name != name) return;
+    const auto pre = [name](const RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [name](const RecordBlock& b) {
+            const auto* x = std::get_if<RecordOnActivation>(&b);
+            return x != nullptr && x->name == name;
+        });
+    };
+    for_each_effect_of(state, *ar, unit, nullptr, pre,
+                       [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t>,
+                           Side owner) {
+        if (owner != unit.side || e.blocks.empty()) return;
+        const auto* x = std::get_if<RecordOnActivation>(&e.blocks.front());
+        if (x == nullptr || x->name != name) return;
+        if (e.optional) {
+            const ActivationOption o{ri, ei, x->add};
+            if (std::find(out.optional.begin(), out.optional.end(), o) == out.optional.end()) out.optional.push_back(o);
+            return;
+        }
         if (!x->heal.is_fixed()) {
             // Dice of the same sides added together (own decision, D-214: "heals an additional D3 wounds").
             if (out.heal.is_fixed()) {
@@ -1544,6 +1558,26 @@ ActivationChanges activation_changes(const GameState& state, const Unit& unit, s
     });
     std::sort(out.records.begin(), out.records.end());
     return out;
+}
+
+std::optional<ActivationOption> pending_activation_option(const GameState& state) {
+    if (!state.flow.rule_running || !records_in_play(state)) return std::nullopt;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& def = state.army_rules->records.at(res.rule.record).effects.at(res.rule.effect);
+    if (def.activation.empty() || res.started || !res.rule.unit) return std::nullopt;
+    const Unit* u = state.find_unit(*res.rule.unit);
+    if (u == nullptr) u = find_in_reserves(state, *res.rule.unit);
+    if (u == nullptr) return std::nullopt;
+    for (const ActivationOption& o : activation_changes(state, *u, def.activation).optional) {
+        if (std::find(res.activation_asked.begin(), res.activation_asked.end(), o.record) != res.activation_asked.end()) {
+            continue;
+        }
+        const bool spent = std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& x) {
+            return x.record == o.record && x.effect == o.effect && x.side == u->side && !x.unit && !x.option;
+        });
+        if (!spent) return o;
+    }
+    return std::nullopt;
 }
 
 std::vector<std::pair<UnitId, ModelId>> select_model_candidates(const GameState& state, const TriggeredRule& rule,
@@ -1842,6 +1876,16 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
         record < state.army_rules->records.size()) {
         const RecordEffect& e = state.army_rules->records[record].effects.at(effect);
         const RecordStep* st = res->step < e.steps.size() ? &e.steps[res->step] : nullptr;
+        if (st != nullptr && std::holds_alternative<RecordHeal>(*st) && !e.activation.empty() && option < 2 &&
+            !res->started) {
+            // M188 (D-214, RP2): an optional change's use before the roll.
+            if (const std::optional<ActivationOption> o = pending_activation_option(state)) {
+                const std::string n = record_name(state, o->record);
+                return option == 0 ? "Don't use " + n
+                                   : "Use " + n + " (" + std::to_string(o->add) + " additional wound" +
+                                         (o->add == 1 ? "" : "s") + ")";
+            }
+        }
         if (st != nullptr && std::holds_alternative<RecordHeal>(*st) && !e.activation.empty() && option < 2) {
             // M188 (D-214, RP2): an activation's re-roll: keep the dice, or re-roll them.
             std::string dice;

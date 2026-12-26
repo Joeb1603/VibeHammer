@@ -162,7 +162,7 @@ DiceExpr activation_dice(const GameState& state, const RecordHeal& h, const Unit
             d.num_dice += c.heal.num_dice;
         }
     }
-    d.modifier += c.add + res.rule.activation_add;
+    d.modifier += c.add + res.rule.activation_add + res.activation_added;
     return d;
 }
 
@@ -217,6 +217,11 @@ std::optional<PendingDecision> heal_decision(const GameState& state) {
         // M188 (D-214, HL1): the mortal wounds inflicted are no dice.
         if (h->all || h->from_mortal_wounds || (heal_dice(state, *h).is_fixed() && h->counted_on == 0)) return std::nullopt;
         if (activation_heal(state) && !anything_to_heal(state, *h, *u)) return std::nullopt;  // M188 (D-214): progress
+        if (pending_activation_option(state)) {
+            // M188 (D-214, RP2): an optional change's use before the roll (declining listed first, as D-096's windows).
+            return PendingDecision{res.rule.side,
+                                   decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, 2}};
+        }
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, u->id}};  // its player's (D-095)
     }
     if (heal_reroll_offered(state)) {
@@ -300,9 +305,11 @@ bool heal_progress(GameState& state, Events& events) {
     // Nothing left to heal or return (the excess is lost, app 02.02.04), or the subject left the battlefield.
     res.heal_left = 0;
     res.healed_model.reset();
-    if (activation_heal(state)) {  // M188 (D-214): the activation's dice and re-roll are done with
+    if (activation_heal(state)) {  // M188 (D-214): the activation's dice, its changes' uses and re-roll are done with
         res.faces.clear();
         res.reroll.reset();
+        res.activation_asked.clear();
+        res.activation_added = 0;
     }
     res.step += 1;
     res.started = false;
@@ -357,10 +364,22 @@ bool heal_reroll_offered(const GameState& state) {
            activation_changes(state, *u, running_effect(state).activation).reroll;
 }
 
-void choose_heal_reroll(GameState& state, std::uint32_t option, Events& events) {
+void choose_heal_option(GameState& state, std::uint32_t option, Events& events) {
     RuleResolution& res = *state.flow.rule_running;
     events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), res.rule.side, res.rule.unit, option,
                                              rule_option_label(state, res.rule.record, res.rule.effect, option)});
+    if (!res.started) {
+        // An optional change's use (option 1) or not (0), before the roll: counted against its limit for its side.
+        const std::optional<ActivationOption> o = pending_activation_option(state);
+        if (!o) return;
+        res.activation_asked.push_back(o->record);
+        if (option == 0) return;
+        const RecordEffect& e = state.army_rules->records.at(o->record).effects.at(o->effect);
+        state.rule_uses.push_back(RuleUse{o->record, o->effect, res.rule.side, std::nullopt, e.limit});
+        res.activation_added += o->add;
+        events.push_back(event::RuleUsed{record_name(state, o->record), res.rule.side, res.rule.unit});
+        return;
+    }
     res.reroll = option;
     if (option == 0) return;  // the dice stand
     // Re-roll: the whole roll again (app 01.05.02: dice added together are re-rolled together), at most once.

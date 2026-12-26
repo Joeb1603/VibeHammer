@@ -1468,8 +1468,47 @@ std::optional<std::string> m174b_block_words(const Json& b) {
     return std::nullopt;
 }
 
+// M188 (D-214): an activation's change (RP2), an activate step (RP1, RP3) and a model selected (SM1).
+std::optional<std::string> m188_block_words(const Json& b) {
+    if (b.contains("on_activation")) {
+        const Json& x = b.at("on_activation");
+        const std::string each = "each time its " + x.at("name").get<std::string>() + " activate, ";
+        if (x.contains("heal")) return each + "it heals an additional " + text_of(x.at("heal")) + " wounds";
+        if (x.contains("add")) {
+            const int n = x.at("add").get<int>();
+            return each + "add " + std::to_string(n) + " to the wounds it heals (" + std::to_string(n) + " additional wound" +
+                   (n == 1 ? "" : "s") + ")";
+        }
+        return each + "you can re-roll the dice to see how many wounds it heals";
+    }
+    if (b.contains("activate")) {
+        const Json& x = b.at("activate");
+        const std::string name = x.is_string() ? x.get<std::string>() : x.at("name").get<std::string>();
+        std::string s = x.is_object() && x.value("units", std::string()) == "selected"
+                            ? "each selected unit's " + name + " activate (each unit with that ability)"
+                            : "its " + name + " activate";
+        if (x.is_object() && x.contains("add")) {
+            const std::string n = text_of(x.at("add"));
+            s += x.contains("add_if") ? "; if it is " + a_unit(unit_words(x.at("add_if"))) + ", it heals " + n +
+                                            " additional wound" + (n == "1" ? "" : "s")
+                                      : "; it heals " + n + " additional wound" + (n == "1" ? "" : "s");
+        }
+        return s;
+    }
+    if (b.contains("select_model")) {
+        const Json& x = b.at("select_model");
+        std::string s = "select one " + unit_words(x.at("units"), "model") + " within " + text_of(x.at("within_in")) +
+                        "\" of " + (x.contains("from") ? a_unit(unit_words(x.at("from"), "model")) + " in this unit"
+                                                       : std::string("this model"));
+        if (x.value("lost_wounds", false)) s += " that has lost wounds";
+        return s;
+    }
+    return std::nullopt;
+}
+
 // M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
 std::optional<std::string> rule_block_words(const Json& b) {
+    if (std::optional<std::string> w = m188_block_words(b)) return w;  // M188 (D-214)
     if (b.contains("if_option")) {  // M164 (D-170): a step done only for one option of the effect's choice
         Json step = b;  // M183 (D-209): first, so no step's own words drop it (Shadow Masters' keep_hidden)
         step.erase("if_option");
@@ -1983,6 +2022,10 @@ std::string block_words(const Json& b) {
     if (b.contains("heal")) {
         const Json& h = b.at("heal");
         const std::string n = text_of(h.at("dice"));
+        if (n == "mortal_wounds") {  // M188 (D-214, HL1)
+            return std::string("it regains up to as many lost wounds as the mortal wounds that unit suffered (app "
+                               "02.02.04)");
+        }
         // M159 (D-165, K3): the healing forms.
         const std::string whose = h.contains("units") ? "a model in the selected unit"
                                   : h.contains("models") ? "a " + unit_words(h.at("models"), "model") + " in it"
@@ -2032,7 +2075,17 @@ std::string effect_words(const Json& effects, const Json& values = Json(), bool 
     std::string out;
     for (const Json& e : effects) {
         std::string s;
-        for (const Json& b : e.value("do", Json::array())) s += (s.empty() ? "" : "; ") + block_words(b);
+        // M188 (D-214, SM1): a model selected: the heal of the selected unit is that model's.
+        const Json steps = e.value("do", Json::array());
+        const bool model_selected = std::any_of(steps.begin(), steps.end(), [](const Json& b) { return b.contains("select_model"); });
+        for (const Json& b : steps) {
+            std::string w = block_words(b);
+            if (model_selected && b.contains("heal") && b.at("heal").value("units", std::string()) == "selected") {
+                w = "that model regains up to " + text_of(b.at("heal").at("dice")) + " lost wounds (app 02.02.04)";
+            }
+            s += (s.empty() ? "" : "; ") + w;
+        }
+        if (e.contains("activation")) s = "it activates its " + e.at("activation").get<std::string>() + ": " + s;  // M188
         if (e.contains("if")) s = "if it is within " + e.at("if").at("in_aura").get<std::string>() + " range, " + s;
         // M183 (D-209): a stratagem effect's own condition on its unit (D-164's "while": "if it is a VEHICLE unit")
         // and its own trigger (Mortis Snares' "each time an enemy unit ... ends a move").
@@ -2068,7 +2121,12 @@ std::string effect_words(const Json& effects, const Json& values = Json(), bool 
             s += " (instead of any " + e.at("overrides").get<std::string>() + " active for your army, even one already "
                  "selected this battle)";
         }
-        if (e.contains("for") && !std::any_of(e.at("do").begin(), e.at("do").end(),
+        const bool once_each_model = std::any_of(steps.begin(), steps.end(), [](const Json& b) {
+            return b.contains("select_model") && b.at("select_model").value("once_each", false);
+        });
+        if (e.contains("for") && once_each_model) {  // M188 (D-214, SM1)
+            s += " (each model can only be selected once, " + lifetime_words(e.at("for").get<std::string>()) + ")";
+        } else if (e.contains("for") && !std::any_of(e.at("do").begin(), e.at("do").end(),
                                               [](const Json& b) { return b.contains("select"); })) {
             s += ", " + lifetime_words(e.at("for").get<std::string>());
             if (e.value("cumulative", false)) s += " (cumulative: each time adds to the last)";  // Codex on PR 121

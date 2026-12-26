@@ -3558,6 +3558,12 @@ void resolve_rule_casualties(GameState& state, const std::vector<ModelId>& prior
         if (!own.empty()) only = own.front();
     }
     const int count = mortal_wounds_with_riders(state, res);  // M161 (D-167, G6)
+    // M188 (D-214, HL1): a later heal of "that many" reads them (kept only by an effect with such a heal).
+    const bool heals_inflicted = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& s) {
+        const auto* h = std::get_if<RecordHeal>(&s);
+        return h != nullptr && h->from_mortal_wounds;
+    });
+    if (heals_inflicted) res.inflicted += count;
     res.wounded.reset();
     res.mortal_wounds = 0;
     res.mortal_rolled = false;
@@ -3743,7 +3749,7 @@ void apply_details(GameState& state, Side side, const action::ChooseRuleOption& 
         return;
     }
     if (std::holds_alternative<RecordHeal>(effect_of(state, res.rule).steps.at(res.step))) {
-        choose_heal_reroll(state, a.option, events);  // M188 (D-214, RP2): keep the dice, or re-roll them
+        choose_heal_option(state, a.option, events);  // M188 (D-214, RP2): a change's use, or the re-roll
         return;
     }
     if (const auto* sf = std::get_if<RecordSelectFeature>(&effect_of(state, res.rule).steps.at(res.step))) {

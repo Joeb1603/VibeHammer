@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "852a-ba39-e93f-6b62",
+    "name": "Technomancer",
+    "hash": "fnv1a64:c3981828d3042b44"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "this_model",
+      "for": "turn",
+      "do": [
+        {
+          "select_model": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "NECRONS"
+              ]
+            },
+            "within_in": 6,
+            "lost_wounds": true,
+            "once_each": true
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected",
+            "one_model": true
+          }
+        }
+      ]
+    }
+  ]
+}

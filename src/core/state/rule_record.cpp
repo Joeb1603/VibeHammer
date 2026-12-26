@@ -4957,6 +4957,10 @@ void check_activations(const RecordEffect& e, bool stratagem, const std::string&
         fail(where, "D-214 (own decision): \"on_activation\" is a passive effect's one block, of its unit or an aura's "
                     "units");
     }
+    if (changes && e.optional && std::get<RecordOnActivation>(e.blocks.front()).add == 0) {
+        fail(where, "D-214 (own decision): an optional change to an activation adds wounds (\"add\"; a re-roll is "
+                    "optional already)");
+    }
     bool inflicts = false;
     int selects = 0;
     for (const RecordStep& st : e.steps) {
@@ -5074,9 +5078,14 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     const bool explosives = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
         return std::holds_alternative<RecordExplosives>(b);
     });
+    // M188 (D-214, RP2): "Once per battle round, when a friendly NECRONS unit within 3\" of the bearer activates its
+    // Reanimation Protocols, the bearer can use this ability" (Nanoscarab Projector): a change's optional use.
+    const bool activation = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+        return std::holds_alternative<RecordOnActivation>(b);
+    });
     for (const std::string_view key : {"decision", "limit"}) {
         if (set_back_up && key == "limit") continue;
-        if (j.contains(key) && !rolls_only && !e.trigger && !explosives) {
+        if (j.contains(key) && !rolls_only && !e.trigger && !explosives && !activation) {
             fail(where, "D-150: '" + std::string(key) + "' is on re-rolls and roll changes (D-149) or on a trigger (M148: "
                         "\"when\": {\"on\": ...})");
         }
@@ -5104,7 +5113,10 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
         } else if (!e.optional) {
             fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
         }
-        if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
+        if (e.when == RecordWhen::Aura && !activation) {
+            fail(where, "D-149 (own decision): an aura's once-per limit waits for M148 (M188, D-214: but an activation's "
+                        "change)");
+        }
     }
     if (j.contains("limit_for")) {
         // Codex on PR 121 (D-170): a limit shared by every unit with the rule.

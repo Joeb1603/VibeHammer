@@ -95,6 +95,10 @@ struct RuleResolution {
     // set inflicted (HL1: a heal "dice": "mortal_wounds" reads them). Each omitted from JSON when unset.
     std::vector<ModelId> selected_models;
     int inflicted = 0;
+    // M188 (D-214, RP2): an activation's heal: the records of the optional changes its player has answered (used or
+    // not) and the wounds the used ones add. Each omitted from JSON when unset.
+    std::vector<std::uint32_t> activation_asked;
+    int activation_added = 0;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

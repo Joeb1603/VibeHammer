@@ -1503,6 +1503,8 @@ void to_json(Json& j, const RuleResolution& v) {
     if (!v.state_objectives.empty()) j["state_objectives"] = v.state_objectives;  // M174 (D-187)
     if (!v.selected_models.empty()) j["selected_models"] = v.selected_models;  // M188 (D-214): each omitted when unset
     if (v.inflicted != 0) j["inflicted"] = v.inflicted;
+    if (!v.activation_asked.empty()) j["activation_asked"] = v.activation_asked;
+    if (v.activation_added != 0) j["activation_added"] = v.activation_added;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1538,6 +1540,8 @@ void from_json(const Json& j, RuleResolution& v) {
     v.state_objectives = j.value("state_objectives", std::vector<std::uint32_t>{});  // M174 (D-187)
     v.selected_models = j.value("selected_models", std::vector<ModelId>{});  // M188 (D-214)
     v.inflicted = j.value("inflicted", 0);
+    v.activation_asked = j.value("activation_asked", std::vector<std::uint32_t>{});
+    v.activation_added = j.value("activation_added", 0);
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};
