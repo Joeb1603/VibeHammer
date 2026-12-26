@@ -18,10 +18,11 @@ A sentence is read when, once every form's match is cut out of it, no content wo
 M170 (D-177): the forms stay frozen; `--as-of m169` re-measures them against the blocks batch 4.2 built (M158-M168b):
 a form whose "needs" names a block that exists after M169 counts as "has" (BUILT_BY_M169, checked against the record
 format by hand). `--not-applied` reads only the rules whose status is "not_applied" (the batch's own measure).
+M183 (D-209): `--as-of m182` adds the blocks batch 4.3 built (BUILT_BY_M182, GRANTABLE_M182).
 
 Usage:
   python3 tools/measure_sentence_forms.py corpus <out.json>         # each inventory rule with its source text, by hash
-  python3 tools/measure_sentence_forms.py read [--as-of m151|m169] [--not-applied] <corpus.json> <out_dir> [catalogue ...]
+  python3 tools/measure_sentence_forms.py read [--as-of m151|m169|m182] [--not-applied] <corpus.json> <out_dir> [catalogue ...]
 The corpus step reads docs/dev/coverage/army_rules.json, data/units/, data/catalogues/ and docs/wahapedia/.
 """
 from __future__ import annotations
@@ -490,14 +491,23 @@ GRANTABLE_M169 = GRANTABLE | {"precision", "hazardous", "anti-x", "indirect fire
 CORE_GRANTS_M169 = {"feel no pain", "stealth", "fights first", "lone operative", "infiltrators", "scouts", "deep strike"}
 
 
-def built_by_m169(status: str) -> bool:
-    """M170 (D-177): whether a "needs: ..." status names a block that exists after M169."""
+# M183 (D-209): what batch 4.3 (M173-M182b) built of the forms' "needs", each checked against the record format's
+# parser: [BLAST] and [CLEAVE] granted (M174b, D-189 WA1: `grantable`) and a ranged weapon's Range modified (WA3,
+# `ModifiedValue::Range`). Still missing after M182b: a psychic roll's modifier, a Desperate Escape re-roll, [RAPID
+# FIRE], [MELTA], [TORRENT] and [SUPA-HAZARDOUS] granted, Deadly Demise granted.
+BUILT_BY_M182 = BUILT_BY_M169 | {"a modifier to a weapon's Range"}
+GRANTABLE_M182 = GRANTABLE_M169 | {"blast", "cleave"}
+
+
+def built_by_m169(status: str, version: str = "m169") -> bool:
+    """M170 (D-177): whether a "needs: ..." status names a block that exists after M169 (M183: or after M182b)."""
     need = status[len("needs: "):]
-    if need in BUILT_BY_M169:
+    if need in (BUILT_BY_M182 if version == "m182" else BUILT_BY_M169):
         return True
     m = re.fullmatch(r"a grant of \[(.*)\]", need)
     if m:
-        return all(n in GRANTABLE_M169 for n in m.group(1).split(", "))
+        grantable = GRANTABLE_M182 if version == "m182" else GRANTABLE_M169
+        return all(n in grantable for n in m.group(1).split(", "))
     m = re.fullmatch(r"a grant of the core ability (.*)", need)
     if m:
         name = re.sub(r"\s+\d.*$|\s+\d+\+.*$", "", m.group(1)).strip(" .")
@@ -513,14 +523,15 @@ def built_by_m169(status: str) -> bool:
 
 
 def as_of(row: dict, version: str) -> dict:
-    """The row's verdict with the blocks of `version` ("m151": as M155 measured; "m169": batch 4.2's blocks too)."""
+    """The row's verdict with the blocks of `version` ("m151": as M155 measured; "m169": batch 4.2's blocks too; "m182":
+    batch 4.3's too)."""
     if version == "m151":
         return row
 
     def built(status: str, text: str) -> bool:
         # A modifier's "needs" names only the first roll its match names ("add 1 to hit and save rolls" reads "the hit
         # roll"), so every roll the matched text names must be one a record modifies after M169.
-        if not built_by_m169(status):
+        if not built_by_m169(status, version):
             return False
         if status.startswith("needs: a modifier to the ") and status.endswith(" roll"):
             return all(w in MODIFIED_ROLLS_M169 for w in re.findall(ROLLW, text))
@@ -570,8 +581,8 @@ if __name__ == "__main__":
         args = sys.argv[2:]
         version = "m151"
         if args[:1] == ["--as-of"]:
-            if args[1] not in ("m151", "m169"):
-                sys.exit("--as-of is m151 or m169")
+            if args[1] not in ("m151", "m169", "m182"):
+                sys.exit("--as-of is m151, m169 or m182")
             version, args = args[1], args[2:]
         not_applied = args[:1] == ["--not-applied"]
         if not_applied:

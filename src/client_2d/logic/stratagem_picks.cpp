@@ -26,6 +26,7 @@ namespace {
 // Advance roll").
 std::string a_unit(const std::string& units) {
     if (units.rfind("this ", 0) == 0) return units;  // M164 (D-170): "this unit ends a Normal move"
+    if (units.rfind("your ", 0) == 0 || units.rfind("the ", 0) == 0) return units;  // M183 (D-209): "your slowed unit"
     const char c = units.empty() ? 'u' : static_cast<char>(std::tolower(static_cast<unsigned char>(units.front())));
     const bool vowel = c == 'a' || c == 'e' || c == 'i' || c == 'o';  // "a unit": a 'u' sounds as a 'y'
     return (vowel ? "an " : "a ") + units;
@@ -364,12 +365,22 @@ std::string phase_words(const Json& when) {
 
 std::string when_words(const Json& when) {
     if (when.contains("on") && when.at("on").is_array()) {  // M159 (D-165): a list of triggers: any of them
-        std::string out;
+        std::vector<std::string> each;
         for (const Json& o : when.at("on")) {
             Json one = when;
             one["on"] = o;
-            out += (out.empty() ? "" : " or ") + when_words(one);
+            each.push_back(when_words(one));
         }
+        // M183 (D-209): the words they share said once ("..., just after X is selected to shoot or fight").
+        std::size_t common = each.empty() ? 0 : each.front().size();
+        for (const std::string& w : each) {
+            std::size_t i = 0;
+            while (i < common && i < w.size() && w[i] == each.front()[i]) ++i;
+            common = i;
+        }
+        while (common > 0 && each.front()[common - 1] != ' ') --common;  // whole words only
+        std::string out = each.size() > 1 ? each.front().substr(0, common) : std::string();
+        for (std::size_t i = 0; i < each.size(); ++i) out += (i == 0 ? "" : " or ") + each[i].substr(out.empty() && i == 0 ? 0 : common);
         return out;
     }
     const std::string on = when.value("on", std::string());
@@ -551,7 +562,8 @@ std::string when_words(const Json& when) {
         return "Each time this unit or an enemy unit ends a move";
     }
     // M174 (D-187, TG1): a unit selecting its charge targets.
-    if (on == "selects_charge_targets") return "When " + a_unit(units) + " selects its charge targets";
+    // M183 (D-209): its phase too, as the other moments' ("Your opponent's Charge phase, just after ...").
+    if (on == "selects_charge_targets") return just + " after " + a_unit(units) + " has selected its charge targets";
     return on;
 }
 
@@ -827,7 +839,7 @@ std::optional<std::string> move_block_words(const Json& b) {
                         " within Engagement Range of it Falls Back, the models in that unit must take Desperate Escape tests";
         for (const Json& m : x.value("hazard", Json::array())) {
             s += m.contains("add") ? ", adding " + text_of(m.at("add")) : ", subtracting " + text_of(m.at("subtract"));
-            if (m.contains("if")) s += " if that unit is " + unit_words(m.at("if"));
+            if (m.contains("if")) s += " if that unit is " + a_unit(unit_words(m.at("if")));
         }
         return s;
     }
@@ -1642,7 +1654,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
         }
         if (m.contains("charge_target")) {
             return "add " + text_of(m.value("add", Json(1))) + " to its Charge roll if one of its charge targets is " +
-                   unit_words(m.at("charge_target"));
+                   a_unit(unit_words(m.at("charge_target")));
         }
         const std::string value = m.value("value", std::string("?"));
         if (value == "detection") {  // M162 (D-168): 13.09
@@ -2182,9 +2194,19 @@ std::string rule_when_words(const Json& record, const Json& e) {
         const Json& on = w.at("on");
         std::string out;
         const Json list = on.is_array() ? on : Json::array({on});
+        // M183 (D-209): a unit's own rule with no "units" is about its own unit ("just after this unit is selected to
+        // fight", not "a unit").
+        const bool army = e.value("who", std::string()) == "army" ||
+                          (record.contains("source") && record.at("source").value("kind", std::string()) == "detachment_rule");
         for (const Json& o : list) {
             Json one = w;
             one["on"] = o;
+            static const std::vector<std::string> own = {"selected_to_shoot", "selected_to_fight", "selected_to_move",
+                                                         "ends_charge_move", "declares_charge", "targets_selected"};
+            if (!army && !one.contains("units") && o.is_string() &&
+                std::find(own.begin(), own.end(), o.get<std::string>()) != own.end()) {
+                one["units"] = "self";
+            }
             std::string part = when_words_with_rounds(one);  // M168b (D-175): its battle rounds and targets too
             if (!out.empty() && part.rfind("Just ", 0) == 0) part[0] = 'j';  // "...; or just after ..."
             out += (out.empty() ? "" : "; or ") + part;
