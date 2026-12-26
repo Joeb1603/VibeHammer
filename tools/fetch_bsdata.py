@@ -167,6 +167,40 @@ class Index:
     def detachment_entries(self) -> set[str]:
         return self.entries_in("Detachment")
 
+    def crusade_entries(self) -> set[str]:
+        """M185 (D-211): the ids of Crusade's entries (another game mode, never in a matched-play army): those in a
+        group named "Crusade" (the shared group every datasheet links: its Battle Scars) and every entry with a cost of
+        a Crusade cost type other than 0 (Codex Crusade Relics, Codex Battle Scars)."""
+        cache = self.__dict__.setdefault("_crusade", None)
+        if cache is None:
+            kinds = {o["id"] for o in self.by_id.values() if isinstance(o, dict) and "defaultCostLimit" in o
+                     and str(o.get("name", "")).startswith("Crusade")}
+            cache: set[str] = set()
+            seen: set[str] = set()
+
+            def under(o: dict) -> None:   # the group's entries at any depth, through its links
+                for k in ("selectionEntries", "entryLinks", "selectionEntryGroups"):
+                    for e in o.get(k, []) or []:
+                        if e.get("id") in seen:
+                            continue
+                        seen.add(e.get("id"))
+                        cache.add(e.get("id"))
+                        under(e)
+                        target = self.by_id.get(e.get("targetId"))
+                        if target is not None and target.get("id") not in seen:
+                            seen.add(target["id"])
+                            cache.add(target["id"])
+                            under(target)
+            for o in list(self.by_id.values()):
+                if isinstance(o, dict) and o.get("name") == "Crusade" and "type" not in o:
+                    under(o)   # the "Crusade" selection entry groups (no "type": a group)
+            for o in self.by_id.values():
+                if isinstance(o, dict) and o.get("type") in ("upgrade", "model", "unit") and o.get("id") and any(
+                        c.get("typeId") in kinds and float(c.get("value", 0)) != 0 for c in o.get("costs", [])):
+                    cache.add(o["id"])
+            self.__dict__["_crusade"] = cache
+        return cache
+
     def category_holders(self, category_id: str) -> set[str]:
         """M181c (D-200): the ids of the top-level datasheets (units and models) of the catalogues read that hold a
         category."""
@@ -1081,6 +1115,28 @@ def eval_group(conds: list[dict], groups: list[dict], how: str, unit: dict, idx:
     return False if any(v is False for v in vals) else (None if any(v is None for v in vals) else True)
 
 
+def crusade_count_hides(m: dict, idx: Index) -> bool | None:
+    """M185 (D-211): a modifier whose every condition counts selections of Crusade's entries (Index.crusade_entries),
+    evaluated with none taken (another game mode: never in a matched-play army); None when a condition counts anything
+    else."""
+    crusade = idx.crusade_entries()
+
+    def group(conds: list[dict], groups: list[dict], how: str) -> bool | None:
+        vals: list[bool | None] = []
+        for c in conds:
+            if c.get("field") != "selections" or c.get("childId") not in crusade or c.get("type") not in COMPARISONS:
+                return None
+            vals.append(COMPARISONS[c["type"]](0, float(c.get("value", 0))))
+        for g in groups:
+            vals.append(group(g.get("conditions", []), g.get("conditionGroups", []), g.get("type", "and")))
+        if any(v is None for v in vals) or not vals:
+            return None
+        return any(vals) if how == "or" else all(vals)
+    if m.get("repeats"):
+        return None
+    return group(m.get("conditions", []), m.get("conditionGroups", []), "and")
+
+
 def ability_name(node: dict, name: str, unit: dict, idx: Index, unit_name: str) -> str | None:
     """D-105: the ability's name after its name modifiers, or None when it is hidden for this datasheet."""
     where = f"'{unit_name}' ability '{name}'"
@@ -1093,6 +1149,10 @@ def ability_name(node: dict, name: str, unit: dict, idx: Index, unit_name: str) 
         applies = eval_group(m.get("conditions", []), m.get("conditionGroups", []), "and", unit, idx)
         if m.get("repeats"):
             applies = None
+        if applies is None and m.get("field") == "hidden" and crusade_count_hides(m, idx) is False:
+            # M185 (D-211): hidden only once a Crusade entry is taken (the Overlord's Leader with a Battle Scar):
+            # another game mode, so in a matched-play army it never applies
+            continue
         if applies is None:
             print(f"warning: {where}: '{m.get('field')}' modifier not applied (its conditions depend on more than "
                   f"the datasheet): {m}", file=sys.stderr)
@@ -1132,6 +1192,10 @@ def assoc_condition(c: dict, candidate: dict, leader: dict, idx: Index, selected
         return kind == "notInstanceOf"
     if selected is not None and child in selected[1] and kind in COMPARISONS:
         return COMPARISONS[kind](1 if child in selected[0] else 0, float(c.get("value", 0)))
+    if selected is None and kind in COMPARISONS and field == "selections" and child in idx.entries_in("Enhancements"):
+        # M185 (D-211): an enhancement the leader is given (the Crypteks' Murdermind, counted from the leader itself):
+        # the datasheet's own list has none (M137's attachments list the pairings while one is given)
+        return COMPARISONS[kind](0, float(c.get("value", 0)))
     if kind in ("instanceOf", "notInstanceOf"):
         if scope == "self":
             whose = candidate
@@ -1712,6 +1776,8 @@ class ListReader:
         # M181c (D-200): the forms of M181c run only in a third pass, for a datasheet the first two can't read, so every
         # datasheet read before M181c is read exactly as before
         self.third_pass = False
+        # M185 (D-211): the forms of M185 run only in a fourth pass, for a datasheet the first three can't read
+        self.fourth_pass = False
         self.carriers: dict[str, set[str]] = {}
         self._index_carriers(self.unit, 0)
         # M181c (D-200): weapons a unit limit counts by name over several entries, with the most a unit of the
@@ -1803,6 +1869,12 @@ class ListReader:
     def skipped_ok(self, node: LNode, where: str) -> bool:
         """D-079: True for a skipped subtree, after checking that it costs no points (Enhancements: only
         when optional) and, for a non-weapon subtree, that it holds no weapon."""
+        if self.fourth_pass and self.crusade_gated(node):
+            # M185 (D-211): an upgrade shown only once a Crusade entry is taken (the Tachyon Field Phase Inducer upgrade
+            # on twelve Necrons CHARACTERs' weapons, shown by its Crusade Relic): another game mode, skipped like
+            # Crusade content (it costs no points and gives no weapon)
+            print(f"note: D-079: '{where}': shown only with a Crusade entry; skipped (D-211)", file=sys.stderr)
+            return True
         if not lb_skipped(node.name) and not crusade_content(node):
             return False
         key = node.name.strip().lower()
@@ -1835,6 +1907,14 @@ class ListReader:
         if key in NON_WEAPON_SUBTREES and weapons:
             self.fail(where, f"skipped subtree '{node.name}' holds weapons ({weapons[:3]})")
         return True
+
+    def crusade_gated(self, node: LNode) -> bool:
+        """M185 (D-211): an upgrade with no points, no weapon and no children, hidden while no Crusade entry is taken
+        (its one "hidden" modifier counts only Crusade's entries: Index.crusade_entries)."""
+        if node.is_group or node.type != "upgrade" or node.pts() != 0 or node.weapon() or node.kids():
+            return False
+        hide = [m for m in node.mods if m.get("field") == "hidden" and str(m.get("value")).lower() == "true"]
+        return len(hide) == 1 and crusade_count_hides(hide[0], self.idx) is True
 
     # -- the unit ---------------------------------------------------------------------------------
     def read(self, comp_min: int, comp_max: int) -> dict | None:
@@ -3123,7 +3203,23 @@ def read_list_building(idx: Index, unit: dict, comp_min, comp_max, model_types: 
                 # M181c (D-200): the third pass, with M181c's forms
                 reader = ListReader(idx, unit, nodes, model_types, renames or {})
                 reader.second_pass = reader.third_pass = True
-                lb = reader.read(comp_min, comp_max)
+                third = io.StringIO()
+                with contextlib.redirect_stderr(third):
+                    lb = reader.read(comp_min, comp_max)
+                if lb is None:
+                    # M185 (D-211): the fourth pass, with M185's forms
+                    fourth = ListReader(idx, unit, nodes, model_types, renames or {})
+                    fourth.second_pass = fourth.third_pass = fourth.fourth_pass = True
+                    out4 = io.StringIO()
+                    with contextlib.redirect_stderr(out4):
+                        lb = fourth.read(comp_min, comp_max)
+                    if lb is not None:
+                        reader = fourth
+                        sys.stderr.write(out4.getvalue())
+                    else:
+                        sys.stderr.write(third.getvalue())
+                else:
+                    sys.stderr.write(third.getvalue())
             else:
                 sys.stderr.write(second.getvalue())
         else:
