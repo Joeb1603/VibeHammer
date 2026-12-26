@@ -25,6 +25,8 @@ budget_gb="${BUILD_CACHE_BUDGET_GB:-25}"
 # A folder without "complete" whose newest file is older than this, in minutes, is a save that died: a save in
 # progress writes a part every few seconds, and touches its folder before reading its parts back.
 abandoned_minutes=30
+# How long a save waits for the mount to finish uploading its parts, in seconds (BUILD_CACHE_UPLOAD_WAIT).
+upload_wait="${BUILD_CACHE_UPLOAD_WAIT:-900}"
 # The complete saves kept: the newest (the one "restore" reads) and the one before (a restore may still be reading it).
 keep_complete=2
 
@@ -111,13 +113,16 @@ case "${1:-}" in
         name="save-$(date -u +%Y%m%dT%H%M%SZ)-$$"
         mkdir "$shared/$name"
         sums="$(mktemp)"
+        written="$(mktemp)"
         # Whatever stops this save before it is complete (a write refused, a part that doesn't read back), its folder goes.
-        trap 'rm -f "$sums"; [[ -f "$shared/$name/complete" ]] || rm -rf "$shared/${name:?}"' EXIT
+        trap 'rm -f "$sums" "$written"; [[ -f "$shared/$name/complete" ]] || rm -rf "$shared/${name:?}"' EXIT
         # A new folder, named in "latest" only once it is whole (its file "complete"): a restore running meanwhile reads
-        # the previous save, which this save keeps. Each part's checksum is taken from the stream as it is written.
+        # the previous save, which this save keeps. Each part's checksum is taken from the stream as it is written, and
+        # its modification time noted as it is closed.
         tar -cf - -C "$dir" --exclude='./tmp' --exclude='*.lock' . |
-            SUMS="$sums" split -b "$part_size" -d -a 3 \
-                --filter='tee "$FILE" | sha256sum | sed "s|-\$|$(basename "$FILE")|" >> "$SUMS"' \
+            SUMS="$sums" WRITTEN="$written" split -b "$part_size" -d -a 3 \
+                --filter='tee "$FILE" | sha256sum | sed "s|-\$|$(basename "$FILE")|" >> "$SUMS";
+                          stat -c "%n %y" "$FILE" >> "$WRITTEN"' \
                 - "$shared/$name/ccache.tar."
         # Read every part back before marking the save complete: a part the store didn't keep whole fails here.
         touch "$shared/$name"
@@ -126,6 +131,24 @@ case "${1:-}" in
             echo "build_cache: not saved: the parts written to $shared/$name did not read back whole" >&2
             exit 1
         fi
+        # The shared folder (an rclone mount) uploads a closed file in the background, and the read-back above may read
+        # its local copy. Once a part is uploaded, its modification time becomes the store's: a save waits for every
+        # part's time to change before it is complete (a part the store doesn't keep never changes), touching its folder
+        # meanwhile so that no other save takes it for a dead one. Another file system writes in place: nothing to wait for.
+        deadline=$((SECONDS + upload_wait))
+        while [[ "$(findmnt -n -o FSTYPE --target "$shared" 2>/dev/null)" == fuse.rclone ]]; do
+            pending=0
+            while read -r part when; do
+                [[ "$(stat -c %y "$part" 2>/dev/null)" == "$when" ]] && pending=$((pending + 1))
+            done < "$written"
+            (( pending == 0 )) && break
+            if (( SECONDS > deadline )); then
+                echo "build_cache: not saved: $pending parts were not uploaded within $upload_wait s" >&2
+                exit 1
+            fi
+            touch "$shared/$name"
+            sleep 5
+        done
         touch "$shared/$name/complete"
         # Published through a temporary file of its own, so two saves at once never move each other's.
         echo "$name" > "$shared/latest.$name"
