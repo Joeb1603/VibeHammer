@@ -198,6 +198,9 @@ struct Where {
     // M160 (D-166, R2 and R3): an ingress (or a disembark's ingress rules): Deep Strike's keep-away (24.09's 8", or a
     // record's smaller N"), and the enemy models no model of the unit may be set up within a record's N" of.
     float deep_strike_keep_away_mm = kIngressKeepAwayMm;
+    // M204 (D-234, RS1): a plain ingress move's edge and keep-away (a record's IMPOSING ARRIVAL), 20.04's by default.
+    float ingress_edge_mm = kIngressEdgeMm;
+    float ingress_keep_away_mm = kIngressKeepAwayMm;
     struct Denial {
         BasePose pose;
         ModelId model;
@@ -323,8 +326,20 @@ std::optional<std::string> ingress_problem(const SetUpView& v, const PosedModel&
     const bool deep_strike = where.deep_strike;
     const bool enemy_zone_barred = where.enemy_zone_barred;
     const BasePose p = m.pose();
+    if (!deep_strike && where.ingress_edge_mm != kIngressEdgeMm) {
+        // M204 (D-234, RS1): a record's wider edge (IMPOSING ARRIVAL's 8").
+        const float e = where.ingress_edge_mm;
+        const float w = v.field.max_x;
+        const float d = v.field.max_y;
+        if (w > 2.0f * e && d > 2.0f * e &&
+            overlaps_shape(p, polygon_shape({Position{e, e, 0.0f}, Position{w - e, e, 0.0f}, Position{w - e, d - e, 0.0f},
+                                             Position{e, d - e, 0.0f}}))) {
+            return "20.04 (D-234): " + model_text(m.id) + " is not wholly within " + whole_inches(e) +
+                   " of a battlefield edge";
+        }
+    }
     if (!deep_strike) {
-        if (v.inner && overlaps_shape(p, *v.inner)) {
+        if (where.ingress_edge_mm == kIngressEdgeMm && v.inner && overlaps_shape(p, *v.inner)) {
             return "20.04: " + model_text(m.id) + " is not wholly within 6\" of a battlefield edge";
         }
         if (enemy_zone_barred && pose_within(v.enemy_zone, p)) {
@@ -333,8 +348,8 @@ std::optional<std::string> ingress_problem(const SetUpView& v, const PosedModel&
         }
     }
     // M160 (D-166, R2): Deep Strike's keep-away may be a record's smaller N" (its `far` box is 8"'s, a superset).
-    const float keep = deep_strike ? where.deep_strike_keep_away_mm : kIngressKeepAwayMm;
-    const bool record_keep = keep != kIngressKeepAwayMm;
+    const float keep = deep_strike ? where.deep_strike_keep_away_mm : where.ingress_keep_away_mm;  // M204 (D-234, RS1)
+    const bool record_keep = deep_strike && keep != kIngressKeepAwayMm;
     for (const OnBattlefield& t : v.units) {
         if (!t.enemy || !boxes_meet(boxes.block, t.far)) continue;
         for (std::size_t k = 0; k < t.poses.size(); ++k) {
@@ -343,6 +358,10 @@ std::optional<std::string> ingress_problem(const SetUpView& v, const PosedModel&
                     return "24.09 (D-166): " + model_text(m.id) + " would be within " + whole_inches(keep) + " of " +
                            model_text(t.models[k]) + " of " + unit_text(t.id) +
                            " (a rule lets it set up anywhere more than " + whole_inches(keep) + " from every enemy unit)";
+                }
+                if (!deep_strike && keep != kIngressKeepAwayMm) {  // M204 (D-234, RS1): a record's keep-away
+                    return "20.04 (D-234): " + model_text(m.id) + " would be within " + whole_inches(keep) + " of " +
+                           model_text(t.models[k]) + " of " + unit_text(t.id);
                 }
                 return "20.04: " + model_text(m.id) + " would be within 8\" of " + model_text(t.models[k]) + " of " +
                        unit_text(t.id) + (deep_strike ? " (24.09: anywhere more than 8\" from every enemy unit)" : "");
@@ -1062,6 +1081,8 @@ Where disembark_where(const GameState& state, const DisembarkInProgress& d, bool
                 const ArrivalRules r = arrival_rules(state, *t);
                 w.enemy_zone_barred = r.enemy_zone_barred;
                 w.deep_strike_keep_away_mm = r.deep_strike_keep_away_mm;
+                w.ingress_edge_mm = r.edge_mm;  // M204 (D-234, RS1)
+                w.ingress_keep_away_mm = r.keep_away_mm;
                 add_denials(state, t->side, w);
             }
         }
@@ -1161,6 +1182,8 @@ Where where_for(const GameState& state, const Unit& u) {
         const ArrivalRules r = arrival_rules(state, u);
         Where w = ingress_where(has_deep_strike(u), r.enemy_zone_barred);
         w.deep_strike_keep_away_mm = r.deep_strike_keep_away_mm;
+        w.ingress_edge_mm = r.edge_mm;  // M204 (D-234, RS1)
+        w.ingress_keep_away_mm = r.keep_away_mm;
         w.ingress_markers = r.markers;  // M168b (D-175)
         w.ingress_marker_mm = r.marker_mm;
         w.ingress_marker_keep_mm = r.marker_keep_away_mm;
@@ -1641,6 +1664,14 @@ ArrivalRules arrival_rules(const GameState& state, const Unit& unit) {
                 if (!r.markers.empty() && !r.marker_record) r.marker_record = p.record;
                 continue;
             }
+            if (p.permission.edge_in > 0) {
+                // M204 (D-234, RS1): "wholly within 8\" of the battlefield edge and more than 6\" ... from all enemy
+                // units" (IMPOSING ARRIVAL): the widest edge, and its keep-away.
+                r.edge_mm = std::max(r.edge_mm, inches_to_mm(static_cast<float>(p.permission.edge_in)));
+                if (p.permission.more_than_in > 0) {
+                    r.keep_away_mm = std::min(r.keep_away_mm, inches_to_mm(static_cast<float>(p.permission.more_than_in)));
+                }
+            }
             if (p.permission.deep_strike && p.permission.more_than_in > 0) {
                 r.deep_strike_keep_away_mm = std::min(r.deep_strike_keep_away_mm,
                                                       inches_to_mm(static_cast<float>(p.permission.more_than_in)));
@@ -1724,6 +1755,10 @@ std::optional<IngressArea> ingress_area(const GameState& state, UnitId unit) {
         const ArrivalRules r = arrival_rules(state, *u);
         a.enemy_zone_barred = r.enemy_zone_barred;
         if (a.deep_strike) a.keep_away_mm = r.deep_strike_keep_away_mm;
+        if (!a.deep_strike) {  // M204 (D-234, RS1): a record's wider edge and its keep-away
+            a.edge_mm = r.edge_mm;
+            a.keep_away_mm = r.keep_away_mm;
+        }
     }
     a.enemy_zone = zone_of(state, opponent(u->side)).rect;
     a.map = state.deployment_map.has_value();

@@ -263,6 +263,20 @@ void offer_rule_embark(GameState& state, UnitId unit, int within_in) {
     }
 }
 
+// M204 (D-234, EM1): a rule's embark step of 18.02's form (`step`: its record, effect and step): the Embark decision,
+// declinable, within the step's distance of a TRANSPORT of its filter; with `charging`, that enemy unit's charge targets
+// are cleared once the unit embarks.
+void offer_rule_embark_within(GameState& state, UnitId unit, RuleBlockRef step, std::optional<UnitId> charging) {
+    state.flow.embark = unit;
+    state.flow.embark_rule = step;
+    state.flow.embark_clears_charge = charging;
+    if (transports_to_embark(state, unit).empty()) {
+        state.flow.embark.reset();
+        state.flow.embark_rule.reset();
+        state.flow.embark_clears_charge.reset();
+    }
+}
+
 // M174b (D-189, TP1): a rule's disembark step ("Your unit can: Make a disembark move": Burning Vengeance): queued with the
 // emergency disembarks, so it is made before the rule's next step; 18.04's ELIGIBLE IF (its TRANSPORT on the battlefield,
 // not advanced or fallen back this phase) and its modes: Tactical where the unit can be set up so, Combat otherwise.
@@ -303,7 +317,18 @@ ValidationResult validate_details(const GameState& state, Side, const action::Em
 void apply_details(GameState& state, Side side, const action::Embark& a, DiceSource&, Events& events) {
     state.flow.embark.reset();
     state.flow.embark_rule_in = 0;  // M174b (D-189)
+    const std::optional<RuleBlockRef> rule = state.flow.embark_rule;
+    const std::optional<UnitId> charging = state.flow.embark_clears_charge;
+    state.flow.embark_rule.reset();
+    state.flow.embark_clears_charge.reset();
     embark_unit(state, side, a.unit, a.transport, events);
+    // M204 (D-234, EM1): "That enemy unit can then select new charge targets" (HASTY EXTRACTION): back to its Before
+    // Moving (11.04), as Combat Embarkation's (D-199).
+    std::optional<MoveInProgress>& mv = state.flow.move;
+    if (rule && charging && mv && mv->type == MoveType::Charge && mv->unit == *charging) {
+        mv.reset();
+        events.push_back(event::ChargeTargetsCleared{record_name(state, rule->record), *charging, side});
+    }
 }
 
 void embark_unit(GameState& state, Side side, UnitId unit, UnitId transport, Events& events) {
@@ -334,6 +359,8 @@ ValidationResult validate_details(const GameState& state, Side, const action::De
 void apply_details(GameState& state, Side, const action::DeclineEmbark&, DiceSource&, Events&) {
     state.flow.embark.reset();
     state.flow.embark_rule_in = 0;
+    state.flow.embark_rule.reset();  // M204 (D-234, EM1)
+    state.flow.embark_clears_charge.reset();
 }
 
 // ---- 18.04 Disembark move ----
@@ -512,6 +539,16 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
             (record_charges_after_rapid_disembark(state, unit, unit) ||
              record_charges_after_rapid_disembark(state, *transport, unit))) {
             unit.turn_flags.cannot_charge = false;
+        }
+    }
+    if (d.mode == DisembarkMode::Rapid && records_in_play(state)) {
+        // M204 (D-234, EM1): disembarked after its TRANSPORT Advanced (Vanguard Honours): it "counts as having made a
+        // Normal move that phase" and "cannot declare a charge that turn" (Raid Leader's waiver not read for it).
+        const Unit* transport = state.find_unit(d.transport);
+        if (transport != nullptr && transport->turn_flags.advanced && record_disembarks_after_advance(state, unit)) {
+            unit.phase_flags.made_normal_move = true;
+            unit.turn_flags.made_normal_move = true;
+            unit.turn_flags.cannot_charge = true;
         }
     }
     if (shocked) unit.battle_shocked = true;  // 18.04 Combat / 18.05 After Moving (01.07)

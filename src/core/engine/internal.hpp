@@ -589,6 +589,8 @@ void apply_disembarked_move(GameState& state, const action::StartMove& a, DiceSo
 void offer_embark(GameState& state, UnitId unit);
 // M174b (D-189, TP1): a rule's embark and disembark steps.
 void offer_rule_embark(GameState& state, UnitId unit, int within_in);
+// M204 (D-234, EM1): a rule's embark step of 18.02's form (declinable; its TRANSPORTs' filter and distance by `step`).
+void offer_rule_embark_within(GameState& state, UnitId unit, RuleBlockRef step, std::optional<UnitId> charging);
 // M181b (D-199, F1): `unit` embarks within `transport` now (18.02's removal: its action ends, it leaves the battlefield):
 // the Embark decision's answer, and a rule's embark of the unit it selected (Combat Embarkation).
 void embark_unit(GameState& state, Side side, UnitId unit, UnitId transport, Events& events);

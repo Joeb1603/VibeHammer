@@ -40,9 +40,13 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 // (model_has_keyword, D-109), else 1.
 // M174b (D-189, TP2): with `state` (records in play), a record's "transport_spaces" for the model instead.
 [[nodiscard]] int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model,
-                               const GameState* state = nullptr);
+                               const GameState* state = nullptr, const Unit* transport = nullptr);
 // The sum of the unit's models' spaces.
-[[nodiscard]] int unit_spaces(const TransportCapacity& capacity, const Unit& unit, const GameState* state = nullptr);
+[[nodiscard]] int unit_spaces(const TransportCapacity& capacity, const Unit& unit, const GameState* state = nullptr,
+                              const Unit* transport = nullptr);
+// M204 (D-234, FD1): how many models `model` (embarked within `transport`) counts as for its Firing Deck X (24.14): 1, or
+// a record's "firing_deck" N (each of its weapons is N models' weapons).
+[[nodiscard]] int firing_deck_weight(const GameState& state, const Unit& transport, ModelId model);
 // The spaces the units embarked within `transport` take.
 [[nodiscard]] int spaces_used(const GameState& state, UnitId transport);
 // 18.01 / 18.02: why `unit` can't be embarked within `transport` with `used` spaces already taken, from the data alone:
@@ -64,8 +68,9 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 // M174b (D-189, TP1): as embark_problem, with each model wholly within `rule_in`" of the TRANSPORT instead of within 3"
 // (a rule's embark: "is wholly within 6\" of a friendly TRANSPORT unit, and is eligible to embark within that TRANSPORT
 // unit": Duty Is Never Done); 0: within 3" (18.02).
+// M204 (D-234, EM1): `within_in` (rule_in 0): every model within that many inches instead of 3" (18.02's form).
 [[nodiscard]] std::optional<std::string> rule_embark_problem(const GameState& state, UnitId unit, UnitId transport,
-                                                             int rule_in);
+                                                             int rule_in, int within_in = 0);
 // The friendly TRANSPORTs `unit` is able to embark within now, in unit order.
 [[nodiscard]] std::vector<UnitId> transports_to_embark(const GameState& state, UnitId unit);
 

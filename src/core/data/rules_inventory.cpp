@@ -419,7 +419,9 @@ void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const 
         return std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
             return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
                 const auto* sel = std::get_if<RecordSelect>(&st);
-                return sel != nullptr && sel->count_strike_force != 0;
+                const auto* roll = std::get_if<RecordRollStep>(&st);  // M204 (D-234, AR1): a roll's maximum successes
+                return (sel != nullptr && sel->count_strike_force != 0) ||
+                       (roll != nullptr && roll->max_successes_strike_force != 0);
             });
         });
     };

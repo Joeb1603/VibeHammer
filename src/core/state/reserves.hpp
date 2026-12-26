@@ -48,6 +48,10 @@ struct ArrivalRules {
     bool deep_strike_only = false;   // only by a Deep Strike permission (before 20.03's round)
     bool enemy_zone_barred = true;   // 20.04's "Before the Third Battle Round", at the round its set-up reads
     float deep_strike_keep_away_mm = kIngressKeepAwayMm;
+    // M204 (D-234, RS1): a permission's ingress area: wholly within `edge_mm` of a battlefield edge (20.04's 6", or a
+    // record's larger N") and more than `keep_away_mm` from every enemy unit (20.04's 8", or its "more_than_in").
+    float edge_mm = kIngressEdgeMm;
+    float keep_away_mm = kIngressKeepAwayMm;
     std::optional<std::uint32_t> record;  // the permission that opened it before 20.03's round
     // M168b (D-175): a marker permission's other area (Surprise Assault's Tunnel Markers, in its player's Movement
     // phase): wholly within `marker_mm` of one of these markers and more than `marker_keep_away_mm` from every enemy

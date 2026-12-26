@@ -1056,6 +1056,8 @@ void to_json(Json& j, const FlowState& v) {
     // D-113 (M111): each omitted when absent or empty.
     if (v.embark) j["embark"] = *v.embark;
     if (v.embark_rule_in != 0) j["embark_rule_in"] = v.embark_rule_in;  // D-189: omitted when 0
+    if (v.embark_rule) j["embark_rule"] = *v.embark_rule;  // D-234: each omitted when absent
+    if (v.embark_clears_charge) j["embark_clears_charge"] = *v.embark_clears_charge;
     if (v.mobile_roll) j["mobile_roll"] = *v.mobile_roll;  // D-117 (24.35): omitted when absent
     if (v.mobile_rule) j["mobile_rule"] = *v.mobile_rule;  // D-166: omitted when absent
     if (v.disembark) j["disembark"] = *v.disembark;
@@ -1142,6 +1144,10 @@ void from_json(const Json& j, FlowState& v) {
     v.embark.reset();
     if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();
     v.embark_rule_in = j.value("embark_rule_in", 0);  // D-189
+    v.embark_rule.reset();  // D-234
+    if (const auto it = j.find("embark_rule"); it != j.end()) v.embark_rule = it->get<RuleBlockRef>();
+    v.embark_clears_charge.reset();
+    if (const auto it = j.find("embark_clears_charge"); it != j.end()) v.embark_clears_charge = it->get<UnitId>();
     v.mobile_roll.reset();
     if (const auto it = j.find("mobile_roll"); it != j.end() && !it->is_null()) v.mobile_roll = it->get<UnitId>();  // D-117
     v.mobile_rule.reset();

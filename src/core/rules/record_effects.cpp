@@ -1632,6 +1632,17 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
                 (attacking == nullptr || !model_holds(state, *m->attacks.attacker, unit.side, *attacker, *attacking))) {
                 return;
             }
+            if (m->per_embarked > 0) {
+                // M204 (D-234, FD1): N for each `per_embarked` models embarked within this TRANSPORT (rounding down).
+                int models = 0;
+                for (const Unit* e : embarked_units(state, unit.id)) models += static_cast<int>(e->models.size());
+                const int times = models / m->per_embarked;
+                if (times == 0) return;
+                Modifier x = sourced(m->modifier, ri);
+                x.amount = DiceExpr::fixed(m->modifier.amount.fixed_value() * times);
+                out.modifiers.push_back(x);
+                return;
+            }
             out.modifiers.push_back(sourced(m->modifier, ri));
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
             if (std::find(ig->values.begin(), ig->values.end(), value) != ig->values.end()) out.ignore.detrimental = true;
@@ -2414,15 +2425,27 @@ bool record_ineligible(const GameState& state, const Unit& unit, bool charge) {
     return out;
 }
 
-std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model) {
-    std::optional<int> out;
+std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model,
+                                           const Unit* transport) {
+    const std::optional<RecordTransportSpaceInForce> x = record_transport_space(state, unit, model, transport);
+    return x ? std::optional<int>(x->spaces) : std::nullopt;
+}
+
+std::optional<RecordTransportSpaceInForce> record_transport_space(const GameState& state, const Unit& unit,
+                                                                  const Model& model, const Unit* transport) {
+    std::optional<RecordTransportSpaceInForce> out;
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return out;
     const auto relevant = [](const RecordBlock& b) { return std::holds_alternative<RecordTransportSpaces>(b); };
     for_each_block_of(state, *ar, unit, &model, relevant, [&](std::uint32_t, const RecordBlock& b) {
         const auto* x = std::get_if<RecordTransportSpaces>(&b);  // f sees every block of a relevant effect
         if (x == nullptr || !model_matches(x->models, unit, model)) return;
-        out = std::max(out.value_or(x->spaces), x->spaces);
+        // M204 (D-234, FD1): only within a TRANSPORT of its filter ("an ASTRA MILITARUM TRANSPORT").
+        if (x->transports && (transport == nullptr || !unit_matches(state, *x->transports, unit.side, *transport))) return;
+        if (!out) out = RecordTransportSpaceInForce{x->spaces, x->firing_deck, {}};
+        out->spaces = std::max(out->spaces, x->spaces);
+        out->firing_deck = std::max(out->firing_deck, x->firing_deck);
+        for (const std::string& k : x->as_keywords) out->as_keywords.push_back(k);
     });
     return out;
 }
@@ -2518,6 +2541,18 @@ bool record_disembark_within(const GameState& state, const Unit& unit) {
     const auto relevant = [](const RecordBlock& b) {
         const auto* d = std::get_if<RecordDisembark>(&b);
         return d != nullptr && d->within;
+    };
+    for_each_block_of(state, *ar, unit, nullptr, relevant, [&](std::uint32_t, const RecordBlock&) { out = true; });
+    return out;
+}
+
+bool record_disembarks_after_advance(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return false;
+    bool out = false;
+    const auto relevant = [](const RecordBlock& b) {
+        const auto* d = std::get_if<RecordDisembark>(&b);
+        return d != nullptr && d->after_advance;
     };
     for_each_block_of(state, *ar, unit, nullptr, relevant, [&](std::uint32_t, const RecordBlock&) { out = true; });
     return out;

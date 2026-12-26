@@ -1183,6 +1183,8 @@ int pool_dice(const GameState& state, const RuleResolution& res, const RecordPoo
     int n = pool.dice;
     if (pool.per == RecordPoolPer::Counted) {
         n = res.rule.count;  // M168 (D-174): a retaliation's dice
+    } else if (pool.per == RecordPoolPer::TargetModel) {
+        n = target != nullptr ? static_cast<int>(target->models.size()) : 0;  // M204 (D-234, AR1): MINEFIELD
     } else if (pool.per != RecordPoolPer::Fixed) {
         n = 0;
         const Unit* own = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
@@ -2278,6 +2280,22 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
             return true;
         }
         // M174b (D-189, TP1): "Your unit embarks within that TRANSPORT unit" (Duty Is Never Done): the Embark decision.
+        if (embark->within_in > 0) {
+            // M204 (D-234, EM1): "it can embark within it" (Master Manoeuvrist, HASTY EXTRACTION, MOVE OUT): 18.02's
+            // form within the step's distance, within a TRANSPORT of its filter, the unit's choice.
+            std::optional<UnitId> charging;
+            const std::optional<MoveInProgress>& mv = state.flow.move;
+            if (embark->new_charge_targets && res.rule.about && mv && mv->type == MoveType::Charge && mv->unit == *res.rule.about) {
+                charging = *res.rule.about;
+            }
+            if (res.rule.unit && on_battlefield(state, *res.rule.unit)) {
+                offer_rule_embark_within(state, *res.rule.unit,
+                                         RuleBlockRef{res.rule.record, res.rule.effect, static_cast<std::uint32_t>(res.step)},
+                                         charging);
+            }
+            next_step(res);
+            return true;
+        }
         if (res.rule.unit && on_battlefield(state, *res.rule.unit)) offer_rule_embark(state, *res.rule.unit, embark->wholly_within_in);
         next_step(res);
         return true;
@@ -2645,6 +2663,10 @@ void triggered_rule_progress(GameState& state, Events& events) {
     if (std::holds_alternative<RecordSecure>(st)) {
         // M161 (D-167, O1): 14.03: the objectives its player controls that the subject unit is within range of.
         const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        if (u == nullptr && res.rule.unit && std::get<RecordSecure>(st).from_transport) {
+            // M204 (D-234, EM1): "that unit (or any TRANSPORT it is embarked within)" (Bold Leadership).
+            if (const EmbarkedUnit* em = find_embarked(state, *res.rule.unit)) u = state.find_unit(em->transport);
+        }
         if (u != nullptr && !is_destroyed(*u) && state.mission) {
             for (std::size_t i = 0; i < state.mission->objectives.size(); ++i) {
                 ObjectiveArea& area = state.mission->objectives[i];
@@ -3342,6 +3364,11 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                     const int modifier = roll_step_modifier(state, res, x);
                     rolled.success = face + modifier >= x.on;
                     rolled.modifier = modifier;
+                    // M204 (D-234, AR1): at most N successes (the units it selected so far: Creeping Barrage's).
+                    const int most = state.army_rules && state.army_rules->strike_force && x.max_successes_strike_force != 0
+                                         ? x.max_successes_strike_force
+                                         : x.max_successes;
+                    if (most > 0 && static_cast<int>(res.selected.size()) >= most) rolled.success = false;
                     res.success = rolled.success;
                     if (rolled.success && x.success) mw = &*x.success;
                     if (rolled.success && x.success_select && !contains(res.selected, id)) {

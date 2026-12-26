@@ -57,6 +57,8 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.ingress_marker.reset();      // D-187
     state.flow.embark.reset();              // D-113
     state.flow.embark_rule_in = 0;          // D-189
+    state.flow.embark_rule.reset();         // D-234
+    state.flow.embark_clears_charge.reset();
     state.flow.disembark.reset();
     state.flow.disembarked_move.reset();
     state.flow.emergency_disembarks.clear();

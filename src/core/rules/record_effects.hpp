@@ -285,7 +285,19 @@ struct RecordExplosivesRange {
 // M174b (D-189, TP2): the space a "transport_spaces" block gives `model` of `unit` (its highest where several hold;
 // nullopt: the TRANSPORT's own count, 18.01), "embark_as_bodyguard" on `model` (it embarks wherever its Bodyguard unit
 // can), and "no_embark" on `transport` (no unit can embark within it).
-[[nodiscard]] std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model,
+                                                         const Unit* transport = nullptr);
+// M204 (D-234, FD1): the "transport_spaces" in force for `model` of `unit` within `transport` (null: only blocks with no
+// "transports" filter): the most spaces, the most models' weapons each of its weapons counts as for Firing Deck (24.14),
+// and the keywords it embarks as if it had (18.01).
+struct RecordTransportSpaceInForce {
+    int spaces = 1;
+    int firing_deck = 1;
+    std::vector<std::string> as_keywords;
+};
+[[nodiscard]] std::optional<RecordTransportSpaceInForce> record_transport_space(const GameState& state, const Unit& unit,
+                                                                                const Model& model,
+                                                                                const Unit* transport = nullptr);
 [[nodiscard]] bool record_embarks_as_bodyguard(const GameState& state, const Unit& unit, const Model& model);
 [[nodiscard]] bool record_no_embark(const GameState& state, const Unit& transport);
 // M174b (D-189, TP1): the "disembark_mode" blocks holding for `transport` (Assault Ramp: an assault disembark after
@@ -294,6 +306,8 @@ struct RecordExplosivesRange {
 // M174b (D-189, TP1): "disembark_within" holds for the embarked `unit` (Aggressive Disembarkation: its models set up
 // within the set-up distance of its TRANSPORT instead of wholly within).
 [[nodiscard]] bool record_disembark_within(const GameState& state, const Unit& unit);
+// M204 (D-234, EM1): the embarked unit can disembark after its TRANSPORT has Advanced (its own "disembark_after_advance").
+[[nodiscard]] bool record_disembarks_after_advance(const GameState& state, const Unit& unit);
 // M174b (D-189, TP1): a stratagem in play targets an embarked unit its WHEN is about ("TARGET": {"embarked": true}):
 // an embarked unit's disembark move then fires selected_to_move (none fires for it otherwise: every older game).
 [[nodiscard]] bool embarked_targets_in_play(const GameState& state);

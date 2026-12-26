@@ -2980,7 +2980,10 @@ RecordStep roll_step(const Json& b, const std::string& at) {
         } else {
             x.max_successes = positive(b, "max_successes", at);
         }
-        if (!b.contains("units")) fail(at, "D-234: \"max_successes\" is a roll for each unit's (\"units\")");
+        const Json& dd = b.at("do");
+        if (!b.contains("units") || !dd.is_array() || dd.size() != 1 || dd[0] != Json{{"select", "rolled"}}) {
+            fail(at, "D-234: \"max_successes\" is a roll for each unit's (\"units\") whose success selects it");
+        }
     }
     if (b.contains("units")) {
         // M159 (D-165, K2): one D6 for each unit of a filter (or the trigger's, or the selected units').
