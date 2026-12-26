@@ -904,6 +904,19 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
         return side + "select " + std::to_string(t->count) + (t->count == 1 ? " unit" : " units") + " for " +
                core::record_name(state, t->record) + rule;
     }
+    // The record-driven set-ups, markers and shooting by the rule's name too ("place record 6's marker" before).
+    if (const auto* d = std::get_if<core::decision::SetUpByRule>(&pending.kind)) {
+        return side + "set up " + unit_display_name(state, d->unit) + " by " + core::record_name(state, d->record) +
+               rule;
+    }
+    if (const auto* d = std::get_if<core::decision::PlaceMarker>(&pending.kind)) {
+        return side + "place " + possessive(core::record_name(state, d->record)) + " marker for " +
+               unit_display_name(state, d->unit) + rule;
+    }
+    if (const auto* d = std::get_if<core::decision::RuleShoot>(&pending.kind)) {
+        return side + "shoot with " + unit_display_name(state, d->unit) + " at " + unit_display_name(state, d->target) +
+               " (" + core::record_name(state, d->record) + "), or not" + rule;
+    }
     // D-185: discarding gains CP, so the headline says so ("for 1CP" read like a price).
     if (const auto* r = std::get_if<core::decision::ResolveSecondary>(&pending.kind);
         r != nullptr && r->step == core::SecondaryStep::Discard) {
