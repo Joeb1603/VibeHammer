@@ -1610,6 +1610,12 @@ the coverage report rather than merging it.
    and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
    Crucible's newly keyed rows.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
+   - Acceptance: every Orders form read strictly with its refusals and played on test-only records (`D232_*`,
+     `tests/data/rules/d232_*.json`), the JSON round trips, each form worded without raw JSON (`M153_Cards`,
+     `M169_Cards`), the bot's issuing (`D232_Bot`) and the identity set unchanged; the full `ctest`.
+   - Results: an Order is a definition beside D-180's doctrines (OR1), an OFFICER's allowance and the `issue_order` step
+     (OR2), the blocks that change issuing (OR3) and an Order's lasting (OR4); the bot's `orders` key on; every
+     identity set line as before; M207's handoff in the project files.
 4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
