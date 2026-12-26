@@ -1419,11 +1419,11 @@ def read_transport(idx: Index, cats: list[dict], unit: dict, model_nodes: list[d
 
 # M201 (D-231): PF1. BSData gives some datasheets' abilities a profile type of their own instead of "Abilities": an
 # OFFICER's "Orders" line, Commissar Yarrick's "Hero of Hades Hive", Abaddon's "Warmaster", Lion El'Jonson's "Primarch
-# of the First Legion", a Chief Librarian's "Psychic Abilities", the Silent King's "Triarch Abilities", ... (a census of
-# the pinned catalogues is in D-231). Each such profile on the datasheet's own entry is one of its abilities, named as
-# the profile and with its text characteristics as its text. The game system's own profile types (a unit's, a
-# weapon's, Transport's) are not sections; nor is a profile shaped like a weapon (Range, A, BS or WS, S, AP, D: the
-# Necrons' "C'tan Powers", wargear choices of their own, left to their faction's batch). A profile of another type on a
+# of the First Legion", a Chief Librarian's "Psychic Abilities", the Silent King's "Triarch Abilities", ... (D-231
+# section 1). Each such profile on the datasheet's own entry or in one of its info groups is one of its abilities, named
+# as the profile and with its text characteristics as its text. The game system's own profile types (a unit's, a
+# weapon's, Transport's) are not sections; nor is a profile shaped like a weapon (Range, A, BS or WS, S, AP, D), which
+# `weapon_shaped` reads as a weapon (the Necrons' "C'tan Powers", D-231 section 3). A profile of another type on a
 # detachment, an enhancement or a reference entry is not a datasheet's and isn't read here.
 GAME_SYSTEM_PROFILE_TYPES = {"Abilities", "Unit", "Ranged Weapons", "Melee Weapons", "Transport"}
 WEAPON_CHARACTERISTICS = {"Range", "A", "BS", "WS", "S", "AP", "D"}
