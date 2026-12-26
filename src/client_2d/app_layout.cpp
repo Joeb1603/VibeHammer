@@ -94,7 +94,9 @@ void App::draw_ui() {
     draw_sidebar();
     ImGui::End();
     if (has_view()) {
+        DecisionPanel::clear_headline();
         draw_action_window(w, h);
+        draw_next_bar();
         if (!reasons_.empty()) draw_reasons(board_area().width);
     }
     draw_menu_popups();
@@ -534,17 +536,93 @@ void App::draw_step_line() {
     // The step and whose input the game waits for, at the top of the action panel (the phase bar's second row before).
     const PhaseTrack t = phase_track(state());
     if (t.result) return;
-    ImGui::TextDisabled("Step");
-    ImGui::SameLine();
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(plain_text(t.step).c_str());  // D-181: no rule code
-    ImGui::PopTextWrapPos();
-    if (t.waiting_for) {
+    // Look A part 7 (D-190): the step is in the bar under the board in a game; a replay keeps it here.
+    if (mode_ != Mode::Play) {
+        ImGui::TextDisabled("Step");
+        ImGui::SameLine();
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(plain_text(t.step).c_str());  // D-181: no rule code
+        ImGui::PopTextWrapPos();
+    }
+    // In a game the decision's heading names the side; the line stays for a replay and while the panel shows no decision.
+    if (t.waiting_for && (mode_ != Mode::Play || bot_deciding() || waiting_for_dice())) {
         const theme::FontScope font(theme::fonts().heading, 1.05f);
         ImGui::TextColored(to_imvec(side_color(*t.waiting_for)), "WAITING FOR %s",
                            theme::upper(side_name(*t.waiting_for)).c_str());
     }
-    ImGui::Separator();
+    if (mode_ != Mode::Play || (t.waiting_for && (bot_deciding() || waiting_for_dice()))) ImGui::Separator();
+}
+
+float App::next_bar_height() const {
+    if (!has_view() || mode_ != Mode::Play) return 0.0f;
+    return std::round(ImGui::GetFrameHeight() * 2.0f);
+}
+
+void App::draw_next_bar() {
+    // Look A part 7 (D-190): under the board, one line: the step in amber capitals, what to do now, and on the right the
+    // keys (the mockups' "SHOOT  Havocs: 4 lascannons at Tyrannofex. Press Fire...   Space fire  Esc back  L log").
+    const float h = next_bar_height();
+    if (h <= 0.0f) return;
+    const Rectangle board = board_area();
+    ImGui::SetNextWindowPos(ImVec2(board.x, board.y + board.height));
+    ImGui::SetNextWindowSize(ImVec2(board.width, h));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, theme::kPanel);
+    ImGui::Begin("##nextbar", nullptr, kFixed | ImGuiWindowFlags_NoScrollbar);
+    ImGui::PopStyleColor();
+    const PhaseTrack t = phase_track(state());
+    std::string step = t.result ? std::string("GAME OVER") : theme::upper(plain_text(t.step));
+    std::string what;
+    if (t.result) {
+        what = plain_text(state().result->reason);
+    } else if (dice_.current() || roll_prompt_card() || window_prompt_card()) {
+        what = "Dice: press Roll on the dice card, or answer it.";
+    } else if (bot_deciding()) {
+        what = "The bot is deciding for " + side_name(state().pending->side) + ".";
+    } else if (!DecisionPanel::last_headline().empty()) {
+        what = DecisionPanel::last_headline();
+    } else if (state().pending) {
+        what = plain_text(decision_headline(state(), *state().pending));
+    }
+    ImGui::SetCursorPosY((h - ImGui::GetFrameHeight()) * 0.5f);
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.05f);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextColored(theme::kAmber, "%s", step.c_str());
+    }
+    // The keys on the right; the sentence takes what is left and is cut with "..." (its full text on the hover).
+    const char* keys[][2] = {{"Space", "main action"}, {"Esc", "back"}, {"L", "log"}};
+    float keys_w = 0.0f;
+    const ImGuiStyle& style = ImGui::GetStyle();
+    for (const auto& k : keys) {
+        keys_w += ImGui::CalcTextSize(k[0]).x + style.FramePadding.x * 2.0f + style.ItemSpacing.x * 0.5f +
+                  ImGui::CalcTextSize(k[1]).x + style.ItemSpacing.x * 2.0f;
+    }
+    ImGui::SameLine(0.0f, ImGui::GetFontSize());
+    const float room = ImGui::GetWindowWidth() - ImGui::GetCursorPosX() - keys_w - style.WindowPadding.x;
+    std::string shown = what;
+    if (room > 0.0f && ImGui::CalcTextSize(shown.c_str()).x > room) {
+        while (!shown.empty() && ImGui::CalcTextSize((shown + "...").c_str()).x > room) shown.pop_back();
+        shown += "...";
+    }
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted(room > 0.0f ? shown.c_str() : "");
+    if (shown != what) ImGui::SetItemTooltip("%s", what.c_str());
+    ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowWidth() - keys_w - style.WindowPadding.x));
+    for (const auto& k : keys) {
+        ImGui::PushStyleColor(ImGuiCol_Button, theme::kRaised);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, theme::kRaised);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kRaised);
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
+            ImGui::SmallButton(k[0]);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::SameLine(0.0f, style.ItemSpacing.x * 0.5f);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextDisabled("%s", k[1]);
+        ImGui::SameLine(0.0f, style.ItemSpacing.x * 2.0f);
+    }
+    ImGui::End();
 }
 
 void App::draw_log_window() {
