@@ -143,7 +143,7 @@ TEST(D251_Acastus, EveryTextTheyBringIsAppliedInTheFinishedCatalogues) {
             EXPECT_EQ(r.at("status"), "record") << c.at("catalogue") << ": " << name;
         }
     }
-    EXPECT_EQ(seen, 44);   // 28 Sunderer keys (20 Imperium, 8 Chaos) and 16 Bastion keys (8 Imperium, 8 Chaos)
+    EXPECT_EQ(seen, 56);   // 28 Sunderer keys and 28 Bastion keys (20 Imperium, 8 Chaos each)
 }
 
 TEST(AR_SundererOfFortresses, PlusOneSAndDAgainstVehiclesPlusTwoAgainstFortifications) {
