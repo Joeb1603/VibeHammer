@@ -350,6 +350,18 @@ TEST(D233_Records, MalformedFormsAreRefusedWithTheirReason) {
         {ability_json(j(R"([{"when": {"on": "destroys_unit"}, "who": "this_model", "do": [{"test": {"kind": "battle_shock",
             "units": {"side": "enemy", "wholly_within_in": 3}, "from": "victim"}}]}])")),
          "\"from\": \"victim\" measures \"within_in\""},
+        // The review: nor where a WHEN is read without a unit to measure from.
+        {stratagem(j(R"({"on": "ends_move", "phase": "movement", "player": "opponent",
+                         "units": {"side": "enemy", "wholly_within_in": 6}})"),
+                   friendly, Json::array({{{"do", oc_plus}}})),
+         "a stratagem's WHEN measures no"},
+        {ability_json(j(R"([{"when": {"on": "destroyed", "units": {"side": "friendly", "wholly_within_in": 6}},
+            "who": "unit", "do": [{"cp": 1}]}])")),
+         "a destroyed trigger's \"units\" no \"wholly_within_in\""},
+        {ability_json(j(R"([{"when": {"on": "stratagem_targets", "units": {"side": "friendly", "wholly_within_in": 6}},
+            "who": "unit", "decision": "optional", "limit": "once_per_battle",
+            "do": [{"cp": {"stratagem_cost": -1}}]}])")),
+         "a cost change's \"units\" are measured by \"within_in\""},
         // AT3, AT4.
         {passive(j(R"({"half_range": {"attacks": {"against": true}}})")), "its unit's own"},
         {passive(j(R"({"close_quarters": {"weapons": "all", "abilities": ["Blast"]}})")), "or those of some abilities"},

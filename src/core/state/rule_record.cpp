@@ -2175,10 +2175,18 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
                         "\"friendly\"), each making the rule (M175, D-191: an end_of_phase rule's, of their state too)");
         }
         if (either && o.units->friendly != std::optional<bool>(false) &&
-            (o.units->within_in != 0 || o.units->visible || o.units->engaged || o.units->wholly_within_in != 0)) {
+            (o.units->within_in != 0 || o.units->visible || o.units->engaged || o.units->wholly_within_in != 0 ||
+             o.units->disembarked_from)) {
             fail(where, "D-165 (own decision): a set_up, selected_to_move, test_taken, declares_charge or "
                         "ends_charge_move trigger about the rule's own unit (or its army's) measures nothing; one about "
                         "enemy units (\"side\": \"enemy\") is measured from the rule's models");
+        }
+        // D-233: M203's measured parts only where the WHEN is measured from a unit: a stratagem's WHEN is read by its
+        // keywords and state (faction_when_problem), and a destroyed rule's is measured to the last model, never wholly.
+        if ((stratagem && (o.units->wholly_within_in != 0 || o.units->disembarked_from)) ||
+            (has_trigger(o, RecordTrigger::Destroyed) && o.units->wholly_within_in != 0)) {
+            fail(where, "D-233: a stratagem's WHEN measures no \"wholly_within_in\" or \"disembarked_from\", and a "
+                        "destroyed trigger's \"units\" no \"wholly_within_in\" (never a destroyed unit's last model)");
         }
     }
     if (w.contains("if") && w.at("if").is_object() && w.at("if").contains("unit")) {
@@ -4577,6 +4585,11 @@ void read_cost_change(RecordEffect& e, const Json& c, const StepGates& gates, co
     if (gates.step_if || gates.gate) fail(where, "D-164 (own decision): a cost change (15.01.01) has no \"if\" or \"unless\"");
     if (!e.trigger || e.trigger->on != std::vector<RecordTrigger>{RecordTrigger::StratagemTargets}) {
         fail(where, "D-151: a stratagem's cost is changed by a stratagem_targets rule");
+    }
+    // D-233: cost_rule_reaches measures a cost change's "units" by "within_in" alone.
+    if (e.trigger->units && (e.trigger->units->wholly_within_in != 0 || e.trigger->units->disembarked_from)) {
+        fail(where, "D-233: a cost change's \"units\" are measured by \"within_in\" (not \"wholly_within_in\" or "
+                    "\"disembarked_from\")");
     }
     if (c.contains("multiply")) {
         // M167 (D-173): "Each time you target this model with a Stratagem, you must spend three times that
