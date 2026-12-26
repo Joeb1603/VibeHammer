@@ -48,6 +48,15 @@ std::string g_pin_clicked;
 std::size_t g_pin_step = 0;          // the session's step the panel was drawn for this frame (DecisionPanel::draw)
 std::size_t g_pin_clicked_step = 0;  // the step the pinned button was clicked at
 bool g_pin_had = false;
+bool g_pin_disabled = false;  // the main action can't be taken yet (its tooltip says why)
+// D-190 part 23: the quiet actions beside it, answered as it is.
+struct PinSide {
+    std::string label;
+    std::string key;
+    std::string tooltip;
+};
+std::vector<PinSide> g_pin_sides;
+std::string g_pin_side_clicked;
 
 const ImVec4 kHighlight{1.0f, 0.85f, 0.3f, 1.0f};
 const ImVec4 kWarning{1.0f, 0.75f, 0.3f, 1.0f};
@@ -85,17 +94,6 @@ std::string melee_text(const core::GameState& gs, const core::MeleeDeclaration& 
 }
 
 // Buttons laid out left to right, wrapping onto a new line when the next one would not fit (D-030).
-// D-181 (item 14): why Commit move is greyed out, on hover: core's reasons the move can't end where it is.
-void commit_blocked_tooltip(const std::vector<std::string>& problems) {
-    if (!ImGui::BeginItemTooltip()) return;
-    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-    ImGui::TextUnformatted("The move can't end here yet:");
-    for (const std::string& p : problems) ImGui::BulletText("%s", plain_text(p).c_str());
-    ImGui::TextDisabled("Fix the move, or press Reset move to start again.");
-    ImGui::PopTextWrapPos();
-    ImGui::EndTooltip();
-}
-
 class ButtonRow {
 public:
     // D-181 section 10: `hover` gives a button's one-sentence summary (a stratagem's, a rule's), shown on hover.
@@ -271,6 +269,14 @@ bool primary_button(const std::string& label, bool keyed, const char* tooltip = 
     return pressed;
 }
 
+// D-190 part 23: a quiet action beside the pinned main one ("Reset  Z"); true when it was clicked last frame.
+bool side_button(const std::string& label, const std::string& key, const std::string& tooltip = {}) {
+    g_pin_sides.push_back({label, key, tooltip});
+    const bool pressed = g_pin_side_clicked == label && g_pin_clicked_step == g_pin_step;
+    if (pressed) g_pin_side_clicked.clear();
+    return pressed;
+}
+
 // D-185 (the playability review's item 9): Enter or Space presses the bar's main button, unless a text field has the
 // keyboard. The App turns the keys off while another window answers them (a dice card, a notice, the round summary:
 // DecisionPanel::set_keys). One press acts once: the caller asks for one button per frame.
@@ -278,6 +284,78 @@ bool primary_key(bool keys) {
     if (!keys || ImGui::GetIO().WantTextInput) return false;
     return ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
            ImGui::IsKeyPressed(ImGuiKey_Space, false);
+}
+
+// A letter key of a quiet action, without Ctrl (Ctrl+Z undoes) and never while a text field has the keyboard.
+bool letter_key(bool keys, ImGuiKey key) {
+    const ImGuiIO& io = ImGui::GetIO();
+    return keys && !io.WantTextInput && !io.KeyCtrl && ImGui::IsKeyPressed(key, false);
+}
+
+// One line of a move's checks: a box (empty before anything moves, ticked green, crossed red, or the mission's bone
+// diamond), its words, and under them the reason or the points.
+void draw_check(const MoveCheck& check) {
+    const float em = ImGui::GetFontSize();
+    const float box = std::round(em * 1.05f);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    const ImVec2 q(p.x + box, p.y + box);
+    const ImU32 ink = ImGui::GetColorU32(theme::kBg);
+    const float w = std::max(1.5f, em * 0.12f);
+    const auto at = [&](float x, float y) { return ImVec2(p.x + box * x, p.y + box * y); };
+    switch (check.state) {
+        case CheckState::Open: dl->AddRect(p, q, ImGui::GetColorU32(theme::kTextDim)); break;
+        case CheckState::Good:
+            dl->AddRectFilled(p, q, ImGui::GetColorU32(theme::kGood));
+            dl->AddLine(at(0.24f, 0.52f), at(0.43f, 0.72f), ink, w);
+            dl->AddLine(at(0.43f, 0.72f), at(0.78f, 0.30f), ink, w);
+            break;
+        case CheckState::Bad:
+            dl->AddRectFilled(p, q, ImGui::GetColorU32(theme::kBad));
+            dl->AddLine(at(0.28f, 0.28f), at(0.72f, 0.72f), ink, w);
+            dl->AddLine(at(0.72f, 0.28f), at(0.28f, 0.72f), ink, w);
+            break;
+        case CheckState::Points:
+            dl->AddRectFilled(p, q, ImGui::GetColorU32(theme::kBone));
+            dl->AddQuadFilled(at(0.5f, 0.2f), at(0.8f, 0.5f), at(0.5f, 0.8f), at(0.2f, 0.5f), ink);
+            break;
+    }
+    const float indent = box + em * 0.6f;
+    ImGui::Indent(indent);
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextUnformatted(check.text.c_str());
+    if (!check.detail.empty()) {
+        ImGui::TextColored(check.state == CheckState::Points ? theme::kBone : theme::kBad, "%s", check.detail.c_str());
+    }
+    ImGui::PopTextWrapPos();
+    ImGui::Unindent(indent);
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+}
+
+// "Terminators 3 → Genestealers 2", each in its side's colour, large.
+void draw_matchup_title(const core::GameState& gs, core::UnitId from, const std::vector<core::UnitId>& to) {
+    const theme::FontScope font(theme::fonts().heading, 1.85f);
+    const auto colour = [&gs](core::UnitId id) {
+        const core::Unit* u = gs.find_unit(id);
+        return u != nullptr && u->side == core::Side::B ? theme::kSideB : theme::kSideA;
+    };
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextColored(to.empty() ? theme::kText : colour(from), "%s", unit_name(gs, from).c_str());
+    for (std::size_t i = 0; i < to.size(); ++i) {
+        const std::string name = unit_name(gs, to[i]);
+        const std::string joint = i == 0 ? "\u2192" : "+";
+        const float room = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x -
+                           ImGui::GetItemRectMax().x;
+        if (ImGui::CalcTextSize((joint + "  " + name).c_str()).x + ImGui::GetStyle().ItemSpacing.x * 2.0f < room) {
+            ImGui::SameLine();
+        }
+        ImGui::TextColored(theme::kTextDim, "%s", joint.c_str());
+        ImGui::SameLine();
+        ImGui::TextColored(colour(to[i]), "%s", name.c_str());
+    }
+    ImGui::PopTextWrapPos();
 }
 
 // D-030: the bar's two columns, the decision on the left and its buttons on the right. The right column is
@@ -303,27 +381,6 @@ bool begin_bar(const std::string& widest) {
     return true;
 }
 
-// During a move: whether committing now would keep it, on one line (the full list in a tooltip).
-void move_status(const core::GameState& gs) {
-    // D-024: core's read-only query says what committing would do now.
-    const std::vector<std::string> problems = core::move_end_problems(gs);
-    if (const std::string limit = move_limit_text(gs); !limit.empty()) ImGui::TextDisabled("%s", limit.c_str());  // D-282
-    if (problems.empty()) {
-        ImGui::TextDisabled("The move can end here.");
-        return;
-    }
-    std::string line = "The move can't end here: " + plain_text(problems.front());
-    if (problems.size() > 1) line += " (+" + std::to_string(problems.size() - 1) + " more)";
-    ImGui::TextColored(kWarning, "%s", line.c_str());
-    if (ImGui::IsItemHovered() && problems.size() > 1) {
-        ImGui::BeginTooltip();
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-        for (const std::string& p : problems) ImGui::BulletText("%s", p.c_str());
-        ImGui::PopTextWrapPos();
-        ImGui::EndTooltip();
-    }
-}
-
 }  // namespace
 
 const std::string& DecisionPanel::last_headline() { return g_last_headline; }
@@ -333,63 +390,61 @@ void DecisionPanel::clear_headline() {
     g_pin_had = !g_pin_label.empty();
     g_pin_label.clear();
     g_pin_tooltip.clear();
+    g_pin_disabled = false;
+    g_pin_sides.clear();
 }
+
+void DecisionPanel::set_headline(std::string text) { g_last_headline = std::move(text); }
 
 bool DecisionPanel::pinned_last_frame() { return g_pin_had; }
 
+std::vector<std::pair<std::string, std::string>> DecisionPanel::pinned_keys() {
+    // A short name: what the button says before any bracket, colon or unit's name ("End Movement phase").
+    const auto short_name = [](std::string label) {
+        if (const std::size_t cut = label.find_first_of("(:"); cut != std::string::npos) label.resize(cut);
+        while (!label.empty() && label.back() == ' ') label.pop_back();
+        if (label.size() > 1 && label[0] >= 'A' && label[0] <= 'Z') label[0] = static_cast<char>(label[0] - 'A' + 'a');
+        return label.size() > 24 ? std::string("go on") : label;
+    };
+    std::vector<std::pair<std::string, std::string>> keys;
+    for (const PinSide& side : g_pin_sides) keys.push_back({side.key, short_name(side.label)});
+    if (!g_pin_label.empty() && !g_pin_disabled) keys.push_back({"Space", short_name(g_pin_label)});
+    return keys;
+}
+
 void DecisionPanel::draw_pinned_main() {
-    // Look A (D-190): the main action at the panel's foot, amber with its key ("Fire  Space"), full width.
+    // Look A (D-190): the panel's foot: the quiet actions, each with its key ("Reset  Z"), then the amber main action
+    // with Space ("Confirm move  Space"), which takes the width left.
     if (g_pin_label.empty()) {
         g_pin_clicked.clear();
+        g_pin_side_clicked.clear();
         return;
     }
-    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.949f, 0.737f, 0.373f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
-    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
-    ImGui::PushStyleColor(ImGuiCol_Border, theme::kAmber);
-    const theme::FontScope font(theme::fonts().heading, 1.2f);
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const ImVec2 size(ImGui::GetContentRegionAvail().x, std::round(ImGui::GetFrameHeight() * 1.6f));
-    if (ImGui::Button(("##pinned" + g_pin_label).c_str(), size)) {
+    const float gap = ImGui::GetFontSize() * 0.5f;
+    const float height = std::round(ImGui::GetFrameHeight() * 1.6f);
+    const float width = ImGui::GetContentRegionAvail().x;
+    const std::size_t n = g_pin_sides.size();
+    const float side_w = n == 0 ? 0.0f : std::round(width * (n == 1 ? 0.42f : 0.29f));
+    for (const PinSide& side : g_pin_sides) {
+        if (theme::quiet_button(side.label, side.key.c_str(), ImVec2(side_w, height))) {
+            g_pin_side_clicked = side.label;
+            g_pin_clicked_step = g_pin_step;
+        }
+        if (!side.tooltip.empty()) ImGui::SetItemTooltip("%s", side.tooltip.c_str());
+        ImGui::SameLine(0.0f, gap);
+    }
+    const float main_w = width - static_cast<float>(n) * (side_w + gap);
+    ImGui::BeginDisabled(g_pin_disabled);
+    if (theme::main_button(g_pin_label, "Space", ImVec2(main_w, height))) {
         g_pin_clicked = g_pin_label;
         g_pin_clicked_step = g_pin_step;
     }
-    ImGui::PopStyleColor(5);
-    if (!g_pin_tooltip.empty()) ImGui::SetItemTooltip("%s", g_pin_tooltip.c_str());
-    // The label centred, then the key in a dark chip on its right.
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    const char* key = "Space";
-    ImVec2 key_size;
-    {
-        const theme::FontScope mono(theme::fonts().mono, 0.75f);
-        key_size = ImGui::CalcTextSize(key);
-    }
-    const float pad = ImGui::GetFontSize() * 0.35f;
-    // A label wider than the button is cut with "..." (never a split UTF-8 character) so the key chip stays inside it;
-    // the whole label is then the button's hover.
-    std::string shown = g_pin_label;
-    const float room = size.x - pad * 4.0f - key_size.x;
-    if (ImGui::CalcTextSize(shown.c_str()).x > room) {
-        const float dots = ImGui::CalcTextSize("...").x;
-        std::size_t n = shown.size();
-        while (n > 0 && ImGui::CalcTextSize(shown.c_str(), shown.c_str() + n).x + dots > room) {
-            --n;
-            while (n > 0 && (static_cast<unsigned char>(shown[n]) & 0xC0) == 0x80) --n;
-        }
-        shown = shown.substr(0, n) + "...";
-        if (g_pin_tooltip.empty()) ImGui::SetItemTooltip("%s", g_pin_label.c_str());
-    }
-    const ImVec2 text = ImGui::CalcTextSize(shown.c_str());
-    const float total = text.x + pad * 3.0f + key_size.x;
-    const float x = at.x + std::max(pad, (size.x - total) * 0.5f);
-    dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ImGui::GetColorU32(theme::kBg), shown.c_str());
-    const ImVec2 k0(x + text.x + pad * 1.5f, at.y + (size.y - key_size.y) * 0.5f - pad * 0.3f);
-    const ImVec2 k1(k0.x + key_size.x + pad, k0.y + key_size.y + pad * 0.6f);
-    dl->AddRect(k0, k1, ImGui::GetColorU32(theme::kBg), 0.0f, ImDrawFlags_None, 1.2f);
-    {
-        const theme::FontScope mono(theme::fonts().mono, 0.75f);
-        dl->AddText(ImVec2(k0.x + pad * 0.5f, k0.y + pad * 0.3f), ImGui::GetColorU32(theme::kBg), key);
+    ImGui::EndDisabled();
+    if (!g_pin_tooltip.empty() && ImGui::BeginItemTooltip()) {
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+        ImGui::TextUnformatted(g_pin_tooltip.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
     }
 }
 
@@ -407,6 +462,7 @@ void DecisionPanel::sync(const GameSession& session) {
     quiet_offer_ = quiet_windows_for(session.state(), session.legal_offered()).has_value();  // D-282: once a step
     missions_ = MissionPicks(session.state());      // M133: inactive unless a secondary choice or card selection
     auto_move_message_.clear();
+    move_card_ = move_card(session.state());        // D-190 part 23: once a step (it forecasts the VP twice)
     for (const core::GameAction& t : view_.templates) {
         if (const auto* s = std::get_if<core::action::Shoot>(&t)) {
             shots_.emplace_back(session.state(), s->unit, s->type);
@@ -428,9 +484,104 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
         return {};
     }
     sync(session);
+    if (move_card_) return draw_move(session, *move_card_);
     if (board != nullptr && board->active()) return draw_board_mode(session, *board, selected_model);
     if (auto a = draw_sidebar_mode(session, selected_model)) return {*a};
     return {};
+}
+
+std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& session, const MoveCard& card) {
+    // D-190 part 23 (the review of 2026-12-26), as the mockups' Movement and Charge panels: what moves and how far, the
+    // checks as the models are dragged, and at the foot Reset (Z), Auto-place (A: a charge or fight move) and Confirm
+    // (Space). While a charge or fight move can't end where it is, Auto-place is the main action: Space places the
+    // models, and Space again confirms them.
+    const core::GameState& gs = session.state();
+    std::vector<core::GameAction> chosen;
+    theme::section(card.heading.c_str());
+    draw_matchup_title(gs, card.unit, card.targets);
+    ImGui::TextDisabled("%s", card.line.c_str());
+    set_headline(card.prompt);
+    if (const std::optional<std::string> note = move_note(gs)) {
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
+        ImGui::TextWrapped("%s", plain_text(*note).c_str());
+        ImGui::PopStyleColor();
+    }
+    ImGui::Spacing();
+    ImGui::Spacing();
+    theme::section("CHECKS AS YOU DRAG");
+    for (const MoveCheck& c : card.checks) draw_check(c);
+    if (!auto_move_message_.empty()) {
+        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
+        ImGui::TextWrapped("%s", auto_move_message_.c_str());
+        ImGui::PopStyleColor();
+    }
+
+    std::optional<core::GameAction> commit;
+    std::optional<core::GameAction> reset;
+    ButtonRow row(&hover_);
+    for (std::size_t i = 0; i < view_.buttons.size(); ++i) {
+        const core::GameAction& a = view_.buttons[i];
+        if (std::holds_alternative<core::action::CommitUnitMove>(a)) {
+            commit = a;
+        } else if (std::holds_alternative<core::action::ResetUnitMove>(a)) {
+            reset = a;
+        } else {
+            ImGui::PushID(static_cast<int>(i));
+            if (row.button(action_label(gs, a))) chosen = {a};
+            ImGui::PopID();
+        }
+    }
+    if (undo_step_available_ && row.button("Undo last step")) undo_step_requested_ = true;  // D-039
+
+    const bool blocked = !card.problems.empty();
+    const bool fight_move = auto_fight_move_available(gs);
+    const bool can_auto = fight_move || auto_charge_move_available(gs);
+    const auto auto_place = [&] {  // D-050, D-056: the player reviews it, then confirms
+        std::vector<std::string> problems;
+        if (fight_move) {
+            AutoFightMove plan = auto_fight_move(gs);
+            if (plan.ok()) chosen = std::move(plan.moves);
+            problems = std::move(plan.problems);
+        } else {
+            AutoChargeMove plan = auto_charge_move(gs);
+            if (plan.ok()) chosen = std::move(plan.moves);
+            problems = std::move(plan.problems);
+        }
+        if (chosen.empty()) {
+            auto_move_message_ = "Auto-place found no arrangement that works" +
+                                 (problems.empty() ? std::string(".") : ": " + plain_text(problems.front()));
+        }
+    };
+    if (reset) {
+        if (side_button("Reset", "Z", "Put the unit back where it started.") || letter_key(keys_, ImGuiKey_Z)) {
+            chosen = {*reset};
+        }
+    }
+    const bool key = primary_key(keys_);
+    const bool auto_main = can_auto && blocked && auto_move_message_.empty();
+    if (can_auto && !auto_main) {
+        if (side_button("Auto-place", "A", "Place the models for you, as close as they can get.") ||
+            letter_key(keys_, ImGuiKey_A)) {
+            auto_place();
+        }
+    }
+    if (auto_main) {
+        if (primary_button("Auto-place", true, "Place the models for you; look them over, then confirm.") || key ||
+            letter_key(keys_, ImGuiKey_A)) {
+            auto_place();
+        }
+    } else if (commit) {
+        const std::string label = card.targets.empty() ? "Confirm move" : "Confirm";
+        const bool pressed = primary_button(label, true);
+        if (blocked) {
+            g_pin_disabled = true;
+            g_pin_tooltip = "The move can't end here yet:";
+            for (const std::string& p : card.problems) g_pin_tooltip += "\n\u2022 " + plain_text(p);
+        } else if (pressed || key) {
+            chosen = {*commit};
+        }
+    }
+    return chosen;
 }
 
 std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSession& session,
@@ -590,13 +741,11 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
 
     headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
     if (const std::optional<std::string> hint = decision_hint(gs)) ImGui::TextWrapped("%s", hint->c_str());  // M113
-    bool path_hint = false;
     bool deploy_hint = false;
     for (const core::GameAction& t : view.templates) {
         switch (*editor_kind(t)) {
             case EditorKind::Path:
-                path_hint = true;
-                break;
+                break;  // draw_move (D-190 part 23)
             case EditorKind::Deploy:
                 if (core::find_in_reserves(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||
                     core::find_embarked(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||  // M111 (D-113)
@@ -627,35 +776,12 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                            "spot left can't be set up and counts as destroyed.",
                            deployment_order_text(gs).c_str());
     }
-    if (path_hint) {
-        ImGui::TextWrapped("Drag a model to add a straight line to its path, or drag the diamond to move the "
-                           "whole unit. Then commit or reset the move. While dragging an oval base, Q / E turn it "
-                           "15\u00b0 and Shift+wheel 5\u00b0 (03.01: turning doesn't count towards the distance); let "
-                           "go without moving to turn it where it stands.");
-        if (const std::optional<std::string> note = move_note(gs)) ImGui::TextWrapped("%s", note->c_str());  // M113
-        move_status(gs);
-    }
-
     ImGui::TableNextColumn();
-    // D-181 (item 14): Commit move is greyed while the move can't end where it is, with the reasons on hover.
-    const std::vector<std::string> commit_problems =
-        path_hint ? core::move_end_problems(gs) : std::vector<std::string>{};
-    const auto blocked = [&commit_problems](const core::GameAction& a) {
-        return !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(a);
-    };
-    const auto why_greyed = [&commit_problems]() { commit_blocked_tooltip(commit_problems); };
     if (lone) {
-        ImGui::BeginDisabled(blocked(view.buttons.front()));
-        if (primary_button(action_label(gs, view.buttons.front()), !blocked(view.buttons.front())) ||
-            (!blocked(view.buttons.front()) && primary_key(keys_))) {
-            chosen = view.buttons.front();
-        }
-        ImGui::EndDisabled();
-        if (blocked(view.buttons.front())) why_greyed();
+        if (primary_button(action_label(gs, view.buttons.front()), true) || primary_key(keys_)) chosen = view.buttons.front();
     } else {
         ButtonRow row(&hover_);
-        const bool any_blocked = std::any_of(view.buttons.begin(), view.buttons.end(), blocked);
-        if (!any_blocked && view.buttons.size() >= 7) {
+        if (view.buttons.size() >= 7) {
             // Look A (D-190, part 3): a long list (a rule's targets, a stratagem per unit and cost) grouped.
             std::vector<std::string> labels;
             for (const core::GameAction& a : view.buttons) labels.push_back(action_label(gs, a));
@@ -664,10 +790,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         } else {
             for (std::size_t i = 0; i < view.buttons.size(); ++i) {
                 ImGui::PushID(static_cast<int>(i));
-                ImGui::BeginDisabled(blocked(view.buttons[i]));
                 if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
-                ImGui::EndDisabled();
-                if (blocked(view.buttons[i])) why_greyed();
                 ImGui::PopID();
             }
         }
@@ -754,20 +877,12 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     const std::string prompt = board.prompt(gs);
     headline(gs, session.pending()->side, prompt.empty() ? decision_headline(gs, *session.pending()) : prompt);
     ImGui::TextWrapped("%s", board.hint(gs).c_str());
-    if (const std::optional<std::string> note = move_note(gs)) ImGui::TextWrapped("%s", note->c_str());  // M113
     // D-031: weapons are only chosen after the target; "Custom..." on the target edits them per model here.
     ShotPlan* custom = board.custom_shot() ? board.shot_plan() : nullptr;
     if (custom != nullptr) draw_shot_grid(gs, *custom, selected_model);
     // D-032: the same for a fight's melee weapons.
     MeleePlan* custom_fight = board.custom_melee() ? board.melee_plan() : nullptr;
     if (custom_fight != nullptr) draw_melee_grid(gs, *custom_fight, selected_model);
-    for (const core::GameAction& t : view_.templates) {
-        if (editor_kind(t) == EditorKind::Path) {
-            move_status(gs);
-            break;
-        }
-    }
-    if (!auto_move_message_.empty()) ImGui::TextColored(kWarning, "%s", auto_move_message_.c_str());  // D-050
     // D-051: how much damage is still to be placed, in a coloured box under the hint.
     if (const CasualtyPicks* picks = board.casualty_picks(); picks != nullptr && picks->preview()) {
         const int left = picks->preview()->damage_left;
@@ -791,6 +906,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     // D-185 (item 9): at a casualty decision on the board, Enter or Space confirms the picks once they are complete,
     // else uses the default order (the sidebar's bar does the same).
     std::optional<core::GameAction> key_casualties;
+    std::optional<std::pair<std::string, core::GameAction>> main_confirm;
     {
         ButtonRow row(&hover_);
         if ((custom != nullptr || custom_fight != nullptr) && row.button("Back")) back = true;
@@ -803,21 +919,10 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             // D-042: a clicked model's removal for coherency is confirmed here; D-051: the picked casualties.
             std::string label = action_label(gs, *confirm);
             if (std::holds_alternative<core::action::RemoveModelForCoherency>(*confirm)) label = "Confirm: " + label;
-            if (std::holds_alternative<core::action::OrderCasualties>(*confirm)) {
-                label = "Confirm casualties";
-                key_casualties = *confirm;
-            }
-            // Look A (D-190): a chosen target's declaration is the panel's main action, in amber (Joe's playtest: the
-            // button was easy to miss, so the charge seemed stuck).
-            const bool main_action = board.target_choice_ready();
-            if (main_action) {
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.890f, 0.651f, 0.235f, 1.0f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.95f, 0.72f, 0.32f, 1.0f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.80f, 0.58f, 0.20f, 1.0f));
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.067f, 0.071f, 0.078f, 1.0f));
-            }
-            if (row.button(label)) chosen = *confirm;
-            if (main_action) ImGui::PopStyleColor(4);
+            if (std::holds_alternative<core::action::OrderCasualties>(*confirm)) label = "Confirm casualties";
+            // Look A (D-190): a chosen target's declaration, and picks that are complete, are the panel's main action, at
+            // its foot and Space's (Joe's playtest: the button was easy to miss, so the charge seemed stuck).
+            main_confirm = std::pair{label, *confirm};
         }
         // D-051: take back the last casualty pick.
         if (board.can_undo_pick() && row.button("Undo pick")) undo_pick = true;
@@ -844,15 +949,10 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             });
         }
         hovered_reaction_unit_.reset();
-        // D-181 (item 14): Commit move greyed while the move can't end where it is, here as in the sidebar.
-        const bool moving = gs.pending && std::holds_alternative<core::decision::MoveModels>(gs.pending->kind);
-        const std::vector<std::string> commit_problems = moving ? core::move_end_problems(gs) : std::vector<std::string>{};
         std::string group;  // look A (D-190, the layout pass): a faction stratagem's name over its targets' buttons
         for (std::size_t i = 0; i < steps.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
             const bool default_order = std::holds_alternative<core::action::OrderCasualties>(steps[i]);
-            const bool commit_blocked =
-                !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(steps[i]);
             const std::string full_label = default_order ? board.default_order_label() : action_label(gs, steps[i]);
             std::string label = full_label;
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
@@ -874,11 +974,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 ImGui::Spacing();
             }
             // D-058 (M47): "Use default order", or "Default order for the rest" after picks (it keeps them).
-            ImGui::BeginDisabled(commit_blocked);
             // A grouped stratagem's button shows its target alone; its summary is still looked up by the whole label.
             if (row.button(label, &full_label)) chosen = steps[i];
-            ImGui::EndDisabled();
-            if (commit_blocked) commit_blocked_tooltip(commit_problems);
             if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
             if (default_order && !key_casualties) key_casualties = steps[i];
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
@@ -903,37 +1000,14 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             }
             ImGui::PopID();
         }
-        // D-050: place the pile-in / consolidation automatically; D-056: the charge move too. The player
-        // reviews it, then commits.
-        const bool fight_move = auto_fight_move_available(gs);
-        if ((fight_move || auto_charge_move_available(gs)) && row.button("Auto move")) {
-            std::vector<core::GameAction> moves;
-            std::vector<std::string> problems;
-            if (fight_move) {
-                AutoFightMove plan = auto_fight_move(gs);
-                if (plan.ok()) moves = std::move(plan.moves);
-                problems = std::move(plan.problems);
-            } else {
-                AutoChargeMove plan = auto_charge_move(gs);
-                if (plan.ok()) moves = std::move(plan.moves);
-                problems = std::move(plan.problems);
-            }
-            if (!moves.empty()) {
-                end_actions = std::move(moves);
-            } else {
-                auto_move_message_ = "Auto move: no legal arrangement found (" +
-                                     (problems.empty() ? std::string("?") : problems.front()) + ")";
-            }
-        }
-        // D-039: undo the last drag (one model, or the whole unit for a unit drag) of this move.
-        if (undo_step_available_ && row.button("Undo last step")) undo_step_requested_ = true;
     }
     // The main action when nothing is left to do on the board.
     // D-185 (item 9): Enter or Space presses the last of them: Shoot or Fight while a custom plan is open, else the end.
     const bool key = primary_key(keys_);
-    const bool key_end = key && custom == nullptr && custom_fight == nullptr;
-    const bool end_keyed = custom == nullptr && custom_fight == nullptr;
-    if (end && (primary_button(end->label, end_keyed) || key_end)) end_actions = end->actions;
+    const bool editing = custom != nullptr || custom_fight != nullptr;
+    if (main_confirm && (primary_button(main_confirm->first, true) || key)) chosen = main_confirm->second;
+    const bool end_keyed = !editing && !main_confirm;
+    if (end && (primary_button(end->label, end_keyed) || (key && end_keyed))) end_actions = end->actions;
     if (custom != nullptr && (primary_button("Shoot", true) || key)) chosen = custom->expand();
     if (custom_fight != nullptr && (primary_button("Fight", custom == nullptr) || (key && custom == nullptr))) {
         chosen = custom_fight->expand();
