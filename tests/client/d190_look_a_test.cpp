@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstddef>
 #include <span>
 #include <vector>
@@ -451,4 +452,43 @@ TEST(D190_MissionRows, ScoredRowsShowWhatEachRowGaveFromTheLog) {
         }
     }
     EXPECT_GT(scored_rows, 0u);
+}
+
+// D-190 part 8 (Codex on PR 201): a side's open VP share the allowances, as score_block applies them: each source's
+// battle and battle-round caps across its cards, a card's cap across its blocks. With the caps cut to 2 VP a source,
+// no side shows more than 2 VP open from either source, and a row that can gain nothing is never "at risk".
+TEST(D190_MissionRows, OpenRowsShareTheSourceAllowanceAcrossCards) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t capped_frames = 0;
+    for (std::size_t f = 0; f < t.size(); f += 5) {
+        GameState gs = t.frame(f).state;
+        if (!gs.mission || gs.flow.battle_round < 1 || gs.result) continue;
+        // Room for 2 VP more from each source this battle round, for the side that has scored the most.
+        std::array<std::array<int, 2>, 2> used{};  // [side][primary, secondary] scored this round
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        for (const ScoringCard& c : gs.mission->cards) {
+            if (r < c.vp_by_round.size()) used[side_index(c.side)][c.kind == CardKind::Primary ? 0 : 1] += c.vp_by_round[r];
+        }
+        const int top = std::max({used[0][0], used[0][1], used[1][0], used[1][1]});
+        gs.mission->vp_caps.primary.round = top + 2;
+        gs.mission->vp_caps.secondary.round = top + 2;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        ASSERT_TRUE(view.has_value());
+        for (const SideMissionView& s : view->sides) {
+            const std::size_t si = side_index(s.side);
+            int open_primary = 0;
+            int open_secondary = 0;
+            for (const CardVpView& c : s.primaries) {
+                for (const MissionRowView& row : c.rows) open_primary += row.status == RowStatus::OnTrack ? row.vp : 0;
+            }
+            for (const CardVpView& c : s.secondaries) {
+                for (const MissionRowView& row : c.rows) open_secondary += row.status == RowStatus::OnTrack ? row.vp : 0;
+            }
+            EXPECT_LE(open_primary, top + 2 - used[si][0]) << "frame " << f;
+            EXPECT_LE(open_secondary, top + 2 - used[si][1]) << "frame " << f;
+            if (open_primary + open_secondary > 0) ++capped_frames;
+        }
+    }
+    EXPECT_GT(capped_frames, 0u);
 }
