@@ -165,5 +165,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 120
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Catacomb Command Barge",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Main weapon",
+            "default": "Gauss cannon",
+            "options": [
+              {
+                "name": "Gauss cannon",
+                "weapons": [
+                  "Gauss cannon"
+                ]
+              },
+              {
+                "name": "Tesla cannon",
+                "weapons": [
+                  "Tesla cannon"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Overlord's Weapon",
+            "default": "Staff of light",
+            "options": [
+              {
+                "name": "Staff of light",
+                "weapons": [
+                  "Staff of light"
+                ]
+              },
+              {
+                "name": "Overlord's blade",
+                "weapons": [
+                  "Overlord's blade"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

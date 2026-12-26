@@ -676,7 +676,16 @@ Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resis
 M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
 `data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
 as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the
-coordinator's ruling); saves and replays keep format 9. M188 wrote Reanimation Protocols and heals (D-214): 11 records
+coordinator's ruling); saves and replays keep format 9.
+M185 made the Necrons datasheets' data (D-211): the Triarch
+Stalker's footprint (the Seraptek Heavy Construct and the Convergence of Dominion stay data absences), the fetch tool's
+fourth list-building pass (run only where the third fails: Crusade-only upgrades skipped, points stepped by model
+count, `WargearSlot::identical` for models equipped identically, a nested group of models; 21 datasheets), two
+transport forms (`TransportCapacity::units`, a capacity of units; `also`, a second pool counted on its own through
+`TransportLoad`; a capacity's keyword may be a datasheet's name, app 02.01.01), the Transcendent C'tan's enhancement bar
+as a datasheet ability's muster part (`"no_enhancements"`, `unit_no_enhancements`), the corrections `model_name` and
+`add_enhancements` (Pantheon of Woe's four bindings from Wahapedia), TRIARCH on the Triarch Praetorians, and the six
+records of its rows. M188 wrote Reanimation Protocols and heals (D-214): 11 records
 in `data/rules/necrons/` (the army rule, REANIMATION CRYPTS, ENDLESS SERVITUDE, POTENTIALITY SYPHON, SYNERGISTIC
 EMPOWERMENT, Technomancer, Their Number is Legion, Nanoscarab Reanimation Beam, Matter Absorption, Recursive Reanimation,
 Nanoscarab Projector), each tested in play as `AR_<Rule>`, with the forms they needed: an activation (a triggered effect's

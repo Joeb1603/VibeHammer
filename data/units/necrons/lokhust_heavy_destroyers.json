@@ -142,5 +142,50 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 50
+      },
+      {
+        "min_models": 2,
+        "points": 100
+      },
+      {
+        "min_models": 3,
+        "points": 165
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Destroyer w/ enmitic exterminator",
+        "fixed": [
+          "Enmitic exterminator",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Destroyer w/ gauss destructor",
+        "fixed": [
+          "Gauss destructor",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }
