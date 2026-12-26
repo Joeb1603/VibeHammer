@@ -762,7 +762,8 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         std::optional<WeaponProfile> modified;
         if (records_in_play(state)) {
             const Unit& attacker = *find_unit_of_model(state, sel.attacker);
-            if (auto modified_a = record_weapon_attacks(state, attacker, require_model(state, sel.attacker), wp)) {
+            const AttackFacts facts{sel.target_within_half_range, sel.benefit_of_cover};  // M203 (D-233, AT3)
+            if (auto modified_a = record_weapon_attacks(state, attacker, require_model(state, sel.attacker), wp, &facts)) {
                 modified = wp;
                 modified->attacks = *modified_a;
             }

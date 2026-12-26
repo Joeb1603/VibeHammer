@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0002",
+    "name": "Screen Invuln",
+    "hash": "fnv1a64:d233000000000002"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "screen": {
+            "per_model": true,
+            "cover": false,
+            "invuln": 5,
+            "models": {
+              "keywords": [
+                "INFANTRY"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0027",
+    "name": "Death Mask",
+    "hash": "fnv1a64:d233000000000027"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1,
+            "instead_of": "battle_shock"
+          }
+        }
+      ]
+    }
+  ]
+}

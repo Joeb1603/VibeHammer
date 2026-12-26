@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0003",
+    "name": "Screen Self",
+    "hash": "fnv1a64:d233000000000003"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "screen": {
+            "self": true
+          }
+        }
+      ]
+    }
+  ]
+}

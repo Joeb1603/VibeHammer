@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0014",
+    "name": "Urban Warfare",
+    "hash": "fnv1a64:d233000000000014"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "type": "ranged",
+              "cover": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d233-test-0031",
+    "hash": "fnv1a64:d233000000000031"
+  },
+  "muster": {
+    "name": "War Dogs",
+    "select": [
+      {
+        "units": {
+          "keywords": [
+            "INFANTRY"
+          ]
+        },
+        "exactly": 2,
+        "keywords": [
+          "DOG"
+        ]
+      }
+    ]
+  }
+}

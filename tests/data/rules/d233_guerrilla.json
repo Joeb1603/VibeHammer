@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0032",
+    "name": "Guerrilla",
+    "hash": "fnv1a64:d233000000000032"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed",
+        "if": {
+          "on_battlefield": "itself"
+        }
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly"
+            },
+            "up_to": 3,
+            "other": true
+          }
+        }
+      ]
+    }
+  ]
+}

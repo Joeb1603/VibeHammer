@@ -100,6 +100,12 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relat
 std::optional<RecordUnitFilter> m203_filter(const Json& j, const std::string& where, bool relative, bool model);
 std::optional<RecordAttackFilter> m203_attack_filter(const Json& j, const std::string& where);
 std::optional<RecordBlock> m203_block(const std::string& kind, const Json& b, const std::string& at);
+// M203 (D-233): the blocks of its forms a stratagem's EFFECT can have (MERCILESS FUSILLADE's "it can only target", a
+// half_range block and a screen).
+[[nodiscard]] bool m203_stratagem_block(const RecordBlock& b) {
+    return std::holds_alternative<RecordOnlyTarget>(b) || std::holds_alternative<RecordHalfRange>(b) ||
+           std::holds_alternative<RecordScreen>(b);
+}
 std::optional<RecordStep> m203_step(const std::string& kind, const Json& b, const std::string& at);
 std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool stratagem);
 std::optional<RecordAura> m203_aura(const Json& j, const RuleRecord& r, const std::string& where);
@@ -867,11 +873,14 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         only_type.type = m.attacks.type;
         only_type.psychic = m.attacks.psychic;
         only_type.attacker = m.attacks.attacker;
+        only_type.damage_at_most = m.attacks.damage_at_most;  // M203 (D-233, AT3): "an attack with a Damage
+        only_type.damage_equal = m.attacks.damage_equal;      // characteristic of 1" (SaveAgainst::damage)
+        const bool damage = m.attacks.damage_at_most != 0 || m.attacks.damage_equal != 0;
         const bool attacker_keywords = !m.attacks.attacker || (!m.attacks.attacker->reads_state() &&
                                                                 m.attacks.attacker->types.empty() &&
                                                                 !m.attacks.attacker->bodyguard &&
                                                                 m.attacks.attacker->armed_with.empty());
-        if (save && ((!m.attacks.type && !m.attacks.psychic && !m.attacks.attacker) || m.attacks != only_type ||
+        if (save && ((!m.attacks.type && !m.attacks.psychic && !m.attacks.attacker && !damage) || m.attacks != only_type ||
                      !attacker_keywords)) {
             fail(where, "D-167: a save's \"attacks\" names only the type (ranged or melee; D-187: \"psychic\" and an "
                         "\"attacker\" of keywords)");
@@ -3932,7 +3941,8 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const R
                    !std::holds_alternative<RecordDeadlyDemise>(b) && !std::holds_alternative<RecordRetaliate>(b) &&
                    !std::holds_alternative<RecordGrant>(b) && !std::holds_alternative<RecordSurgeOptions>(b) &&
                    !std::holds_alternative<RecordDisembark>(b) && !std::holds_alternative<RecordRemoveAbility>(b) &&
-                   !std::holds_alternative<RecordRapidFireRange>(b) && !std::holds_alternative<RecordSetRoll>(b)) {
+                   !std::holds_alternative<RecordRapidFireRange>(b) && !std::holds_alternative<RecordSetRoll>(b) &&
+                   !m203_stratagem_block(b)) {
             // M175 (D-191, F4): a roll change's set (Sudden Onslaught: "can change its advance rolls to a 6").
             // M174b (D-189): disembark_within (Aggressive Disembarkation), remove (Forged in Fire), rapid_fire.
             // M168b (D-175): surge_options (Synaptic Goading).
@@ -5486,7 +5496,7 @@ std::optional<RecordBlock> m203_block(const std::string& kind, const Json& b, co
         rest.erase("instead_of");
         RecordModify m = modify_block(rest, at);
         if (m.value != ModifiedValue::ObjectiveControl || !m.attacks.weapons.empty() || m.attacks.type) {
-            fail(at, "D-233: \"instead_of\": \"battle_shock\" modifies the OC (\"value\": \"oc\")");
+            fail(at, "D-233: \"instead_of\": \"battle_shock\" modifies the OC (\"value\": \"OC\")");
         }
         m.instead_of_battle_shock = true;
         m.modifier.instead_of = CoreSource::BattleShocked;
@@ -5652,7 +5662,8 @@ std::optional<RecordStep> m203_step(const std::string& kind, const Json& b, cons
 std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool stratagem) {
     if (!w.is_object()) return std::nullopt;
     const bool itself = w.contains("if") && w.at("if") == Json{{"on_battlefield", "itself"}};
-    const bool any_move = w.contains("on") && w.at("on") == "ends_any_move" && (w.contains("moves") || w.contains("units"));
+    // A units filter alone is the old reading's (M174's reactions, Mortis Snares): taken here only with "moves" or "from".
+    const bool any_move = w.contains("on") && w.at("on") == "ends_any_move" && (w.contains("moves") || w.contains("from"));
     if (!itself && !any_move && !w.contains("from")) return std::nullopt;
     Json rest = w;
     if (itself) rest.erase("if");
@@ -6518,17 +6529,6 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     r.reads_stratagems = has_key(j, "stratagems_this_phase") || has_key(j, "not_stratagems_this_phase");
     r.reads_against_closest = has_key_value(j, "against", "closest");
     r.has_screen = has_key(j, "screen");
-    for (const RecordEffect& e : r.effects) {
-        for (const RecordBlock& b : e.blocks) {
-            const auto* g = std::get_if<RecordGrant>(&b);
-            if (g == nullptr || g->rule.empty()) continue;
-            // GR1: written when the game is built, so the effect holds always for its units (a static "while").
-            if (r.key.kind == RuleKind::Stratagem || e.trigger || e.when != RecordWhen::Always ||
-                e.while_on_battlefield || (e.while_unit && !static_filter(*e.while_unit)) || e.models) {
-                fail(where, "D-233: a rule is granted by a passive effect of its units (\"while\" of keywords alone)");
-            }
-        }
-    }
     r.doctrines = reads_doctrines(j);  // M173 (D-180)
     // M167 (D-173): a rule not in play: it acts only in an army of another faction (D-163 section 4), so its record has
     // no effects, only the army faction it needs. M171 (D-178): or Crucible content ("crucible": true), out in every
@@ -6577,6 +6577,18 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     }
     for (std::size_t i = 0; !muster_only && i < j.at("effects").size(); ++i) {
         r.effects.push_back(effect_of(j.at("effects")[i], r, where + " effect " + std::to_string(i + 1)));
+    }
+    // M203 (D-233, GR1): a rule granted is written when the game is built, so the effect holds always for its units (a
+    // static "while").
+    for (const RecordEffect& e : r.effects) {
+        for (const RecordBlock& b : e.blocks) {
+            const auto* g = std::get_if<RecordGrant>(&b);
+            if (g == nullptr || g->rule.empty()) continue;
+            if (r.key.kind == RuleKind::Stratagem || e.trigger || e.when != RecordWhen::Always ||
+                e.while_on_battlefield || (e.while_unit && !static_filter(*e.while_unit)) || e.models) {
+                fail(where, "D-233: a rule is granted by a passive effect of its units (\"while\" of keywords alone)");
+            }
+        }
     }
     // M178 (D-195, F4): a shared limit names an earlier effect with the same limit and the same unit or army count.
     for (std::size_t i = 0; i < r.effects.size(); ++i) {

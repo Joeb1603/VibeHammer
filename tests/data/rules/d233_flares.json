@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0028",
+    "name": "Flares",
+    "hash": "fnv1a64:d233000000000028"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

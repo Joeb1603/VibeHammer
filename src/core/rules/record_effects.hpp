@@ -193,8 +193,11 @@ struct AttackFacts {
                                          const WeaponProfile& profile);
 [[nodiscard]] std::optional<float> record_weapon_range_mm(const GameState& state, const Unit& unit, const Model& model,
                                                           const WeaponProfile& profile);
+// M203 (D-233, AT3): with `facts`, a modifier of the attacks within half range or at a target with the benefit of cover
+// holds as they say (without them, it doesn't).
 [[nodiscard]] std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit& unit, const Model& model,
-                                                            const WeaponProfile& profile);
+                                                            const WeaponProfile& profile,
+                                                            const AttackFacts* facts = nullptr);
 
 // The weapon abilities the records grant `profile` (one of `model`'s weapons) now, added to `out`.
 void add_record_weapon_abilities(const GameState& state, const Unit& unit, const Model& model,

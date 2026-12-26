@@ -1948,7 +1948,7 @@ std::optional<float> record_weapon_range_mm(const GameState& state, const Unit& 
 }
 
 std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit& unit, const Model& model,
-                                              const WeaponProfile& profile) {
+                                              const WeaponProfile& profile, const AttackFacts* facts) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return std::nullopt;
     std::vector<Modifier> mods;
@@ -1960,6 +1960,9 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
         if (m->attacks.fell_back && !unit.turn_flags.fell_back) return;  // M158 (D-164): "if this unit Fell Back"
         if (m->attacks.psychic && !psychic_weapon(profile)) return;      // M158 (D-164): the [PSYCHIC] weapons' A (22.03)
         if (!weapon_of(m->attacks, profile)) return;                      // M161 (D-167): a weapon by name
+        // M203 (D-233, AT3): "within half range", "the target has the benefit of cover": the selection's facts.
+        if (m->attacks.half_range && (facts == nullptr || !facts->half_range)) return;
+        if (m->attacks.cover && (facts == nullptr || facts->cover != *m->attacks.cover)) return;
         if (!m->per.empty()) {
             // M174 (D-187, CN3): N for each unit of the filter within its distance of the attacking model (Pious
             // Fervour: "+1 A for each enemy unit within 6\" of this model"), at most `per_max`.

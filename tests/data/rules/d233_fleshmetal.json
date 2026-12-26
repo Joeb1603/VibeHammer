@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0015",
+    "name": "Fleshmetal",
+    "hash": "fnv1a64:d233000000000015"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1,
+            "attacks": {
+              "damage": {
+                "at_most": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

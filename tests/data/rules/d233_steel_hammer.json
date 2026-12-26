@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d233-test-0030",
+    "hash": "fnv1a64:d233000000000030"
+  },
+  "muster": {
+    "name": "Steel Hammer",
+    "select": [
+      {
+        "units": {
+          "keywords": [
+            "VEHICLE"
+          ]
+        },
+        "up_to": "any",
+        "keywords": [
+          "HAMMER"
+        ]
+      }
+    ]
+  }
+}

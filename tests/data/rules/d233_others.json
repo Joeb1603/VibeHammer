@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0033",
+    "name": "Others",
+    "hash": "fnv1a64:d233000000000033"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "other": true
+            },
+            "as": "others"
+          }
+        }
+      ]
+    }
+  ]
+}
