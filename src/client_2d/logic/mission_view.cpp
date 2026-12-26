@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <map>
+#include <tuple>
 #include <utility>
 
 #include "card_text.hpp"
@@ -104,6 +106,8 @@ BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock&
     bool any_due = false;
     for (std::size_t k = 0; k < kRoundMoments.size(); ++k) {
         const RoundMoment& m = kRoundMoments[k];
+        // The engine scores the end of the last battle round only in the last battle round.
+        if (m.moment == core::ScoringMoment::EndOfLastRound && state.flow.battle_round != state.battle_rounds) continue;
         const core::Side turn_side = m.turn == 0 ? state.first_turn : core::opponent(state.first_turn);
         if (!core::block_due(state, b, side, m.moment, turn_side)) continue;
         any_due = true;
@@ -159,7 +163,53 @@ std::string brief_row(std::string text) {
     return lead + text;
 }
 
-std::vector<MissionRowView> card_rows_now(const core::GameState& state, const core::ScoringCard& c) {
+// The VP each row of each card gave this battle round, read from the session's log (core's MissionVpScored, one per row
+// scored, after the round's BattleRoundStarted); `known` is false when the log doesn't reach back to the round's start
+// (a game loaded mid-round), and the card's VP this round are then shown once instead.
+struct RowScores {
+    bool known = false;
+    std::map<std::tuple<std::size_t, std::size_t, std::size_t>, int> vp;  // (card, block, row) -> VP this round
+};
+RowScores row_scores_this_round(const std::vector<LogEntry>* log, int round) {
+    RowScores out;
+    if (log == nullptr) return out;
+    std::vector<const core::event::MissionVpScored*> seen;
+    for (auto it = log->rbegin(); it != log->rend() && !out.known; ++it) {
+        for (auto e = it->events.rbegin(); e != it->events.rend(); ++e) {
+            if (const auto* r = std::get_if<core::event::BattleRoundStarted>(&*e); r != nullptr && r->round == round) {
+                out.known = true;
+                break;
+            }
+            if (const auto* v = std::get_if<core::event::MissionVpScored>(&*e)) seen.push_back(v);
+        }
+    }
+    if (!out.known) return out;
+    for (const core::event::MissionVpScored* v : seen) out.vp[{v->card, v->block, v->row}] += v->vp;
+    return out;
+}
+
+// What `side` can still gain from cards of `kind` (the mission's source caps, as score_block applies them).
+int source_room(const core::GameState& state, core::Side side, core::CardKind kind) {
+    const core::Mission& m = *state.mission;
+    const core::VpCap& cap = kind == core::CardKind::Primary ? m.vp_caps.primary : m.vp_caps.secondary;
+    int battle = 0;
+    int in_round = 0;
+    const int round = state.flow.battle_round;
+    for (const core::ScoringCard& c : m.cards) {
+        if (c.side != side || c.kind != kind) continue;
+        for (std::size_t r = 0; r < c.vp_by_round.size(); ++r) {
+            battle += c.vp_by_round[r];
+            if (static_cast<int>(r) + 1 == round) in_round += c.vp_by_round[r];
+        }
+    }
+    int room = std::numeric_limits<int>::max();
+    if (cap.battle) room = std::min(room, std::max(0, *cap.battle - battle));
+    if (cap.round) room = std::min(room, std::max(0, *cap.round - in_round));
+    return room;
+}
+
+std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::size_t ci, const RowScores& scores) {
+    const core::ScoringCard& c = state.mission->cards[ci];
     std::vector<MissionRowView> out;
     const int round = state.flow.battle_round;
     if (!c.active || state.result || round < 1 || round > state.battle_rounds) return out;
@@ -175,7 +225,9 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, const co
         for (const int vp : c.vp_by_round) total += vp;
         card_room = std::max(0, *c.cap - total);
     }
-    for (const core::ScoringBlock& b : c.blocks) {
+    card_room = std::min(card_room, source_room(state, c.side, c.kind));
+    for (std::size_t bi = 0; bi < c.blocks.size(); ++bi) {
+        const core::ScoringBlock& b = c.blocks[bi];
         const int last = b.last_round == 0 ? state.battle_rounds : b.last_round;
         if (round < b.first_round || round > last) continue;
         if (b.trigger == core::ScoringTrigger::EndOfBattle && round != state.battle_rounds) continue;
@@ -191,8 +243,13 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, const co
             v.when = trigger_words(state, b);
             // evaluate_block's VP are before any cap: the block's "up to" and the card's cap, as score_block applies them.
             const int now = std::min(i < outcomes.size() ? outcomes[i].vp : 0, block_room);
-            if (passed) {
-                // Its moments have passed this round: what the card gave this round.
+            if (passed && scores.known) {
+                // Its moments have passed this round: what this row gave.
+                const auto found = scores.vp.find({ci, bi, i});
+                v.vp = found == scores.vp.end() ? 0 : found->second;
+                v.status = v.vp > 0 ? RowStatus::Scored : RowStatus::Later;
+            } else if (passed) {
+                // Its moments have passed and the log doesn't say which row gave what: the card's VP this round, once.
                 v.status = scored_this_round > 0 ? RowStatus::Scored : RowStatus::Later;
                 v.vp = scored_this_round > 0 && !scored_shown ? scored_this_round : 0;
                 if (v.vp > 0) scored_shown = true;
@@ -208,7 +265,8 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, const co
     return out;
 }
 
-CardVpView card_view(const core::GameState& state, std::size_t i, const core::SecondaryHand* hand) {
+CardVpView card_view(const core::GameState& state, std::size_t i, const core::SecondaryHand* hand,
+                     const RowScores& scores) {
     const core::ScoringCard& c = state.mission->cards[i];
     CardVpView v;
     v.card = i;
@@ -231,7 +289,7 @@ CardVpView card_view(const core::GameState& state, std::size_t i, const core::Se
         v.status = "set aside";  // WHEN DRAWN: shuffled back into the deck
     }
     v.lines = card_lines(c, state.battle_rounds);
-    v.rows = card_rows_now(state, c);
+    v.rows = card_rows_now(state, i, scores);
     return v;
 }
 
@@ -278,7 +336,7 @@ const core::MissionState* mission_state(const core::GameState& state) {
 
 }  // namespace
 
-std::optional<MissionPanelView> mission_panel_view(const core::GameState& state) {
+std::optional<MissionPanelView> mission_panel_view(const core::GameState& state, const std::vector<LogEntry>* log) {
     if (!state.mission || (state.mission->cards.empty() && !core::is_mission_pack(state))) return std::nullopt;
     const core::Mission& m = *state.mission;
     MissionPanelView v;
@@ -295,6 +353,7 @@ std::optional<MissionPanelView> mission_panel_view(const core::GameState& state)
     const bool both_chosen = with_secondaries &&
                              core::secondary_hand(state, Side::A)->mode != core::SecondaryMode::Undecided &&
                              core::secondary_hand(state, Side::B)->mode != core::SecondaryMode::Undecided;
+    const RowScores scores = row_scores_this_round(log, state.flow.battle_round);
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t si = core::side_index(side);
         SideMissionView& s = v.sides[si];
@@ -319,7 +378,9 @@ std::optional<MissionPanelView> mission_panel_view(const core::GameState& state)
         for (std::size_t i = 0; i < m.cards.size(); ++i) {
             const core::ScoringCard& c = m.cards[i];
             if (c.side != side) continue;
-            CardVpView cv = card_view(state, i, hand);
+            CardVpView cv = card_view(state, i, hand, scores);
+            const std::size_t r = static_cast<std::size_t>(std::max(0, state.flow.battle_round - 1));
+            if (state.flow.battle_round >= 1 && r < c.vp_by_round.size()) s.scored_this_round += c.vp_by_round[r];
             if (cv.primary) {
                 s.primary_vp += cv.total;
                 s.primaries.push_back(std::move(cv));

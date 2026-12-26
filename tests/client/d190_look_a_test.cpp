@@ -412,3 +412,43 @@ TEST(D190_MissionRows, EachRowsStatusFollowsWhatItWouldGiveNow) {
     EXPECT_TRUE(on_track);
     EXPECT_TRUE(at_risk);
 }
+
+// D-190 part 8 (Codex on PR 201): with the session's log, a scored row shows what it gave (core's MissionVpScored for
+// its card, block and row), so a card's rows add up to what the card scored this round; the tally counts every card.
+TEST(D190_MissionRows, ScoredRowsShowWhatEachRowGaveFromTheLog) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::vector<LogEntry> log;
+    std::size_t scored_rows = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        log.push_back(LogEntry{t.frame(f).label, t.frame(f).events});
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs, &log);
+        if (!view || gs.flow.battle_round < 1 || gs.result) continue;
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        for (const SideMissionView& s : view->sides) {
+            int round_vp = 0;
+            for (const ScoringCard& c : gs.mission->cards) {
+                if (c.side == s.side && r < c.vp_by_round.size()) round_vp += c.vp_by_round[r];
+            }
+            EXPECT_EQ(s.scored_this_round, round_vp) << "frame " << f;
+            for (const std::vector<CardVpView>* cards : {&s.primaries, &s.secondaries}) {
+                for (const CardVpView& c : *cards) {
+                    int rows_vp = 0;
+                    bool any_passed = false;
+                    for (const MissionRowView& row : c.rows) {
+                        if (row.status != RowStatus::Scored) continue;
+                        ++scored_rows;
+                        any_passed = true;
+                        EXPECT_GT(row.vp, 0) << row.text;
+                        rows_vp += row.vp;
+                    }
+                    if (any_passed && r < c.vp_by_round.size()) {
+                        EXPECT_LE(rows_vp, c.vp_by_round[r]) << c.name << " frame " << f;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(scored_rows, 0u);
+}
