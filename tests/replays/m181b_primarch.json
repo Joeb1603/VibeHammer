@@ -252,48 +252,6 @@
               ]
             },
             {
-              "hash": "fnv1a64:cb76d579c78cf48b",
-              "key": {
-                "id": "15d3-ebc7-d28b-daf4",
-                "kind": "datasheet_ability",
-                "name": "Mist-wreathed Shadow Realms"
-              },
-              "name": "Mist-wreathed Shadow Realms",
-              "reason": "D-153: by its record and a hand-written rule",
-              "status": "hand_written",
-              "units": [
-                "Lion El'Jonson"
-              ]
-            },
-            {
-              "hash": "fnv1a64:388e3beb8a56cd70",
-              "key": {
-                "id": "15d3-ebc7-d28b-daf4",
-                "kind": "datasheet_ability",
-                "name": "Martial Exemplar [Aura]"
-              },
-              "name": "Martial Exemplar [Aura]",
-              "reason": "D-153: by its record and a hand-written rule",
-              "status": "hand_written",
-              "units": [
-                "Lion El'Jonson"
-              ]
-            },
-            {
-              "hash": "fnv1a64:f3a30e6356bfca6b",
-              "key": {
-                "id": "15d3-ebc7-d28b-daf4",
-                "kind": "datasheet_ability",
-                "name": "No Hiding From the Watchers"
-              },
-              "name": "No Hiding From the Watchers",
-              "reason": "D-153: by its record and a hand-written rule",
-              "status": "hand_written",
-              "units": [
-                "Lion El'Jonson"
-              ]
-            },
-            {
               "hash": "fnv1a64:5e18313b7ab65a35",
               "key": {
                 "id": "15d3-ebc7-d28b-daf4",
@@ -827,37 +785,13 @@
           },
           {
             "models": [
-              1
-            ],
-            "record": 13,
-            "side": "A",
-            "unit": 1
-          },
-          {
-            "models": [
-              1
-            ],
-            "record": 14,
-            "side": "A",
-            "unit": 1
-          },
-          {
-            "models": [
-              1
-            ],
-            "record": 15,
-            "side": "A",
-            "unit": 1
-          },
-          {
-            "models": [
               2,
               3,
               4,
               5,
               6
             ],
-            "record": 16,
+            "record": 13,
             "side": "A",
             "unit": 2
           },
@@ -869,7 +803,7 @@
               5,
               6
             ],
-            "record": 17,
+            "record": 14,
             "side": "A",
             "unit": 2
           },
@@ -886,9 +820,21 @@
               15,
               16
             ],
-            "record": 18,
+            "record": 15,
             "side": "B",
             "unit": 3
+          },
+          {
+            "record": 18,
+            "side": "B"
+          },
+          {
+            "record": 19,
+            "side": "B"
+          },
+          {
+            "record": 20,
+            "side": "B"
           },
           {
             "record": 21,
@@ -907,18 +853,6 @@
             "side": "B"
           },
           {
-            "record": 25,
-            "side": "B"
-          },
-          {
-            "record": 26,
-            "side": "B"
-          },
-          {
-            "record": 27,
-            "side": "B"
-          },
-          {
             "models": [
               7,
               8,
@@ -931,7 +865,7 @@
               15,
               16
             ],
-            "record": 28,
+            "record": 25,
             "side": "B",
             "unit": 3
           }
@@ -1493,63 +1427,6 @@
               "hash": "fnv1a64:366e35308853e887",
               "kind": "datasheet_ability",
               "name": "Primarch of the First Legion"
-            }
-          },
-          {
-            "effects": [
-              {
-                "do": [
-                  {
-                    "hand_written": "section_listed"
-                  }
-                ],
-                "who": "unit"
-              }
-            ],
-            "kind": "vibehammer-army-rule",
-            "source": {
-              "datasheet": "15d3-ebc7-d28b-daf4",
-              "hash": "fnv1a64:cb76d579c78cf48b",
-              "kind": "datasheet_ability",
-              "name": "Mist-wreathed Shadow Realms"
-            }
-          },
-          {
-            "effects": [
-              {
-                "do": [
-                  {
-                    "hand_written": "section_listed"
-                  }
-                ],
-                "who": "unit"
-              }
-            ],
-            "kind": "vibehammer-army-rule",
-            "source": {
-              "datasheet": "15d3-ebc7-d28b-daf4",
-              "hash": "fnv1a64:388e3beb8a56cd70",
-              "kind": "datasheet_ability",
-              "name": "Martial Exemplar [Aura]"
-            }
-          },
-          {
-            "effects": [
-              {
-                "do": [
-                  {
-                    "hand_written": "section_listed"
-                  }
-                ],
-                "who": "unit"
-              }
-            ],
-            "kind": "vibehammer-army-rule",
-            "source": {
-              "datasheet": "15d3-ebc7-d28b-daf4",
-              "hash": "fnv1a64:f3a30e6356bfca6b",
-              "kind": "datasheet_ability",
-              "name": "No Hiding From the Watchers"
             }
           },
           {
@@ -2555,18 +2432,6 @@
               "text": "At the start of your Command phase, select two Primarch of the First Legion abilities. Until the start of your next Command phase, this model has those abilities."
             },
             {
-              "name": "Mist-wreathed Shadow Realms",
-              "text": "In your Command phase, if this unit is unengaged, you can use this ability. If you do: \n- Place this unit in strategic reserves. \n- This unit can make an ingress move in your next Movement phase (including in your first turn)."
-            },
-            {
-              "name": "Martial Exemplar [Aura]",
-              "text": "While a friendly ^^**Dark Angels**^^ unit is within 6\" of this unit, that unit's melee attacks can:\n\n\n- Re-roll hit rolls of 1.\n- Re-roll wound rolls of 1."
-            },
-            {
-              "name": "No Hiding From the Watchers",
-              "text": "While a friendly ^^**Dark Angels**^^ unit is within 6\" of this unit, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds."
-            },
-            {
               "name": "The Emperor's Shield",
               "text": "Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls."
             },
@@ -2637,21 +2502,21 @@
                 {
                   "ability": "Lone Operative",
                   "effect": 0,
-                  "record": 13,
+                  "record": 10,
                   "sources": [
                     1
                   ]
                 },
                 {
                   "ability": "Feel No Pain 4+ against psychic attacks",
-                  "record": 15,
+                  "record": 12,
                   "sources": [
                     1
                   ]
                 },
                 {
                   "ability": "Feel No Pain 4+ against mortal wounds",
-                  "record": 15,
+                  "record": 12,
                   "sources": [
                     1
                   ]

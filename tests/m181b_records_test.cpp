@@ -1281,9 +1281,12 @@ namespace {
 std::filesystem::path m181b_path() { return repo_root() / "tests/replays/m181b_primarch.json"; }
 
 // Lion El'Jonson and an Intercessor Squad against ten Termagants (Inner Circle Task Force), side A first, seed 1812.
+// The Lion's datasheet as M181b played it: a frozen copy (D-145's mechanism, as D-179's V1 Intercessor Squad), since
+// M201 (D-231) reads his Primarch of the First Legion options as abilities of their own (PF1).
 GameState m181b_initial() {
-    GameState gs = battle(kDA, "Inner Circle Task Force",
-                          {unit_of("Lion El'Jonson", kDA, 30), unit_of("Intercessor Squad", kDA, 36)});
+    Json lion = unit_of("Lion El'Jonson", kDA, 30);
+    lion["unit_file"] = "data/frozen/0f9035541630/units/imperium_dark_angels/lion_eljonson.json";
+    GameState gs = battle(kDA, "Inner Circle Task Force", {lion, unit_of("Intercessor Squad", kDA, 36)});
     gs.first_turn = Side::A;
     gs.dice.seed = 1812;
     return gs;
