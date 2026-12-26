@@ -555,10 +555,15 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 }
                 return std::string("Draw a secondary mission");
             } else if constexpr (std::is_same_v<T, a::ChooseAttacker>) {
-                // M126 (D-128): "Side A is the Attacker (Side B the Defender)".
-                const char* att = x.attacker == core::Side::A ? "Side A" : "Side B";
-                const char* def = x.attacker == core::Side::A ? "Side B" : "Side A";
-                return std::string(att) + " is the Attacker (" + def + " the Defender)";
+                // M126 (D-128), D-281: "Attacker: Space Marines (Side A); Defender: Tyranids (Side B)", the armies by
+                // name ("Side A is the Attacker" before).
+                const core::Side def = x.attacker == core::Side::A ? core::Side::B : core::Side::A;
+                const auto army = [&](core::Side s) {
+                    const char* side = s == core::Side::A ? "Side A" : "Side B";
+                    const std::string& name = state.side(s).name;
+                    return name.empty() ? std::string(side) : name + " (" + side + ")";
+                };
+                return "Attacker: " + army(x.attacker) + "; Defender: " + army(def);
             } else if constexpr (std::is_same_v<T, a::SelectCardItems>) {
                 // M122 (D-124): "Punishment: select Termagants (3), Hive Tyrant (7)", or "Consecrate: select nothing
                 // (Legionaries (1))".
