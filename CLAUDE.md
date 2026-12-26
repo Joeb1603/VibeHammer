@@ -661,7 +661,16 @@ built once. M225 wrote the Chaos Knights' records that need no new form (D-255):
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M203 (batch 4.5,
+D-233) added conditions, attacks and stratagems to the record format: cover and an InSv from named models (a screen),
+a unit that was charged, disembarked from this TRANSPORT, with a model of W N+, wholly within N" of an edge or of
+units, by its WARLORD's keywords or the stratagems that targeted it this phase; ends_any_move by move type measured
+from the whole unit; attacks within half range (always, by a block), with or without cover, of a fixed D, or of a
+model whose closest eligible target is the unit; close quarters for every ranged weapon or by ability; a combined
+TARGET (`"also"`), an effect's steps once for all its targets, only one target, stratagems on a Battle-shocked unit,
+a rule's shooting at the selected unit or any target with some models and weapons; OC modified instead of 0; a rule
+granted by another; a muster selection of any number or exactly N; no shipped record uses them (tests on
+`tests/data/rules/d233_*.json`), so every game plays as before; saves and replays keep format 9. The finished
 milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1424,6 +1433,19 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
   decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
+- M203's forms (D-233): the parsers `m203_*` at the end of `core/state/rule_record.cpp` (each takes its keys off a
+  copy and hands the rest on: the older key lists stay as they were), `RecordScreen` (`record_screen_cover` /
+  `record_screen_invuln` in `core/rules/stratagem_targets.hpp`, read in `make_weapon_selections` and the InSv's
+  state form), `RecordHalfRange`, `RecordOnlyTarget` (`record_only_targets`, `only_target_problem`),
+  `RecordShockedTarget`, `RecordCloseQuarters`' `every_ranged` / `abilities` / `penalty_kept`, `RecordGrant::rule`
+  (`granted_rule_index`, `grant_rules` in `core/data/record_attachments.cpp`), `RecordTarget::also`,
+  `RecordEffect::steps_once` (`share_once`), `RecordShootStep`'s `at` / `models` / `weapons` (`rule_shooting_allows`,
+  `RuleShooting::any_target`), the filter parts `wholly_within_in`, `disembarked_from`, `warlord`,
+  `stratagems_this_phase` and `models`' `wounds_at_least`, the attack's `half_range`, `cover`, `damage` and
+  `against: closest` (`AttackFacts`, passed to `record_weapon_attacks` and the roll rules), and the state
+  `UnitTurnFlags::was_charged` / `disembarked_from`, `UnitPhaseFlags::stratagems` (each recorded only while a record
+  reads it: `RuleRecord::reads_*`, JSON omitted when unset). A new condition, attack fact or TARGET part is one of
+  these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

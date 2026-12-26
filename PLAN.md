@@ -1610,7 +1610,9 @@ the coverage report rather than merging it.
    and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
    Crucible's newly keyed rows.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
-4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
+4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1. ✅ Done: D-233;
+   the forms on test-only records (`tests/data/rules/d233_*.json`, `D233_*`), with the Necrons' and the Knights'
+   variants that cost little (D-233 section 9 names those left to their milestones); no shipped record uses them.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
