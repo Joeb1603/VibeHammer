@@ -52,8 +52,12 @@ std::string rule_reason_words(const std::string& reason) {
 PregameNotice pregame_notice(const core::GameState& state) {
     PregameNotice n;
     if (!state.army_rules) {
-        n.summary = "Army rules are off: only the core rules are played. Each side's army rules, detachment rules, "
-                    "enhancements, datasheet and wargear abilities and stratagems are not applied.";
+        // M182a (D-201, M183's check): the core abilities on datasheets (Feel No Pain, Deep Strike, ...) and the core
+        // stratagems are core rules, so they are still played.
+        n.summary = "Army rules are off: only the core rules are played, with the core abilities on the datasheets "
+                    "(Feel No Pain, Deep Strike, Scouts, ...) and the core stratagems. Each side's army rules, "
+                    "detachment rules, enhancements, the datasheets' own abilities and wargear abilities, and the "
+                    "factions' stratagems are not applied.";
         return n;
     }
     n.army_rules = true;
