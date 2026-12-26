@@ -197,4 +197,34 @@ std::optional<Ruler> ruler(const core::GameState& state, core::ModelId model, st
     return r;
 }
 
+namespace {
+// "6\"", "9.5\"": a distance to a tenth of an inch, without a trailing ".0".
+std::string short_inches(float mm) {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.1f", static_cast<double>(mm / core::MM_PER_INCH));
+    std::string s = buf;
+    if (s.size() > 2 && s.compare(s.size() - 2, 2, ".0") == 0) s.resize(s.size() - 2);
+    return s + "\"";
+}
+}  // namespace
+
+std::string move_limit_text(const core::GameState& state) {
+    if (!state.flow.move) return {};
+    std::optional<float> low;
+    std::optional<float> high;
+    const core::Unit* unit = state.find_unit(state.flow.move->unit);
+    if (unit == nullptr) return {};
+    for (const core::Model& m : unit->models) {
+        const std::optional<float> max = core::max_move_distance_mm(state, m.id);
+        if (!max) continue;
+        low = low ? std::min(*low, *max) : *max;
+        high = high ? std::max(*high, *max) : *max;
+    }
+    if (!low || !high) return {};
+    if (core::more_than(*high, *low)) {
+        return "The models can move up to " + short_inches(*low) + " to " + short_inches(*high) + ".";
+    }
+    return "Each model can move up to " + short_inches(*high) + ".";
+}
+
 }  // namespace wh40k::client

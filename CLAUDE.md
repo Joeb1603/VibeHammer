@@ -662,7 +662,9 @@ four Acastus Knights load on a sourced hull footprint (awaiting the user's spot-
 bring into the finished catalogues; Sir Hekhtur has a datasheet of his own (the correction kind `add_datasheet`: a
 unit's model made a top-level datasheet, written though no catalogue offers it); and corrections for the Chaos
 Magaera's faction keyword, two bearers, Hunting Warpack's WAR DOGS tag, the Tech-Priests' Feel No Pain and the Knight
-Defender's Bondsman name. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
+Defender's Bondsman name. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
+`data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
+`AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
 Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
 milestones are in `docs/plan_archive.md`.

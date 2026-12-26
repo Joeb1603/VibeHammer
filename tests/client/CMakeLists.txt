@@ -67,6 +67,7 @@ add_executable(wh40k_client_tests
     d161_test.cpp
     d181_roll_box_test.cpp
     d181_board_test.cpp
+    d282_test.cpp
     d181_summaries_test.cpp
     d183_test.cpp
     d184_test.cpp
