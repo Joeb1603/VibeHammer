@@ -57,7 +57,8 @@ struct BotScenario {
 };
 
 // A scenario file, its position read from `repo_root`. Throws DataError for anything unknown or out of place: a key, a
-// unit, an objective or a card that isn't in the position, a unit moved onto another or off the battlefield.
+// unit, an objective or a card that isn't in the position, a position of the other side's turn, a unit moved onto another,
+// onto a wall or an obstacle, or off the battlefield.
 [[nodiscard]] BotScenario load_bot_scenario(const std::filesystem::path& file, const std::filesystem::path& repo_root);
 // Every *.json of the directory, by file name.
 [[nodiscard]] std::vector<BotScenario> load_bot_scenarios(const std::filesystem::path& dir,
@@ -150,6 +151,7 @@ struct TuneStep {
 struct TuneResult {
     std::string weights;  // the weights text with the values taken appended
     std::vector<TuneStep> steps;
+    int problems = 0;  // of every run played: never expected, and a value with any is not taken
 };
 [[nodiscard]] TuneResult tune(const std::vector<BotScenario>& scenarios, const std::string& weights,
                               const std::vector<TuneKey>& keys, int seeds, int jobs);

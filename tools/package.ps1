@@ -49,9 +49,10 @@ Copy-Item "$root\tests\replays\*.json" "$stage\tests\replays"
 # The test-only scenarios, missions, layouts, lists and stand-in datasheets some replays start from (our own fixtures,
 # no GW text), so every example replay loads in the replay viewer.
 Copy-Item -Recurse "$root\tests\data" "$stage\tests"
-# D-183: every file of every data folder must be in the package (data\bsdata is the fetch tool's alone): without
+# D-183: every file of every data folder must be in the package (data\bsdata is the fetch tool's alone, data\bot_scenarios
+# the bot's test scenarios', which the game never reads, D-294): without
 # data\rules a game starts but plays almost no army rules.
-$missing = @(Get-ChildItem "$root\data" -Directory | Where-Object Name -ne 'bsdata' | ForEach-Object {
+$missing = @(Get-ChildItem "$root\data" -Directory | Where-Object Name -notin 'bsdata', 'bot_scenarios' | ForEach-Object {
     Get-ChildItem $_.FullName -Recurse -File -Filter *.json } | ForEach-Object {
     $rel = $_.FullName.Substring($root.Length)
     if (-not (Test-Path -LiteralPath "$stage$rel")) { $rel } })

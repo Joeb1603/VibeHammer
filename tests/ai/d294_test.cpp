@@ -16,6 +16,7 @@
 #include "core/data/text_file.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/secondaries.hpp"
+#include "core/state/mission_queries.hpp"
 #include "core/state/objectives.hpp"
 #include "scenario_suite.hpp"
 #include "test_helpers.hpp"
@@ -91,6 +92,12 @@ TEST(D294_Scenarios, AFileWithSomethingUnknownIsRefused) {
                             j["opponent"] = {{"style", "stay"}, {"orders", {{{"unit", 1}, {"style", "hold"}}}}};
                         }),
                  DataError);
+    // Onto the South centre's wall (D-087), an order to charge its own side, and the other side's turn.
+    EXPECT_THROW(edited("secondary_action", [](Json& j) { j["move"] = {{{"unit", 2}, {"to_in", {18.5, 27}}}}; }), DataError);
+    EXPECT_THROW(edited("home_under_charge", [](Json& j) { j["opponent"]["orders"][0]["target"] = 8; }), DataError);
+    EXPECT_THROW(edited("game_against_charger", [](Json& j) { j["bot"] = "B"; }), DataError);
+    // Unit 8 was destroyed earlier in that game: still in the state, but not on the battlefield.
+    EXPECT_THROW(edited("last_turn_charge", [](Json& j) { j["checks"] = {{{"destroys", 8}}}; }), DataError);
 }
 
 // 14.02: the edits leave the objectives with who stands on them, and the hand holds the cards named and no others.
@@ -105,6 +112,16 @@ TEST(D294_Scenarios, TheEditsChangeTheBoardAndTheHand) {
     };
     EXPECT_EQ(controller("South centre"), Side::A);
     EXPECT_EQ(controller("North centre"), std::nullopt);
+    // D-121: the start of the turn, as cards read it, is the edited board's too.
+    const TurnStart& start = s.start.mission->state->history.start;
+    const auto& areas = s.start.mission->objectives;
+    ASSERT_EQ(start.control.size(), areas.size());
+    for (std::size_t i = 0; i < areas.size(); ++i) EXPECT_EQ(start.control[i], areas[i].controller) << areas[i].name;
+    const UnitTurnStart* moved = turn_start_of(s.start, UnitId{2});
+    ASSERT_NE(moved, nullptr);
+    ASSERT_EQ(moved->objectives.size(), 1U);
+    EXPECT_EQ(areas[moved->objectives.front()].name, "South centre");
+    EXPECT_EQ(turn_start_of(s.start, UnitId{7}), nullptr);
     std::vector<std::string> hand;
     for (const std::size_t ci : active_secondaries(s.start, Side::A)) hand.push_back(s.start.mission->cards[ci].name);
     std::sort(hand.begin(), hand.end());

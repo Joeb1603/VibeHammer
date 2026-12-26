@@ -7,7 +7,7 @@
   "position": "data/bot_scenarios/positions/meh_r4A.json",
   "bot": "A",
   "remove": [5, 13, 10],
-  "move": [{"unit": 1, "to_in": [29, 8]}],
+  "move": [{"unit": 1, "to_in": [31.4, 5.3]}],
   "opponent": {"style": "stay"},
   "turns": 0,
   "checks": [{"controls": "Defender home"}]

@@ -24,8 +24,10 @@
 #include "core/geometry/units.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/serialization/json.hpp"
+#include "core/state/mission_queries.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/terrain.hpp"
 #include "session.hpp"
 #include "weights.hpp"
 
@@ -57,7 +59,8 @@ void only_keys(const json& j, const std::string& where, std::initializer_list<st
 
 core::UnitId unit_from(const json& j, const GameState& state, const std::string& where) {
     const core::UnitId id{j.get<std::uint32_t>()};
-    if (state.find_unit(id) == nullptr) {
+    const core::Unit* unit = state.find_unit(id);
+    if (unit == nullptr || unit->models.empty()) {  // a destroyed unit stays in the state without models
         throw DataError(where + ": no unit " + std::to_string(id.v) + " on the battlefield");
     }
     return id;
@@ -90,7 +93,10 @@ Script script_from(const json& j, const GameState& state, Side side, const std::
         if (state.find_unit(order.unit)->side != side) throw DataError(where + ": an order for the bot's own unit");
         order.plan = plan_from(o.at("style"), where);
         if (o.contains("objective")) order.objective = objective_from(o.at("objective"), state, where);
-        if (o.contains("target")) order.target = unit_from(o.at("target"), state, where);
+        if (o.contains("target")) {
+            order.target = unit_from(o.at("target"), state, where);
+            if (state.find_unit(*order.target)->side == side) throw DataError(where + ": a target of the opponent's own side");
+        }
         s.orders.push_back(order);
     }
     return s;
@@ -129,6 +135,27 @@ void check_places(const GameState& state, core::UnitId id, const std::string& wh
             }
         }
     }
+}
+
+// After "remove" or "move": what the engine recorded of the board before the player's Move Units step, as the edited board
+// would have it. 14.02: control as at the end of the phase before; D-121: the turn history's start of the turn, which
+// cards read ("started the turn within range of an objective").
+void restate_board(GameState& state) {
+    for (core::ObjectiveArea& area : state.mission->objectives) {
+        const core::ControlOutcome c =
+            core::determine_control(area, core::level_of_control(state, area), /*end_of_phase=*/true);
+        area.controller = c.controller;
+        area.secured_by = c.secured_by;
+    }
+    if (!state.mission->state) return;
+    core::TurnStart start;
+    for (const core::ObjectiveArea& area : state.mission->objectives) start.control.push_back(area.controller);
+    for (const core::Unit& u : state.units) {
+        if (u.models.empty()) continue;
+        core::UnitTurnStart at{u.id, core::objectives_in_range(state, u), core::terrain_areas_within(state, u)};
+        if (!at.objectives.empty() || !at.terrain_areas.empty()) start.units.push_back(std::move(at));
+    }
+    state.mission->state->history.start = std::move(start);
 }
 
 // "hand": the bot's active Tactical cards, instead of those of the position.
@@ -265,6 +292,9 @@ BotScenario load_bot_scenario(const std::filesystem::path& file, const std::file
         s.turns = j.at("turns").get<int>();
         if (s.turns < 0) throw DataError(where + ": turns is 0 or more");
         s.start = read_position(repo_root / j.at("position").get<std::string>());
+        if (s.start.pending->side != s.bot || !std::holds_alternative<core::decision::MoveUnits>(s.start.pending->kind)) {
+            throw DataError(where + ": the position isn't at the Move Units step of the bot's side");
+        }
         for (const json& u : j.value("remove", json::array())) {
             const core::UnitId id = unit_from(u, s.start, where);
             std::erase_if(s.start.units, [&](const core::Unit& x) { return x.id == id; });
@@ -276,15 +306,8 @@ BotScenario load_bot_scenario(const std::filesystem::path& file, const std::file
             move_unit(s.start, moved.back(), m.at("to_in").at(0).get<float>(), m.at("to_in").at(1).get<float>());
         }
         for (const core::UnitId id : moved) check_places(s.start, id, where);
-        if (!moved.empty() || j.contains("remove")) {
-            // 14.02: control as the edited position would have it at the end of the phase before.
-            for (core::ObjectiveArea& area : s.start.mission->objectives) {
-                const core::ControlOutcome c =
-                    core::determine_control(area, core::level_of_control(s.start, area), /*end_of_phase=*/true);
-                area.controller = c.controller;
-                area.secured_by = c.secured_by;
-            }
-        }
+        if (!moved.empty()) core::check_terrain_data(s.start, where);  // D-087: no model on a Light or Dense feature
+        if (!moved.empty() || j.contains("remove")) restate_board(s.start);
         if (j.contains("hand")) set_hand(s.start, s.bot, j.at("hand").get<std::vector<std::string>>(), where);
         s.opponent = script_from(j.at("opponent"), s.start, core::opponent(s.bot), where + " opponent");
         for (const json& c : j.value("checks", json::array())) s.checks.push_back(check_from(c, s, where + " checks"));
@@ -418,7 +441,8 @@ ScenarioRun play_scenario(const BotScenario& scenario, const ScenarioPlayer& pla
             }
             met(ScenarioCheck::Kind::Scores, [&](const ScenarioCheck& c) { return c.name == v->card_name; });
         } else if (const auto* c = std::get_if<core::event::ChargeResolved>(&e)) {
-            const core::Unit* u = scenario.start.find_unit(c->unit);
+            const core::Unit* u = session.state().find_unit(c->unit);  // one that arrived during the run too
+            if (u == nullptr) u = scenario.start.find_unit(c->unit);
             if (!c->charge_move_made || u == nullptr || u->side != us) return;
             ++run.charges;
             met(ScenarioCheck::Kind::Charges,
@@ -665,13 +689,16 @@ TuneResult tune(const std::vector<BotScenario>& scenarios, const std::string& we
     TuneResult out;
     out.weights = weights;
     SuiteRuns best = play_suite(scenarios, player(weights), seeds, jobs);
+    out.problems = score_of(best).problems;
     for (const TuneKey& key : keys) {
         const std::string base = out.weights;  // each value of a key is tried on the same base
         for (const std::string& value : key.values) {
             const std::string text = base + (base.empty() ? "" : ",") + key.key + "=" + value;
             SuiteRuns runs = play_suite(scenarios, player(text), seeds, jobs);
             TuneStep step{key.key, value, compare_suites(best, runs), false};
-            step.taken = worth_taking(step.change);
+            const int problems = score_of(runs).problems;
+            out.problems += problems;
+            step.taken = problems == 0 && worth_taking(step.change);  // a run cut short says nothing about its VP
             if (step.taken) {
                 out.weights = text;
                 best = std::move(runs);

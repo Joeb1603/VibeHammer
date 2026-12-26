@@ -44,7 +44,7 @@ same question of another position. The suite can't tell whether the bot is fun t
 | `position` | a file of `data/bot_scenarios/positions/`: a game at the start of the bot's Move Units step |
 | `bot` | the bot's side, `"A"` or `"B"` |
 | `remove` | units taken off the battlefield |
-| `move` | `{"unit": 2, "to_in": [18.5, 27]}`: the unit's centre there, its formation kept |
+| `move` | `{"unit": 2, "to_in": [19.6, 27.8]}`: the unit's centre there, its formation kept; refused on another unit, a wall or an obstacle |
 | `hand` | the bot's active secondary cards, instead of the position's (not one that selects something when drawn) |
 | `opponent` | `"style"`: `stay`, `hold` or `charge` (`src/ai/scripted_player.hpp`); `"actions": true`: it does the mission's actions; `"orders"`: a unit's own style, with an `objective` to hold or a `target` to charge |
 | `turns` | the bot's turns played, this one counted; 0: to the end of the battle |

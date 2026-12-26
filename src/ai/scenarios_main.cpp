@@ -223,18 +223,26 @@ int run(const std::map<std::string, std::string>& flags) {
         for (const TuneStep& s : r.steps) {
             print_change((s.key + "=" + s.value + (s.taken ? " (taken)" : "")).c_str(), s.change);
         }
+        if (r.problems > 0) std::printf("PROBLEMS: %d runs stopped early; run without --tune to see them\n", r.problems);
         if (r.weights == from) {
             std::printf("Nothing tried is clearly better than the settings it started from.\n");
-            return 0;
+            return r.problems > 0 ? 1 : 0;
         }
         std::printf("\nSuggested: --weights %s\n", r.weights.c_str());
+        int held_out_problems = 0;
         if (!held_out.empty()) {
-            print_change("On the held-out scenarios", compare_suites(play_suite(held_out, bot_of(from), seeds, jobs),
-                                                                     play_suite(held_out, bot_of(r.weights), seeds, jobs)));
+            const SuiteRuns before = play_suite(held_out, bot_of(from), seeds, jobs);
+            const SuiteRuns after = play_suite(held_out, bot_of(r.weights), seeds, jobs);
+            print_change("On the held-out scenarios", compare_suites(before, after));
+            held_out_problems = problems_in(before) + problems_in(after);
+            if (held_out_problems > 0) std::printf("PROBLEMS: %d held-out runs stopped early\n", held_out_problems);
         }
-        return 0;
+        return r.problems + held_out_problems > 0 ? 1 : 0;
     }
 
+    // Read before anything is played or saved: --save may name the same file.
+    std::optional<SuiteRuns> earlier;
+    if (given("compare")) earlier = suite_from_json(core::read_json_file(flag("compare", "")), scenarios, seeds);
     const SuiteRuns bot = play_suite(scenarios, bot_of(weights), seeds, jobs);
     SuiteRuns hold;
     SuiteRuns charge;
@@ -248,9 +256,7 @@ int run(const std::map<std::string, std::string>& flags) {
     print_report(scenarios, bot, hold, charge);
     int problems = problems_in(bot) + problems_in(hold) + problems_in(charge);
     if (given("save")) core::write_text_file(flag("save", ""), suite_json(scenarios, bot).dump(1) + "\n");
-    if (given("compare")) {
-        print_comparison(scenarios, suite_from_json(core::read_json_file(flag("compare", "")), scenarios, seeds), bot);
-    }
+    if (earlier) print_comparison(scenarios, *earlier, bot);
     if (given("against")) {
         const SuiteRuns other = play_suite(scenarios, bot_of(flag("against", "")), seeds, jobs);
         problems += problems_in(other);

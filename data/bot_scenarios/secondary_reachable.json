@@ -7,7 +7,7 @@
   "position": "data/bot_scenarios/positions/meh_r3A.json",
   "bot": "A",
   "remove": [7, 10, 11],
-  "move": [{"unit": 2, "to_in": [17, 24]}],
+  "move": [{"unit": 2, "to_in": [15.7, 23.9]}],
   "hand": ["Centre Ground", "Assassination"],
   "opponent": {"style": "hold"},
   "turns": 1,
