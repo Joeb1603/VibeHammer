@@ -35,6 +35,18 @@
       "text": "This model can attempt up to 2 Rituals per turn instead of one, and each time this model attempts a Ritual, add 2 to the Psychic test result."
     },
     {
+      "name": "Impossible Form (Psychic)",
+      "text": "Each time an attack is made against this ^^**Psyker^^** (excluding Psychic Attacks), subtract 1 from the Damage characteristic of that attack."
+    },
+    {
+      "name": "Treason of Tzeentch (Psychic)",
+      "text": "At the start of your opponent’s Shooting phase, select one enemy unit within 24\" of this ^^**Psyker^^**. Until the end of the phase, ranged weapons equipped by models in that unit have the [HAZARDOUS] ability."
+    },
+    {
+      "name": "Time Flux (Aura, Psychic)",
+      "text": "While a friendly ^^**Thousand Sons^^** unit is within 6\" of this ^^**Psyker^^**, add 2\" to the Move characteristic of models in that unit."
+    },
+    {
       "name": "Deep Strike",
       "text": "Each time this unit makes an **ingress move** (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from all enemy units, even if that is within your opponent’s deployment zone.",
       "core": true

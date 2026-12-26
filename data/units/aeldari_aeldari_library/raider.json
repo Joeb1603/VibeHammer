@@ -20,12 +20,28 @@
   ],
   "abilities": [
     {
+      "name": "Aethersails",
+      "text": "While one or more ^^**Drukhari**^^ units are embarked within this model, you can re-roll Advance and Charge rolls made for this model."
+    },
+    {
       "name": "Splinter Racks (Pain)",
       "text": "In your Shooting phase, when you select this model to shoot, you can spend 1 Pain token to Empower this model. While Empowered, if one or more units are embarked within this model, each time this model makes an attack with a ranged weapon that has the ^^**Anti**^^ ability, you can re-roll the Hit roll."
     },
     {
       "name": "Vanguard of the Dark City",
       "text": "At the start of your Command phase, select one of the abilities in the Vanguard of the Dark City section for this model. Until the start of your next Command phase, this model has that ability."
+    },
+    {
+      "name": "Masters of the Shadowed Sky",
+      "text": "At the end of your Command phase, if this model is within range of an objective marker you control, and if one or more ^^**Kabalite Warriors**^^ units are embarked within it, that objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase."
+    },
+    {
+      "name": "Speed of the Kill",
+      "text": "Each time a ^^**Wyches**^^ unit disembarks from this model (excluding Emergency Disembarkations), models in that ^^**Wyches**^^ unit must be setup wholly within 6\" of this model."
+    },
+    {
+      "name": "Visions of Butchery",
+      "text": "While one or more ^^**Wracks**^^ units are embarked within this model, for each ^^**Wracks**^^ model embarked within this model, add 1 to the Attacks characteristic of this model's Bladevanes and chainsnares."
     },
     {
       "name": "Deadly Demise D3",

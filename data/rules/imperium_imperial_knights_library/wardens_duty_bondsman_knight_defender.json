@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f12b-ca2a-9c87-79bb",
+    "name": "Warden's Duty (Bondsman)",
+    "hash": "fnv1a64:318187d3b0638e1e"
+  },
+  "not_in_play": {
+    "army_faction": "Imperial Knights"
+  }
+}

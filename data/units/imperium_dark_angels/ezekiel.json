@@ -37,6 +37,14 @@
       "text": "This model has the psychic abilities listed in the Psychic Abilities section."
     },
     {
+      "name": "Engulfing Fear (psychic level 1)",
+      "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- Select one enemy unit within 12” of this model. That unit makes a battle-shock roll with -1 to that battle-shock roll."
+    },
+    {
+      "name": "Whispers of the Shadow Forest (psychic level 1)",
+      "text": "When an enemy unit targets this unit, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n- On a 1, this unit is battle-shocked.\n- Attacks that target this unit have -1 to hit rolls until the end of the phase."
+    },
+    {
       "name": "Psychic Hood (Ezekiel)",
       "text": "This unit has Feel No Pain 4+ against psychic attacks and mortal wounds."
     },

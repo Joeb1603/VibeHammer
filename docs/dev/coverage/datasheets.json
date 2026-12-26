@@ -7144,9 +7144,7 @@
         "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: 'Jackal Alphus': bodyguards ['Atalan Jackals'] left out: the datasheet has neither the Leader nor the Support rule (D-138)"
-      ]
+      "notes": []
     },
     {
       "path": "data/units/genestealer_cults/kelermorph.json",
@@ -7687,9 +7685,7 @@
         "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: 'Morvenn Vahl': bodyguards ['Paragon Warsuits', 'Reliquant Knight [Crucible]'] left out: the datasheet has neither the Leader nor the Support rule (D-138)"
-      ]
+      "notes": []
     },
     {
       "path": "data/units/imperium_adepta_sororitas/palatine.json",
@@ -10121,6 +10117,9 @@
       "id": "3962-1fa9-7088-aedd",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
+        "flags": [
+          "surge move"
+        ],
         "list_building": true,
         "loads": true
       },
@@ -16066,6 +16065,7 @@
       "notes": [
         "warning: 'Overlord' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selections', 'includeChildSelection",
         "warning: 'Overlord' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selections', 'includeChildSelection",
+        "warning: 'Overlord' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selections', 'includeChildSelection",
         "note: D-079: 'Overlord/Resurrection orb': 'Tachyon arrow' not offered (an exclusion read strictly, D-179)",
         "warning: D-079: Overlord/Overlord/Wargear/Weapons/Overlord's blade and tachyon arrow/Overlord's blade: 'Tachyon Field Phase Inducer upgrade' inside 'Overlord's blade'",
         "warning: D-079: Overlord/Overlord/Wargear/Weapons/Voidscythe/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Voidscythe'",
@@ -16243,6 +16243,8 @@
       },
       "notes": [
         "note: D-079: Tesseract Vault: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
+        "warning: D-079: 'Tesseract Vault/Tesseract Vault': the slots don't cover the weapon options exactly",
+        "warning: D-079: 'Tesseract Vault/Tesseract Vault': the slot defaults differ from default_weapons",
         "note: D-079: 'Tesseract Vault/Tesseract Vault': carries 'C'tan Powers', no weapon; not listed (D-179)"
       ]
     },

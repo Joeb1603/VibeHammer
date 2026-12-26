@@ -2360,5 +2360,65 @@ class D200_ListBuilding(unittest.TestCase):
         self.assertNotIn("D-200", err)
 
 
+
+def section(name: str, type_name: str, **chars_) -> dict:
+    """M201 (D-231): a profile of a type of its own (PF1)."""
+    return {"name": name, "typeName": type_name,
+            "characteristics": [{"name": k, "$text": v} for k, v in chars_.items()]}
+
+
+class D231_ProfileTypes(unittest.TestCase):
+    def test_a_section_profile_on_the_datasheet_is_one_of_its_abilities(self):
+        out, err = convert(hero(weapon_entry("w1", "Sword"), profiles=[
+            profile("Hero", **STATS, InSv="4+", Base="40mm"),
+            section("Orders", "Orders", Orders="This model can issue 1 Order per battle round."),
+            section("Aura of Dread (Aura)", "Warmaster", Effect="While a friendly unit is within 6\"..."),
+            section("Table", "Deed", Description="Gain 1CP.", D6="1 or 2")]))
+        names = {a["name"]: a["text"] for a in out["abilities"]}
+        self.assertEqual(names["Orders"], "This model can issue 1 Order per battle round.", err)
+        self.assertEqual(names["Aura of Dread (Aura)"], "While a friendly unit is within 6\"...")
+        self.assertEqual(names["Table"], "Gain 1CP.")   # a Description is the text, as an Abilities profile's
+        self.assertFalse(any("core" in a for a in out["abilities"]))
+
+    def test_a_section_profile_of_several_characteristics_lists_each(self):
+        p = section("Calistus", "Martial Ka'tah", When="Fight phase.", Effect="+1 to hit.")
+        self.assertTrue(fb.section_profile(p))
+        self.assertEqual(fb.profile_text(p), "When: Fight phase.\nEffect: +1 to hit.")
+
+    def test_the_game_systems_own_profile_types_are_not_sections(self):
+        for t in ("Unit", "Transport", "Ranged Weapons", "Melee Weapons"):
+            self.assertFalse(fb.section_profile(section("x", t, Capacity="6")))
+        self.assertEqual(fb.profile_text(section("x", "Transport", Capacity="6")), "")
+
+    def test_an_info_groups_profiles_are_abilities_and_its_rule_links_are_not(self):
+        group = {"name": "Duty (Bondsman)", "profiles": [section("Duty (Bondsman)", "Abilities", Description="Bonded.")],
+                 "infoLinks": [{"id": "l1", "name": "Sustained Hits", "type": "rule", "targetId": "sh"}]}
+        hidden = {"name": "Gone", "hidden": True, "profiles": [section("Gone", "Abilities", Description="No.")]}
+        out, err = convert(hero(weapon_entry("w1", "Sword"), infoGroups=[group, hidden]))
+        names = [a["name"] for a in out["abilities"]]
+        self.assertIn("Duty (Bondsman)", names, err)
+        self.assertNotIn("Gone", names)
+        self.assertNotIn("Sustained Hits", names)
+
+    def test_a_leader_in_an_info_group_is_read(self):
+        group = {"name": "Leader", "profiles": [section("Leader", "Abilities", Description="Attach to: Guards.")]}
+        out, _ = convert(hero(weapon_entry("w1", "Sword"), infoGroups=[group]))
+        self.assertIn("Leader", [a["name"] for a in out["abilities"]])
+
+    def test_a_weapon_shaped_profile_type_is_a_weapons_profile(self):
+        power = section("Cosmic fire", "C'tan Powers", Range='18"', A="3D6", BS="N/A", S="6", AP="-2", D="1",
+                        Keywords="Torrent")
+        powers = {"id": "ct", "name": "C'tan Powers", "type": "upgrade", "profiles": [power], "constraints": [
+            {"id": "ct-min", "type": "min", "field": "selections", "scope": "parent", "value": 1},
+            {"id": "ct-max", "type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        out, err = convert(hero(weapon_entry("w1", "Sword"), powers))
+        w = out["weapons"]["C'tan Powers"]
+        self.assertEqual(w["type"], "ranged", err)
+        self.assertEqual(w["profiles"][0]["name"], "Cosmic fire")
+        self.assertEqual(w["profiles"][0]["range_in"], 18)
+        self.assertFalse(fb.section_profile(power))
+        self.assertIn("C'tan Powers", out["model_types"][0]["default_weapons"])
+
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)

@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "15d3-ebc7-d28b-daf4",
+    "name": "No Hiding From the Watchers",
+    "hash": "fnv1a64:f3a30e6356bfca6b"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

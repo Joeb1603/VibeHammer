@@ -18,6 +18,10 @@
   ],
   "abilities": [
     {
+      "name": "Unnatural Resistance",
+      "text": "This model has the Feel No Pain 4+ ability against Mortal Wounds."
+    },
+    {
       "name": "Singular Purpose",
       "text": "At the start of the first battle round, select one of the following:\n- Select one enemy unit. Until the end of the battle, each time this model makes an attack that targets that unit you can re-roll the Hit roll and you can re-roll the Wound roll\n- Select one objective marker. Until the end of the battle, while this model is within range of that objective marker, it has the Feel No Pain 5+ ability and an Objective Control characteristic of 15.",
       "core": true
