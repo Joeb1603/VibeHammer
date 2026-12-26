@@ -208,7 +208,8 @@ void App::draw_top_bar_end(float controls_x) {
     ImGui::SameLine();
     if (ImGui::Button("Menu")) ImGui::OpenPopup("##menu");
     ImGui::SetItemTooltip("Main menu, new game, the seed, save and load, replays.");
-    if (ImGui::BeginPopup("##menu")) {
+    menu_open_ = ImGui::BeginPopup("##menu");  // D-281: read by handle_keys next frame
+    if (menu_open_) {
         if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();  // D-281: Esc closes the Menu
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
         draw_toolbar();
@@ -220,7 +221,10 @@ void App::draw_top_bar_end(float controls_x) {
 }
 
 void App::draw_menu_popups() {
-    if (!settings_open_) return;
+    if (!settings_open_) {
+        settings_focused_ = false;
+        return;
+    }
     const float em = ImGui::GetFontSize();
     ImGui::SetNextWindowPos(ImVec2(static_cast<float>(GetScreenWidth()) - em * 0.5f, bar_height_ + em * 0.25f),
                             ImGuiCond_Appearing, ImVec2(1.0f, 0.0f));
@@ -228,7 +232,8 @@ void App::draw_menu_popups() {
     if (ImGui::Begin("Settings##settings", &settings_open_,
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings |
                          ImGuiWindowFlags_NoCollapse)) {
-        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+        settings_focused_ = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+        if (settings_focused_ && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
             settings_open_ = false;  // D-281: Esc closes Settings while it has the focus
         }
         ImGui::PushTextWrapPos(em * 25.0f);

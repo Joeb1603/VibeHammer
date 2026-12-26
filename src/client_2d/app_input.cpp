@@ -476,9 +476,11 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_Q) || IsKeyPressedRepeat(KEY_Q)) turn_deploy_drag(kTurnStepDeg);
         if (IsKeyPressed(KEY_E) || IsKeyPressedRepeat(KEY_E)) turn_deploy_drag(-kTurnStepDeg);
     }
-    if (deploy_drag_ && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
+    // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's.
+    const bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
+    if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
     if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
-    if (mode_ == Mode::Play && !board_waits() && IsKeyPressed(KEY_ESCAPE)) {
+    if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
         board_.cancel();
         if (!moving_unit()) clear_selection();  // D-041: as Cancel
     }

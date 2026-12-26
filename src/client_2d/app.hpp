@@ -916,6 +916,8 @@ private:
     bool fit_pending_ = true;
     bool scroll_log_ = true;
     bool settings_open_ = false;  // look A (D-190): the Settings window
+    bool menu_open_ = false;         // D-281: the Menu was open last frame (its Esc isn't the board's)
+    bool settings_focused_ = false;  // D-281: Settings had the focus last frame (its Esc isn't the board's)
     struct ForecastKey {
         std::uint64_t generation = 0;
         bool play = false;
