@@ -137,7 +137,13 @@ add_executable(wh40k_tests
     m180_records_test.cpp
     m181_records_test.cpp
     m181b_records_test.cpp
-    m181c_datasheets_test.cpp)
+    m181c_datasheets_test.cpp
+    m187_necrons_survey_test.cpp
+    m187_necrons_abilities_1_test.cpp
+    m187_necrons_abilities_2_test.cpp
+    m187_necrons_abilities_3_test.cpp
+    m187_necrons_abilities_4_test.cpp
+    m187_necrons_abilities_5_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)
@@ -164,18 +170,4 @@ if(Python3_Interpreter_FOUND)
              COMMAND Python3::Interpreter -I ${CMAKE_SOURCE_DIR}/tools/test_fetch_bsdata.py D145_SwapStates)
     set_tests_properties(D145_SwapStates PROPERTIES
                          ENVIRONMENT "WH40K_DATASHEET_CHECK=$<TARGET_FILE:wh40k_datasheet_check>")
-endif()
-
-# M187-DEV (temporary, removed before the commit): one small executable per M187 test file, for parallel work.
-option(WH40K_M187_DEV "M187: dev executables" OFF)
-if(WH40K_M187_DEV)
-    file(GLOB _m187_dev RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS m187_*_test.cpp)
-    foreach(f ${_m187_dev})
-        get_filename_component(n ${f} NAME_WE)
-        add_executable(dev_${n} ${f})
-        target_link_libraries(dev_${n} PRIVATE wh40k_core GTest::gtest_main)
-        target_include_directories(dev_${n} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-        target_compile_definitions(dev_${n} PRIVATE WH40K_REPO_ROOT="${PROJECT_SOURCE_DIR}"
-                                   WH40K_REPLAY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/replays")
-    endforeach()
 endif()
