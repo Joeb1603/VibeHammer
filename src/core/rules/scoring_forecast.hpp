@@ -4,6 +4,7 @@
 // at the scorings that read the battlefield as a turn ends, were it as it is now, and what controlling each objective
 // is worth to them there. The bot values objectives with it in a mission-pack game; nothing here changes the state.
 
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -36,5 +37,19 @@ struct ScoringPoint {
 // Per objective (Mission::objectives order): forecast_vp with `side` controlling it less forecast_vp with nobody
 // controlling it, every other objective as it is (14.02); never below 0. Empty without a mission.
 [[nodiscard]] std::vector<int> objective_values(const GameState& state, Side side, std::span<const ScoringPoint> points);
+
+// D-293 (the playtest of 2026-12-26): per unit of `side`'s opponent on the battlefield (GameState::units order, a unit
+// with models), what destroying it is worth at `points`: the VP `side`'s cards gain less the VP the opponent's cards
+// gain, were it destroyed now by `by` (nullopt: by no unit) with every model, as the engine records it in the mission
+// state's turn history (its starting objectives and areas, its starting strength, each model's CHARACTER keyword and W;
+// `by`'s objectives within range). Nothing else changes: its models stay where they are (control is the objective
+// values'). All 0 without a mission that keeps its state (Mission::state).
+struct KillValue {
+    UnitId unit;
+    int vp = 0;
+    friend bool operator==(const KillValue&, const KillValue&) = default;
+};
+[[nodiscard]] std::vector<KillValue> kill_values(const GameState& state, Side side, std::span<const ScoringPoint> points,
+                                                 std::optional<UnitId> by = std::nullopt);
 
 }  // namespace wh40k::core

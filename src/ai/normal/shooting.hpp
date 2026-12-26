@@ -59,8 +59,11 @@ public:
     // M91 (D-092): `terrain` (see ShootTerrain): its army plan with plan_terrain; with aim_terrain, reply() blends in
     // our unit's area cover and whether the target's models see it now (aim_terrain is the weight).
     // M104 (D-106): `deadly_demise` (MoveWeights::deadly_demise): bonus() adds deadly_demise_value for each target.
+    // D-293 (`kill_cards`, MoveWeights::kill_cards): bonus() adds, for each target, what the mission's cards score for
+    // destroying it (core::kill_values at the scorings after this turn) x the chance the declaration wipes it out, at the
+    // VP rate x kill_cards (in a mission-pack game read from its cards only).
     ShootingAim(analysis::OddsCache& cache, const core::GameState& state, core::Side side, double objective_fire = 0.0,
-                const ShootTerrain* terrain = nullptr, double deadly_demise = 0.0);
+                const ShootTerrain* terrain = nullptr, double deadly_demise = 0.0, double kill_cards = 0.0);
     [[nodiscard]] bool active() const noexcept { return active_; }
     // The bonus of a declaration with these outcomes (unit shares; 0 when inactive).
     [[nodiscard]] double bonus(std::span<const analysis::TargetOutcome> outcomes) const;
@@ -76,6 +79,7 @@ private:
     analysis::OddsCache* cache_ = nullptr;
     const core::GameState* state_ = nullptr;
     double deadly_demise_ = 0.0;  // M104 (D-106)
+    std::vector<std::pair<core::UnitId, double>> kills_;  // D-293: per enemy unit, its destruction's card VP in shares
     core::Side side_ = core::Side::A;
     bool active_ = false;
     double finish_turns_ = 0.0;  // the enemy's turns left after the shooting side's turn, at most kFinishTurns
@@ -128,7 +132,8 @@ struct ShootingChoice {
                                                             double objective_fire = 0.0,
                                                             const ShootTerrain* terrain = nullptr,
                                                             std::vector<core::UnitId>* held = nullptr,
-                                                            double deadly_demise = 0.0);  // M104 (D-106)
+                                                            double deadly_demise = 0.0,  // M104 (D-106)
+                                                            double kill_cards = 0.0);    // D-293
 
 // The value of `volley` resolved in `order` (indices into it) against `target`, in model equivalents.
 [[nodiscard]] double order_value(analysis::OddsCache& cache, std::span<const analysis::VolleyBatch> volley,

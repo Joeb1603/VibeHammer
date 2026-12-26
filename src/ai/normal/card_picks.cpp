@@ -127,4 +127,34 @@ std::optional<PolicyResult> decide_card_items(const core::GameState& state, core
     return PolicyResult{*best, what + buf, {}};
 }
 
+std::optional<PolicyResult> decide_secondary_discard(const core::GameState& state, core::Side side,
+                                                    const std::vector<core::GameAction>& legal) {
+    if (!state.pending || !state.mission || !state.mission->secondaries) return std::nullopt;
+    const auto* d = std::get_if<core::decision::ResolveSecondary>(&state.pending->kind);
+    if (d == nullptr || d->step != core::SecondaryStep::Discard) return std::nullopt;
+    if (state.mission->secondaries->hands[core::side_index(side)].discard_cp_gained) return std::nullopt;
+    // Each horizon on its own: a card that scores only after the next turn still adds VP there even when another card
+    // scores more after this one (the better of the two would hide it).
+    const ForecastPoints points = forecast_points(state);
+    const int now_all = core::forecast_vp(state, side, points.now);
+    const int next_all = core::forecast_vp(state, side, points.next);
+    for (std::size_t i = 0; i < state.mission->cards.size(); ++i) {
+        const core::ScoringCard& card = state.mission->cards[i];
+        if (!card.active || card.side != side || card.kind != core::CardKind::Secondary) continue;
+        const core::action::ResolveSecondary answer{core::SecondaryStep::Discard, card.name};
+        if (std::find(legal.begin(), legal.end(), core::GameAction{answer}) == legal.end()) continue;
+        core::GameState without = state;
+        without.mission->cards[i].active = false;
+        if (core::forecast_vp(without, side, points.now) < now_all ||
+            core::forecast_vp(without, side, points.next) < next_all) {
+            continue;  // it scores: kept
+        }
+        return PolicyResult{answer,
+                            "Discard " + card.name +
+                                " for 1CP: it scores nothing now or next turn, the oldest such (D-293)",
+                            {}};
+    }
+    return std::nullopt;
+}
+
 }  // namespace wh40k::ai::normal

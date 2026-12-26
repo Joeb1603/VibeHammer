@@ -27,4 +27,13 @@ namespace wh40k::ai::normal {
                                                             std::uint64_t seed,
                                                             const core::GameState* records = nullptr);
 
+// D-293 (discard_cards, the playtest of 2026-12-26): the End of Turn step's discard (M127's ResolveSecondary{Discard},
+// D-129: 1CP for discarding one or more active Tactical cards, once per step). Each active card is valued by core's
+// scoring forecast with and without it (the VP it adds at the scorings after this turn, or on their own at those after
+// the next one); of those that add nothing, the one held longest (the first in Mission::cards) is discarded for the CP. A
+// card that scores now is kept, and nothing more is discarded once the step's CP is gained (the first listed answer,
+// none). nullopt: no Discard decision, or nothing to discard.
+[[nodiscard]] std::optional<PolicyResult> decide_secondary_discard(const core::GameState& state, core::Side side,
+                                                                   const std::vector<core::GameAction>& legal);
+
 }  // namespace wh40k::ai::normal

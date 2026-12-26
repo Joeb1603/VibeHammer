@@ -83,6 +83,7 @@ add_executable(wh40k_ai_tests
     d186_test.cpp
     d188_test.cpp
     d194_test.cpp
+    d293_test.cpp
     d183_test.cpp
     m156_test.cpp
     m157_test.cpp

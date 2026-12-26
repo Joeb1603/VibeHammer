@@ -1733,10 +1733,12 @@ MoveScore refine_move_score(MoveScoreContext& ctx, const PlannedEnd& plan, const
         const bool dd = ctx.weights().deadly_demise > 0.0;  // M104 (D-106)
         if (shoot.other) {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.other->models_destroyed,
-                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd);
+                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd,
+                                       kill_cards_weight(ctx.weights()), charge_loss_weight(ctx.weights()));
         } else {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.models_destroyed, std::nullopt,
-                                       nullptr, nullptr, crush, dd);
+                                       nullptr, nullptr, crush, dd, kill_cards_weight(ctx.weights()),
+                                       charge_loss_weight(ctx.weights()));
         }
     }
     MoveScore s = score_impl(ctx, plan, shoot, prospect ? &*prospect : nullptr);

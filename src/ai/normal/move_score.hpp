@@ -338,6 +338,19 @@ struct MoveWeights {
     // scores at least that much better; and above 0 the move's candidates also take two ranks wherever they took a
     // line abreast (beside a partner, on an objective area beyond the move, in and behind terrain). At 0 as before.
     double ranks = 0.05;
+    // D-293 (the playtest of 2026-12-26), 0 or 1: at the End of Turn step's discard (D-129) the bot discards, for the
+    // step's 1CP, the active secondary card held longest of those that score nothing now or next turn
+    // (normal/card_picks.hpp); at 0 it discards none, as before. Off: it measured weaker (a card the forecast reads as
+    // dead, the bot's units not yet where it scores, is lost for 1CP; D-293 section 7).
+    double discard_cards = 0.0;
+    // D-293, 0 or more: in a mission-pack game read from its cards, the VP the cards score for destroying an enemy unit
+    // (core::kill_values: No Prisoners, Overwhelming Force, Bring It Down, a primary's kills, ...) count in the shooting
+    // aim and the charges, x the chance the attack wipes it out, at the VP rate x kill_cards; at 0 as before.
+    double kill_cards = 1.0;
+    // D-293, 0 to 1: the charge decisions (declaring, the charge move, and the charge prospect the move score adds) count
+    // our unit's own losses x (1 - charge_aggression x aggression), as the move score's line counts them since M156;
+    // at 0 every loss counts whole there, as before.
+    double charge_aggression = 1.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or

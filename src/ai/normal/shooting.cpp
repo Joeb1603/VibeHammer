@@ -1,6 +1,8 @@
 #include "unit_style.hpp"
 #include "normal/shooting.hpp"
 
+#include "core/rules/scoring_forecast.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -346,14 +348,14 @@ std::optional<ShootingChoice> plan_snap_shooting(analysis::OddsCache& cache, con
 std::optional<ShootingChoice> choose_shooting(analysis::OddsCache& cache, const core::GameState& state,
                                               const std::vector<core::GameAction>& legal, double objective_fire,
                                               const ShootTerrain* terrain, std::vector<core::UnitId>* held,
-                                              double deadly_demise) {
+                                              double deadly_demise, double kill_cards) {
     // D-083 part 3 (M81): focus fire, for the side shooting.
     std::optional<ShootingAim> aim;
     for (const core::GameAction& a : legal) {
         const auto* shoot = std::get_if<core::action::Shoot>(&a);
         const core::Unit* u = shoot != nullptr ? state.find_unit(shoot->unit) : nullptr;
         if (u == nullptr) continue;
-        aim.emplace(cache, state, u->side, objective_fire, terrain, deadly_demise);
+        aim.emplace(cache, state, u->side, objective_fire, terrain, deadly_demise, kill_cards);
         break;
     }
     if (aim && !aim->active()) aim.reset();
@@ -418,7 +420,7 @@ std::optional<ShootingChoice> choose_shooting(analysis::OddsCache& cache, const 
 // ---- D-083 part 3 (M81): focus fire ----
 
 ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
-                         double objective_fire, const ShootTerrain* terrain, double deadly_demise)
+                         double objective_fire, const ShootTerrain* terrain, double deadly_demise, double kill_cards)
     : cache_(&cache), state_(&state), deadly_demise_(deadly_demise), side_(side) {
     std::array<int, 2> units{};
     for (const core::Unit& u : state.units) {
@@ -443,6 +445,13 @@ ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& stat
                                     terrain == nullptr ? CardReading{} : card_reading(terrain->weights));
     for (const PlanGroup& g : plan.groups) {
         if (std::find(focus_.begin(), focus_.end(), g.target) == focus_.end()) focus_.push_back(g.target);
+    }
+    // D-293 (kill_cards): what destroying each enemy unit scores on the cards after this turn.
+    if (kill_cards > 0.0 && cards_on(state, 1.0)) {
+        const double rate = vp_share(state) * kill_cards;
+        for (const core::KillValue& k : core::kill_values(state, side, forecast_points(state).now)) {
+            if (k.vp > 0 && rate > 0.0) kills_.emplace_back(k.unit, rate * static_cast<double>(k.vp));
+        }
     }
     // M87 (D-086): the areas the enemy would score after our turn, as things stand. M134 (D-136): in a mission-pack
     // game read from its cards, what each is worth to the enemy's cards.
@@ -551,6 +560,9 @@ double ShootingAim::bonus(std::span<const analysis::TargetOutcome> outcomes) con
         b += finish_turns_ * reply(o.target) * o.outcome.models_destroyed / models;
         if (focus(o.target)) b += kFocusWeight * unit_share(*state_, *t, o.outcome.model_equivalents);
         if (deadly_demise_ > 0.0) b += deadly_demise_value(*cache_, *state_, *t, o.outcome.models_destroyed, side_);
+        for (const auto& [unit, value] : kills_) {
+            if (unit == o.target) b += value * o.outcome.p_wipe();  // D-293
+        }
     }
     return b + objective_bonus(outcomes);
 }

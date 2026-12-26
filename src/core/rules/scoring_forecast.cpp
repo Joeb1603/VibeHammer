@@ -5,6 +5,10 @@
 #include <limits>
 #include <optional>
 
+#include "core/model/keywords.hpp"
+#include "core/rules/characteristics.hpp"
+#include "core/state/mission_queries.hpp"
+
 namespace wh40k::core {
 namespace {
 
@@ -105,6 +109,51 @@ std::vector<int> objective_values(const GameState& state, Side side, std::span<c
         const int without = forecast_vp(scratch, side, points);
         objectives[i].controller = kept;
         out[i] = std::max(0, with - without);
+    }
+    return out;
+}
+
+std::vector<KillValue> kill_values(const GameState& state, Side side, std::span<const ScoringPoint> points,
+                                   std::optional<UnitId> by) {
+    std::vector<KillValue> out;
+    const Side them = opponent(side);
+    for (const Unit& u : state.units) {
+        if (u.side == them && !u.models.empty()) out.push_back(KillValue{u.id, 0});
+    }
+    if (out.empty() || points.empty() || !state.mission || !state.mission->state) return out;
+    const int ours = forecast_vp(state, side, points);
+    const int theirs = forecast_vp(state, them, points);
+    std::vector<std::size_t> by_within;
+    if (by) {
+        if (const Unit* b = state.find_unit(*by)) by_within = objectives_in_range(state, *b);
+    }
+    const int turn = battle_turn(state);
+    GameState scratch = state;
+    for (KillValue& k : out) {
+        const Unit* u = state.find_unit(k.unit);
+        TurnHistory& h = scratch.mission->state->history;
+        const TurnHistory kept = h;
+        DestroyedUnit record;
+        record.unit = u->id;
+        record.side = u->side;
+        record.turn = turn;
+        record.by = by;
+        record.by_within_range_of = by_within;
+        if (const UnitTurnStart* start = turn_start_of(state, u->id)) {
+            record.started_within_range_of = start->objectives;
+            record.started_within_areas = start->terrain_areas;
+        }
+        record.starting_strength = u->starting_strength;
+        h.destroyed_units.push_back(std::move(record));
+        h.left_battlefield.push_back(LeftBattlefield{u->id, u->side, turn, LeftHow::Destroyed});
+        for (const Model& m : u->models) {
+            const bool character = is_character(*u, m);
+            h.destroyed_models.push_back(
+                DestroyedModel{u->id, m.id, u->side, turn, character, wounds_characteristic(*u, m)});
+            if (character) ++h.character_models_destroyed[side_index(u->side)];
+        }
+        k.vp = (forecast_vp(scratch, side, points) - ours) - (forecast_vp(scratch, them, points) - theirs);
+        h = kept;
     }
     return out;
 }
