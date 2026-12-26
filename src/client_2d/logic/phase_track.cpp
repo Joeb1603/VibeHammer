@@ -53,7 +53,10 @@ PhaseTrack phase_track(const core::GameState& state) {
     for (std::size_t i = 0; i < kTurnPhases.size(); ++i) {
         if (kTurnPhases[i] == phase) t.phase_index = i;
     }
-    t.step = spaced(core::stage_name(stage)) + " (" + std::string(core::stage_rule(stage)) + ")";
+    // D-281: "Start of Battle Round", as the rules name the step ("Start Of Battle Round" before).
+    std::string step = spaced(core::stage_name(stage));
+    for (std::size_t at = step.find(" Of "); at != std::string::npos; at = step.find(" Of ", at)) step[at + 1] = 'o';
+    t.step = step + " (" + std::string(core::stage_rule(stage)) + ")";
     if (state.pending && (!t.turn || state.pending->side != *t.turn)) t.waiting_for = state.pending->side;
     return t;
 }

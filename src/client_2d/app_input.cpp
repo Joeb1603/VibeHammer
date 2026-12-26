@@ -63,6 +63,8 @@ void App::undo_last() {
     // M76 (D-082 part 2): Undo stops "Auto-place the rest"; a unit set up by the deciding side that it took back comes
     // back as the placement in progress, to adjust it.
     reset_deployment_editor();
+    // D-282: an Undo back before "Not again this phase" takes it back too.
+    if (session_->history().size() <= quiet_windows_step_) quiet_windows_.reset();
     if (session_->pending() && std::holds_alternative<core::decision::DeployUnits>(session_->pending()->kind)) {
         for (std::size_t i = session_->history().size(); i < before.size(); ++i) {
             const auto* d = std::get_if<core::action::DeployUnit>(&before[i].action);
@@ -90,6 +92,7 @@ void App::run_auto_actions_now() {
     if (mode_ != Mode::Play || !session_) return;
     AutoSettings settings{settings_.skip_empty_steps, settings_.auto_allocate, bot_sides_};
     settings.auto_deploy = auto_deploy_;  // M76: "Auto-place the rest", each set-up its own Undo group
+    settings.quiet = quiet_windows_;  // D-282
     const std::vector<core::GameAction> done = run_auto_actions_grouped(
         *session_, settings, undo_groups_, [this](const core::GameAction& a) { return submit_one(a); });
     std::string text;

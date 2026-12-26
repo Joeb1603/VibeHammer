@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "core/engine/actions.hpp"
@@ -23,6 +24,31 @@
 #include "undo_groups.hpp"
 
 namespace wh40k::client {
+
+// D-282 (the playtest of 2026-12-26): "Not again this phase" on a reaction window that follows no roll: the player's
+// windows of the same moment (the same side, battle round, turn, phase and timing) that offer nothing beyond what that
+// window offered (the same stratagems and rules, whatever their units) are declined for the rest of the phase.
+struct QuietWindows {
+    core::Side side = core::Side::A;
+    int round = 0;
+    std::optional<core::Side> turn;
+    core::Phase phase = core::Phase::None;
+    core::WindowTiming timing = core::WindowTiming::BeforeRoll;
+    std::vector<std::string> offers;  // window_offer_keys of the window it came from
+};
+
+// The stratagems and rules `legal` offers in a window, each once ("s3", "r12/0"), sorted; "?" for any other answer.
+[[nodiscard]] std::vector<std::string> window_offer_keys(const std::vector<core::GameAction>& legal);
+
+// The quiet windows of the reaction window now pending (one that follows no roll, at a moment that can come again in
+// the phase: after an enemy move, an enemy's fight, ...), or nullopt.
+[[nodiscard]] std::optional<QuietWindows> quiet_windows_for(const core::GameState& state,
+                                                            const std::vector<core::GameAction>& legal);
+
+// DeclineStratagems when the window now pending is one `quiet` covers; nullopt otherwise.
+[[nodiscard]] std::optional<core::GameAction> quiet_window_decline(const core::GameState& state,
+                                                                   const std::vector<core::GameAction>& legal,
+                                                                   const QuietWindows& quiet);
 
 struct AutoSettings {
     bool skip_empty_steps = true;  // D-036, D-047
@@ -33,6 +59,8 @@ struct AutoSettings {
     // D-082 part 2 (M76): the sides that asked to auto-place the rest of their army, indexed by side_index (client
     // state; never a bot's side: a bot sets its own units up, D-081).
     std::array<bool, 2> auto_deploy{};
+    // D-282: the windows the player asked not to be offered again this phase (never a bot's side).
+    std::optional<QuietWindows> quiet;
 };
 
 // End shooting / charging / pile-ins / consolidations, pass in the fight sequence, skip an overrun pile-in.
