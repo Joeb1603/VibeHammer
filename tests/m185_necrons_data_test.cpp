@@ -272,7 +272,7 @@ TEST(D211_ListBuilding, ImmortalsAreEquippedIdentically) {
                 {"Immortal", 2, {"Close combat weapon", "Tesla carbine"}}};
     const std::vector<std::string> p = unit_problems(ds, u);
     ASSERT_EQ(p.size(), 1u);
-    EXPECT_TRUE(has(p.front(), "D-211: every 'Immortal' model takes the same option of slot")) << p.front();
+    EXPECT_TRUE(has(p.front(), "D-211: every model takes the same option of slot 'Weapons'")) << p.front();
     // Random units keep the first model's option.
     detail::SplitMix64 rng(185);
     for (int i = 0; i < 40; ++i) {
@@ -280,6 +280,34 @@ TEST(D211_ListBuilding, ImmortalsAreEquippedIdentically) {
         ASSERT_TRUE(r);
         EXPECT_EQ(r->models.size(), 1u);
         EXPECT_TRUE(unit_problems(ds, *r).empty());
+    }
+}
+
+TEST(D211_ListBuilding, TheAggressorSergeantIsEquippedAsTheAggressors) {
+    // "All models in this unit must be equipped identically" binds every model type with a slot of that name: the
+    // Sergeant's "Weapon Option" (not itself marked) takes the Aggressors' option, by name (its flamestorm gauntlets
+    // are a profile of its own). Codex's review of PR 190.
+    const std::string file = "data/units/imperium_space_marines/aggressor_squad.json";
+    const Datasheet ds = resolver()(file);
+    ASSERT_TRUE(ds.list_building);
+    const std::vector<std::string> flame{"Twin power fist", "Flamestorm Gauntlets"};
+    const std::vector<std::string> sgt_flame{"Twin power fist", "Flamestorm Gauntlets (Aggressor Sergeant)"};
+    const std::vector<std::string> bolt{"Twin power fist", "Fragstorm grenade launcher", "Auto Boltstorm Gauntlets"};
+    ArmyUnit u;
+    u.unit_file = file;
+    u.models = {{"Aggressor Sergeant", 1, sgt_flame}, {"Aggressors", 2, flame}};
+    EXPECT_TRUE(unit_problems(ds, u).empty());
+    u.models = {{"Aggressor Sergeant", 1, bolt}, {"Aggressors", 2, bolt}};
+    EXPECT_TRUE(unit_problems(ds, u).empty());
+    u.models = {{"Aggressor Sergeant", 1, bolt}, {"Aggressors", 2, flame}};
+    const std::vector<std::string> p = unit_problems(ds, u);
+    ASSERT_EQ(p.size(), 1u);
+    EXPECT_TRUE(has(p.front(), "D-211: every model takes the same option of slot 'Weapon Option'")) << p.front();
+    detail::SplitMix64 rng(190);
+    for (int i = 0; i < 40; ++i) {
+        const std::optional<ArmyUnit> r = detail::random_unit(ds, file, rng);
+        ASSERT_TRUE(r);
+        EXPECT_TRUE(unit_problems(ds, *r).empty()) << i;
     }
 }
 

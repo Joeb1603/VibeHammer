@@ -241,6 +241,17 @@ DeploymentZone custom_zone(Side side) {
 
 // ---- Random units ----
 
+// M185 (D-211): the names of the slots marked "identical" by any model type of the datasheet.
+std::set<std::string> identical_slot_names(const ListBuilding& lb) {
+    std::set<std::string> out;
+    for (const ModelWargear& w : lb.wargear) {
+        for (const WargearSlot& slot : w.slots) {
+            if (slot.identical) out.insert(slot.name);
+        }
+    }
+    return out;
+}
+
 struct TypeChoices {
     const ModelTypeSheet* sheet = nullptr;
     const ModelWargear* wargear = nullptr;
@@ -266,14 +277,22 @@ std::optional<ArmyUnit> random_unit_once(const Datasheet& ds, const std::string&
         }
         return !unit_limit_problem(lb, models, n);
     };
-    // M185 (D-211): a type with an "identical" slot keeps its first model's option there (only such data draws more).
+    // M185 (D-211): a slot "identical" binds every model of the unit with a slot of that name (another model type's
+    // too, the Aggressor Sergeant's with the Aggressors'): each takes the option of the same name as the first one drawn.
+    const std::set<std::string> same = identical_slot_names(lb);
     const auto same_as_first = [&](std::size_t t, std::size_t l) {
-        const auto first = std::find_if(picks.begin(), picks.end(), [t](const auto& p) { return p.first == t; });
-        if (first == picks.end()) return true;
         const ModelWargear& w = *types[t].wargear;
         for (std::size_t s = 0; s < w.slots.size(); ++s) {
-            if (w.slots[s].identical && types[t].loadouts[l].options[s] != types[t].loadouts[first->second].options[s]) {
-                return false;
+            if (same.count(w.slots[s].name) == 0) continue;
+            const std::string& option = w.slots[s].options[types[t].loadouts[l].options[s]].name;
+            for (const auto& [t2, l2] : picks) {
+                const ModelWargear& w2 = *types[t2].wargear;
+                for (std::size_t s2 = 0; s2 < w2.slots.size(); ++s2) {
+                    if (w2.slots[s2].name == w.slots[s].name &&
+                        w2.slots[s2].options[types[t2].loadouts[l2].options[s2]].name != option) {
+                        return false;
+                    }
+                }
             }
         }
         return true;
@@ -281,7 +300,7 @@ std::optional<ArmyUnit> random_unit_once(const Datasheet& ds, const std::string&
     const auto try_add = [&](std::size_t t) {
         if (types[t].loadouts.empty() || counts[t] >= types[t].sheet->max) return false;
         const bool identical = std::any_of(types[t].wargear->slots.begin(), types[t].wargear->slots.end(),
-                                           [](const WargearSlot& s) { return s.identical; });
+                                           [&](const WargearSlot& s) { return same.count(s.name) != 0; });
         if (identical) {
             std::vector<std::size_t> fitting;
             for (std::size_t l = 0; l < types[t].loadouts.size(); ++l) {
@@ -1187,21 +1206,21 @@ std::vector<std::string> unit_problems(const Datasheet& ds, const ArmyUnit& unit
                       std::to_string(ds.max_models));
     }
     if (auto p = unit_limit_problem(lb, counted, total)) out.push_back(*p);
-    // M185 (D-211): a slot "identical": every model of the type takes the same option ("must be equipped identically").
-    for (const ModelWargear& w : lb.wargear) {
-        for (std::size_t s = 0; s < w.slots.size(); ++s) {
-            if (!w.slots[s].identical) continue;
-            std::set<std::size_t> taken;
-            for (std::size_t i = 0; i < unit.models.size(); ++i) {
-                // A group skipped above (no such model type, a count below 1) has no fit: its options are empty.
-                if (unit.models[i].type == w.model_type && fits[i].fits() && s < fits[i].options.size()) {
-                    taken.insert(fits[i].options[s]);
-                }
+    // M185 (D-211): a slot "identical": every model of the unit with a slot of that name takes the option of the same
+    // name ("all models in this unit must be equipped identically"; the Aggressor Sergeant's slot with the Aggressors').
+    for (const std::string& name : identical_slot_names(lb)) {
+        std::set<std::string> taken;
+        for (std::size_t i = 0; i < unit.models.size(); ++i) {
+            const ModelWargear* w = lb.find_wargear(unit.models[i].type);
+            // A group skipped above (no such model type, a count below 1, a loadout that doesn't fit) has no options.
+            if (w == nullptr) continue;
+            for (std::size_t s = 0; s < w->slots.size() && s < option_names[i].size(); ++s) {
+                if (w->slots[s].name == name) taken.insert(option_names[i][s]);
             }
-            if (taken.size() > 1) {
-                out.push_back("D-211: every '" + w.model_type + "' model takes the same option of slot '" +
-                              w.slots[s].name + "' (its models must be equipped identically)");
-            }
+        }
+        if (taken.size() > 1) {
+            out.push_back("D-211: every model takes the same option of slot '" + name +
+                          "' (the unit's models must be equipped identically)");
         }
     }
     return out;
