@@ -81,8 +81,11 @@ The shared folder takes files of up to about 500 MB, so a save is a tar split in
 - is not made when the saves already there and this cache would hold more than 25 GB together
   (`BUILD_CACHE_BUDGET_GB`; the project's files have a 50 GB limit that other threads' files share): it says so and
   exits with 1, and the previous save stays.
-- takes each part's checksum as it is written and reads every part back before writing `complete`: a store that is
-  full can accept a write and not keep it, and such a save would look whole. A save that fails is deleted.
+- takes each part's checksum as it is written and reads every part back, then waits for the mount (rclone) to
+  upload every part before writing `complete`: rclone uploads a closed file in the background and gives it the store's
+  modification time once it is uploaded, so a part whose time never changes was not kept (15 minutes at most,
+  `BUILD_CACHE_UPLOAD_WAIT`). A store that is full can accept a write and not keep it, and such a save looked whole. A
+  save that fails is deleted. This is what the mount shows; nothing reads the store past rclone's cache.
 
 Should `latest` ever name a folder that is gone, `restore` reads the newest complete save. A saved cache from a
 container with a different compiler simply misses.
