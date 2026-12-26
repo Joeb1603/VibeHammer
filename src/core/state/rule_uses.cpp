@@ -199,7 +199,10 @@ void to_json(nlohmann::json& j, const IssuedOrder& v) {
         j["counted"] = false;
     }
     if (v.command_phase) j["command_phase"] = true;
-    if (v.funded) j["funded"] = true;
+    if (v.funded_by) {
+        j["funded_by"] = nlohmann::json{{"record", v.funded_by->record}, {"effect", v.funded_by->effect},
+                                        {"block", v.funded_by->block}};
+    }
 }
 
 void from_json(const nlohmann::json& j, IssuedOrder& v) {
@@ -216,7 +219,14 @@ void from_json(const nlohmann::json& j, IssuedOrder& v) {
         it->at("block").get_to(v.allowance.block);
     }
     v.command_phase = j.value("command_phase", false);
-    v.funded = j.value("funded", false);
+    v.funded_by.reset();
+    if (const auto it = j.find("funded_by"); it != j.end()) {
+        RuleBlockRef b;
+        it->at("record").get_to(b.record);
+        it->at("effect").get_to(b.effect);
+        it->at("block").get_to(b.block);
+        v.funded_by = b;
+    }
 }
 
 }  // namespace wh40k::core

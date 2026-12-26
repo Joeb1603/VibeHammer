@@ -169,9 +169,9 @@ struct IssuedOrder {
     RuleBlockRef allowance{};
     bool counted = true;
     bool command_phase = false;
-    // OR3: a once-per "order_count" (Servo-scribes) was spent for it: it counts against that addition, not the allowance's
-    // count (Codex on PR 196: the addition, once spent, no longer adds). Omitted from JSON when false.
-    bool funded = false;
+    // OR3: the once-per "order_count" (Servo-scribes) spent for it: each use of an addition of N adds its N Orders for
+    // the rest of the battle round (Codex on PR 196), counted from these. JSON "funded_by", omitted when absent.
+    std::optional<RuleBlockRef> funded_by;
     friend bool operator==(const IssuedOrder&, const IssuedOrder&) = default;
 };
 

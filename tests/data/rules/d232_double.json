@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0021",
+    "name": "Double Orders",
+    "hash": "fnv1a64:d232000000000021"
+  },
+  "effects": [
+    {
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "order_count": {
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

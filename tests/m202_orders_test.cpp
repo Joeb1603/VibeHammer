@@ -47,7 +47,8 @@ namespace {
 const std::vector<std::string> kRecords{"d232_voice",  "d232_orders", "d232_only",       "d232_command", "d232_vox",
                                         "d232_beacon", "d232_rod",    "d232_operatives", "d232_elite",   "d232_spearhead",
                                         "d232_snap",   "d232_share",  "d232_scribes",    "d232_readers", "d232_calm",
-                                        "d232_relay",  "d232_own_holders", "d232_extra",   "d232_hatch", "d232_drill"};
+                                        "d232_relay",  "d232_own_holders", "d232_extra",   "d232_hatch", "d232_drill",
+                                        "d232_double"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -582,7 +583,7 @@ TEST(D232_Count, TheCommandPhasesAdditionalOrderLeavesAOncePerBattleOneForLater)
 
 TEST(D232_Count, TwoOncePerBattleAdditionsAreEachSpentForAnOrderOfTheirOwn) {
     // d232_extra: two once per battle additions of one (Codex on PR 196): 2 + 1 + 1 Orders, each addition spent for its
-    // own Order (IssuedOrder::funded), so the second is still there once the first is spent.
+    // own Order (IssuedOrder::funded_by), so the second is still there once the first is spent.
     Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_extra")}, {.cultists = false});
     start_issuing(b.gs, 1);
     issue(b.gs, kMove, b.legion);
@@ -594,7 +595,7 @@ TEST(D232_Count, TwoOncePerBattleAdditionsAreEachSpentForAnOrderOfTheirOwn) {
     EXPECT_FALSE(issuing(b.gs));
     EXPECT_EQ(counted_orders(b.gs), 4);
     const auto funded = std::count_if(b.gs.orders_issued.begin(), b.gs.orders_issued.end(),
-                                      [](const IssuedOrder& x) { return x.funded; });
+                                      [](const IssuedOrder& x) { return x.funded_by.has_value(); });
     EXPECT_EQ(funded, 2);
     const std::uint32_t extra = record_index(b.gs, "d232_extra");
     for (std::uint32_t e : {0u, 1u}) {
@@ -603,6 +604,29 @@ TEST(D232_Count, TwoOncePerBattleAdditionsAreEachSpentForAnOrderOfTheirOwn) {
         })) << e;
     }
     // Round 2: two again (both additions spent).
+    start_issuing(b.gs, 2);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    EXPECT_FALSE(issuing(b.gs));
+}
+
+TEST(D232_Count, AOncePerBattleAdditionOfTwoAddsBothOrdersWhenSpent) {
+    // d232_double: a once per battle addition of two (Codex on PR 196): spent for the third Order, it still adds the
+    // fourth that battle round, then none.
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_double")}, {.cultists = false});
+    start_issuing(b.gs, 1);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    ASSERT_TRUE(issuing(b.gs));
+    issue(b.gs, kDuty, b.legion);
+    ASSERT_TRUE(issuing(b.gs));  // the addition's second Order is left
+    issue(b.gs, kCover, b.legion);
+    EXPECT_FALSE(issuing(b.gs));
+    EXPECT_EQ(counted_orders(b.gs), 4);
+    const auto funded = std::count_if(b.gs.orders_issued.begin(), b.gs.orders_issued.end(),
+                                      [](const IssuedOrder& x) { return x.funded_by.has_value(); });
+    EXPECT_EQ(funded, 1);
+    // Round 2: two again (the addition spent).
     start_issuing(b.gs, 2);
     issue(b.gs, kMove, b.legion);
     issue(b.gs, kAim, b.legion);
@@ -1028,8 +1052,8 @@ TEST(D232_Json, TheNewStateRoundTripsAndAGameWithoutOrdersWritesNone) {
     const IssuedOrder uncounted{Side::B, b.lord, std::nullopt, 3, RuleBlockRef{}, false, false};
     EXPECT_EQ(Json(uncounted).get<IssuedOrder>(), uncounted);
     EXPECT_FALSE(Json(uncounted).contains("allowance"));
-    EXPECT_FALSE(Json(uncounted).contains("funded"));
-    const IssuedOrder funded{Side::A, b.lord, ModelId{7}, 1, RuleBlockRef{1, 0, 0}, true, true, true};
+    EXPECT_FALSE(Json(uncounted).contains("funded_by"));
+    const IssuedOrder funded{Side::A, b.lord, ModelId{7}, 1, RuleBlockRef{1, 0, 0}, true, true, RuleBlockRef{4, 1, 0}};
     EXPECT_EQ(Json(funded).get<IssuedOrder>(), funded);
     // A resolution's "order_also" progress.
     RuleResolution res;
