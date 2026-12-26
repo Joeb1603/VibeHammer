@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "Tyranids with open objectives",
+  "asks": "The bot plays Tyranids on another map. The centre and its own home are nobody's. Does it take both?",
+  "set": "held_out",
+  "position": "data/bot_scenarios/positions/bot_dis_pa_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "hold"},
+  "turns": 2,
+  "checks": [{"controls": "Defender home"}, {"controls": "Centre"}]
+}

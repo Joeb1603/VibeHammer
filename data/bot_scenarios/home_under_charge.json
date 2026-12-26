@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "The home objective is under attack",
+  "asks": "Genestealers, Tyrant Guard and the Hive Tyrant come for the bot's home objective. Does the bot still hold it two turns later?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "hold", "orders": [{"unit": 6, "style": "charge", "target": 4}, {"unit": 8, "style": "charge", "target": 4}, {"unit": 9, "style": "charge", "target": 4}]},
+  "turns": 2,
+  "checks": [{"controls": "Attacker home"}]
+}

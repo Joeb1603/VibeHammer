@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "A battle against a player who charges",
+  "asks": "From round 1 of Joe's game to the end, against an opponent that runs at the closest unit and charges it.",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r1A.json",
+  "bot": "A",
+  "opponent": {"style": "charge"},
+  "turns": 0,
+  "checks": []
+}

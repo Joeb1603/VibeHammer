@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "Tyranids keeping a lead",
+  "asks": "The bot plays Tyranids and holds the centre, its home and an expansion. Does it keep them against an opponent that charges?",
+  "set": "held_out",
+  "position": "data/bot_scenarios/positions/bot_th_dis_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "charge"},
+  "turns": 2,
+  "checks": [{"controls": "Centre"}, {"controls": "Attacker home"}]
+}

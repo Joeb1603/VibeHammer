@@ -1874,6 +1874,13 @@ catalogues but the rules not in play; the review has proposed batch 4.7.
 
 ---
 
+### Test scenarios for the bot (D-294)
+The user's request of 2026-12-26: set positions against a hard-coded opponent, to see how the bot reacts and to tune it
+on VP. `wh40k_bot_scenarios` and `data/bot_scenarios/` (`docs/dev/bot_scenarios.md`).
+- **Acceptance:** one command plays every scenario repeatably and prints VP gained and conceded, checks, and a script's
+  VP on the same positions; it compares two bots' settings or two builds; it tunes on one set and checks on another that
+  shares no position; no bot decision changes.
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.

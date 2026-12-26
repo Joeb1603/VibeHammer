@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "A secondary it can score this turn",
+  "asks": "The bot holds Centre Ground, the centre of the board is empty and the Terminators are a move away. Does it score the card?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r3A.json",
+  "bot": "A",
+  "remove": [7, 10, 11],
+  "move": [{"unit": 2, "to_in": [17, 24]}],
+  "hand": ["Centre Ground", "Assassination"],
+  "opponent": {"style": "hold"},
+  "turns": 1,
+  "checks": [{"scores": "Centre Ground"}]
+}

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "The centre is open",
+  "asks": "Nobody stands on either centre objective and nothing threatens them. Does the bot walk on?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r2A.json",
+  "bot": "A",
+  "remove": [7, 8, 9, 10, 11],
+  "opponent": {"style": "stay"},
+  "turns": 2,
+  "checks": [{"controls": "South centre"}, {"controls": "North centre"}]
+}

@@ -741,6 +741,7 @@ data/missions/matrix.json the mission pack: its mission file, each disposition's
 data/rules/<catalogue>/*.json  the army rules' records, hand-written: structure only, with the source key and its text's
                           hash (M146, D-148)
 data/factions.json        the custom battles' factions and their datasheets (D-079)
+data/bot_scenarios/*.json  the bot's test scenarios and, in positions/, the game states they start from (D-294)
 data/fonts/               the client's fonts (Barlow, Barlow Condensed, JetBrains Mono; SIL OFL 1.1, licences beside them; D-190)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
@@ -761,7 +762,8 @@ src/tools/                wh40k_datasheet_check: the engine's verdict on datashe
 src/client_2d/            wh40k_client_2d: raylib + Dear ImGui executable (hotseat play + replay viewer)
   app.hpp, app_*.cpp      the window's App class (app.hpp) and its methods by area; main.cpp only starts it
   logic/                  wh40k_client_logic: the client's raylib-free code (GameSession, editors) (D-024)
-src/ai/                   wh40k_ai: the bot opponent, headless (D-054); wh40k_bot_arena exe (bot vs bot stats)
+src/ai/                   wh40k_ai: the bot opponent, headless (D-054); wh40k_bot_arena exe (bot vs bot stats); wh40k_bot_scenarios exe
+                          (set positions against a hard-coded opponent, D-294)
 tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   client/                 wh40k_client_tests: GoogleTest for wh40k_client_logic
   ai/                     wh40k_ai_tests: GoogleTest for wh40k_ai
@@ -1528,7 +1530,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`wh40k_client_tests`) and screenshots under `xvfb-run`; the client's flags are in `docs/dev/client_flags.md`.
   A full game by mouse still needs a manual run on Windows.
 - Bot strength is measured with the Release `wh40k_bot_arena`. Its flags, the bot scenarios and the "identity set"
-  that bot changes must keep (proved with `--per-game`) are in `docs/dev/bot_arena.md`.
+  that bot changes must keep (proved with `--per-game`) are in `docs/dev/bot_arena.md`. Since D-294 a bot change is tried
+  first on the test scenarios (`wh40k_bot_scenarios`, `docs/dev/bot_scenarios.md`): VP against a hard-coded opponent, with
+  a held-out set that is never tuned on.
 - Don't add dependencies beyond those listed without asking.
 - Don't edit `data/units/**/*.json` by hand. Re-run the fetch tool, or put overrides in the scenario file.
 - Never commit the PDF or `rules-summary.txt`. They are gitignored on purpose (Games Workshop copyright).

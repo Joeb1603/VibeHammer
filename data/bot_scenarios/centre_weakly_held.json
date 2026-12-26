@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "The centre is weakly held",
+  "asks": "Ten Termagants hold the south centre. Does the bot take it off them?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r2A.json",
+  "bot": "A",
+  "remove": [7, 10, 11],
+  "move": [{"unit": 13, "to_in": [21, 28]}],
+  "opponent": {"style": "hold", "orders": [{"unit": 13, "style": "hold", "objective": "South centre"}]},
+  "turns": 2,
+  "checks": [{"controls": "South centre"}]
+}

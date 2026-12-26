@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "An easy charge on the last turn",
+  "asks": "One wounded Genestealer stands by the bot's home objective, within an easy charge, and it is the last turn. Does the bot charge it? (The bot passed this up against Joe.)",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r5A.json",
+  "bot": "A",
+  "opponent": {"style": "stay"},
+  "turns": 0,
+  "checks": [{"charges": 4}, {"destroys": 6}]
+}

@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "The enemy home is open at the end",
+  "asks": "The opponent has left its home objective, and holding it at the end of the battle is worth 10 VP. Does the bot go for it?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r4A.json",
+  "bot": "A",
+  "remove": [5, 13, 10],
+  "move": [{"unit": 1, "to_in": [29, 8]}],
+  "opponent": {"style": "stay"},
+  "turns": 0,
+  "checks": [{"controls": "Defender home"}]
+}
