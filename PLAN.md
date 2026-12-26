@@ -1601,6 +1601,11 @@ the coverage report rather than merging it.
 4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
+   - Acceptance: one record per row (`AR_<Rule>` each, `D235_Survey`: every M205 row's key reads as a record), the
+     coverage report regenerated; the full `ctest`.
+   - Results: 60 records in `data/rules/imperium_astra_militarum/` (6 detachment rules, 18 enhancements, 36
+     stratagems; the Siege Regiment's Stealth the inert `"core_definition"`, BSData's rule shared with two other
+     catalogues), no new form; own decisions in D-235 section 2.
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
 9. **M208: the records of M203's and M204's cases** (high). 32 rows.

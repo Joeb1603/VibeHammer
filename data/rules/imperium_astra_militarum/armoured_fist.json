@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "5e37-69a6-b478-2cd5",
+    "hash": "fnv1a64:8bb3a4a89b6a2cda"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "keywords": [
+                  "ASTRA MILITARUM"
+                ],
+                "this_turn": [
+                  "disembarked"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

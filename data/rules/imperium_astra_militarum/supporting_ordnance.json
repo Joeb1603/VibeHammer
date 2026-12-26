@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010792005",
+    "hash": "fnv1a64:6a1fa8e16c0f833a"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ARMOURED SKIRMISHER"
+      ]
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional",
+            "attacks": {
+              "target": {
+                "visible": true,
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

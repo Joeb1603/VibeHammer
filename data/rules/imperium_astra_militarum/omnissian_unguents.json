@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "5e6a-4b27-dc41-63cc",
+    "hash": "fnv1a64:593c22b4f91a46af"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ARMOURED SKIRMISHER"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    }
+  ]
+}

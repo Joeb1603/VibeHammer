@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010917002",
+    "hash": "fnv1a64:808d95a3a32a5946"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_of": [
+        {
+          "keywords": [
+            "SCOUT SENTINELS"
+          ]
+        },
+        {
+          "keywords": [
+            "ASTRA MILITARUM",
+            "INFANTRY"
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 6,
+              "visible": true
+            },
+            "count": "all"
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

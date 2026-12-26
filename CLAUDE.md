@@ -646,7 +646,8 @@ M203 and M204), and the Crucible's Implacable Resistance out. M200 started batch
 batch 4.4 and the Knights) with its survey and design (D-230, approved by the coordinator): the 260 texts left (the
 inventory's, the 31 unloaded hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record
 milestone (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202),
-and the Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
+and the Crucible's three records. M205 wrote the eleven detachments' records (D-235): 60 texts today's blocks express
+(`data/rules/imperium_astra_militarum/`, each tested as `AR_<Rule>`), no new form. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
 of the Imperial Knights and Chaos Knights catalogues by case and record milestone
 (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
 Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6, D-256) wrote the

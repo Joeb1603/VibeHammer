@@ -141,6 +141,7 @@ add_executable(wh40k_tests
     m181c_datasheets_test.cpp
     m184_batch44_test.cpp
     m200_batch45_test.cpp
+    m205_records_test.cpp
     m220_batch46_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)

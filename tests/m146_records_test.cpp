@@ -126,9 +126,9 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // (D-197): 81 more (the Space Marines' allied units); M181 (D-198): 12 more (the long tail, part 1); M181b (D-199): 13
     // more (the long tail, part 2, and four keys M178 left); M184 (D-210): 1 more (the Necrons' Crucible, not in play);
     // M200 (D-230): 3 more (Astra Militarum's Crucible texts, not in play); M226 (D-256): 49 more (Imperial Knights with no
-    // new form)
-    ASSERT_EQ(records.records.size(), 1303u);
-    ASSERT_EQ(records.files.size(), 1303u);
+    // new form); M205 (D-235): 60 more (the Astra Militarum detachments)
+    ASSERT_EQ(records.records.size(), 1363u);
+    ASSERT_EQ(records.files.size(), 1363u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

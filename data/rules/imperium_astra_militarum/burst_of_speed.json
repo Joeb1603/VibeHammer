@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010792004",
+    "hash": "fnv1a64:b35a00207ea0c3c4"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM"
+      ],
+      "none_of": [
+        {
+          "this_turn": [
+            "remained_stationary"
+          ]
+        },
+        {
+          "this_turn": [
+            "arrived"
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}
