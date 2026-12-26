@@ -4,7 +4,10 @@
 // leader and support units to bodyguard units; for a bot side (its `attach` key on) attach_leaders does it: each leader
 // or support unit its list leaves unattached, in list order, is attached to the eligible bodyguard unit with the most
 // points (ties: the first in the list), as long as the list stays legal (core's army_problems). A list's own
-// attachments are kept. Deterministic; only core's list rules decide what is legal.
+// attachments are kept. Deterministic; only core's list rules decide what is legal. Only a legal list is changed, but
+// M182b (D-202): a list illegal only because a Leader the army makes Support (D-199's LS2, core's roster_support) is
+// free (25.04) has that unit attached first, as Support, to the bodyguard with the most points that makes the list
+// legal.
 
 #include "core/data/army_list.hpp"
 
