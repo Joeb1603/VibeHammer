@@ -37,6 +37,9 @@ struct OrderRef {
 [[nodiscard]] bool is_order_entry(const ArmyRulesState& rules, const ActiveRuleEffect& x);
 // OR4: an entry of `unit`'s holds a "share_orders" block (COORDINATED ACTION): it shares its Orders.
 [[nodiscard]] bool shares_orders(const GameState& state, UnitId unit);
+// OR4: units `a` and `b` share their Orders: each has an entry of the same "share_orders" effect (one stratagem's
+// units share with each other, never with another use's).
+[[nodiscard]] bool orders_shared(const GameState& state, UnitId a, UnitId b);
 // The Orders affecting `unit` now, in the order they were issued: its own, then (OR4) those of a unit it shares its
 // Orders with; each name once.
 [[nodiscard]] std::vector<std::string> unit_orders(const GameState& state, const Unit& unit);

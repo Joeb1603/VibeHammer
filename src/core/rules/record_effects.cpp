@@ -1145,7 +1145,7 @@ void for_each_plain_effect(const GameState& s, const ArmyRulesState& ar, const U
     }
     for (const ActiveRuleEffect& x : s.rule_effects) {
         if (!is_order_entry(ar, x) || !x.unit || *x.unit == unit.id || x.side != unit.side ||
-            !shares_orders(s, *x.unit)) {
+            !orders_shared(s, unit.id, *x.unit)) {
             continue;
         }
         const std::pair<std::uint32_t, std::uint32_t> def{x.record, x.effect};

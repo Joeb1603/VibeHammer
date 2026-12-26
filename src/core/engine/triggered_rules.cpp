@@ -1437,7 +1437,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
     };
     // M202 (D-232, OR1): an army rule whose trigger has "holders" is heard by each unit of its side on the battlefield of
     // that filter, as that unit's own rule (`by_holder`: an attachment of that unit's, every model of it); the others as
-    // their attachment is.
+    // their attachment is (a unit's own rule with "holders": by its unit while it is of the filter).
     const auto hear = [&](const RecordAttachment& a, bool by_holder) {
         const RuleRecord& rec = ar.records[a.record];
         for (std::uint32_t ei = 0; ei < rec.effects.size(); ++ei) {
@@ -1445,8 +1445,10 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             // M174 (D-187, OB1): a stratagem's reaction is heard through its objectives' states (below).
             if (!e.trigger || e.reaction || !contains(e.trigger->on, t.kind)) continue;
             const RecordOn& o = *e.trigger;
-            if (o.holders.has_value() != by_holder) continue;
-            if (by_holder) {
+            // An army rule's "holders" effect is heard only by its holders (below); a unit's own rule with "holders" is
+            // heard by its unit while that unit is of the filter (it holds the rule itself).
+            if (by_holder ? !o.holders.has_value() : (o.holders.has_value() && !a.unit)) continue;
+            if (o.holders) {
                 const Unit* h = a.unit ? state.find_unit(*a.unit) : nullptr;
                 if (h == nullptr || !record_unit_matches(state, *o.holders, a.side, *h)) continue;
             }

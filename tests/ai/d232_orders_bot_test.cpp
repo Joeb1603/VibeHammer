@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -31,7 +32,7 @@ namespace {
 
 // Side A: Legionaries 3" south of a Chaos Lord whose Voice of Command issues two Orders to BATTLELINE units within 6";
 // side B: Termagants far north. Army rules on with only the test records.
-GameState orders_battle() {
+GameState orders_battle(bool rod = false) {
     Json scenario = small_battle(
         {unit_json("chaos_chaos_space_marines/legionaries.json",
                    {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
@@ -55,6 +56,7 @@ GameState orders_battle() {
     scenario["army_rules"] = rules;
     add_test_record(scenario, Side::A, "d232_voice", {"Chaos Lord"});
     add_test_record(scenario, Side::A, "d232_orders", {"Chaos Lord"});
+    if (rod) add_test_record(scenario, Side::A, "d232_rod", {"Legionaries"});  // two Orders at once
     GameState gs = build(scenario);
     row_at(unit_with(gs, Side::B, "Termagants"), 20, 38, +1);
     row_at(unit_with(gs, Side::A, "Aspiring Champion"), 30, 7);
@@ -72,8 +74,8 @@ GameAction neutral(const GameState& gs) {
 }
 
 // Side A's Command phase window of battle round 1, where Voice of Command is offered.
-GameState command_window() {
-    GameState gs = orders_battle();
+GameState command_window(bool rod = false) {
+    GameState gs = orders_battle(rod);
     for (int i = 0; i < 400 && gs.pending; ++i) {
         if (window_pending(gs) && window_info(gs)->timing == WindowTiming::CommandAbilities && gs.pending->side == Side::A) {
             return gs;
@@ -81,6 +83,31 @@ GameState command_window() {
         apply_action_paced(gs, decider(gs), neutral(gs));
     }
     ADD_FAILURE() << "no Command phase window";
+    return gs;
+}
+
+// The option of the pending issue_order choice that issues `order` to `unit`.
+std::optional<std::uint32_t> option_for(const GameState& gs, const std::string& order, UnitId unit) {
+    const auto& c = std::get<decision::ChooseRuleOption>(gs.pending->kind);
+    for (std::uint32_t i = 0; i + 1 < c.options; ++i) {
+        const std::string l = rule_option_label(gs, c.record, c.effect, i);
+        if (l.rfind(order + " to ", 0) == 0 && l.find("(unit " + std::to_string(unit.v) + ")") != std::string::npos) return i;
+    }
+    return std::nullopt;
+}
+
+// Side A's issue_order choice of battle round 1, Voice of Command used.
+GameState issuing(bool rod) {
+    GameState gs = command_window(rod);
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        if (std::holds_alternative<action::UseRule>(a)) {
+            apply_action_paced(gs, Side::A, a);
+            break;
+        }
+    }
+    for (int i = 0; i < 10 && gs.pending && std::holds_alternative<decision::RollDice>(gs.pending->kind); ++i) {
+        apply_action_paced(gs, decider(gs), neutral(gs));
+    }
     return gs;
 }
 
@@ -136,4 +163,25 @@ TEST(D232_Bot, WithTheKeyOffTheOrdersAnswerIsNotTaken) {
     ASSERT_FALSE(choice.stopped) << choice.reason;
     EXPECT_EQ(choice.reason.find("D-232"), std::string::npos) << choice.reason;
     EXPECT_TRUE(validate_action(gs, Side::A, choice.action).ok());
+}
+
+TEST(D232_Bot, AnOrderThatReplacesNoneLosesNothing) {
+    // After Move! Move! Move! to the Legionaries, Take Aim! to them: with two Orders at once (d232_rod) it ends no
+    // Order, so it is worth more than with one at once, where it ends Move! Move! Move!.
+    double value[2] = {0.0, 0.0};
+    for (const bool rod : {true, false}) {
+        SCOPED_TRACE(rod);
+        GameState gs = issuing(rod);
+        ASSERT_TRUE(choosing(gs));
+        const UnitId legion = unit_with(gs, Side::A, "Aspiring Champion").id;
+        const std::optional<std::uint32_t> move = option_for(gs, "Move! Move! Move!", legion);
+        ASSERT_TRUE(move);
+        ASSERT_GT(wh40k::ai::normal::order_option_value(gs, *move), 0.0);
+        apply_action_paced(gs, Side::A, action::ChooseRuleOption{*move});
+        ASSERT_TRUE(choosing(gs));
+        const std::optional<std::uint32_t> aim = option_for(gs, "Take Aim!", legion);
+        ASSERT_TRUE(aim);
+        value[rod ? 0 : 1] = wh40k::ai::normal::order_option_value(gs, *aim);
+    }
+    EXPECT_GT(value[0], value[1]);
 }

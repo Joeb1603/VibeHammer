@@ -1,7 +1,9 @@
 #include "normal/orders.hpp"
 
 #include <algorithm>
+#include <cstddef>
 #include <string>
+#include <vector>
 
 #include "analysis/threat.hpp"
 #include "core/engine/engine.hpp"
@@ -178,15 +180,28 @@ double order_option_value(const GameState& state, std::uint32_t option) {
     const core::Unit* u = state.find_unit(is.unit);
     if (u == nullptr) return 0.0;
     const double gain = order_value(state, is.order, *u);
-    // The Orders it would end (one at a time; renewing the same Order gains nothing), unless in addition.
+    // Renewing an Order that affects it already gains nothing.
+    for (const std::string& name : core::unit_orders(state, *u)) {
+        if (core::same_order(name, is.order.name)) return 0.0;
+    }
+    // The Orders it would end, unless in addition: with the unit's own Orders at the most it can have at once (OR1;
+    // OR4's "orders_at_once"), the oldest beyond it, as the engine replaces them (Orders in addition never count).
     double lost = 0.0;
     if (!step->in_addition) {
-        for (const std::string& name : core::unit_orders(state, *u)) {
-            if (core::same_order(name, is.order.name)) return 0.0;
-            if (const std::optional<core::OrderRef> o = core::find_order(*state.army_rules, u->side, name)) {
-                lost = std::max(lost, order_value(state, *o, *u));
+        const core::ArmyRulesState& ar = *state.army_rules;
+        std::vector<core::OrderRef> own;
+        for (const core::ActiveRuleEffect& x : state.rule_effects) {
+            if (core::is_order_entry(ar, x) && x.unit == std::optional<core::UnitId>(u->id) && x.side == u->side &&
+                !x.in_addition) {
+                own.push_back(core::OrderRef{x.record, x.effect, ar.records[x.record].effects[x.effect].order});
             }
         }
+        int at_once = 1;
+        for (const core::OrderBlockRef& b : core::order_blocks(state, *u, nullptr)) {
+            if (b.block->kind == core::OrderBlockKind::AtOnce) at_once = std::max(at_once, b.block->count);
+        }
+        const auto ending = static_cast<std::ptrdiff_t>(own.size()) - at_once + 1;
+        for (std::ptrdiff_t i = 0; i < ending; ++i) lost += order_value(state, own[static_cast<std::size_t>(i)], *u);
     }
     return gain - lost;
 }

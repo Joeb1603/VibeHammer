@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <utility>
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
@@ -51,6 +52,9 @@ struct Officer {
     const Model* model = nullptr;
     const Unit* transport = nullptr;  // embarked within it
     std::vector<OrderBlockRef> blocks;
+    // The Orders its unlimited "command_phase" order_counts add (OR3), read in every phase: outside its player's Command
+    // phase they no longer add, but the Orders issued there with them still count against nothing else.
+    int command_phase_counts = 0;
 };
 
 std::vector<OrderBlockRef> live_blocks(const GameState& s, const Unit& u, const Model* m) {
@@ -74,6 +78,12 @@ std::optional<Officer> officer_of(const GameState& s, UnitId unit_id, const Mode
     }
     if (is_destroyed(*o.unit) || m.wounds_remaining <= 0) return std::nullopt;
     o.blocks = live_blocks(s, *o.unit, &m);
+    for (const OrderBlockRef& b : order_blocks(s, *o.unit, &m)) {
+        if (b.block->kind == OrderBlockKind::Count && b.block->command_phase &&
+            s.army_rules->records[b.ref.record].effects[b.ref.effect].limit == RuleLimit::None) {
+            o.command_phase_counts += b.block->count;
+        }
+    }
     if (o.transport != nullptr) {
         // An embarked OFFICER issues Orders only where a range block says so: its own ("embarked": VOX-RELAY) or its
         // TRANSPORT's (a TRANSPORT's "embarked" range: Mobile Command Vehicle).
@@ -104,6 +114,33 @@ int issued_against(const GameState& s, const Officer& o, const RuleBlockRef& a) 
     }));
 }
 
+// OR2/OR3: the Orders counted against the officer's first allowance `a` (its count `count`) this battle round that use
+// up its count and the "order_count"s that hold now: outside its player's Command phase, those its unlimited
+// "command_phase" order_counts covered there (the ones issued in that Command phase beyond the count and the other
+// unlimited additions, OR3's "additional Order") are not.
+int issued_against_count(const GameState& s, const Officer& o, const RuleBlockRef& a, int count) {
+    const int issued = issued_against(s, o, a);
+    if (o.command_phase_counts == 0 || own_command_phase(s, o.unit->side)) return issued;
+    int normal = count;  // the count and the unlimited additions that hold in every phase
+    for (const OrderBlockRef& b : o.blocks) {
+        if (b.block->kind == OrderBlockKind::Count && !b.block->command_phase &&
+            s.army_rules->records[b.ref.record].effects[b.ref.effect].limit == RuleLimit::None) {
+            normal += b.block->count;
+        }
+    }
+    int n = 0;
+    int covered = 0;
+    for (const IssuedOrder& x : s.orders_issued) {
+        if (x.side != o.unit->side || x.unit != o.unit->id || x.model != std::optional<ModelId>(o.model->id) ||
+            x.round != s.flow.battle_round || !x.counted || !(x.allowance == a)) {
+            continue;
+        }
+        ++n;
+        if (x.command_phase && n > normal && covered < o.command_phase_counts) ++covered;
+    }
+    return issued - covered;
+}
+
 // OR3: "order_count"s add to the officer's first allowance.
 int added_orders(const Officer& o) {
     int n = 0;
@@ -114,7 +151,8 @@ int added_orders(const Officer& o) {
 int allowance_left(const GameState& s, const Officer& o, std::size_t index) {
     const std::vector<const OrderBlockRef*> as = blocks_of(o, OrderBlockKind::Allowance);
     const OrderBlockRef& a = *as.at(index);
-    return a.block->count + (index == 0 ? added_orders(o) : 0) - issued_against(s, o, a.ref);
+    return a.block->count + (index == 0 ? added_orders(o) - issued_against_count(s, o, a.ref, a.block->count)
+                                        : -issued_against(s, o, a.ref));
 }
 
 // OR2/OR3: allowance `a` (with the officer's "order_eligible" blocks) lets it issue `order` to `u`.
@@ -283,6 +321,38 @@ bool shares_orders(const GameState& state, UnitId unit) {
     });
 }
 
+namespace {
+
+// A "share_orders" entry's record and effect for `unit` (a use of the stratagem that makes its units share their Orders).
+std::vector<std::pair<std::uint32_t, std::uint32_t>> share_entries(const GameState& state, UnitId unit) {
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> out;
+    const ArmyRulesState& ar = *state.army_rules;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.unit != std::optional<UnitId>(unit) || x.record >= ar.records.size() ||
+            x.effect >= ar.records[x.record].effects.size()) {
+            continue;
+        }
+        const std::vector<RecordBlock>& bs = ar.records[x.record].effects[x.effect].blocks;
+        if (std::any_of(bs.begin(), bs.end(), [](const RecordBlock& b) {
+                const auto* o = std::get_if<RecordOrders>(&b);
+                return o != nullptr && o->kind == OrderBlockKind::Share;
+            })) {
+            out.emplace_back(x.record, x.effect);
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
+bool orders_shared(const GameState& state, UnitId a, UnitId b) {
+    if (!state.army_rules || a == b) return false;
+    const auto as = share_entries(state, a);
+    if (as.empty()) return false;
+    const auto bs = share_entries(state, b);
+    return std::any_of(as.begin(), as.end(), [&bs](const auto& x) { return std::find(bs.begin(), bs.end(), x) != bs.end(); });
+}
+
 std::vector<std::string> unit_orders(const GameState& state, const Unit& unit) {
     std::vector<std::string> out;
     if (!state.army_rules) return out;
@@ -298,7 +368,7 @@ std::vector<std::string> unit_orders(const GameState& state, const Unit& unit) {
     if (!unit.battle_shocked && shares_orders(state, unit.id)) {
         for (const ActiveRuleEffect& x : state.rule_effects) {
             if (is_order_entry(ar, x) && x.unit && *x.unit != unit.id && x.side == unit.side &&
-                shares_orders(state, *x.unit)) {
+                orders_shared(state, unit.id, *x.unit)) {
                 add(x);
             }
         }
@@ -412,7 +482,7 @@ OrderCount order_count(const GameState& state, const OrderIssue& issue, bool unc
         out.allowance = as[i]->ref;
         if (i == 0) {
             // The count without the once-per additions: none left there, so one of them is spent.
-            int base = as[0]->block->count - issued_against(state, *o, as[0]->ref);
+            int base = as[0]->block->count - issued_against_count(state, *o, as[0]->ref, as[0]->block->count);
             std::vector<RuleBlockRef> limited;
             for (const OrderBlockRef* b : blocks_of(*o, OrderBlockKind::Count)) {
                 if (effect_at(*state.army_rules, b->ref).limit == RuleLimit::None) {

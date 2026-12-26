@@ -47,7 +47,7 @@ namespace {
 const std::vector<std::string> kRecords{"d232_voice",  "d232_orders", "d232_only",       "d232_command", "d232_vox",
                                         "d232_beacon", "d232_rod",    "d232_operatives", "d232_elite",   "d232_spearhead",
                                         "d232_snap",   "d232_share",  "d232_scribes",    "d232_readers", "d232_calm",
-                                        "d232_relay"};
+                                        "d232_relay",  "d232_own_holders"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -561,6 +561,38 @@ TEST(D232_Count, AOncePerBattleOrderIsSpentWhenTheAllowanceRunsOut) {
     EXPECT_FALSE(issuing(b.gs));
 }
 
+TEST(D232_Count, TheCommandPhasesAdditionalOrderLeavesAOncePerBattleOneForLater) {
+    // d232_orders: 2; d232_command: +1 in the Command phase; d232_scribes: +1 once per battle; d232_snap: an Order at
+    // the start of the Movement phase. The third Order of the Command phase is its additional one, so the once per
+    // battle one is still there after it.
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_scribes"), army("d232_command"),
+                       army("d232_snap")},
+                      {.cultists = false});
+    start_issuing(b.gs, 1);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    issue(b.gs, kDuty, b.legion);
+    ASSERT_TRUE(issuing(b.gs));  // the once per battle Order is left
+    stop_issuing(b.gs);
+    drive(b.gs, [](const GameState& g) { return phase_start(g, 1, Phase::Movement); });
+    paced(b.gs, action::UseStratagem{stratagem_named(b.gs, Side::A, "d232_snap"), b.lord, std::nullopt});
+    ASSERT_TRUE(issuing(b.gs)) << describe(b.gs, *b.gs.pending);
+    EXPECT_TRUE(offers(b.gs, kAim, b.legion));
+}
+
+TEST(D232_Stratagem, OnlyTheUnitsOfOneSharingEffectShareTheirOrders) {
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), army("d232_share")});
+    const std::uint32_t share = record_index(b.gs, "d232_share");
+    GameState g = b.gs;
+    // Only the Legionaries have the sharing effect's entry: they share with no one; once the Lord's unit has one of the
+    // same effect too, the two share.
+    g.rule_effects.push_back(ActiveRuleEffect{share, 0, Side::A, b.legion, {}, std::nullopt, {}, {}, RuleLifetime::Phase});
+    EXPECT_FALSE(orders_shared(g, b.legion, b.lord));
+    g.rule_effects.push_back(ActiveRuleEffect{share, 0, Side::A, b.lord, {}, std::nullopt, {}, {}, RuleLifetime::Phase});
+    EXPECT_TRUE(orders_shared(g, b.legion, b.lord));
+    EXPECT_FALSE(orders_shared(g, b.legion, b.legion));
+}
+
 TEST(D232_Range, ARangeBlockWidensWhereTheOfficerIssuesOrders) {
     // The Cultists 10" from the Lord: not within 6"; within d232_vox's 12".
     const std::pair<float, float> ten{24.0f - 10.0f - 1.0f, 10.0f};
@@ -861,6 +893,27 @@ TEST(D232_Holders, ARuleOfEachUnitAffectedByAnOrder) {
     // A mandatory rule of each unit Take Aim! affects, at the start of the Shooting phase: 1CP.
     drive(b.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Shooting; });
     EXPECT_EQ(b.gs.command_points[0], before + 1);
+}
+
+TEST(D232_Holders, AUnitsOwnRuleWithHoldersIsHeardWhileItsUnitIsOfTheFilter) {
+    // d232_own_holders: the Legionaries' own rule, heard by them while Take Aim! affects them.
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), on("d232_own_holders", "Legionaries")});
+    start_issuing(b.gs, 1);
+    issue(b.gs, kAim, b.legion);
+    stop_issuing(b.gs);
+    drive(b.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Movement; });
+    const int before = b.gs.command_points[0];
+    drive(b.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Shooting; });
+    EXPECT_EQ(b.gs.command_points[0], before + 1);
+    // Not of the filter (another Order): not heard.
+    Battle other = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), on("d232_own_holders", "Legionaries")});
+    start_issuing(other.gs, 1);
+    issue(other.gs, kMove, other.legion);
+    stop_issuing(other.gs);
+    drive(other.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Movement; });
+    const int unchanged = other.gs.command_points[0];
+    drive(other.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Shooting; });
+    EXPECT_EQ(other.gs.command_points[0], unchanged);
 }
 
 // ==== D232_Embarked: OR3's "embarked" range ====
