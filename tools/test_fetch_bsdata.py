@@ -1449,8 +1449,9 @@ class D146_Corrections(unittest.TestCase):
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
         # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more; M168b (D-175): the Horrors' model types;
-        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader
-        self.assertEqual(len(shipped.items), 142)
+        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader;
+        # M221 (D-251): Sir Hekhtur's datasheet, the Magaera's faction, two bearers, a tag and the Tech-Priests' links
+        self.assertEqual(len(shipped.items), 148)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
@@ -2202,6 +2203,91 @@ class D179_Corrections(unittest.TestCase):
                     correction("unit_characteristic", "x", "-", "40mm")):   # names no characteristic
             with self.assertRaises(ValueError):
                 fb.Corrections({"corrections": [bad]})
+
+
+# ---- D-251 (M221): a model of a unit given a datasheet of its own ----
+
+class D251_Corrections(unittest.TestCase):
+    def quiet(self):
+        return contextlib.redirect_stderr(io.StringIO())
+
+    def tree(self) -> dict:
+        u = knight_unit()
+        u["selectionEntries"][1]["profiles"][0]["id"] = "p-rider"
+        u["selectionEntries"][1]["categoryLinks"] = [{"targetId": "cat-inf", "name": "Infantry"}]
+        return {"lib": {"sharedSelectionEntries": [u],
+                        "categoryEntries": [{"id": "cat-inf", "name": "Infantry"}, {"id": "cat-imp", "name": "Imperium"},
+                                            {"id": "cat-fac", "name": "Faction: Order"}]}}
+
+    def added(self, base: str = "25mm", expect: str = "Rider") -> dict:
+        return correction("add_datasheet", "p-rider", expect, {"keywords": ["Infantry", "Imperium", "Faction: Order"],
+                                                               "base": base}, unit="u-knight")
+
+    def test_the_dropped_rider_gets_a_datasheet_of_its_own(self):
+        nodes = self.tree()
+        c = fb.Corrections({"corrections": [correction("drop_model", "m-rider", "Rider", None, unit="u-knight"),
+                                            self.added()]})
+        with self.quiet():
+            fb.apply_tree_corrections(nodes, c)
+        self.assertEqual(c.status["p-rider"], {"status": "applied", "datasheet": "m-rider"})
+        knight, rider = nodes["lib"]["sharedSelectionEntries"]
+        self.assertEqual([m["id"] for m in fb.raw_models(knight)], ["m-knight"])   # drop_model as before
+        self.assertEqual(rider["id"], "m-rider")
+        self.assertNotIn("constraints", rider)   # its count in Canis Rex's unit, not a datasheet's
+        out, _ = convert(rider)
+        self.assertEqual(out["name"], "Rider")
+        self.assertEqual(out["faction_keywords"], ["Order"])
+        self.assertEqual(out["keywords"], ["Infantry", "Imperium"])
+        self.assertEqual(out["model_types"][0]["base"], {"shape": "round", "diameter_mm": 25.0})
+        self.assertIn("Pistol", out["weapons"])
+
+    def test_the_catalogue_set_writes_it_though_no_catalogue_offers_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            nodes = self.tree()
+            path = Path(d) / "Lib.json"
+            path.write_text(json.dumps({"catalogue": {"id": "lib", "name": "Lib", "library": True,
+                                                      **nodes["lib"]}}), encoding="utf-8")
+            c = fb.Corrections({"corrections": [correction("drop_model", "m-rider", "Rider", None, unit="u-knight"),
+                                                self.added()]})
+            with self.quiet():
+                cs = fb.CatalogueSet(Path(d), c)
+            self.assertEqual(cs.added, {"m-rider"})
+            self.assertEqual(cs.defined_in["m-rider"], "Lib")
+            self.assertEqual(cs.offered("Lib"), [])
+
+    def test_a_stale_add_datasheet_is_not_applied(self):
+        nodes = self.tree()
+        c = fb.Corrections({"corrections": [self.added(expect="Sir Rider")]})
+        with self.quiet():
+            fb.apply_tree_corrections(nodes, c)
+        self.assertEqual(c.status["p-rider"], {"status": "stale", "found": "Rider"})
+        self.assertEqual(len(nodes["lib"]["sharedSelectionEntries"]), 1)
+
+    def test_the_new_kind_is_checked(self):
+        for bad in (correction("add_datasheet", "x", "Rider", {"keywords": ["A"], "base": "25mm"}),   # no unit
+                    correction("add_datasheet", "x", "Rider", {"keywords": [], "base": "25mm"}, unit="u"),
+                    correction("add_datasheet", "x", "Rider", {"keywords": ["A"]}, unit="u"),
+                    correction("add_datasheet", "x", "", {"keywords": ["A"], "base": "25mm"}, unit="u")):
+            with self.assertRaises(ValueError):
+                fb.Corrections({"corrections": [bad]})
+
+    def test_sir_hekhtur_at_the_pin(self):
+        cs = fb.CatalogueSet(fb.ROOT / "data" / "bsdata" / "catalogues")
+        self.assertEqual(cs.added, {"a41b-81a0-ca89-75c1"})
+        stem = cs.defined_in["a41b-81a0-ca89-75c1"]
+        self.assertEqual(stem, "Imperium - Imperial Knights - Library")
+        cats = [cs.nodes[s] for s in cs.context(stem)]
+        with self.quiet():
+            out = fb.extract_entry(cs.entry("a41b-81a0-ca89-75c1"), cats, fb.Index(cats))
+        # docs/wahapedia/ datasheet 000002770: M 6", T 3, Sv 4+, W 3, Ld 5+, OC 1, a 25mm base, INFANTRY EPIC HERO
+        self.assertEqual(out["faction_keywords"], ["Imperial Knights"])
+        self.assertEqual(out["keywords"], ["Infantry", "Character", "Epic Hero", "Imperium"])
+        self.assertEqual(out["model_types"][0]["stats"],
+                         {"M": 6, "T": 3, "Sv": 4, "InSv": None, "W": 3, "Ld": 5, "OC": 1})
+        self.assertEqual(out["model_types"][0]["base"], {"shape": "round", "diameter_mm": 25.0})
+        self.assertEqual(sorted(out["weapons"]), ["Close combat weapon", "Hekhtur's pistol"])
+        self.assertEqual([a["name"] for a in out["abilities"]], ["Using Sir Hekhtur", "Lone Operative"])
+        self.assertNotIn("list_building", out)   # no cost of his own: he comes with Canis Rex
 
 
 # ---- D-200 (M181c): the Space Marines datasheets' last forms ----

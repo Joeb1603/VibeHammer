@@ -26,6 +26,30 @@
       ]
     },
     {
+      "id": "5174-754e-83a-30f",
+      "unit": "55fb-9c91-1a4f-3037",
+      "entry": "Sir Hekhtur's datasheet (his Unit profile, from Canis Rex's unit; Imperium - Imperial Knights - Library)",
+      "kind": "add_datasheet",
+      "expect": "Sir Hekhtur",
+      "value": {
+        "keywords": [
+          "Infantry",
+          "Sir Hekhtur",
+          "Character",
+          "Epic Hero",
+          "Imperium",
+          "Faction: Imperial Knights"
+        ],
+        "base": "25mm"
+      },
+      "sources": [
+        "docs/wahapedia/Datasheets.csv: Sir Hekhtur is a datasheet of his own (000002770, role \"Infantry Epic Hero\", \"equipped with: Hekhtur's pistol; close combat weapon\")",
+        "docs/wahapedia/Datasheets_models.csv: datasheet 000002770: M 6\", T 3, Sv 4+, W 3, Ld 5+, OC 1, base 25mm (BSData's profile has Canis Rex's 170x109mm)",
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000002770: Imperial Knights (faction), Infantry, Character, Epic Hero, Imperium, Sir Hekhtur",
+        "docs/wahapedia/Datasheets_wargear.csv and Datasheets_abilities.csv: datasheet 000002770: Hekhtur's pistol (12\", A1, BS 2+, S5, AP -1, D2, Pistol), close combat weapon (A2, WS 2+, S3, AP 0, D1), Lone Operative and USING SIR HEKHTUR, as BSData's model entry has them; Datasheets_models_cost.csv has no cost for him (he comes with Canis Rex, 000001484)"
+      ]
+    },
+    {
       "id": "3540-33c1-780c-5970",
       "entry": "Prescient Flash (Angelic Inheritors, Blood Angels)",
       "kind": "enhancement_points",
@@ -1512,6 +1536,36 @@
       ]
     },
     {
+      "id": "06cd-7848-7124-ca3c",
+      "entry": "Cruel Lashmaster (Iconoclast Fiefdom, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": {
+        "keyword": "Character"
+      },
+      "value": {
+        "keyword": "Chaos Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Cruel Lashmaster (Aura) (Iconoclast Fiefdom, id 000009765002): \"CHAOS KNIGHTS model only.\"",
+        "BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5)"
+      ]
+    },
+    {
+      "id": "80fb-b674-d736-1ca7",
+      "entry": "Iconoclast Idol (Iconoclast Fiefdom, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": {
+        "keyword": "Character"
+      },
+      "value": {
+        "keyword": "Chaos Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Iconoclast Idol (Aura) (Iconoclast Fiefdom, id 000009765003): \"CHAOS KNIGHTS model only.\"",
+        "BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5)"
+      ]
+    },
+    {
       "id": "ab35-2c36-9389-d1d5",
       "entry": "Chief Librarian Mephiston (Imperium - Blood Angels)",
       "kind": "datasheet_keywords",
@@ -1623,6 +1677,56 @@
       ],
       "sources": [
         "docs/wahapedia/Datasheets_keywords.csv: datasheet 000001094 (Chaos Cerastus Knight Acheron): \"Chaos\""
+      ]
+    },
+    {
+      "id": "2d0e-5b83-b678-56dc",
+      "entry": "Chaos Questoris Knight Magaera (Chaos - Chaos Knights Library)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Vehicle",
+        "Walker",
+        "Character",
+        "Titanic",
+        "Towering",
+        "Chaos",
+        "Abhorrent",
+        "Knight Magaera",
+        "Knight Character",
+        "Frame"
+      ],
+      "value": [
+        "Faction: Chaos Knights",
+        "Vehicle",
+        "Walker",
+        "Character",
+        "Titanic",
+        "Towering",
+        "Chaos",
+        "Abhorrent",
+        "Knight Magaera",
+        "Knight Character",
+        "Frame"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000001098 (Chaos Questoris Knight Magaera): \"Chaos Knights\" (faction keyword)",
+        "BSData's other Chaos Knights Library datasheets at the pin (Chaos - Chaos Knights Library.json) link \"Faction: Chaos Knights\" first, the Chaos Questoris Knight Styrix (its twin) and the Chaos Acastus Knight Porphyrion included; M220's survey (D-250 section 5)"
+      ]
+    },
+    {
+      "id": "5d30-981f-43b8-81be",
+      "entry": "Hunting Warpack: its detachment tag (Chaos - Chaos Knights Library)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Reconnaissance"
+      ],
+      "value": [
+        "Reconnaissance",
+        "War Dogs"
+      ],
+      "sources": [
+        "docs/wahapedia/Detachment_abilities.csv: Scenting Fear (Hunting Warpack's rule, 000011015): \"This detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment.\"",
+        "BSData's own \"War Dogs\" category (Chaos - Chaos Knights Library.json, 47ec-1263-620e-25f8: max 1 per roster), which no detachment links at the pin; the other tagged detachments link theirs as Hunting Warpack now does (Throne-bonded Outriders' Armigers); M220's survey (D-250 section 5)"
       ]
     },
     {
@@ -2105,6 +2209,22 @@
         "docs/gdmissions/changelog/factions/v963_2026-09-30.md: \"Crusader Squad: lost \\\"Attached Unit\\\" ability\"",
         "docs/wahapedia/Datasheets_abilities.csv: datasheet 000002799 (Crusader Squad) has its faction ability and Righteous Zeal, no Attached Unit",
         "D-178 section 4 (the coordinator's ruling 1)"
+      ]
+    },
+    {
+      "id": "9bf4-280f-bbe2-6fbb",
+      "entry": "Tech-Priest Manipulus and Tech-Priest Dominus: Feel No Pain 5+ (Imperium - Adeptus Mechanicus)",
+      "kind": "drop_links",
+      "expect": "Feel No Pain",
+      "value": null,
+      "in": [
+        "2d9b-610a-dc4d-15ae",
+        "6424-ed86-9e15-3e14"
+      ],
+      "sources": [
+        "BSData's own links (Imperium - Adeptus Mechanicus.json): each Tech-Priest's Feel No Pain 5+ is hidden unless the force has the Lords of the Forge detachment, a condition the fetch tool doesn't read (it reads a datasheet bare, D-137), so the datasheets had it in every army",
+        "docs/wahapedia/Detachment_abilities.csv: War-Form Mantles (000010874), a Lords of the Forge detachment ability: \"Friendly TECH-PRIEST models have: 4+ InSv. Feel No Pain 5+.\"; docs/wahapedia/Datasheets_abilities.csv: the Adeptus Mechanicus Tech-priest Dominus (000000839) and Manipulus (000001580) and the Imperial Knights' (000003839, 000003840) have no Feel No Pain of their own",
+        "M220's survey (D-250 section 5); D-251: the Lords of the Forge detachment's record gives it back in the Adeptus Mechanicus batch"
       ]
     },
     {
