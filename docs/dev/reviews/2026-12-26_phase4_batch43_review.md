@@ -150,7 +150,7 @@ Listed by this review, none blocking:
 ## 7. The sentence-form reader, re-measured
 
 `--as-of m182` (D-209 section 3) adds what batch 4.3 built of the forms' "needs" ([BLAST] and [CLEAVE] granted, a
-ranged weapon's Range modified).
+ranged weapon's Range modified, a hazard roll re-rolled or modified, Desperate Escape tests included).
 
 | Set (distinct texts) | Distinct | Whole, M151's blocks | Whole, M169's blocks | Whole, M182's blocks | In part | Not at all |
 |---|---:|---:|---:|---:|---:|---:|

@@ -493,10 +493,14 @@ CORE_GRANTS_M169 = {"feel no pain", "stealth", "fights first", "lone operative",
 
 # M183 (D-209): what batch 4.3 (M173-M182b) built of the forms' "needs", each checked against the record format's
 # parser: [BLAST] and [CLEAVE] granted (M174b, D-189 WA1: `grantable`) and a ranged weapon's Range modified (WA3,
-# `ModifiedValue::Range`). Still missing after M182b: a psychic roll's modifier, a Desperate Escape re-roll, [RAPID
-# FIRE], [MELTA], [TORRENT] and [SUPA-HAZARDOUS] granted, Deadly Demise granted.
+# `ModifiedValue::Range`), and a hazard roll re-rolled or modified (RR1 and the hazard modifier: `RecordRoll::Hazard`,
+# `record_hazard_modifier`; a Desperate Escape test is a hazard roll, 09.07, so its re-roll is one too). Still missing
+# after M182b: a psychic roll's modifier, [RAPID FIRE], [MELTA], [TORRENT] and [SUPA-HAZARDOUS] granted, Deadly Demise
+# granted.
 BUILT_BY_M182 = BUILT_BY_M169 | {"a modifier to a weapon's Range"}
 GRANTABLE_M182 = GRANTABLE_M169 | {"blast", "cleave"}
+MODIFIED_ROLLS_M182 = MODIFIED_ROLLS_M169 | {"hazardous"}
+REROLLS_M182 = REROLLS_M169 | {"hazardous", "desperate escape"}
 
 
 def built_by_m169(status: str, version: str = "m169") -> bool:
@@ -514,9 +518,12 @@ def built_by_m169(status: str, version: str = "m169") -> bool:
         return any(name.startswith(g) for g in CORE_GRANTS_M169)
     m = re.fullmatch(r"a modifier to the (.*) roll", need)
     if m:
-        return m.group(1) in MODIFIED_ROLLS_M169
+        return m.group(1) in (MODIFIED_ROLLS_M182 if version == "m182" else MODIFIED_ROLLS_M169)
     m = re.fullmatch(r"a re-roll of (.*)", need)
     if m:
+        if version == "m182":
+            return any(r in m.group(1) for r in REROLLS_M182) and not re.search(
+                r"deadly demise|psychic|feel no pain", m.group(1))
         return any(r in m.group(1) for r in REROLLS_M169) and not re.search(
             r"desperate|hazardous|deadly demise|psychic|feel no pain", m.group(1))
     return False
@@ -534,7 +541,8 @@ def as_of(row: dict, version: str) -> dict:
         if not built_by_m169(status, version):
             return False
         if status.startswith("needs: a modifier to the ") and status.endswith(" roll"):
-            return all(w in MODIFIED_ROLLS_M169 for w in re.findall(ROLLW, text))
+            rolls = MODIFIED_ROLLS_M182 if version == "m182" else MODIFIED_ROLLS_M169
+            return all(w in rolls for w in re.findall(ROLLW, text))
         return True
 
     missing = sorted({st for x in row["sentences"] for _, st, text in x["forms"] if st != HAS and not built(st, text)})
