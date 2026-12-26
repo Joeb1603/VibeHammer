@@ -1,6 +1,7 @@
 #include "auto_actions.hpp"
 
 #include <algorithm>
+#include <string>
 #include <variant>
 
 #include "board_interaction.hpp"
@@ -96,9 +97,80 @@ std::optional<core::GameAction> idle_fight_pass(const core::GameState& state, co
     return pass;
 }
 
+std::vector<std::string> window_offer_keys(const std::vector<core::GameAction>& legal) {
+    std::vector<std::string> keys;
+    for (const core::GameAction& a : legal) {
+        if (std::holds_alternative<core::action::DeclineStratagems>(a)) continue;
+        if (const auto* use = std::get_if<core::action::UseStratagem>(&a)) {
+            keys.push_back("s" + std::to_string(static_cast<unsigned>(use->stratagem)));
+        } else if (const auto* rule = std::get_if<core::action::UseRule>(&a)) {
+            keys.push_back("r" + std::to_string(rule->record) + "/" + std::to_string(rule->effect));
+        } else {
+            keys.push_back("?");
+        }
+    }
+    std::sort(keys.begin(), keys.end());
+    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
+    return keys;
+}
+
+namespace {
+
+bool same_moment(const core::GameState& state, const core::WindowInfo& w, const QuietWindows& q) {
+    return state.pending->side == q.side && state.flow.battle_round == q.round &&
+           core::phase_of(state.flow.stage) == q.phase && w.timing == q.timing &&
+           (q.turn ? state.flow.battle_round > 0 && core::turn_side(state) == *q.turn : true);
+}
+
+}  // namespace
+
+std::optional<QuietWindows> quiet_windows_for(const core::GameState& state, const std::vector<core::GameAction>& legal) {
+    if (!state.pending || !std::holds_alternative<core::decision::UseStratagems>(state.pending->kind)) {
+        return std::nullopt;
+    }
+    const std::optional<core::WindowInfo> w = core::window_info(state);
+    if (!w || w->roll) return std::nullopt;  // a roll's window is that roll's
+    // A moment that comes once a phase or turn asks once anyway.
+    using T = core::WindowTiming;
+    if (w->timing == T::EndOfPhase || w->timing == T::StartOfPhase || w->timing == T::StartOfBattleRound ||
+        w->timing == T::StartOfTurn || w->timing == T::EndOfTurn || w->timing == T::CommandAbilities ||
+        w->timing == T::StartOfMoveUnits) {
+        return std::nullopt;
+    }
+    QuietWindows q;
+    q.side = state.pending->side;
+    q.round = state.flow.battle_round;
+    if (state.flow.battle_round > 0) q.turn = core::turn_side(state);
+    q.phase = core::phase_of(state.flow.stage);
+    q.timing = w->timing;
+    q.offers = window_offer_keys(legal);
+    if (std::find(q.offers.begin(), q.offers.end(), "?") != q.offers.end()) return std::nullopt;
+    return q;
+}
+
+std::optional<core::GameAction> quiet_window_decline(const core::GameState& state,
+                                                     const std::vector<core::GameAction>& legal,
+                                                     const QuietWindows& quiet) {
+    if (!state.pending || !std::holds_alternative<core::decision::UseStratagems>(state.pending->kind)) {
+        return std::nullopt;
+    }
+    if (legal.empty() || !std::holds_alternative<core::action::DeclineStratagems>(legal.front())) return std::nullopt;
+    const std::optional<core::WindowInfo> w = core::window_info(state);
+    if (!w || w->roll || !same_moment(state, *w, quiet)) return std::nullopt;
+    for (const std::string& k : window_offer_keys(legal)) {
+        if (!std::binary_search(quiet.offers.begin(), quiet.offers.end(), k)) return std::nullopt;
+    }
+    return legal.front();
+}
+
 std::optional<core::GameAction> next_auto_action(const core::GameState& state,
                                                  const std::vector<core::GameAction>& legal,
                                                  AutoSettings settings) {
+    if (!settings.quiet.empty() && state.pending && !settings.bot_controlled[core::side_index(state.pending->side)]) {
+        for (const QuietWindows& quiet : settings.quiet) {
+            if (auto decline = quiet_window_decline(state, legal, quiet)) return decline;  // D-282
+        }
+    }
     if (settings.skip_empty_steps) {
         if (auto skip = lone_skip(legal)) return skip;
         if (auto skip = pointless_fight_step_skip(state, legal)) return skip;  // D-047

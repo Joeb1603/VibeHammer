@@ -55,6 +55,12 @@ public:
         cancel_requested_ = false;
         return requested;
     }
+    // D-282: "Not again this phase" was clicked with the window's decline (once); the app quiets such windows.
+    [[nodiscard]] bool take_quiet_request() noexcept {
+        const bool requested = quiet_requested_;
+        quiet_requested_ = false;
+        return requested;
+    }
     [[nodiscard]] bool take_undo_step_request() noexcept {
         const bool requested = undo_step_requested_;
         undo_step_requested_ = false;
@@ -116,6 +122,7 @@ private:
     RerollPicks rerolls_;                     // M61: the [TWIN-LINKED] re-roll picks (D-072)
     RetargetPicks retargets_;                 // M93: the new targets per weapon (04.03.03, D-093)
     StratagemPicks stratagems_;               // M95: the reaction window's picks (D-096)
+    bool quiet_offer_ = false;                // D-282: the window offers "Not again this phase"
     MissionPicks missions_;                   // M133: the secondary choice and card selections (D-135)
     std::optional<core::UnitId> hovered_reaction_unit_;  // M96 (D-097)
     // D-181 (item 8): per step, whether each unit asked about can shoot now (shooter_refusal_text found nothing).
@@ -124,6 +131,7 @@ private:
     bool undo_step_available_ = false;  // D-039
     bool undo_step_requested_ = false;
     bool cancel_requested_ = false;  // D-041
+    bool quiet_requested_ = false;   // D-282
     std::string auto_move_message_;   // D-050: why the last Auto move found nothing (until the next step)
 };
 

@@ -1,5 +1,6 @@
 #include "decision_panel.hpp"
 
+#include "auto_actions.hpp"
 #include "choice_groups.hpp"
 
 #include <imgui.h>
@@ -24,6 +25,7 @@
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
 #include "dice_cards.hpp"
+#include "move_plan.hpp"
 #include "rules_help.hpp"
 #include "terrain_view.hpp"
 
@@ -135,7 +137,8 @@ private:
 // `hovered` with the index under the mouse.
 template <class Pick, class Hovered>
 void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pick pick, Hovered hovered) {
-    for (const ChoiceGroup& g : group_choices(labels)) {
+    const std::vector<ChoiceGroup> groups = group_choices(labels);
+    for (const ChoiceGroup& g : groups) {
         if (g.heading.empty()) {
             const std::size_t i = g.indices.front();
             ImGui::PushID(static_cast<int>(i));
@@ -146,7 +149,9 @@ void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pic
         }
         ImGui::PushID(g.heading.c_str());
         const std::string title = g.heading + ": " + std::to_string(g.items.size()) + " choices";
-        if (ImGui::TreeNodeEx(title.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth)) {
+        // D-282: a heading that holds every answer starts open (there was nothing else to click but it).
+        const ImGuiTreeNodeFlags open = groups.size() == 1 ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None;
+        if (ImGui::TreeNodeEx(title.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth | open)) {
             ButtonRow inner(row.hover());
             for (std::size_t k = 0; k < g.items.size(); ++k) {
                 const std::size_t i = g.indices[k];
@@ -252,6 +257,7 @@ bool begin_bar(const std::string& widest) {
 void move_status(const core::GameState& gs) {
     // D-024: core's read-only query says what committing would do now.
     const std::vector<std::string> problems = core::move_end_problems(gs);
+    if (const std::string limit = move_limit_text(gs); !limit.empty()) ImGui::TextDisabled("%s", limit.c_str());  // D-282
     if (problems.empty()) {
         ImGui::TextDisabled("The move can end here.");
         return;
@@ -281,6 +287,7 @@ void DecisionPanel::sync(const GameSession& session) {
     rerolls_ = RerollPicks(session.state());  // M61: inactive unless the decision is RerollWoundRolls
     retargets_ = RetargetPicks(session.state());  // M93: inactive unless the decision is RetargetAttacks
     stratagems_ = StratagemPicks(session.state());  // M95: inactive unless a reaction window is pending
+    quiet_offer_ = quiet_windows_for(session.state(), session.legal_offered()).has_value();  // D-282: once a step
     missions_ = MissionPicks(session.state());      // M133: inactive unless a secondary choice or card selection
     auto_move_message_.clear();
     for (const core::GameAction& t : view_.templates) {
@@ -357,6 +364,15 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         ImGui::TableNextColumn();
         ButtonRow row(&hover_);
         if (row.button(stratagems_.decline_label())) chosen = StratagemPicks::decline();
+        // D-282: a window that follows no roll comes back after each enemy move or fight; the player can decline the
+        // rest of this phase's like it at once.
+        if (stratagems_.reaction_window() && quiet_offer_) {
+            if (row.button("Not again this phase")) {
+                chosen = StratagemPicks::decline();
+                quiet_requested_ = true;
+            }
+            ImGui::SetItemTooltip("Decline, and decline this offer by itself for the rest of this phase.");
+        }
         if (stratagems_.offers(core::Stratagem::CommandReroll)) {
             ImGui::BeginDisabled(!stratagems_.reroll_ready());
             if (row.button(stratagems_.reroll_label())) chosen = stratagems_.command_reroll();
