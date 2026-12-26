@@ -258,11 +258,11 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
         const SideMissionView& theirs = view.sides[1 - core::side_index(*yours)];
         ImGui::Spacing();
         int open = 0;
-        int scored = 0;
+        // Every card's VP this round, achieved and discarded ones too (a Tactical card leaves its rows once achieved).
+        const int scored = mine.scored_this_round;
         for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
             for (const CardVpView& c : *cards) {
                 for (const MissionRowView& r : c.rows) {
-                    if (r.status == RowStatus::Scored) scored += r.vp;
                     if (r.status == RowStatus::OnTrack) open += r.vp;
                 }
             }
