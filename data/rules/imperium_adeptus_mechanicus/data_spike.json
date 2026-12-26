@@ -1,0 +1,64 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6424-ed86-9e15-3e14",
+    "name": "Data-spike",
+    "hash": "fnv1a64:6ea9727733dda04e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "VEHICLE"
+              ],
+              "engaged": true
+            },
+            "count": 1,
+            "from": "unit"
+          }
+        },
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 3,
+                "do": []
+              },
+              {
+                "from": 4,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D6",
+                      "units": "selected"
+                    }
+                  },
+                  {
+                    "modify": {
+                      "value": "WS",
+                      "worsen": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "3af2-8a70-176e-7a21",
+    "hash": "fnv1a64:305739f719f6c6cf"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "CrushingImpact"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -642,7 +642,17 @@ reading the roster's roles and bodyguards, and M183's check of the client's play
 applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
 coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
 each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. M185 made the Necrons datasheets' data (D-211): the Triarch
+M203 and M204), and the Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside
+batch 4.4 and the Knights) with its survey and design (D-230, approved by the coordinator): the 260 texts left (the
+inventory's, the 31 unloaded hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record
+milestone (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202),
+and the Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
+of the Imperial Knights and Chaos Knights catalogues by case and record milestone
+(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6, D-256) wrote the
+Imperial Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/`
+(Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge);
+no engine change. M185 made the Necrons datasheets' data (D-211): the Triarch
 Stalker's footprint (the Seraptek Heavy Construct and the Convergence of Dominion stay data absences), the fetch tool's
 fourth list-building pass (run only where the third fails: Crusade-only upgrades skipped, points stepped by model
 count, `WargearSlot::identical` for models equipped identically, a nested group of models; 21 datasheets), two

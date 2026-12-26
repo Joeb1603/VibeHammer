@@ -1568,6 +1568,56 @@ Risks (the review's section 7.5): volume like batch 4.2's; Combat Doctrines touc
 critical path; twelve catalogues sharing records but with per-catalogue muster checks; the bot's time at Strike Force;
 BSData and Wahapedia texts differ in places; eight hulls need the user's spot-check; build time and disk.
 
+### Batch 4.5: Astra Militarum (M200 onwards)
+
+Astra Militarum is fourth in the user's faction order (2026-12-08). The coordinator started it alongside batch 4.4
+(Necrons, M184 onwards) and the Knights (M220 onwards) on 2026-12-25, after the user asked for as much work in parallel
+as possible; batch 4.5 has milestones M200-M219 and decisions D-230-D-249. It keeps batch 4.3's way of working (records
+written by hand, each milestone with its full section here when it starts, `AR_<Rule>_*` tests, a replay where play
+changes, the full `ctest` and both identity sets, a PR merged after Codex's review), with several threads at once: each
+record milestone writes its own files in `data/rules/imperium_astra_militarum/` and its own test file, and regenerates
+the coverage report rather than merging it.
+
+1. **M200: the survey and the design of batch 4.5** (high, plan mode). ✅ Done: D-230; the design approved by the
+   coordinator on 2026-12-26 with five rulings (D-230 section 5: the split and parallel threads; Orders a new form
+   beside Combat Doctrines; the Aegis Defence Line out with the z axis if no 2D reading; PF1 built by M201 for every
+   faction and WG1 taken from M181d; the own decisions accepted, the footprints read through search summaries in with
+   their sources for the user's spot-check).
+   - Acceptance: the survey in `docs/dev/coverage/batch45_survey.{md,json}` (`D230_Survey`: every rule not applied in
+     the catalogue has a row), the vocabulary in D-230 section 2, the Crucible's three records (`D230_Crucible`) with
+     the coverage report regenerated; the full `ctest`.
+   - Results: 260 texts (313 keys): 182 not applied in the inventory, 40 of the 31 datasheets that don't load (X7), 16
+     BSData profiles the fetch tool skips (13 Orders lines and Hero of Hades Hive's three, X9) and 22 abilities on
+     non-weapon wargear (X10); 159 need no case of an engine milestone or the long tail; texts needing each engine
+     milestone's cases M202 48, M203 30, M204 19; records by milestone M200 3, M201 10, M205 60, M206 51, M207 48,
+     M208 32, M209 49, M210 7 (ten detachment texts moved from M205 to M208 with four new cases, CN5, AT4, MU1 and
+     EM1, when M205's drafts found that no form expresses them whole: D-230 section 6).
+2. **M201: the datasheets** (high, D-231). Footprints for the 25 hulls with a source (Leman Russ, Baneblade, Chimera
+   chassis, Taurox; the rest stay data absences), list building for the 16 that load without it, the fetch tool reading
+   the BSData profile types it skips for every faction (PF1: "Orders", "Hero of Hades Hive", Necrons' "C'tan Powers"
+   and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
+   Crucible's newly keyed rows.
+3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
+4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
+5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
+6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
+7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
+8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
+9. **M208: the records of M203's and M204's cases** (high). 32 rows.
+10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
+11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
+    Defence Line.
+12. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
+13. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
+
+M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).
+
+**Done when** (batch 4.5), by the roadmap's "a faction is done when": every Astra Militarum datasheet loads (Crucible
+excepted, and those whose kit has no sourced footprint, named in the review) and has list building; every rule it
+offers is applied by a record or a hand-written rule and tested; a bot-against-bot game with each of the eleven
+detachments runs clean with army rules on, and the soak stays clean; with army rules off every game plays byte for byte
+as before; the coverage table shows nothing "not applied" in the catalogue but the Crucible and the rules not in play.
+
 ---
 
 ### Batch 4.4: Necrons (M184 onwards)
@@ -1695,6 +1745,69 @@ turn.
 **Done when:** the arena guard over the matrix, paired by seed against the current bot on each side, not clearly weaker
 or slower (D-186's standard), and fewer units in a line (D-194 section 5); the older bot-game pins played with
 `wh40k::test::without_d194`; the full `ctest` green.
+
+### M226: the Imperial Knights' texts with no new form (D-256)
+
+Batch 4.6 (D-250, the coordinator's approval of 2026-12-26): the survey's 49 rows "M226" (the draft's 50 but Magos
+Questoris, which the survey moved to M228), records only (no engine change), alongside M220-M225.
+
+**Scope.** The records of the Valourstrike Lance, Questor Forgepact, Gate Warden Lance, Questoris Companions,
+Spearhead-at-Arms, Freeblade Company, Dominus Foebreakers and Throne-bonded Outriders texts that today's forms express
+(detachment rules, enhancements, stratagems) and the allied Adeptus Mechanicus datasheets' abilities, in
+`data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/`; a row that turns out to need a new
+form or another row's record is left for its milestone and said so.
+
+**Done when:** each record tested as `AR_<Rule>` (`tests/m226_records_test.cpp`), `D256_Survey` green (every row applied
+or not in play in the regenerated coverage report), the full `ctest` green.
+
+**Results:** 49 records (D-256): 47 applied, Doctrina Imperatives and Baffling Data Screed not in play (22.02); Magos
+Questoris left for M228 (it reads Sacristan Pledge's use, an M228 row).
+
+---
+
+### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
+
+Fifth in the user's faction order (2026-12-08: "the Knights (Imperial and Chaos)"), started before batches 4.4 and 4.5
+end by the coordinator's ruling of 2026-12-25 (the user asked for as much at once as the usage allows). Batch mode, as
+batch 4.3: each milestone starts from its handoff, a rule the text leaves open is decided conservatively and marked "own
+decision" in its decision file (D-250 onwards: M220 D-250, M221 D-251, ..., M232 D-262), records written by hand, tests
+(`AR_<Rule>_*` for records), the full `ctest` and both identity sets, and a PR merged into `main` after Codex's review.
+Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's `forms_*.md`).
+
+1. **M220: the survey and the design of batch 4.6** (high, plan mode). ✅ Done: D-250; the design approved by the
+   coordinator on 2026-12-26. Every text not applied in the two catalogues, the texts BSData keeps in infoGroups, the
+   Acastus datasheets' and Sir Hekhtur's, classified by case and record milestone; the case vocabulary fixed.
+   - Acceptance: `docs/dev/coverage/batch46_survey.{md,json}`, a row per text with its cases and record milestone,
+     `D250_Survey` checking every rule not applied in the two catalogues has one; the vocabulary in D-250 section 2.
+   - Results: 186 rows (167 inventory texts, 168 keys; 15 infoGroup texts, X9; 3 texts of the 4 Acastus datasheets
+     that don't load, X7; Sir Hekhtur's, X8). 93 need no new case; texts needing each engine milestone's cases M222 14,
+     M223 43, M224 31; records by milestone M225 40, M226 49, M227 34, M228 56, M229 4, M230 3.
+2. **M221: data** (high): the four Acastus Knights' hull footprints (sourced, for the user's spot-check), Sir Hekhtur's
+   datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
+   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2).
+3. **M222: Oaths and Dread** (xhigh): KR1, KO1-KO3, KD1, KD2 on test-only records.
+4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
+5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
+   KX1, and any variant of a sibling's shared form a merged sibling left out.
+6. **M225: Chaos Knights records with no new case** (high): 40 texts.
+7. **M226: Imperial Knights and allied records with no new case** (high): 49 texts.
+8. **M227: Chaos Knights records on the new cases** (high): 34 texts (needs M222-M224 and the siblings' M188, M191,
+   M203, M204).
+9. **M228: Imperial Knights records on the new cases** (high): 56 texts (Magos Questoris from M226) (needs M222-M224, the infoGroups' keys, and
+   the siblings' M189, M190, M191, M203, M204).
+10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
+    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5).
+11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
+12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
+    the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).
+13. **M232: the review** (high): D-177's pattern, batch 4.7 proposed.
+
+**Done when** (batch 4.6): every datasheet of the two factions and the two Knights libraries loads and has list
+building, Sir Hekhtur included (the allied datasheets of other catalogues are their batches', D-250 section 5);
+every rule they offer is applied by a record or a hand-written rule and tested, the allied units' included; with army
+rules on, a bot-against-bot game with each of the 16 detachments runs to the end clean and the soak stays clean; with
+army rules off every game plays byte for byte as before; the coverage table shows nothing "not applied" in the two
+catalogues but the rules not in play; the review has proposed batch 4.7.
 
 ---
 

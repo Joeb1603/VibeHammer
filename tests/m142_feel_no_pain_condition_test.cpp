@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <set>
 #include <span>
 #include <stdexcept>
@@ -21,6 +22,7 @@
 #include "core/data/datasheet.hpp"
 #include "core/data/faction_index.hpp"
 #include "core/data/load_error.hpp"
+#include "core/data/rule_records.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
@@ -424,13 +426,14 @@ TEST(D144_FeelNoPainCondition, ArmyProblemsReportsEveryUnitBuildGameStateRefuses
     const std::string gants_file = "data/units/tyranids/termagants.json";
     const ArmyUnit gants = default_unit(resolve(gants_file), gants_file).value();
     std::set<std::string> seen;
+    const std::shared_ptr<const RuleRecords> records = shared_rule_records(root);  // read once (D-291)
     int checked = 0;
     int refused = 0;
     int refused_ability = 0;
     int over_points = 0;  // M144 (D-146)
     int too_big = 0;      // M172 (D-179)
     for (const FactionIndexEntry& e : faction_index(root, load_factions(root))) {
-        const Faction catalogue = catalogue_faction(root, e);
+        const Faction catalogue = catalogue_faction(root, e, records);
         if (catalogue.loaded.data == nullptr) continue;
         for (const CatalogueDatasheet& d : catalogue.loaded.data->datasheets) {
             if (!d.path || !seen.insert(*d.path).second) continue;
