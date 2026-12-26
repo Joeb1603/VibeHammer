@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010313006",
+    "hash": "fnv1a64:fb37af5eff368e2c"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    },
+    "moves": [
+      "normal",
+      "advance",
+      "fall_back"
+    ]
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "WAR DOG"
+      ]
+    },
+    "near_trigger_unit": 8
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": 6
+          }
+        }
+      ]
+    }
+  ]
+}

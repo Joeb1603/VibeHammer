@@ -18,7 +18,7 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     float width = ImGui::CalcTextSize(e.label.c_str()).x;
     width = std::max(width, ImGui::CalcTextSize(e.detail.c_str()).x);
     width = std::max(width, ImGui::CalcTextSize(forecast.c_str()).x);
-    for (const EffectLine& l : e.effects) width = std::max(width, ImGui::CalcTextSize(("+ " + l.text).c_str()).x);
+    for (const EffectLine& l : e.effects) width = std::max(width, ImGui::CalcTextSize(("+ " + plain_text(l.text)).c_str()).x);
     const ImVec2 start = ImGui::GetCursorPos();
     const float height = spacing * static_cast<float>(lines) - ImGui::GetStyle().ItemSpacing.y;
     const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(width, height));
@@ -692,7 +692,14 @@ void App::draw_decision_cards(bool floating) {
     // panel (they were a window over the board's corner). One card is open; more are headings opened by a click. While
     // a dice card covers the panel they are a window beside it, so a rule offered after a roll can still be read.
     if (mode_ != Mode::Play || !state().pending || bot_sides_[core::side_index(state().pending->side)]) return;
-    const std::vector<DecisionCard> cards = decision_cards(state());
+    // D-282: once per step (core's legal actions and window, about 0.2 s in a Debug build), not every frame.
+    const std::tuple<std::size_t, std::uint64_t, bool> key{session_->history().size(), generation_,
+                                                           showing_held_state()};
+    if (decision_cards_key_ != key) {
+        decision_cards_key_ = key;
+        decision_cards_ = decision_cards(state());
+    }
+    const std::vector<DecisionCard>& cards = decision_cards_;
     if (cards.empty()) return;
     if (floating) {
         const Rectangle area = board_area();

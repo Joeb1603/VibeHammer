@@ -1,5 +1,7 @@
 #include "help_widgets.hpp"
 
+#include "dice_cards.hpp"
+
 namespace wh40k::client {
 
 ImVec4 effect_colour(EffectKind kind) {
@@ -14,8 +16,9 @@ ImVec4 effect_colour(EffectKind kind) {
 
 void draw_effect_lines(const std::vector<EffectLine>& lines) {
     for (const EffectLine& l : lines) {
+        // D-282: without its rule codes ("(13.08)"), as every other player-facing line (D-181).
         ImGui::TextColored(effect_colour(l.kind), "%s %s", l.kind == EffectKind::Active ? "+" : l.kind == EffectKind::Inactive ? "x" : "-",
-                           l.text.c_str());
+                           plain_text(l.text).c_str());
     }
 }
 
@@ -57,7 +60,11 @@ void draw_help_tokens(const std::vector<HelpEntry>& tokens, ImVec4 colour) {
             const float width = ImGui::CalcTextSize(text.c_str()).x;
             if (ImGui::GetCursorScreenPos().x + width > right) ImGui::NewLine();
         }
+        // D-282: a token wider than the whole column ("[DEVASTATING WOUNDS: NON-MONSTER]" in a dice card's
+        // half) wraps inside it instead of running under the next column.
+        ImGui::PushTextWrapPos(0.0f);
         ImGui::TextColored(colour, "%s", text.c_str());
+        ImGui::PopTextWrapPos();
         if (ImGui::IsItemHovered()) {
             const ImVec2 min = ImGui::GetItemRectMin();
             const ImVec2 max = ImGui::GetItemRectMax();
