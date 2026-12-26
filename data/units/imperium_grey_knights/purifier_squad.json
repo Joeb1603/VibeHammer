@@ -301,5 +301,91 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 145
+      },
+      {
+        "min_models": 6,
+        "points": 290
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 3
+    },
+    "wargear": [
+      {
+        "model_type": "Purifier",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter",
+          "Purifying Flame"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Purifier w/ incinerator",
+        "fixed": [
+          "Close combat weapon",
+          "Incinerator",
+          "Purifying Flame"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Purifier w/ psilencer",
+        "fixed": [
+          "Close combat weapon",
+          "Psilencer",
+          "Purifying Flame"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Purifier w/ psycannon",
+        "fixed": [
+          "Close combat weapon",
+          "Psycannon",
+          "Purifying Flame"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Knight of the Flame",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter",
+          "Purifying Flame"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Purifier w/ incinerator",
+          "Purifier w/ psilencer",
+          "Purifier w/ psycannon"
+        ],
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      }
+    ]
   }
 }

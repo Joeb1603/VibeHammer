@@ -192,14 +192,16 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
         no_case += r.at("cases").empty() ? 1 : 0;
         for (const Json& m : r.at("engine")) ++by_engine[m.get<std::string>()];
     }
-    EXPECT_EQ(survey().at("rows").size(), 260u);
-    EXPECT_EQ(keys, 313);
+    // M201 part 3 (D-231 section 7) added row 261: the Death Korps of Krieg Medi-pack, selectable once the datasheet
+    // has list building.
+    EXPECT_EQ(survey().at("rows").size(), 261u);
+    EXPECT_EQ(keys, 314);
     EXPECT_EQ(no_case, 108);
     EXPECT_EQ(by_source, (std::map<std::string, int>{{"hades_profile", 3},
                                                      {"inventory", 182},
                                                      {"orders_profile", 13},
                                                      {"unloaded", 40},
-                                                     {"wargear", 22}}));
+                                                     {"wargear", 23}}));
     EXPECT_EQ(by_kind, (std::map<std::string, int>{{"army_rule", 6},
                                                    {"datasheet_ability", 66},
                                                    {"detachment_rule", 14},
@@ -212,7 +214,7 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
                                                      {"M206", 51},
                                                      {"M207", 48},
                                                      {"M208", 32},
-                                                     {"M209", 49},
+                                                     {"M209", 50},
                                                      {"M210", 7}}));
     EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M202", 48}, {"M203", 30}, {"M204", 19}}));
 }

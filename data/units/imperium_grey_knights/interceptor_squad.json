@@ -273,5 +273,86 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 135
+      },
+      {
+        "min_models": 6,
+        "points": 270
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Interceptor",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Interceptor w/ incinerator",
+        "fixed": [
+          "Close combat weapon",
+          "Incinerator"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Interceptor w/ psilencer",
+        "fixed": [
+          "Close combat weapon",
+          "Psilencer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Interceptor w/ psycannon",
+        "fixed": [
+          "Close combat weapon",
+          "Psycannon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Justicar",
+        "fixed": [
+          "Nemesis force weapon",
+          "Storm bolter"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Interceptor w/ incinerator",
+          "Interceptor w/ psilencer",
+          "Interceptor w/ psycannon"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

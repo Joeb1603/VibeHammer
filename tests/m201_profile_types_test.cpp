@@ -337,3 +337,15 @@ TEST(AR_MowDownTheEnemy, DevastatingWoundsForTheGatlingCannonAgainstInfantry) {
     }
     EXPECT_EQ(rows, 2);  // Astra Militarum and Genestealer Cults (its Brood Brothers)
 }
+
+// Part 3 (D-231 section 7): the fifth list-building pass gives twelve Astra Militarum infantry datasheets list building.
+TEST(D231_ListBuilding, TheInfantryDatasheetsHaveListBuilding) {
+    for (const char* f : {"attilan_rough_riders", "cadian_command_squad", "cadian_recon_squad", "cadian_shock_troops",
+                          "catachan_command_squad", "catachan_jungle_fighters", "commissar", "death_korps_of_krieg",
+                          "kasrkin", "krieg_command_squad", "ratlings", "tempestus_scions"}) {
+        SCOPED_TRACE(f);
+        const Json sheet =
+            read_json_file(repo_root() / "data/units/imperium_astra_militarum_library" / (std::string(f) + ".json"));
+        EXPECT_TRUE(sheet.contains("list_building"));
+    }
+}
