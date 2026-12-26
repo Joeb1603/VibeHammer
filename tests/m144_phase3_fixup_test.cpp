@@ -428,7 +428,8 @@ TEST(D146_YnneadWarlord, ARandomRosterWithTheDetachmentPicksItsWarlordById) {
 TEST(D146_Unverified, AnAssignedAgentInASpaceMarineArmyIsANoteNotAProblem) {
     const Faction& f = faction("imperium_space_marines");
     const Catalogue& c = *f.loaded.data;
-    ArmyList l = random_roster_army(f, factions().resolve, 2, BattleSize::StrikeForce);
+    // M221 (D-251): seed 4, a list with no Assigned Agents unit (seed 2's drew two once M221's data changed the pool).
+    ArmyList l = random_roster_army(f, factions().resolve, 4, BattleSize::StrikeForce);
     for (const ArmyUnit& u : l.units) {
         ASSERT_NE(sheet(u.unit_file).name, "Inquisitor Greyfax");
     }
@@ -500,7 +501,13 @@ TEST(R25_04_FactionKeywordHalf, EveryUnofferedDatasheetWithAnArmyFactionKeywordI
     struct File {
         std::string path;
         std::vector<std::string> factions;
+        bool added = false;
     };
+    std::set<std::string> added;  // the names of the datasheets an add_datasheet correction writes (D-251)
+    const Json table = Json::parse(std::ifstream(repo_root() / "tools/bsdata_corrections.json"));
+    for (const Json& c : table.at("corrections")) {
+        if (c.at("kind") == "add_datasheet") added.insert(c.at("expect").get<std::string>());
+    }
     std::vector<File> files;
     for (const auto& dir : std::filesystem::directory_iterator(repo_root() / "data/units")) {
         if (!dir.is_directory()) continue;
@@ -508,7 +515,7 @@ TEST(R25_04_FactionKeywordHalf, EveryUnofferedDatasheetWithAnArmyFactionKeywordI
             if (f.path().extension() != ".json") continue;
             std::ifstream in(f.path());
             const Json j = Json::parse(in);
-            File x{std::filesystem::relative(f.path(), repo_root()).generic_string(), {}};
+            File x{std::filesystem::relative(f.path(), repo_root()).generic_string(), {}, added.count(j.value("name", "")) != 0};
             for (const Json& k : j.value("faction_keywords", Json::array())) x.factions.push_back(lower(k.get<std::string>()));
             files.push_back(std::move(x));
         }
@@ -528,6 +535,8 @@ TEST(R25_04_FactionKeywordHalf, EveryUnofferedDatasheetWithAnArmyFactionKeywordI
                 return std::find(own.begin(), own.end(), k) != own.end();
             });
             if (!matches || offered_at(c, x.path) != nullptr) continue;
+            // M221 (D-251): a datasheet the corrections table adds (Sir Hekhtur) is offered by no catalogue on purpose.
+            if (x.added) continue;
             ++ruled_out;
             const bool other_faction = std::any_of(x.factions.begin(), x.factions.end(), [&](const std::string& k) {
                 return every_army_faction.count(k) != 0 && std::find(own.begin(), own.end(), k) == own.end();
