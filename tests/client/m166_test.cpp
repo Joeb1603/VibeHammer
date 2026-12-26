@@ -105,7 +105,7 @@ TEST(M166_Cards, EveryRecordOfM166IsWordedWithoutRawJson) {
     for (const std::string& words :
          {"Each time your army uses Shadow in the Warp, subtract 1 from each test it makes",
           "it is always within Synapse Range of your army", "Its unit has the army rule of the same name",
-          "This model cannot be your Warlord"}) {
+          "This model's Warlord rule (must or cannot be your Warlord)"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
 }

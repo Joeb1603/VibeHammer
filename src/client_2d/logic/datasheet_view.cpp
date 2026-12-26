@@ -158,12 +158,46 @@ std::string weapon_ability_label(const core::WeaponAbility& ability) {
         ability);
 }
 
+namespace {
+
+// An HTML tag at the start of `rest` ("<br>", "<span class=\"kwb\">", "</b>", "<ins>"): its length, or 0. M185's
+// enhancements added from Wahapedia's export (D-211) keep its HTML (their text is the hash the survey keys).
+std::size_t html_tag_length(std::string_view rest) {
+    if (rest.size() < 3 || rest[0] != '<') return 0;
+    const unsigned char first = static_cast<unsigned char>(rest[1] == '/' ? rest[2] : rest[1]);
+    if (std::isalpha(first) == 0) return 0;
+    const std::size_t end = rest.find('>');
+    if (end == std::string_view::npos || end > 80 || rest.substr(1, end).find('<') != std::string_view::npos) return 0;
+    return end + 1;
+}
+
+// The tag's name, lower case ("br", "li", "/b").
+std::string html_tag_name(std::string_view tag) {
+    std::string name;
+    for (std::size_t i = 1; i < tag.size(); ++i) {
+        const char c = tag[i];
+        if (c == '>' || c == ' ' || (c == '/' && i > 1)) break;
+        name += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return name;
+}
+
+}  // namespace
+
 std::string clean_ability_text(std::string_view text) {
     std::string out;
     out.reserve(text.size());
     for (std::size_t i = 0; i < text.size();) {
         const std::string_view rest = text.substr(i);
-        if (rest.starts_with("\xC2\xA0")) {  // U+00A0 no-break space
+        if (const std::size_t tag = html_tag_length(rest); tag > 0) {  // D-211: Wahapedia's HTML, as plain text
+            const std::string name = html_tag_name(rest.substr(0, tag));
+            if (name == "br") {
+                out += '\n';
+            } else if (name == "li") {
+                out += "\n- ";
+            }
+            i += tag;
+        } else if (rest.starts_with("\xC2\xA0")) {  // U+00A0 no-break space
             out += ' ';
             i += 2;
         } else if (rest.starts_with("\xE2\x96\xAA") || rest.starts_with("\xE2\x96\xA0")) {  // U+25AA, U+25A0

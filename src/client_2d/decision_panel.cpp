@@ -16,6 +16,7 @@
 #include "auto_charge_move.hpp"
 #include "auto_fight_move.hpp"
 #include "board_view.hpp"
+#include "theme.hpp"
 #include "unit_style.hpp"
 #include "casualty_order.hpp"
 #include "core/engine/movement.hpp"
@@ -32,6 +33,11 @@
 namespace wh40k::client {
 
 namespace {
+
+namespace theme = app::theme;
+
+// Look A part 7 (D-190): the last headline drawn, for the bar under the board (`DecisionPanel::last_headline`).
+std::string g_last_headline;
 
 const ImVec4 kHighlight{1.0f, 0.85f, 0.3f, 1.0f};
 const ImVec4 kWarning{1.0f, 0.75f, 0.3f, 1.0f};
@@ -179,45 +185,35 @@ void headline(const core::GameState& gs, core::Side side, const std::string& tex
         body.erase(0, side_name.size() + 2);
         if (body.front() >= 'a' && body.front() <= 'z') body.front() = static_cast<char>(body.front() - 'a' + 'A');
     }
-    const std::string tag = side_name + " to act: " + gs.side(side).name;
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const float avail = ImGui::GetContentRegionAvail().x;
-    // The line's width at a font size: the tag button, the gap and the text (CalcTextSize scales with the font).
-    const auto width_at = [&](float size) {
-        ImGui::PushFont(nullptr, size);
-        const float w = ImGui::CalcTextSize(tag.c_str()).x + style.FramePadding.x * 2.0f + ImGui::GetFontSize() * 0.6f +
-                        ImGui::CalcTextSize(body.c_str()).x;
-        ImGui::PopFont();
-        return w;
-    };
-    const float large = style.FontSizeBase * 1.25f;
-    const bool fits_large = width_at(large) <= avail;
-    ImGui::PushFont(nullptr, fits_large ? large : style.FontSizeBase);
-    const Color c = side_color(side);
-    const ImVec4 colour(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, 1.0f);
-    ImGui::PushStyleColor(ImGuiCol_Button, colour);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, colour);
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, colour);
-    ImGui::Button(tag.c_str());
-    ImGui::PopStyleColor(3);
-    ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.6f);
-    ImGui::AlignTextToFramePadding();
-    ImGui::PushStyleColor(ImGuiCol_Text, kHighlight);
+    // Look A part 7 (D-190): the mockups' heading: whose input it is in small capitals in the side's colour, then what to
+    // do in large plain text (no coloured button, no yellow line).
+    {
+        const theme::FontScope font(theme::fonts().heading, 0.95f);
+        const Color c = side_color(side);
+        ImGui::TextColored(ImVec4(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, 1.0f), "%s",
+                           theme::upper(side_name + " \u00b7 " + gs.side(side).name).c_str());
+    }
+    g_last_headline = body;
+    const theme::FontScope font(theme::fonts().heading, 1.3f);
     ImGui::TextWrapped("%s", body.c_str());
-    ImGui::PopStyleColor();
-    ImGui::PopFont();
+    ImGui::Spacing();
 }
 
-// The bar's main action: full column width and taller than the other buttons. Green for ending a phase.
-bool primary_button(const std::string& label, bool green) {
-    if (green) {
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.55f, 0.30f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.25f, 0.65f, 0.36f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.18f, 0.48f, 0.26f, 1.0f));
+// The bar's main action: full column width and taller than the other buttons. Look A part 7 (D-190): the one that Space
+// answers (`keyed`) is the amber main action with its key on it ("Fire   [Space]"); another (ending the phase while a
+// plan is open) is a plain full-width button, so only one button ever looks like the main action.
+bool primary_button(const std::string& label, bool keyed) {
+    if (keyed) {
+        ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.949f, 0.737f, 0.373f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
+        ImGui::PushStyleColor(ImGuiCol_Border, theme::kAmber);
     }
-    const bool pressed =
-        ImGui::Button(label.c_str(), ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.4f));
-    if (green) ImGui::PopStyleColor(3);
+    const theme::FontScope font(theme::fonts().heading, 1.15f);
+    const bool pressed = ImGui::Button((keyed ? label + "   [Space]" : label).c_str(),
+                                       ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.5f));
+    if (keyed) ImGui::PopStyleColor(5);
     return pressed;
 }
 
@@ -276,6 +272,10 @@ void move_status(const core::GameState& gs) {
 
 }  // namespace
 
+const std::string& DecisionPanel::last_headline() { return g_last_headline; }
+
+void DecisionPanel::clear_headline() { g_last_headline.clear(); }
+
 void DecisionPanel::sync(const GameSession& session) {
     if (synced_step_ == session.history().size()) return;
     synced_step_ = session.history().size();
@@ -326,7 +326,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
         ImGui::TextWrapped("Pick the casualties on the board, or use the default order.");
         ImGui::TableNextColumn();
-        if (primary_button("Use default order", false) || primary_key(keys_)) chosen = casualties_->action();
+        if (primary_button("Use default order", true) || primary_key(keys_)) chosen = casualties_->action();
         ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);  // D-058
         ImGui::EndTable();
         return chosen;
@@ -526,7 +526,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     const auto why_greyed = [&commit_problems]() { commit_blocked_tooltip(commit_problems); };
     if (lone) {
         ImGui::BeginDisabled(blocked(view.buttons.front()));
-        if (primary_button(action_label(gs, view.buttons.front()), false) ||
+        if (primary_button(action_label(gs, view.buttons.front()), !blocked(view.buttons.front())) ||
             (!blocked(view.buttons.front()) && primary_key(keys_))) {
             chosen = view.buttons.front();
         }
@@ -790,9 +790,10 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     // D-185 (item 9): Enter or Space presses the last of them: Shoot or Fight while a custom plan is open, else the end.
     const bool key = primary_key(keys_);
     const bool key_end = key && custom == nullptr && custom_fight == nullptr;
-    if (end && (primary_button(end->label, true) || key_end)) end_actions = end->actions;
+    const bool end_keyed = custom == nullptr && custom_fight == nullptr;
+    if (end && (primary_button(end->label, end_keyed) || key_end)) end_actions = end->actions;
     if (custom != nullptr && (primary_button("Shoot", true) || key)) chosen = custom->expand();
-    if (custom_fight != nullptr && (primary_button("Fight", true) || (key && custom == nullptr))) {
+    if (custom_fight != nullptr && (primary_button("Fight", custom == nullptr) || (key && custom == nullptr))) {
         chosen = custom_fight->expand();
     }
     if (key && !chosen && end_actions.empty() && key_casualties) chosen = *key_casualties;
@@ -876,7 +877,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
 
     ImGui::TableNextColumn();
     ImGui::BeginDisabled(!problems.empty());
-    if (primary_button(place, true)) request = DeployRequest::Place;  // Enter places too (handle_keys, M76)
+    if (primary_button(place, false)) request = DeployRequest::Place;  // Enter places too (handle_keys, M76)
     ImGui::EndDisabled();
     ButtonRow row(&hover_);
     if (choices.auto_place) {

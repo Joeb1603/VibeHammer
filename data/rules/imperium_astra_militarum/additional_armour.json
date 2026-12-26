@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010638007",
+    "hash": "fnv1a64:90993bf2285f60f4"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "attacks",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "worsen": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

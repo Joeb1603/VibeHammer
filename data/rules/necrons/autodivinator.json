@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "a894-7fcb-6cf-6809",
+    "hash": "fnv1a64:386b945a70df9917"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "opponent_gains_cp"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "cp": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

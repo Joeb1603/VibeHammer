@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "0def-3e8b-cd0d-f2aa",
+    "hash": "fnv1a64:a4cc04c7ca1c2ff3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "NECRONS"
+              ],
+              "any_keywords": [
+                "VEHICLE",
+                "MOUNTED"
+              ],
+              "not_keywords": [
+                "TITANIC"
+              ],
+              "within_in": 6
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

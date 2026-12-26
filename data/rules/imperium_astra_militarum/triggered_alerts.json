@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010917003",
+    "hash": "fnv1a64:67d3d99e8c4a18b0"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "INFANTRY"
+      ]
+    },
+    "near_trigger_unit": 8,
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": "D3+3"
+          }
+        }
+      ]
+    }
+  ]
+}

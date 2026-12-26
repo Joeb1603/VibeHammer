@@ -1,0 +1,185 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7422-7fbf-8694-364c",
+    "name": "Voice of the Triarch",
+    "hash": "fnv1a64:38f11028981c17d3"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "who": "unit",
+      "for": "battle_round",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
+            ],
+            "as": "triarch",
+            "names": [
+              "Phaeron of the Stars",
+              "Phaeron of the Blades",
+              "Relentless March"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "types": [
+              "Szarekh"
+            ]
+          },
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ],
+            "not_keywords": [
+              "MONSTER"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "triarch",
+          "option": 1
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "types": [
+              "Szarekh"
+            ]
+          },
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ],
+            "not_keywords": [
+              "MONSTER"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "triarch",
+          "option": 2
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "charge",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "types": [
+              "Szarekh"
+            ]
+          },
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ],
+            "not_keywords": [
+              "MONSTER"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "triarch",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "types": [
+              "Szarekh"
+            ]
+          },
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ],
+            "not_keywords": [
+              "MONSTER"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "triarch",
+          "option": 3
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 2
+          }
+        }
+      ]
+    }
+  ]
+}

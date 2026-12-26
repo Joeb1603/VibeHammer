@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8725-de36-7ef7-45f6",
+    "name": "Driven by Hatred",
+    "hash": "fnv1a64:f2d97c3f2827fef2"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

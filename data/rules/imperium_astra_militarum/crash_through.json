@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009866005",
+    "hash": "fnv1a64:5663f37aa1cf18fc"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": [
+      "movement",
+      "charge"
+    ],
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "VEHICLE"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance",
+              "charge"
+            ],
+            "terrain": "all"
+          }
+        }
+      ]
+    }
+  ]
+}

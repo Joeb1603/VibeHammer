@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008371005",
+    "hash": "fnv1a64:be240f86bfa1a543"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NECRONS"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "while": {
+        "led": true
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

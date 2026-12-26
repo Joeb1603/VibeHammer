@@ -147,11 +147,14 @@ std::vector<ObjectiveMark> objective_marks(const core::GameState& state) {
         if (a.marker) m.marker_radius_mm = core::kObjectiveMarkerDiameterMm * 0.5f;
         m.controller = a.controller;
         m.secured = a.secured_by.has_value();
+        m.name = a.name;
+        m.numbers = {a.vp[0], a.vp[1]};
         m.label = a.name + " " + std::to_string(a.vp[0]) + "/" + std::to_string(a.vp[1]);
         if (core::is_mission_pack(state)) {
             // D-181 (item 7): on the mission pack an objective scores through the cards, not its own VP: the label
             // shows each side's level of control on it (14.02), Side A's first.
             const std::array<int, 2> oc = core::level_of_control(state, a);
+            m.numbers = oc;
             m.label = a.name + "  OC " + std::to_string(oc[0]) + " / " + std::to_string(oc[1]);
         }
         if (m.secured) m.label += " secured";  // M109 (D-111): 14.03

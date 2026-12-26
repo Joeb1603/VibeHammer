@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "9e9a-de78-65c5-167a",
+    "hash": "fnv1a64:5dd97e4e48bb9872"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TOMB BLADES"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Deep Strike"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TOMB BLADES"
+        ],
+        "this_turn": [
+          "arrived"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

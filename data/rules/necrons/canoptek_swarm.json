@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cae9-5277-87f4-54b8",
+    "name": "Canoptek Swarm",
+    "hash": "fnv1a64:ffbe8d7fabbc915e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "Canoptek Scarab Swarms"
+              ],
+              "within_in": 6
+            },
+            "count": 1
+          }
+        },
+        {
+          "unless": {
+            "models": {
+              "at_least": 2
+            }
+          },
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "units": "selected"
+          }
+        },
+        {
+          "if": {
+            "models": {
+              "at_least": 2
+            }
+          },
+          "heal": {
+            "dice": 2,
+            "return_models": true,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

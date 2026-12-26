@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "ccef-1913-7d41-e982",
+    "hash": "fnv1a64:a5dff7e952c47233"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "keyword": "DESTROYER CULT"
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

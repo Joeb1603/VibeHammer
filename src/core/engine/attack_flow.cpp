@@ -936,7 +936,7 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
                                    decision::SelectPrecisionGroup{f.attacker, batch.target}};
         }
         if (!b.order) {
-            if (legal_allocation_orders(target, b.groups).size() > 1) {
+            if (legal_allocation_order_count(target, b.groups, 2) > 1) {  // D-273: counted, not listed
                 return PendingDecision{target.side, decision::DeclareAllocationOrder{batch.target}};  // 05.03
             }
             return std::nullopt;
@@ -1012,7 +1012,7 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
         }
         if (!b.order) {
             // Only one legal allocation order: declared without asking.
-            declare_order(state, legal_allocation_orders(unit_ref(state, batch.target), b.groups).front(), events);
+            declare_order(state, first_legal_allocation_order(unit_ref(state, batch.target), b.groups), events);  // D-273
             return;
         }
         if (!b.save_rolls) {

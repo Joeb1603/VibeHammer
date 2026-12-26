@@ -222,7 +222,7 @@ TEST(M182b_AttachPlan, RandomUltramarinesRostersStayLegal) {
 
 TEST(M182b_AttachPlan, ARandomRosterWithCatoAndCalgarIsLegalAndKeptLegal) {
     // With the stand-in pairing, the first seed that draws both (a search, so a data change that alters the draws doesn't
-    // break it; M221, D-251: seed 290 stopped drawing them when the Acastus Knights loaded): Cato is attached as Support
+    // break it; M185 and M221 changed the draws): Cato is attached as Support
     // (25.04), and the plan keeps the roster legal, Calgar led to a bodyguard if one is free.
     const DatasheetResolver resolve = stand_in_resolver();
     ArmyList l;

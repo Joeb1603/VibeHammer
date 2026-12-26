@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "f6dc-cb62-4dad-528d",
+    "hash": "fnv1a64:07daf5a9802c35f8"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": "unit",
+          "range": 8,
+          "units": {
+            "side": "enemy",
+            "strength": "below_starting"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {}
+        }
+      ]
+    }
+  ]
+}
