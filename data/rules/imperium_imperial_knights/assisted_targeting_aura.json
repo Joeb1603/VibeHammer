@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "542e-f8cc-d96d-fa24",
+    "hash": "fnv1a64:2f1ae8933fc3e7f4"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": {
+            "keywords": [
+              "IMPERIAL KNIGHTS"
+            ]
+          },
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ADEPTUS MECHANICUS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "BS",
+            "improve": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Heavy",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

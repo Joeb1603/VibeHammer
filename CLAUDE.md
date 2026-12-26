@@ -645,7 +645,10 @@ each engine milestone writing its own rows' records, the forms shared with Astra
 M203 and M204), and the Crucible's Implacable Resistance out. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
 of the Imperial Knights and Chaos Knights catalogues by case and record milestone
 (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
-Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M201 (batch 4.5,
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6, D-256) wrote the
+Imperial Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/`
+(Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge);
+no engine change. M201 (batch 4.5,
 D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
 (Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
 weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the

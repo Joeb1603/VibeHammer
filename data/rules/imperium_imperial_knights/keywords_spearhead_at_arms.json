@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d8d5-e534-0f94-32df",
+    "hash": "fnv1a64:26d05719130582c7"
+  },
+  "muster": {
+    "name": "Keywords",
+    "keywords": [
+      {
+        "units": {
+          "keywords": [
+            "ARMIGER"
+          ]
+        },
+        "keywords": [
+          "BATTLELINE"
+        ]
+      }
+    ]
+  }
+}
