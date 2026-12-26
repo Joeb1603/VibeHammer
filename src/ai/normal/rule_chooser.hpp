@@ -23,6 +23,13 @@
 // offered, every model's own weapons at the enemy unit most of the unit's weapons reach: PlayoutPolicy), a unit selected
 // to fight fights, and (with `rule_positions` on) a rule's surge move is made by the charge's auto move; moves and
 // charges are not made (positional: Remain Stationary, no charge).
+//
+// M182b (D-202): with `pile_in_chooser` on the Pile In decision is weighed like the Consolidate decision (a pile_in_step
+// stratagem on the unit the policy piles in, the policy's StartPileIn following it); with `playout_moves` on a pile-in or
+// consolidation started in a playout is made by D-050's auto move (a rolled distance too, D-198); with
+// `playout_offboard` a playout's value counts the units in Strategic Reserves and embarked; and with `chooser_budget`
+// the answers are played out sample by sample, no further round started once the budget would be spent (the PLAN's
+// ruling 6; a decision within it is taken exactly as unbounded).
 
 #include <cstddef>
 #include <cstdint>
@@ -43,6 +50,8 @@ inline constexpr std::size_t kMaxChooserAnswers = 6;  // answers weighed beside 
 inline constexpr std::size_t kPlayoutSteps = 400;     // the engine steps of one playout, at most
 inline constexpr std::size_t kTurnPlayoutSteps = 2000;  // M169 (D-176): ... of one to the end of the turn
 inline constexpr int kMaxRuleSamples = 32;
+inline constexpr int kMinBudgetRounds = 2;  // M182b (D-202): the rounds the chooser's budget always plays
+
 
 // Whether the decision offers the chooser anything to weigh (cheap: a scan of `legal`, the bot's filtered actions).
 [[nodiscard]] bool chooser_applies(const core::GameState& state, const std::vector<core::GameAction>& legal,
@@ -56,14 +65,19 @@ inline constexpr int kMaxRuleSamples = 32;
                                                             const std::vector<core::GameAction>& legal,
                                                             const core::GameAction& policy, const MoveWeights& weights);
 
-// The value of a playout's end for `side` (see the file comment); `vp_rate` is vp_share of the decision's state.
-[[nodiscard]] double playout_value(const core::GameState& state, core::Side side, double vp_rate);
+// The value of a playout's end for `side` (see the file comment); `vp_rate` is vp_share of the decision's state. M182b
+// (D-202): with `offboard` the units in Strategic Reserves and embarked count too (the playout_offboard key).
+[[nodiscard]] double playout_value(const core::GameState& state, core::Side side, double vp_rate, bool offboard = false);
 
 // M169 (D-176): how the playouts play: to the end of the turn (`turn`, else of the phase), and whether a rule's surge
-// move is made in them (`rule_surges`: as the bot's rule_positions key makes it).
+// move is made in them (`rule_surges`: as the bot's rule_positions key makes it). M182b (D-202): whether a pile-in or
+// consolidation started in them is made by D-050's auto move (`fight_moves`: playout_moves), and whether their value
+// counts the units off the battlefield (`offboard`: playout_offboard).
 struct PlayoutPolicy {
     bool turn = false;
     bool rule_surges = false;
+    bool fight_moves = false;
+    bool offboard = false;
 };
 [[nodiscard]] PlayoutPolicy playout_policy(const MoveWeights& weights);
 

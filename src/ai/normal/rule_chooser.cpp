@@ -14,6 +14,7 @@
 #include "core/state/queries.hpp"
 #include "core/state/stratagems.hpp"
 #include "auto_charge_move.hpp"
+#include "auto_fight_move.hpp"
 #include "fallback.hpp"
 #include "normal/fight.hpp"
 #include "normal/rule_positions.hpp"
@@ -30,9 +31,15 @@ namespace {
 using core::GameAction;
 using core::GameState;
 
-bool is_weighed_kind(const core::DecisionKind& k) {
+bool is_pile_in_kind(const core::DecisionKind& k) {
+    return std::holds_alternative<core::decision::PileIn>(k) || std::holds_alternative<core::decision::OverrunPileIn>(k);
+}
+
+// M182b (D-202): with the pile_in_chooser key on, the Pile In decision and an Overrun's additional pile-in (12.06) too,
+// where a pile_in_step stratagem is offered (D-198 section 4: DEVOUT PUSH).
+bool is_weighed_kind(const core::DecisionKind& k, const MoveWeights& weights) {
     return std::holds_alternative<core::decision::UseStratagems>(k) || std::holds_alternative<core::decision::Shoot>(k) ||
-           std::holds_alternative<core::decision::Consolidate>(k);
+           std::holds_alternative<core::decision::Consolidate>(k) || (weights.pile_in_chooser > 0.0 && is_pile_in_kind(k));
 }
 
 bool is_choice_kind(const core::DecisionKind& k) {
@@ -53,10 +60,11 @@ core::action::UseStratagem plain(core::action::UseStratagem u) {
     return u;
 }
 
-// The unit the policy's own answer is about (its shooting or consolidating unit), if any.
+// The unit the policy's own answer is about (its shooting, consolidating or, M182b, piling-in unit), if any.
 std::optional<core::UnitId> policy_unit(const GameAction& policy) {
     if (const auto* s = std::get_if<core::action::Shoot>(&policy)) return s->unit;
     if (const auto* c = std::get_if<core::action::StartConsolidation>(&policy)) return c->unit;
+    if (const auto* p = std::get_if<core::action::StartPileIn>(&policy)) return p->unit;
     return std::nullopt;
 }
 
@@ -125,6 +133,12 @@ std::optional<GameAction> playout_answer(const GameState& s, const PlayoutPolicy
     return std::nullopt;
 }
 
+// M182b (D-202): a pile-in or consolidation just started (no model moved yet), as the bot makes it (D-050's auto move).
+bool fight_move_to_make(const GameState& s) {
+    return s.flow.move && (s.flow.move->type == core::MoveType::PileIn || s.flow.move->type == core::MoveType::Consolidation) &&
+           client::auto_fight_move_available(s);
+}
+
 // M169 (D-176): a surge move just started (no model moved yet), as the bot makes it with its rule_positions key on.
 bool surge_move_to_make(const GameState& s) {
     return std::holds_alternative<core::decision::MoveModels>(s.pending->kind) && s.flow.move &&
@@ -133,10 +147,12 @@ bool surge_move_to_make(const GameState& s) {
 
 // One playout from `origin`: the answer (and `follow`) with the answer's dice, then the rest of the phase (M169, D-176:
 // or of the turn and the next turn's Command phase, turn_playout_over) with the playout's dice (the same for every
-// answer: common random numbers). Its value, or nullopt when the answer is refused.
+// answer: common random numbers). Its value, or nullopt when the answer is refused; `steps` counts the engine steps it
+// took (M182b, D-202: the chooser's budget).
 std::optional<double> run_playout(Simulator& sim, const GameState& origin, core::Side side, const GameAction& answer,
                                   const std::optional<GameAction>& follow, std::uint64_t answer_seed,
-                                  std::uint64_t play_seed, double vp_rate, const PlayoutPolicy& policy) {
+                                  std::uint64_t play_seed, double vp_rate, const PlayoutPolicy& policy,
+                                  std::size_t& steps) {
     sim.reset(origin, play_seed);
     core::DiceState answer_dice{answer_seed, 0};
     core::SeededDice dice(answer_dice);
@@ -151,9 +167,10 @@ std::optional<double> run_playout(Simulator& sim, const GameState& origin, core:
     const core::Phase phase = core::phase_of(origin.flow.stage);
     const int round = origin.flow.battle_round;
     const int turn = origin.flow.turn_in_round;
-    const std::size_t steps = policy.turn ? kTurnPlayoutSteps : kPlayoutSteps;
+    const std::size_t cap = policy.turn ? kTurnPlayoutSteps : kPlayoutSteps;
     std::optional<core::UnitId> surged;  // M169 (D-176): the auto move is made once per surge move
-    for (std::size_t n = 0; n < steps; ++n) {
+    std::vector<std::pair<core::UnitId, core::MoveType>> fought;  // M182b (D-202): ... and once per fight move
+    for (std::size_t n = 0; n < cap; ++n, ++steps) {
         const GameState& s = sim.state();
         if (!s.pending || s.result) break;
         if (policy.turn) {
@@ -175,10 +192,28 @@ std::optional<double> run_playout(Simulator& sim, const GameState& origin, core:
             }
             continue;
         }
+        if (policy.fight_moves && fight_move_to_make(s)) {
+            // M182b (D-202): a pile-in or consolidation by D-050's auto move, as the bot's continue_fight_move makes it
+            // (a rolled distance too, D-198); the commit (or, where it can't stand, the reset or the "not made" commit)
+            // is then the fallback's. Once per move: a reverted move is not tried again.
+            const std::pair<core::UnitId, core::MoveType> key{s.flow.move->unit, s.flow.move->type};
+            if (std::find(fought.begin(), fought.end(), key) == fought.end()) {
+                fought.push_back(key);
+                const core::Side mover = s.pending->side;
+                const client::AutoFightMove am = client::auto_fight_move(s);
+                if (am.ok()) {
+                    for (const GameAction& m : am.moves) {
+                        ++steps;
+                        if (!sim.step(mover, m).ok()) break;
+                    }
+                }
+                continue;
+            }
+        }
         const std::optional<GameAction> a = playout_answer(s, policy);
         if (!a || !sim.step(s.pending->side, *a).ok()) break;
     }
-    return playout_value(sim.state(), side, vp_rate);
+    return playout_value(sim.state(), side, vp_rate, policy.offboard);
 }
 
 std::string answer_label(const GameState& state, const GameAction& a) {
@@ -222,7 +257,8 @@ bool turn_playout_over(const GameState& s, int round, int turn) {
 }
 
 PlayoutPolicy playout_policy(const MoveWeights& weights) {
-    return PlayoutPolicy{weights.chooser_turn > 0.0, weights.rule_positions > 0.0};
+    return PlayoutPolicy{weights.chooser_turn > 0.0, weights.rule_positions > 0.0, weights.playout_moves > 0.0,
+                         weights.playout_offboard > 0.0};
 }
 
 std::optional<core::action::Shoot> playout_shot(const GameState& state, const std::vector<GameAction>& legal) {
@@ -259,7 +295,7 @@ bool chooser_applies(const GameState& state, const std::vector<GameAction>& lega
     if (!state.pending) return false;
     const core::DecisionKind& k = state.pending->kind;
     if (is_choice_kind(k)) return weights.rule_choices > 0.0 && legal.size() > 1;
-    if (!is_weighed_kind(k)) return false;
+    if (!is_weighed_kind(k, weights)) return false;
     return std::any_of(legal.begin(), legal.end(), is_record_answer);
 }
 
@@ -295,8 +331,10 @@ std::vector<GameAction> chooser_answers(const GameState& state, const std::vecto
         if (!(twin == policy)) push(twin);  // the policy's own stratagem, for less CP
     }
     const std::optional<core::UnitId> unit = policy_unit(policy);
-    const bool at_shoot = std::holds_alternative<core::decision::Shoot>(k);
-    if (at_shoot && !unit) return out;  // a use at the Shoot step pays only before a shot (the policy fires none)
+    // A use at the Shoot step pays only before a shot (the policy fires none); M182b (D-202): a pile_in_step stratagem
+    // only before a pile-in, so only on the unit the policy piles in (none when it piles none in).
+    const bool at_shoot = std::holds_alternative<core::decision::Shoot>(k) || is_pile_in_kind(k);
+    if (at_shoot && !unit) return out;
     std::vector<int> faces;  // the window's dice (a roll window's)
     if (std::holds_alternative<core::decision::UseStratagems>(k)) {
         if (const std::optional<core::WindowInfo> info = core::window_info(state)) faces = info->faces;
@@ -334,10 +372,10 @@ std::vector<GameAction> chooser_answers(const GameState& state, const std::vecto
     return out;
 }
 
-double playout_value(const GameState& state, core::Side side, double vp_rate) {
+double playout_value(const GameState& state, core::Side side, double vp_rate, bool offboard) {
     double v = 0.0;
-    for (const core::Unit& u : state.units) {
-        if (u.models.empty()) continue;
+    const auto add = [&](const core::Unit& u) {
+        if (u.models.empty()) return;
         double left = 0.0;  // model equivalents left: each model's wounds remaining over its W
         for (const core::Model& m : u.models) {
             const int w = core::wounds_characteristic(u, m);
@@ -345,6 +383,13 @@ double playout_value(const GameState& state, core::Side side, double vp_rate) {
         }
         const double share = unit_share(state, u, left);
         v += u.side == side ? share : -share;
+    };
+    for (const core::Unit& u : state.units) add(u);
+    if (offboard) {
+        // M182b (D-202): a unit in Strategic Reserves or embarked is kept, not lost (its share as value.hpp weighs it
+        // against the units on the battlefield).
+        for (const core::Unit& u : state.reserves) add(u);
+        for (const core::EmbarkedUnit& e : state.embarked) add(e.unit);
     }
     if (vp_rate > 0.0 && state.mission) {
         const core::VpTally t = core::vp_tally(state);
@@ -362,15 +407,62 @@ std::optional<double> simulated_value(const GameState& state, core::Side side, c
     const double vp_rate = vp_share(state);
     Simulator sim(state, seed);
     double total = 0.0;
+    std::size_t steps = 0;
     for (int i = 0; i < samples; ++i) {
         const auto n = static_cast<std::uint64_t>(i);
         const std::optional<double> v = run_playout(sim, state, side, answer, follow, mix(seed, n, 0x616e73ull),
-                                                    mix(seed, n, 0x706c6179ull), vp_rate, policy);
+                                                    mix(seed, n, 0x706c6179ull), vp_rate, policy, steps);
         if (!v) return std::nullopt;
         total += *v;
     }
     return total / static_cast<double>(samples);
 }
+
+namespace {
+
+// M182b (D-202): the chooser's budget (the PLAN's ruling 6). Every answer (the policy's first) is played out sample by
+// sample, each sample's playouts with the same seeds as simulated_value's, so each answer's mean over the samples played
+// is the mean simulated_value gives over that many; once two rounds are played no further round starts if the last
+// round's engine steps would take the total past `budget`. Each value (nullopt: the engine refuses the answer) is the
+// mean over the rounds played, returned in `rounds`.
+std::vector<std::optional<double>> budgeted_values(const GameState& state, core::Side side,
+                                                   const std::vector<GameAction>& answers,
+                                                   const std::vector<std::optional<GameAction>>& follows,
+                                                   std::uint64_t seed, int samples, const PlayoutPolicy& policy,
+                                                   double budget, int& rounds) {
+    const double vp_rate = vp_share(state);
+    Simulator sim(state, seed);
+    std::vector<double> totals(answers.size(), 0.0);
+    std::vector<bool> refused(answers.size(), false);
+    std::size_t spent = 0;
+    std::size_t last = 0;
+    rounds = 0;
+    for (int i = 0; i < samples; ++i) {
+        if (rounds >= kMinBudgetRounds && static_cast<double>(spent + last) > budget) break;
+        const auto n = static_cast<std::uint64_t>(i);
+        std::size_t round_steps = 0;
+        for (std::size_t a = 0; a < answers.size(); ++a) {
+            if (refused[a]) continue;
+            const std::optional<double> v = run_playout(sim, state, side, answers[a], follows[a], mix(seed, n, 0x616e73ull),
+                                                        mix(seed, n, 0x706c6179ull), vp_rate, policy, round_steps);
+            if (!v) {
+                refused[a] = true;
+                continue;
+            }
+            totals[a] += *v;
+        }
+        spent += round_steps;
+        last = round_steps;
+        ++rounds;
+    }
+    std::vector<std::optional<double>> out(answers.size());
+    for (std::size_t a = 0; a < answers.size(); ++a) {
+        if (!refused[a] && rounds > 0) out[a] = totals[a] / static_cast<double>(rounds);
+    }
+    return out;
+}
+
+}  // namespace
 
 std::optional<RuleChoice> choose_rule_answer(const GameState& state, core::Side side, const std::vector<GameAction>& legal,
                                              const GameAction& policy, std::uint64_t seed, const MoveWeights& weights) {
@@ -379,23 +471,39 @@ std::optional<RuleChoice> choose_rule_answer(const GameState& state, core::Side 
     if (answers.empty()) return std::nullopt;
     const int samples = std::clamp(static_cast<int>(weights.rule_samples), 1, kMaxRuleSamples);
     const std::uint64_t base = mix(seed, 0x63686f6full, 0);  // "choo": apart from the policy's own seed
-    // At the Shoot or Consolidate decision a use leaves the decision pending: the policy's answer follows it.
+    // At the Shoot, Consolidate or (M182b) Pile In decision a use leaves the decision pending: the policy's answer
+    // follows it.
     std::optional<GameAction> follow;
     if (!std::holds_alternative<core::decision::UseStratagems>(state.pending->kind) && !is_choice_kind(state.pending->kind)) {
         follow = policy;
     }
     const PlayoutPolicy play = playout_policy(weights);  // M169 (D-176)
-    const std::optional<double> stay = simulated_value(state, side, policy, std::nullopt, base, samples, play);
+    // values[0] the policy's answer, then each of `answers`.
+    std::vector<std::optional<double>> values;
+    int used = samples;
+    if (weights.chooser_budget > 0.0) {
+        std::vector<GameAction> all{policy};
+        all.insert(all.end(), answers.begin(), answers.end());
+        std::vector<std::optional<GameAction>> follows(all.size(), follow);
+        follows.front().reset();
+        values = budgeted_values(state, side, all, follows, base, samples, play, weights.chooser_budget, used);
+    } else {
+        values.push_back(simulated_value(state, side, policy, std::nullopt, base, samples, play));
+        if (!values.front()) return std::nullopt;
+        for (const GameAction& a : answers) values.push_back(simulated_value(state, side, a, follow, base, samples, play));
+    }
+    const std::optional<double> stay = values.front();
     if (!stay) return std::nullopt;  // the policy's answer is refused: Bot::decide falls back
     std::optional<RuleChoice> best;
-    for (const GameAction& a : answers) {
-        const std::optional<double> v = simulated_value(state, side, a, follow, base, samples, play);
+    for (std::size_t i = 0; i < answers.size(); ++i) {
+        const GameAction& a = answers[i];
+        const std::optional<double>& v = values[i + 1];
         if (!v) continue;
         const double gain = *v - limit_cost(state, a) - *stay;
         if (gain > kChooserMinGain && (!best || gain > best->gain)) {
             char buf[96];
             std::snprintf(buf, sizeof buf, " (+%.3f over %s, %d playouts each; D-156)", gain,
-                          std::string(core::action_name(policy)).c_str(), samples);
+                          std::string(core::action_name(policy)).c_str(), used);
             best = RuleChoice{a, "Chooser: " + answer_label(state, a) + buf, gain};
         }
     }

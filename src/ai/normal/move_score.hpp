@@ -267,20 +267,21 @@ struct MoveWeights {
     // M182b (D-202), the bot for batch 4.3, 0 or 1 each unless said; like M154's, each changes nothing in a game without
     // army rules.
     // - `rule_answers`: batch 4.3's positional answers and choices (normal/rule_answers.hpp): a rule's shooting made
-    //   Normal where the engine offers it beside Snap, a TRANSPORT's disembark mode, a token set up anywhere, a surge
-    //   move to an objective instead, an objective chosen by its worth, a Combat Doctrine's use and choice by what its
-    //   blocks give the units this turn; at 0 the first listed answers, as M181b.
-    // - `playout_moves`: the chooser's playouts make the fight moves (a pile-in, a consolidation, a rolled one too) and a
-    //   rule's own move by the auto moves, so a rule that moves a unit or lengthens its move shows its worth; at 0 they
-    //   are committed with no model moved (D-156).
+    //   Normal where the engine offers it beside Snap, a TRANSPORT's assault disembark, a token set up anywhere, a
+    //   surge move to an objective instead, an objective or a terrain feature chosen by its worth, a forced arrival
+    //   at the engine's proposal; at 0 the first listed answers, as M181b.
+    // - `playout_moves`: the chooser's playouts make the fight moves (a pile-in or a consolidation, of a rolled distance
+    //   too) by the auto move (D-050), so a rule that lengthens one shows its worth; at 0 they are committed with no
+    //   model moved (D-156).
     // - `playout_offboard`: the playouts' value counts a unit in Strategic Reserves or embarked at its wounds left, so a
     //   rule that takes a unit off the battlefield or brings one on is not priced as losing or gaining the whole unit;
     //   at 0 only the units on the battlefield count (D-156).
     // - `pile_in_chooser`: the chooser weighs the Pile In decision like the Consolidate decision (a pile_in_step
     //   stratagem, D-198 section 4: DEVOUT PUSH); at 0 the bot never uses one.
     // - `chooser_budget` (0 or more, engine steps): the chooser's playouts at one decision share this many engine steps
-    //   (the PLAN's ruling 6): each answer's samples are raced in rounds, an answer far behind the policy's dropped, and
-    //   no further round started once the budget is spent; at 0 unbounded, as M169.
+    //   (the PLAN's ruling 6): every answer is played out sample by sample in rounds, and no further round is started
+    //   once the budget would be spent (two rounds at least), so a decision within it is taken exactly as unbounded;
+    //   at 0 unbounded, as M169.
     double rule_answers = 1.0;
     double playout_moves = 1.0;
     double playout_offboard = 1.0;
