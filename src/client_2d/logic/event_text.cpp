@@ -116,7 +116,7 @@ template <typename T>
 std::string later_body(const T& x) {
     if constexpr (std::is_same_v<T, ev::DeadlyDemiseNotResolved>) {
         return "The deadly demise of " + model(x.model) + " of " + unit(x.unit) +
-               " is not resolved: a side has no models left (the game ends, D-007)";
+               " is not resolved: a side has no models left (D-106)";  // M182a (D-201): a pack game goes on (D-128)
     } else if constexpr (std::is_same_v<T, ev::UnreadableAbility>) {
         return unit(x.unit) + "'s \"" + x.text + "\" can't be read, so it is not applied";
     } else if constexpr (std::is_same_v<T, ev::PreBattleStarted>) {

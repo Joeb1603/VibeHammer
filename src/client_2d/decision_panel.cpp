@@ -24,6 +24,7 @@
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
 #include "dice_cards.hpp"
+#include "core/rules/record_effects.hpp"
 #include "rules_help.hpp"
 #include "terrain_view.hpp"
 
@@ -486,9 +487,10 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         }
     }
     if (deploy_hint) {
-        ImGui::TextWrapped("The sides take turns setting up one unit at a time, starting with the side that takes the "
-                           "second turn (D-081). Auto-place sets a unit up where the auto-layout puts it (D-079); a unit "
-                           "with no legal spot left can't be set up and counts as destroyed.");
+        // M182a (D-201): the Defender first in a mission-pack game.
+        ImGui::TextWrapped("%s Auto-place sets a unit up where the auto-layout puts it (D-079); a unit with no legal "
+                           "spot left can't be set up and counts as destroyed.",
+                           deployment_order_text(gs).c_str());
     }
     if (path_hint) {
         ImGui::TextWrapped("Drag a model to add a straight line to its path, or drag the diamond to move the "
@@ -726,9 +728,15 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {
                 if (ImGui::IsItemHovered()) hovered_reaction_unit_ = use->unit;
-                ImGui::SetItemTooltip("%s", "Explosives (15.05): one model of the unit throws at an unengaged enemy "
-                                            "unit within 8\" that it can see: six D6, each 4+ is a mortal wound. The "
-                                            "unit can still shoot afterwards.");
+                // M182a (D-201, M183's check): the range a record sets (D-189), 8" otherwise.
+                int range_in = 8;
+                if (const core::Unit* thrower = gs.find_unit(use->unit); thrower != nullptr) {
+                    if (const auto r = core::record_explosives(gs, *thrower)) range_in = r->range_in;
+                }
+                ImGui::SetItemTooltip("Explosives (15.05): one model of the unit throws at an unengaged enemy unit "
+                                      "within %d\" that it can see: six D6, each 4+ is a mortal wound. The unit can "
+                                      "still shoot afterwards.",
+                                      range_in);
             }
             // M149 (D-151): a faction stratagem at the Shoot step (Let the Galaxy Burn): its unit outlined while
             // hovered, its card in words (D-135).

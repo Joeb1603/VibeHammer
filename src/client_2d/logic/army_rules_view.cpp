@@ -1,6 +1,7 @@
 #include "army_rules_view.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -246,6 +247,147 @@ std::vector<EffectLine> battle_shock_record_lines(const core::GameState& state, 
     return out;
 }
 
+// ---- Combat Doctrines and psychic levels (M182a, D-201) ----
+
+std::string doctrine_title(const std::string& name) {
+    std::string t = name;
+    if (!t.empty()) t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
+    return t + " Doctrine";
+}
+
+namespace {
+
+// The rule_effects entry that makes the doctrine `name` active for `unit` (D-180: an entry of a definition of that name
+// with the unit as its subject); nullptr where none does (a doctrine always active for it, "doctrine_active").
+const core::ActiveRuleEffect* doctrine_entry(const core::GameState& state, const core::Unit& unit,
+                                             const std::string& name) {
+    const core::ArmyRulesState& ar = *state.army_rules;
+    for (const core::ActiveRuleEffect& x : state.rule_effects) {
+        if (x.side != unit.side || x.unit != std::optional(unit.id) || x.record >= ar.records.size() ||
+            x.effect >= ar.records[x.record].effects.size()) {
+            continue;
+        }
+        if (ar.records[x.record].effects[x.effect].doctrine == name) return &x;
+    }
+    return nullptr;
+}
+
+// A psychic ability's name without BSData's wrapping: "[Psychic Abilities] - Veil of Time (Psychic Level 1)" ->
+// "Veil of Time" (the level is shown beside it).
+std::string psychic_ability_name(std::string name) {
+    if (!name.empty() && name.front() == '[') {
+        if (const std::size_t dash = name.find("] - "); dash != std::string::npos) name = name.substr(dash + 4);
+    }
+    if (const std::size_t lvl = name.rfind(" (Psychic Level"); lvl != std::string::npos && name.back() == ')') {
+        name.erase(lvl);
+    }
+    return name;
+}
+
+bool is_doctrine_definition(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    return state.army_rules && record < state.army_rules->records.size() &&
+           effect < state.army_rules->records[record].effects.size() &&
+           !state.army_rules->records[record].effects[effect].doctrine.empty();
+}
+
+}  // namespace
+
+std::vector<std::string> unit_doctrine_lines(const core::GameState& state, const core::Unit& unit) {
+    std::vector<std::string> out;
+    if (!core::records_in_play(state)) return out;
+    for (const std::string& name : core::active_doctrines(state, unit)) {
+        std::string line = doctrine_title(name) + " active";
+        std::string effect;
+        if (const core::ActiveRuleEffect* entry = doctrine_entry(state, unit, name); entry != nullptr) {
+            line += " " + lifetime_text(entry->until);
+            if (entry->in_addition) line += ", in addition to any other";
+            effect = rule_card(state, entry->record, entry->effect).effect;
+        } else {
+            line += " (always, by its rules)";
+            if (const std::optional<core::DoctrineRef> d = core::find_doctrine(*state.army_rules, unit.side, name)) {
+                effect = rule_card(state, d->record, d->effect).effect;
+            }
+        }
+        out.push_back(line + (effect.empty() ? std::string() : ": " + effect));
+    }
+    return out;
+}
+
+std::vector<std::string> unit_psychic_lines(const core::GameState& state, const core::Unit& unit) {
+    std::vector<std::string> out;
+    if (!core::records_in_play(state)) return out;
+    const core::PsykerLevel level = core::psyker_level(state, unit);
+    if (level.level > 0) {
+        std::string line = "Psyker level " + std::to_string(level.level);
+        if (level.limited) {
+            line += ": " + std::to_string(unit.psychic_levels) + " of " + std::to_string(level.level) +
+                    " psychic levels used this battle round";
+        }
+        out.push_back(line);
+    }
+    // Its psychic abilities: the records attached to its models whose effects are psychic abilities (D-187, PS1).
+    std::vector<std::string> abilities;
+    const core::ArmyRulesState& ar = *state.army_rules;
+    for (const core::RecordAttachment& a : ar.attachments) {
+        if (a.side != unit.side || a.unit != std::optional(unit.id) || a.record >= ar.records.size()) continue;
+        for (const core::RecordEffect& e : ar.records[a.record].effects) {
+            if (e.psychic_level <= 0) continue;
+            const std::string item =
+                psychic_ability_name(core::record_name(state, a.record)) + " (level " + std::to_string(e.psychic_level) + ")";
+            if (std::find(abilities.begin(), abilities.end(), item) == abilities.end()) abilities.push_back(item);
+        }
+    }
+    if (!abilities.empty()) {
+        std::string line = "Psychic abilities: ";
+        for (std::size_t i = 0; i < abilities.size(); ++i) line += (i == 0 ? "" : ", ") + abilities[i];
+        out.push_back(line);
+    }
+    return out;
+}
+
+std::vector<std::string> unit_rule_state_lines(const core::GameState& state, const core::Unit& unit) {
+    std::vector<std::string> out = unit_doctrine_lines(state, unit);
+    for (std::string& line : unit_psychic_lines(state, unit)) out.push_back(std::move(line));
+    return out;
+}
+
+std::vector<std::string> unit_rule_tags(const core::GameState& state, const core::Unit& unit) {
+    std::vector<std::string> out;
+    if (!core::records_in_play(state)) return out;
+    for (const std::string& name : core::active_doctrines(state, unit)) out.push_back(doctrine_title(name));
+    if (const core::PsykerLevel level = core::psyker_level(state, unit); level.level > 0) {
+        out.push_back(level.limited ? "psyker " + std::to_string(unit.psychic_levels) + "/" + std::to_string(level.level)
+                                    : "psyker " + std::to_string(level.level));
+    }
+    return out;
+}
+
+std::vector<DoctrineView> side_doctrine_views(const core::GameState& state, core::Side side) {
+    std::vector<DoctrineView> out;
+    if (!core::records_in_play(state)) return out;
+    for (const core::DoctrineRef& d : core::side_doctrines(*state.army_rules, side)) {
+        DoctrineView v;
+        v.title = doctrine_title(d.name);
+        v.effect = rule_card(state, d.record, d.effect).effect;
+        v.selections = core::doctrine_selections(state, side, d.name);
+        v.selectable = core::doctrine_selectable(state, side, d.name);
+        for (const core::Unit& u : state.units) {
+            if (u.side != side || u.models.empty()) continue;
+            if (core::doctrine_active(state, u, d.name)) v.active_for.push_back(u.id);
+        }
+        out.push_back(std::move(v));
+    }
+    return out;
+}
+
+std::string doctrine_status_text(const DoctrineView& view) {
+    std::string s = view.selections == 0 ? "Not selected yet"
+                    : view.selections == 1 ? "Selected once this battle"
+                                           : "Selected " + std::to_string(view.selections) + " times this battle";
+    if (view.selections > 0) s += view.selectable ? "; can be selected again" : "; can't be selected again";
+    return s;
+}
+
 std::vector<std::string> army_rule_lines(const core::GameState& state, const core::Unit& unit) {
     if (!core::records_in_play(state)) return {};
     std::vector<std::string> out;
@@ -260,10 +402,13 @@ std::vector<std::string> army_rule_lines(const core::GameState& state, const cor
         }
     }
     for (const core::RecordInEffect& x : effects) {
+        // M182a (D-201): a Combat Doctrine's definition is in unit_doctrine_lines (its name, how long, what it does).
+        if (is_doctrine_definition(state, x.record, x.effect)) continue;
         const RuleCard card = rule_card(state, x.record, x.effect);
         if (card.name.empty()) continue;
         std::string line = card.name + ": " + card.effect;
-        if (x.option) line += " (option " + std::to_string(*x.option + 1) + " chosen)";
+        // M182a (D-201): the option chosen in words (a set of options and "every option" too, never its bits).
+        if (x.option) line += " (chosen: " + rule_option_words(state, x.record, x.effect, *x.option) + ")";
         add(line);
     }
     // The characteristics a record changes, per model type.

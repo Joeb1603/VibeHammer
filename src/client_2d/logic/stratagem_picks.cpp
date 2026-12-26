@@ -1979,24 +1979,29 @@ std::optional<StratagemCard> core_stratagem_card(core::Stratagem s) {
                                  "That unit from your army",
                                  "It automatically passes that Battle-shock test (15.04; once per battle)."};
         case S::Explosives:
+            // M182a (D-201, M183's check): 15.05's TARGET in full.
             return StratagemCard{name, 1, "Your Shooting phase, before a unit is selected to shoot",
-                                 "One unit from your army that is not within Engagement Range",
-                                 "One of its models throws at an enemy unit within 8\" that it can see: roll six D6, each "
-                                 "4+ is a mortal wound (15.05)."};
+                                 "One unengaged EXPLOSIVES or GRENADES unit from your army that is eligible to shoot and "
+                                 "didn't Advance this turn",
+                                 "One of its EXPLOSIVES or GRENADES models throws at an unengaged enemy unit within 8\" "
+                                 "that it can see: roll six D6, each 4+ is a mortal wound (15.05)."};
         case S::CrushingImpact:
-            return StratagemCard{name, 1, "Your Charge phase, just after a unit from your army ends a Charge move",
+            return StratagemCard{name, 1,
+                                 "Your Charge phase, just after a MONSTER or VEHICLE unit from your army ends a Charge "
+                                 "move",
                                  "That unit",
                                  "One of its models engaged with an enemy unit rolls one D6 per point of its T: each 5+ "
                                  "is a mortal wound on that enemy unit, each 1 one on your unit, at most 6 each (15.06)."};
         case S::RapidIngress:
             return StratagemCard{name, 1, "The end of your opponent's Movement phase",
-                                 "One unit from your army in strategic reserves",
-                                 "It arrives now by an ingress move, as if it were your Movement phase (15.07)."};
+                                 "One unit from your army in strategic reserves (not AIRCRAFT)",
+                                 "It arrives now by an ingress move (15.07; not in the first battle round)."};
         case S::FireOverwatch:
-            return StratagemCard{name, 1, "Your opponent's Movement or Charge phase, just after an enemy unit moves",
-                                 "One unit from your army not within Engagement Range",
-                                 "It shoots at that enemy unit with snap shooting: only an unmodified 6 hits, and it is "
-                                 "not critical (15.08, 15.09)."};
+            // M182a (D-201, M183's check): 11th edition's 15.08, not an earlier edition's "just after an enemy unit moves".
+            return StratagemCard{name, 1, "The end of your opponent's Movement phase",
+                                 "One unengaged unit from your army (not TITANIC)",
+                                 "It shoots with snap shooting at one visible enemy unit within 24\": each attack hits "
+                                 "only on an unmodified 6, and hit rolls can't be re-rolled (15.08, 15.09)."};
         case S::EpicChallenge:
             return StratagemCard{name, 1, "The Fight phase, just after a unit from your army is selected to fight",
                                  "One CHARACTER model in that unit",
@@ -2007,7 +2012,8 @@ std::optional<StratagemCard> core_stratagem_card(core::Stratagem s) {
                                  "has a unit the attacking model can't fully see because of it (15.10)."};
         case S::HeroicIntervention:
             return StratagemCard{name, 1, "The end of your opponent's Charge phase",
-                                 "One unit from your army that is eligible to declare a charge",
+                                 "One unengaged unit from your army within 12\" of an enemy unit (a VEHICLE unit only "
+                                 "if it is a CHARACTER or WALKER)",
                                  "It declares a charge now: Leap to Defend at an enemy unit that charged this phase, or "
                                  "Into the Fray (+1 CP) at one within 6\", its roll at most 6 (15.11)."};
         case S::Counteroffensive:
@@ -2174,6 +2180,73 @@ std::string rule_card_line(const RuleCard& card) {
     if (!card.limit.empty()) notes += (notes.empty() ? "" : ", ") + card.limit;
     if (!notes.empty()) head += " (" + notes + ")";
     return head + ". WHEN: " + card.when + ". FOR: " + card.who + ". EFFECT: " + card.effect;
+}
+
+namespace {
+
+// M182a (D-201): the JSON of the effect's choose step a ChooseRuleOption is about: the running rule's choose step when
+// it is this effect's (the n-th "choose" of its "do", as its n-th RecordChoose), else the effect's first. nullptr: none.
+const Json* choose_step_json(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    if (!state.army_rules || record >= state.army_rules->records.size()) return nullptr;
+    const core::RuleRecord& r = state.army_rules->records[record];
+    if (!r.json.contains("effects") || effect >= r.json.at("effects").size()) return nullptr;
+    const Json& e = r.json.at("effects").at(effect);
+    if (!e.contains("do") || !e.at("do").is_array()) return nullptr;
+    std::size_t nth = 0;
+    if (const core::RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
+        res != nullptr && res->rule.record == record && res->rule.effect == effect && effect < r.effects.size()) {
+        const std::vector<core::RecordStep>& steps = r.effects[effect].steps;
+        if (res->step >= steps.size() || !std::holds_alternative<core::RecordChoose>(steps[res->step])) return nullptr;
+        for (std::size_t i = 0; i < res->step; ++i) nth += std::holds_alternative<core::RecordChoose>(steps[i]) ? 1 : 0;
+    }
+    for (const Json& d : e.at("do")) {
+        if (!d.is_object() || !d.contains("choose")) continue;
+        if (nth == 0) return &d.at("choose");
+        --nth;
+    }
+    return nullptr;
+}
+
+// One option of a choose step in words: its name, or its blocks' words; `full`: the name with its blocks' words.
+std::optional<std::string> choose_option_words(const Json& c, std::uint32_t option, bool full) {
+    if (c.is_object() && !c.contains("options")) return std::nullopt;
+    const Json& opts = c.is_object() ? c.at("options") : c;
+    if (!opts.is_array() || option >= opts.size()) return std::nullopt;  // an objective marker: core's label
+    std::string words;
+    for (const Json& d : opts.at(option)) words += (words.empty() ? "" : ", ") + block_words(d);
+    if (c.is_object() && c.contains("names") && option < c.at("names").size()) {
+        const std::string name = c.at("names").at(option).get<std::string>();
+        return full && !words.empty() ? name + " (" + words + ")" : name;
+    }
+    if (words.empty()) return std::nullopt;
+    return words;
+}
+
+}  // namespace
+
+std::string rule_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect,
+                              std::uint32_t option, bool full) {
+    const Json* c = option == core::kEveryOption ? nullptr : choose_step_json(state, record, effect);
+    if (c == nullptr) return core::rule_option_label(state, record, effect, option);
+    if ((option & core::kOptionSet) != 0) {
+        // M181b (D-199, F5): a set of options ("up to 2"): each held, in the options' order.
+        std::string out;
+        for (std::uint32_t k = 0; k < 31; ++k) {
+            if (!core::option_set_holds(option, k)) continue;
+            const std::optional<std::string> w = choose_option_words(*c, k, full);
+            out += (out.empty() ? "" : " and ") + (w ? *w : core::rule_option_label(state, record, effect, k));
+        }
+        return out.empty() ? core::rule_option_label(state, record, effect, option) : out;
+    }
+    const std::optional<std::string> w = choose_option_words(*c, option, full);
+    return w ? *w : core::rule_option_label(state, record, effect, option);
+}
+
+std::string lifetime_text(core::RuleLifetime lifetime) { return lifetime_words(std::string(core::to_string(lifetime))); }
+
+int rule_choice_up_to(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    const Json* c = choose_step_json(state, record, effect);
+    return c != nullptr && c->is_object() ? c->value("up_to", 0) : 0;
 }
 
 bool shoot_step_stratagem_does_nothing(const core::GameState& state, const core::GameAction& action) {

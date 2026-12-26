@@ -119,6 +119,9 @@ struct AddUnitView {
     bool loads = true;
     std::vector<std::string> keywords;
     std::string coverage;
+    // M182a (D-201): an allied unit's price in words (D-200: another catalogue's datasheet with allied points): "costs
+    // 125 pts as an ally (110 in an Agents of the Imperium army)"; empty for a unit at its own price.
+    std::string points_note;
 };
 
 // M140 (D-142): the add-unit list's search and filter. `search` matches a part of the name or of a keyword (any case);
@@ -220,6 +223,9 @@ struct SelectionOptionView {
     std::string rule;
     std::optional<std::string> refusal;
     bool chosen = false;
+    // M182a (D-201): how a split divides the unit (D-199, LS1): "as equal a number of models as possible", "its Hunting
+    // Wolves models form the second unit"; empty for a selection.
+    std::string how;
 };
 
 // M140 (D-142): what of a list the engine doesn't play: its datasheets' refused weapons (D-071). M145 (D-147): and the
@@ -232,6 +238,8 @@ struct CoverageView {
     std::vector<std::string> enhancements;
     std::vector<std::string> stratagems;  // D-147: the detachments' stratagems
     int applied = 0;                      // D-147: the inventory's rules applied (engine, record or hand-written)
+    // M182a (D-201, M183's check): the builder's "Army rules" box is off, so the battle plays none of them.
+    bool army_rules_off = false;
     std::string line;
 };
 
@@ -386,6 +394,8 @@ public:
     // D-079: the army's points and one unit's (its copy surcharge counted from the units before it).
     [[nodiscard]] int points(core::Side side) const;
     [[nodiscard]] int unit_points(core::Side side, std::size_t unit) const;
+    // M182a (D-201): the unit's allied price in words (AddUnitView::points_note's); empty at its own price.
+    [[nodiscard]] std::string points_note(core::Side side, std::size_t unit) const;
     [[nodiscard]] int models(core::Side side, std::size_t unit) const;
     // D-079: army_problems, then battle_problems (both sides get those), in core's order.
     [[nodiscard]] std::vector<BuilderProblem> problems(core::Side side) const;
@@ -558,6 +568,14 @@ private:
     [[nodiscard]] std::optional<std::string> check_group(core::Side side, std::size_t unit, std::size_t group) const;
     // D-109: why `unit` can't be attached to `bodyguard` now (core's rules on the list as it would be); nullopt: it can.
     [[nodiscard]] std::optional<std::string> attach_refusal(core::Side side, std::size_t unit, std::size_t bodyguard) const;
+    // M182a (D-201): each unit's datasheet as army_problems reads it for 19.01: in the role the army gives it (D-199,
+    // LS2), and a leader's bodyguards with the roster's detachments, its enhancement and its records (roster_bodyguards:
+    // D-140's pairings, D-168's marks, D-189's AT1); nullopt where it can't be loaded. A format-1 list: the datasheets.
+    [[nodiscard]] std::vector<std::optional<core::Datasheet>> leading_sheets(core::Side side,
+                                                                             const core::ArmyList& l) const;
+    // M182a (D-201): `unit` (of datasheet `sheet`, `earlier` copies before it) at its allied price in words.
+    [[nodiscard]] std::string allied_points_note(core::Side side, const core::Datasheet& sheet, const core::ArmyUnit& unit,
+                                                 int earlier) const;
     [[nodiscard]] int copies(core::Side side, const std::string& unit_file) const;
     void touched(core::Side side);
 

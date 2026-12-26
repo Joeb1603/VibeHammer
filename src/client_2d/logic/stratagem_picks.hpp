@@ -98,6 +98,18 @@ struct RuleCard {
 // "Dark Pacts (optional, once per battle). WHEN: ... FOR: ... EFFECT: ..."
 [[nodiscard]] std::string rule_card_line(const RuleCard& card);
 
+// M182a (D-201): option `option` of record `record`'s effect `effect` in words, for a ChooseRuleOption answer: a choose
+// step's option by its name or its blocks' words (`full`: the name with them: "Martial Exemplar (re-roll ...)"), a set of
+// options (D-199 F5's "up to N", kOptionSet) as each held joined by "and", and every other choice (a doctrine, a
+// terrain feature, an objective, the dice of a roll of options, ...) as core's rule_option_label words it.
+[[nodiscard]] std::string rule_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect,
+                                            std::uint32_t option, bool full = false);
+// M182a (D-201): the "up to N" of the effect's choose step a ChooseRuleOption is about (D-199 F5); 0: one option.
+[[nodiscard]] int rule_choice_up_to(const core::GameState& state, std::uint32_t record, std::uint32_t effect);
+
+// M182a (D-201): an effect's lifetime in words ("until the start of your next Command phase"), as the cards word it.
+[[nodiscard]] std::string lifetime_text(core::RuleLifetime lifetime);
+
 // M153 (D-155): the cards of what the pending decision is about, for the cards beside the action bar: in a window, each
 // stratagem it offers (core and faction, in the window's order) and each record whose use it offers; at the Shoot step,
 // each stratagem a legal answer uses; at a rule's own decision (a choice, a selection, a heal, returning models, a
