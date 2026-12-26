@@ -1559,6 +1559,55 @@ Risks (the review's section 7.5): volume like batch 4.2's; Combat Doctrines touc
 critical path; twelve catalogues sharing records but with per-catalogue muster checks; the bot's time at Strike Force;
 BSData and Wahapedia texts differ in places; eight hulls need the user's spot-check; build time and disk.
 
+### Batch 4.5: Astra Militarum (M200 onwards)
+
+Astra Militarum is fourth in the user's faction order (2026-12-08). The coordinator started it alongside batch 4.4
+(Necrons, M184 onwards) and the Knights (M220 onwards) on 2026-12-25, after the user asked for as much work in parallel
+as possible; batch 4.5 has milestones M200-M219 and decisions D-230-D-249. It keeps batch 4.3's way of working (records
+written by hand, each milestone with its full section here when it starts, `AR_<Rule>_*` tests, a replay where play
+changes, the full `ctest` and both identity sets, a PR merged after Codex's review), with several threads at once: each
+record milestone writes its own files in `data/rules/imperium_astra_militarum/` and its own test file, and regenerates
+the coverage report rather than merging it.
+
+1. **M200: the survey and the design of batch 4.5** (high, plan mode). ✅ Done: D-230; the design approved by the
+   coordinator on 2026-12-26 with five rulings (D-230 section 5: the split and parallel threads; Orders a new form
+   beside Combat Doctrines; the Aegis Defence Line out with the z axis if no 2D reading; PF1 built by M201 for every
+   faction and WG1 taken from M181d; the own decisions accepted, the footprints read through search summaries in with
+   their sources for the user's spot-check).
+   - Acceptance: the survey in `docs/dev/coverage/batch45_survey.{md,json}` (`D230_Survey`: every rule not applied in
+     the catalogue has a row), the vocabulary in D-230 section 2, the Crucible's three records (`D230_Crucible`) with
+     the coverage report regenerated; the full `ctest`.
+   - Results: 260 texts (313 keys): 182 not applied in the inventory, 40 of the 31 datasheets that don't load (X7), 16
+     BSData profiles the fetch tool skips (13 Orders lines and Hero of Hades Hive's three, X9) and 22 abilities on
+     non-weapon wargear (X10); 169 need no case of an engine milestone or the long tail; texts needing each engine
+     milestone's cases M202 48, M203 25, M204 14; records by milestone M200 3, M201 10, M205 70, M206 51, M207 48,
+     M208 22, M209 49, M210 7.
+2. **M201: the datasheets** (high, D-231). Footprints for the 25 hulls with a source (Leman Russ, Baneblade, Chimera
+   chassis, Taurox; the rest stay data absences), list building for the 16 that load without it, the fetch tool reading
+   the BSData profile types it skips for every faction (PF1: "Orders", "Hero of Hades Hive", Necrons' "C'tan Powers"
+   and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
+   Crucible's newly keyed rows.
+3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
+4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, AT3, ST3, MD1, GR1.
+5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, AR1, RS1.
+6. **M205: the detachments' records** (high, D-235). The 70 detachment texts with no new case (eleven detachments).
+7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
+8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201).
+9. **M208: the records of M203's and M204's cases** (high). 22 rows.
+10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows.
+11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
+    Defence Line.
+12. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
+13. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
+
+M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).
+
+**Done when** (batch 4.5), by the roadmap's "a faction is done when": every Astra Militarum datasheet loads (Crucible
+excepted, and those whose kit has no sourced footprint, named in the review) and has list building; every rule it
+offers is applied by a record or a hand-written rule and tested; a bot-against-bot game with each of the eleven
+detachments runs clean with army rules on, and the soak stays clean; with army rules off every game plays byte for byte
+as before; the coverage table shows nothing "not applied" in the catalogue but the Crucible and the rules not in play.
+
 ---
 
 ### M156b: the bot's objective play after the second playtest (D-182)

@@ -635,7 +635,11 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M200 started batch 4.5 (Astra Militarum, run alongside batch
+4.4's Necrons and the Knights) with its survey and design (D-230, approved by the coordinator): the 260 texts left (the
+inventory's, the 31 unloaded hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record
+milestone (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202),
+and the Crucible's three records. The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
