@@ -645,7 +645,12 @@ each engine milestone writing its own rows' records, the forms shared with Astra
 M203 and M204), and the Crucible's Implacable Resistance out. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
 of the Imperial Knights and Chaos Knights catalogues by case and record milestone
 (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
-Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. The finished milestones are in
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M221 gave the Knights their data (D-251): the
+four Acastus Knights load on a sourced hull footprint (awaiting the user's spot-check), with records for the texts they
+bring into the finished catalogues; Sir Hekhtur has a datasheet of his own (the correction kind `add_datasheet`: a
+unit's model made a top-level datasheet, written though no catalogue offers it); and corrections for the Chaos
+Magaera's faction keyword, two bearers, Hunting Warpack's WAR DOGS tag, the Tech-Priests' Feel No Pain and the Knight
+Defender's Bondsman name. The finished milestones are in
 `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay

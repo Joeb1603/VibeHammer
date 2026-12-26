@@ -1715,7 +1715,13 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
      M223 43, M224 31; records by milestone M225 40, M226 49, M227 34, M228 56, M229 4, M230 3.
 2. **M221: data** (high): the four Acastus Knights' hull footprints (sourced, for the user's spot-check), Sir Hekhtur's
    datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
-   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2).
+   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2). ✅ Done: D-251. The Acastus kit's
+   210 x 115 mm oval (a forum lead, for the user's spot-check): all four load, and the texts they bring into the
+   finished batches' catalogues have records (the Damaged records extended, Sunderer of Fortresses, Bastion of
+   Firepower: M229's, brought forward); Sir Hekhtur's datasheet by the new correction kind `add_datasheet` (no
+   catalogue offers him); the Magaera's faction keyword, Cruel Lashmaster's and Iconoclast Idol's bearers, Hunting
+   Warpack's WAR DOGS tag, the Tech-Priest Manipulus' and Dominus' Feel No Pain dropped (Lords of the Forge's) and the
+   Knight Defender's "Defender's Duty (Bondsman)" name; the infoGroups are M201's (PF1).
 3. **M222: Oaths and Dread** (xhigh): KR1, KO1-KO3, KD1, KD2 on test-only records.
 4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
 5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
@@ -1727,7 +1733,8 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
 9. **M228: Imperial Knights records on the new cases** (high): 56 texts (Magos Questoris from M226) (needs M222-M224, the infoGroups' keys, and
    the siblings' M189, M190, M191, M203, M204).
 10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
-    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5).
+    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5). M221 wrote the 3 X7 texts' records
+    (D-251 section 2); the Imperial Porphyrion's Bastion of Firepower gets its Chaos twin's record once PF1 reads it.
 11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
 12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
     the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).
