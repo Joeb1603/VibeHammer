@@ -1553,7 +1553,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     - Acceptance: each answer tested with its key on and off (`M182b_*` in `tests/ai/m182b_*_test.cpp`); a stall found
       fixed with a test; both identity sets identical with the new keys at 0, the army-rules runs re-recorded at the
       defaults with the reasons; the soak with army rules on; the full `ctest`.
-    - Results: see D-202 (sections 5 and 6).
+    - Results: see D-202 (sections 5 and 6); the Combat Doctrines answers in a follow-up pull request (section 2b).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the

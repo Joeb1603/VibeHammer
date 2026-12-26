@@ -76,6 +76,15 @@ std::optional<DoctrineUse> doctrine_use(const GameState& state, const GameAction
     if (e == nullptr) return std::nullopt;
     const std::optional<StepAt> at = doctrine_step(*e);
     if (!at) return std::nullopt;
+    // Only a use whose steps are its selection and the doctrine: a psychic ability (its psychic roll, battle-shocked on
+    // a 1, and the levels it spends: Mephiston's Chief Librarian) or any other step has a cost the doctrines' worth
+    // doesn't see, so its use stays the chooser's, which plays it out.
+    if (e->psychic_level != 0) return std::nullopt;
+    for (const core::RecordStep& s : e->steps) {
+        if (!std::holds_alternative<core::RecordSelect>(s) && !std::holds_alternative<core::RecordDoctrineStep>(s)) {
+            return std::nullopt;
+        }
+    }
     return DoctrineUse{u, e, *at};
 }
 

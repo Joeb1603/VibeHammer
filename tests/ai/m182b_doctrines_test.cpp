@@ -67,16 +67,17 @@ const Catalogue& catalogue(const std::string& id) {
 }
 
 const std::string kSM = "imperium_space_marines";
+const std::string kBA = "imperium_blood_angels";
 
-std::string path_of(const std::string& name) {
-    for (const CatalogueDatasheet& d : catalogue(kSM).datasheets) {
+std::string path_of(const std::string& name, const std::string& faction = kSM) {
+    for (const CatalogueDatasheet& d : catalogue(faction).datasheets) {
         if (d.name == name && d.path) return *d.path;
     }
     throw DataError("no datasheet " + name);
 }
 
-Json sm_unit(const std::string& name) {
-    const std::string path = path_of(name);
+Json sm_unit(const std::string& name, const std::string& faction = kSM) {
+    const std::string path = path_of(name, faction);
     const std::optional<ArmyUnit> u = default_unit(factions().resolve(path), path);
     Json models = Json::array();
     if (u && !u->models.empty() &&
@@ -103,12 +104,12 @@ ArmyUnit army_unit(const Json& u) {
     return au;
 }
 
-ArmyList sm_list(const std::vector<Json>& units) {
-    const Catalogue& c = catalogue(kSM);
-    const std::string chaplain_path = path_of("Chaplain");
+ArmyList sm_list(const std::vector<Json>& units, const std::string& faction = kSM) {
+    const Catalogue& c = catalogue(faction);
+    const std::string chaplain_path = path_of("Chaplain", faction);
     const std::optional<ArmyUnit> chaplain = default_unit(factions().resolve(chaplain_path), chaplain_path);
     if (!chaplain) throw DataError("no default Chaplain");
-    ArmyList l{"M182b", kSM, {*chaplain}, BattleSize::StrikeForce, std::nullopt};
+    ArmyList l{"M182b", faction, {*chaplain}, BattleSize::StrikeForce, std::nullopt};
     const std::vector<std::string> dets{"Gladius Task Force"};
     l.roster = ArmyRoster{army_faction_keywords(c).front(), dets,
                           available_dispositions(c, std::span<const std::string>(dets)).front(),
@@ -128,12 +129,12 @@ struct DoctrineStart {
     std::uint32_t record = 0;
 };
 DoctrineStart doctrine_start(const std::string& name, float gap, bool engaged = false,
-                             const std::string& rule = "Combat Doctrines") {
-    const Json own = sm_unit(name);
+                             const std::string& rule = "Combat Doctrines", const std::string& faction = kSM) {
+    const Json own = sm_unit(name, faction);
     Json scenario = small_battle({own}, {long_tail::termagants()});
     scenario["points_limit"] = 2000;
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
-    add_army_rules(scenario, sm_list({own}), tyranids_strike_force(), factions().all, factions().resolve);
+    add_army_rules(scenario, sm_list({own}, faction), tyranids_strike_force(), factions().all, factions().resolve);
     DoctrineStart out{build(scenario), {}, {}, 0};
     GameState& gs = out.gs;
     for (const Unit& u : gs.units) {
@@ -252,4 +253,23 @@ TEST(M182b_Doctrines, AnEngagedCaptainUsesStrategicAcumenForTheTacticalDoctrine)
     DoctrineStart s = doctrine_start("Captain", 0.0f, true, "Strategic Acumen");
     ASSERT_FALSE(engaged_enemy_units(s.gs, *s.gs.find_unit(s.unit)).empty());
     EXPECT_EQ(doctrine_chosen(s.gs, s.record), std::optional<std::string>("tactical"));
+}
+
+TEST(M182b_Doctrines, MephistonsPsychicDoctrineIsLeftToTheChooser) {
+    // Chief Librarian (Psyker level 3): a psychic ability whose roll battle-shocks Mephiston on a 1 before the assault
+    // doctrine. The doctrines' worth doesn't see that cost, so the use stays the chooser's (D-202 section 2b).
+    DoctrineStart s = doctrine_start("Chief Librarian Mephiston", 15.0f, false, "Chief Librarian (Psyker level 3)", kBA);
+    const std::vector<GameAction> legal = legal_actions(s.gs, Side::A);
+    bool offered = false;
+    for (const GameAction& a : legal) {
+        const auto* u = std::get_if<action::UseRule>(&a);
+        if (u == nullptr || u->record != s.record) continue;
+        offered = true;
+        EXPECT_FALSE(wh40k::ai::normal::is_doctrine_answer(s.gs, a));
+    }
+    ASSERT_TRUE(offered);
+    const wh40k::ai::normal::MoveWeights w;
+    const std::optional<wh40k::ai::PolicyResult> r = wh40k::ai::normal::decide_doctrines(s.gs, Side::A, legal, w);
+    const auto* used = r ? std::get_if<action::UseRule>(&r->action) : nullptr;
+    EXPECT_FALSE(used != nullptr && used->record == s.record);
 }
