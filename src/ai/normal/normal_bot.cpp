@@ -19,6 +19,7 @@
 #include "normal/flying.hpp"
 #include "normal/movement.hpp"
 #include "normal/reserves.hpp"
+#include "normal/rule_answers.hpp"
 #include "normal/rule_chooser.hpp"
 #include "normal/orders.hpp"
 #include "normal/rule_positions.hpp"
@@ -179,12 +180,26 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
             (find_embarked(gs, unit) != nullptr ? aboard : arrivals).push_back(a);
         }
         if (!arrivals.empty()) return normal::decide_arrival(cache, gs, side, arrivals, seed, weights);
-        return normal::decide_disembark(gs, aboard, weights);
+        std::optional<PolicyResult> out = normal::decide_disembark(gs, aboard, weights);
+        if (weights.rule_answers > 0.0) {  // M182b (D-202): app 18.06's Assault Disembark in place of a Rapid one
+            if (auto assault = normal::assault_disembark(gs, aboard, out)) return assault;
+        }
+        return out;
     }
     // M113 (D-115): 21.03's declaration and 21.02's surge move (normal/flying.hpp); a surge move's models by the auto move.
     if (std::holds_alternative<decision::TakeToTheSkies>(kind)) return normal::decide_take_to_the_skies(gs, legal);
     if (std::holds_alternative<decision::GainMobile>(kind)) return normal::decide_gain_mobile(gs, legal);  // M115
-    if (std::holds_alternative<decision::SurgeMove>(kind)) return normal::decide_surge_move(gs, legal, weights);
+    if (std::holds_alternative<decision::SurgeMove>(kind)) {
+        std::optional<PolicyResult> surge = normal::decide_surge_move(gs, legal, weights);
+        // M182b (D-202): a surge move it makes goes to the closest objective instead (D-189's MV1) where that pays.
+        if (weights.rule_answers > 0.0 && surge && std::holds_alternative<action::StartSurgeMove>(surge->action)) {
+            if (auto instead = normal::surge_objective_instead(gs, legal, weights)) return instead;
+        }
+        return surge;
+    }
+    if (weights.rule_answers > 0.0 && std::holds_alternative<decision::MoveModels>(kind)) {
+        if (auto r = normal::continue_objective_surge(gs, side, seed)) return r;  // M182b (D-202): no surge target
+    }
     if (std::holds_alternative<decision::MoveModels>(kind) && gs.flow.move && gs.flow.move->type == MoveType::Surge) {
         return normal::continue_charge_move(gs, side, seed);
     }
@@ -209,6 +224,20 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     // D-182: a mission card's selection by the scoring forecast of each answer.
     if (std::holds_alternative<decision::SelectCardItems>(kind) && weights.card_picks > 0.0) {
         return normal::decide_card_items(gs, side, legal, seed, cache.records());
+    }
+    // M182b (D-202): batch 4.3's answers (normal/rule_answers.hpp), with the rule_answers key on: a rule's shooting made
+    // normal beside snap, a token set up anywhere, a choice of an objective or a terrain feature (the chooser still
+    // weighs a choice against it with its rule_choices key on, normal_policy).
+    if (weights.rule_answers > 0.0) {
+        if (std::holds_alternative<decision::RuleShoot>(kind)) {
+            if (auto r = normal::decide_rule_shoot(gs, side, legal)) return r;
+        }
+        if (std::holds_alternative<decision::PlaceMarker>(kind)) {
+            if (auto r = normal::decide_anywhere_marker(gs, side, legal, weights)) return r;
+        }
+        if (std::holds_alternative<decision::ChooseRuleOption>(kind)) {
+            if (auto r = normal::decide_rule_option(gs, side, legal, weights)) return r;
+        }
     }
     // M169 (D-176): a rule's set-up and marker (normal/rule_positions.hpp), with the rule_positions key on.
     if (weights.rule_positions > 0.0) {

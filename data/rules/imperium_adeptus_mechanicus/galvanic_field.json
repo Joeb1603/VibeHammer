@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2d9b-610a-dc4d-15ae",
+    "name": "Galvanic Field",
+    "hash": "fnv1a64:e6621e0101f2c4ec"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits"
+          }
+        }
+      ]
+    }
+  ]
+}

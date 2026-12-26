@@ -6,6 +6,7 @@
 #include "casualty_order.hpp"
 #include "casualty_plan.hpp"
 #include "core/engine/engine.hpp"
+#include "core/engine/move_not_made.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/shooting.hpp"
 #include "deploy_policy.hpp"
@@ -38,11 +39,9 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
     if (std::holds_alternative<decision::MoveUnits>(kind)) return remain_stationary(legal);
     if (std::holds_alternative<decision::MoveModels>(kind)) {
         if (move_end_problems(state).empty()) return action::CommitUnitMove{};
-        // M162 (D-168): a rule's move with no model moved that would not stand is not made: commit it.
-        const MoveInProgress* mv = state.flow.move ? &*state.flow.move : nullptr;
-        if (mv != nullptr && mv->rule_move() && !mv->instead_of_consolidation && mv->paths.empty()) {
-            return action::CommitUnitMove{};
-        }
+        // M162 (D-168): a rule's move with no model moved that would not stand is not made: commit it. M182b (D-202):
+        // a pile-in or consolidation of a rolled distance too (D-198).
+        if (commit_not_made(state)) return action::CommitUnitMove{};
         return action::ResetUnitMove{};
     }
     if (std::holds_alternative<decision::Shoot>(kind)) return action::EndShootStep{};
@@ -195,7 +194,9 @@ std::optional<std::string> problem(const core::GameState& state, core::Side side
     if (core::is_template(a)) return std::string("D-054: ") + std::string(core::action_name(a)) + " is a template";
     const core::ValidationResult v = core::validate_action(state, side, a);
     if (!v.ok()) return v.reasons.front();
-    if (std::holds_alternative<core::action::CommitUnitMove>(a)) {
+    // M182b (D-202): a rule's move or a rolled fight move with no model moved that would not stand is not made
+    // (D-168, D-198): that commit ends the move, it is no revert.
+    if (std::holds_alternative<core::action::CommitUnitMove>(a) && !core::commit_not_made(state)) {
         const std::vector<std::string> p = core::move_end_problems(state);
         if (!p.empty()) return p.front();
     }

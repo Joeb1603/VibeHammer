@@ -34,6 +34,22 @@ inline wh40k::ai::BotConfig without_stratagems(wh40k::ai::BotConfig c = {}) {
     return without_m156(c);
 }
 
+// M182b (D-202): the bot as it was at M181b in a game with army rules: batch 4.3's decisions by their first listed
+// answers, the chooser's playouts making no fight move and counting only the units on the battlefield, the Pile In
+// decision not weighed, the chooser unbounded. A game without army rules plays the same either way.
+inline wh40k::ai::normal::MoveWeights without_m182b(wh40k::ai::normal::MoveWeights w) {
+    w.rule_answers = 0.0;
+    w.playout_moves = 0.0;
+    w.playout_offboard = 0.0;
+    w.pile_in_chooser = 0.0;
+    w.chooser_budget = 0.0;
+    return w;
+}
+inline wh40k::ai::BotConfig without_m182b(wh40k::ai::BotConfig c = {}) {
+    c.move = without_m182b(c.move);
+    return c;
+}
+
 // M154 (D-156): the bot as it was before M154 in a game with army rules: it declines every record's optional use, faction
 // stratagem and cost change, takes the first listed choice or selection, and its odds read the datasheets alone (M147-
 // M153). A game without army rules plays the same either way.
@@ -46,6 +62,7 @@ inline wh40k::ai::BotConfig without_army_rule_play(wh40k::ai::BotConfig c = {}) 
     c.move.chooser_turn = 0.0;    // M169 (D-176): nor its turn horizon
     c.move.rule_positions = 0.0;  // M169 (D-176): nor the rules' positional answers (M168b's)
     c.move.orders = 0.0;          // M202 (D-232): nor Orders
+    c.move = without_m182b(c.move);  // M182b (D-202): nor batch 4.3's
     return c;
 }
 

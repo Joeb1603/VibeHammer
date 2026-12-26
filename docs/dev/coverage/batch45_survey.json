@@ -1,0 +1,4349 @@
+{
+ "kind": "vibehammer-batch45-survey",
+ "note": "M200 (D-230): every rule text not applied in the Astra Militarum catalogue at M200 (its own datasheets' and the allied units' it offers), the abilities of its datasheets that don't load yet (X7), BSData's Orders and Hero of Hades Hive profiles the fetch tool skips (X9) and the abilities on non-weapon wargear (X10), read by hand: the new block cases each needs (`cases`), the engine milestones that build them (`engine`) and the milestone that writes its record (`record`; M200: the Crucible's, written with the survey; M201: data, no record of a rule). Structure only: no rule text. Written once by M200, not regenerated: each record milestone applies its rows.",
+ "catalogue": "data/catalogues/imperium_astra_militarum.json",
+ "cases": {
+  "OR1": {
+   "milestone": "M202",
+   "kind": "orders",
+   "what": "Orders as data: an Order's definition (the six of Voice of Command, and the extra Orders a detachment rule or enhancement adds: On My Signal, Target Weak Spot, Move to the Shadows); an Order affecting a unit until its player's next Command phase, one at a time (a later one replaces it), ending when the unit becomes Battle-shocked; only ASTRA MILITARUM models gain its benefit; the condition \"affected by an Order\" or \"by the X Order\""
+  },
+  "OR2": {
+   "milestone": "M202",
+   "kind": "orders",
+   "what": "issuing: an OFFICER model's allowance (its datasheet's Orders line: N Orders a battle round, to units of keywords, only some Orders), issued in its player's Command phase and at the end of a phase in which it disembarked or was set up, to one eligible friendly unit within 6\" of it that is not Battle-shocked; its player's decision (the Order and the unit)"
+  },
+  "OR3": {
+   "milestone": "M202",
+   "kind": "orders",
+   "what": "changes to issuing: the range (12\", 24\", from a token, from the TRANSPORT the OFFICER is embarked in, regardless of range), the units eligible (more keywords, any ASTRA MILITARUM unit, some Orders only), the count (+1, once per battle, not counted), the moments (the start of any phase, the opponent's Command phase, a unit disembarking nearby, an enemy unit set up within 8\"), and several units per issue (up to N others within N\", every other eligible unit within 6\", any number)"
+  },
+  "OR4": {
+   "milestone": "M202",
+   "kind": "orders",
+   "what": "an Order's lasting: two different Orders at a time, until a new Order, Battle-shock or the battle's end, not ending on Battle-shock, an Order that comes with every Order issued to the unit, an Order the unit selects for itself, Orders shared by two units for a phase"
+  },
+  "CV1": {
+   "milestone": "M203",
+   "kind": "cover",
+   "what": "the benefit of cover (or an invulnerable save) for a model not fully visible to every model in the attacking unit because of named models: this model, a friendly VEHICLE, a FORTIFICATION, a SMOKE unit's models (15.10's query and D-198's hand-written Selfless Protector, generalised)"
+  },
+  "CN4": {
+   "milestone": "M203",
+   "kind": "condition",
+   "what": "unit-state conditions: was charged this turn; disembarked from this TRANSPORT this turn; a model with a W characteristic of N or more (a keyword grant's exclusion); wholly within N\" of friendly units of a filter, or of a battlefield edge; your WARLORD is a model of keywords; targeted with a named stratagem this phase"
+  },
+  "AT3": {
+   "milestone": "M203",
+   "kind": "attack",
+   "what": "attack filters: the target within half range of the weapon, or always counted within half range (against MONSTER or VEHICLE units); the target model has the benefit of cover against the attack; units hit by weapons of an ability, a test's modifier for units hit by a named weapon"
+  },
+  "ST3": {
+   "milestone": "M203",
+   "kind": "stratagem",
+   "what": "a TARGET of two units, one of each of two filters, within N\" of and visible to each other; a unit that can be targeted with Stratagems while Battle-shocked; \"it can only target that enemy unit\" when its models fight; a rule's shooting at a unit the rule selected (not the trigger's), and with one model's named weapons only"
+  },
+  "MD1": {
+   "milestone": "M203",
+   "kind": "modifier",
+   "what": "a modifier that replaces Battle-shock's OC 0 (\"subtract 1 from the OC ... instead of changing it to 0\"): the modifier pipeline's `instead_of` (D-147) in a record"
+  },
+  "GR1": {
+   "milestone": "M203",
+   "kind": "grant",
+   "what": "a rule (a record) granted by another rule to units of a filter: a detachment rule giving units the Signal Flares ability, an enhancement giving its bearer Voice of Command and the OFFICER keyword"
+  },
+  "CN5": {
+   "milestone": "M203",
+   "kind": "condition",
+   "what": "whom a rule reaches: a redeploy of up to N other units (the rule's own unit excluded) while the bearer itself is on the battlefield (not embarked: Guerrilla Honours); an enhancement's trigger on an enemy unit of keywords ending a Normal, Advance, Charge or Fall Back move in any phase within N\" of the bearer's unit (measured from the whole unit: Tripwires)"
+  },
+  "AT4": {
+   "milestone": "M203",
+   "kind": "attack",
+   "what": "a modifier to every attack of an enemy model whose closest eligible target is the rule's unit, whatever the attack targets (COURAGEOUS DIVERSION, the text's literal reading); close quarters for every ranged weapon of a unit (Ceaseless Cannonade: enemy units within Engagement Range as targets provided no other friendly unit is engaged with them, [BLAST] included, and no Hit roll penalty for being engaged except for [INDIRECT FIRE] attacks; M168b's `close_quarters` names its weapons)"
+  },
+  "MU1": {
+   "milestone": "M203",
+   "kind": "muster",
+   "what": "a muster selection of one or more units with no cap (the Steel Hammer's Keywords: ASTRA MILITARUM TITANIC units gaining CHARACTER; D-174's muster \"select\" needs an \"up_to\")"
+  },
+  "SD1": {
+   "milestone": "M204",
+   "kind": "death",
+   "what": "shoot on death: a destroyed model not removed until it has shot after the attacking unit's attacks (on a roll; then removed, its Deadly Demise then), the shooting twin of app 05.04.05; and a model set back up with D3 wounds"
+  },
+  "DD1": {
+   "milestone": "M204",
+   "kind": "death",
+   "what": "24.08 Deadly Demise changed: it triggers on 3+ or 4+ instead of 6 (its own, or a model a named weapon destroyed), or a rule's own roll replaces it"
+  },
+  "FD1": {
+   "milestone": "M204",
+   "kind": "transport",
+   "what": "transport counts: a model taking 2 spaces counted as 2 models for 24.14 Firing Deck; +1 OC for every 3 models embarked; a non-INFANTRY model embarking as INFANTRY and taking N spaces"
+  },
+  "AR1": {
+   "milestone": "M204",
+   "kind": "roll",
+   "what": "rolls for units: a roll for each unit of a filter with at most N successes by battle size (Incursion 2, Strike Force 3, Onslaught 4); a pool of one D6 per model of the unit suffering it; rolls for the target and every unit within 3\" of it, their mortal wounds once the model has finished its attacks"
+  },
+  "EM1": {
+   "milestone": "M204",
+   "kind": "transport",
+   "what": "transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3\" of a TRANSPORT of a filter (18.02's distance; D-189's step takes \"wholly within N\"\" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT)"
+  },
+  "RS1": {
+   "milestone": "M204",
+   "kind": "reserves",
+   "what": "a set-up from Reserves wholly within N\" of a battlefield edge (instead of 20.03's 6\") and more than N\" from every enemy unit"
+  },
+  "LA1": {
+   "milestone": "M210",
+   "kind": "long tail",
+   "what": "Loyal Protector: a model joining a COMMAND SQUAD unit at the start of the Declare Battle Formations step (its Starting Strength increased, 3 transport spaces, never the Warlord, no Enhancements; destroyed if it cannot join)"
+  },
+  "LA2": {
+   "milestone": "M210",
+   "kind": "long tail",
+   "what": "Unit Composition: up to two Leader units attached to one bodyguard unit (at most one COMMAND SQUAD), made separate units with their original Starting Strengths when the bodyguard unit is destroyed (19.01, 19.02)"
+  },
+  "LA3": {
+   "milestone": "M210",
+   "kind": "long tail",
+   "what": "Callous Sacrifice: enemy units not engaged for selecting targets of the unit's ranged weapons, and a D6 each time an enemy model loses a wound while engaged with it (one model of the unit destroyed on 4+ once the attacks are resolved)"
+  },
+  "LA4": {
+   "milestone": "M210",
+   "kind": "long tail",
+   "what": "the Deathstrike: its Deathstrike Target marker designated or moved, and the Plasma Warhead weapon ability (a datasheet's own weapon ability, refused today: its attacks against every unit within 6\" of the marker, only if the model Remained Stationary)"
+  },
+  "LA5": {
+   "milestone": "M210",
+   "kind": "long tail",
+   "what": "the Aegis Defence Line: a fortification set up as connected sections (no footprint form), with models set up or moving on its platform (13.06's upper surfaces); out with the z axis (D-119) if M210 finds no 2D reading (D-230 ruling 3)"
+  },
+  "X2": {
+   "milestone": "faction",
+   "kind": "out",
+   "what": "Crucible: a \"not_in_play\": {\"crucible\": true} record (D-178), written by M200 (M201 for the texts it brings into the files)"
+  },
+  "X3": {
+   "milestone": "faction",
+   "kind": "inventory",
+   "what": "already played: a core rule's restatement (10.05 Assault, 24.33 Stealth), a Warlord rule the catalogue's \"warlord\" carries, a detachment tag the catalogue's \"tags\" carry, a transport capacity M111's block reads; the record milestone marks it applied by an inert hand-written record"
+  },
+  "X5": {
+   "milestone": "M201",
+   "kind": "data",
+   "what": "a link the fetch tool keeps that BSData hides or the app drops: the Primaris Psyker's bare Feel No Pain (refuses its datasheet at build), the COMMAND SQUADs' Feel No Pain 4+ (BSData shows it only while a Loyal Protector has joined)"
+  },
+  "X7": {
+   "milestone": "M201",
+   "kind": "load",
+   "what": "the datasheet doesn't load yet (a hull without a sourced footprint, 17.02): read from its file, its hash the text's, the reader not run; M201 makes it load where a footprint is sourced"
+  },
+  "X9": {
+   "milestone": "M201",
+   "kind": "data",
+   "what": "a BSData profile type the fetch tool skips (\"Orders\", \"Hero of Hades Hive\"): M201 reads every faction's skipped profile types into the datasheet files (PF1, D-230 ruling 4), so the text gets an inventory key; its hash BSData's text's, the reader not run"
+  },
+  "X10": {
+   "milestone": "M201",
+   "kind": "data",
+   "what": "an ability on non-weapon wargear (a vox-caster, a medi-pack, a standard, a shield): not selectable today (D-179 section 2, D-200 section 4: no inventory key); M181d builds its key (WG1, D-230 ruling 4) and M201 takes it for Astra Militarum; its hash the text's, the reader not run"
+  }
+ },
+ "rows": [
+  {
+   "n": 1,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Assault",
+   "hash": "fnv1a64:6fc54886a9a892f4",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 2,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Embarking",
+   "hash": "fnv1a64:c016241b46c25681",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "FD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 3,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Ogryn Bodyguard",
+   "hash": "fnv1a64:287f046a391a2ec9",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 4,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Signal Flares",
+   "hash": "fnv1a64:388cabfb38c54541",
+   "keys": 2,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 5,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Unit Composition",
+   "hash": "fnv1a64:464699d05b65a0e9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "LA2"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 6,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Voice Of Command",
+   "hash": "fnv1a64:63d110180709cbad",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 7,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Airborne Insertion",
+   "hash": "fnv1a64:4599065b7d8df01e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 8,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Aquiline Prow",
+   "hash": "fnv1a64:eac0dce98bb6d7f8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 9,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bring it Down!",
+   "hash": "fnv1a64:bab5f020b77084db",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 10,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brutal Disciplinarian",
+   "hash": "fnv1a64:5b998c24edd5c3c9",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 11,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Brutal Disciplinarian",
+   "hash": "fnv1a64:700456eb131b4ec6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 12,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Cadia Stands!",
+   "hash": "fnv1a64:407b4f8d44569949",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 13,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Covering Fire",
+   "hash": "fnv1a64:ed17a08425ff025e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 14,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Covert Stealth Team",
+   "hash": "fnv1a64:daffcf13c70063b6",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 15,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-5 Wounds Remaining",
+   "hash": "fnv1a64:b469fc815f268ebf",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 16,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-5 Wounds Remaining",
+   "hash": "fnv1a64:bf58137c98eff88d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 17,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Daring Recon",
+   "hash": "fnv1a64:fc6345b896506e3d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 18,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Embarking",
+   "hash": "fnv1a64:18ecbce22328c52a",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "FD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 19,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Enginseer",
+   "hash": "fnv1a64:7e5059bf3d40846c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 20,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Fiery Vengeance",
+   "hash": "fnv1a64:d3e3d113d68c5bcd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "ST3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 21,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Final Duty",
+   "hash": "fnv1a64:60e43a3f423f3956",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "SD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 22,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Get Back in the Fight",
+   "hash": "fnv1a64:1115f0ea2ba05ea6",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 23,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Get Back in the Fight",
+   "hash": "fnv1a64:b8a3d56154ec3a36",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X2"
+   ],
+   "engine": [],
+   "record": "M200"
+  },
+  {
+   "n": 24,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grenadiers",
+   "hash": "fnv1a64:fd63fe5f751a4baf",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 25,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grim Demeanour",
+   "hash": "fnv1a64:e234d5ec50389fc9",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 26,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Grim Determination",
+   "hash": "fnv1a64:5304c2b86231a498",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR4",
+    "ST3"
+   ],
+   "engine": [
+    "M202",
+    "M203"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 27,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Gung-ho Command",
+   "hash": "fnv1a64:de618831c5a992b3",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 28,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Hero of Hades Hive",
+   "hash": "fnv1a64:aabf2d11b616b1eb",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X9"
+   ],
+   "engine": [],
+   "record": "M207"
+  },
+  {
+   "n": 29,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Holy Piety",
+   "hash": "fnv1a64:c1af5c364698dbf2",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 30,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Horsemasters",
+   "hash": "fnv1a64:1e8601fdabe1dae0",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 31,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Icon of Discipline",
+   "hash": "fnv1a64:227fe20885d0a3ad",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 32,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Independent Operatives",
+   "hash": "fnv1a64:986440b6a0a2398e",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "OR4"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 33,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Jungle Fighters",
+   "hash": "fnv1a64:864be256418d5849",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 34,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Leading the Charge",
+   "hash": "fnv1a64:9772359e4e9b345e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 35,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Like Fighting a Shadow",
+   "hash": "fnv1a64:7a4944898314c3b1",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 36,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Lord Castellan",
+   "hash": "fnv1a64:12731f8fc947d786",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR4"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 37,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Loyal Protector",
+   "hash": "fnv1a64:ee348f744195dc31",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "LA1"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 38,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Loyal Protector",
+   "hash": "fnv1a64:f829dabeb96b7fcc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "LA1"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 39,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Malign Wardings (Psychic)",
+   "hash": "fnv1a64:a27dd472b7f34d14",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 40,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mechanised Spearhead",
+   "hash": "fnv1a64:99b1bb461f97b786",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 41,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mobile Firebase",
+   "hash": "fnv1a64:59da692270d80374",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "X2"
+   ],
+   "engine": [],
+   "record": "M200"
+  },
+  {
+   "n": 42,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mobile Hunter-killers",
+   "hash": "fnv1a64:428c922f5c6b2182",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 43,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Omnissiah’s Blessing",
+   "hash": "fnv1a64:972ba85b0e43b779",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 44,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "One-man Army",
+   "hash": "fnv1a64:6050271f9c79935d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 45,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Point-blank Barrage",
+   "hash": "fnv1a64:c1d58651e2f76ea3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 46,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Political Overwatch",
+   "hash": "fnv1a64:2f887fc52df38ba4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 47,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Precision Drop",
+   "hash": "fnv1a64:712bf68da14a1458",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 48,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Psychic Barrier (Psychic)",
+   "hash": "fnv1a64:59074262dfd6fd93",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 49,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rearm, Reload, Fire",
+   "hash": "fnv1a64:18000ddcdb46541d",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "OR1"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 50,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Remorseless Barrage",
+   "hash": "fnv1a64:f7c9ecee214a0a7b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "AT3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 51,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Screening Line",
+   "hash": "fnv1a64:1b2157166b57b1e3",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 52,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Senior Officer",
+   "hash": "fnv1a64:4b7b02ee558ddc38",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 53,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Servo-sentry",
+   "hash": "fnv1a64:f9feb19ee4673711",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "ST3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 54,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Shock Troops",
+   "hash": "fnv1a64:33ac35757984ec29",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 55,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Shoot Sharp and Scarper",
+   "hash": "fnv1a64:77dc5bf8a66da909",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 56,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Storm Troopers",
+   "hash": "fnv1a64:96a6ad7628f6fb12",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 57,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Summary Execution",
+   "hash": "fnv1a64:1e3d9fd98ebc0d17",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 58,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Supreme Commander",
+   "hash": "fnv1a64:16be574849ad4fa3",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 59,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tactical Genius",
+   "hash": "fnv1a64:081821ddd36536ee",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 60,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tanith Camo-cloaks",
+   "hash": "fnv1a64:8c188801fc250be6",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 61,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tempestor Prime",
+   "hash": "fnv1a64:3f859572d6511075",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 62,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "The Collegiate Astrolex",
+   "hash": "fnv1a64:7b694636b2803f31",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 63,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "The Lord Solar",
+   "hash": "fnv1a64:e6bec6c53dd69489",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 64,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Thunderous Head-butt",
+   "hash": "fnv1a64:433a566470f4a7e3",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 65,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tough to Kill",
+   "hash": "fnv1a64:5341c9a6bb4d3c56",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "SD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 66,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Using Commissar Graves",
+   "hash": "fnv1a64:d505a98261eb5437",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 67,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Vengeance for the Omnissiah",
+   "hash": "fnv1a64:9d065be886a2d6ae",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 68,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Wall of Muscle",
+   "hash": "fnv1a64:e2f1f6934d7823f7",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 69,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "War Hymns",
+   "hash": "fnv1a64:08d26e9f2e4b545b",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 70,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warrior Elite",
+   "hash": "fnv1a64:b6bd120a03d71649",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR4"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 71,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Will of Iron",
+   "hash": "fnv1a64:b83fce031dae1f72",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 72,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "You 'Eard 'Em",
+   "hash": "fnv1a64:7b56c62f75beb523",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "X2"
+   ],
+   "engine": [],
+   "record": "M200"
+  },
+  {
+   "n": 73,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Feel No Pain 4+",
+   "hash": "fnv1a64:90487032fd6930be",
+   "keys": 5,
+   "reader": "in_part",
+   "cases": [
+    "X5"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 74,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Abhuman Auxiliaries",
+   "name": "Absolutist Principles",
+   "hash": "fnv1a64:9aa2e88e3c4b7951",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3",
+    "X3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 75,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Armoured Infantry",
+   "name": "Keywords",
+   "hash": "fnv1a64:1b3b490af6115d92",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 76,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Armoured Infantry",
+   "name": "Squadron Command",
+   "hash": "fnv1a64:a49f2747678d1ee9",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "OR1",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 77,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Bridgehead Strike",
+   "name": "Fire Zone Purge",
+   "hash": "fnv1a64:83b549e3bc125f55",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 78,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Combined Arms",
+   "name": "Born Soldiers",
+   "hash": "fnv1a64:763f6ba798969463",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 79,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Designation Force",
+   "name": "Designated Targets",
+   "hash": "fnv1a64:84f6aab02a8a3455",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "GR1",
+    "X3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 80,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Grizzled Company",
+   "name": "Ruthless Discipline",
+   "hash": "fnv1a64:4ae6748f4275d82c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 81,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Hammer of the Emperor",
+   "name": "Iron Tread",
+   "hash": "fnv1a64:a8450f0d36aed148",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 82,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Mechanised Assault",
+   "name": "Armoured Fist",
+   "hash": "fnv1a64:8bb3a4a89b6a2cda",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 83,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Recon Element",
+   "name": "Masters of Camouflage",
+   "hash": "fnv1a64:d27cbff93498755c",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 84,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Siege Regiment",
+   "name": "Artillery Support",
+   "hash": "fnv1a64:0018b012138674c0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "AR1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 85,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Siege Regiment",
+   "name": "Stealth",
+   "hash": "fnv1a64:248b1d31a3e5cc13",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 86,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Steel Hammer",
+   "name": "Ceaseless Cannonade",
+   "hash": "fnv1a64:26c9a3353d2563d8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "AT4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 87,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "detachment_rule",
+   "detachment": "Steel Hammer",
+   "name": "Keywords",
+   "hash": "fnv1a64:fc39aabd32c3d8c4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "MU1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 88,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Abhuman Auxiliaries",
+   "name": "Exemplar of Duty",
+   "hash": "fnv1a64:cc470b160ada2384",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 89,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Abhuman Auxiliaries",
+   "name": "Sharp Eyes, Light Fingers",
+   "hash": "fnv1a64:48992ab65d8169ea",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 90,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Armoured Infantry",
+   "name": "Exemplary Officer",
+   "hash": "fnv1a64:e4e76422518dcc7f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 91,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Armoured Infantry",
+   "name": "Grand Strategist",
+   "hash": "fnv1a64:d0244062e395112f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 92,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Armoured Infantry",
+   "name": "Master Manoeuvrist",
+   "hash": "fnv1a64:b99a00b02e5c431e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 93,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Armoured Infantry",
+   "name": "Omnissian Unguents (Aura)",
+   "hash": "fnv1a64:593c22b4f91a46af",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 94,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Bridgehead Strike",
+   "name": "Bombast-class Vox-array",
+   "hash": "fnv1a64:90fbc901ffd3960a",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 95,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Bridgehead Strike",
+   "name": "Priority-drop Beacon",
+   "hash": "fnv1a64:c0a856e90c28ac15",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 96,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Combined Arms",
+   "name": "Death Mask of Ollanius",
+   "hash": "fnv1a64:28d5bf9471d3ac4b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "MD1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 97,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Combined Arms",
+   "name": "Drill Commander",
+   "hash": "fnv1a64:2f7b533bc075b605",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 98,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Combined Arms",
+   "name": "Grand Strategist",
+   "hash": "fnv1a64:a982d2525c4821f0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 99,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Combined Arms",
+   "name": "Reactive Command",
+   "hash": "fnv1a64:a4ca75f8e47abf82",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 100,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Designation Force",
+   "name": "Long-range Scout",
+   "hash": "fnv1a64:dfefee65d6d1e52d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 101,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Designation Force",
+   "name": "Recon Star",
+   "hash": "fnv1a64:8391a2f3a2639c7b",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 102,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Grizzled Company",
+   "name": "Abhuman Detail",
+   "hash": "fnv1a64:62be6e9d00215213",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 103,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Grizzled Company",
+   "name": "Aquilan Eye",
+   "hash": "fnv1a64:f4b1317cc35bc558",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 104,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Grizzled Company",
+   "name": "Laud Hailer",
+   "hash": "fnv1a64:fdf2bf6e04ec69ff",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 105,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Grizzled Company",
+   "name": "Spec Ops Veteran",
+   "hash": "fnv1a64:993b962e1ccdbdcc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 106,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Hammer of the Emperor",
+   "name": "Calm Under Fire",
+   "hash": "fnv1a64:9afda938226a6b99",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 107,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Hammer of the Emperor",
+   "name": "Indomitable Steed",
+   "hash": "fnv1a64:720a92e71378453a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 108,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Hammer of the Emperor",
+   "name": "Regimental Banner",
+   "hash": "fnv1a64:974f4957c6a7cf1c",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 109,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Hammer of the Emperor",
+   "name": "Veteran Crew",
+   "hash": "fnv1a64:f07309489a1e0aa2",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 110,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Mechanised Assault",
+   "name": "Bold Leadership",
+   "hash": "fnv1a64:fc8fdfd3f513c4d0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 111,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Mechanised Assault",
+   "name": "Sacred Unguents",
+   "hash": "fnv1a64:c9be5ccc9243f3bd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 112,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Mechanised Assault",
+   "name": "Smoke Grenades",
+   "hash": "fnv1a64:38748d4818eae63b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 113,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Mechanised Assault",
+   "name": "Vanguard Honours",
+   "hash": "fnv1a64:2df64324c49ee72c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 114,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Recon Element",
+   "name": "Guerrilla Honours",
+   "hash": "fnv1a64:79b7ce23af9973ff",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "CN5"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 115,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Recon Element",
+   "name": "Scare Gas Grenades",
+   "hash": "fnv1a64:0c6dee3c2b76be80",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 116,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Recon Element",
+   "name": "Survival Gear",
+   "hash": "fnv1a64:2174c9833aa80a0e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 117,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Recon Element",
+   "name": "Tripwires",
+   "hash": "fnv1a64:8a0eaa51f1f237eb",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CN5"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 118,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Siege Regiment",
+   "name": "Eager Advance",
+   "hash": "fnv1a64:e1f725f5ac6d07af",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 119,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Siege Regiment",
+   "name": "Flash Grenades",
+   "hash": "fnv1a64:26bb1ad06b8ddbe3",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 120,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Siege Regiment",
+   "name": "Legacy Sidearm",
+   "hash": "fnv1a64:5fd85f403af4440c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 121,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Siege Regiment",
+   "name": "Stalwart's Honours",
+   "hash": "fnv1a64:50ae637e9a1a2a28",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "OR4"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 122,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Steel Hammer",
+   "name": "Assault Hatches",
+   "hash": "fnv1a64:c48730049e0bd15d",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 123,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Steel Hammer",
+   "name": "Battalion Commander",
+   "hash": "fnv1a64:dfaa5327a1b42eec",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [
+    "GR1",
+    "OR2"
+   ],
+   "engine": [
+    "M202",
+    "M203"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 124,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Steel Hammer",
+   "name": "Engine Speaker",
+   "hash": "fnv1a64:70e5fc8683f620bd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M206"
+  },
+  {
+   "n": 125,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "enhancement",
+   "detachment": "Steel Hammer",
+   "name": "Titan Killer",
+   "hash": "fnv1a64:61f49e9d07f96908",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 126,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Abhuman Auxiliaries",
+   "name": "LOW PROFILE",
+   "hash": "fnv1a64:fa0d7d3256c7e33b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 127,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Abhuman Auxiliaries",
+   "name": "STIRRED TO ACTION",
+   "hash": "fnv1a64:3bfdfde9654d663f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 128,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Abhuman Auxiliaries",
+   "name": "THICK-SKULLED OBDURANCE",
+   "hash": "fnv1a64:3003e5df6d02b743",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 129,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Armoured Infantry",
+   "name": "BURST OF SPEED",
+   "hash": "fnv1a64:b35a00207ea0c3c4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 130,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Armoured Infantry",
+   "name": "COMBINED FIRE",
+   "hash": "fnv1a64:f1b771303f7405df",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 131,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Armoured Infantry",
+   "name": "MOBILE FIREBASE",
+   "hash": "fnv1a64:ec8662f8965340d4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 132,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Armoured Infantry",
+   "name": "OPENING SALVO",
+   "hash": "fnv1a64:a06e97cfe44c211e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 133,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Armoured Infantry",
+   "name": "ORDER THE ADVANCE",
+   "hash": "fnv1a64:fe40e882e0e507cd",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 134,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Armoured Infantry",
+   "name": "SUPPORTING ORDNANCE",
+   "hash": "fnv1a64:6a1fa8e16c0f833a",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 135,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Bridgehead Strike",
+   "name": "FIRING HOT",
+   "hash": "fnv1a64:b0e78ee6a9a4aa4f",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 136,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Bridgehead Strike",
+   "name": "ON MY POSITION",
+   "hash": "fnv1a64:ee4e6adc8740add1",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 137,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Bridgehead Strike",
+   "name": "SERVO‑DESIGNATORS",
+   "hash": "fnv1a64:38001718547cb66b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 138,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Combined Arms",
+   "name": "COORDINATED ACTION",
+   "hash": "fnv1a64:d7a623b0c3a0c18a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR4",
+    "ST3"
+   ],
+   "engine": [
+    "M202",
+    "M203"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 139,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Combined Arms",
+   "name": "FIELDS OF FIRE",
+   "hash": "fnv1a64:f4e07f7b26115e17",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "ST3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 140,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Combined Arms",
+   "name": "FLEXIBLE COMMAND",
+   "hash": "fnv1a64:57c0fbdf240c8ebe",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 141,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Combined Arms",
+   "name": "INSPIRED COMMAND",
+   "hash": "fnv1a64:d2ff8a187cdae391",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 142,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Combined Arms",
+   "name": "REINFORCEMENTS!",
+   "hash": "fnv1a64:a5ecb1e1f9ff5132",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 143,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Combined Arms",
+   "name": "STALWART PROTECTOR",
+   "hash": "fnv1a64:d1ad98f15fc457d8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CV1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 144,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Designation Force",
+   "name": "CLOSE-RANGE DETECTION",
+   "hash": "fnv1a64:808d95a3a32a5946",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 145,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Designation Force",
+   "name": "SUMP-SMOG SCREEN",
+   "hash": "fnv1a64:70668c05c745980e",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CV1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 146,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Designation Force",
+   "name": "TRIGGERED ALERTS",
+   "hash": "fnv1a64:67d3d99e8c4a18b0",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 147,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Grizzled Company",
+   "name": "ADDITIONAL ARMOUR",
+   "hash": "fnv1a64:90993bf2285f60f4",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 148,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Grizzled Company",
+   "name": "MORDIAN MINUTE",
+   "hash": "fnv1a64:29c7af310e4980f5",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 149,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Grizzled Company",
+   "name": "NO RETREAT!",
+   "hash": "fnv1a64:498d27b9f369f5b8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 150,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Grizzled Company",
+   "name": "PURGING FIRE",
+   "hash": "fnv1a64:aa77bdbf1f610859",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR1"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 151,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Grizzled Company",
+   "name": "SNAP TO IT",
+   "hash": "fnv1a64:7fd9502f2b2dd3df",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 152,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Grizzled Company",
+   "name": "VETERAN SHARPSHOOTERS",
+   "hash": "fnv1a64:74c9790dc8f18160",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 153,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Hammer of the Emperor",
+   "name": "ABLATIVE PLATING",
+   "hash": "fnv1a64:b8bcee44241da783",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 154,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Hammer of the Emperor",
+   "name": "BLAZING ADVANCE",
+   "hash": "fnv1a64:57faa4b8b0b21e31",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 155,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Hammer of the Emperor",
+   "name": "CRASH THROUGH",
+   "hash": "fnv1a64:5663f37aa1cf18fc",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 156,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Hammer of the Emperor",
+   "name": "FINAL HOUR",
+   "hash": "fnv1a64:84132a28e171de62",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 157,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Hammer of the Emperor",
+   "name": "FURIOUS CANNONADE",
+   "hash": "fnv1a64:23d1b287d54b3fe8",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 158,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Hammer of the Emperor",
+   "name": "TACTICAL WITHDRAWAL",
+   "hash": "fnv1a64:e7c1b883c289042f",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 159,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Mechanised Assault",
+   "name": "CLEAR AND SECURE",
+   "hash": "fnv1a64:bb2d604b8bd25694",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 160,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Mechanised Assault",
+   "name": "HASTY EXTRACTION",
+   "hash": "fnv1a64:4fb10f7d0943b686",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 161,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Mechanised Assault",
+   "name": "MOVE OUT",
+   "hash": "fnv1a64:cd005786dc10666b",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 162,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Mechanised Assault",
+   "name": "RAPID DISPERSAL",
+   "hash": "fnv1a64:4b9f860a20799ac4",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 163,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Mechanised Assault",
+   "name": "SWIFT INTERCEPTION",
+   "hash": "fnv1a64:8ce7398e5735bb9c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 164,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Mechanised Assault",
+   "name": "VOX-RELAY",
+   "hash": "fnv1a64:7066a1b0f28a362a",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 165,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Recon Element",
+   "name": "COURAGEOUS DIVERSION",
+   "hash": "fnv1a64:590f4de78da34841",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "AT4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 166,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Recon Element",
+   "name": "CRACK SHOTS",
+   "hash": "fnv1a64:e1ef4be46d9ebd54",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 167,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Recon Element",
+   "name": "DRAW THEM OUT",
+   "hash": "fnv1a64:686db48f4b0c7322",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 168,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Recon Element",
+   "name": "SCOUTING OUTRIDERS",
+   "hash": "fnv1a64:2cec00e2352fde06",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 169,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Recon Element",
+   "name": "SCRAMBLE FIELD",
+   "hash": "fnv1a64:0cbca363ec5905ac",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 170,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Recon Element",
+   "name": "TANGLEFOOT GRENADES",
+   "hash": "fnv1a64:dd090699c62991bf",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 171,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Siege Regiment",
+   "name": "CALLOUS SACRIFICE",
+   "hash": "fnv1a64:6c57cbb490a2177c",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "LA3"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 172,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Siege Regiment",
+   "name": "FLARE BURST",
+   "hash": "fnv1a64:a1a054b3bb3b27ce",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 173,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Siege Regiment",
+   "name": "FURIOUS FUSILLADE",
+   "hash": "fnv1a64:62fea9dd779f4756",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "AT3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 174,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Siege Regiment",
+   "name": "MINEFIELD",
+   "hash": "fnv1a64:5e869ce76ce7c187",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "AR1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 175,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Siege Regiment",
+   "name": "OVER THE TOP",
+   "hash": "fnv1a64:b7941c51d20ed264",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 176,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Siege Regiment",
+   "name": "TRENCH FIGHTERS",
+   "hash": "fnv1a64:c73c2c3166f49e8d",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 177,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Steel Hammer",
+   "name": "ACCURACY UNDER PRESSURE",
+   "hash": "fnv1a64:ba6dcc9dc8b9cb44",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 178,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Steel Hammer",
+   "name": "ADAMANTINE BEHEMOTH",
+   "hash": "fnv1a64:e70eef42d7764249",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 179,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Steel Hammer",
+   "name": "ENGINE OF WRATH",
+   "hash": "fnv1a64:3d88f4963bf02b62",
+   "keys": 1,
+   "reader": "in_part",
+   "cases": [
+    "ST3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 180,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Steel Hammer",
+   "name": "IMPOSING ARRIVAL",
+   "hash": "fnv1a64:0de70a02680e64a0",
+   "keys": 1,
+   "reader": "not_at_all",
+   "cases": [
+    "RS1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
+  },
+  {
+   "n": 181,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Steel Hammer",
+   "name": "SHATTERING SALVO",
+   "hash": "fnv1a64:f2fe40d775fd1033",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 182,
+   "source": "inventory",
+   "faction": "astra_militarum",
+   "kind": "stratagem",
+   "detachment": "Steel Hammer",
+   "name": "WITHERING FIREPOWER",
+   "hash": "fnv1a64:2d183d6b07dd887b",
+   "keys": 1,
+   "reader": "whole",
+   "cases": [],
+   "engine": [],
+   "record": "M205"
+  },
+  {
+   "n": 183,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Ablative Plating",
+   "hash": "fnv1a64:4ccf1cc7fc9da184",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 184,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Armour Obliteration",
+   "hash": "fnv1a64:3e0bc0f65d220183",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "DD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 185,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Armoured Spearhead",
+   "hash": "fnv1a64:96c31ce33624301d",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 186,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Banehammer",
+   "hash": "fnv1a64:61dd4612bc9a3067",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "X3"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 187,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Called Shots",
+   "hash": "fnv1a64:40515de2ca21f37c",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 188,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Close-quarters Warfare",
+   "hash": "fnv1a64:dae8fe86665d3744",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 189,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Close-range Titan Killer",
+   "hash": "fnv1a64:6a863d72209e599c",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "AT3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 190,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Compact",
+   "hash": "fnv1a64:c3e4f225fc8716ff",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "FD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 191,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Concussive Wave",
+   "hash": "fnv1a64:a0ab19f503705760",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "AR1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 192,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Convoy Escort Vehicle",
+   "hash": "fnv1a64:62c9914dab107c1e",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 193,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-4 Wounds Remaining",
+   "hash": "fnv1a64:2a5282b13f0049b2",
+   "keys": 13,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 194,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-6 Wounds Remaining",
+   "hash": "fnv1a64:4ad07bc45515bc74",
+   "keys": 2,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 195,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Damaged: 1-8 Wounds Remaining",
+   "hash": "fnv1a64:d399a076432563f6",
+   "keys": 8,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 196,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Death Befitting An Officer",
+   "hash": "fnv1a64:4a4ce02a06ea7d43",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "SD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 197,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Deathstrike Missile",
+   "hash": "fnv1a64:379c36f0cc7a2a43",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "LA4"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 198,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Defence Line",
+   "hash": "fnv1a64:9a2d52203ddc391a",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "CV1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 199,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Demolition Charges",
+   "hash": "fnv1a64:2facfe0abfeca7cc",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "DD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 200,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Deployment",
+   "hash": "fnv1a64:a2264eb6871eb53e",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "LA5"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 201,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Earthshaker Rounds",
+   "hash": "fnv1a64:8ef344f561896b42",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 202,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Emplacement Platform",
+   "hash": "fnv1a64:9378357fbf291498",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "LA5"
+   ],
+   "engine": [],
+   "record": "M210"
+  },
+  {
+   "n": 203,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Flak Battery",
+   "hash": "fnv1a64:0dcf05269c21ed0f",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 204,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Flush Them Out",
+   "hash": "fnv1a64:45645c1944349c56",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 205,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Furious Barrage",
+   "hash": "fnv1a64:4206c824ea2a5cae",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 206,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Gung-ho Executioners",
+   "hash": "fnv1a64:bad4d18176179f9f",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 207,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Line-breaker",
+   "hash": "fnv1a64:72ec013634adab53",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 208,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mobile Command Vehicle",
+   "hash": "fnv1a64:6edd85ab9b4aa8e6",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 209,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mount Up!",
+   "hash": "fnv1a64:f8dd90e256564553",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 210,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rapid Deployment",
+   "hash": "fnv1a64:3b0a9c6024fb2bc6",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 211,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rapid Strike Vehicle",
+   "hash": "fnv1a64:9448e597288039a3",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "FD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 212,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Reinforced Cover",
+   "hash": "fnv1a64:aeca0bcbfeac8d1e",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "CV1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 213,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rolling Fortress",
+   "hash": "fnv1a64:0103a643f8ba2677",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "CV1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 214,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Suppression Bombardment",
+   "hash": "fnv1a64:391aed5986ae88a9",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 215,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tank-killer",
+   "hash": "fnv1a64:5294cc83cb02840c",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 216,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Titan-killer",
+   "hash": "fnv1a64:c1cfa6b52ce59e9f",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 217,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Transport Support",
+   "hash": "fnv1a64:f29c7805f3b93e26",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 218,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Tremor Quake",
+   "hash": "fnv1a64:c014fb46aff273f0",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 219,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Unstable Payload",
+   "hash": "fnv1a64:6612f3dae09a01ac",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "DD1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 220,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Urban Warfare",
+   "hash": "fnv1a64:2203202a3a31cd10",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "AT3"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 221,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Vox-net",
+   "hash": "fnv1a64:2a882fcbb2f01868",
+   "keys": 2,
+   "reader": "not_measured",
+   "cases": [
+    "X7",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 222,
+   "source": "unloaded",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Withering Hail",
+   "hash": "fnv1a64:39dca610f4e2e6ef",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 223,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:0f18e32c66dd3e7a",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 224,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:2db86505f537c4dc",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 225,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:301cc3c12b0423e4",
+   "keys": 4,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 226,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:439560570840384d",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 227,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:50a1d11585140618",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 228,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:61417dbc0ba96c44",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 229,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:642760134f7ac5d4",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 230,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:766284614ed7f526",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 231,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:877d5c3706c40573",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 232,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:941b9f8c30dc8d6f",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 233,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:a01521928adcfd44",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 234,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:ab4217141f50bf26",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 235,
+   "source": "orders_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Orders",
+   "hash": "fnv1a64:bdfd39b090431c12",
+   "keys": 2,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "X7",
+    "OR2"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M209"
+  },
+  {
+   "n": 236,
+   "source": "hades_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Counterstrategist",
+   "hash": "fnv1a64:5e4b716a137e72dd",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "ST3",
+    "CN4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 237,
+   "source": "hades_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Decisive Command",
+   "hash": "fnv1a64:28a215254b00bc23",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 238,
+   "source": "hades_profile",
+   "faction": "astra_militarum",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Inspiring Hero (Aura)",
+   "hash": "fnv1a64:03c1acec12d80acd",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X9"
+   ],
+   "engine": [],
+   "record": "M207"
+  },
+  {
+   "n": 239,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Alchemyk Counteragents",
+   "hash": "fnv1a64:6878ee8ad6c54e46",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 240,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Brute Shield",
+   "hash": "fnv1a64:0dc93d36392c7d95",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 241,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Brute Shield",
+   "hash": "fnv1a64:78c45442e62bb28f",
+   "keys": 2,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 242,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Command Rod",
+   "hash": "fnv1a64:0831fe4ca1a7fc4b",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "OR4"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 243,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Dauntless Veteran",
+   "hash": "fnv1a64:d3fb7519093c8589",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 244,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Extra Armour",
+   "hash": "fnv1a64:86504ceba076204e",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 245,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Fire Coordinator",
+   "hash": "fnv1a64:1c85a8e2e83d5ea6",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 246,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Martial Zealot",
+   "hash": "fnv1a64:090ceda71f82af65",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 247,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Master Vox",
+   "hash": "fnv1a64:cf9f30690770cb5a",
+   "keys": 4,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 248,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Medi-pack",
+   "hash": "fnv1a64:78b4845d9abeec6d",
+   "keys": 2,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 249,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Medi-pack",
+   "hash": "fnv1a64:f71b10e66e14f81f",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 250,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Melta mine",
+   "hash": "fnv1a64:e973e6d08edcdba7",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 251,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Noble Steed",
+   "hash": "fnv1a64:5f7ba3e6641b281d",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 252,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Regimental Standard",
+   "hash": "fnv1a64:1f7b90cf3a9f4650",
+   "keys": 4,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 253,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Remote mine",
+   "hash": "fnv1a64:f3c4616608e1bb51",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 254,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Servo-scribes",
+   "hash": "fnv1a64:424f588967ca5b91",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  },
+  {
+   "n": 255,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Slabshield",
+   "hash": "fnv1a64:3d60d033cd135056",
+   "keys": 3,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "X2"
+   ],
+   "engine": [],
+   "record": "M201"
+  },
+  {
+   "n": 256,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Slabshield",
+   "hash": "fnv1a64:c976eb28f3780e2e",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 257,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Slabshield",
+   "hash": "fnv1a64:c9814d28f3810939",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 258,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Vox-caster",
+   "hash": "fnv1a64:4c59fea8ccfcec9d",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 259,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Vox-caster",
+   "hash": "fnv1a64:cf8ebd325b97e539",
+   "keys": 2,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
+  },
+  {
+   "n": 260,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Vox-relay beacon",
+   "hash": "fnv1a64:9f4d4715f3dc71f7",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10",
+    "OR3"
+   ],
+   "engine": [
+    "M202"
+   ],
+   "record": "M207"
+  }
+ ]
+}
