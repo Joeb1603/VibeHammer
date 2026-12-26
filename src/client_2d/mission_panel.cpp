@@ -55,49 +55,6 @@ void card_tooltip(const CardVpView& c, std::optional<int> now) {
     ImGui::EndTooltip();
 }
 
-void mission_rows(const CardVpView& c);  // below (look A part 8)
-
-// One row per card: its name, what it would score now, its total so far.
-void card_rows(const std::vector<CardVpView>& cards, const std::vector<CardForecast>& forecasts, bool rows) {
-    for (const CardVpView& c : cards) {
-        const std::optional<int> now = c.active ? forecast_of(forecasts, c.card) : std::nullopt;
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-        const std::string name = c.primary ? c.name : c.name + (c.fixed ? " (Fixed)" : "");
-        if (c.active) {
-            const theme::FontScope bold(c.primary ? theme::fonts().bold : nullptr);
-            ImGui::TextUnformatted(name.c_str());
-        } else {
-            ImGui::TextDisabled("%s (%s)", name.c_str(), c.status.c_str());
-        }
-        card_tooltip(c, now);
-        ImGui::TableNextColumn();
-        {
-            const theme::FontScope mono(theme::fonts().mono);
-            if (now && *now > 0) {
-                ImGui::TextColored(theme::kBone, "+%d", *now);
-            } else if (now) {
-                ImGui::TextDisabled("-");
-            }
-        }
-        if (now) card_tooltip(c, now);
-        ImGui::TableNextColumn();
-        {
-            const theme::FontScope mono(theme::fonts().mono);
-            if (c.total == 0) {
-                ImGui::TextDisabled("0");
-            } else {
-                ImGui::Text("%d", c.total);
-            }
-        }
-        if (rows) {
-            ImGui::PushID(static_cast<int>(c.card));
-            mission_rows(c);
-            ImGui::PopID();
-        }
-    }
-}
-
 // Look A part 8 (D-190): a row's status as the mockups draw it: a box, filled bone with a tick when scored, outlined with a
 // tick when on track, amber with "!" when at risk, empty when it scores later.
 void status_box(RowStatus status) {
@@ -146,197 +103,318 @@ const char* status_words(RowStatus status) {
     return "";
 }
 
-// A card's ways to score, one line each: the status box, the row's words, its moment and what it counts (dim), its VP.
-void mission_rows(const CardVpView& c) {
-    for (std::size_t i = 0; i < c.rows.size(); ++i) {
-        const MissionRowView& r = c.rows[i];
-        ImGui::PushID(static_cast<int>(i));
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-        ImGui::Indent(ImGui::GetFontSize() * 0.4f);
-        status_box(r.status);
-        ImGui::SetItemTooltip("%s", status_words(r.status));
-        ImGui::SameLine();
-        ImGui::BeginGroup();
-        ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x);
-        ImGui::TextUnformatted(r.brief.c_str());
-        ImGui::SetItemTooltip("%s", r.text.c_str());
-        std::string sub = r.when;
-        if (!r.counting.empty()) sub += (sub.empty() ? "" : "  \u00b7  ") + r.counting;
-        if (!sub.empty()) {
-            ImGui::PushStyleColor(ImGuiCol_Text, r.status == RowStatus::AtRisk ? theme::kAmber : theme::kTextDim);
-            ImGui::TextUnformatted(sub.c_str());
-            ImGui::PopStyleColor();
+// The text cut to fit `width` with "..." at its end; the whole text is the caller's hover.
+std::string fit(const std::string& text, float width, bool* cut) {
+    *cut = false;
+    if (ImGui::CalcTextSize(text.c_str()).x <= width) return text;
+    *cut = true;
+    const float dots = ImGui::CalcTextSize("...").x;
+    std::size_t n = text.size();
+    while (n > 0 && ImGui::CalcTextSize(text.c_str(), text.c_str() + n).x + dots > width) {
+        --n;
+        while (n > 0 && (static_cast<unsigned char>(text[n]) & 0xC0) == 0x80) --n;  // never split a UTF-8 character
+    }
+    while (n > 0 && text[n - 1] == ' ') --n;
+    return text.substr(0, n) + "...";
+}
+
+// One line of text, cut to the width left before `right` (from the line's start); its whole text on hover when cut,
+// or `hover` instead; "##" leaves the hover to the caller.
+void one_line(const std::string& text, float right, ImVec4 colour, const std::string& hover = {}) {
+    bool cut = false;
+    const float width = std::max(10.0f, right - ImGui::GetCursorPosX());
+    const std::string shown = fit(text, width, &cut);
+    ImGui::TextColored(colour, "%s", shown.c_str());
+    if (hover == "##") return;
+    if (!hover.empty()) {
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
+            ImGui::TextUnformatted(hover.c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
         }
-        ImGui::PopTextWrapPos();
-        ImGui::EndGroup();
-        ImGui::Unindent(ImGui::GetFontSize() * 0.4f);
-        ImGui::TableNextColumn();
+    } else if (cut) {
+        ImGui::SetItemTooltip("%s", text.c_str());
+    }
+}
+
+// Right-aligned text on the line just drawn (the cursor is put back on it).
+void right_text(const std::string& text, float right, ImVec4 colour, float line_y) {
+    const theme::FontScope mono(theme::fonts().mono);
+    ImGui::SetCursorPos(ImVec2(right - ImGui::CalcTextSize(text.c_str()).x, line_y));
+    ImGui::TextColored(colour, "%s", text.c_str());
+}
+
+const char* card_tag(const CardVpView& c) { return c.primary ? "PRIMARY" : c.fixed ? "FIXED" : "TACTICAL"; }
+
+// Look A (D-190, the layout pass): a card as the mockups draw it: a raised block with its kind small and its name bold,
+// its total on the right; then one line per way to score (the status box, the row's words, its VP) and under it one dim
+// line (its moment and what it counts; amber at risk). The rule's whole wording is the line's hover.
+void card_block(const CardVpView& c, std::optional<int> now) {
+    const float em = ImGui::GetFontSize();
+    const float pad = em * 0.55f;
+    const float right = ImGui::GetContentRegionMax().x - pad;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->ChannelsSplit(2);
+    dl->ChannelsSetCurrent(1);
+    const ImVec2 top = ImGui::GetCursorScreenPos();
+    const float width = ImGui::GetContentRegionAvail().x;
+    ImGui::Dummy(ImVec2(0.0f, pad * 0.35f));
+    ImGui::Indent(pad);
+    {
+        const float y = ImGui::GetCursorPosY();
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.75f);
+            ImGui::SetCursorPosY(y + em * 0.2f);
+            ImGui::TextColored(theme::kTextDim, "%s", card_tag(c));
+        }
+        ImGui::SameLine(0.0f, em * 0.5f);
+        ImGui::SetCursorPosY(y);
+        const std::string total = std::to_string(c.total);
+        float total_w = 0.0f;
         {
             const theme::FontScope mono(theme::fonts().mono);
-            if (r.vp > 0) {
-                ImGui::TextColored(theme::kBone, r.status == RowStatus::Scored ? "%d" : "+%d", r.vp);
-            } else {
-                ImGui::TextDisabled("-");
-            }
+            total_w = ImGui::CalcTextSize(total.c_str()).x;
         }
-        ImGui::TableNextColumn();
+        {
+            const theme::FontScope bold(theme::fonts().heading, 1.1f);
+            one_line(c.active ? c.name : c.name + " (" + c.status + ")", right - total_w - em,
+                     c.active ? theme::kText : theme::kTextDim, "##");
+        }
+        card_tooltip(c, now);
+        right_text(total, right, c.total > 0 ? theme::kBone : theme::kTextDim, y);
+        ImGui::SetItemTooltip("Scored so far by this card.");
+    }
+    // A card whose every way to score comes later (at the end of their turn, say) keeps one dim line: nothing to do now.
+    const bool later_only = !c.rows.empty() && std::all_of(c.rows.begin(), c.rows.end(), [](const MissionRowView& r) {
+        return r.status == RowStatus::Later;
+    });
+    if (later_only) {
+        std::string hover;
+        for (const MissionRowView& r : c.rows) hover += (hover.empty() ? "" : "\n") + r.text;
+        const theme::FontScope small(nullptr, 0.88f);
+        one_line("Later: " + c.rows.front().when, right, theme::kTextDim, hover);
+    }
+    for (std::size_t i = 0; i < (later_only ? 0 : c.rows.size()); ++i) {
+        const MissionRowView& r = c.rows[i];
+        ImGui::PushID(static_cast<int>(i));
+        ImGui::Dummy(ImVec2(0.0f, em * 0.1f));
+        const float y = ImGui::GetCursorPosY();
+        status_box(r.status);
+        ImGui::SetItemTooltip("%s", status_words(r.status));
+        ImGui::SameLine(0.0f, em * 0.5f);
+        const float x = ImGui::GetCursorPosX();
+        const std::string vp = r.vp > 0 ? (r.status == RowStatus::Scored ? "" : "+") + std::to_string(r.vp) : "-";
+        float vp_w = 0.0f;
+        {
+            const theme::FontScope mono(theme::fonts().mono);
+            vp_w = ImGui::CalcTextSize(vp.c_str()).x;
+        }
+        // The row's whole wording, its moment and its status on hover; under it one dim line only when it counts
+        // something (the objectives or units it is about), so the column stays short.
+        std::string hover = r.text;
+        if (!r.when.empty()) hover += "\nScores at the " + r.when + ".";
+        hover += std::string("\n") + status_words(r.status);
+        one_line(r.brief, right - vp_w - em * 0.6f, r.status == RowStatus::AtRisk ? theme::kAmber : theme::kText, hover);
+        right_text(vp, right, r.vp > 0 ? theme::kBone : theme::kTextDim, y);
+        const std::string sub = r.counting;
+        if (!sub.empty()) {
+            ImGui::SetCursorPosX(x);
+            const theme::FontScope small(nullptr, 0.88f);
+            one_line(sub, right, r.status == RowStatus::AtRisk ? theme::kAmber : theme::kTextDim);
+        }
+        ImGui::PopID();
+    }
+    ImGui::Unindent(pad);
+    ImGui::Dummy(ImVec2(0.0f, pad * 0.35f));
+    const ImVec2 bottom(top.x + width, ImGui::GetCursorScreenPos().y);
+    dl->ChannelsSetCurrent(0);
+    // A clipped top-right corner, the mockups' card shape.
+    const float clip = em * 0.6f;
+    const ImVec2 pts[5] = {top, ImVec2(bottom.x - clip, top.y), ImVec2(bottom.x, top.y + clip), bottom,
+                           ImVec2(top.x, bottom.y)};
+    dl->AddConvexPolyFilled(pts, 5, ImGui::GetColorU32(theme::kRaised));
+    dl->ChannelsMerge();
+    ImGui::Dummy(ImVec2(0.0f, em * 0.3f));
+}
+
+// The cards of one side, primaries then secondaries, with the secondaries' mode as a small line between.
+void side_cards(const SideMissionView& s, const std::vector<CardForecast>& forecasts) {
+    for (const CardVpView& c : s.primaries) {
+        ImGui::PushID(static_cast<int>(c.card));
+        card_block(c, c.active ? forecast_of(forecasts, c.card) : std::nullopt);
+        ImGui::PopID();
+    }
+    if (s.secondary_mode.empty()) return;
+    std::string mode = "SECONDARIES \u00b7 " + theme::upper(s.secondary_mode);
+    if (s.secondary_mode == "Tactical") {
+        mode += " \u00b7 " + std::to_string(s.deck_left) + " LEFT" + (s.swap_used ? " \u00b7 SWAP USED" : "");
+    }
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.75f);
+        ImGui::TextColored(theme::kTextDim, "%s", mode.c_str());
+    }
+    if (s.secondary_hidden) {
+        ImGui::SetItemTooltip("Step 6: each player chooses Fixed or Tactical missions secretly; both choices are revealed "
+                              "together once both have chosen.");
+    }
+    for (const CardVpView& c : s.secondaries) {
+        ImGui::PushID(static_cast<int>(c.card));
+        card_block(c, c.active ? forecast_of(forecasts, c.card) : std::nullopt);
         ImGui::PopID();
     }
 }
 
-void draw_side(const SideMissionView& s, const std::vector<CardForecast>& forecasts, bool rows) {
-    const ImVec4 colour = to_imvec(side_rgb(s.side));
+// The mission's own lines, the side's disposition, role and VP, and the caps: the section heading's hover.
+void mission_tooltip(const MissionPanelView& view, const SideMissionView* side) {
+    if (!ImGui::BeginItemTooltip()) return;
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+    theme::heading(view.mission.c_str(), 1.1f, theme::kBone);
+    if (view.layout) ImGui::TextDisabled("%s", view.layout->c_str());
+    const auto side_lines = [](const SideMissionView& s) {
+        std::string line = s.title;
+        if (s.disposition) line += " \u00b7 " + *s.disposition;
+        if (s.role) line += " \u00b7 " + *s.role;
+        ImGui::TextColored(to_imvec(side_rgb(s.side)), "%s", line.c_str());
+        ImGui::Text("%d VP: primary %d, secondary %d%s", s.total_vp, s.primary_vp, s.secondary_vp,
+                    s.other_vp != 0 ? (", other " + std::to_string(s.other_vp)).c_str() : "");
+    };
+    if (side != nullptr) {
+        side_lines(*side);
+    } else {
+        for (const SideMissionView& s : view.sides) side_lines(s);
+    }
+    if (!view.caps.empty()) {
+        ImGui::Spacing();
+        ImGui::TextDisabled("VP limits");
+        for (const std::string& c : view.caps) ImGui::TextUnformatted(c.c_str());
+    }
+    ImGui::Text("Scored: VP your cards gave this battle round. Open: VP your cards would give now.");
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
+}
+
+// The section heading: "01  YOUR MISSION" on the left, a tally on the right.
+void heading_line(const char* number, const std::string& title, const std::string& tally) {
+    const float y = ImGui::GetCursorPosY();
     {
-        const theme::FontScope font(theme::fonts().heading, 1.15f);
-        ImGui::TextColored(colour, "%s", theme::upper(s.title).c_str());
+        const theme::FontScope mono(theme::fonts().mono, 0.85f);
+        ImGui::TextColored(theme::kTextDim, "%s", number);
     }
-    // The side's VP, right-aligned and large.
+    ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.7f);
     {
-        const theme::FontScope mono(theme::fonts().mono, 1.3f);
-        const std::string vp = std::to_string(s.total_vp) + " VP";
-        ImGui::SameLine();  // the title's end, so a long title is never drawn over
-        const float title_end = ImGui::GetCursorPosX();
-        ImGui::SameLine(std::max(title_end, ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(vp.c_str()).x));
-        ImGui::TextColored(theme::kBone, "%s", vp.c_str());
+        const theme::FontScope font(theme::fonts().heading, 0.95f);
+        ImGui::SetCursorPosY(y);
+        ImGui::TextColored(theme::kText, "%s", title.c_str());
     }
-    ImGui::SetItemTooltip("Primary %d + secondary %d%s VP", s.primary_vp, s.secondary_vp,
-                          s.other_vp != 0 ? (" + other " + std::to_string(s.other_vp)).c_str() : "");
-    std::string line;
-    if (s.disposition) line += *s.disposition;
-    if (s.role) line += (line.empty() ? "" : "  \u00b7  ") + *s.role;
-    line += (line.empty() ? "" : "  \u00b7  ") + std::to_string(s.cp) + " CP";
-    ImGui::TextDisabled("%s", line.c_str());
-    constexpr ImGuiTableFlags kTable = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg;
-    ImGui::PushID(static_cast<int>(s.side));
-    if (ImGui::BeginTable("##cards", 3, kTable)) {
-        ImGui::TableSetupColumn("Card", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Now");
-        ImGui::TableSetupColumn("VP");
-        card_rows(s.primaries, forecasts, rows);
-        if (!s.secondary_mode.empty()) {
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            std::string mode = "SECONDARIES  " + theme::upper(s.secondary_mode);
-            if (s.secondary_mode == "Tactical") {
-                mode += "  \u00b7  " + std::to_string(s.deck_left) + " left" + (s.swap_used ? ", swap used" : "");
-            }
-            theme::section(mode.c_str());
-            if (s.secondary_hidden) {
-                ImGui::SetItemTooltip("Step 6: each player chooses Fixed or Tactical missions secretly; both choices "
-                                      "are revealed together once both have chosen.");
-            }
-            ImGui::TableNextColumn();
-            ImGui::TableNextColumn();
-            card_rows(s.secondaries, forecasts, rows);
-        }
-        ImGui::EndTable();
+    if (!tally.empty()) {
+        const theme::FontScope mono(theme::fonts().mono, 0.85f);
+        ImGui::SameLine();
+        ImGui::SetCursorPos(ImVec2(std::max(ImGui::GetCursorPosX(),
+                                            ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(tally.c_str()).x),
+                                   y));
+        ImGui::TextColored(theme::kTextDim, "%s", tally.c_str());
     }
-    ImGui::PopID();
 }
 
 }  // namespace
 
 void draw_mission_panel(const MissionPanelView& view, const std::vector<CardForecast>& forecasts,
                         std::optional<core::Side> yours) {
-    {
-        const theme::FontScope font(theme::fonts().heading, 1.1f);
-        ImGui::PushTextWrapPos(0.0f);
-        ImGui::TextUnformatted(view.mission.c_str());
-        ImGui::PopTextWrapPos();
-    }
-    if (view.layout) ImGui::TextDisabled("%s", view.layout->c_str());
     if (!yours) {
+        // Hotseat or bot against bot: both sides the same way, each under its own heading.
         for (const SideMissionView& s : view.sides) {
-            ImGui::Spacing();
-            ImGui::Separator();
-            draw_side(s, forecasts, true);
+            ImGui::PushID(static_cast<int>(s.side));
+            heading_line(s.side == core::Side::A ? "01" : "02", theme::upper(s.title),
+                         std::to_string(s.total_vp) + " VP");
+            mission_tooltip(view, &s);
+            ImGui::Dummy(ImVec2(0.0f, ImGui::GetFontSize() * 0.2f));
+            side_cards(s, forecasts);
+            ImGui::PopID();
         }
-    } else {
-        // Look A part 8 (D-190): yours first and whole, then what they want in a dashed box.
-        const SideMissionView& mine = view.sides[core::side_index(*yours)];
-        const SideMissionView& theirs = view.sides[1 - core::side_index(*yours)];
-        ImGui::Spacing();
-        int open = 0;
-        // Every card's VP this round, achieved and discarded ones too (a Tactical card leaves its rows once achieved).
-        const int scored = mine.scored_this_round;
-        for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
-            for (const CardVpView& c : *cards) {
-                for (const MissionRowView& r : c.rows) {
-                    if (r.status == RowStatus::OnTrack) open += r.vp;
-                }
-            }
-        }
-        theme::section("YOUR MISSION");
-        ImGui::SameLine();
-        {
-            const theme::FontScope mono(theme::fonts().mono, 0.9f);
-            const std::string tally = "+" + std::to_string(scored) + " scored \u00b7 " + std::to_string(open) + " open";
-            ImGui::SameLine(std::max(ImGui::GetCursorPosX(),
-                                     ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(tally.c_str()).x));
-            ImGui::TextDisabled("%s", tally.c_str());
-        }
-        ImGui::SetItemTooltip("Scored: VP your cards gave this battle round. Open: VP your cards would give now.");
-        draw_side(mine, forecasts, true);
-        ImGui::Spacing();
-        // The dashed box of what they want: their side's line, then each active card with what it would give now.
-        ImDrawList* dl = ImGui::GetWindowDrawList();
-        const ImVec2 top = ImGui::GetCursorScreenPos();
-        const float pad = ImGui::GetFontSize() * 0.45f;
-        ImGui::Indent(pad);
-        ImGui::Dummy(ImVec2(0.0f, pad * 0.5f));
-        {
-            const ImVec4 c = to_imvec(side_rgb(theirs.side));
-            const theme::FontScope bold(theme::fonts().bold);
-            ImGui::TextColored(c, "They want");
-            ImGui::SameLine();
-            const std::string vp = std::to_string(theirs.total_vp) + " VP";
-            ImGui::SameLine(std::max(ImGui::GetCursorPosX(),
-                                     ImGui::GetContentRegionMax().x - pad - ImGui::CalcTextSize(vp.c_str()).x));
-            ImGui::TextColored(theme::kBone, "%s", vp.c_str());
-        }
-        ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x - pad);
-        for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
-            for (const CardVpView& c : *cards) {
-                if (!c.active) continue;
-                std::string line = c.name;
-                if (const std::optional<int> now = forecast_of(forecasts, c.card); now && *now > 0) {
-                    line += "  (+" + std::to_string(*now) + " now)";
-                }
-                ImGui::TextUnformatted(line.c_str());
-                card_tooltip(c, forecast_of(forecasts, c.card));
-            }
-        }
-        if (theirs.secondary_hidden) ImGui::TextDisabled("Their secondaries: chosen, secret until both have chosen");
-        ImGui::PopTextWrapPos();
-        ImGui::Dummy(ImVec2(0.0f, pad * 0.5f));
-        ImGui::Unindent(pad);
-        const ImVec2 bottom = ImGui::GetCursorScreenPos();
-        const float right = top.x + ImGui::GetContentRegionAvail().x;
-        // Dashed edges in their colour.
-        const ImU32 col = ImGui::GetColorU32(to_imvec(side_rgb(theirs.side)));
-        const float dash = pad;
-        const auto dashed = [&](ImVec2 a, ImVec2 b) {
-            const float len = std::hypot(b.x - a.x, b.y - a.y);
-            for (float t = 0.0f; t < len; t += dash * 2.0f) {
-                const float e = std::min(len, t + dash);
-                dl->AddLine(ImVec2(a.x + (b.x - a.x) * t / len, a.y + (b.y - a.y) * t / len),
-                            ImVec2(a.x + (b.x - a.x) * e / len, a.y + (b.y - a.y) * e / len), col, 1.0f);
-            }
-        };
-        dashed(top, ImVec2(right, top.y));
-        dashed(ImVec2(right, top.y), ImVec2(right, bottom.y));
-        dashed(ImVec2(right, bottom.y), bottom);
-        dashed(bottom, top);
-        ImGui::Spacing();
+        return;
     }
-    if (!view.caps.empty()) {
-        ImGui::TextDisabled("VP limits (hover)");  // D-281 ("Caps (hover)" before)
-        if (ImGui::BeginItemTooltip()) {
-            for (const std::string& c : view.caps) ImGui::TextUnformatted(c.c_str());
-            ImGui::EndTooltip();
+    // Look A (D-190): yours first and whole, then what they want in a dashed box.
+    const SideMissionView& mine = view.sides[core::side_index(*yours)];
+    const SideMissionView& theirs = view.sides[1 - core::side_index(*yours)];
+    int open = 0;
+    // Every card's VP this round, achieved and discarded ones too (a Tactical card leaves its rows once achieved).
+    const int scored = mine.scored_this_round;
+    for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
+        for (const CardVpView& c : *cards) {
+            for (const MissionRowView& r : c.rows) {
+                if (r.status == RowStatus::OnTrack) open += r.vp;
+            }
         }
     }
+    heading_line("01", "YOUR MISSION", "+" + std::to_string(scored) + " scored \u00b7 " + std::to_string(open) + " open");
+    mission_tooltip(view, &mine);
+    ImGui::Dummy(ImVec2(0.0f, ImGui::GetFontSize() * 0.2f));
+    side_cards(mine, forecasts);
+    // The dashed box of what they want: their cards on one line each, with what each would give now.
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float em = ImGui::GetFontSize();
+    const ImVec2 top = ImGui::GetCursorScreenPos();
+    const float width = ImGui::GetContentRegionAvail().x;
+    const float pad = em * 0.55f;
+    const float right = ImGui::GetContentRegionMax().x - pad;
+    ImGui::Indent(pad);
+    ImGui::Dummy(ImVec2(0.0f, pad * 0.3f));
+    const ImVec4 c = to_imvec(side_rgb(theirs.side));
+    {
+        const float y = ImGui::GetCursorPosY();
+        const theme::FontScope bold(theme::fonts().bold);
+        ImGui::TextColored(c, "They want");
+        right_text(std::to_string(theirs.total_vp) + " VP", right, theme::kBone, y);
+    }
+    // The cards that would score for them now, one line each; the rest on one line, named on hover.
+    std::string quiet;
+    int quiet_count = 0;
+    for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
+        for (const CardVpView& card : *cards) {
+            if (!card.active) continue;
+            const std::optional<int> now = forecast_of(forecasts, card.card);
+            if (!now || *now <= 0) {
+                quiet += (quiet.empty() ? "" : ", ") + card.name;
+                ++quiet_count;
+                continue;
+            }
+            const float y = ImGui::GetCursorPosY();
+            const std::string vp = "+" + std::to_string(*now) + " now";
+            ImGui::PushID(static_cast<int>(card.card));
+            one_line(card.name, right - em * 4.5f, theme::kText, "##");
+            card_tooltip(card, now);
+            right_text(vp, right, theme::kBad, y);
+            ImGui::PopID();
+        }
+    }
+    if (quiet_count > 0) {
+        const theme::FontScope small(nullptr, 0.88f);
+        one_line(std::to_string(quiet_count) + (quiet_count == 1 ? " card" : " cards") + " scoring nothing now: " + quiet,
+                 right, theme::kTextDim, quiet);
+    }
+    if (theirs.secondary_hidden) {
+        const theme::FontScope small(nullptr, 0.88f);
+        one_line("Their secondaries: chosen, secret until both have chosen", right, theme::kTextDim);
+    }
+    ImGui::Dummy(ImVec2(0.0f, pad * 0.3f));
+    ImGui::Unindent(pad);
+    const ImVec2 bottom(top.x + width, ImGui::GetCursorScreenPos().y);
+    const ImU32 col = ImGui::GetColorU32(ImVec4(c.x, c.y, c.z, 0.8f));
+    const float dash = em * 0.35f;
+    const auto dashed = [&](ImVec2 a, ImVec2 b) {
+        const float len = std::hypot(b.x - a.x, b.y - a.y);
+        for (float t = 0.0f; t < len; t += dash * 2.0f) {
+            const float e = std::min(len, t + dash);
+            dl->AddLine(ImVec2(a.x + (b.x - a.x) * t / len, a.y + (b.y - a.y) * t / len),
+                        ImVec2(a.x + (b.x - a.x) * e / len, a.y + (b.y - a.y) * e / len), col, 1.0f);
+        }
+    };
+    dashed(top, ImVec2(bottom.x, top.y));
+    dashed(ImVec2(bottom.x, top.y), bottom);
+    dashed(bottom, ImVec2(top.x, bottom.y));
+    dashed(ImVec2(top.x, bottom.y), top);
+    ImGui::Dummy(ImVec2(0.0f, em * 0.3f));
 }
 
 }  // namespace wh40k::client

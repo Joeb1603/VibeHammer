@@ -44,6 +44,11 @@ public:
     // board; cleared before each frame's panel.
     [[nodiscard]] static const std::string& last_headline();
     static void clear_headline();
+    // Look A (D-190, the layout pass): the amber main action the panel named this frame, drawn at the action panel's
+    // foot (a click is answered the next frame, by the decision that named the same label); whether there was one last
+    // frame (the panel keeps room for it).
+    static void draw_pinned_main();
+    [[nodiscard]] static bool pinned_last_frame();
     std::vector<core::GameAction> draw(const GameSession& session, std::optional<core::ModelId> selected_model,
                                        BoardInteraction* board = nullptr);
     // Forget the editors: call when the session is replaced (new game, load) or rebuilt (undo), so the next

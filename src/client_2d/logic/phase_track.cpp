@@ -113,6 +113,12 @@ std::optional<std::string> points_destroyed_text(const core::GameState& state) {
     return "Points destroyed: Side A " + tally.display[0] + ", Side B " + tally.display[1];
 }
 
+std::optional<std::array<int, 2>> victory_point_totals(const core::GameState& state) {
+    if (!state.mission) return std::nullopt;
+    const core::VpTally vp = state.result && state.result->vp ? *state.result->vp : core::vp_tally(state);
+    return std::array<int, 2>{vp.total[0], vp.total[1]};
+}
+
 std::optional<std::string> victory_points_text(const core::GameState& state) {
     if (!state.mission) return std::nullopt;
     const core::VpTally vp = state.result && state.result->vp ? *state.result->vp : core::vp_tally(state);
