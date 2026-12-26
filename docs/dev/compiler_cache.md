@@ -27,7 +27,10 @@ compiled again. It doesn't make the first build in an empty cache faster. It doe
   absolute path in their flags (`WH40K_REPO_ROOT`), so each checkout compiles its own;
 - a fresh container, once the cache is carried over (below).
 
-The test targets' precompiled headers (`cmake/TestPch.cmake`) are cached too: the launcher sets ccache's
+The test targets' precompiled headers (`cmake/TestPch.cmake`) are not taken from the cache (since 2026-12-26, D-290):
+`cmake/ccache_launch.sh`, the launcher, compiles an output named `*.gch` without ccache, as GCC wrongly reads a cached
+`.gch` written where the headers had other modification times ("redefinition of ..." in the files that read it). The
+files that read a `.gch` are cached: the launcher sets ccache's
 `sloppiness` to `pch_defines,time_macros,include_file_mtime,include_file_ctime`, which GCC's precompiled headers need.
 Every compile of the build is cacheable (checked with `ccache -s`: 100% cacheable calls, 0 uncacheable).
 
@@ -60,7 +63,7 @@ carries it through the project's shared folder (`/mnt/project-files/build_cache/
 ```bash
 tools/build_cache.sh restore   # at the start: installs ccache if missing (apt), unpacks the last saved cache
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build build/linux -j3
+cmake --build build/linux -j4
 tools/build_cache.sh save      # after a build: packs the cache into the shared folder
 tools/build_cache.sh stats     # hits, misses and size
 ```

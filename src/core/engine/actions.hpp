@@ -18,6 +18,7 @@
 #include "core/state/decision.hpp"
 #include "core/state/mission_state.hpp"
 #include "core/state/stratagems.hpp"
+#include "core/types/compiled_once.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -460,7 +461,7 @@ struct DeclineRuleShooting {
 }  // namespace action
 
 // New alternatives are appended at the end, so every existing index stays the same.
-using GameAction = std::variant<action::StartMove, action::ProposeModelMove, action::CommitUnitMove,
+using GameActionVariant = std::variant<action::StartMove, action::ProposeModelMove, action::CommitUnitMove,
                                 action::ResetUnitMove, action::Shoot, action::EndShootStep, action::DeclareCharge,
                                 action::StartChargeMove, action::SkipChargeMove, action::EndChargeStep,
                                 action::StartPileIn, action::SkipPileIn, action::EndPileIns, action::SelectToFight,
@@ -481,6 +482,8 @@ using GameAction = std::variant<action::StartMove, action::ProposeModelMove, act
                                 action::SelectRuleTargets, action::HealWound, action::ReturnModel,
                                 action::StopReturningModels, action::Redeploy, action::PlaceMarker,
                                 action::DeclineRuleShooting>;
+
+WH40K_VARIANT_COMPILED_ONCE(GameAction, GameActionVariant);
 
 [[nodiscard]] std::string_view action_name(const GameAction& a);  // also the JSON "kind"
 [[nodiscard]] std::string_view action_rule(const GameAction& a);  // e.g. "09.02"
