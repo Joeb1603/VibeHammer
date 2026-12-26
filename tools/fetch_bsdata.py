@@ -129,8 +129,13 @@ class Index:
     def __init__(self, cats: list[dict]):
         self.by_id: dict[str, dict] = {}
         self.gainable: dict[str, set[str]] = {}   # M137: gainable_categories' cache
+        # M201 (D-231): the game system's own rules (the core and weapon abilities: a catalogue has a gameSystemId, the
+        # game system none), told apart from a catalogue's shared rules (Bondsman).
+        self.game_system_rules: set[str] = set()
         for c in cats:
             self._walk(c)
+            if "gameSystemId" not in c:
+                self.game_system_rules |= {r.get("id") for r in c.get("sharedRules", []) or []}
 
     def _walk(self, o):
         if isinstance(o, dict):
@@ -1571,13 +1576,29 @@ def section_profile(p: dict) -> bool:
     return bool(names) and not (names & WEAPON_CHARACTERISTICS)
 
 
+def info_group_rule_links(node: dict, unit: dict, idx: Index, unit_name: str) -> list[dict]:
+    """M201 (D-231, the PR's review): the rule links inside a datasheet's info groups (recursive, a hidden group left out
+    as `info_group_profiles` does) whose rule is a catalogue's shared rule (each Imperial Knight's Bondsman, linked only
+    from its Bondsman ability's group), read as the datasheet's own rule links are. A link to a rule of the game system
+    (the core and weapon abilities the group's text names: [LETHAL HITS], Leader, Feel No Pain, ...) explains that text,
+    as a weapon's rule links do (D-138): not read."""
+    out = []
+    for g in node.get("infoGroups", []) or []:
+        if ability_name(g, g.get("name", ""), unit, idx, unit_name) is None:
+            continue
+        out += [l for l in g.get("infoLinks", []) or []
+                if l.get("type") == "rule" and l.get("targetId") not in idx.game_system_rules]
+        out += info_group_rule_links(g, unit, idx, unit_name)
+    return out
+
+
 def info_group_profiles(node: dict, unit: dict, idx: Index, unit_name: str) -> list[dict]:
     """M201 (D-231): PF1's variant (the coordinator's ruling). BSData puts some datasheets' abilities in an info group
     of the datasheet's entry (each Imperial Knight's Bondsman ability, the Leman Russ Punisher's Mow Down the Enemy,
     the Norn Emissary's Unnatural Resistance, Fulgrim's Daemon Prince of Slaanesh, the Jackal Alphus' and Morvenn Vahl's
     Leader, ...): the group's profiles are the datasheet's, read as its own profiles are; a group hidden for this
-    datasheet (its "hidden" or a "hidden" modifier, D-105) is left out. The rule links beside them in a group explain
-    the keywords the text names ([SUSTAINED HITS], [LANCE], Bondsman), as a weapon's do (D-138): not read."""
+    datasheet (its "hidden" or a "hidden" modifier, D-105) is left out. The rule links beside them are
+    `info_group_rule_links`'."""
     out = []
     for g in node.get("infoGroups", []) or []:
         if ability_name(g, g.get("name", ""), unit, idx, unit_name) is None:
@@ -1689,7 +1710,9 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
             name = ability_name(p, p["name"], unit, idx, unit_name)
             if name is not None:
                 abilities.append({"name": name, "text": profile_text(p)})
-    for link in unit.get("infoLinks", []):
+    own_links = {l.get("targetId") for l in unit.get("infoLinks", [])}
+    group_links = [l for l in info_group_rule_links(unit, unit, idx, unit_name) if l.get("targetId") not in own_links]
+    for link in unit.get("infoLinks", []) + list({l.get("targetId"): l for l in group_links}.values()):
         tgt = idx.deref(link)
         # D-070: an infoLink to an Abilities profile (e.g. "Damaged: 1-5 Wounds Remaining") keeps its
         # text in the profile's Description characteristic, not in a rule's description.

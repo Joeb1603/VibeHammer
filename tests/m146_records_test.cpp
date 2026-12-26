@@ -127,11 +127,11 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // more (the long tail, part 2, and four keys M178 left); M184 (D-210): 1 more (the Necrons' Crucible, not in play);
     // M200 (D-230): 3 more (Astra Militarum's Crucible texts, not in play); M225 (D-255): 40 more (the Chaos Knights'
     // detachments); M226 (D-256): 49 more (Imperial Knights with no new form); M181d (D-203): 36 more (the wargear
-    // abilities its non-weapon wargear form brings into play, Thunderhawk Cluster Bombs among them); M201 (D-231): 32
+    // abilities its non-weapon wargear form brings into play, Thunderhawk Cluster Bombs among them); M201 (D-231): 33
     // more (the keys PF1 adds to finished catalogues); M185 (D-211): 6 more (the Necrons rows of the datasheets' data),
     // and 1 more (Dispersion Shield, the wargear ability its list building brings in)
-    ASSERT_EQ(records.records.size(), 1418u);
-    ASSERT_EQ(records.files.size(), 1418u);
+    ASSERT_EQ(records.records.size(), 1419u);
+    ASSERT_EQ(records.files.size(), 1419u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
