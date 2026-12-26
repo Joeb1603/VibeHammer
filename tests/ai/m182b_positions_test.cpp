@@ -468,6 +468,7 @@ TEST(M182b_CombatEmbarkation, TheChargingBotSelectsNewTargetsWithTheSameRollAndE
         const wh40k::ai::BotChoice c = answer(bot, gs);
         if (const auto* m = std::get_if<action::StartChargeMove>(&c.action)) {
             EXPECT_EQ(std::find(m->targets.begin(), m->targets.end(), squad), m->targets.end());  // embarked: none
+            EXPECT_NE(std::find(m->targets.begin(), m->targets.end(), repulsor), m->targets.end());  // the new target
         } else {
             EXPECT_TRUE(std::holds_alternative<action::SkipChargeMove>(c.action)) << c.reason;
         }
@@ -511,8 +512,6 @@ TEST(M182b_Disembark, AnAssaultDisembarkAfterTheTransportsNormalMoveSoTheUnitCan
     wh40k::ai::Bot off(without_d202());
     EXPECT_EQ(answer(off, gs).action, GameAction{rapid});
     // Without the record the answer is the same either way.
-    GameState plain = gs;
-    plain.find_unit(rhino)->phase_flags.made_normal_move = true;
     GameState no_record = build(test_scenario({legion, chaos_rhino(30.0f)}, {long_tail::termagants()}, {}));
     start_game_paced(no_record);
     long_tail::drive(no_record, [](const GameState& g) {
