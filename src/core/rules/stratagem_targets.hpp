@@ -73,12 +73,15 @@ inline constexpr float kEpicChallengeReachInches = 5.0f;
 [[nodiscard]] bool record_screen_cover(const GameState& state, const Unit& attacking, const Model& attacker,
                                        const Unit& target, const std::function<bool(const Model&)>& meets_cover);
 // M203 (D-233, CV1): the best invulnerable save a "screen" block with "invuln" gives `model` (of `target`) against a
-// ranged attack of `attacking` (screened as above, judged for that model), with its record; nullopt: none.
+// ranged attack of `attacking`, with its record; nullopt: none. Screened as above: by 15.10's reading, one or more of
+// the target's `models` not fully visible to the attacking model `attacker` (any of `attacking`'s when not known; Codex
+// on PR 204); with "per_model", `model` itself one of them, not fully visible to one or more attacking models.
 struct ScreenInvuln {
     std::uint32_t record = 0;
     int invuln = 0;
 };
 [[nodiscard]] std::optional<ScreenInvuln> record_screen_invuln(const GameState& state, const Unit& attacking,
-                                                               const Unit& target, const Model& model);
+                                                               const Unit& target, const Model& model,
+                                                               std::optional<ModelId> attacker = std::nullopt);
 
 }  // namespace wh40k::core

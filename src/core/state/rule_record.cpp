@@ -2169,12 +2169,12 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         const bool end_of_phase = o.on == std::vector<RecordTrigger>{RecordTrigger::EndOfPhase};
         if (each_unit && (o.units->friendly != std::optional<bool>(true) || (o.units->reads_state() && !end_of_phase) ||
                           !o.units->selected.empty() || o.units->within_in != 0 || o.units->visible ||
-                          o.units->engaged)) {
+                          o.units->engaged || o.units->wholly_within_in != 0)) {
             fail(where, "D-171: a command_phase rule's \"units\" are its own side's units of keywords (\"side\": "
                         "\"friendly\"), each making the rule (M175, D-191: an end_of_phase rule's, of their state too)");
         }
         if (either && o.units->friendly != std::optional<bool>(false) &&
-            (o.units->within_in != 0 || o.units->visible || o.units->engaged)) {
+            (o.units->within_in != 0 || o.units->visible || o.units->engaged || o.units->wholly_within_in != 0)) {
             fail(where, "D-165 (own decision): a set_up, selected_to_move, test_taken, declares_charge or "
                         "ends_charge_move trigger about the rule's own unit (or its army's) measures nothing; one about "
                         "enemy units (\"side\": \"enemy\") is measured from the rule's models");
@@ -2448,7 +2448,7 @@ RecordFrom from_of(const Json& b, const std::string& at) {
 // M159 (D-165): a filter measured from a unit needs a measure ("from" goes with one).
 void check_from(RecordFrom from, RecordUnits units, const RecordUnitFilter& f, const std::string& at) {
     if (from == RecordFrom::Rule) return;
-    if (units != RecordUnits::Filter || (f.within_in == 0 && !f.visible && !f.engaged)) {
+    if (units != RecordUnits::Filter || (f.within_in == 0 && !f.visible && !f.engaged && f.wholly_within_in == 0)) {
         fail(at, from == RecordFrom::Trigger
                      ? "D-165: \"from\": \"trigger\" measures a filter's \"within_in\", \"visible\" or \"engaged\""
                      : "D-173: \"from\": \"unit\" measures a filter's \"within_in\", \"visible\" or \"engaged\"");
@@ -2620,19 +2620,19 @@ RecordStep select_step(const Json& b, const std::string& at) {
     }
     // M181 (D-198, F5): the units a named weapon targeted "and each other enemy unit within 6\" of the target unit",
     // measured from each target as it was when targeted; the other trigger-given selections are not measured.
-    const bool measured = x.units.within_in > 0 || x.units.visible || x.units.engaged;
+    const bool measured = x.units.within_in > 0 || x.units.visible || x.units.engaged || x.units.wholly_within_in > 0;
     if (measured && (x.hit || x.targets || x.destroyer || x.units.moved_over) &&
-        !(x.targets && !x.weapons.empty() && !x.units.visible && !x.units.engaged)) {
+        !(x.targets && !x.weapons.empty() && !x.units.visible && !x.units.engaged && x.units.wholly_within_in == 0)) {
         fail(at, "D-198: a selection of the units hit, targeted, destroying or moved over is not measured (only a "
                  "named weapon's targets take \"within_in\": the units within that distance of one as it was "
                  "targeted)");
     }
-    if (x.in_reserves && (x.units.within_in > 0 || x.units.visible || x.units.engaged || x.units.reads_state())) {
+    if (x.in_reserves && (measured || x.units.reads_state())) {
         fail(at, "D-196: a unit in Strategic Reserves is selected by keywords (not by range, visibility or state)");
     }
     x.from = from_of(b, at);
     if (x.from == RecordFrom::Selected) fail(at, "D-198: \"from\": \"selected\" is a later step's (a selection is made)");
-    if (x.from != RecordFrom::Rule && (x.hit || (x.units.within_in == 0 && !x.units.visible && !x.units.engaged))) {
+    if (x.from != RecordFrom::Rule && (x.hit || !measured)) {  // D-233: "wholly_within_in" measures too
         fail(at, std::string(x.from == RecordFrom::Trigger ? "D-165: \"from\": \"trigger\"" : "D-173: \"from\": \"unit\"") +
                      " measures a selection's \"within_in\", \"visible\" or \"engaged\"");
     }

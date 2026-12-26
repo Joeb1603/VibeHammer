@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0040",
+    "name": "Screen Invuln One",
+    "hash": "fnv1a64:d233000000000040"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "screen": {
+            "cover": false,
+            "invuln": 5
+          }
+        }
+      ]
+    }
+  ]
+}

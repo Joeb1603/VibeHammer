@@ -63,7 +63,8 @@ const std::vector<std::string> kRecords{
     "d233_engine_of_wrath", "d233_fusillade_only", "d233_servo_sentry", "d233_fiery",        "d233_fields",
     "d233_death_mask",      "d233_flares",        "d233_designated",   "d233_steel_hammer",  "d233_war_dogs",
     "d233_guerrilla",       "d233_others",        "d233_plain",        "d233_conquering",
-    "d233_wrath_eligible",  "d233_one_damage",    "d233_transport_champion", "d233_hazard_hits"};
+    "d233_wrath_eligible",  "d233_one_damage",    "d233_transport_champion", "d233_hazard_hits",
+    "d233_screen_invuln_one"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -303,6 +304,18 @@ TEST(D233_Records, EveryTestRecordReadsAndRoundTrips) {
     EXPECT_TRUE(std::get<RecordSelect>(test_record("d233_others").effects[0].steps.at(0)).other);
 }
 
+// Codex on PR 204: "wholly_within_in" measures a selection from the rule's whole unit (or a trigger's), as "within_in"
+// does.
+TEST(D233_Records, ASelectionWhollyWithinNOfTheRulesWholeUnitLoads) {
+    const Json record = ability_json(Json::parse(R"([{
+        "when": {"on": "has_shot", "phase": "shooting", "player": "self"}, "who": "unit",
+        "do": [{"select": {"units": {"side": "enemy", "wholly_within_in": 6}, "from": "unit", "as": "near"}}]}])"));
+    ASSERT_EQ(record_refusal(record), "accepted");
+    const RecordSelect x = std::get<RecordSelect>(parse_rule_record(record, "test").effects.at(0).steps.at(0));
+    EXPECT_EQ(x.units.wholly_within_in, 6);
+    EXPECT_EQ(x.from, RecordFrom::Unit);
+}
+
 TEST(D233_Records, MalformedFormsAreRefusedWithTheirReason) {
     const auto j = [](const char* text) { return Json::parse(text); };
     const Json oc_plus = j(R"([{"modify": {"value": "OC", "add": 1}}])");
@@ -406,6 +419,25 @@ TEST(D233_Screen, AnInvulnerableSaveForTheModelsOfAKindScreenedFromTheAttackingU
     // No cover from this screen ("cover": false), and a model not of its kind (the Helbrute isn't INFANTRY) gets none.
     EXPECT_FALSE(cover_of(b.gs, t.models[0], "Fleshborer", b.legion));
     EXPECT_FALSE(record_screen_invuln(b.gs, t, h, h.models[0]).has_value());
+}
+
+// Codex on PR 204: by 15.10's reading (no "per_model") the screen's invulnerable save is judged from the model making
+// the attack: one or more of the target's models not fully visible to it gives the whole unit the save.
+TEST(D233_Screen, TheDefaultReadingsInvulnerableSaveIsJudgedFromTheAttackingModel) {
+    Battle b = battle({A("d233_screen_invuln_one", {"Helbrute"})}, 12.0f, {helbrute()});
+    screen_between(b);
+    const Unit& l = *b.gs.find_unit(b.legion);
+    const Unit& t = *b.gs.find_unit(b.gants);
+    const Model& behind = t.models[0];  // the Helbrute between it and the first Legionary
+    const Model& clear = t.models.back();
+    SaveAgainst against;
+    against.kind = WeaponKind::Ranged;
+    against.attacker_unit = t.id.v;
+    against.attacker_model = behind.id.v;
+    EXPECT_EQ(model_invuln_save(b.gs, l, l.models.back(), against).value, 5);  // the whole unit
+    against.attacker_model = clear.id.v;
+    EXPECT_FALSE(record_screen_invuln(b.gs, t, l, l.models.back(), clear.id).has_value());
+    EXPECT_EQ(model_invuln_save(b.gs, l, l.models.back(), against).value, model_invuln_save(l, l.models.back()).value);
 }
 
 TEST(D233_Screen, SelfCoversTheScreeningUnitItself) {

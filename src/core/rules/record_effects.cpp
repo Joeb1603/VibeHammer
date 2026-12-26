@@ -1761,7 +1761,9 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
             out.modifiers.push_back(sourced(m, *ri));
         }
         // M203 (D-233, CV1): a screen's invulnerable save, as Selfless Protector's.
-        if (const std::optional<ScreenInvuln> x = record_screen_invuln(state, *attacker, unit, model)) {
+        const std::optional<ModelId> attacking_model =
+            against.attacker_model ? std::optional<ModelId>(ModelId{*against.attacker_model}) : std::nullopt;
+        if (const std::optional<ScreenInvuln> x = record_screen_invuln(state, *attacker, unit, model, attacking_model)) {
             Modifier m;
             m.op = ModifierOp::Set;
             m.amount = DiceExpr::fixed(x->invuln);
