@@ -1,5 +1,5 @@
 {
-  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited), datasheet_keywords (M157, D-163: a datasheet entry's own category links by name, BSData's \"Faction: X\" form included) and hidden_for_catalogues (M157, D-163: the primary catalogues, by id, a link's \"hidden\" modifier names); drop_links (M172, D-179: every info link to a rule or profile, `id` the target and `expect` its name, or only inside the entries \"in\" names), rule_name (M172, D-179: a rule link's name, its name modifiers dropped) and unit_characteristic (M172, D-179: a Unit profile's \"characteristic\"). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
+  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited), datasheet_keywords (M157, D-163: a datasheet entry's own category links by name, BSData's \"Faction: X\" form included) and hidden_for_catalogues (M157, D-163: the primary catalogues, by id, a link's \"hidden\" modifier names); drop_links (M172, D-179: every info link to a rule or profile, `id` the target and `expect` its name, or only inside the entries \"in\" names), rule_name (M172, D-179: a rule link's name, its name modifiers dropped; M221, D-251: an infoGroup profile's too) and unit_characteristic (M172, D-179: a Unit profile's \"characteristic\"); add_datasheet (M221, D-251: the model of a unit whose Unit profile is `id` made a datasheet of its own, a top-level entry of the unit's catalogue with the model entry's id, its category links set by name and that profile's Base, `expect` the model's name, `value` {\"keywords\", \"base\"}; written though no catalogue offers it). datasheet_keywords also sets a detachment entry's category links, its tags (M221, D-251). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
   "corrections": [
     {
       "id": "e6ea-f4d7-ac69-0368",
@@ -23,6 +23,30 @@
         "docs/wahapedia/Datasheets_unit_composition.csv: datasheet 000001484 (Canis Rex): \"1 Canis Rex\"",
         "docs/wahapedia/Datasheets_models_cost.csv: datasheet 000001484: \"1 model\", 415",
         "docs/wahapedia/Datasheets.csv and Datasheets_abilities.csv: Sir Hekhtur is a datasheet of his own (000002770, 25mm) whose rule \"Using Sir Hekhtur\" brings him into play when Canis Rex is destroyed (Phase 4)"
+      ]
+    },
+    {
+      "id": "5174-754e-83a-30f",
+      "unit": "55fb-9c91-1a4f-3037",
+      "entry": "Sir Hekhtur's datasheet (his Unit profile, from Canis Rex's unit; Imperium - Imperial Knights - Library)",
+      "kind": "add_datasheet",
+      "expect": "Sir Hekhtur",
+      "value": {
+        "keywords": [
+          "Infantry",
+          "Sir Hekhtur",
+          "Character",
+          "Epic Hero",
+          "Imperium",
+          "Faction: Imperial Knights"
+        ],
+        "base": "25mm"
+      },
+      "sources": [
+        "docs/wahapedia/Datasheets.csv: Sir Hekhtur is a datasheet of his own (000002770, role \"Infantry Epic Hero\", \"equipped with: Hekhtur's pistol; close combat weapon\")",
+        "docs/wahapedia/Datasheets_models.csv: datasheet 000002770: M 6\", T 3, Sv 4+, W 3, Ld 5+, OC 1, base 25mm (BSData's profile has Canis Rex's 170x109mm)",
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000002770: Imperial Knights (faction), Infantry, Character, Epic Hero, Imperium, Sir Hekhtur",
+        "docs/wahapedia/Datasheets_wargear.csv and Datasheets_abilities.csv: datasheet 000002770: Hekhtur's pistol (12\", A1, BS 2+, S5, AP -1, D2, Pistol), close combat weapon (A2, WS 2+, S3, AP 0, D1), Lone Operative and USING SIR HEKHTUR, as BSData's model entry has them; Datasheets_models_cost.csv has no cost for him (he comes with Canis Rex, 000001484)"
       ]
     },
     {
@@ -1512,6 +1536,36 @@
       ]
     },
     {
+      "id": "06cd-7848-7124-ca3c",
+      "entry": "Cruel Lashmaster (Iconoclast Fiefdom, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": {
+        "keyword": "Character"
+      },
+      "value": {
+        "keyword": "Chaos Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Cruel Lashmaster (Aura) (Iconoclast Fiefdom, id 000009765002): \"CHAOS KNIGHTS model only.\"",
+        "BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5)"
+      ]
+    },
+    {
+      "id": "80fb-b674-d736-1ca7",
+      "entry": "Iconoclast Idol (Iconoclast Fiefdom, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": {
+        "keyword": "Character"
+      },
+      "value": {
+        "keyword": "Chaos Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Iconoclast Idol (Aura) (Iconoclast Fiefdom, id 000009765003): \"CHAOS KNIGHTS model only.\"",
+        "BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5)"
+      ]
+    },
+    {
       "id": "ab35-2c36-9389-d1d5",
       "entry": "Chief Librarian Mephiston (Imperium - Blood Angels)",
       "kind": "datasheet_keywords",
@@ -1623,6 +1677,56 @@
       ],
       "sources": [
         "docs/wahapedia/Datasheets_keywords.csv: datasheet 000001094 (Chaos Cerastus Knight Acheron): \"Chaos\""
+      ]
+    },
+    {
+      "id": "2d0e-5b83-b678-56dc",
+      "entry": "Chaos Questoris Knight Magaera (Chaos - Chaos Knights Library)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Vehicle",
+        "Walker",
+        "Character",
+        "Titanic",
+        "Towering",
+        "Chaos",
+        "Abhorrent",
+        "Knight Magaera",
+        "Knight Character",
+        "Frame"
+      ],
+      "value": [
+        "Faction: Chaos Knights",
+        "Vehicle",
+        "Walker",
+        "Character",
+        "Titanic",
+        "Towering",
+        "Chaos",
+        "Abhorrent",
+        "Knight Magaera",
+        "Knight Character",
+        "Frame"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000001098 (Chaos Questoris Knight Magaera): \"Chaos Knights\" (faction keyword)",
+        "BSData's other Chaos Knights Library datasheets at the pin (Chaos - Chaos Knights Library.json) link \"Faction: Chaos Knights\" first, the Chaos Questoris Knight Styrix (its twin) and the Chaos Acastus Knight Porphyrion included; M220's survey (D-250 section 5)"
+      ]
+    },
+    {
+      "id": "5d30-981f-43b8-81be",
+      "entry": "Hunting Warpack: its detachment tag (Chaos - Chaos Knights Library)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Reconnaissance"
+      ],
+      "value": [
+        "Reconnaissance",
+        "War Dogs"
+      ],
+      "sources": [
+        "docs/wahapedia/Detachment_abilities.csv: Scenting Fear (Hunting Warpack's rule, 000011015): \"This detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment.\"",
+        "BSData's own \"War Dogs\" category (Chaos - Chaos Knights Library.json, 47ec-1263-620e-25f8: max 1 per roster), which no detachment links at the pin; the other tagged detachments link theirs as Hunting Warpack now does (Throne-bonded Outriders' Armigers); M220's survey (D-250 section 5)"
       ]
     },
     {
@@ -2108,6 +2212,22 @@
       ]
     },
     {
+      "id": "9bf4-280f-bbe2-6fbb",
+      "entry": "Tech-Priest Manipulus and Tech-Priest Dominus: Feel No Pain 5+ (Imperium - Adeptus Mechanicus)",
+      "kind": "drop_links",
+      "expect": "Feel No Pain",
+      "value": null,
+      "in": [
+        "2d9b-610a-dc4d-15ae",
+        "6424-ed86-9e15-3e14"
+      ],
+      "sources": [
+        "BSData's own links (Imperium - Adeptus Mechanicus.json): each Tech-Priest's Feel No Pain 5+ is hidden unless the force has the Lords of the Forge detachment, a condition the fetch tool doesn't read (it reads a datasheet bare, D-137), so the datasheets had it in every army",
+        "docs/wahapedia/Detachment_abilities.csv: War-Form Mantles (000010874), a Lords of the Forge detachment ability: \"Friendly TECH-PRIEST models have: 4+ InSv. Feel No Pain 5+.\"; docs/wahapedia/Datasheets_abilities.csv: the Adeptus Mechanicus Tech-priest Dominus (000000839) and Manipulus (000001580) and the Imperial Knights' (000003839, 000003840) have no Feel No Pain of their own",
+        "M220's survey (D-250 section 5); D-251: the Lords of the Forge detachment's record gives it back in the Adeptus Mechanicus batch"
+      ]
+    },
+    {
       "id": "2896-d4b4-a766-d0a9",
       "entry": "Lemartes: Feel No Pain (Imperium - Blood Angels)",
       "kind": "rule_name",
@@ -2129,6 +2249,17 @@
         "docs/wahapedia/Datasheets_abilities.csv: datasheet 000004184 (Cato Sicarius), ability 000008346 (Leader)",
         "BSData sets the profile's name to \"Leader\" under a roster condition (no Marneus Calgar in the force) the fetch tool can't evaluate for a datasheet (D-105); Captain of the Honour Guard's record makes it Support while the army includes Marneus Calgar (D-199)",
         "M181b (D-199)"
+      ]
+    },
+    {
+      "id": "de60-7982-8376-9db9",
+      "entry": "Knight Defender: its Bondsman ability's name (an infoGroup profile; Imperium - Imperial Knights - Library)",
+      "kind": "rule_name",
+      "expect": "Warden's Duty (Bondsman)",
+      "value": "Defender's Duty (Bondsman)",
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000004149 (Knight Defender): \"Defender’s Duty (Bondsman)\", with this profile's text (\"... subtract 1 from the Damage characteristic of that attack.\")",
+        "BSData's Knight Warden has its own \"Warden's Duty (Bondsman)\" with the Warden's text (61b5-1d00-e20d-2e1d): the Defender's profile copied its name; D-231 section 4 and D-250 section 5 leave the name to batch 4.6"
       ]
     },
     {

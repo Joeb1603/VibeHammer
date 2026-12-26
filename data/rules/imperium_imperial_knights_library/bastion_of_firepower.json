@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "61c9-8baf-22b4-5d84",
+    "name": "Bastion of Firepower",
+    "hash": "fnv1a64:a6c66bb08c8ffb52"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "this_turn": [
+          "remained_stationary"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Lethal Hits",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

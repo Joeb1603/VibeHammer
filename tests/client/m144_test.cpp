@@ -66,7 +66,8 @@ TEST(M144_Builder, AnUnknownLimitsUnitIsANoteAndStartStaysEnabled) {
                                     [](const FactionIndexEntry& e) { return e.id == "imperium_space_marines"; });
     ASSERT_NE(entry, index.end());
     const Faction marines = catalogue_faction(root, *entry);
-    ArmyList l = random_roster_army(marines, resolve, 2, BattleSize::StrikeForce);
+    // M221 (D-251): seed 4, a list with no Assigned Agents unit (seed 2's drew two once M221's data changed the pool).
+    ArmyList l = random_roster_army(marines, resolve, 4, BattleSize::StrikeForce);
     const std::string greyfax = "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json";
     const std::optional<ArmyUnit> agent_unit = default_unit(resolve(greyfax), greyfax);
     ASSERT_TRUE(agent_unit.has_value());

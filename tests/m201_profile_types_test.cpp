@@ -81,7 +81,7 @@ std::vector<M201Record> m201_records() {
     for (const char* f : {"acherons_duty_bondsman", "atrapos_duty_bondsman", "castigators_duty_bondsman",
                           "crusaders_duty_bondsman", "errants_duty_bondsman", "gallants_duty_bondsman",
                           "lancers_duty_bondsman", "magaeras_duty_bondsman", "mentor_bondsman", "paladins_duty_bondsman",
-                          "styrixs_duty_bondsman", "wardens_duty_bondsman_knight_defender",
+                          "styrixs_duty_bondsman", "defenders_duty_bondsman",
                           "wardens_duty_bondsman_knight_warden", "bondsman"}) {
         out.push_back({std::string("imperium_imperial_knights_library/") + f, "not_in_play"});
     }

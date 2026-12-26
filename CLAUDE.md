@@ -660,7 +660,12 @@ hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and r
 Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos
 Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases
 (Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
-built once. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
+built once. M221 gave the Knights their data (D-251): the
+four Acastus Knights load on a sourced hull footprint (awaiting the user's spot-check), with records for the texts they
+bring into the finished catalogues; Sir Hekhtur has a datasheet of his own (the correction kind `add_datasheet`: a
+unit's model made a top-level datasheet, written though no catalogue offers it); and corrections for the Chaos
+Magaera's faction keyword, two bearers, Hunting Warpack's WAR DOGS tag, the Tech-Priests' Feel No Pain and the Knight
+Defender's Bondsman name. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
