@@ -40,6 +40,9 @@
       "wargear": "Cult icon",
       "model_types": [
         "Acolyte Hybrid w/ Cult Icon"
+      ],
+      "carried": [
+        "Acolyte Hybrid w/ Cult Icon"
       ]
     }
   ],

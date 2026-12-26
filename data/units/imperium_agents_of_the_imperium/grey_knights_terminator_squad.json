@@ -46,6 +46,9 @@
       "wargear": "Narthecium",
       "model_types": [
         "Terminator w/ narthecium"
+      ],
+      "carried": [
+        "Terminator w/ narthecium"
       ]
     },
     {
@@ -53,6 +56,9 @@
       "text": "Add 1 to the Objective Control characteristic of models in the bearer's unit.",
       "wargear": "Ancient's Banner",
       "model_types": [
+        "Terminator w/ Ancient's Banner"
+      ],
+      "carried": [
         "Terminator w/ Ancient's Banner"
       ]
     }

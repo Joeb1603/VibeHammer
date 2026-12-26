@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "c163-864f-9e86-7862",
+    "hash": "fnv1a64:945c898045187b40"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "limit_for": "army",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "near": {
+                "within_in": 12,
+                "units": {
+                  "side": "friendly",
+                  "keywords": [
+                    "WAR DOG"
+                  ]
+                }
+              },
+              "visible_to": {
+                "side": "friendly",
+                "keywords": [
+                  "WAR DOG"
+                ]
+              }
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 6
+          }
+        }
+      ]
+    }
+  ]
+}

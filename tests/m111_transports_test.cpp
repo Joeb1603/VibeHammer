@@ -796,6 +796,27 @@ TEST(R18_05_EmergencyDisembark, AfterTheAttacksHazardRollsThenASetUpWithin6Inche
     EXPECT_TRUE(std::find(dd[0].units.begin(), dd[0].units.end(), kPassengers) != dd[0].units.end());
 }
 
+// D-271 (the bug hunt's review): in a mission-pack game the battle goes on once a side has nothing left (D-128), so an
+// emergency disembark owed is still made: it doesn't lapse as it does when the game ends (D-007).
+TEST(R18_05_EmergencyDisembark, InAMissionPackGameItIsStillMadeOnceTheOtherSideHasNothingLeft) {
+    GameState gs = gants_to_shoot_the_transport();
+    (void)apply_action_paced(gs, Side::B, one_fleshborer(gs));
+    (void)drive(gs, {{4}, {6}, {1}}, [](const GameState& s) { return roll_pending_of(s, RollKind::Hazard); });
+    ASSERT_TRUE(roll_pending_of(gs, RollKind::Hazard)) << describe(gs, *gs.pending);
+    // Side B has nothing left in the game.
+    for (Unit& u : gs.units) {
+        if (u.side == Side::B) u.models.clear();
+    }
+    gs.reserves.erase(std::remove_if(gs.reserves.begin(), gs.reserves.end(), [](const Unit& u) { return u.side == Side::B; }),
+                      gs.reserves.end());
+    if (!gs.mission) gs.mission.emplace();
+    gs.mission->pack.emplace();
+    (void)drive(gs, {{6, 6, 6, 6, 6}}, is_emergency);
+    ASSERT_TRUE(is_emergency(gs));
+    EXPECT_EQ(gs.pending->side, Side::A);
+    EXPECT_EQ(gs.flow.emergency_disembarks.size(), 1u);
+}
+
 TEST(R24_08_DeadlyDemise, TheEmergencyDisembarkComesBeforeTheTransportsDeadlyDemiseRoll) {
     GameState gs = gants_to_shoot_the_transport();
     (void)apply_action_paced(gs, Side::B, one_fleshborer(gs));

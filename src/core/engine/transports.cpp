@@ -20,6 +20,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
@@ -85,6 +86,8 @@ void place(Unit& unit, const action::DeployUnit& a) {
 
 // Each side still has a unit on the battlefield, embarked or in strategic reserves (D-007 as M110/M111 amend it).
 bool both_sides_in_the_game(const GameState& state) {
+    // D-271: a mission-pack game goes on once a side has nothing left (D-128), so what is owed is still made.
+    if (is_mission_pack(state)) return true;
     for (const Side side : {Side::A, Side::B}) {
         bool any = std::any_of(state.units.begin(), state.units.end(),
                                [side](const Unit& u) { return u.side == side && !is_destroyed(u); });

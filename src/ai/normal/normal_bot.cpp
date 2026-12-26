@@ -15,6 +15,7 @@
 #include "normal/charge.hpp"
 #include "normal/defaults.hpp"
 #include "normal/defense.hpp"
+#include "normal/doctrines.hpp"
 #include "normal/fight.hpp"
 #include "normal/flying.hpp"
 #include "normal/movement.hpp"
@@ -52,6 +53,11 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     if (auto o = normal::decide_orders(gs, side, legal, weights)) return o;  // M202 (D-232): Orders
     // M95 (D-096): a reaction window, only with a stratagem key on (otherwise the session declines it).
     if (std::holds_alternative<decision::UseStratagems>(kind)) {
+        // M182b (D-202): a Combat Doctrine's use (normal/doctrines.hpp) with the rule_answers key on; the window opens
+        // again once the rule is resolved, with what it still offers.
+        if (weights.rule_answers > 0.0) {
+            if (auto r = normal::decide_doctrines(gs, side, legal, weights)) return r;
+        }
         return normal::decide_stratagems(cache, gs, side, weights, seed);
     }
     if (const auto* snap = std::get_if<decision::SnapShoot>(&kind)) {
@@ -238,6 +244,10 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         if (std::holds_alternative<decision::ChooseRuleOption>(kind)) {
             if (auto r = normal::decide_rule_option(gs, side, legal, weights)) return r;
         }
+        // M182b (D-202): a Combat Doctrine's choice, and a selection a doctrine step makes doctrines active for.
+        if (std::holds_alternative<decision::ChooseRuleOption>(kind) || std::holds_alternative<decision::SelectRuleTargets>(kind)) {
+            if (auto r = normal::decide_doctrines(gs, side, legal, weights)) return r;
+        }
     }
     // M169 (D-176): a rule's set-up and marker (normal/rule_positions.hpp), with the rule_positions key on.
     if (weights.rule_positions > 0.0) {
@@ -303,8 +313,18 @@ PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vect
     }
     // M154 (D-156): the chooser weighs the army rules' answers the decision offers (none without records in play, so a
     // game without army rules never gets here) against the policy's own, by simulating each.
-    if (normal::chooser_applies(gs, legal, weights)) {
-        if (auto c = normal::choose_rule_answer(gs, side, legal, r->action, seed, weights)) {
+    // M182b (D-202): with the rule_answers key on, the chooser doesn't weigh a Combat Doctrine's answers (its playouts make
+    // no moves or charges, so a doctrine shows them nothing and its once-per-battle use would go by noise): a doctrine's
+    // answer (normal/doctrines.hpp) stands, and a window's other answers are weighed without its doctrine uses (declined:
+    // kept for a turn they help).
+    std::optional<std::vector<GameAction>> weighed;
+    if (weights.rule_answers > 0.0) {
+        if (normal::is_doctrine_answer(gs, r->action)) return std::move(*r);
+        weighed = normal::without_doctrine_uses(gs, legal);
+    }
+    const std::vector<GameAction>& answers = weighed ? *weighed : legal;
+    if (normal::chooser_applies(gs, answers, weights)) {
+        if (auto c = normal::choose_rule_answer(gs, side, answers, r->action, seed, weights)) {
             return PolicyResult{std::move(c->action), std::move(c->reason), {}};
         }
     }

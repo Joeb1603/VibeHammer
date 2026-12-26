@@ -10,6 +10,7 @@
     {
       "when": {
         "aura": {
+          "from": "unit",
           "range": 2,
           "units": {
             "side": "enemy"

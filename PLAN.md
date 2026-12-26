@@ -1529,6 +1529,21 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       Space Marines army throwing once a Combat Doctrine was active (M178's doctrines, read by Explosives' range):
       fixed (section 6, `D200_Doctrines`); then 36 of 36 rows clean, 72 games clean. Both identity sets identical to
       the pre-M181c binary on `main` (21 runs). The full `ctest` after merging M179: 4,910 of 4,910 passed (Release, GCC 13).
+11d. **M181d: the last 31 datasheets and wargear abilities** (high; the coordinator's milestone of 2026-12-26, for
+    batch 4.3's "every datasheet ... has list building"). Decision: D-203.
+    - Rules: 02.06-02.07, 25.01-25.04, D-079, D-138, D-179, D-200 (the list reader's passes), D-200 sections 4 and 5.
+    - Scope: part 1 (its own pull request, first, because other factions' surveys need it): an ability on non-weapon
+      wargear keyed in the rules inventory and attached to its bearers, for a wargear option a model's loadout took
+      and for required wargear a model type carries (BSData's entries that are no weapon), for every catalogue; with
+      it Thunderhawk Cluster Bombs' record (D-200 section 4). Part 2: list building for the 31 datasheets D-200
+      section 5 left without it, each form read in a fourth pass that runs only for a datasheet the first three can't
+      read (D-179's rule: a legal subset of the options, never wider; every datasheet that builds reads as before), a
+      sourced footprint for the Drop Pod and the Invader ATVs or a data absence (never a guess), the records of the
+      wargear abilities part 1 shows and of the rules the newly loading datasheets bring, or each its reason.
+    - Acceptance: the inventory's new key and its bearers tested (`D203_*`, `AR_ThunderhawkClusterBombs`); each fourth
+      pass form tested on synthetic BSData (`D203_*` in `tools/test_fetch_bsdata.py`); `git diff` of `data/units/`
+      shows no list building that existed before changed; the coverage reports regenerated; the identity sets; the
+      soak with army rules on; the full `ctest`.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
@@ -1553,7 +1568,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     - Acceptance: each answer tested with its key on and off (`M182b_*` in `tests/ai/m182b_*_test.cpp`); a stall found
       fixed with a test; both identity sets identical with the new keys at 0, the army-rules runs re-recorded at the
       defaults with the reasons; the soak with army rules on; the full `ctest`.
-    - Results: see D-202 (sections 5 and 6).
+    - Results: see D-202 (sections 5 and 6); the Combat Doctrines answers in a follow-up pull request (section 2b).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the
@@ -1805,7 +1820,9 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
 4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
 5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
    KX1, and any variant of a sibling's shared form a merged sibling left out.
-6. **M225: Chaos Knights records with no new case** (high): 40 texts.
+6. **M225: Chaos Knights records with no new case** (high): 40 texts. ✅ Done: D-255; 40 records in
+   `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems no new case needs),
+   each tested as `AR_<Rule>` with `D255_Survey`; no engine change.
 7. **M226: Imperial Knights and allied records with no new case** (high): 49 texts.
 8. **M227: Chaos Knights records on the new cases** (high): 34 texts (needs M222-M224 and the siblings' M188, M191,
    M203, M204).

@@ -81,4 +81,8 @@ struct Ruler {
                                          std::optional<core::Position> to = std::nullopt,
                                          std::optional<float> facing_deg = std::nullopt);
 
+// D-282: the move in progress's maximum distance in words, for the action panel ("Each model can move up to 10\".",
+// or "The models can move up to 6\" to 10\"." when they differ); empty without a move or a maximum.
+[[nodiscard]] std::string move_limit_text(const core::GameState& state);
+
 }  // namespace wh40k::client

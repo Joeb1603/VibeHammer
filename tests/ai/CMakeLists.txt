@@ -77,6 +77,7 @@ add_executable(wh40k_ai_tests
     m182b_positions_test.cpp
     m182b_attach_test.cpp
     m182b_chooser_test.cpp
+    m182b_doctrines_test.cpp
     d160_test.cpp
     d182_test.cpp
     d186_test.cpp

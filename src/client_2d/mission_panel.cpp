@@ -159,7 +159,7 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
         draw_side(s, forecasts);
     }
     if (!view.caps.empty()) {
-        ImGui::TextDisabled("Caps (hover)");
+        ImGui::TextDisabled("VP limits (hover)");  // D-281 ("Caps (hover)" before)
         if (ImGui::BeginItemTooltip()) {
             for (const std::string& c : view.caps) ImGui::TextUnformatted(c.c_str());
             ImGui::EndTooltip();

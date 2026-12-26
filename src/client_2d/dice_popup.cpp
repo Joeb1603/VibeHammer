@@ -474,8 +474,15 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
 // D-181 (item 21): a test's outcome in big words, green or red, once its dice show.
 void draw_verdict(const DiceCard& card) {
     if (!card.verdict) return;
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 2.4f);
     const std::string text = card.verdict_text.empty() ? (*card.verdict ? "Passed" : "Failed") : card.verdict_text;
+    // D-282: a long verdict ("Winner: Chaos Space Marines") shrinks to the card's width instead of running past it.
+    float size = ImGui::GetStyle().FontSizeBase * 2.4f;
+    ImGui::PushFont(nullptr, size);
+    const float full = ImGui::CalcTextSize(text.c_str()).x;
+    ImGui::PopFont();
+    const float avail = ImGui::GetContentRegionAvail().x;
+    if (full > avail && full > 0.0f) size = std::max(ImGui::GetStyle().FontSizeBase * 1.2f, size * avail / full);
+    ImGui::PushFont(nullptr, size);
     const float w = ImGui::CalcTextSize(text.c_str()).x;
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (ImGui::GetContentRegionAvail().x - w) * 0.5f));
     ImGui::TextColored(*card.verdict ? ImVec4(0.35f, 0.85f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.3f, 1.0f), "%s",
