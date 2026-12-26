@@ -574,6 +574,8 @@ void App::draw_next_bar() {
     std::string what;
     if (t.result) {
         what = plain_text(state().result->reason);
+    } else if (shown_card() == ShownCard::Bots) {
+        what = "Dice: the bot's roll, on the dice card.";  // not the human's to answer
     } else if (dice_.current() || roll_prompt_card() || window_prompt_card()) {
         what = "Dice: press Roll on the dice card, or answer it.";
     } else if (bot_deciding()) {
@@ -601,7 +603,12 @@ void App::draw_next_bar() {
     const float room = ImGui::GetWindowWidth() - ImGui::GetCursorPosX() - keys_w - style.WindowPadding.x;
     std::string shown = what;
     if (room > 0.0f && ImGui::CalcTextSize(shown.c_str()).x > room) {
-        while (!shown.empty() && ImGui::CalcTextSize((shown + "...").c_str()).x > room) shown.pop_back();
+        // Cut whole UTF-8 code points (the names' accents, "·"), never half of one.
+        const auto pop_code_point = [](std::string& s) {
+            while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0u) == 0x80u) s.pop_back();
+            if (!s.empty()) s.pop_back();
+        };
+        while (!shown.empty() && ImGui::CalcTextSize((shown + "...").c_str()).x > room) pop_code_point(shown);
         shown += "...";
     }
     ImGui::AlignTextToFramePadding();
