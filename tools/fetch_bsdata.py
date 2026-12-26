@@ -5654,7 +5654,8 @@ def roster_report(cs: CatalogueSet, run: dict, sha: str, root: Path = ROOT, fold
             {k: (True if k == "conditional" else v) for k, v in c.items() if k != "datasheets"}
             for c in r["category_limits"]]}
             for stem, r in sorted(roster.items())],
-        "corrections": cs.corrections.report("enhancement_points", "enhancement_upgrade", "enhancement_bearer")
+        "corrections": cs.corrections.report("enhancement_points", "enhancement_upgrade", "enhancement_bearer",
+                                             "add_enhancements")   # M185 (D-211)
         if getattr(cs, "corrections", None) else [],
     }
     return report, roster_markdown(report)

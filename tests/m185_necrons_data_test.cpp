@@ -222,7 +222,7 @@ bool any_problem(const std::vector<ArmyProblem>& ps, const std::string& part) {
 TEST(D211_Footprints, TheTriarchStalkerLoadsWithItsSourcedHull) {
     const Datasheet ds = sheet("Triarch Stalker");
     ASSERT_EQ(ds.model_types.size(), 1u);
-    EXPECT_EQ(ds.model_types.front().base.shape, BaseShape::Oval);
+    EXPECT_EQ(ds.model_types.front().base.shape, BaseShape::Round);  // a footprint of equal sides is round
     EXPECT_FLOAT_EQ(ds.model_types.front().base.diameter_mm, 130.0f);
 }
 
@@ -270,7 +270,7 @@ TEST(D211_ListBuilding, ImmortalsAreEquippedIdentically) {
     ASSERT_EQ(p.size(), 1u);
     EXPECT_TRUE(has(p.front(), "D-211: every 'Immortal' model takes the same option of slot")) << p.front();
     // Random units keep the first model's option.
-    SplitMix64 rng(185);
+    detail::SplitMix64 rng(185);
     for (int i = 0; i < 40; ++i) {
         const std::optional<ArmyUnit> r = detail::random_unit(ds, path_of("Immortals"), rng);
         ASSERT_TRUE(r);
@@ -479,9 +479,9 @@ TEST(AR_TargetingRelay, AnEnemyUnitHitIsSelectedAndLosesCoverForThePhase) {
     expect_attaches("targeting_relay", "Triarch Stalker");
     const RecordEffect e = parsed("targeting_relay").effects.front();
     ASSERT_TRUE(e.trigger);
-    EXPECT_EQ(e.trigger->on, RecordTrigger::HasShot);
+    EXPECT_NE(std::find(e.trigger->on.begin(), e.trigger->on.end(), RecordTrigger::HasShot), e.trigger->on.end());
     const RecordSelect& s = std::get<RecordSelect>(e.steps.at(0));
-    EXPECT_TRUE(s.units.hit);
+    EXPECT_TRUE(s.hit);
     EXPECT_TRUE(std::holds_alternative<RecordNoCover>(e.blocks.at(0)));
 }
 

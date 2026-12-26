@@ -1449,8 +1449,9 @@ class D146_Corrections(unittest.TestCase):
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
         # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more; M168b (D-175): the Horrors' model types;
-        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader
-        self.assertEqual(len(shipped.items), 142)
+        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader;
+        # M185 (D-211): the Tomb Crawlers' model name, TRIARCH and Pantheon of Woe's bindings
+        self.assertEqual(len(shipped.items), 145)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
