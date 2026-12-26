@@ -131,15 +131,17 @@ TEST(D179_Datasheets, TheHuntingWolvesTakeTheProfileOnTheirLink) {
     EXPECT_EQ(wolves->base.shape, BaseShape::Oval);
 }
 
-TEST(D179_Datasheets, TheDropPodAndTheInvaderAtvsWaitForAFootprint) {
+TEST(D179_Datasheets, TheInvaderAtvsWaitForAFootprintAndTheDropPodHasOne) {
+    // M181d (D-203 section 6): the Drop Pod's footprint is sourced; the Invader ATVs' is still a data absence.
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/datasheets.json");
     for (const char* path : {"data/units/imperium_space_marines/drop_pod.json",
                              "data/units/imperium_space_marines/invader_atvs.json"}) {
         const auto it = std::find_if(report.at("datasheets").begin(), report.at("datasheets").end(),
                                      [&](const Json& s) { return s.at("path") == path; });
         ASSERT_NE(it, report.at("datasheets").end()) << path;
-        EXPECT_FALSE(it->at("engine").at("loads").get<bool>()) << path;
-        EXPECT_TRUE(it->contains("absence")) << path;
+        const bool pod = std::string(path).find("drop_pod") != std::string::npos;
+        EXPECT_EQ(it->at("engine").at("loads").get<bool>(), pod) << path;
+        EXPECT_EQ(it->contains("absence"), !pod) << path;
     }
 }
 

@@ -76,14 +76,16 @@ std::string path_of(const std::string& name, const std::string& faction = kSM) {
     throw DataError("no datasheet " + name);
 }
 
-Json sm_unit(const std::string& name, const std::string& faction = kSM) {
+// `sheet_defaults`: each model type's minimum with its datasheet's default weapons, not the list's default unit (the
+// Captain since M181d, D-203: his list's default adds a power fist).
+Json sm_unit(const std::string& name, const std::string& faction = kSM, bool sheet_defaults = false) {
     const std::string path = path_of(name, faction);
     const std::optional<ArmyUnit> u = default_unit(factions().resolve(path), path);
     Json models = Json::array();
-    if (u && !u->models.empty() &&
+    if (!sheet_defaults && u && !u->models.empty() &&
         std::all_of(u->models.begin(), u->models.end(), [](const ArmyModelGroup& g) { return g.count > 0; })) {
         for (const ArmyModelGroup& g : u->models) models.push_back({{"type", g.type}, {"count", g.count}, {"weapons", g.weapons}});
-    } else {  // no list building (the Captain): each model type's minimum with its default weapons
+    } else {  // no list building, or sheet_defaults: each model type's minimum with its default weapons
         const Json sheet = read_json_file(repo_root() / path);  // kept: the loop reads into it
         for (const Json& t : sheet.at("model_types")) {
             models.push_back({{"type", t.at("name")}, {"count", std::max(t.at("min").get<int>(), 1)}, {"weapons", t.at("default_weapons")}});
@@ -129,8 +131,9 @@ struct DoctrineStart {
     std::uint32_t record = 0;
 };
 DoctrineStart doctrine_start(const std::string& name, float gap, bool engaged = false,
-                             const std::string& rule = "Combat Doctrines", const std::string& faction = kSM) {
-    const Json own = sm_unit(name, faction);
+                             const std::string& rule = "Combat Doctrines", const std::string& faction = kSM,
+                             bool sheet_defaults = false) {
+    const Json own = sm_unit(name, faction, sheet_defaults);
     Json scenario = small_battle({own}, {long_tail::termagants()});
     scenario["points_limit"] = 2000;
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
@@ -249,8 +252,9 @@ TEST(M182b_Doctrines, WithTheKeyOffTheDoctrinesAreAnsweredAsBefore) {
 
 TEST(M182b_Doctrines, AnEngagedCaptainUsesStrategicAcumenForTheTacticalDoctrine) {
     // Strategic Acumen (a Captain's, D-195): a doctrine for its own unit, not counted against once per battle, so used
-    // whenever it gains anything: engaged, the tactical doctrine lets the Captain fall back, shoot and charge.
-    DoctrineStart s = doctrine_start("Captain", 0.0f, true, "Strategic Acumen");
+    // whenever it gains anything: engaged, the tactical doctrine lets the Captain (with his bolt weapons alone) fall
+    // back, shoot and charge.
+    DoctrineStart s = doctrine_start("Captain", 0.0f, true, "Strategic Acumen", kSM, true);
     ASSERT_FALSE(engaged_enemy_units(s.gs, *s.gs.find_unit(s.unit)).empty());
     EXPECT_EQ(doctrine_chosen(s.gs, s.record), std::optional<std::string>("tactical"));
 }

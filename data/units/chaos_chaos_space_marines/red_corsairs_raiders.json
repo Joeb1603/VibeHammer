@@ -281,5 +281,132 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 120
+      },
+      {
+        "min_models": 6,
+        "points": 220
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Red Corsairs Raider Champion",
+        "fixed": [
+          "Boltgun",
+          "Reaver's blade"
+        ],
+        "slots": [
+          {
+            "name": "Pistol choice",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Red Corsairs Raider",
+        "fixed": [
+          "Boltgun",
+          "Bolt pistol",
+          "Reaver's blade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Red Corsairs Raider w/ meltagun",
+        "fixed": [
+          "Meltagun",
+          "Bolt pistol",
+          "Reaver's blade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Red Corsairs Raider w/ power fist",
+        "fixed": [
+          "Boltgun",
+          "Bolt pistol",
+          "Power fist"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Red Corsairs Raider w/ power fist and meltagun",
+        "fixed": [
+          "Meltagun",
+          "Bolt pistol",
+          "Power fist"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Power fist"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Meltagun"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "model_type": "Red Corsairs Raider w/ power fist",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Meltagun",
+          "Power fist"
+        ],
+        "max": 4
+      }
+    ]
   }
 }

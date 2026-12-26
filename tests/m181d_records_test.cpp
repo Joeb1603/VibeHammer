@@ -218,3 +218,82 @@ TEST(AR_ThunderhawkClusterBombs, AttachedToAThunderhawkWithTheBombsAndNotWithHel
     const GameState missiles = battle({thunderhawk(true)});
     EXPECT_FALSE(attached(missiles, "Thunderhawk Cluster Bombs"));
 }
+
+// ---- the Drop Pod (it loads with its sourced footprint, D-203 part 2) ----
+
+namespace {
+RuleRecord sm_record(const std::string& file) {
+    return parse_rule_record(read_json_file(repo_root() / "data/rules/imperium_space_marines" / (file + ".json")), "test");
+}
+
+Json drop_pod() {
+    return {{"unit_file", "data/units/imperium_space_marines/drop_pod.json"},
+            {"models", Json::array({{{"type", "Drop Pod"}, {"count", 1}, {"weapons", Json::array()}}})},
+            {"formation", {{"ranks", 1}, {"gap_in", 0}, {"centre_x_in", 30.0f}, {"anchor", "zone_front"}}}};
+}
+}  // namespace
+
+TEST(AR_DropPodAssault, StartsInReservesCountedArrivesFromTheFirstRoundAndItsUnitsAssaultDisembark) {
+    const RuleRecord r = sm_record("drop_pod_assault");
+    ASSERT_EQ(r.effects.size(), 3u);
+    EXPECT_FALSE(std::get<RecordStartInReserves>(r.effects[0].blocks.at(0)).uncounted);
+    EXPECT_EQ(std::get<RecordSetUpPermission>(r.effects[1].blocks.at(0)).from_round, 1);
+    const RecordArrivalDisembark& a = std::get<RecordArrivalDisembark>(r.effects[2].blocks.at(0));
+    EXPECT_EQ(a.more_than_in, 8);
+    EXPECT_TRUE(a.assault);
+    EXPECT_FALSE(a.no_embark);
+}
+
+TEST(AR_DropPodAssault, TheDropPodStartsTheBattleInStrategicReserves) {
+    // 18.01 (D-113): a DEDICATED TRANSPORT starts with a unit embarked within it.
+    Json passengers = {{"unit_file", "data/units/imperium_space_marines/intercessor_squad.json"},
+                       {"models", Json::array({{{"type", "Intercessor Sergeant"}, {"count", 1},
+                                                {"weapons", {"Bolt pistol", "Bolt Rifle", "Knives and Fists"}}},
+                                               {{"type", "Intercessor"}, {"count", 4},
+                                                {"weapons", {"Bolt pistol", "Bolt Rifle", "Knives and Fists"}}}})},
+                       {"embarked_in", 0},
+                       {"points", 85}};
+    Json pod = drop_pod();
+    pod["points"] = 60;  // 20.01 (D-112): the 50% limit counts a unit in reserves
+    const GameState gs = battle({pod, passengers});
+    EXPECT_TRUE(attached(gs, "Drop Pod Assault"));
+    EXPECT_TRUE(attached(gs, "Deployment Complete"));
+    EXPECT_TRUE(attached(gs, "Transport"));
+    bool in_reserves = false;
+    for (const Unit& u : gs.reserves) in_reserves = in_reserves || u.name == "Drop Pod";
+    EXPECT_TRUE(in_reserves);
+}
+
+TEST(AR_DropPodAssault, AListsDropPodCountsTowardTheReservesLimitWithoutItsFlag) {
+    // 20.01 (D-112): the record puts the Drop Pod and its passengers in Strategic Reserves when the game is built, so a
+    // roster's check counts them there, and its custom battle has the points limit the 50% needs.
+    const std::string pod_file = "data/units/imperium_space_marines/drop_pod.json";
+    const std::string squad_file = "data/units/imperium_space_marines/intercessor_squad.json";
+    ArmyList l = list_with({});
+    const std::optional<ArmyUnit> pod = default_unit(factions().resolve(pod_file), pod_file);
+    std::optional<ArmyUnit> squad = default_unit(factions().resolve(squad_file), squad_file);
+    ASSERT_TRUE(pod && squad);
+    l.units.push_back(*pod);
+    squad->embarked_in = 1;
+    l.units.push_back(*squad);
+    const Faction* sm = find_faction(factions().all, kSM);
+    ASSERT_NE(sm, nullptr);
+    const std::vector<ArmyProblem> legal = army_problems(l, *sm, factions().resolve);
+    ASSERT_TRUE(legal.empty()) << legal.front().reason;
+    const std::vector<ArmyProblem> small = army_problems(l, *sm, factions().resolve, 200);
+    EXPECT_TRUE(std::any_of(small.begin(), small.end(),
+                            [](const ArmyProblem& p) { return p.reason.rfind("20.01", 0) == 0; }));
+    Json scenario = custom_battle_scenario(l, tyranids_strike_force(), Side::A, factions().all, factions().resolve);
+    EXPECT_EQ(scenario.value("points_limit", 0), 2000);
+    add_army_rules(scenario, l, tyranids_strike_force(), factions().all, factions().resolve);
+    const GameState gs = build(scenario);
+    bool in_reserves = false;
+    for (const Unit& u : gs.reserves) in_reserves = in_reserves || u.name == "Drop Pod";
+    EXPECT_TRUE(in_reserves);
+}
+
+TEST(AR_DeploymentComplete, NoUnitEmbarksWithinTheDropPod) {
+    EXPECT_TRUE(std::holds_alternative<RecordNoEmbark>(sm_record("deployment_complete").effects.at(0).blocks.at(0)));
+    const RuleRecord t = sm_record("transport_drop_pod");
+    EXPECT_EQ(std::get<RecordHandWritten>(t.effects.at(0).blocks.at(0)).name, std::string(kTransportListed));
+}

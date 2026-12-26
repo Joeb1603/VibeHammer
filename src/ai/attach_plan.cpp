@@ -87,11 +87,13 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
     const bool legal = core::army_problems(list, faction, resolve).empty();
     std::vector<std::optional<core::Datasheet>> sheets;
     std::vector<int> points;
-    std::map<std::string, int> copies;
+    core::CopyCounter copies;  // M181d (D-203)
     for (const core::ArmyUnit& u : list.units) {
         try {
             sheets.push_back(resolve(u.unit_file));
-            points.push_back(core::unit_points(*sheets.back(), u, copies[u.unit_file]++, core::army_catalogue(faction)));
+            points.push_back(core::unit_points(*sheets.back(), u, copies.earlier(&*sheets.back(), u.unit_file),
+                                               core::army_catalogue(faction)));
+            copies.add(&*sheets.back(), u.unit_file);
         } catch (const core::DataError&) {
             return list;
         }

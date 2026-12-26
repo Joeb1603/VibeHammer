@@ -1227,10 +1227,16 @@ const std::vector<std::string>& m181b_rule_names() {
     return names;
 }
 
-// The Sword Brethren 1" from ten Termagants from the start (Vow-Sworn Crusaders), side A first, seed 181.
+// The Sword Brethren 1" from ten Termagants from the start (Vow-Sworn Crusaders), side A first, seed 181. Their models
+// as the replay has them (each model type's minimum, at least 1, with its default weapons: the squad before M181d gave
+// the datasheet list building, D-203).
 GameState m181_initial() {
-    GameState gs = build(wh40k::test::without_records(
-        battle_json(kBT, "Vow-Sworn Crusaders", {unit_of("Sword Brethren Squad", kBT, 20)}), m181b_rule_names()));
+    const Json brethren = unit_json("imperium_black_templars/sword_brethren_squad.json",
+                                    {{"Sword Brother", 4, {"Heavy Bolt Pistol", "Chainsword"}},
+                                     {"Sword Brother w/ Twin Lightning Claws", 1, {"Twin Lightning Claws"}}},
+                                    20);
+    GameState gs =
+        build(wh40k::test::without_records(battle_json(kBT, "Vow-Sworn Crusaders", {brethren}), m181b_rule_names()));
     Unit& own = unit_named(gs, Side::A, "Sword Brethren Squad");
     row_at(own, 20, 30, +1);
     row_below(unit_with(gs, Side::B, "Termagants"), own.models.front(), 1.0f);

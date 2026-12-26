@@ -2,14 +2,14 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 11706,
-    "engine": 738,
-    "record": 7189,
-    "hand_written": 405,
-    "not_applied": 2866,
+    "rules": 11811,
+    "engine": 749,
+    "record": 7270,
+    "hand_written": 417,
+    "not_applied": 2867,
     "not_in_play": 508,
     "stale": 0,
-    "not_selectable": 4425,
+    "not_selectable": 4400,
     "empty_links": 83
   },
   "catalogues": [
@@ -43206,7 +43206,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 18,
           "hand_written": 5,
           "not_applied": 10,
           "not_in_play": 1
@@ -47197,6 +47197,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -47771,7 +47786,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 18,
           "hand_written": 5,
           "not_applied": 4,
           "not_in_play": 1
@@ -51529,6 +51544,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -52147,7 +52177,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 21,
+          "record": 22,
           "hand_written": 5,
           "not_applied": 4,
           "not_in_play": 1
@@ -56307,6 +56337,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -56980,7 +57025,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 18,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -59533,6 +59578,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -59637,7 +59697,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 18,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -61389,6 +61449,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -62855,9 +62930,9 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 18,
           "hand_written": 5,
-          "not_applied": 21,
+          "not_applied": 22,
           "not_in_play": 1
         },
         "detachment_rule": {
@@ -62889,7 +62964,7 @@
           "not_in_play": 0
         }
       },
-      "not_selectable": 85,
+      "not_selectable": 84,
       "empty_links": 7,
       "rules": [
         {
@@ -64306,6 +64381,21 @@
             "Lord Marshal Dreir",
             "Augmented Bone 'Ead [Crucible]",
             "Watch Captain Artemis"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Slabshield",
+            "id": "37ad-63e5-1786-87cf",
+            "kind": "wargear_ability",
+            "name": "Slabshield"
+          },
+          "name": "Slabshield",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Bullgryn Squad"
           ]
         },
         {
@@ -68415,6 +68505,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -69125,14 +69230,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 217,
-          "hand_written": 10,
+          "record": 219,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -69159,14 +69264,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 188,
+      "not_selectable": 186,
       "empty_links": 0,
       "rules": [
         {
@@ -69209,6 +69314,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -71198,6 +71304,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -71503,6 +71610,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -72192,6 +72354,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -72691,6 +72868,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -72712,6 +72904,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -73760,6 +73967,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -75483,14 +75705,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 213,
-          "hand_written": 12,
+          "record": 215,
+          "hand_written": 13,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -75517,14 +75739,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 186,
+      "not_selectable": 184,
       "empty_links": 0,
       "rules": [
         {
@@ -75566,6 +75788,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -77116,6 +77339,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -77864,6 +78088,61 @@
           ]
         },
         {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
           "hash": "fnv1a64:9563def45a650c51",
           "key": {
             "id": "d6c3-e9d2-430d-6c2f",
@@ -78594,6 +78873,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -79080,6 +79374,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -79101,6 +79410,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -80149,6 +80473,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -81872,14 +82211,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 224,
-          "hand_written": 15,
+          "record": 226,
+          "hand_written": 16,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 27,
+          "record": 31,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -81906,14 +82245,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 28,
+          "engine": 29,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 186,
+      "not_selectable": 184,
       "empty_links": 0,
       "rules": [
         {
@@ -81958,6 +82297,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -83533,6 +83873,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -84448,6 +84789,61 @@
           ]
         },
         {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
           "hash": "fnv1a64:9563def45a650c51",
           "key": {
             "id": "d6c3-e9d2-430d-6c2f",
@@ -85210,6 +85606,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -85709,6 +86120,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -85730,6 +86156,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -86778,6 +87219,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -88501,14 +88957,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 194,
-          "hand_written": 10,
+          "record": 196,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -88535,14 +88991,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -88571,6 +89027,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -89912,6 +90369,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -90305,6 +90763,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -91084,6 +91597,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -91583,6 +92111,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -91604,6 +92147,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -92652,6 +93210,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -94327,7 +94900,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 17,
+          "record": 18,
           "hand_written": 5,
           "not_applied": 4,
           "not_in_play": 1
@@ -98043,6 +98616,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -98665,14 +99253,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 198,
-          "hand_written": 10,
+          "record": 200,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -98699,14 +99287,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -98737,6 +99325,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -100158,6 +100747,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -101321,6 +101911,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -102873,6 +103478,61 @@
           ]
         },
         {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
           "hash": "fnv1a64:9563def45a650c51",
           "key": {
             "id": "d6c3-e9d2-430d-6c2f",
@@ -103573,6 +104233,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -104025,6 +104700,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -104046,6 +104736,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -104620,7 +105325,7 @@
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 21,
+          "record": 22,
           "hand_written": 5,
           "not_applied": 1,
           "not_in_play": 0
@@ -107802,6 +108507,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:0969e5031dc4d2cf",
           "key": {
             "id": "90e0-c5a9-17c5-fba4",
@@ -108380,14 +109100,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 199,
-          "hand_written": 10,
+          "record": 201,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -108414,14 +109134,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -108452,6 +109172,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -109927,6 +110648,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -110331,6 +111053,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -111097,6 +111874,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -111596,6 +112388,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -111617,6 +112424,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -112665,6 +113487,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -114344,14 +115181,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 198,
-          "hand_written": 10,
+          "record": 200,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -114378,14 +115215,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -114416,6 +115253,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -115855,6 +116693,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -116288,6 +117127,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -117048,6 +117942,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -117547,6 +118456,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -117568,6 +118492,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -118616,6 +119555,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -120295,14 +121249,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 198,
-          "hand_written": 10,
+          "record": 200,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -120329,14 +121283,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -120367,6 +121321,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -121875,6 +122830,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -122230,6 +123186,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -123009,6 +124020,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -123495,6 +124521,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -123516,6 +124557,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -124564,6 +125620,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -126243,14 +127314,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 194,
-          "hand_written": 10,
+          "record": 196,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -126277,14 +127348,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -126313,6 +127384,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -127632,6 +128704,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -128025,6 +129098,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -128804,6 +129932,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -129303,6 +130446,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -129324,6 +130482,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -130372,6 +131545,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -132007,14 +133195,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 226,
-          "hand_written": 14,
+          "record": 228,
+          "hand_written": 15,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 32,
+          "record": 37,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -132048,7 +133236,7 @@
           "not_in_play": 0
         }
       },
-      "not_selectable": 186,
+      "not_selectable": 184,
       "empty_links": 0,
       "rules": [
         {
@@ -132098,6 +133286,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -133670,6 +134859,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -133800,7 +134990,8 @@
             "Bjorn the Fell-Handed",
             "Wulfen Dreadnought",
             "Murderfang",
-            "Venerable Dreadnought"
+            "Venerable Dreadnought",
+            "Drop Pod"
           ]
         },
         {
@@ -134367,6 +135558,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:f5bcab5f5099bdb2",
+          "key": {
+            "entry": "Haywire Mine",
+            "id": "ee6b-3815-3a1a-6458",
+            "kind": "wargear_ability",
+            "name": "Haywire Mine"
+          },
+          "name": "Haywire Mine",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Wolf Scouts"
+          ]
+        },
+        {
           "hash": "fnv1a64:0fb9538939e4051b",
           "key": {
             "id": "129d-2da5-66f3-f4ec",
@@ -134729,6 +135935,48 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -135482,6 +136730,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -135968,6 +137231,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -135989,6 +137267,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -137037,6 +138330,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -138760,14 +140068,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 213,
-          "hand_written": 13,
+          "record": 215,
+          "hand_written": 14,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 25,
+          "record": 29,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -138794,14 +140102,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -138837,6 +140145,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -140402,6 +141711,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -140991,6 +142301,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -141757,6 +143122,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -142256,6 +143636,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -142277,6 +143672,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -143325,6 +144735,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -145004,14 +146429,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 198,
-          "hand_written": 10,
+          "record": 200,
+          "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 24,
+          "record": 28,
           "hand_written": 5,
           "not_applied": 0,
           "not_in_play": 1
@@ -145038,14 +146463,14 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 25,
+          "engine": 26,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
           "not_in_play": 0
         }
       },
-      "not_selectable": 185,
+      "not_selectable": 183,
       "empty_links": 0,
       "rules": [
         {
@@ -145076,6 +146501,7 @@
             "Chaplain on Bike",
             "Chaplain with Jump Pack",
             "Desolation Squad",
+            "Drop Pod",
             "Eliminator Squad",
             "Eradicator Squad with Melta Rifles",
             "Firestrike Servo-Turrets",
@@ -146570,6 +147996,7 @@
             "Captain with Jump Pack",
             "Chaplain in Terminator Armour",
             "Chaplain with Jump Pack",
+            "Drop Pod",
             "Inceptor Squad",
             "Librarian in Phobos Armour",
             "Librarian in Terminator Armour",
@@ -146925,6 +148352,61 @@
           "status": "record",
           "units": [
             "Desolation Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ed1abafff0440393",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Drop Pod Assault"
+          },
+          "name": "Drop Pod Assault",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a4e22b720b01e169",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Transport"
+          },
+          "name": "Transport",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:65b1e06a8cd19f58",
+          "key": {
+            "id": "4d57-c5c8-c1a1-e8a6",
+            "kind": "datasheet_ability",
+            "name": "Deployment Complete"
+          },
+          "name": "Deployment Complete",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Drop Pod"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 1"
+          },
+          "name": "Deadly Demise 1",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Drop Pod"
           ]
         },
         {
@@ -147704,6 +149186,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:369a46b19fc0db1b",
+          "key": {
+            "entry": "Relic Shield",
+            "id": "6c10-5b51-5bc0-8d2c",
+            "kind": "wargear_ability",
+            "name": "Relic Shield"
+          },
+          "name": "Relic Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Captain"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6b0c4b3c5cb015d",
           "key": {
             "id": "e671-cd3a-2b03-3954",
@@ -148203,6 +149700,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Astartes shield",
+            "id": "b169-ff89-b05e-3884",
+            "kind": "wargear_ability",
+            "name": "Astartes shield"
+          },
+          "name": "Astartes shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Decimus Kill Team"
+          ]
+        },
+        {
           "hash": "fnv1a64:5f44059ba8578b22",
           "key": {
             "id": "390e-706b-a059-378b",
@@ -148224,6 +149736,21 @@
             "name": "Teleport Homer"
           },
           "name": "Teleport Homer",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathwatch Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c976eb28f3780e2e",
+          "key": {
+            "entry": "Storm Shield",
+            "id": "390e-706b-a059-378b",
+            "kind": "wargear_ability",
+            "name": "Storm Shield"
+          },
+          "name": "Storm Shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
@@ -149272,6 +150799,21 @@
             "name": "Death to the Alien"
           },
           "name": "Death to the Alien",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Aquila Kill Team"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f861f8086b89138c",
+          "key": {
+            "entry": "Storm shield",
+            "id": "b040-ce24-7e1a-c903",
+            "kind": "wargear_ability",
+            "name": "Storm shield"
+          },
+          "name": "Storm shield",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [

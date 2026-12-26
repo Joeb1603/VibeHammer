@@ -178,5 +178,69 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 120
+      },
+      {
+        "min_models": 4,
+        "points": 250
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 1,
+      "incursion": 1
+    },
+    "wargear": [
+      {
+        "model_type": "Victrix Honour Guard",
+        "fixed": [
+          "Master-crafted Bolt Carbine",
+          "Master-crafted power weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chapter Champion",
+        "fixed": [
+          "Blades of Honour"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Chapter Ancient",
+        "fixed": [
+          "Master-crafted Bolt Carbine",
+          "Master-crafted power weapon"
+        ],
+        "slots": [
+          {
+            "name": "Banner of Macragge",
+            "default": "Banner of Macragge",
+            "options": [
+              {
+                "name": "Banner of Macragge",
+                "weapons": [],
+                "wargear": [
+                  "Banner of Macragge"
+                ],
+                "points": 15
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }
