@@ -5,7 +5,6 @@
 #include "support/m187_fixtures.hpp"
 
 #include <algorithm>
-#include <iostream>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -260,8 +259,9 @@ TEST(AR_HarbingerOfDespair, AnEnemyUnitWithinItsRangePassesWithoutTheMinusOneAnd
     Despair far = despair(19.0f);
     drive(far.gs, [&far](const GameState& g) { return rule_offer(g, Side::A, far.record, 0).has_value(); });
     paced(far.gs, *rule_offer(far.gs, Side::A, far.record, 0));
-    std::cerr << "DEBUG " << (far.gs.pending ? describe(far.gs, *far.gs.pending) : std::string("none")) << "\n";
-    std::cerr << "  legal " << legal_actions(far.gs, decider(far.gs)).size() << " shocked " << far.gs.find_unit(far.gants)->battle_shocked << "\n";
+    EXPECT_FALSE(deciding<decision::SelectRuleTargets>(far.gs, Side::A)) << describe(far.gs, *far.gs.pending);
+    EXPECT_FALSE(roll_pending(far.gs) && std::get<decision::RollDice>(far.gs.pending->kind).roll == RollKind::RuleTest);
+    EXPECT_FALSE(far.gs.find_unit(far.gants)->battle_shocked);
 }
 
 // ==== Timesplinter Mantle: the Chronomancer ====
