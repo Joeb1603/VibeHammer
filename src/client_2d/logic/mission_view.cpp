@@ -17,7 +17,9 @@
 #include "core/rules/unit_actions.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/mission_pack.hpp"
+#include "core/geometry/units.hpp"
 #include "core/state/objectives.hpp"
+#include "core/state/queries.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -244,6 +246,8 @@ struct PendingRow {
     // Another row of its `or` chain gives VP now (evaluate_block gives a chain only its highest achieved row): this row
     // gives nothing, but the chain is not at risk.
     bool superseded = false;
+    std::size_t block_row = 0;            // index into the block's rows
+    std::vector<std::uint32_t> counted;   // the objectives it counts now (a count of objectives), else empty
 };
 
 std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::size_t ci, const RowScores& scores,
@@ -295,9 +299,12 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
             } else {
                 // Its VP and status come from allocate_pending, once every card of the side is read.
                 const int raw = i < outcomes.size() ? outcomes[i].vp : 0;
-                pending.push_back(PendingRow{ci, bi, out.size(), timing.moment, raw,
-                                             timing.this_turn && core::turn_side(state) == c.side,
-                                             raw <= 0 && chain_gives[i]});
+                PendingRow p{ci, bi, out.size(), timing.moment, raw,
+                             timing.this_turn && core::turn_side(state) == c.side, raw <= 0 && chain_gives[i], i, {}};
+                if (i < outcomes.size() && b.rows[i].test.count.set == core::ScoringSet::Objectives) {
+                    p.counted = outcomes[i].items;
+                }
+                pending.push_back(std::move(p));
                 if (i < outcomes.size()) v.counting = counted_names(state, b.rows[i].test.count, outcomes[i].items);
                 v.this_turn = timing.this_turn && core::turn_side(state) == c.side;
             }
@@ -352,6 +359,13 @@ void allocate_pending(const core::GameState& state, core::Side side, std::vector
                        : (avail > 0 && p.this_turn && !p.superseded) ? RowStatus::AtRisk
                                                                        : RowStatus::Later;
             if (vp == 0 && avail <= 0) v.counting.clear();
+            // The plan's marks on the board: the objectives an on-track row counts, or those whose control would
+            // achieve a row at risk (core's objectives_for_row).
+            if (v.status == RowStatus::OnTrack) {
+                v.objectives.assign(p.counted.begin(), p.counted.end());
+            } else if (v.status == RowStatus::AtRisk) {
+                v.objectives = core::objectives_for_row(state, p.card, p.block, p.block_row);
+            }
         }
     }
 }
@@ -656,7 +670,42 @@ std::string stated_vp(const std::string& text) {
 
 }  // namespace
 
-CommandPlan command_plan(const MissionPanelView& view, core::Side side, const std::vector<CardForecast>& forecasts) {
+// The two units of `side` nearest to any of `objectives` (by their models' distance to its area, 01.04), worded
+// "Closest: Legionaries 1 (8\") to Centre, Terminators 3 (in range)". Distance only: no judgement of which to send.
+std::string closest_units(const core::GameState& state, core::Side side, const std::vector<std::size_t>& objectives) {
+    if (!state.mission || objectives.empty()) return "";
+    struct Near {
+        float mm = 0.0f;
+        core::UnitId unit;
+        std::size_t objective = 0;
+    };
+    std::vector<Near> near;
+    for (const core::Unit& u : state.units) {
+        if (u.side != side || u.models.empty()) continue;
+        std::optional<Near> best;
+        for (const std::size_t o : objectives) {
+            if (o >= state.mission->objectives.size()) continue;
+            for (const core::Model& m : u.models) {
+                const float gap = core::objective_gap_mm(core::pose_of(m), state.mission->objectives[o]);
+                if (!best || gap < best->mm) best = Near{gap, u.id, o};
+            }
+        }
+        if (best) near.push_back(*best);
+    }
+    std::stable_sort(near.begin(), near.end(), [](const Near& a, const Near& b) { return a.mm < b.mm; });
+    std::string out;
+    for (std::size_t n = 0; n < near.size() && n < 2; ++n) {
+        const int inches = static_cast<int>(near[n].mm / core::MM_PER_INCH + 0.5f);
+        out += (n == 0 ? "Closest: " : ", ") + unit_display_name(state, near[n].unit) +
+               (near[n].mm <= core::EPS_MM ? std::string(" (in range)")
+                                          : " (" + std::to_string(inches) + "\") to " +
+                                                state.mission->objectives[near[n].objective].name + ")");
+    }
+    return out;
+}
+
+CommandPlan command_plan(const core::GameState& state, const MissionPanelView& view, core::Side side,
+                         const std::vector<CardForecast>& forecasts) {
     CommandPlan out;
     const SideMissionView& mine = view.sides[core::side_index(side)];
     const SideMissionView& theirs = view.sides[1 - core::side_index(side)];
@@ -697,6 +746,8 @@ CommandPlan command_plan(const MissionPanelView& view, core::Side side, const st
                 } else {
                     continue;
                 }
+                item.objectives = r.objectives;
+                if (!item.keep) item.closest = closest_units(state, side, r.objectives);
                 item.note = c.name + " \u00b7 " + r.when;
                 if (!r.counting.empty()) item.note += " \u00b7 " + r.counting;
                 out.plan.push_back(std::move(item));

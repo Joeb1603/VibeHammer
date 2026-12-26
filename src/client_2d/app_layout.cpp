@@ -2,6 +2,7 @@
 // and changes the game only through GameSession.
 
 #include "app.hpp"
+#include "board_font.hpp"
 
 #include <array>
 #include <cstdio>
@@ -143,12 +144,10 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
 // ends and a numbered plan for the turn from their mission (command_plan), above the Command phase's own decision.
 void App::draw_command_plan() {
     const core::GameState& gs = state();
-    if (core::phase_of(gs.flow.stage) != core::Phase::Command || gs.result) return;
+    const std::optional<CommandPlan>& made = command_plan_now();
+    if (!made) return;
+    const CommandPlan& plan = *made;
     const core::Side side = core::turn_side(gs);
-    if (bot_sides_[core::side_index(side)]) return;
-    const std::optional<MissionPanelView> view = mission_panel_view(gs, session_ ? &session_->log() : nullptr);
-    if (!view) return;
-    const CommandPlan plan = command_plan(*view, side, card_forecasts_now());
     const float avail = ImGui::GetContentRegionAvail().x;
     ImDrawList* dl = ImGui::GetWindowDrawList();
     // Two tiles: CP now, and the VP as this phase ends.
@@ -218,6 +217,7 @@ void App::draw_command_plan() {
             ImGui::SameLine();
         }
         ImGui::TextColored(theme::kTextDim, "%s", item.note.c_str());
+        if (!item.closest.empty()) ImGui::TextColored(theme::kTextDim, "%s", item.closest.c_str());
         ImGui::PopTextWrapPos();
         ImGui::Unindent(box + 10.0f * s);
         ImGui::Spacing();
@@ -906,6 +906,61 @@ const std::vector<CardForecast>& App::card_forecasts_now() {
         forecasts_ = card_forecasts(state());
     }
     return forecasts_;
+}
+
+const std::optional<CommandPlan>& App::command_plan_now() {
+    const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
+    const ForecastKey key{generation_, mode_ == Mode::Play, step, showing_held_state()};
+    if (plan_key_ != key) {
+        plan_key_ = key;
+        plan_.reset();
+        const core::GameState& gs = state();
+        if (mode_ == Mode::Play && core::phase_of(gs.flow.stage) == core::Phase::Command && !gs.result &&
+            !bot_sides_[core::side_index(core::turn_side(gs))]) {
+            if (const std::optional<MissionPanelView> view = mission_panel_view(gs, session_ ? &session_->log() : nullptr)) {
+                plan_ = command_plan(gs, *view, core::turn_side(gs), card_forecasts_now());
+            }
+        }
+    }
+    return plan_;
+}
+
+// Look A part 11 (D-190): each plan item's number beside the objectives it is about, as the mockups draw them: a bone
+// square to do, outlined to keep; several on one objective side by side.
+void App::draw_plan_marks() {
+    const std::optional<CommandPlan>& plan = command_plan_now();
+    if (!plan || !state().mission) return;
+    const auto& objectives = state().mission->objectives;
+    std::vector<int> placed(objectives.size(), 0);
+    const float s = ui_scale();
+    const float box = 18.0f * s;
+    int n = 0;
+    for (const PlanItem& item : plan->plan) {
+        if (item.warning) continue;
+        ++n;
+        for (const std::size_t o : item.objectives) {
+            if (o >= objectives.size()) continue;
+            const core::ObjectiveArea& area = objectives[o];
+            // Left of the objective's centre, clear of its plate (drawn beside the marker).
+            const Vector2 c = camera_.to_screen(area.centre.x, area.centre.y);
+            const Rectangle rect{c.x - box - 10.0f * s - static_cast<float>(placed[o]) * (box + 3.0f * s),
+                                 c.y - box / 2.0f, box, box};
+            ++placed[o];
+            const Color bone{216, 200, 155, 255};
+            if (item.keep) {
+                DrawRectangleRec(rect, Color{32, 33, 37, 235});
+                DrawRectangleLinesEx(rect, 1.5f * s, bone);
+            } else {
+                DrawRectangleRec(rect, bone);
+            }
+            const std::string text = std::to_string(n);
+            const int size = static_cast<int>(13.0f * s);
+            const int w = board_text_width(text.c_str(), size);
+            board_text(text.c_str(), static_cast<int>(rect.x + (box - static_cast<float>(w)) / 2.0f),
+                       static_cast<int>(rect.y + (box - static_cast<float>(size)) / 2.0f), size,
+                       item.keep ? bone : Color{17, 18, 20, 255});
+        }
+    }
 }
 
 void App::draw_stratagem_list() {
