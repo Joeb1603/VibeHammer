@@ -293,7 +293,7 @@
     {
       "catalogue": "Necrons",
       "detachments": 12,
-      "enhancements": 38,
+      "enhancements": 42,
       "warlord_must": 0,
       "warlord_cannot": 4,
       "allies": 1,
@@ -382,11 +382,11 @@
       "entries": 791,
       "links": 2
     },
-    "read": 806,
+    "read": 810,
     "uncosted": 17,
     "upgrade": 85,
     "wahapedia": 817,
-    "matched": 806,
+    "matched": 810,
     "names_differ": [
       {
         "wahapedia": "TL-4Ø9",
@@ -483,22 +483,18 @@
     "upgrade_differs": [],
     "wahapedia_only_detachment_absent": [],
     "wahapedia_only": [
-      "Animus Damper (Pantheon of Woe)",
       "Decoy Targets (Veiled Blade Elimination Force)",
       "Esoteric Explosives (Veiled Blade Elimination Force)",
       "Intraneural Biotech (Veiled Blade Elimination Force)",
       "Lancet of the Worldsore (Contagion Engines)",
       "Micromelta Rounds (Veiled Blade Elimination Force)",
-      "Parasitic Woe‑Reaper (Contagion Engines)",
-      "Quantum Goad (Pantheon of Woe)",
-      "Reletavistic Tether (Pantheon of Woe)",
-      "Singularity Matrix (Pantheon of Woe)"
+      "Parasitic Woe‑Reaper (Contagion Engines)"
     ],
     "ours_only": []
   },
   "bearers": {
-    "compared": 794,
-    "agree": 725,
+    "compared": 798,
+    "agree": 729,
     "differ": [
       {
         "name": "Combat Deployment",
@@ -1743,11 +1739,6 @@
     ],
     "wahapedia_only": [
       {
-        "name": "Animus Damper",
-        "detachment": "Pantheon of Woe",
-        "wahapedia": "C'tan Shard of the Void Dragon model only."
-      },
-      {
         "name": "Decoy Targets",
         "detachment": "Veiled Blade Elimination Force",
         "wahapedia": "Callidus Assassin models only."
@@ -1776,21 +1767,6 @@
         "name": "Parasitic Woe‑Reaper",
         "detachment": "Contagion Engines",
         "wahapedia": "CONTAGION ENGINE unit only."
-      },
-      {
-        "name": "Quantum Goad",
-        "detachment": "Pantheon of Woe",
-        "wahapedia": "C'tan Shard of the Nightbringer model only."
-      },
-      {
-        "name": "Reletavistic Tether",
-        "detachment": "Pantheon of Woe",
-        "wahapedia": "Transcendent C'tan model only."
-      },
-      {
-        "name": "Singularity Matrix",
-        "detachment": "Pantheon of Woe",
-        "wahapedia": "C'tan Shard of the Deceiver model only."
       }
     ],
     "corrected": 116,
@@ -2017,7 +1993,7 @@
   },
   "transports": {
     "read": 81,
-    "blocks": 53,
+    "blocks": 56,
     "wahapedia": 91,
     "wahapedia_names": 65,
     "names": 65,
@@ -2652,7 +2628,7 @@
       {
         "name": "Ghost Ark",
         "path": "data/units/necrons/ghost_ark.json",
-        "block": false,
+        "block": true,
         "capacity": 10,
         "wahapedia": [
           10
@@ -2662,7 +2638,7 @@
       {
         "name": "Night Scythe",
         "path": "data/units/necrons/night_scythe.json",
-        "block": false,
+        "block": true,
         "capacity": 1,
         "wahapedia": [
           1
@@ -2820,7 +2796,7 @@
       {
         "name": "Harridan",
         "path": "data/units/tyranids/harridan.json",
-        "block": false,
+        "block": true,
         "capacity": 20,
         "wahapedia": [
           20
@@ -7785,6 +7761,43 @@
       },
       "sources": [
         "docs/wahapedia/Enhancements.csv: Strike Swiftly (Mont’ka, id 000008811005): \"T’AU EMPIRE model only.\""
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "1707-57c5-676e-90d9",
+      "entry": "Pantheon of Woe: the Necrodermal Bindings (Necrons)",
+      "kind": "add_enhancements",
+      "expect": [],
+      "value": [
+        {
+          "wahapedia": "000010672002",
+          "bearer": {
+            "datasheet": "C'tan Shard of the Deceiver"
+          }
+        },
+        {
+          "wahapedia": "000010672003",
+          "bearer": {
+            "datasheet": "C'tan Shard of the Nightbringer"
+          }
+        },
+        {
+          "wahapedia": "000010672004",
+          "bearer": {
+            "datasheet": "C'tan Shard of the Void Dragon"
+          }
+        },
+        {
+          "wahapedia": "000010672005",
+          "bearer": {
+            "datasheet": "Transcendent C'tan"
+          }
+        }
+      ],
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Pantheon of Woe (000001129): Singularity Matrix 45, Quantum Goad 45, Animus Damper 35, Reletavistic Tether 40, each \"<datasheet> model only\"",
+        "BSData at the pin gives Pantheon of Woe no enhancement; Cosmic Distortion's Restrictions give each NECRONS MONSTER unit its Necrodermal Binding at its points (D-210 ruling 3: M185 adds them, M190 makes them compulsory)"
       ],
       "status": "applied"
     }

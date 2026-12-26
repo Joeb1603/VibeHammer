@@ -207,5 +207,81 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 90
+      },
+      {
+        "min_models": 4,
+        "points": 180
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Aggressors",
+        "fixed": [
+          "Twin power fist"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Flamestorm Gauntlets",
+            "options": [
+              {
+                "name": "Auto Boltstorm Gauntlets & Fragstorm Grenade Launcher",
+                "weapons": [
+                  "Fragstorm grenade launcher",
+                  "Auto Boltstorm Gauntlets"
+                ]
+              },
+              {
+                "name": "Flamestorm Gauntlets",
+                "weapons": [
+                  "Flamestorm Gauntlets"
+                ]
+              }
+            ],
+            "identical": true
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Aggressor Sergeant",
+        "fixed": [
+          "Twin power fist"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Flamestorm Gauntlets",
+            "options": [
+              {
+                "name": "Auto Boltstorm Gauntlets & Fragstorm Grenade Launcher",
+                "weapons": [
+                  "Fragstorm grenade launcher",
+                  "Auto Boltstorm Gauntlets"
+                ]
+              },
+              {
+                "name": "Flamestorm Gauntlets",
+                "weapons": [
+                  "Flamestorm Gauntlets (Aggressor Sergeant)"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "919f-7076-c827-b844",
+    "name": "Ancient Cover",
+    "hash": "fnv1a64:ecb8112845ee9b2e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "malign_cover"
+        }
+      ]
+    }
+  ]
+}

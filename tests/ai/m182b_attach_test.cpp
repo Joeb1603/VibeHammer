@@ -221,17 +221,17 @@ TEST(M182b_AttachPlan, RandomUltramarinesRostersStayLegal) {
 }
 
 TEST(M182b_AttachPlan, ARandomRosterWithCatoAndCalgarIsLegalAndKeptLegal) {
-    // With the stand-in pairing, seed 290 draws both (found by a search; another seed if the data changes): Cato is
+    // With the stand-in pairing, seed 31 draws both (found by a search; another seed if the data changes: M185 moved it from 290): Cato is
     // attached as Support (25.04), and the plan keeps the roster legal, Calgar led to a bodyguard if one is free.
     const DatasheetResolver resolve = stand_in_resolver();
-    const ArmyList l = random_roster_army(ultramarines(), resolve, 290, BattleSize::StrikeForce);
+    const ArmyList l = random_roster_army(ultramarines(), resolve, 31, BattleSize::StrikeForce);
     std::optional<std::size_t> calgar;
     std::optional<std::size_t> cato;
     for (std::size_t i = 0; i < l.units.size(); ++i) {
         if (l.units[i].unit_file == path_of("Marneus Calgar")) calgar = i;
         if (l.units[i].unit_file == path_of("Cato Sicarius")) cato = i;
     }
-    ASSERT_TRUE(calgar && cato) << "seed 290 no longer draws both: search for another";
+    ASSERT_TRUE(calgar && cato) << "seed 31 no longer draws both: search for another";
     EXPECT_EQ(first_problem(l, resolve), "");
     EXPECT_TRUE(l.units[*cato].attached_to.has_value());
     EXPECT_EQ(roles(l, resolve)[*cato], std::optional<AttachedRole>(AttachedRole::Support));

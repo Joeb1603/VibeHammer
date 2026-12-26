@@ -967,6 +967,25 @@ std::vector<ArmyProblem> split_problems(const ArmyList& list, const Catalogue& c
     return out;
 }
 
+bool unit_no_enhancements(const Catalogue& c, const RuleRecords* records, const std::string& unit_file,
+                          const Datasheet& sheet) {
+    bool out = false;
+    for_unit_muster(c, records, unit_file, sheet, [&out](const RecordMuster& m) { out = out || m.no_enhancements; });
+    return out;
+}
+
+std::vector<ArmyProblem> no_enhancement_problems(const ArmyList& list, const Catalogue& c, const RuleRecords* records,
+                                                 std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    for (std::size_t i = 0; i < list.units.size() && i < sheets.size(); ++i) {
+        if (!list.units[i].enhancement || sheets[i] == nullptr) continue;
+        if (unit_no_enhancements(c, records, list.units[i].unit_file, *sheets[i])) {
+            out.push_back({i, "25.04 (D-211): " + sheets[i]->name + " cannot be given Enhancements (its datasheet)"});
+        }
+    }
+    return out;
+}
+
 bool roster_support(const Catalogue& c, const RuleRecords* records, const ArmyList& list, std::size_t i,
                     const Datasheet& sheet, std::span<const Datasheet* const> sheets) {
     if (!list.roster || i >= list.units.size() || leader_role(sheet) != AttachedRole::Leader) return false;

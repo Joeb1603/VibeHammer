@@ -114,5 +114,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 65
+      },
+      {
+        "min_models": 6,
+        "points": 130
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Immortal",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Gauss blaster",
+            "options": [
+              {
+                "name": "Gauss blaster",
+                "weapons": [
+                  "Gauss blaster"
+                ]
+              },
+              {
+                "name": "Tesla carbine",
+                "weapons": [
+                  "Tesla carbine"
+                ]
+              }
+            ],
+            "identical": true
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

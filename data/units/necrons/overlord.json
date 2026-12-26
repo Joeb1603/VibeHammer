@@ -174,5 +174,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Overlord",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Overlord's blade and tachyon arrow",
+            "options": [
+              {
+                "name": "Overlord's blade and tachyon arrow",
+                "weapons": [
+                  "Overlord's blade",
+                  "Tachyon arrow"
+                ]
+              },
+              {
+                "name": "Voidscythe",
+                "weapons": [
+                  "Voidscythe"
+                ]
+              },
+              {
+                "name": "Staff of light",
+                "weapons": [
+                  "Staff of light"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

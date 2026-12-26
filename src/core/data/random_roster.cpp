@@ -549,6 +549,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                         })) {
                         continue;  // M152 (D-154): "they cannot be given Enhancements"
                     }
+                    if (unit_no_enhancements(c, records, u.unit_file, ds)) continue;  // M185 (D-211, X11)
                     const bool character = sheet_has(ds, "Character");
                     if (!character && !e->upgrade) continue;
                     std::optional<std::string> model;

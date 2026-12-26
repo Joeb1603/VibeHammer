@@ -52,6 +52,9 @@ struct WargearSlot {
     std::string name;
     std::vector<WargearOption> options;
     std::optional<std::string> default_option;
+    // M185 (D-211): every model of the type takes the same option of this slot (BSData's "must be equipped
+    // identically": the Immortals' gauss blaster or tesla carbine). JSON "identical": true, omitted otherwise.
+    bool identical = false;
 
     [[nodiscard]] const WargearOption* find_option(std::string_view option_name) const;
 };

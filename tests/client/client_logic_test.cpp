@@ -1592,6 +1592,10 @@ TEST(M21_Datasheet, AbilityTextHasNoGlyphsTheFontLacksOrMarkup) {
         }
     }
     EXPECT_EQ(clean_ability_text("If **^^Tyranids^^**,\xC2\xA0\n\xE2\x96\xAA Each"), "If Tyranids,\n- Each");
+    // D-211: an enhancement added from Wahapedia's export keeps its HTML; it is shown as plain text.
+    EXPECT_EQ(clean_ability_text("<span class=\"kwb\">VEHICLE</span> only.<br><br><b>Lord:</b> x"
+                                 "<ul><li>Stealth</li></ul> S < T"),
+              "VEHICLE only.\n\nLord: x\n- Stealth S < T");
 }
 
 TEST(M21_Datasheet, ModelCountFollowsCasualties) {

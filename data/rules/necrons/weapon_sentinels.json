@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b7ee-a0fa-5736-b58f",
+    "name": "Weapon Sentinels",
+    "hash": "fnv1a64:e6f03cafcc3a7f83"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit",
+              "wound"
+            ],
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_in": 12
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -61,7 +61,11 @@
         "Ld": 7,
         "OC": 4
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 130,
+        "hull": true
+      },
       "default_weapons": [
         "Stalker's forelimbs",
         "Heat ray"

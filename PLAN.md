@@ -1688,7 +1688,9 @@ writes its own rows' records** (D-210 section 3).
    Triarch Stalker (or data absences), list building for the 17 non-Crucible datasheets without it, the Crypteks'
    Support and the Overlord's Leader conditions, the Night Scythe's and Ghost Ark's capacities, the Transcendent C'tan's
    enhancement bar, TRIARCH on the Triarch Praetorians, the four Necrodermal Bindings into the catalogue (a sourced
-   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13).
+   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13). ✅ Done: D-211; the Triarch
+   Stalker's footprint (the other two data absences), 21 datasheets with list building by the fetch tool's fourth pass
+   (18 Necrons), the two transport forms, the C'tan's bar as a record, and the six records.
 3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (the four army rules left and eleven
    detachments; Pantheon of Woe's are all engine milestones'), and `load_rule_records` rejecting trailing content (the
    coordinator's ruling 5). ✅ Done: D-212; 69 records, each tested as `AR_<Rule>`, `D212_Survey` and `D212_Loader`.
