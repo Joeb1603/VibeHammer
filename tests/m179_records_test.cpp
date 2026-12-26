@@ -1478,12 +1478,10 @@ TEST(AR_ViolentFury, TwinLinkedWithTwoMeleeWeapons) {
 
 TEST(AR_WarHowl, BloodClawsAndTheHeadtakerGiveTheirBonuses) {
     const RuleRecord r = parsed("space_wolves/war_howl");
-    // D-270: a Blood Claws unit with its Pack Leader alone left, and a Headtakers unit of either model type.
-    ASSERT_EQ(r.effects[0].while_unit->any_of.size(), 2u);
-    EXPECT_EQ(r.effects[0].while_unit->any_of[1].has_models, std::vector<std::string>{"Blood Claw Pack Leader"});
-    ASSERT_EQ(r.effects[1].while_unit->any_of.size(), 2u);
-    EXPECT_EQ(r.effects[1].while_unit->any_of[1].has_models,
-              std::vector<std::string>{"Wolf Guard Headtaker w/ paired weapons"});
+    // D-270: "attached to a Blood Claws unit / Wolf Guard Headtakers unit": the bodyguard's datasheet name (app 02.01.01),
+    // which holds while any of its models is left, whatever their model types.
+    EXPECT_EQ(r.effects[0].while_unit->keywords, std::vector<std::string>{"Blood Claws"});
+    EXPECT_EQ(r.effects[1].while_unit->keywords, std::vector<std::string>{"Wolf Guard Headtakers"});
 }
 
 TEST(AR_WindWalker, AssaultAndAnAdvanceRollSetToSix) {
