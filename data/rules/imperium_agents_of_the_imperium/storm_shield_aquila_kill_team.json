@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "b040-ce24-7e1a-c903",
+    "entry": "Storm shield",
+    "name": "Storm shield",
+    "hash": "fnv1a64:f861f8086b89138c"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    }
+  ]
+}

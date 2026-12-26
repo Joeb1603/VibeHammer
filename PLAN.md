@@ -1536,14 +1536,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       wargear keyed in the rules inventory and attached to its bearers, for a wargear option a model's loadout took
       and for required wargear a model type carries (BSData's entries that are no weapon), for every catalogue; with
       it Thunderhawk Cluster Bombs' record (D-200 section 4). Part 2: list building for the 31 datasheets D-200
-      section 5 left without it, each form read in a fourth pass that runs only for a datasheet the first three can't
+      section 5 left without it, each form read in a fifth pass that runs only for a datasheet the first four can't
       read (D-179's rule: a legal subset of the options, never wider; every datasheet that builds reads as before), a
       sourced footprint for the Drop Pod and the Invader ATVs or a data absence (never a guess), the records of the
       wargear abilities part 1 shows and of the rules the newly loading datasheets bring, or each its reason.
-    - Acceptance: the inventory's new key and its bearers tested (`D203_*`, `AR_ThunderhawkClusterBombs`); each fourth
+    - Acceptance: the inventory's new key and its bearers tested (`D203_*`, `AR_ThunderhawkClusterBombs`); each fifth
       pass form tested on synthetic BSData (`D203_*` in `tools/test_fetch_bsdata.py`); `git diff` of `data/units/`
       shows no list building that existed before changed; the coverage reports regenerated; the identity sets; the
       soak with army rules on; the full `ctest`.
+    - Results: part 1 (PR 183, D-203 sections 1-3); part 2 (D-203 sections 4-7): all 31 datasheets build (two
+      of them by M185's fourth pass, which merged first) and 8 of other catalogues, no earlier list building changed, the Soul Grinders' shared surcharge, the Drop Pod loads
+      with its three records, five more wargear records; the Invader ATVs and the Immolator stay data absences.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step

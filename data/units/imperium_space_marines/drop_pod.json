@@ -75,7 +75,11 @@
         "Ld": 6,
         "OC": null
       },
-      "base": null,
+      "base": {
+        "shape": "round",
+        "diameter_mm": 190,
+        "hull": true
+      },
       "default_weapons": [],
       "weapon_options": []
     }

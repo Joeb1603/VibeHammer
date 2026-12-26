@@ -755,6 +755,22 @@ int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies
     return points;
 }
 
+int CopyCounter::earlier(const Datasheet* sheet, const std::string& unit_file) const {
+    if (sheet != nullptr && sheet->list_building && sheet->list_building->surcharge &&
+        sheet->list_building->surcharge->keyword) {
+        const auto it = keywords_.find(*sheet->list_building->surcharge->keyword);
+        return it == keywords_.end() ? 0 : it->second;
+    }
+    const auto it = files_.find(unit_file);
+    return it == files_.end() ? 0 : it->second;
+}
+
+void CopyCounter::add(const Datasheet* sheet, const std::string& unit_file) {
+    ++files_[unit_file];
+    if (sheet == nullptr) return;
+    for (const std::string& k : sheet->keywords) ++keywords_[k];
+}
+
 std::string_view army_catalogue(const Faction& faction) {
     return faction.loaded.data ? std::string_view(faction.loaded.data->name) : std::string_view();
 }
@@ -763,14 +779,15 @@ namespace {
 
 int units_points(const ArmyList& list, const DatasheetResolver& resolve, std::string_view catalogue) {
     int total = 0;
-    std::map<std::string, int> copies;
+    CopyCounter copies;  // M181d (D-203)
     for (const ArmyUnit& u : list.units) {
-        const int earlier = copies[u.unit_file]++;
         try {
             const Datasheet sheet = resolve(u.unit_file);
-            if (sheet.list_building) total += unit_points(sheet, u, earlier, catalogue);
+            if (sheet.list_building) total += unit_points(sheet, u, copies.earlier(&sheet, u.unit_file), catalogue);
+            copies.add(&sheet, u.unit_file);
         } catch (const DataError&) {
             // army_problems reports a datasheet that can't be loaded.
+            copies.add(nullptr, u.unit_file);
         }
     }
     return total;
@@ -814,13 +831,16 @@ bool in_reserves(const ArmyList& list, std::size_t i) {
 namespace {
 
 // M168b (D-175, Codex review): whether a format-2 list's unit of `unit_file` holds a datasheet ability whose record
-// starts it in Strategic Reserves uncounted (Aerial Seeding: the faction's records, as the inventory reads them: the
-// datasheet's BSData id, the ability's name, its text's hash).
-bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
-    if (!faction.loaded.data || !faction.loaded.records) return false;
+// starts it in Strategic Reserves (the faction's records, as the inventory reads them: the datasheet's BSData id, the
+// ability's name, its text's hash): true uncounted (Aerial Seeding), false counted (M181d, D-203: Drop Pod Assault),
+// nullopt when none does.
+std::optional<bool> record_reserves(const std::string& unit_file, const DatasheetResolver& resolve,
+                                    const Faction& faction) {
+    if (!faction.loaded.data || !faction.loaded.records) return std::nullopt;
     const CatalogueDatasheet* offered = offered_at(*faction.loaded.data, unit_file);  // D-145: a frozen copy too
-    if (offered == nullptr) return false;
+    if (offered == nullptr) return std::nullopt;
     const std::string& id = offered->id;
+    std::optional<bool> out;
     try {
         const Datasheet sheet = resolve(unit_file);
         for (const AbilityText& a : sheet.abilities) {
@@ -829,14 +849,29 @@ bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver
             for (const RecordEffect& e : r->effects) {
                 for (const RecordBlock& b : e.blocks) {
                     const auto* x = std::get_if<RecordStartInReserves>(&b);
-                    if (x != nullptr && x->uncounted) return true;
+                    if (x == nullptr) continue;
+                    if (x->uncounted) return true;
+                    out = false;
                 }
             }
         }
     } catch (const DataError&) {
         // army_problems reports a datasheet that can't be loaded.
     }
-    return false;
+    return out;
+}
+
+bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
+    return record_reserves(unit_file, resolve, faction) == std::optional<bool>(true);
+}
+
+// M181d (D-203): whether a format-2 list's unit i starts the battle in Strategic Reserves counted toward 20.01's limit
+// by a record of its carrier's datasheet (Drop Pod Assault), whatever its own flag: attach_records puts it there when the
+// game is built, so the list's check and the scenario's points limit count it as a unit placed there.
+bool counted_in_reserves_by_record(const ArmyList& list, std::size_t i, const DatasheetResolver& resolve,
+                                   const Faction* faction) {
+    return faction != nullptr && list.roster &&
+           record_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction) == std::optional<bool>(false);
 }
 
 // M110 (D-112) / M139 (D-141): the points of the units in strategic reserves, each with its enhancement's when `faction`
@@ -844,22 +879,24 @@ bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver
 // uncounted (Aerial Seeding), with the units embarked within it, is not counted.
 int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, const Faction* faction) {
     int total = 0;
-    std::map<std::string, int> copies;
+    CopyCounter copies;  // M181d (D-203)
     for (std::size_t i = 0; i < list.units.size(); ++i) {
         const ArmyUnit& u = list.units[i];
-        const int earlier = copies[u.unit_file]++;
-        if (!in_reserves(list, i)) continue;
+        std::optional<Datasheet> sheet;
+        try {
+            sheet = resolve(u.unit_file);
+        } catch (const DataError&) {
+        }
+        const int earlier = copies.earlier(sheet ? &*sheet : nullptr, u.unit_file);
+        copies.add(sheet ? &*sheet : nullptr, u.unit_file);
+        if (!in_reserves(list, i) && !counted_in_reserves_by_record(list, i, resolve, faction)) continue;
         if (faction != nullptr && list.roster &&
             uncounted_in_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction)) {
             continue;
         }
-        try {
-            const Datasheet sheet = resolve(u.unit_file);
-            // M181c (D-200): at the army's price, as army_points counts it
-            if (sheet.list_building) {
-                total += unit_points(sheet, u, earlier, faction != nullptr ? army_catalogue(*faction) : std::string_view());
-            }
-        } catch (const DataError&) {
+        // M181c (D-200): at the army's price, as army_points counts it
+        if (sheet && sheet->list_building) {
+            total += unit_points(*sheet, u, earlier, faction != nullptr ? army_catalogue(*faction) : std::string_view());
         }
         if (faction != nullptr) total += enhancement_points(list, i, *faction);
     }
@@ -1376,19 +1413,20 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         // M173 (D-180, AS1, AS2): the units the army can't include, and the allies' limits (each unit's points as
         // D-076 counts them: its copies earlier in the list and its enhancement).
         std::vector<int> unit_costs;
-        std::map<std::string, int> earlier;
+        CopyCounter earlier;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             int cost = 0;
+            const Datasheet* sheet = resolved[i] ? &sheets[i] : nullptr;
             if (resolved[i] && sheets[i].list_building) {
                 try {
-                    cost = unit_points(sheets[i], list.units[i], earlier[list.units[i].unit_file],
+                    cost = unit_points(sheets[i], list.units[i], earlier.earlier(sheet, list.units[i].unit_file),
                                        army_catalogue(faction)) +
                            enhancement_points(list, i, faction);
                 } catch (const DataError&) {
                     cost = 0;  // unit_problems reports it
                 }
             }
-            ++earlier[list.units[i].unit_file];
+            earlier.add(sheet, list.units[i].unit_file);
             unit_costs.push_back(cost);
         }
         const std::vector<MusterPart> parts = roster_muster_parts(faction, list);
@@ -1631,17 +1669,19 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
         if (stats != nullptr) ++stats->attempts;
         ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
         std::map<std::string, int> copies;
+        CopyCounter counted;  // M181d (D-203): the copies a surcharge counts
         int points = 0;
         const auto try_add = [&](const std::string& file) {
             const Datasheet& ds = sheets.at(file);
             if (copies[file] >= unit_limit(ds, size)) return false;  // M116 (D-118): 25.03
             const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
-            const int cost = unit_points(ds, *unit, copies[file], army_catalogue(faction));
+            const int cost = unit_points(ds, *unit, counted.earlier(&ds, file), army_catalogue(faction));
             if (points + cost > points_limit) return false;
             list.units.push_back(*unit);
             points += cost;
             ++copies[file];
+            counted.add(&ds, file);
             return true;
         };
         if (!try_add(characters[rng.below(characters.size())])) continue;
@@ -1801,13 +1841,18 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                 slot_of[f.front()] = next++;
             }
         }
+        for (std::size_t i = 0; i < list.units.size() && !any_reserves; ++i) {
+            any_reserves = counted_in_reserves_by_record(list, i, resolve, faction);  // M181d (D-203)
+        }
         any_reserves_in_battle = any_reserves_in_battle || any_reserves;
         Json units = Json::array();
-        std::map<std::string, int> copies;
+        CopyCounter copies;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
+            const int earlier = copies.earlier(&sheets[i], u.unit_file);
+            copies.add(&sheets[i], u.unit_file);
             Json unit{{"unit_file", u.unit_file},
-                      {"points", unit_points(sheets[i], u, copies[u.unit_file]++, army_catalogue(*faction))},
+                      {"points", unit_points(sheets[i], u, earlier, army_catalogue(*faction))},
                       {"models", u.models}};
             add_roster_fields(unit, list, i, *faction, sheets[i],
                               u.attached_to && *u.attached_to < sheets.size() ? &sheets[*u.attached_to] : nullptr,
@@ -1898,12 +1943,14 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
             throw DataError("custom battle: side " + sname + ": " + *p);
         }
         Json units = Json::array();
-        std::map<std::string, int> copies;
+        CopyCounter copies;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
             const Datasheet sheet = resolve(u.unit_file);
+            const int earlier = copies.earlier(&sheet, u.unit_file);
+            copies.add(&sheet, u.unit_file);
             Json unit{{"unit_file", u.unit_file},
-                      {"points", unit_points(sheet, u, copies[u.unit_file]++, army_catalogue(*faction))},
+                      {"points", unit_points(sheet, u, earlier, army_catalogue(*faction))},
                       {"models", u.models}};
             const Datasheet bodyguard =
                 u.attached_to && *u.attached_to < list.units.size() ? resolve(list.units[*u.attached_to].unit_file) : Datasheet{};
@@ -1917,6 +1964,8 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
                 unit["reserves"] = true;  // D-112 (20.01)
                 any_reserves = true;
             }
+            // M181d (D-203): a unit a record starts in Strategic Reserves, counted toward 20.01's limit (Drop Pod Assault)
+            any_reserves = any_reserves || counted_in_reserves_by_record(list, i, resolve, faction);
             units.push_back(std::move(unit));
         }
         const std::string name = list.name.empty() ? faction->name : list.name;

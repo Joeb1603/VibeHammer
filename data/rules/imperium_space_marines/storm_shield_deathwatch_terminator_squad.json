@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "390e-706b-a059-378b",
+    "entry": "Storm Shield",
+    "name": "Storm Shield",
+    "hash": "fnv1a64:c976eb28f3780e2e"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "W",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

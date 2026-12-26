@@ -256,5 +256,120 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 180
+      },
+      {
+        "min_models": 6,
+        "points": 365
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 40
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wolf Guard Terminator Pack Leader",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Storm Bolter & Master-crafted Power Weapon",
+            "options": [
+              {
+                "name": "Twin Lightning Claws",
+                "weapons": [
+                  "Twin Lightning Claws"
+                ]
+              },
+              {
+                "name": "Relic Great Axe",
+                "weapons": [
+                  "Relic Great Axe"
+                ]
+              },
+              {
+                "name": "Storm Bolter & Master-crafted Power Weapon",
+                "weapons": [
+                  "Storm bolter",
+                  "Master-crafted power weapon"
+                ]
+              },
+              {
+                "name": "Storm Shield & Master-crafted Power Weapon",
+                "weapons": [
+                  "Master-crafted power weapon"
+                ],
+                "wargear": [
+                  "Storm shield"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Wolf Guard Terminator w/ storm bolter",
+        "fixed": [
+          "Storm bolter",
+          "Master-crafted power weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wolf Guard Terminator w/ Assault Cannon",
+        "fixed": [
+          "Power fist",
+          "Assault Cannon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wolf Guard Terminator w/ storm shield",
+        "fixed": [
+          "Master-crafted power weapon"
+        ],
+        "slots": [
+          {
+            "name": "Storm shield",
+            "default": "Storm shield",
+            "options": [
+              {
+                "name": "Storm shield",
+                "weapons": [],
+                "wargear": [
+                  "Storm shield"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Wolf Guard Terminator w/ Assault Cannon",
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      }
+    ]
   }
 }

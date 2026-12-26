@@ -162,5 +162,67 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 75
+      },
+      {
+        "min_models": 11,
+        "points": 145
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Twistbray",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Tzaangor blades",
+            "options": [
+              {
+                "name": "Pistol and chainsword",
+                "weapons": [
+                  "Chainsword",
+                  "Autopistol"
+                ]
+              },
+              {
+                "name": "Tzaangor blades",
+                "weapons": [
+                  "Tzaangor blades"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Tzaangor w/ Tzaangor blades",
+        "fixed": [
+          "Tzaangor blades"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tzaangor w/ pistol and chainsword",
+        "fixed": [
+          "Chainsword",
+          "Autopistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

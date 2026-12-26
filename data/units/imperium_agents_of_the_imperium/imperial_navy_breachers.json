@@ -411,5 +411,126 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Navis Sergeant-at-Arms",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Navis shotgun",
+            "options": [
+              {
+                "name": "Navis shotgun",
+                "weapons": [
+                  "Navis shotgun"
+                ]
+              },
+              {
+                "name": "Autopistol and chainsword",
+                "weapons": [
+                  "Chainsword",
+                  "Autopistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol and power weapon",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Navis Armsman w/ heavy shotgun",
+        "fixed": [
+          "Navis heavy shotgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Navis Armsman w/ special weapon",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Navis las-volley",
+            "options": [
+              {
+                "name": "Navis las-volley",
+                "weapons": [
+                  "Navis las-volley"
+                ]
+              },
+              {
+                "name": "Plasma gun",
+                "weapons": [
+                  "Plasma gun"
+                ]
+              },
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Navis Armsman w/ power weapon",
+        "fixed": [
+          "Autopistol",
+          "Power weapon",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Navis Armsman",
+        "fixed": [
+          "Navis shotgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Navis Armsman w/ chainfist",
+        "fixed": [
+          "Autopistol",
+          "Chainfist",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

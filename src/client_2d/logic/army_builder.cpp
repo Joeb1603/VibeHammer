@@ -1048,10 +1048,18 @@ int ArmyBuilder::unit_points(Side side, std::size_t unit) const {
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
     if (!sheet || !sheet->list_building) return 0;
     const auto& units = list(side).units;
-    int earlier = 0;
-    for (std::size_t i = 0; i < unit; ++i) earlier += units[i].unit_file == units[unit].unit_file ? 1 : 0;
-    return core::unit_points(*sheet, units[unit], earlier, core::army_catalogue(faction(side))) +
+    return core::unit_points(*sheet, units[unit], earlier_copies(side, unit, *sheet),
+                             core::army_catalogue(faction(side))) +
            core::enhancement_points(list(side), unit, faction(side));
+}
+
+int ArmyBuilder::earlier_copies(Side side, std::size_t unit, const core::Datasheet& sheet) const {
+    // M181d (D-203): the copies its surcharge counts (by its file, or by a surcharge's keyword), each earlier unit's
+    // datasheet read once per builder (sheet_ptr)
+    const auto& units = list(side).units;
+    core::CopyCounter copies;
+    for (std::size_t i = 0; i < unit && i < units.size(); ++i) copies.add(sheet_ptr(units[i].unit_file), units[i].unit_file);
+    return copies.earlier(&sheet, units[unit].unit_file);
 }
 
 std::string ArmyBuilder::allied_points_note(Side side, const core::Datasheet& sheet, const core::ArmyUnit& unit,
@@ -1076,10 +1084,7 @@ std::string ArmyBuilder::allied_points_note(Side side, const core::Datasheet& sh
 std::string ArmyBuilder::points_note(Side side, std::size_t unit) const {
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
     if (!sheet || !sheet->list_building) return {};
-    const auto& units = list(side).units;
-    int earlier = 0;
-    for (std::size_t i = 0; i < unit; ++i) earlier += units[i].unit_file == units[unit].unit_file ? 1 : 0;
-    return allied_points_note(side, *sheet, units[unit], earlier);
+    return allied_points_note(side, *sheet, list(side).units[unit], earlier_copies(side, unit, *sheet));
 }
 
 int ArmyBuilder::models(Side side, std::size_t unit) const {
@@ -1868,20 +1873,20 @@ std::optional<std::string> ArmyBuilder::trial_refusal(Side side, const core::Arm
         std::vector<core::ArmyProblem> out = core::muster_problems(l, *c, sheets, core::roster_muster(faction(side), l));
         // M173 (D-180, AS2): the allies' Warlord, enhancements and points (each unit's as army_problems counts them).
         std::vector<int> costs;
-        std::map<std::string, int> earlier;
+        core::CopyCounter earlier;  // M181d (D-203)
         for (std::size_t i = 0; i < l.units.size(); ++i) {
             const core::Datasheet* s = sheet_ptr(l.units[i].unit_file);
             int cost = 0;
             if (s != nullptr && s->list_building) {
                 try {
-                    cost = core::unit_points(*s, l.units[i], earlier[l.units[i].unit_file],
+                    cost = core::unit_points(*s, l.units[i], earlier.earlier(s, l.units[i].unit_file),
                                              core::army_catalogue(faction(side))) +
                            core::enhancement_points(l, i, faction(side));
                 } catch (const core::DataError&) {
                     cost = 0;
                 }
             }
-            ++earlier[l.units[i].unit_file];
+            earlier.add(s, l.units[i].unit_file);
             costs.push_back(cost);
         }
         for (core::ArmyProblem& p : core::inclusion_problems(l, *c, core::roster_muster_parts(faction(side), l), sheets, costs)) {
