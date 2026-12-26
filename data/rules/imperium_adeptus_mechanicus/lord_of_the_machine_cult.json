@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "6424-ed86-9e15-3e14",
+    "name": "Lord of the Machine Cult",
+    "hash": "fnv1a64:95f696a1e891d4e8"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "while": {
+        "not_keywords": [
+          "ELECTRO-PRIESTS"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ELECTRO-PRIESTS"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

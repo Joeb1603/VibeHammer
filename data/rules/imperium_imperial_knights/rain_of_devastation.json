@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "5e85-e9c4-c88f-0403",
+    "hash": "fnv1a64:d06b02a054524e40"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "IMPERIAL KNIGHTS",
+          "DOMINUS"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "terrain_area": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
