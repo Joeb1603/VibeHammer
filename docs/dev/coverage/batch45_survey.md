@@ -8,15 +8,15 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 |---|---:|---:|---:|
 | M200 | 3 | 3 | 3 |
 | M201 | 10 | 28 | 10 |
-| M205 | 70 | 70 | 70 |
+| M205 | 60 | 60 | 60 |
 | M206 | 51 | 52 | 51 |
 | M207 | 48 | 54 | 2 |
-| M208 | 22 | 22 | 0 |
+| M208 | 32 | 32 | 0 |
 | M209 | 49 | 77 | 33 |
 | M210 | 7 | 7 | 0 |
-| all | 260 | 313 | 169 |
+| all | 260 | 313 | 159 |
 
-"Need no new case": no case of M202, M203, M204 or M210 (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M202 48, M203 25, M204 14; the long tail (M210) 7.
+"Need no new case": no case of M202, M203, M204 or M210 (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M202 48, M203 30, M204 19; the long tail (M210) 7.
 
 ## The cases
 
@@ -32,10 +32,14 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | ST3 | M203 | stratagem | a TARGET of two units, one of each of two filters, within N" of and visible to each other; a unit that can be targeted with Stratagems while Battle-shocked; "it can only target that enemy unit" when its models fight; a rule's shooting at a unit the rule selected (not the trigger's), and with one model's named weapons only | 7 |
 | MD1 | M203 | modifier | a modifier that replaces Battle-shock's OC 0 ("subtract 1 from the OC ... instead of changing it to 0"): the modifier pipeline's `instead_of` (D-147) in a record | 1 |
 | GR1 | M203 | grant | a rule (a record) granted by another rule to units of a filter: a detachment rule giving units the Signal Flares ability, an enhancement giving its bearer Voice of Command and the OFFICER keyword | 2 |
+| CN5 | M203 | condition | whom a rule reaches: a redeploy of up to N other units (the rule's own unit excluded) while the bearer itself is on the battlefield (not embarked: Guerrilla Honours); an enhancement's trigger on an enemy unit of keywords ending a Normal, Advance, Charge or Fall Back move in any phase within N" of the bearer's unit (measured from the whole unit: Tripwires) | 2 |
+| AT4 | M203 | attack | a modifier to every attack of an enemy model whose closest eligible target is the rule's unit, whatever the attack targets (COURAGEOUS DIVERSION, the text's literal reading); close quarters for every ranged weapon of a unit (Ceaseless Cannonade: enemy units within Engagement Range as targets provided no other friendly unit is engaged with them, [BLAST] included, and no Hit roll penalty for being engaged except for [INDIRECT FIRE] attacks; M168b's `close_quarters` names its weapons) | 2 |
+| MU1 | M203 | muster | a muster selection of one or more units with no cap (the Steel Hammer's Keywords: ASTRA MILITARUM TITANIC units gaining CHARACTER; D-174's muster "select" needs an "up_to") | 1 |
 | SD1 | M204 | death | shoot on death: a destroyed model not removed until it has shot after the attacking unit's attacks (on a roll; then removed, its Deadly Demise then), the shooting twin of app 05.04.05; and a model set back up with D3 wounds | 3 |
 | DD1 | M204 | death | 24.08 Deadly Demise changed: it triggers on 3+ or 4+ instead of 6 (its own, or a model a named weapon destroyed), or a rule's own roll replaces it | 3 |
 | FD1 | M204 | transport | transport counts: a model taking 2 spaces counted as 2 models for 24.14 Firing Deck; +1 OC for every 3 models embarked; a non-INFANTRY model embarking as INFANTRY and taking N spaces | 4 |
 | AR1 | M204 | roll | rolls for units: a roll for each unit of a filter with at most N successes by battle size (Incursion 2, Strike Force 3, Onslaught 4); a pool of one D6 per model of the unit suffering it; rolls for the target and every unit within 3" of it, their mortal wounds once the model has finished its attacks | 3 |
+| EM1 | M204 | transport | transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3" of a TRANSPORT of a filter (18.02's distance; D-189's step takes "wholly within N"" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT) | 5 |
 | RS1 | M204 | reserves | a set-up from Reserves wholly within N" of a battlefield edge (instead of 20.03's 6") and more than N" from every enemy unit | 1 |
 | LA1 | M210 | long tail | Loyal Protector: a model joining a COMMAND SQUAD unit at the start of the Declare Battle Formations step (its Starting Strength increased, 3 transport spaces, never the Warlord, no Enhancements; destroyed if it cannot join) | 2 |
 | LA2 | M210 | long tail | Unit Composition: up to two Leader units attached to one bodyguard unit (at most one COMMAND SQUAD), made separate units with their original Starting Strengths when the bodyguard unit is destroyed (19.01, 19.02) | 1 |
@@ -139,13 +143,13 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | 83 | detachment rule | Recon Element | Masters of Camouflage | 1 | not at all | none | M205 |  |
 | 84 | detachment rule | Siege Regiment | Artillery Support | 1 | in part | AR1 | M208 |  |
 | 85 | detachment rule | Siege Regiment | Stealth | 1 | in part | X3 | M205 | restates 24.33 (inert core_definition) |
-| 86 | detachment rule | Steel Hammer | Ceaseless Cannonade | 1 | in part | none | M205 | close_quarters (D-175) for every ranged weapon |
-| 87 | detachment rule | Steel Hammer | Keywords | 1 | in part | none | M205 | a muster selection gaining CHARACTER (D-174's muster "select") |
+| 86 | detachment rule | Steel Hammer | Ceaseless Cannonade | 1 | in part | AT4 | M208 | close quarters for every ranged weapon, [INDIRECT FIRE] attacks keeping the penalty (M205's draft, D-235) |
+| 87 | detachment rule | Steel Hammer | Keywords | 1 | in part | MU1 | M208 | a muster selection gaining CHARACTER, with no cap (M205's draft, D-235) |
 | 88 | enhancement | Abhuman Auxiliaries | Exemplar of Duty | 1 | in part | none | M205 |  |
 | 89 | enhancement | Abhuman Auxiliaries | Sharp Eyes, Light Fingers | 1 | in part | none | M205 | Dead-shot's form (D-198) |
 | 90 | enhancement | Armoured Infantry | Exemplary Officer | 1 | in part | OR3 | M207 |  |
 | 91 | enhancement | Armoured Infantry | Grand Strategist | 1 | in part | none | M205 | a redeploy of up to two units into Strategic Reserves (D-152, D-187) |
-| 92 | enhancement | Armoured Infantry | Master Manoeuvrist | 1 | in part | none | M205 |  |
+| 92 | enhancement | Armoured Infantry | Master Manoeuvrist | 1 | in part | EM1 | M208 | an embark within 3" of an ASTRA MILITARUM TRANSPORT (M205's draft, D-235) |
 | 93 | enhancement | Armoured Infantry | Omnissian Unguents (Aura) | 1 | in part | none | M205 |  |
 | 94 | enhancement | Bridgehead Strike | Bombast-class Vox-array | 1 | not at all | OR3 | M207 | if the unit has the Master Vox wargear ability (X10) |
 | 95 | enhancement | Bridgehead Strike | Priority-drop Beacon | 1 | not at all | none | M205 |  |
@@ -163,14 +167,14 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | 107 | enhancement | Hammer of the Emperor | Indomitable Steed | 1 | in part | none | M205 |  |
 | 108 | enhancement | Hammer of the Emperor | Regimental Banner | 1 | not at all | none | M205 |  |
 | 109 | enhancement | Hammer of the Emperor | Veteran Crew | 1 | whole | none | M205 |  |
-| 110 | enhancement | Mechanised Assault | Bold Leadership | 1 | in part | none | M205 | 14.03's secure step, measured from its TRANSPORT (D-189) |
+| 110 | enhancement | Mechanised Assault | Bold Leadership | 1 | in part | EM1 | M208 | 14.03's secure step from the TRANSPORT the bearer is embarked within (M205's draft, D-235) |
 | 111 | enhancement | Mechanised Assault | Sacred Unguents | 1 | in part | none | M205 |  |
 | 112 | enhancement | Mechanised Assault | Smoke Grenades | 1 | in part | CN4 | M208 | wholly within 3" of friendly TRANSPORT models |
-| 113 | enhancement | Mechanised Assault | Vanguard Honours | 1 | in part | none | M205 |  |
-| 114 | enhancement | Recon Element | Guerrilla Honours | 1 | whole | none | M205 |  |
+| 113 | enhancement | Mechanised Assault | Vanguard Honours | 1 | in part | EM1 | M208 | the passenger's disembark after its TRANSPORT Advanced (M205's draft, D-235) |
+| 114 | enhancement | Recon Element | Guerrilla Honours | 1 | whole | CN5 | M208 | a redeploy of three other units, the bearer on the battlefield (M205's draft, D-235) |
 | 115 | enhancement | Recon Element | Scare Gas Grenades | 1 | in part | none | M205 |  |
 | 116 | enhancement | Recon Element | Survival Gear | 1 | in part | none | M205 |  |
-| 117 | enhancement | Recon Element | Tripwires | 1 | in part | none | M205 |  |
+| 117 | enhancement | Recon Element | Tripwires | 1 | in part | CN5 | M208 | a trigger on enemy moves of any phase near the bearer's unit (M205's draft, D-235) |
 | 118 | enhancement | Siege Regiment | Eager Advance | 1 | in part | none | M205 |  |
 | 119 | enhancement | Siege Regiment | Flash Grenades | 1 | whole | none | M205 |  |
 | 120 | enhancement | Siege Regiment | Legacy Sidearm | 1 | in part | none | M205 |  |
@@ -213,12 +217,12 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | 157 | stratagem | Hammer of the Emperor | FURIOUS CANNONADE | 1 | in part | none | M205 |  |
 | 158 | stratagem | Hammer of the Emperor | TACTICAL WITHDRAWAL | 1 | whole | none | M205 |  |
 | 159 | stratagem | Mechanised Assault | CLEAR AND SECURE | 1 | in part | none | M205 |  |
-| 160 | stratagem | Mechanised Assault | HASTY EXTRACTION | 1 | in part | none | M205 | M181b's Combat Embarkation form (the charger re-selects) merged |
-| 161 | stratagem | Mechanised Assault | MOVE OUT | 1 | in part | none | M205 |  |
+| 160 | stratagem | Mechanised Assault | HASTY EXTRACTION | 1 | in part | EM1 | M208 | a charge target's embark within 3" of a TRANSPORT, the charger re-selecting (M205's draft, D-235) |
+| 161 | stratagem | Mechanised Assault | MOVE OUT | 1 | in part | EM1 | M208 | an embark within 3" of a TRANSPORT (M205's draft, D-235) |
 | 162 | stratagem | Mechanised Assault | RAPID DISPERSAL | 1 | in part | none | M205 |  |
 | 163 | stratagem | Mechanised Assault | SWIFT INTERCEPTION | 1 | in part | none | M205 |  |
 | 164 | stratagem | Mechanised Assault | VOX-RELAY | 1 | in part | OR3 | M207 |  |
-| 165 | stratagem | Recon Element | COURAGEOUS DIVERSION | 1 | in part | none | M205 |  |
+| 165 | stratagem | Recon Element | COURAGEOUS DIVERSION | 1 | in part | AT4 | M208 | -1 to hit for an enemy model whose closest eligible target is the unit (M205's draft, D-235) |
 | 166 | stratagem | Recon Element | CRACK SHOTS | 1 | whole | none | M205 |  |
 | 167 | stratagem | Recon Element | DRAW THEM OUT | 1 | whole | none | M205 |  |
 | 168 | stratagem | Recon Element | SCOUTING OUTRIDERS | 1 | in part | CN4 | M208 | wholly within 10" of a battlefield edge |

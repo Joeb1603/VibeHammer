@@ -1579,21 +1579,22 @@ the coverage report rather than merging it.
      the coverage report regenerated; the full `ctest`.
    - Results: 260 texts (313 keys): 182 not applied in the inventory, 40 of the 31 datasheets that don't load (X7), 16
      BSData profiles the fetch tool skips (13 Orders lines and Hero of Hades Hive's three, X9) and 22 abilities on
-     non-weapon wargear (X10); 169 need no case of an engine milestone or the long tail; texts needing each engine
-     milestone's cases M202 48, M203 25, M204 14; records by milestone M200 3, M201 10, M205 70, M206 51, M207 48,
-     M208 22, M209 49, M210 7.
+     non-weapon wargear (X10); 159 need no case of an engine milestone or the long tail; texts needing each engine
+     milestone's cases M202 48, M203 30, M204 19; records by milestone M200 3, M201 10, M205 60, M206 51, M207 48,
+     M208 32, M209 49, M210 7 (ten detachment texts moved from M205 to M208 with four new cases, CN5, AT4, MU1 and
+     EM1, when M205's drafts found that no form expresses them whole: D-230 section 6).
 2. **M201: the datasheets** (high, D-231). Footprints for the 25 hulls with a source (Leman Russ, Baneblade, Chimera
    chassis, Taurox; the rest stay data absences), list building for the 16 that load without it, the fetch tool reading
    the BSData profile types it skips for every faction (PF1: "Orders", "Hero of Hades Hive", Necrons' "C'tan Powers"
    and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
    Crucible's newly keyed rows.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
-4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, AT3, ST3, MD1, GR1.
-5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, AR1, RS1.
-6. **M205: the detachments' records** (high, D-235). The 70 detachment texts with no new case (eleven detachments).
+4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
+5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
+6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201).
-9. **M208: the records of M203's and M204's cases** (high). 22 rows.
+9. **M208: the records of M203's and M204's cases** (high). 32 rows.
 10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows.
 11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.

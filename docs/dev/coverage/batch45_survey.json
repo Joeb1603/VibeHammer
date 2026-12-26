@@ -53,6 +53,21 @@
    "kind": "grant",
    "what": "a rule (a record) granted by another rule to units of a filter: a detachment rule giving units the Signal Flares ability, an enhancement giving its bearer Voice of Command and the OFFICER keyword"
   },
+  "CN5": {
+   "milestone": "M203",
+   "kind": "condition",
+   "what": "whom a rule reaches: a redeploy of up to N other units (the rule's own unit excluded) while the bearer itself is on the battlefield (not embarked: Guerrilla Honours); an enhancement's trigger on an enemy unit of keywords ending a Normal, Advance, Charge or Fall Back move in any phase within N\" of the bearer's unit (measured from the whole unit: Tripwires)"
+  },
+  "AT4": {
+   "milestone": "M203",
+   "kind": "attack",
+   "what": "a modifier to every attack of an enemy model whose closest eligible target is the rule's unit, whatever the attack targets (COURAGEOUS DIVERSION, the text's literal reading); close quarters for every ranged weapon of a unit (Ceaseless Cannonade: enemy units within Engagement Range as targets provided no other friendly unit is engaged with them, [BLAST] included, and no Hit roll penalty for being engaged except for [INDIRECT FIRE] attacks; M168b's `close_quarters` names its weapons)"
+  },
+  "MU1": {
+   "milestone": "M203",
+   "kind": "muster",
+   "what": "a muster selection of one or more units with no cap (the Steel Hammer's Keywords: ASTRA MILITARUM TITANIC units gaining CHARACTER; D-174's muster \"select\" needs an \"up_to\")"
+  },
   "SD1": {
    "milestone": "M204",
    "kind": "death",
@@ -72,6 +87,11 @@
    "milestone": "M204",
    "kind": "roll",
    "what": "rolls for units: a roll for each unit of a filter with at most N successes by battle size (Incursion 2, Strike Force 3, Onslaught 4); a pool of one D6 per model of the unit suffering it; rolls for the target and every unit within 3\" of it, their mortal wounds once the model has finished its attacks"
+  },
+  "EM1": {
+   "milestone": "M204",
+   "kind": "transport",
+   "what": "transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3\" of a TRANSPORT of a filter (18.02's distance; D-189's step takes \"wholly within N\"\" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT)"
   },
   "RS1": {
    "milestone": "M204",
@@ -1452,9 +1472,13 @@
    "hash": "fnv1a64:26c9a3353d2563d8",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "AT4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
   },
   {
    "n": 87,
@@ -1466,9 +1490,13 @@
    "hash": "fnv1a64:fc39aabd32c3d8c4",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "MU1"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
   },
   {
    "n": 88,
@@ -1540,9 +1568,13 @@
    "hash": "fnv1a64:b99a00b02e5c431e",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
   },
   {
    "n": 93,
@@ -1828,9 +1860,13 @@
    "hash": "fnv1a64:fc8fdfd3f513c4d0",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
   },
   {
    "n": 111,
@@ -1874,9 +1910,13 @@
    "hash": "fnv1a64:2df64324c49ee72c",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
   },
   {
    "n": 114,
@@ -1888,9 +1928,13 @@
    "hash": "fnv1a64:79b7ce23af9973ff",
    "keys": 1,
    "reader": "whole",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "CN5"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
   },
   {
    "n": 115,
@@ -1930,9 +1974,13 @@
    "hash": "fnv1a64:8a0eaa51f1f237eb",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "CN5"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
   },
   {
    "n": 118,
@@ -2584,9 +2632,13 @@
    "hash": "fnv1a64:4fb10f7d0943b686",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
   },
   {
    "n": 161,
@@ -2598,9 +2650,13 @@
    "hash": "fnv1a64:cd005786dc10666b",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
   },
   {
    "n": 162,
@@ -2658,9 +2714,13 @@
    "hash": "fnv1a64:590f4de78da34841",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M205"
+   "cases": [
+    "AT4"
+   ],
+   "engine": [
+    "M203"
+   ],
+   "record": "M208"
   },
   {
    "n": 166,

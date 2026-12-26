@@ -171,7 +171,7 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
     }
     EXPECT_EQ(survey().at("rows").size(), 260u);
     EXPECT_EQ(keys, 313);
-    EXPECT_EQ(no_case, 118);
+    EXPECT_EQ(no_case, 108);
     EXPECT_EQ(by_source, (std::map<std::string, int>{
                              {"hades_profile", 3}, {"inventory", 182}, {"orders_profile", 13}, {"unloaded", 40}, {"wargear", 22}}));
     EXPECT_EQ(by_kind, (std::map<std::string, int>{{"army_rule", 6},
@@ -182,13 +182,13 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
                                                    {"wargear_ability", 1}}));
     EXPECT_EQ(by_record, (std::map<std::string, int>{{"M200", 3},
                                                      {"M201", 10},
-                                                     {"M205", 70},
+                                                     {"M205", 60},
                                                      {"M206", 51},
                                                      {"M207", 48},
-                                                     {"M208", 22},
+                                                     {"M208", 32},
                                                      {"M209", 49},
                                                      {"M210", 7}}));
-    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M202", 48}, {"M203", 25}, {"M204", 14}}));
+    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M202", 48}, {"M203", 30}, {"M204", 19}}));
 }
 
 TEST(D230_Survey, TheRowsOfTheDatasheetsThatDontLoadAreTheirFilesTexts) {
