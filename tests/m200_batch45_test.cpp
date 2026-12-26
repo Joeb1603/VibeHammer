@@ -39,7 +39,8 @@ constexpr std::string_view kCatalogue = "data/catalogues/imperium_astra_militaru
 constexpr std::string_view kCrucibleReason = "D-178: out: Crucible content (D-163 section 4)";
 
 bool has_case(const Json& row, std::string_view c) {
-    return std::any_of(row.at("cases").begin(), row.at("cases").end(), [&](const Json& x) { return x == c; });
+    return std::any_of(row.at("cases").begin(), row.at("cases").end(),
+                       [&](const Json& x) { return x.get<std::string>() == c; });
 }
 
 // The Crucible's records M200 writes: (file, name).
@@ -86,12 +87,12 @@ TEST(D230_Survey, EveryRuleNotAppliedInTheCatalogueHasARow) {
     int seen = 0;
     std::map<std::string, int> out_keys;  // by hash: the Crucible's keys, out by M200's records
     for (const Json& entry : report().at("catalogues")) {
-        if (entry.at("catalogue") != kCatalogue) continue;
+        if (entry.at("catalogue").get<std::string>() != kCatalogue) continue;
         ++seen;
         for (const Json& r : entry.at("rules")) {
             const std::string status = r.at("status").get<std::string>();
             // M200 (D-230): the Crucible's three texts were not applied at M200; its records make them not in play.
-            const bool out = status == "not_in_play" && r.at("reason") == kCrucibleReason &&
+            const bool out = status == "not_in_play" && r.at("reason").get<std::string>() == kCrucibleReason &&
                              rows.count(r.at("hash").get<std::string>()) != 0;
             if (status != "not_applied" && !out) continue;
             const auto it = rows.find(r.at("hash").get<std::string>());
@@ -103,7 +104,7 @@ TEST(D230_Survey, EveryRuleNotAppliedInTheCatalogueHasARow) {
     for (const auto& [hash, row] : rows) {
         SCOPED_TRACE(row->at("name").get<std::string>());
         const int keys = out_keys.count(hash) != 0 ? out_keys.at(hash) : 0;
-        EXPECT_EQ(keys, row->at("record") == "M200" ? row->at("keys").get<int>() : 0);
+        EXPECT_EQ(keys, row->at("record").get<std::string>() == "M200" ? row->at("keys").get<int>() : 0);
     }
     EXPECT_EQ(out_keys.size(), 3u);
 }
@@ -148,24 +149,25 @@ TEST(D230_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {
             EXPECT_FALSE(r.at("detachment").is_null());
         }
         if (record == "M206") {
-            EXPECT_TRUE(r.at("detachment").is_null() || r.at("kind") == "enhancement");
+            EXPECT_TRUE(r.at("detachment").is_null() || r.at("kind").get<std::string>() == "enhancement");
         }
         // A row without an inventory key (X7, X9, X10) was read from its file or BSData; the reader was not run on it.
-        if (r.at("source") != "inventory") {
+        if (r.at("source").get<std::string>() != "inventory") {
             EXPECT_EQ(r.at("reader"), "not_measured");
         }
         // X7 marks every text of a datasheet that doesn't load: its own abilities (source "unloaded") and an Orders
         // line BSData gives it (an X9 row: the Leman Russ and Rogal Dorn Commanders').
-        if (r.at("source") == "unloaded") {
+        if (r.at("source").get<std::string>() == "unloaded") {
             EXPECT_TRUE(has_case(r, "X7"));
         }
         if (has_case(r, "X7")) {
-            EXPECT_TRUE(r.at("source") == "unloaded" || has_case(r, "X9"));
+            EXPECT_TRUE(r.at("source").get<std::string>() == "unloaded" || has_case(r, "X9"));
         }
-        if (r.at("source") == "orders_profile" || r.at("source") == "hades_profile") {
+        const std::string source = r.at("source").get<std::string>();
+        if (source == "orders_profile" || source == "hades_profile") {
             EXPECT_TRUE(has_case(r, "X9"));
         }
-        EXPECT_EQ(r.at("source") == "wargear", has_case(r, "X10"));
+        EXPECT_EQ(r.at("source").get<std::string>() == "wargear", has_case(r, "X10"));
     }
     // Every case of the vocabulary is some row's.
     for (auto it = cases.begin(); it != cases.end(); ++it) {
@@ -185,7 +187,7 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
     for (const Json& r : survey().at("rows")) {
         ++by_record[r.at("record").get<std::string>()];
         ++by_source[r.at("source").get<std::string>()];
-        if (r.at("source") == "inventory") ++by_kind[r.at("kind").get<std::string>()];
+        if (r.at("source").get<std::string>() == "inventory") ++by_kind[r.at("kind").get<std::string>()];
         keys += r.at("keys").get<int>();
         no_case += r.at("cases").empty() ? 1 : 0;
         for (const Json& m : r.at("engine")) ++by_engine[m.get<std::string>()];
@@ -193,8 +195,11 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
     EXPECT_EQ(survey().at("rows").size(), 260u);
     EXPECT_EQ(keys, 313);
     EXPECT_EQ(no_case, 108);
-    EXPECT_EQ(by_source, (std::map<std::string, int>{
-                             {"hades_profile", 3}, {"inventory", 182}, {"orders_profile", 13}, {"unloaded", 40}, {"wargear", 22}}));
+    EXPECT_EQ(by_source, (std::map<std::string, int>{{"hades_profile", 3},
+                                                     {"inventory", 182},
+                                                     {"orders_profile", 13},
+                                                     {"unloaded", 40},
+                                                     {"wargear", 22}}));
     EXPECT_EQ(by_kind, (std::map<std::string, int>{{"army_rule", 6},
                                                    {"datasheet_ability", 66},
                                                    {"detachment_rule", 14},
@@ -225,7 +230,8 @@ TEST(D230_Survey, TheRowsOfTheDatasheetsThatDontLoadAreTheirFilesTexts) {
     }
     int rows = 0;
     for (const Json& r : survey().at("rows")) {
-        if (r.at("source") != "unloaded") continue;  // an X7 Orders line is BSData's text (X9), not the file's
+        // An X7 Orders line is BSData's text (X9), not the file's.
+        if (r.at("source").get<std::string>() != "unloaded") continue;
         ++rows;
         EXPECT_EQ(texts.count(r.at("hash").get<std::string>()), 1u) << r.at("name");
     }
@@ -251,7 +257,7 @@ TEST(D230_Crucible, TheCatalogueListsTheCruciblesTextsAsOutWithTheReason) {
     for (const auto& [file, name] : crucible_records()) names.insert(name);
     int out = 0;
     for (const Json& entry : report().at("catalogues")) {
-        if (entry.at("catalogue") != kCatalogue) continue;
+        if (entry.at("catalogue").get<std::string>() != kCatalogue) continue;
         for (const Json& r : entry.at("rules")) {
             bool crucible = false;
             for (const Json& u : r.value("units", Json::array())) {
