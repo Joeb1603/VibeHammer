@@ -1036,6 +1036,9 @@ TEST(AR_DreadReputation, EnemyUnitsWithin6Or12AfterDeepStrikeTakeBattleShockTest
     ASSERT_EQ(e.steps.size(), 2u);
     EXPECT_TRUE(std::get<RecordTest>(e.steps.at(0)).battle_shock);
     EXPECT_TRUE(e.step_unless.at(0));
+    // D-270: "within 6\" of the bearer's unit": measured from every model of it.
+    EXPECT_EQ(std::get<RecordTest>(e.steps.at(0)).from, RecordFrom::Unit);
+    EXPECT_EQ(std::get<RecordTest>(e.steps.at(1)).from, RecordFrom::Unit);
 }
 
 TEST(AR_EagerForBloodshed, TheBearerHasInfiltrators) {

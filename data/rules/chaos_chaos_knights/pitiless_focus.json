@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011013003",
+    "hash": "fnv1a64:5c21311e0c7d31f8"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_move",
+    "phase": "movement",
+    "player": "self",
+    "moves": [
+      "fall_back"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "KNIGHT TYRANT"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "KNIGHT TYRANT"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

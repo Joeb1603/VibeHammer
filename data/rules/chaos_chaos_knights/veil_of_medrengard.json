@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "d1ba-fbad-1b6b-3567",
+    "hash": "fnv1a64:7d4d1ba1cc3608ec"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 5,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

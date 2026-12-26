@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011013002",
+    "hash": "fnv1a64:a34f16f761d44df5"
+  },
+  "cp": 1,
+  "when": {
+    "on": "suffers_mortal_wounds",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "KNIGHT TYRANT"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "KNIGHT TYRANT"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

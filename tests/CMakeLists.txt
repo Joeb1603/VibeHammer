@@ -59,6 +59,7 @@ add_executable(wh40k_tests
     d183_review_fixes_test.cpp
     m103_unit_abilities_test.cpp
     m104_feel_no_pain_deadly_demise_test.cpp
+    d272_bug_hunt_engine_test.cpp
     m105_stealth_lone_operative_fights_first_test.cpp
     m106_scouts_infiltrators_test.cpp
     m107_attached_units_test.cpp
@@ -144,6 +145,7 @@ add_executable(wh40k_tests
     m200_batch45_test.cpp
     m201_profile_types_test.cpp
     m220_batch46_test.cpp
+    m225_records_test.cpp
     m181d_records_test.cpp
     m181d_wargear_records_test.cpp)
 
