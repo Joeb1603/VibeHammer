@@ -137,6 +137,7 @@ add_executable(wh40k_tests
     m180_records_test.cpp
     m181_records_test.cpp
     m181b_records_test.cpp
+    m226_records_test.cpp
     m181c_datasheets_test.cpp
     m184_batch44_test.cpp
     m220_batch46_test.cpp
