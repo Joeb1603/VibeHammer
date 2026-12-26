@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "3c88-d878-40a3-1493",
+    "hash": "fnv1a64:ea1fa98a53d880d4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "NECRONS",
+          "TITANIC",
+          "FLY"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 6
+          }
+        }
+      ]
+    }
+  ]
+}

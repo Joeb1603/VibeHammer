@@ -1347,7 +1347,9 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // surge_offer_distance).
     // scoring_forecast (D-190): the Mission panel's lines read core's read-only forecast of each active card
     // (forecast_vp, D-136), so the client works out no VP itself.
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems|modifier_pipeline|surging|scoring_forecast)\.hpp")");
+    // scoring (D-190 part 8): "YOUR MISSION"'s rows read core's read-only evaluate_block and block_due, so the client
+    // works out neither what a row gives now nor when its block is scored.
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems|modifier_pipeline|surging|scoring_forecast|scoring)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();
@@ -1592,6 +1594,10 @@ TEST(M21_Datasheet, AbilityTextHasNoGlyphsTheFontLacksOrMarkup) {
         }
     }
     EXPECT_EQ(clean_ability_text("If **^^Tyranids^^**,\xC2\xA0\n\xE2\x96\xAA Each"), "If Tyranids,\n- Each");
+    // D-211: an enhancement added from Wahapedia's export keeps its HTML; it is shown as plain text.
+    EXPECT_EQ(clean_ability_text("<span class=\"kwb\">VEHICLE</span> only.<br><br><b>Lord:</b> x"
+                                 "<ul><li>Stealth</li></ul> S < T"),
+              "VEHICLE only.\n\nLord: x\n- Stealth S < T");
 }
 
 TEST(M21_Datasheet, ModelCountFollowsCasualties) {

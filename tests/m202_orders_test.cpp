@@ -48,7 +48,7 @@ const std::vector<std::string> kRecords{"d232_voice",  "d232_orders", "d232_only
                                         "d232_beacon", "d232_rod",    "d232_operatives", "d232_elite",   "d232_spearhead",
                                         "d232_snap",   "d232_share",  "d232_scribes",    "d232_readers", "d232_calm",
                                         "d232_relay",  "d232_own_holders", "d232_extra",   "d232_hatch", "d232_drill",
-                                        "d232_double", "d232_narrow", "d232_bay"};
+                                        "d232_double", "d232_narrow", "d232_bay", "d232_types"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -490,6 +490,28 @@ TEST(D232_Issue, AnAllowanceAndAnOrderNameTheUnitsAndOrders) {
     EXPECT_FALSE(issuing(b.gs));
     EXPECT_EQ(model_objective_control(b.gs, unit_of(b.gs, b.lord), unit_of(b.gs, b.lord).models.front()).value,
               unit_of(b.gs, b.lord).models.front().characteristics.objective_control.value_or(0) + 1);
+}
+
+TEST(D232_Issue, AnOfficerIsTheModelItsAllowanceNamesByKeywordOrType) {
+    // d232_types: 1 Order for an OFFICER model, or for an Aspiring Champion (as D-236 section 4 reads the Command Squad
+    // model types whose OFFICER keyword the datasheet's data lacks). No model here has the keyword: the Champion alone
+    // is the officer, with one Order.
+    Battle b = battle({on("d232_voice", "Legionaries"), on("d232_types", "Legionaries")}, {.cultists = false});
+    const Unit& legion = unit_of(b.gs, b.legion);
+    ASSERT_EQ(legion.models.size(), 5u);
+    std::optional<ModelId> champion;
+    for (const Model& m : legion.models) {
+        const bool officer = m.type_name == "Aspiring Champion";
+        if (officer) champion = m.id;
+        EXPECT_EQ(can_issue_orders(b.gs, legion, m), officer);
+        EXPECT_EQ(orders_left(b.gs, legion, m), officer ? 1 : 0);
+    }
+    ASSERT_TRUE(champion.has_value());
+    start_issuing(b.gs, 1);
+    issue(b.gs, kAim, b.legion);
+    EXPECT_FALSE(issuing(b.gs));
+    ASSERT_EQ(b.gs.orders_issued.size(), 1u);
+    EXPECT_EQ(b.gs.orders_issued.front().model, champion);
 }
 
 TEST(D232_Issue, OrdersEndAtYourNextCommandPhaseAndTheAllowanceResets) {

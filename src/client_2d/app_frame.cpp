@@ -68,7 +68,9 @@ void App::frame() {
         deploying_human() ? std::optional<core::Side>(session_->pending()->side) : std::nullopt;
     draw_board(
         state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
-        [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone);
+        [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone,
+        board_area());
+    draw_plan_marks();  // Look A part 11 (D-190)
     std::vector<Ring> rings = plan_overlays(state(), selected_model_, overlays_);
     // M106 (D-108): placing a unit with Infiltrators by hand: the part of the battlefield more than 8" from the
     // enemy's zone, and 8" round each enemy model (24.20).
@@ -269,11 +271,11 @@ void App::watch_round() {
 void App::draw_round_summary() {
     if (!round_summary_) return;
     const RoundSummary& r = *round_summary_;
-    const Rectangle area = board_area();
+    // Look A part 9 (D-190): nothing floats over the board: the summary takes the top of the action panel.
+    const Rectangle area = action_area();
     const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.35f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(em * 30.0f, 0.0f));
+    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
     ImGui::SetNextWindowFocus();
     ImGui::Begin("##round_summary", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
@@ -335,11 +337,10 @@ void App::draw_round_summary() {
 
 void App::draw_phase_notice() {
     if (!phase_notice_) return;
-    const Rectangle area = board_area();
-    const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.3f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(em * 26.0f, 0.0f));
+    // Look A part 9 (D-190): nothing floats over the board: the notice takes the top of the action panel.
+    const Rectangle area = action_area();
+    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
     ImGui::SetNextWindowFocus();
     ImGui::Begin("##phase_notice", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
@@ -380,7 +381,7 @@ Rectangle App::board_area() const {
     const float top = bar_height_;
     const float right = has_view() ? right_width() : 0.0f;
     return Rectangle{panel_width(), top, std::max(1.0f, static_cast<float>(GetScreenWidth()) - panel_width() - right),
-                     std::max(1.0f, static_cast<float>(GetScreenHeight()) - top)};
+                     std::max(1.0f, static_cast<float>(GetScreenHeight()) - top - next_bar_height())};
 }
 
 Rectangle App::action_area() const {

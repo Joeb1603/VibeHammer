@@ -29,6 +29,10 @@
       "text": "Each time this model issues an Order, it can issue it to an eligible unit up to 12\" away"
     },
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue 2 Orders to **^^Squadron^^** units."
+    },
+    {
       "name": "Damaged: 1-6 Wounds Remaining",
       "text": "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
       "core": true

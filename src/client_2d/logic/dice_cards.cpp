@@ -234,6 +234,22 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
     for (const core::WeaponAbility& a : p->abilities) {
         m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(a);
     }
+    // Look A (D-190, Joe's playtest of 2026-12-26): an ability a rule grants the weapon, beside its own with the rule
+    // that grants it ("[LETHAL HITS] (Onslaught)"), as core's weapon_abilities has it for this model now.
+    if (const core::Unit* attacker = c.attacker ? state.find_unit(*c.attacker) : nullptr) {
+        if (const core::Model* model = core::find_model(state, sel.attacker)) {
+            const core::WeaponAbilities in_play = core::weapon_abilities(state, *attacker, *model, *p);
+            for (const core::SourcedAbility& g : in_play.granted()) {
+                // The same ability with another X ([ANTI-VEHICLE 4+] beside [ANTI-INFANTRY 4+]) is a grant to show.
+                const bool own = std::any_of(p->abilities.begin(), p->abilities.end(),
+                                             [&g](const core::WeaponAbility& a) { return a == g.ability; });
+                if (own) continue;
+                const std::string source = modifier_source_name(state, g.source);
+                m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(g.ability) +
+                                       (source.empty() ? std::string() : " (" + source + ")");
+            }
+        }
+    }
 
     // The target's profile: the first group in allocation order when known (its Sv, InSv and W), else its first model.
     const core::Model& first = target->models.front();
@@ -281,6 +297,14 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
                              " hits.";
             }
             const int need = std::clamp(skill - applied, 2, 6);
+            const int base = p->skill.value_or(skill);
+            // The modifier: the characteristic's change and the roll's, as applied (before the 2+/6+ bounds, as the
+            // wound table shows its own); the result: what a die needs, Indirect shooting's floor included (10.07).
+            const int modifier = (base - skill) + applied;
+            const int shown = ap.unmodified_hit_fails_to > 1 ? std::max(need, ap.unmodified_hit_fails_to + 1) : need;
+            WorkingTable t{melee ? "WS" : "BS", plus(base), modifier == 0 ? "none" : signed_text(modifier),
+                           plus(std::min(shown, 6))};
+            m.table = t;
             if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
                 // 10.07: Indirect shooting fails an unmodified roll up to N whatever the BS and its modifiers.
                 m.working += " Indirect shooting: an unmodified roll of " + std::to_string(ap.unmodified_hit_fails_to) +
@@ -296,6 +320,15 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
         m.working = strength_vs_toughness(ap.strength, toughness);
         const int applied = core::cap_hit_wound_modifier(ap.wound_modifier);
         if (applied != 0) m.working += " With " + signed_text(applied) + " to the roll.";
+        int base = 0;
+        for (const WoundTableRow& r : m.wound_table) {
+            if (r.applies) base = r.need;
+        }
+        if (base > 0) {
+            const int need = std::clamp(base - applied, 2, 6);
+            m.table = WorkingTable{"S " + std::to_string(ap.strength) + " vs T " + std::to_string(toughness), plus(base),
+                                   applied == 0 ? "none" : signed_text(applied), plus(need)};
+        }
     } else if (save) {
         const int ap_value = ap.armour_penetration;
         if (sv) {
@@ -310,6 +343,18 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
             m.working = "No armour save; the invulnerable save " + plus(*inv) + " is used.";
         } else {
             m.working = "No save.";
+        }
+        if (sv || inv) {
+            WorkingTable t;
+            t.base_label = "Sv";
+            t.base = sv ? plus(*sv) : std::string("-");
+            t.modifier = ap_value == 0 ? std::string("none") : "AP " + std::to_string(ap_value);
+            t.result = sv ? plus(std::max(2, *sv - ap_value)) : std::string("-");
+            if (inv) {
+                t.invuln = plus(*inv);
+                t.invuln_used = !sv || *inv < std::max(2, *sv - ap_value);
+            }
+            m.table = t;
         }
         if (sv || inv) m.working += " A 1 always fails.";
     } else if (damage) {

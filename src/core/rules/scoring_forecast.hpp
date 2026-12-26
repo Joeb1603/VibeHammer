@@ -4,6 +4,7 @@
 // at the scorings that read the battlefield as a turn ends, were it as it is now, and what controlling each objective
 // is worth to them there. The bot values objectives with it in a mission-pack game; nothing here changes the state.
 
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -36,5 +37,18 @@ struct ScoringPoint {
 // Per objective (Mission::objectives order): forecast_vp with `side` controlling it less forecast_vp with nobody
 // controlling it, every other objective as it is (14.02); never below 0. Empty without a mission.
 [[nodiscard]] std::vector<int> objective_values(const GameState& state, Side side, std::span<const ScoringPoint> points);
+
+// D-190 (look A part 10): what destroying `target` now would add to `side`'s VP at the scorings after the turn in
+// progress (scorings_after_turn of its player and round): forecast_vp with the unit destroyed by `by` (its models and
+// the unit recorded in the turn history as the engine records them, D-121, and the unit off the battlefield) less
+// forecast_vp as things stand; never below 0. Objective control is left as it is (14.02.01: determined as phases end).
+// 0 without a mission, outside the battle or for a unit not on the battlefield. Read-only (one scratch copy).
+[[nodiscard]] int destroy_value(const GameState& state, Side side, UnitId target, std::optional<UnitId> by);
+
+// D-190 (look A part 11): the objectives whose control by the card's player, every other objective as it is (14.02),
+// would make row `row` of block `block` of card `card` achieved (evaluate_block); empty when no objective would, or when
+// the row is achieved already. Read-only (one scratch copy).
+[[nodiscard]] std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t card, std::size_t block,
+                                                         std::size_t row);
 
 }  // namespace wh40k::core

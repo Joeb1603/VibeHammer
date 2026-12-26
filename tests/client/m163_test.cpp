@@ -103,8 +103,9 @@ TEST(M163_Cards, EveryRecordOfM163IsWordedWithoutRawJson) {
     EXPECT_EQ(worded, names.size());
     if (std::getenv("M163_PRINT") != nullptr) std::printf("%s", all.c_str());
     for (const std::string& words :
-         {"if it is passed", "is none of", "is visible to", "with the Scouts 6\" ability", "for each other",
-          "selecting this unit as a target of their charge", "up to 2 at Strike Force", "Rapid Disembark"}) {
+         {"if it is passed", "is not a unit that arrived on the battlefield this turn", "is visible to",
+          "with the Scouts 6\" ability", "for each other", "selecting this unit as a target of their charge",
+          "up to 2 at Strike Force", "Rapid Disembark"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
 }

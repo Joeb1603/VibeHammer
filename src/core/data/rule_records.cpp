@@ -32,7 +32,9 @@ RuleRecords load_rule_records(const std::filesystem::path& repo_root) {
         if (!in) throw DataError(rel + ": cannot be read");
         nlohmann::json j;
         try {
-            in >> j;
+            // D-212 (the coordinator's ruling 5 of D-210): the file is read whole; `in >> j` stopped after the first
+            // JSON value and ignored anything after it. Only white space may follow the record.
+            j = nlohmann::json::parse(in);
         } catch (const nlohmann::json::exception& e) {
             throw DataError(rel + ": " + e.what());
         }

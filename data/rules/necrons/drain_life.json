@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f926-a2fe-3494-24b7",
+    "name": "Drain Life",
+    "hash": "fnv1a64:3abe48d9d44aaf57"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "player": "any"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "roll": {
+            "on": 4,
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            },
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

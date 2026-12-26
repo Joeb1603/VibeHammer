@@ -24,12 +24,28 @@
       "text": "The first time this model is destroyed, remove it from play, then, at the end of the phase, roll one D6: on a 2+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of one or more enemy units, with 3 wounds remaining."
     },
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue up to 2 Orders to **^^Regiment^^**, **^^Squadron^^** or **^^Titanic^^** units."
+    },
+    {
       "name": "Leader",
       "text": "This model can be attached to the following units:\n- **CADIAN SHOCK TROOPS**\n- **CATACHAN JUNGLE FIGHTERS**\n- **DEATH KORPS GRENADIER SQUAD**\n- **DEATH KORPS OF KRIEG**\n- **KASRKIN**\n- **KRIEG COMBAT ENGINEERS**\n- **TEMPESTUS SCIONS**"
     },
     {
+      "name": "Inspiring Hero (Aura)",
+      "text": "While a friendly **^^Astra Militarum^^** unit is within 6\" of this model, you can re‑roll Battle‑shock and Leadership tests taken for that unit."
+    },
+    {
       "name": "Hero of Hades Hive",
       "text": "In your Command phase, you can select one of the abilities in the Hero of Hades Hive section. Until the start of your next Command phase, this model has that ability."
+    },
+    {
+      "name": "Counterstrategist",
+      "text": "At the end of your opponent’s Movement phase, you can select one enemy unit that was set up or ended a move within 8\" of this model, and one friendly **^^Regiment^^** unit within 6\" of and visible to this model that has not made a Normal move or been targeted with the Fire Overwatch Stratagem this phase. That **^^Regiment^^**unit can then either:\n- Make a Normal move of up to D6\".\n- Shoot at that enemy unit, but only if it is an eligible target. Until the end of the phase, each time a model in that unit makes a ranged attack, an unmodified Hit roll of 6 is required to score a hit, irrespective of the attacking weapon’s Ballistic Skill or any modifiers.\n- Make a Surge move. To do so, roll one D6: models in that unit move a number of inches up to the result, but that unit must end that move as close as possible to the closest enemy unit (excluding **^^Aircraft^^**). When doing so, those models can be moved within Engagement Range of that enemy unit. That unit cannot make a Surge move while it is Battle‑shocked or within Engagement Range of one or more enemy units, and can only make one Surge move per phase."
+    },
+    {
+      "name": "Decisive Command",
+      "text": "The next Order issued by this model can be issued to one eligible friendly unit within 12\" of this model; if this is the first Order issued by a unit from your army this Command phase, that Order affects not only that eligible unit, but every other eligible friendly unit within 6\" of that eligible unit."
     },
     {
       "name": "Voice Of Command",

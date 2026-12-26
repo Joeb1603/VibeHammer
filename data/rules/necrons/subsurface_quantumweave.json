@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010892002",
+    "hash": "fnv1a64:63a27d5a330a40c3"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "opponent"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NECRONS",
+        "TITANIC",
+        "FLY"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "attacks",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "worsen": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008405002",
+    "hash": "fnv1a64:5983a29b394f2c15"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "opponent"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "DESTROYER CULT",
+        "FLAYED ONES"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

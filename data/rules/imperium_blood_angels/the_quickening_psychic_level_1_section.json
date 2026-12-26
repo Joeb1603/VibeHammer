@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ab35-2c36-9389-d1d5",
+    "name": "The Quickening (psychic level 1)",
+    "hash": "fnv1a64:f07c39e15dc4a261"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

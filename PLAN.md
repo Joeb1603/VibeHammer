@@ -1575,6 +1575,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     builder's labels and tooltips, the add-unit rows, the pre-game notice, the datasheet window and the Stratagems
     panel) says what the engine applies, each claim read against the rules inventory and the records in play, every
     stale one fixed or listed in the review.
+    - **Done: D-209**, the review `docs/dev/reviews/2026-12-26_phase4_batch43_review.md`. Batch 4.4 not proposed (M184
+      planned and running, the coordinator's note of 2026-12-26). The 636 records of the fourteen catalogues read card
+      by card against their source texts: the records right, about twenty generic phrases of the card words dropping or
+      inverting a condition the record holds (an objective range of "none" read "within range", a nested "none of", a
+      save against Psychic Attacks read as the unit's weapons, Guilliman's "must be your Warlord" read "cannot", a
+      stratagem effect's own condition and trigger, ...), each fixed once in `stratagem_picks.cpp` and tested
+      (`D209_Cards`). The coverage regenerated unchanged (nothing not applied in the twelve catalogues), the 35
+      detachments' 70 games of the bug hunt cited and 35 more played on PR 191's bot (all clean), the soak with army
+      rules on (36 of 36 on each mission), the decision times on those games (slowest 15.5 s for the Space Marines), the reader re-measured (`--as-of m182`: Space Marines 16.8% drafted whole, 9 of 12 right:
+      no drafting tool), the client's claims since D-201 re-read. Open (the review's section 6): cosmetic card words,
+      Stand Unyielding's objective selection, the last datasheets (PR 183's thread).
 
 The milestone count is an estimate: M171's survey may move texts between milestones, as M157 did. M171's survey
 (D-178) split M174 into M174 and M174b and gave the rows their record milestones; texts per record milestone: M175
@@ -1634,6 +1645,11 @@ the coverage report rather than merging it.
 4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
+   - Acceptance: one record per row (`AR_<Rule>` each, `D235_Survey`: every M205 row's key reads as a record), the
+     coverage report regenerated; the full `ctest`.
+   - Results: 60 records in `data/rules/imperium_astra_militarum/` (6 detachment rules, 18 enhancements, 36
+     stratagems; the Siege Regiment's Stealth the inert `"core_definition"`, BSData's rule shared with two other
+     catalogues), no new form; own decisions in D-235 section 2.
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
 9. **M208: the records of M203's and M204's cases** (high). 32 rows.
@@ -1672,15 +1688,20 @@ writes its own rows' records** (D-210 section 3).
    - Results: 201 texts (203 keys), 6 texts of the 3 datasheets that don't load (X7), the 4 Necrodermal Bindings
      (Wahapedia's) and The Silent King's 3 Triarch Abilities (BSData's skipped profiles): 214 rows, 209 keys; 133 need
      no new case; records by milestone M184 1, M185 5, M186 69, M187 58, M188 10, M189 15, M190 16, M191 14, M192 11,
-     M193 6, M194 9; after M187 handed back four rows (D-210 own decision 8): M185 6, M187 54, M189 16, M192 12, M193 7.
+     M193 6, M194 9; after M187 handed back four rows (D-210 own decision 8): M185 6, M187 53, M189 16, M192 12, M193 8 (a fifth,
+     Multi-threat Eliminator, at M187's review: LT19).
 2. **M185: the datasheets** (high, D-211). Footprints for the Convergence of Dominion, Seraptek Heavy Construct and
    Triarch Stalker (or data absences), list building for the 17 non-Crucible datasheets without it, the Crypteks'
    Support and the Overlord's Leader conditions, the Night Scythe's and Ghost Ark's capacities, the Transcendent C'tan's
    enhancement bar, TRIARCH on the Triarch Praetorians, the four Necrodermal Bindings into the catalogue (a sourced
-   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13).
-3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (all twelve detachments), and
-   `load_rule_records` rejecting trailing content (the coordinator's ruling 5).
-4. **M187: the datasheets' texts with no new case** (high, D-213): 54 rows (four handed back, D-210 own decision 8).
+   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13). ✅ Done: D-211; the Triarch
+   Stalker's footprint (the other two data absences), 21 datasheets with list building by the fetch tool's fourth pass
+   (18 Necrons), the two transport forms, the C'tan's bar as a record, and the six records.
+3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (the four army rules left and eleven
+   detachments; Pantheon of Woe's are all engine milestones'), and `load_rule_records` rejecting trailing content (the
+   coordinator's ruling 5). ✅ Done: D-212; 69 records, each tested as `AR_<Rule>`, `D212_Survey` and `D212_Loader`.
+4. **M187: the datasheets' texts with no new case** (high, D-213): 53 rows (five handed back, D-210 own decision 8); done: 53 records (55
+   keys), each tested in play (`tests/m187_necrons_abilities_{1..5}_test.cpp`, `D213_Survey`), no engine change.
 5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows.
 6. **M189: conditions, choices and costs** (xhigh, D-215): CN6-CN8, CN10-CN14, CH2, MS1 and their 16 rows.
 7. **M190: Pantheon of Woe, the Power Matrix and the Eternity Gate** (xhigh, D-216): UN1-UN4, AU1, PM1, EG1-EG3, LT17
@@ -1688,7 +1709,7 @@ writes its own rows' records** (D-210 section 3).
 8. **M191: stratagems and triggers** (xhigh, D-217): ST4-ST12, ST14, CN9 and their 14 rows (five rows need M188 or M190).
 9. **M192: selections, moves and rolls** (xhigh, D-218): SL1, MV6-MV12, RL1, RL3, CH1 and their 12 rows.
 10. **M193: the long tail** (xhigh, D-219): LT13-LT16 (LT13 with Astra Militarum's Loyal Protector, whichever comes
-    first), LT18 and their 7 rows.
+    first), LT18, LT19 and their 8 rows.
 11. **M194: the C'tan Powers and the rows on Astra Militarum's forms** (high, D-220): CH3, AU2 and 9 rows (the 3 Triarch
     Abilities among them), once M201, M203 and M204 are in.
 12. **M195: the client and the bot** (xhigh, D-221), D-176's pattern.
@@ -1796,6 +1817,14 @@ Questoris left for M228 (it reads Sacristan Pledge's use, an M228 row).
 
 ---
 
+### M201 (batch 4.5, D-231): Astra Militarum's tanks and infantry load
+
+Scope by the batch's design (M200, section 3 and section 5's M201 row), in three pull requests: (1) PF1, the BSData
+profile types the fetch tool skipped, for every faction, with profiles inside info groups, and a record or a stated
+reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); (2) the footprints of the hulls with a
+source and the X5 links; (3) list building for the infantry datasheets, after M181d's fourth pass merges.
+Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
+
 ### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
 
 Fifth in the user's faction order (2026-12-08: "the Knights (Imperial and Chaos)"), started before batches 4.4 and 4.5
@@ -1815,7 +1844,13 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
      M223 43, M224 31; records by milestone M225 40, M226 49, M227 34, M228 56, M229 4, M230 3.
 2. **M221: data** (high): the four Acastus Knights' hull footprints (sourced, for the user's spot-check), Sir Hekhtur's
    datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
-   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2).
+   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2). ✅ Done: D-251. The Acastus kit's
+   210 x 115 mm oval (a forum lead, for the user's spot-check): all four load, and the texts they bring into the
+   finished batches' catalogues have records (Damaged, Sunderer of Fortresses, Bastion of
+   Firepower: M229's, brought forward); Sir Hekhtur's datasheet by the new correction kind `add_datasheet` (no
+   catalogue offers him); the Magaera's faction keyword, Cruel Lashmaster's and Iconoclast Idol's bearers, Hunting
+   Warpack's WAR DOGS tag, the Tech-Priest Manipulus' and Dominus' Feel No Pain dropped (Lords of the Forge's) and the
+   Knight Defender's "Defender's Duty (Bondsman)" name; the infoGroups are M201's (PF1).
 3. **M222: Oaths and Dread** (xhigh): KR1, KO1-KO3, KD1, KD2 on test-only records.
 4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
 5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
@@ -1829,7 +1864,8 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
 9. **M228: Imperial Knights records on the new cases** (high): 56 texts (Magos Questoris from M226) (needs M222-M224, the infoGroups' keys, and
    the siblings' M189, M190, M191, M203, M204).
 10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
-    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5).
+    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5). M221 wrote the 3 X7 texts' records
+    (D-251 section 2), the Imperial Porphyrion's Bastion of Firepower among them (PF1 reads it).
 11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
 12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
     the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).

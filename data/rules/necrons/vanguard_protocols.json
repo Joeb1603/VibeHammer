@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "92cc-9d54-5d0c-6663",
+    "name": "Vanguard Protocols",
+    "hash": "fnv1a64:1c9b4e18a4929f43"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "keywords": [
+          "CANOPTEK MACROCYTES"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Scouts 8\""
+          }
+        }
+      ]
+    }
+  ]
+}

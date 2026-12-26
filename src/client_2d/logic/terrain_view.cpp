@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -9,6 +10,7 @@
 #include "core/engine/engine.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/units.hpp"
+#include "core/rules/card_rules.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/queries.hpp"
@@ -208,6 +210,22 @@ std::optional<std::string> shooter_refusal_text(const core::GameState& state, co
 bool shooting_type_only_refusal(const core::GameState& state, core::UnitId unit) {
     const core::Unit* u = state.find_unit(unit);
     return u != nullptr && !core::unit_shoot_problem(state, *u) && core::eligible_shooting_types(state, *u).empty();
+}
+
+bool terrain_names_wanted(const core::GameState& state) {
+    if (!state.pending || state.terrain.empty()) return false;
+    if (const auto* d = std::get_if<core::decision::SelectCardItems>(&state.pending->kind)) {
+        if (!state.mission || d->card >= state.mission->cards.size()) return false;
+        const std::optional<core::CardSelection> sel =
+            core::card_selection(state, core::SelectionDue{d->card, d->rule, d->unit, d->objective});
+        return sel && sel->kind == core::ItemKind::TerrainArea;
+    }
+    if (std::holds_alternative<core::decision::Shoot>(state.pending->kind)) {
+        return std::any_of(state.actions.begin(), state.actions.end(), [](const core::ActionDefinition& a) {
+            return a.subject == core::ActionSubject::TerrainArea;
+        });
+    }
+    return false;
 }
 
 }  // namespace wh40k::client

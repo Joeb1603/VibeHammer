@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ab35-2c36-9389-d1d5",
+    "name": "Transfixing Gaze (psychic level 2)",
+    "hash": "fnv1a64:c5ec6853738dc6d8"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

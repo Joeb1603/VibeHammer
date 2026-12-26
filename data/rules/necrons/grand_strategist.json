@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "49fd-a80d-8cc0-c76b",
+    "name": "Grand Strategist",
+    "hash": "fnv1a64:db82e20e670ff9e7"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

@@ -102,4 +102,22 @@ std::vector<FireLine> fire_lines(const core::GameState& state, const core::GameA
     return out;
 }
 
+std::string unit_activity_word(const core::GameState& state, core::UnitId unit) {
+    if (const std::optional<BusyUnit> busy = busy_unit(state); busy && busy->unit == unit) return busy->doing;
+    const core::Unit* u = state.find_unit(unit);
+    if (u == nullptr || u->models.empty()) return {};
+    // The phase flags are reset when the next Movement phase starts (selected_to_shoot and selected_to_fight only at
+    // their own phase's start), so before it (the next turn's Command phase) they are the previous turn's.
+    const core::Stage stage = state.flow.stage;
+    const bool this_turn = stage >= core::Stage::StartOfMovementPhase && stage <= core::Stage::EndOfTurn;
+    if (this_turn && u->phase_flags.selected_to_fight) return "Fought";
+    if (this_turn && u->phase_flags.selected_to_shoot) return "Shot";
+    if (u->turn_flags.made_charge_move) return "Charged";
+    if (u->turn_flags.advanced) return "Advanced";
+    if (u->turn_flags.fell_back) return "Fell back";
+    if (u->turn_flags.remained_stationary) return "Stationary";
+    if (this_turn && u->phase_flags.selected_to_move) return "Moved";
+    return {};
+}
+
 }  // namespace wh40k::client

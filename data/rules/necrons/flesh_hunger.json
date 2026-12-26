@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c219-a708-f5b0-f0e7",
+    "name": "Flesh Hunger",
+    "hash": "fnv1a64:513640e67d61709a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 2,
+            "successful": true,
+            "attacks": {
+              "type": "melee",
+              "target": {
+                "strength": "below_half"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

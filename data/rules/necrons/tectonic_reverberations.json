@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "92cc-9d54-5d0c-6663",
+    "name": "Tectonic Reverberations",
+    "hash": "fnv1a64:2630db68eb301844"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self",
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 18,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "until_your_next_movement_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 18,
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "subtract": 2
+          }
+        }
+      ]
+    }
+  ]
+}

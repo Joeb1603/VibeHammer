@@ -22,6 +22,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This unit’s **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit."
+    },
+    {
       "name": "Grim Determination",
       "text": "While this unit contains an **^^Officer^^**, you can target this unit with Stratagems even while it is Battle-shocked and Orders issued to this unit do not cease to affect this unit if it becomes Battle-shocked."
     },
@@ -98,13 +102,6 @@
       "name": "Infiltrators",
       "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
       "wargear": "Long-range Scout",
-      "model_types": [
-        "Lord Commissar"
-      ]
-    },
-    {
-      "name": "Feel No Pain 4+",
-      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
       "model_types": [
         "Lord Commissar"
       ]

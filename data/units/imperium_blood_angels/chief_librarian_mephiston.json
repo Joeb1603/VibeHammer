@@ -22,6 +22,14 @@
   ],
   "abilities": [
     {
+      "name": "The Quickening (psychic level 1)",
+      "text": "In your Command phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- The assault doctrine is active for this unit in addition to any other combat doctrine until the start of your next Command phase."
+    },
+    {
+      "name": "Transfixing Gaze (psychic level 2)",
+      "text": "Start of your opponent's Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- When an enemy unit within 6\" makes a fall-back move, that enemy unit must take a leadership roll. If that test is failed, that enemy unit must Remain Stationary."
+    },
+    {
       "name": "Chief Librarian (Psyker level 3)",
       "text": "This model has the psychic abilities listed in the Psychic Abilities section."
     },

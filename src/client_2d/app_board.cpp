@@ -173,55 +173,28 @@ void App::draw_attack_lines() {
                          Vector2{back.x + uy * head * 0.5f, back.y - ux * head * 0.5f}, colour);
         }
     }
-    // The banner, centred at the top of the board, with a colour key when there are several weapons.
+    // Look A (D-190, the dice pass): no banner over the board, as the mockups: the dice card in the panel names the
+    // attacker, the target and the weapon. Only the colour key stays when several weapons fire, a quiet strip at the
+    // board's top, so each line's colour still reads.
+    if (view->weapons.size() < 2) return;
     const Rectangle area = board_area();
-    const float pad = 6.0f * s;
-    const float room = area.width - 2.0f * pad - 8.0f * s;
-    // D-282: a banner wider than the board goes on two lines (after "X shooting at Y:"), then shrinks to fit,
-    // so it never runs under the side panel.
-    std::vector<std::string> lines{view->banner};
-    int size = static_cast<int>(kRulerText * 1.05f * s);
-    const auto widest = [&](int at) {
-        float most = 0.0f;
-        for (const std::string& line : lines) most = std::max(most, static_cast<float>(board_text_width(line.c_str(), at)));
-        return most;
-    };
-    if (widest(size) > room) {
-        const std::size_t colon = view->banner.rfind(": ");
-        if (colon != std::string::npos) lines = {view->banner.substr(0, colon + 1), view->banner.substr(colon + 2)};
-    }
-    while (size > 8 && widest(size) > room) --size;
-    const float line_h = static_cast<float>(size) + 4.0f * s;
-    const float title_w = widest(size);
+    const int size = static_cast<int>(kRulerText * 0.95f * s);
+    const float pad = 5.0f * s;
     float key_w = 0.0f;
-    if (view->weapons.size() > 1) {
-        for (const AttackWeapon& w : view->weapons) {
-            key_w += static_cast<float>(size) + 4.0f * s + static_cast<float>(board_text_width(w.name.c_str(), size)) + 14.0f * s;
-        }
+    for (const AttackWeapon& w : view->weapons) {
+        key_w += static_cast<float>(size) + 4.0f * s + static_cast<float>(board_text_width(w.name.c_str(), size)) + 14.0f * s;
     }
-    const float w = std::max(title_w, key_w);
-    const float rows = static_cast<float>(lines.size()) + (view->weapons.size() > 1 ? 1.0f : 0.0f);
-    const float x = area.x + std::max(4.0f * s, (area.width - w) * 0.5f);
+    const float x = area.x + std::max(4.0f * s, (area.width - key_w) * 0.5f);
     const float y = area.y + 8.0f * s;
-    const Rgb side = side_rgb(view->side);
-    const Rectangle plate{x - pad, y - pad, w + 2.0f * pad, rows * line_h + 2.0f * pad - 4.0f * s};
-    DrawRectangleRec(plate, Color{15, 15, 20, 215});
-    DrawRectangleLinesEx(plate, 2.0f * s, Color{side.r, side.g, side.b, 255});
-    for (std::size_t i = 0; i < lines.size(); ++i) {
-        const float lw = static_cast<float>(board_text_width(lines[i].c_str(), size));
-        board_text(lines[i].c_str(), static_cast<int>(x + (w - lw) * 0.5f),
-                   static_cast<int>(y + static_cast<float>(i) * line_h), size, RAYWHITE);
-    }
-    if (view->weapons.size() > 1) {
-        float kx = x + (w - key_w) * 0.5f;
-        const float ky = y + static_cast<float>(lines.size()) * line_h;
-        for (const AttackWeapon& wp : view->weapons) {
-            DrawRectangleRec(Rectangle{kx, ky + 2.0f * s, static_cast<float>(size) - 4.0f * s, static_cast<float>(size) - 4.0f * s},
-                             Color{wp.colour.r, wp.colour.g, wp.colour.b, 255});
-            kx += static_cast<float>(size) + 4.0f * s;
-            board_text(wp.name.c_str(), static_cast<int>(kx), static_cast<int>(ky), size, Color{220, 220, 220, 255});
-            kx += static_cast<float>(board_text_width(wp.name.c_str(), size)) + 14.0f * s;
-        }
+    DrawRectangleRec(Rectangle{x - pad, y - pad, key_w + 2.0f * pad, static_cast<float>(size) + 2.0f * pad},
+                     Color{24, 25, 28, 225});
+    float kx = x;
+    for (const AttackWeapon& wp : view->weapons) {
+        DrawRectangleRec(Rectangle{kx, y + 2.0f * s, static_cast<float>(size) - 4.0f * s, static_cast<float>(size) - 4.0f * s},
+                         Color{wp.colour.r, wp.colour.g, wp.colour.b, 255});
+        kx += static_cast<float>(size) + 4.0f * s;
+        board_text(wp.name.c_str(), static_cast<int>(kx), static_cast<int>(y), size, Color{220, 220, 220, 255});
+        kx += static_cast<float>(board_text_width(wp.name.c_str(), size)) + 14.0f * s;
     }
 }
 
@@ -330,12 +303,10 @@ void App::draw_target_line(const core::GameState& gs) {
             const bool menu_open = !menu_.empty() && menu_anchor_.has_value();
             const Vector2 mouse = menu_open ? camera_.to_screen(*menu_anchor_) : GetMousePosition();
             const float s = ui_scale();
+            // Look A part 9 (D-190): only over the board (not into the panels, nor to a menu's anchor panned off it),
+            // and no words at the cursor: the bar under the board says what to do.
+            if (!CheckCollisionPointRec(mouse, board_area())) return;
             DrawLineEx(camera_.to_screen(x / n, y / n), mouse, 2.5f * s, Color{255, 220, 80, 200});
-            if (!menu_open) {
-                board_text("Pick a target", static_cast<int>(mouse.x + 16.0f * s),
-                         static_cast<int>(mouse.y + 8.0f * s), static_cast<int>(kRulerText * s),
-                         Color{255, 220, 80, 230});
-            }
         }
     }
 }

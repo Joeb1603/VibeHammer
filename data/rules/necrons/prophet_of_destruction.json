@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1d4b-a179-ae99-3283",
+    "name": "Prophet of Destruction",
+    "hash": "fnv1a64:ed510254a81b1d39"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroys_unit"
+      },
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "DESTROYER CULT"
+              ],
+              "not_keywords": [
+                "NEKROSOR AMMENTAR"
+              ],
+              "within_in": 9
+            },
+            "count": 1
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

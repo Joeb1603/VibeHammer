@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ede2-ae50-5f5b-cced",
+    "name": "Rapid Deployment",
+    "hash": "fnv1a64:23b74bbdaa050b1a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "disembark_mode": {
+            "mode": "shock",
+            "after": "advance"
+          }
+        }
+      ]
+    }
+  ]
+}

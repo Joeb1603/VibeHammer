@@ -1,0 +1,66 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "1dfc-5377-99ac-a700",
+    "hash": "fnv1a64:a2b68a46fa656808"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "NECRONS"
+                ],
+                "not_keywords": [
+                  "MONSTER"
+                ]
+              },
+              "target": {
+                "within_objective_range": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "attacks": {
+              "type": "ranged",
+              "attacker": {
+                "any_of": [
+                  {
+                    "keywords": [
+                      "NECRONS",
+                      "VEHICLE"
+                    ]
+                  },
+                  {
+                    "keywords": [
+                      "NECRONS",
+                      "MOUNTED"
+                    ]
+                  }
+                ],
+                "not_keywords": [
+                  "TITANIC"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,10 @@
   ],
   "abilities": [
     {
+      "name": "Bounty Hunters",
+      "text": "At the start of the battle, select one unit from your opponent’s army. Each time a model in this unit makes an attack that targets that unit, that attack has the [LETHAL HITS] and [PRECISION] abilities."
+    },
+    {
       "name": "Infiltrators",
       "text": "During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8\" horizontally from your opponent’s deployment zone and all enemy units.",
       "core": true
