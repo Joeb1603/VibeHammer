@@ -83,7 +83,7 @@ const std::vector<std::string>& unloaded_sheets() {
 TEST(D230_Survey, EveryRuleNotAppliedInTheCatalogueHasARow) {
     std::map<std::string, const Json*> rows;  // by hash
     for (const Json& r : survey().at("rows")) rows.emplace(r.at("hash").get<std::string>(), &r);
-    EXPECT_EQ(survey().at("catalogue"), kCatalogue);
+    EXPECT_EQ(survey().at("catalogue").get<std::string>(), kCatalogue);
     int seen = 0;
     std::map<std::string, int> out_keys;  // by hash: the Crucible's keys, out by M200's records
     for (const Json& entry : report().at("catalogues")) {
@@ -153,7 +153,7 @@ TEST(D230_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {
         }
         // A row without an inventory key (X7, X9, X10) was read from its file or BSData; the reader was not run on it.
         if (r.at("source").get<std::string>() != "inventory") {
-            EXPECT_EQ(r.at("reader"), "not_measured");
+            EXPECT_EQ(r.at("reader").get<std::string>(), "not_measured");
         }
         // X7 marks every text of a datasheet that doesn't load: its own abilities (source "unloaded") and an Orders
         // line BSData gives it (an X9 row: the Leman Russ and Rogal Dorn Commanders').
@@ -265,8 +265,8 @@ TEST(D230_Crucible, TheCatalogueListsTheCruciblesTextsAsOutWithTheReason) {
             }
             if (!crucible || names.count(r.at("name").get<std::string>()) == 0) continue;
             SCOPED_TRACE(r.at("name").get<std::string>());
-            EXPECT_EQ(r.at("status"), "not_in_play");
-            EXPECT_EQ(r.at("reason"), kCrucibleReason);
+            EXPECT_EQ(r.at("status").get<std::string>(), "not_in_play");
+            EXPECT_EQ(r.at("reason").get<std::string>(), kCrucibleReason);
             ++out;
         }
     }
