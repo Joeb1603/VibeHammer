@@ -20,6 +20,12 @@ constexpr double kSharedEdgeMm = 0.01;
 
 std::string side_text(core::Side s) { return s == core::Side::A ? "Side A" : "Side B"; }
 
+// D-281: a side's army name where it has one, else "Side A" / "Side B".
+std::string army_text(const core::GameState& state, core::Side s) {
+    const std::string& name = state.side(s).name;
+    return name.empty() ? side_text(s) : name;
+}
+
 bool boxes_touch(const core::Rect& a, const core::Rect& b, float pad) {
     return a.min_x <= b.max_x + pad && b.min_x <= a.max_x + pad && a.min_y <= b.max_y + pad && b.min_y <= a.max_y + pad;
 }
@@ -133,7 +139,8 @@ std::vector<RoleLabel> role_labels(const core::GameState& state) {
         l.edge = core::battlefield_edge_of(state, s);
         l.at = label_point(state, l.edge);
         l.decided = roles_decided(state);
-        l.text = l.decided ? std::string(l.role == core::BattleRole::Attacker ? "Attacker: " : "Defender: ") + side_text(s)
+        l.text = l.decided ? std::string(l.role == core::BattleRole::Attacker ? "Attacker: " : "Defender: ") +
+                                 army_text(state, s)  // D-281: the army, as the sidebar names it
                            : std::string(l.role == core::BattleRole::Attacker ? "Attacker's edge" : "Defender's edge");
         out.push_back(std::move(l));
     }

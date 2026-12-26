@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7280-8daf-312a-b01d",
+    "name": "You 'Eard 'Em",
+    "hash": "fnv1a64:7b56c62f75beb523"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

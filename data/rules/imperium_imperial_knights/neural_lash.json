@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011009002",
+    "hash": "fnv1a64:b36dd777913f69eb"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS",
+        "TITANIC"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ARMIGER"
+              ],
+              "battle_shocked": true,
+              "within_in": 12
+            },
+            "count": 1
+          }
+        },
+        {
+          "end_battle_shock": "selected"
+        }
+      ]
+    }
+  ]
+}

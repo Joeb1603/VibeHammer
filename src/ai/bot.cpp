@@ -4,6 +4,7 @@
 #include <variant>
 
 #include "core/engine/engine.hpp"
+#include "core/engine/move_not_made.hpp"
 #include "core/engine/movement.hpp"
 #include "deploy_policy.hpp"
 #include "normal/normal_bot.hpp"
@@ -18,7 +19,9 @@ std::optional<std::string> problem(const core::GameState& state, core::Side side
     if (core::is_template(a)) return "D-054: " + std::string(core::action_name(a)) + " is an unfilled template";
     const core::ValidationResult v = core::validate_action(state, side, a);
     if (!v.ok()) return v.reasons.front();
-    if (std::holds_alternative<core::action::CommitUnitMove>(a)) {
+    // M182b (D-202): a rule's move or a rolled fight move with no model moved that would not stand is not made
+    // (D-168, D-198): that commit ends the move, it is no revert.
+    if (std::holds_alternative<core::action::CommitUnitMove>(a) && !core::commit_not_made(state)) {
         const std::vector<std::string> p = core::move_end_problems(state);
         if (!p.empty()) return p.front();
     }

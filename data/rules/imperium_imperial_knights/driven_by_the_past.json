@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010503007",
+    "hash": "fnv1a64:06f63f28f5c24280"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "charge",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS",
+        "TITANIC"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "charge": [
+              "advanced"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b897-e4c6-fcb6-6538",
+    "name": "Control Edict",
+    "hash": "fnv1a64:6647c5155d1e18d9"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any"
+          }
+        }
+      ]
+    }
+  ]
+}

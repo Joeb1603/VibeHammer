@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "92f9-bfbb-ce23-f12a",
+    "hash": "fnv1a64:2ddb4521e68c690a"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "IMPERIAL KNIGHTS"
+        ],
+        "this_turn": [
+          "advanced"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

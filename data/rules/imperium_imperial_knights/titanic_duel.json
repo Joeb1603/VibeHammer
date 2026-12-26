@@ -1,0 +1,76 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010503003",
+    "hash": "fnv1a64:850acb2eac3d4dce"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "self"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS",
+        "TITANIC"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS",
+        "TITANIC"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "TITANIC",
+                  "WALKER"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "TITANIC",
+                  "WALKER"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

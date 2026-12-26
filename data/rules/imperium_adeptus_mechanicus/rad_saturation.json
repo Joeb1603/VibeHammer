@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ba33-c21-bddc-ab0",
+    "name": "Rad-saturation (Aura)",
+    "hash": "fnv1a64:7d1a7a4eae9f746b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": "unit",
+          "range": 3,
+          "units": {
+            "side": "enemy",
+            "not_keywords": [
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}
