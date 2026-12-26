@@ -1,0 +1,117 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010309005",
+    "hash": "fnv1a64:66b343959b17d5b8"
+  },
+  "cp": 1,
+  "when": {
+    "on": [
+      "selected_to_shoot",
+      "selected_to_fight"
+    ],
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "self"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CHAOS KNIGHTS",
+        "CHARACTER"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CHAOS KNIGHTS",
+        "CHARACTER"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "any_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "count": 1,
+            "as": "titanic duel"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "selected": "titanic duel",
+                "not_keywords": [
+                  "TITANIC"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "target": {
+                "selected": "titanic duel",
+                "not_keywords": [
+                  "TITANIC"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "decision": "optional",
+            "attacks": {
+              "target": {
+                "selected": "titanic duel",
+                "keywords": [
+                  "TITANIC"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "any",
+            "decision": "optional",
+            "attacks": {
+              "target": {
+                "selected": "titanic duel",
+                "keywords": [
+                  "TITANIC"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

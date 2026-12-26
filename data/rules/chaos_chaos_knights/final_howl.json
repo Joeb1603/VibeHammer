@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "42e1-e706-eb89-6cb6",
+    "hash": "fnv1a64:c2e48c6af400775b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly"
+          },
+          "models": {
+            "keywords": [
+              "WAR DOG"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

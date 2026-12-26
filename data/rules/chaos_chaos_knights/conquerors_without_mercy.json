@@ -1,0 +1,82 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008517003",
+    "hash": "fnv1a64:f30676c0844fa537"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CHAOS KNIGHTS"
+      ],
+      "this_turn": [
+        "charged"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CHAOS KNIGHTS"
+      ],
+      "this_turn": [
+        "charged"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "do": [
+        {
+          "retaliate": {
+            "per": "destroys_model",
+            "as": "kills"
+          }
+        }
+      ]
+    },
+    {
+      "retaliation": {
+        "count": "kills"
+      },
+      "do": [
+        {
+          "if": {
+            "this_phase": [
+              "destroyed_unit"
+            ]
+          },
+          "test": {
+            "kind": "battle_shock",
+            "units": {
+              "side": "enemy",
+              "within_in": 6
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

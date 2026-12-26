@@ -15,7 +15,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|---|
-| 10671 | 733 | 6546 | 345 | 2805 | 242 | 0 | 4878 | 74 |
+| 10671 | 733 | 6585 | 346 | 2765 | 242 | 0 | 4878 | 74 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -29,7 +29,7 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/aeldari_craftworlds.json` | 1 / 9 | 0 / 125 | 0 / 4 | 2 / 22 | 0 / 52 | 0 / 78 | 14 / 14 |
 | `data/catalogues/aeldari_drukhari.json` | 0 / 6 | 0 / 80 | 0 / 2 | 0 / 10 | 0 / 30 | 0 / 45 | 12 / 12 |
 | `data/catalogues/chaos_chaos_daemons.json` | 6 / 18 | 192 / 194 | 0 / 0 | 0 / 10 | 0 / 29 | 0 / 46 | 18 / 18 |
-| `data/catalogues/chaos_chaos_knights.json` | 5 / 6 | 172 / 172 | 0 / 0 | 0 / 8 | 0 / 28 | 0 / 39 | 18 / 18 |
+| `data/catalogues/chaos_chaos_knights.json` | 5 / 6 | 172 / 172 | 0 / 0 | 4 / 8 | 16 / 28 | 20 / 39 | 18 / 18 |
 | `data/catalogues/chaos_chaos_space_marines.json` | 7 / 7 | 264 / 264 | 2 / 2 | 19 / 19 | 62 / 62 | 93 / 93 | 21 / 21 |
 | `data/catalogues/chaos_death_guard.json` | 3 / 4 | 63 / 126 | 0 / 0 | 0 / 9 | 0 / 28 | 0 / 45 | 15 / 15 |
 | `data/catalogues/chaos_emperors_children.json` | 3 / 5 | 63 / 110 | 0 / 0 | 0 / 11 | 0 / 34 | 0 / 51 | 17 / 17 |
