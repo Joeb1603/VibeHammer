@@ -32,7 +32,7 @@ struct ZoneView {
 // The territory line's two ends (mm); nullopt without a deployment map.
 [[nodiscard]] std::optional<std::array<core::Position, 2>> territory_line(const core::GameState& state);
 
-// "Attacker: Side A" on the Attacker's battlefield edge, and the Defender's; empty without a map. `at` is the middle of a
+// "Attacker: Tyranids" (D-281: the army's name, "Side A" without one) on the Attacker's battlefield edge, and the Defender's; empty without a map. `at` is the middle of a
 // north or south edge, and an east or west edge's point 6" from its north end (the middle of those is where the home
 // objectives of the mission pack's layouts sit).
 struct RoleLabel {

@@ -28,6 +28,7 @@ struct PhaseTrack {
     std::optional<std::string> result;        // the game is over
     bool deploying = false;                   // D-081: the armies are being set up, before battle round 1
     bool pre_battle = false;                  // D-108: the Resolve Pre-battle Abilities step, before battle round 1
+    bool before_battle = false;               // D-281: the mission pack's roll-offs and secondaries, before deployment
 };
 
 // The phase bar's first words: "Battle round 2 of 5", "Deployment (before battle round 1 of 5)" (D-081), "Resolve

@@ -6,8 +6,8 @@
     "engine": 732,
     "record": 6579,
     "hand_written": 342,
-    "not_applied": 2873,
-    "not_in_play": 236,
+    "not_applied": 2867,
+    "not_in_play": 242,
     "stale": 0,
     "not_selectable": 4878,
     "empty_links": 74
@@ -38226,8 +38226,8 @@
           "engine": 0,
           "record": 22,
           "hand_written": 1,
-          "not_applied": 72,
-          "not_in_play": 1
+          "not_applied": 69,
+          "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
@@ -40747,8 +40747,8 @@
             "name": "You 'Eard 'Em"
           },
           "name": "You 'Eard 'Em",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Augmented Bone 'Ead [Crucible]"
           ]
@@ -40774,8 +40774,8 @@
             "name": "Get Back in the Fight"
           },
           "name": "Get Back in the Fight",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Front-line Commander [Crucible]"
           ]
@@ -40788,8 +40788,8 @@
             "name": "Mobile Firebase"
           },
           "name": "Mobile Firebase",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Sentinel Commander [Crucible]"
           ]
@@ -58497,8 +58497,8 @@
           "engine": 0,
           "record": 102,
           "hand_written": 3,
-          "not_applied": 66,
-          "not_in_play": 4
+          "not_applied": 63,
+          "not_in_play": 7
         },
         "wargear_ability": {
           "engine": 0,
@@ -60733,8 +60733,8 @@
             "name": "Get Back in the Fight"
           },
           "name": "Get Back in the Fight",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Front-line Commander [Crucible]"
           ]
@@ -60747,8 +60747,8 @@
             "name": "Mobile Firebase"
           },
           "name": "Mobile Firebase",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Sentinel Commander [Crucible]"
           ]
@@ -60761,8 +60761,8 @@
             "name": "You 'Eard 'Em"
           },
           "name": "You 'Eard 'Em",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Augmented Bone 'Ead [Crucible]"
           ]

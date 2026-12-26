@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a040-9715-5d3a-52af",
+    "name": "Mobile Firebase",
+    "hash": "fnv1a64:59da692270d80374"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}
