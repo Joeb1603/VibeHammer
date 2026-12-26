@@ -1867,7 +1867,8 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
                          std::string(kDetachmentListed) + "\", M168b: \"" + std::string(kFortification) + "\", \"" +
                          std::string(kMalignCover) + "\", \"" + std::string(kMortalThralls) + "\", M178: \"" +
                          std::string(kTransportListed) + "\", M180: \"" + std::string(kLimitListed) + "\", M181: \"" +
-                         std::string(kSelflessProtector) + "\", M181b: \"" + std::string(kMusterListed) + "\")");
+                         std::string(kSelflessProtector) + "\", M181b: \"" + std::string(kMusterListed) + "\", M201: \"" +
+                         std::string(kSectionListed) + "\")");
         }
         return RecordHandWritten{name};
     }

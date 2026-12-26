@@ -20,6 +20,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue 2 Orders to **^^Regiment^^** units."
+    },
+    {
       "name": "Senior Officer",
       "text": "While this model is leading a unit, ranged weapons equipped by models in that unit have the **[SUSTAINED HITS 1]** ability"
     },

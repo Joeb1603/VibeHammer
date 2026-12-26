@@ -142,6 +142,7 @@ add_executable(wh40k_tests
     m184_batch44_test.cpp
     m185_necrons_data_test.cpp
     m200_batch45_test.cpp
+    m201_profile_types_test.cpp
     m220_batch46_test.cpp
     m181d_records_test.cpp
     m181d_wargear_records_test.cpp)

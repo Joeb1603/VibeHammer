@@ -271,6 +271,8 @@ const std::vector<std::string>& m180_files() {
                     "narthecium_grey_knights_terminators", "salvationist_medikit", "simulacrum_imperialis_sanctifiers",
                     "soulguilt_scanner", "storm_shield_deathwatch_kill_team"};
                 if (m181d.count(e.path().stem().string()) != 0) continue;
+                // M201's Bondsman abilities (D-231), read from BSData's info groups, are tested in its own file.
+                if (e.path().stem().string().find("bondsman") != std::string::npos) continue;
                 names.push_back(folder + "/" + e.path().stem().string());
             }
             std::sort(names.begin(), names.end());

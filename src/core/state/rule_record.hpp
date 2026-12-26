@@ -798,6 +798,12 @@ inline constexpr std::string_view kLimitListed = "limit_listed";
 //   BSData's conditional category limits (D-154) and its DEDICATED TRANSPORT clause is app 18.01's (D-113: a DEDICATED
 //   TRANSPORT that starts with no unit embarked is refused): nothing in play.
 inline constexpr std::string_view kMusterListed = "muster_listed";
+// - "section_listed" (M201, D-231: the abilities of a datasheet's own profile section, "Psychic Abilities", "Warmaster",
+//   "Shadow Form", "Primarch of the First Legion", which the fetch tool reads since PF1): one of the texts the
+//   datasheet's ability naming the section ("This model has the psychic abilities listed in the Psychic Abilities
+//   section") already applies through its own record, written from Wahapedia's texts before BSData's section was read
+//   (D-163 section 4, D-178 section 5): nothing more in play.
+inline constexpr std::string_view kSectionListed = "section_listed";
 // M168b (D-175): hand-written rules applied in play (D-153: named, never keyed on a rule's name elsewhere):
 // - "fortification" (the FORTIFICATION army rule): while an enemy unit is only within Engagement Range of one or more of
 //   the rule's side's FORTIFICATION units, it can still be selected as the target of ranged attacks (04.02's unengaged
@@ -821,7 +827,7 @@ inline constexpr std::string_view kSelflessProtector = "selfless_protector";
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
            name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed || name == kLimitListed ||
-           name == kMusterListed;
+           name == kMusterListed || name == kSectionListed;
 }
 
 // M168 (D-174): "tally": {"destroyed_by": filter}: while its entry holds, each enemy model destroyed by a unit of its side

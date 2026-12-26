@@ -5,8 +5,8 @@
   "totals": {
     "datasheets": 1086,
     "converted": 1086,
-    "loads": 1004,
-    "list_building": 802,
+    "loads": 1003,
+    "list_building": 781,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
@@ -14,15 +14,15 @@
     "excluded_missing": 0,
     "refused_profiles": 13,
     "unreadable_abilities": 3,
-    "data_absences": 82,
+    "data_absences": 83,
     "gaps": 0,
     "sizeless": {
-      "sourced": 43,
-      "unsourced": 81
+      "sourced": 42,
+      "unsourced": 82
     },
-    "without_list_building_reported": 202,
+    "without_list_building_reported": 222,
     "points_crosscheck": {
-      "agree": 798,
+      "agree": 777,
       "differ": 3,
       "not_in_wahapedia": 1
     }
@@ -248,7 +248,7 @@
       "excluded_missing": 0,
       "converted": 98,
       "loads": 88,
-      "list_building": 80,
+      "list_building": 79,
       "not_converted": 0,
       "written_here": 37
     },
@@ -312,7 +312,7 @@
       "excluded_missing": 0,
       "converted": 158,
       "loads": 148,
-      "list_building": 127,
+      "list_building": 125,
       "not_converted": 0,
       "written_here": 15
     },
@@ -328,7 +328,7 @@
       "excluded_missing": 0,
       "converted": 157,
       "loads": 147,
-      "list_building": 127,
+      "list_building": 125,
       "not_converted": 0,
       "written_here": 14
     },
@@ -344,7 +344,7 @@
       "excluded_missing": 0,
       "converted": 159,
       "loads": 149,
-      "list_building": 129,
+      "list_building": 127,
       "not_converted": 0,
       "written_here": 16
     },
@@ -360,7 +360,7 @@
       "excluded_missing": 0,
       "converted": 143,
       "loads": 133,
-      "list_building": 115,
+      "list_building": 113,
       "not_converted": 0,
       "written_here": 0
     },
@@ -392,7 +392,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 117,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -424,7 +424,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 117,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -440,7 +440,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 117,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -456,7 +456,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 117,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -472,7 +472,7 @@
       "excluded_missing": 0,
       "converted": 143,
       "loads": 133,
-      "list_building": 115,
+      "list_building": 113,
       "not_converted": 0,
       "written_here": 82
     },
@@ -488,7 +488,7 @@
       "excluded_missing": 0,
       "converted": 164,
       "loads": 154,
-      "list_building": 133,
+      "list_building": 131,
       "not_converted": 0,
       "written_here": 21
     },
@@ -504,7 +504,7 @@
       "excluded_missing": 0,
       "converted": 151,
       "loads": 141,
-      "list_building": 122,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 8
     },
@@ -520,7 +520,7 @@
       "excluded_missing": 0,
       "converted": 145,
       "loads": 135,
-      "list_building": 117,
+      "list_building": 115,
       "not_converted": 0,
       "written_here": 2
     },
@@ -551,8 +551,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 58,
-      "loads": 52,
-      "list_building": 50,
+      "loads": 51,
+      "list_building": 32,
       "not_converted": 0,
       "written_here": 55
     },
@@ -3892,6 +3892,7 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Chaos Lord with Jump Pack' Leading 'Warp Talons': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Chaos Lord with Jump Pack/Bolt pistol': 'Twin lightning claws' not offered (an exclusion read strictly, D-179)",
         "note: D-079: 'Chaos Lord with Jump Pack/Bolt pistol': 'Twin lightning claws' not offered (an exclusion read strictly, D-179)",
         "warning: D-079: 'Chaos Lord with Jump Pack/Chaos Lord with Jump Pack': the slots don't cover the weapon options exactly"
@@ -5601,7 +5602,8 @@
       },
       "notes": [
         "note: 'Lord Exultant' ability 'Infiltrators' is hidden for this datasheet (D-105) and left out",
-        "note: 'Lord Exultant' ability 'Scouts' is hidden for this datasheet (D-105) and left out"
+        "note: 'Lord Exultant' ability 'Scouts' is hidden for this datasheet (D-105) and left out",
+        "warning: 'Lord Exultant' Leading 'Flawless Blades': conditions not evaluated; left out (D-109)"
       ]
     },
     {
@@ -6035,7 +6037,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Infernal Master' Leading 'Tzaangors': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/chaos_thousand_sons/kairos_fateweaver.json",
@@ -6229,7 +6233,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Sorcerer' Leading 'Tzaangors': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/chaos_thousand_sons/sorcerer_in_terminator_armour.json",
@@ -6240,7 +6246,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Sorcerer in Terminator Armour' Leading 'Tzaangors': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/chaos_thousand_sons/tzaangor_enlightened.json",
@@ -6796,7 +6804,10 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Lord on Juggernaut' Leading 'Bloodcrushers': conditions not evaluated; left out (D-109)",
+        "warning: 'Lord on Juggernaut' Leading 'Flesh Hounds': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/chaos_world_eaters/master_of_executions.json",
@@ -6810,7 +6821,10 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Master of Executions' Leading 'Jakhals': conditions not evaluated; left out (D-109)",
+        "warning: 'Master of Executions' Leading 'Goremongers': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/chaos_world_eaters/maulerfiend.json",
@@ -6845,7 +6859,9 @@
       },
       "notes": [
         "note: 'Slaughterbound' ability 'Deep Strike' is hidden for this datasheet (D-105) and left out",
-        "note: 'Slaughterbound' ability 'Scouts' is hidden for this datasheet (D-105) and left out"
+        "note: 'Slaughterbound' ability 'Scouts' is hidden for this datasheet (D-105) and left out",
+        "warning: 'Slaughterbound' Leading 'Jakhals': conditions not evaluated; left out (D-109)",
+        "warning: 'Slaughterbound' Leading 'Goremongers': conditions not evaluated; left out (D-109)"
       ]
     },
     {
@@ -7128,9 +7144,7 @@
         "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: 'Jackal Alphus': bodyguards ['Atalan Jackals'] left out: the datasheet has neither the Leader nor the Support rule (D-138)"
-      ]
+      "notes": []
     },
     {
       "path": "data/units/genestealer_cults/kelermorph.json",
@@ -7358,6 +7372,7 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Canoness' Leading 'Repentia Squad': conditions not evaluated; left out (D-109)",
         "warning: D-079: Canoness/Canoness/Wargear/May have:/Null Rod: modifier {'field': 'error', 'type': 'add', 'value': 'You must take a hallowed chainsword with this option', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '990b-63f3-ceb5-aa67', 'field': 'selections', 'includeChildForces':",
         "warning: D-079: Canoness/Canoness/Wargear/May have:/Brazier of Holy Fire: modifier {'field': 'error', 'type': 'add', 'value': 'You must take a hallowed chainsword with this option', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '990b-63f3-ceb5-aa67', 'field': 'selections', 'includeC",
         "warning: D-079: Canoness/Canoness/Wargear/May have:/Rod of Office: modifier {'field': 'error', 'type': 'add', 'value': 'You must take a plasma pistol and power weapon with this option', 'conditionGroups': [{'type': 'and', 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '3e95-d35a-5189-",
@@ -7641,6 +7656,7 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Ministorum Priest' Leading 'Repentia Squad': conditions not evaluated; left out (D-109)",
         "note: D-079: Ministorum Priest: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ]
     },
@@ -7669,9 +7685,7 @@
         "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: 'Morvenn Vahl': bodyguards ['Paragon Warsuits', 'Reliquant Knight [Crucible]'] left out: the datasheet has neither the Leader nor the Support rule (D-138)"
-      ]
+      "notes": []
     },
     {
       "path": "data/units/imperium_adepta_sororitas/palatine.json",
@@ -7682,7 +7696,9 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Palatine' Leading 'Repentia Squad': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/imperium_adepta_sororitas/paragon_warsuits.json",
@@ -8688,15 +8704,18 @@
       "id": "7efb-de37-79c4-cccb",
       "catalogue": "Imperium - Adeptus Mechanicus",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
-        "note: D-079: Ironstrider Ballistarii: points stepped by model count, read as brackets [{'min_models': 2, 'points': 160}, {'min_models': 3, 'points': 250}] (D-211)",
         "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis autocannon)/Totemic Presence upgrade': a detachment's upgrade, left to its muster rule (D-172)",
         "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)/Wargear/Twin cognis lascannon': required, 10 points a model: a slot of one option (D-200)",
-        "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)/Totemic Presence upgrade': a detachment's upgrade, left to its muster rule (D-172)"
-      ]
+        "note: D-079: 'Ironstrider Ballistarii/Ironstrider Ballistarius (Twin cognis lascannon)/Totemic Presence upgrade': a detachment's upgrade, left to its muster rule (D-172)",
+        "warning: D-079: Ironstrider Ballistarii: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 80, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]}",
+        "warning: D-079: Ironstrider Ballistarii: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 90, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 3}]}",
+        "warning: D-079: 'Ironstrider Ballistarii': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Ironstrider Ballistarii: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 80, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]}"
     },
     {
       "path": "data/units/imperium_adeptus_mechanicus/kastelan_robots.json",
@@ -10098,6 +10117,9 @@
       "id": "3962-1fa9-7088-aedd",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
+        "flags": [
+          "surge move"
+        ],
         "list_building": true,
         "loads": true
       },
@@ -12074,7 +12096,7 @@
         "loads": true
       },
       "notes": [
-        "note: 'Stormraven Gunship': Transport profile not read into a capacity: a keyword not known in 'Grey Knights Infantry' or 'Grey Knights Venerable Dreadnought model. Each Terminator model takes up the space of 2'; written as transport_text (D-139)"
+        "note: 'Stormraven Gunship': Transport profile not read into a capacity: alternatives in 'Grey Knights Infantry models and 1 Grey Knights Venerable Dreadnought'; written as transport_text (D-139)"
       ]
     },
     {
@@ -12626,14 +12648,16 @@
       "id": "129d-2da5-66f3-f4ec",
       "catalogue": "Imperium - Space Marines",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: two different weapons named 'Flamestorm Gauntlets'; this one is 'Flamestorm Gauntlets (Aggressor Sergeant)' (D-138)",
-        "note: D-079: 'Aggressor Squad/Aggressor Sergeant/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Aggressor Squad/Aggressors/Weapon Option/Auto Boltstorm Gauntlets & Fragstorm Grenade Launcher': every model takes the same option of slot 'Weapon Option' (D-211)"
-      ]
+        "warning: D-079: Aggressor Squad/Aggressors/Weapon Option/Auto Boltstorm Gauntlets & Fragstorm Grenade Launcher: modifier {'field': 'error', 'type': 'add', 'value': 'You cannot mix weapons in this squad', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'ed32-b8d3-55db-3fd7', 'childName",
+        "warning: D-079: Aggressor Squad/Aggressors/Weapon Option/Flamestorm Gauntlets: modifier {'field': 'error', 'type': 'add', 'value': 'You cannot mix weapons in this squad', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'ed32-b8d3-55db-3fd7', 'childName': 'Auto Boltstorm Gauntlets & Fr",
+        "warning: D-079: 'Aggressor Squad': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Aggressor Squad/Aggressors/Weapon Option/Auto Boltstorm Gauntlets & Fragstorm Grenade Launcher: modifier {'field': 'error', 'type': 'add', 'value': 'You cannot mix weapons in this squad', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'ed32-b8d3-55db-3fd7', 'childName"
     },
     {
       "path": "data/units/imperium_space_marines/ancient.json",
@@ -13273,20 +13297,17 @@
       "id": "6cb-912c-c43-210b",
       "catalogue": "Imperium - Space Marines",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ melta rifle': its minimum 3 read as 2, the Kill Team Heavy Intercessor w/ multi-melta taking its places (D-179)",
         "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ power fists & flamestorm gauntlets': its minimum 3 read as 0, the Kill Team Heavy Intercessor w/ power fists & auto boltstorm gauntlets taking its places (D-179)",
         "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor': its minimum 4 read as 2, the Kill Team Heavy Intercessor w/ heavy bolter taking its places (D-179)",
-        "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ melta rifle/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ multi-melta/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ power fists & auto boltstorm gauntlets/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ power fists & flamestorm gauntlets/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Indomitor Kill Team/Kill Team Heavy Intercessor w/ heavy bolter/Terminator Honours upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Indomitor Kill Team/Squad Members: a unit-level group without model types",
+        "warning: D-079: 'Indomitor Kill Team': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Indomitor Kill Team/Squad Members: a unit-level group without model types"
     },
     {
       "path": "data/units/imperium_space_marines/infernus_squad.json",
@@ -13991,6 +14012,10 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Iron Priest' Leading 'Wulfen': conditions not evaluated; left out (D-109)",
+        "warning: 'Iron Priest' Leading 'Wulfen Dreadnought': conditions not evaluated; left out (D-109)",
+        "warning: 'Iron Priest' Leading 'Murderfang': conditions not evaluated; left out (D-109)",
+        "warning: 'Iron Priest' Leading 'Wulfen with Storm Shields': conditions not evaluated; left out (D-109)",
         "note: D-079: Iron Priest: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ]
     },
@@ -14097,7 +14122,12 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Wolf Guard Battle Leader' Leading 'Wulfen': conditions not evaluated; left out (D-109)",
+        "warning: 'Wolf Guard Battle Leader' Leading 'Wulfen Dreadnought': conditions not evaluated; left out (D-109)",
+        "warning: 'Wolf Guard Battle Leader' Leading 'Murderfang': conditions not evaluated; left out (D-109)",
+        "warning: 'Wolf Guard Battle Leader' Leading 'Wulfen with Storm Shields': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/imperium_space_wolves/wolf_guard_headtakers.json",
@@ -14143,7 +14173,12 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Wolf Priest' Leading 'Wulfen': conditions not evaluated; left out (D-109)",
+        "warning: 'Wolf Priest' Leading 'Wulfen Dreadnought': conditions not evaluated; left out (D-109)",
+        "warning: 'Wolf Priest' Leading 'Murderfang': conditions not evaluated; left out (D-109)",
+        "warning: 'Wolf Priest' Leading 'Wulfen with Storm Shields': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/imperium_space_wolves/wolf_scouts.json",
@@ -15443,16 +15478,17 @@
           "FLY",
           "FRAME"
         ],
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Catacomb Command Barge': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Catacomb Command Barge: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Catacomb Command Barge/Catacomb Command Barge/Wargear/Overlord's Weapon/Staff of light/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Catacomb Command Barge/Catacomb Command Barge/Wargear/Overlord's Weapon/Overlord's blade/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Catacomb Command Barge/Catacomb Command Barge': option 'Resurrection orb' gives non-weapon wargear (Resurrection orb) and the weapons of another option; not offered (D-179)"
-      ]
+        "warning: D-079: Catacomb Command Barge/Catacomb Command Barge/Wargear/Overlord's Weapon/Staff of light/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Staff of light'",
+        "warning: D-079: Catacomb Command Barge/Catacomb Command Barge/Wargear/Overlord's Weapon/Overlord's blade/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Overlord's blade'",
+        "warning: D-079: 'Catacomb Command Barge': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Catacomb Command Barge/Catacomb Command Barge/Wargear/Overlord's Weapon/Staff of light/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Staff of light'"
     },
     {
       "path": "data/units/necrons/chronomancer.json",
@@ -15460,12 +15496,18 @@
       "id": "5b7d-54ea-f7a8-9688",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
-        "note: D-079: 'Chronomancer/Chronomancer/Wargear/Chronomancer's stave/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: 'Chronomancer' Supporting 'Skorpekh Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Chronomancer' Supporting 'Ophydian Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Chronomancer' Supporting 'Lokhust Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Chronomancer' Supporting 'Lokhust Heavy Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: D-079: Chronomancer/Chronomancer/Wargear/Chronomancer's stave: 'Tachyon Field Phase Inducer upgrade' inside 'Chronomancer's stave'",
+        "warning: D-079: 'Chronomancer': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Chronomancer/Chronomancer/Wargear/Chronomancer's stave: 'Tachyon Field Phase Inducer upgrade' inside 'Chronomancer's stave'"
     },
     {
       "path": "data/units/necrons/convergence_of_dominion.json",
@@ -15674,7 +15716,12 @@
         "list_building": true,
         "loads": true
       },
-      "notes": []
+      "notes": [
+        "warning: 'Geomancer' Supporting 'Skorpekh Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Geomancer' Supporting 'Ophydian Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Geomancer' Supporting 'Lokhust Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Geomancer' Supporting 'Lokhust Heavy Destroyers': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/necrons/ghost_ark.json",
@@ -15690,6 +15737,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Ghost Ark': Transport profile not read into a capacity: alternatives in 'NECRON WARRIOR models and 1 NECRONS INFANTRY CHARACTER'; written as transport_text (D-139)",
         "note: D-079: 'Ghost Ark': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Ghost Ark: no copy limit in BSData; 25.03's 6 (4 at Incursion) from its keywords (D-138)"
       ]
@@ -15700,14 +15748,16 @@
       "id": "d504-e79e-f4d9-90aa",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Hexmark Destroyer': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Hexmark Destroyer: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Hexmark Destroyer/Hexmark Destroyer/Wargear/Close combat weapon/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Hexmark Destroyer/Hexmark Destroyer/Wargear/Close combat weapon: 'Tachyon Field Phase Inducer upgrade' inside 'Close combat weapon'",
+        "warning: D-079: 'Hexmark Destroyer': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Hexmark Destroyer/Hexmark Destroyer/Wargear/Close combat weapon: 'Tachyon Field Phase Inducer upgrade' inside 'Close combat weapon'"
     },
     {
       "path": "data/units/necrons/hyperscientist_crucible.json",
@@ -15779,7 +15829,7 @@
       "id": "f81-b23c-e183-39d7",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
@@ -15787,8 +15837,10 @@
         "note: 'Immortals' ability 'Fights First' is hidden for this datasheet (D-105) and left out",
         "note: D-079: 'Immortals': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Immortals: no copy limit in BSData; 25.03's 6 (4 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Immortals': every model takes the same option of slot 'Weapons' (D-211)"
-      ]
+        "warning: D-079: Immortals: modifier {'field': 'error', 'type': 'add', 'value': 'All models must be equipped identically', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'cc7c-74ca-3bb6-926f', 'field': 'selections', 'includeChildSelections': True, 'scope': 'f81-b23c-e183-39d7', 'share",
+        "warning: D-079: 'Immortals': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Immortals: modifier {'field': 'error', 'type': 'add', 'value': 'All models must be equipped identically', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'cc7c-74ca-3bb6-926f', 'field': 'selections', 'includeChildSelections': True, 'scope': 'f81-b23c-e183-39d7', 'share"
     },
     {
       "path": "data/units/necrons/imotekh_the_stormlord.json",
@@ -15831,16 +15883,19 @@
         "flags": [
           "FLY"
         ],
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: 'Lokhust Heavy Destroyers' ability 'Feel No Pain' is hidden for this datasheet (D-105) and left out",
         "note: D-079: 'Lokhust Heavy Destroyers': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Lokhust Heavy Destroyers': a detachment's modifier group, left to its muster rule (D-172)",
-        "note: D-079: Lokhust Heavy Destroyers: points stepped by model count, read as brackets [{'min_models': 2, 'points': 100}, {'min_models': 3, 'points': 165}] (D-211)",
-        "note: D-079: Lokhust Heavy Destroyers: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
-      ]
+        "note: D-079: Lokhust Heavy Destroyers: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
+        "warning: D-079: Lokhust Heavy Destroyers: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 50, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]",
+        "warning: D-079: Lokhust Heavy Destroyers: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 65, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 3}]",
+        "warning: D-079: 'Lokhust Heavy Destroyers': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Lokhust Heavy Destroyers: modifier {'field': '51b2-306e-1021-d207', 'type': 'increment', 'value': 50, 'conditions': [{'childId': 'model', 'childName': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit-self', 'shared': True, 'type': 'atLeast', 'value': 2}]"
     },
     {
       "path": "data/units/necrons/lokhust_lord.json",
@@ -15851,18 +15906,18 @@
         "flags": [
           "FLY"
         ],
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Lokhust Lord': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Lokhust Lord': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Lokhust Lord: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Lokhust Lord/Lokhust Lord/Wargear/Weapon/Lord's blade/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Lokhust Lord/Lokhust Lord/Wargear/Weapon/Staff of light/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Lokhust Lord/Lokhust Lord': option 'Nanoscarab amulet' gives non-weapon wargear (Nanoscarab amulet) and the weapons of another option; not offered (D-179)",
-        "note: D-079: 'Lokhust Lord/Lokhust Lord': option 'Resurrection orb' gives non-weapon wargear (Resurrection orb) and the weapons of another option; not offered (D-179)"
-      ]
+        "warning: D-079: Lokhust Lord/Lokhust Lord/Wargear/Weapon/Lord's blade/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Lord's blade'",
+        "warning: D-079: Lokhust Lord/Lokhust Lord/Wargear/Weapon/Staff of light/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Staff of light'",
+        "warning: D-079: 'Lokhust Lord': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Lokhust Lord/Lokhust Lord/Wargear/Weapon/Lord's blade/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Lord's blade'"
     },
     {
       "path": "data/units/necrons/lychguard.json",
@@ -15870,14 +15925,17 @@
       "id": "c4e3-f6b0-f3aa-9d90",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: 'Lychguard' ability 'Fights First' is hidden for this datasheet (D-105) and left out",
         "note: D-079: Lychguard: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Lychguard/Lychguard/Weapons/Warscythe': every model takes the same option of slot 'Weapons' (D-211)"
-      ]
+        "warning: D-079: Lychguard/Lychguard/Weapons/Warscythe: modifier {'field': 'error', 'type': 'add', 'value': 'All models must have the same weapons', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '423a-4db1-981-163', 'childName': 'Warscythe', 'field': 'selections', 'includeChildSelect",
+        "warning: D-079: Lychguard/Lychguard/Weapons/Hyperphase sword and dispersion shield: modifier {'field': 'error', 'type': 'add', 'value': 'All models must have the same weapons', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '423a-4db1-981-163', 'childName': 'Warscythe', 'field': 'sel",
+        "warning: D-079: 'Lychguard': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Lychguard/Lychguard/Weapons/Warscythe: modifier {'field': 'error', 'type': 'add', 'value': 'All models must have the same weapons', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '423a-4db1-981-163', 'childName': 'Warscythe', 'field': 'selections', 'includeChildSelect"
     },
     {
       "path": "data/units/necrons/monolith.json",
@@ -15941,6 +15999,7 @@
         "loads": true
       },
       "notes": [
+        "note: 'Night Scythe': Transport profile not read into a capacity: a sentence the reader doesn't know: 'This model has a transport capacity of 1 NECRONS INFANTRY unit'; written as transport_text (D-139)",
         "note: D-079: 'Night Scythe': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Night Scythe: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ]
@@ -15968,15 +16027,18 @@
       "id": "c6db-9736-4d53-3ef6",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: 'Ophydian Destroyers' ability 'Feel No Pain' is hidden for this datasheet (D-105) and left out",
         "note: D-079: 'Ophydian Destroyers': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Ophydian Destroyers: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Ophydian Destroyers/Plasmacyte': an optional unit-level upgrade, not offered (D-179)"
-      ]
+        "warning: D-079: Ophydian Destroyers/Unit Composition: a unit-level group without model types",
+        "warning: D-079: Ophydian Destroyers/Plasmacyte: a unit-level entry",
+        "warning: D-079: 'Ophydian Destroyers': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Ophydian Destroyers/Unit Composition: a unit-level group without model types"
     },
     {
       "path": "data/units/necrons/orikan_the_diviner.json",
@@ -15997,16 +16059,20 @@
       "id": "dbe5-257e-e2bd-1b40",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
+        "warning: 'Overlord' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selections', 'includeChildSelection",
+        "warning: 'Overlord' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selections', 'includeChildSelection",
+        "warning: 'Overlord' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selections', 'includeChildSelection",
         "note: D-079: 'Overlord/Resurrection orb': 'Tachyon arrow' not offered (an exclusion read strictly, D-179)",
-        "note: D-079: 'Overlord/Overlord/Wargear/Weapons/Overlord's blade and tachyon arrow/Overlord's blade/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Overlord/Overlord/Wargear/Weapons/Voidscythe/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Overlord/Overlord/Wargear/Weapons/Staff of light/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Overlord/Overlord': option 'Resurrection orb' gives non-weapon wargear (Resurrection orb) and the weapons of another option; not offered (D-179)"
-      ]
+        "warning: D-079: Overlord/Overlord/Wargear/Weapons/Overlord's blade and tachyon arrow/Overlord's blade: 'Tachyon Field Phase Inducer upgrade' inside 'Overlord's blade'",
+        "warning: D-079: Overlord/Overlord/Wargear/Weapons/Voidscythe/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Voidscythe'",
+        "warning: D-079: Overlord/Overlord/Wargear/Weapons/Staff of light/Tachyon Field Phase Inducer upgrade: 'Tachyon Field Phase Inducer upgrade' inside option 'Staff of light'",
+        "warning: D-079: 'Overlord': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Overlord/Overlord/Wargear/Weapons/Overlord's blade and tachyon arrow/Overlord's blade: 'Tachyon Field Phase Inducer upgrade' inside 'Overlord's blade'"
     },
     {
       "path": "data/units/necrons/overlord_with_translocation_shroud.json",
@@ -16014,13 +16080,16 @@
       "id": "2e4-afdd-efdd-c5c8",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
-        "note: D-079: 'Overlord with Translocation Shroud/Overlord with Translocation Shroud/Wargear/Overlord's blade/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Overlord with Translocation Shroud/Overlord with Translocation Shroud': carries 'Resurrection orb', no weapon; not listed (D-179)"
-      ]
+        "warning: 'Overlord with Translocation Shroud' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selection",
+        "warning: 'Overlord with Translocation Shroud' ability 'Leader': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': '4745-b5f1-4375-e3bb', 'field': 'selection",
+        "warning: D-079: Overlord with Translocation Shroud/Overlord with Translocation Shroud/Wargear/Overlord's blade: 'Tachyon Field Phase Inducer upgrade' inside 'Overlord's blade'",
+        "warning: D-079: 'Overlord with Translocation Shroud': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Overlord with Translocation Shroud/Overlord with Translocation Shroud/Wargear/Overlord's blade: 'Tachyon Field Phase Inducer upgrade' inside 'Overlord's blade'"
     },
     {
       "path": "data/units/necrons/plasmancer.json",
@@ -16028,13 +16097,19 @@
       "id": "84bc-87b1-1eec-f574",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
+        "warning: 'Plasmancer' Supporting 'Skorpekh Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Plasmancer' Supporting 'Ophydian Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Plasmancer' Supporting 'Lokhust Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Plasmancer' Supporting 'Lokhust Heavy Destroyers': conditions not evaluated; left out (D-109)",
         "note: D-079: Plasmancer: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Plasmancer/Plasmancer/Wargear/Plasmic lance/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Plasmancer/Plasmancer/Wargear/Plasmic lance: 'Tachyon Field Phase Inducer upgrade' inside 'Plasmic lance'",
+        "warning: D-079: 'Plasmancer': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Plasmancer/Plasmancer/Wargear/Plasmic lance: 'Tachyon Field Phase Inducer upgrade' inside 'Plasmic lance'"
     },
     {
       "path": "data/units/necrons/psychomancer.json",
@@ -16042,13 +16117,19 @@
       "id": "aea6-b6a1-a924-d31",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
+        "warning: 'Psychomancer' Supporting 'Skorpekh Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Psychomancer' Supporting 'Ophydian Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Psychomancer' Supporting 'Lokhust Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Psychomancer' Supporting 'Lokhust Heavy Destroyers': conditions not evaluated; left out (D-109)",
         "note: D-079: Psychomancer: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Psychomancer/Psychomancer/Wargear/Abyssal lance/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Psychomancer/Psychomancer/Wargear/Abyssal lance: 'Tachyon Field Phase Inducer upgrade' inside 'Abyssal lance'",
+        "warning: D-079: 'Psychomancer': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Psychomancer/Psychomancer/Wargear/Abyssal lance: 'Tachyon Field Phase Inducer upgrade' inside 'Abyssal lance'"
     },
     {
       "path": "data/units/necrons/royal_warden.json",
@@ -16056,13 +16137,15 @@
       "id": "379b-d6a0-cd05-ef89",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: Royal Warden: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Royal Warden/Royal Warden/Wargear/Close combat weapon/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Royal Warden/Royal Warden/Wargear/Close combat weapon: 'Tachyon Field Phase Inducer upgrade' inside 'Close combat weapon'",
+        "warning: D-079: 'Royal Warden': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Royal Warden/Royal Warden/Wargear/Close combat weapon: 'Tachyon Field Phase Inducer upgrade' inside 'Close combat weapon'"
     },
     {
       "path": "data/units/necrons/seraptek_heavy_construct.json",
@@ -16090,15 +16173,18 @@
       "id": "66e-26f2-7c38-e4d8",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: 'Skorpekh Destroyers' ability 'Feel No Pain' is hidden for this datasheet (D-105) and left out",
         "note: D-079: 'Skorpekh Destroyers': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Skorpekh Destroyers: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Skorpekh Destroyers/Plasmacyte': an optional unit-level upgrade, not offered (D-179)"
-      ]
+        "warning: D-079: Skorpekh Destroyers/Unit Composition: a unit-level group without model types",
+        "warning: D-079: Skorpekh Destroyers/Plasmacyte: a unit-level entry",
+        "warning: D-079: 'Skorpekh Destroyers': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Skorpekh Destroyers/Unit Composition: a unit-level group without model types"
     },
     {
       "path": "data/units/necrons/skorpekh_lord.json",
@@ -16106,15 +16192,17 @@
       "id": "c401-d95f-c5ce-7738",
       "catalogue": "Necrons",
       "engine": {
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Skorpekh Lord': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: Skorpekh Lord: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Skorpekh Lord/Skorpekh Lord/Wargear/Flensing claw/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Skorpekh Lord/Skorpekh Lord/Wargear/Hyperphase harvester/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Skorpekh Lord/Skorpekh Lord/Wargear/Flensing claw: 'Tachyon Field Phase Inducer upgrade' inside 'Flensing claw'",
+        "warning: D-079: Skorpekh Lord/Skorpekh Lord/Wargear/Hyperphase harvester: 'Tachyon Field Phase Inducer upgrade' inside 'Hyperphase harvester'",
+        "warning: D-079: 'Skorpekh Lord': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Skorpekh Lord/Skorpekh Lord/Wargear/Flensing claw: 'Tachyon Field Phase Inducer upgrade' inside 'Flensing claw'"
     },
     {
       "path": "data/units/necrons/technomancer.json",
@@ -16125,14 +16213,20 @@
         "flags": [
           "FLY"
         ],
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: 'Technomancer' ability 'Feel No Pain' is hidden for this datasheet (D-105) and left out",
+        "warning: 'Technomancer' Supporting 'Skorpekh Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Technomancer' Supporting 'Ophydian Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Technomancer' Supporting 'Lokhust Destroyers': conditions not evaluated; left out (D-109)",
+        "warning: 'Technomancer' Supporting 'Lokhust Heavy Destroyers': conditions not evaluated; left out (D-109)",
         "note: D-079: Technomancer: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Technomancer/Technomancer/Wargear/Staff of light/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)"
-      ]
+        "warning: D-079: Technomancer/Technomancer/Wargear/Staff of light: 'Tachyon Field Phase Inducer upgrade' inside 'Staff of light'",
+        "warning: D-079: 'Technomancer': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Technomancer/Technomancer/Wargear/Staff of light: 'Tachyon Field Phase Inducer upgrade' inside 'Staff of light'"
     },
     {
       "path": "data/units/necrons/tesseract_vault.json",
@@ -16148,8 +16242,7 @@
         "loads": true
       },
       "notes": [
-        "note: D-079: Tesseract Vault: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Tesseract Vault/Tesseract Vault': carries 'C'tan Powers', no weapon; not listed (D-179)"
+        "note: D-079: Tesseract Vault: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ]
     },
     {
@@ -16196,14 +16289,16 @@
         "flags": [
           "FLY"
         ],
-        "list_building": true,
+        "list_building": false,
         "loads": true
       },
       "notes": [
         "note: D-079: Transcendent C'tan: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "note: D-079: 'Transcendent C'tan/Transcendent C'tan/Wargear/Crackling tendrils/Tachyon Field Phase Inducer upgrade': shown only with a Crusade entry; skipped (D-211)",
-        "note: D-079: 'Transcendent C'tan/Transcendent C'tan/Wargear/Reletavistic Tether': hidden unless a detachment is chosen; left to its muster rule (D-200)"
-      ]
+        "note: D-079: 'Transcendent C'tan/Transcendent C'tan/Wargear/Reletavistic Tether': hidden unless a detachment is chosen; left to its muster rule (D-200)",
+        "warning: D-079: Transcendent C'tan/Transcendent C'tan/Wargear/Crackling tendrils: 'Tachyon Field Phase Inducer upgrade' inside 'Crackling tendrils'",
+        "warning: D-079: 'Transcendent C'tan': no list_building written (unrecognised data above)"
+      ],
+      "list_building_reason": "Transcendent C'tan/Transcendent C'tan/Wargear/Crackling tendrils: 'Tachyon Field Phase Inducer upgrade' inside 'Crackling tendrils'"
     },
     {
       "path": "data/units/necrons/trazyn_the_infinite.json",
@@ -16241,17 +16336,18 @@
       "catalogue": "Necrons",
       "engine": {
         "flags": [
-          "FRAME",
-          "hull"
+          "FRAME"
         ],
-        "list_building": true,
-        "loads": true
+        "loads": false,
+        "problem": "datasheet 'Triarch Stalker' model type 'Triarch Stalker': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
       },
       "notes": [
-        "note: 'Triarch Stalker': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
+        "warning: 'Triarch Stalker': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
+        "warning: 'Triarch Stalker' model type 'Triarch Stalker' has a missing max, base or profile; the engine's loader will refuse this file",
         "note: D-079: 'Triarch Stalker': a detachment's modifier group, left to its muster rule (D-172)"
       ],
-      "sizeless": "sourced"
+      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
+      "sizeless": "unsourced"
     },
     {
       "path": "data/units/necrons/triarchal_overseer_crucible.json",
@@ -16358,6 +16454,8 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Beastboss' Leading 'Flash Gitz': conditions not evaluated; left out (D-109)",
+        "warning: 'Beastboss' Leading 'Kommandos': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Beastboss': a detachment's modifier group, left to its muster rule (D-172)"
       ]
     },
@@ -16382,6 +16480,7 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Big Mek' Leading 'Kommandos': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Big Mek': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Big Mek/Big Mek/Wargear/Power Klaw': slot 'Power Klaw': its default 55b2-cc66-2517-6ed3 is no entry; the first entry (D-179)",
         "note: D-079: 'Big Mek/Big Mek/Wargear/Kustom Mega-blasta': slot 'Kustom Mega-blasta': its default 7dd8-884a-5bdb-1b23 is no entry; the first entry (D-179)",
@@ -16409,6 +16508,8 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Big Mek in Mega Armour' Leading 'Flash Gitz': conditions not evaluated; left out (D-109)",
+        "warning: 'Big Mek in Mega Armour' Leading 'Kommandos': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Big Mek in Mega Armour': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Big Mek in Mega Armour/Big Mek in Mega Armour/Wargear/Kustom Shoota': slot 'Kustom Shoota': its default 4e8b-b781-673a-855f is no entry; the first entry (D-179)",
         "warning: D-079: 'Big Mek in Mega Armour/Big Mek in Mega Armour': the slot defaults differ from default_weapons",
@@ -16425,6 +16526,8 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Big Mek with Shokk Attack Gun' Leading 'Flash Gitz': conditions not evaluated; left out (D-109)",
+        "warning: 'Big Mek with Shokk Attack Gun' Leading 'Kommandos': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Big Mek with Shokk Attack Gun': a detachment's modifier group, left to its muster rule (D-172)"
       ]
     },
@@ -17125,6 +17228,8 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Warboss' Leading 'Flash Gitz': conditions not evaluated; left out (D-109)",
+        "warning: 'Warboss' Leading 'Kommandos': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Warboss': a detachment's modifier group, left to its muster rule (D-172)"
       ]
     },
@@ -17138,6 +17243,8 @@
         "loads": true
       },
       "notes": [
+        "warning: 'Warboss in Mega Armour' Leading 'Flash Gitz': conditions not evaluated; left out (D-109)",
+        "warning: 'Warboss in Mega Armour' Leading 'Kommandos': conditions not evaluated; left out (D-109)",
         "note: D-079: 'Warboss in Mega Armour': a detachment's modifier group, left to its muster rule (D-172)"
       ]
     },
@@ -18333,7 +18440,8 @@
         "loads": true
       },
       "notes": [
-        "note: 'Harridan': base 'Unique': footprint from tools/hull_footprints.json (D-138)"
+        "note: 'Harridan': base 'Unique': footprint from tools/hull_footprints.json (D-138)",
+        "note: 'Harridan': Transport profile not read into a capacity: alternatives in 'GARGOYLES models and 1 WINGED TYRANID PRIME'; written as transport_text (D-139)"
       ],
       "sizeless": "sourced"
     },
@@ -21230,7 +21338,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 798,
+    "agree": 777,
     "differ": [
       {
         "path": "data/units/imperium_space_marines/astraeus.json",
@@ -21981,41 +22089,6 @@
       "value": "40mm",
       "sources": [
         "docs/wahapedia/Datasheets_models.csv: datasheet 000004248 (Kaius Konorius), base_size \"40mm\""
-      ],
-      "status": "applied"
-    },
-    {
-      "id": "263f-f618-5046-e1b7",
-      "entry": "Canoptek Tomb Crawlers: its second model (Necrons)",
-      "kind": "model_name",
-      "expect": "Tomb Crawler w/ twin gauss reaper",
-      "value": "Tomb Crawler w/ twin gauss reaper or dimensional isolator",
-      "sources": [
-        "BSData at the pin (Necrons.json): the unit's two model entries are both named \"Tomb Crawler w/ twin gauss reaper\", each 1-1; the second holds the \"Weapon choice\" group (twin gauss reaper or dimensional isolator) and renames itself \"Tomb Crawler w/ dimensional isolator\" once the isolator is taken",
-        "docs/wahapedia/Datasheets_unit_composition.csv: datasheet 000004177 (Canoptek Tomb Crawlers): \"2 Canoptek Tomb Crawlers\"",
-        "docs/wahapedia/Datasheets_options.csv: datasheet 000004177: \"1 model's twin gauss reaper can be replaced with 1 transdimensional isolator\""
-      ],
-      "status": "applied"
-    },
-    {
-      "id": "6829-6dcb-b342-afe4",
-      "entry": "Triarch Praetorians (Necrons)",
-      "kind": "datasheet_keywords",
-      "expect": [
-        "Faction: Necrons",
-        "Infantry",
-        "Fly",
-        "Triarch Praetorians"
-      ],
-      "value": [
-        "Faction: Necrons",
-        "Infantry",
-        "Fly",
-        "Triarch Praetorians",
-        "Triarch"
-      ],
-      "sources": [
-        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000000539 (Triarch Praetorians): \"Triarch\" (D-210 own decision 3: two stratagems target TRIARCH units)"
       ],
       "status": "applied"
     }
