@@ -66,7 +66,10 @@ merge) with this review's changes, Linux, GCC 13 `-O3` with lld (D-290), merged 
   JSON round-trip, undo and `legal_actions` check equal. Side A a random legal Strike Force roster of the detachment's
   catalogue holding the detachment (at least 1,400 points), side B Tyranids, Chaos Space Marines or a random faction.
   Not covered there (its notes): only the bot's default choices, one seed each.
-- **The soak with army rules on** (`--soak 1 --army-rules 1`, Strike Force, both missions): SOAK_RESULT.
+- **The soak with army rules on** (`--soak 1 --army-rules 1`, both missions, on the
+  build before PR 191): 36 faction rows, 36 rosters drawn, built, saved and loaded, 36 of 36 house games and 36 of 36
+  mission-pack games clean (no rejected action, revert or fallback); 3 datasheet rows left out for Phase 4 (D-144);
+  23 minutes on one core.
 - **The client's claims since M182a's check** (D-201 section 5): the playtest's client changes (D-281, D-282: the
   roll-off's names, "Winner:", a move's limit from core's `max_move_distance_mm`, "Not again this phase", a secondary
   card a row per line) read core or the session, none claims a rule; nothing stale.
