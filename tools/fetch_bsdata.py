@@ -4222,7 +4222,9 @@ def rule_texts(rd: RosterData, node: dict, ids: bool = False) -> list[dict]:
         t = rd.idx.by_id.get(l.get("targetId", ""))
         if t is None:
             continue
-        text = t.get("description") or chars(t).get("Description", "")
+        # M201 (D-231): a linked profile's text read as a datasheet's copy of it is (profile_text: a section
+        # profile's characteristics), so a detachment's rule and the datasheets' links to it share one text and hash.
+        text = t.get("description") or profile_text(t)
         add(l.get("name") or t.get("name", ""), t.get("id", ""), text)
     return [r for i, r in enumerate(out) if r not in out[:i]]
 
