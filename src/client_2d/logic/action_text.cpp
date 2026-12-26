@@ -841,7 +841,8 @@ std::optional<std::string> mission_hint(const core::GameState& state) {
             if (const core::SecondaryCard* card = core::find_secondary_card(state, d->card)) {
                 const std::vector<std::string> lines =
                     secondary_card_lines(*card, core::SecondaryMode::Tactical, state.battle_rounds);
-                for (std::size_t i = 0; i < lines.size(); ++i) s += (i == 0 ? "" : " | ") + lines[i];
+                // D-282: the card one line per row, as the Mission panel shows it (" | " between them before).
+                for (const std::string& line : lines) s += "\n" + line;
             }
         }
         return s;
