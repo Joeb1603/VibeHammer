@@ -727,6 +727,8 @@ private:
     // Look A part 11 (D-190): the Command phase's plan of the human player whose turn it is (nullopt otherwise), made
     // again only when the game has moved on, as card_forecasts_now.
     const std::optional<CommandPlan>& command_plan_now();
+    // The Mission panel's view (mission_panel_view), made again only when the game has moved on.
+    const std::optional<MissionPanelView>& mission_view_now();
     void draw_plan_marks();
 
     static void draw_card_tooltip(const StratagemCard& card, const std::string& summary = {});
@@ -954,6 +956,8 @@ private:
     std::vector<CardForecast> forecasts_;
     std::optional<ForecastKey> plan_key_;
     std::optional<CommandPlan> plan_;
+    std::optional<ForecastKey> mission_view_key_;
+    std::optional<MissionPanelView> mission_view_;
     float bar_height_ = 0.0f;     // the top bar's height, measured each frame
     float auto_scale_ = 1.0f;     // the screen's scale (D-028)
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for

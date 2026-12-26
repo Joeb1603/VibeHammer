@@ -856,10 +856,7 @@ void App::draw_sidebar() {
     const float frame = ImGui::GetFrameHeightWithSpacing();
     draw_bot_pause();
     // M133 (D-135): the Mission panel, first in a mission-pack game (its cards are the game's VP), else after Battle.
-    // The log only with the session's own state: a state held for the dice is behind the log, whose later events (a new
-    // battle round's VP) would be read as the held round's.
-    const std::optional<MissionPanelView> mission = mission_panel_view(
-        state(), mode_ == Mode::Play && session_ && !showing_held_state() ? &session_->log() : nullptr);
+    const std::optional<MissionPanelView>& mission = mission_view_now();
     const bool pack = core::is_mission_pack(state());
     const auto draw_mission = [this, &mission] {
         if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -908,6 +905,21 @@ const std::vector<CardForecast>& App::card_forecasts_now() {
     return forecasts_;
 }
 
+const std::optional<MissionPanelView>& App::mission_view_now() {
+    // Look A part 11 (D-190): the view's rows to do read core's objectives_for_row (a scratch copy of the state each),
+    // so it is made again only when the game has moved on, as card_forecasts_now.
+    const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
+    const ForecastKey key{generation_, mode_ == Mode::Play, step, showing_held_state()};
+    if (mission_view_key_ != key) {
+        mission_view_key_ = key;
+        // The log only with the session's own state: a state held for the dice is behind the log, whose later events (a
+        // new battle round's VP) would be read as the held round's.
+        mission_view_ = mission_panel_view(
+            state(), mode_ == Mode::Play && session_ && !showing_held_state() ? &session_->log() : nullptr);
+    }
+    return mission_view_;
+}
+
 const std::optional<CommandPlan>& App::command_plan_now() {
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
     const ForecastKey key{generation_, mode_ == Mode::Play, step, showing_held_state()};
@@ -917,7 +929,7 @@ const std::optional<CommandPlan>& App::command_plan_now() {
         const core::GameState& gs = state();
         if (mode_ == Mode::Play && core::phase_of(gs.flow.stage) == core::Phase::Command && !gs.result &&
             !bot_sides_[core::side_index(core::turn_side(gs))]) {
-            if (const std::optional<MissionPanelView> view = mission_panel_view(gs, session_ ? &session_->log() : nullptr)) {
+            if (const std::optional<MissionPanelView>& view = mission_view_now()) {
                 plan_ = command_plan(gs, *view, core::turn_side(gs), card_forecasts_now());
             }
         }
