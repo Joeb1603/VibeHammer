@@ -45,4 +45,10 @@ struct ScoringPoint {
 // 0 without a mission, outside the battle or for a unit not on the battlefield. Read-only (one scratch copy).
 [[nodiscard]] int destroy_value(const GameState& state, Side side, UnitId target, std::optional<UnitId> by);
 
+// D-190 (look A part 11): the objectives whose control by the card's player, every other objective as it is (14.02),
+// would make row `row` of block `block` of card `card` achieved (evaluate_block); empty when no objective would, or when
+// the row is achieved already. Read-only (one scratch copy).
+[[nodiscard]] std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t card, std::size_t block,
+                                                         std::size_t row);
+
 }  // namespace wh40k::core

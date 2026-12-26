@@ -17,7 +17,9 @@
 #include "core/rules/unit_actions.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/mission_pack.hpp"
+#include "core/geometry/units.hpp"
 #include "core/state/objectives.hpp"
+#include "core/state/queries.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -244,6 +246,8 @@ struct PendingRow {
     // Another row of its `or` chain gives VP now (evaluate_block gives a chain only its highest achieved row): this row
     // gives nothing, but the chain is not at risk.
     bool superseded = false;
+    std::size_t block_row = 0;            // index into the block's rows
+    std::vector<std::uint32_t> counted;   // the objectives it counts now (a count of objectives), else empty
 };
 
 std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::size_t ci, const RowScores& scores,
@@ -295,10 +299,14 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
             } else {
                 // Its VP and status come from allocate_pending, once every card of the side is read.
                 const int raw = i < outcomes.size() ? outcomes[i].vp : 0;
-                pending.push_back(PendingRow{ci, bi, out.size(), timing.moment, raw,
-                                             timing.this_turn && core::turn_side(state) == c.side,
-                                             raw <= 0 && chain_gives[i]});
+                PendingRow p{ci, bi, out.size(), timing.moment, raw,
+                             timing.this_turn && core::turn_side(state) == c.side, raw <= 0 && chain_gives[i], i, {}};
+                if (i < outcomes.size() && b.rows[i].test.count.set == core::ScoringSet::Objectives) {
+                    p.counted = outcomes[i].items;
+                }
+                pending.push_back(std::move(p));
                 if (i < outcomes.size()) v.counting = counted_names(state, b.rows[i].test.count, outcomes[i].items);
+                v.this_turn = timing.this_turn && core::turn_side(state) == c.side;
             }
             out.push_back(std::move(v));
         }
@@ -351,6 +359,13 @@ void allocate_pending(const core::GameState& state, core::Side side, std::vector
                        : (avail > 0 && p.this_turn && !p.superseded) ? RowStatus::AtRisk
                                                                        : RowStatus::Later;
             if (vp == 0 && avail <= 0) v.counting.clear();
+            // The plan's marks on the board: the objectives an on-track row counts, or those whose control would
+            // achieve a row at risk (core's objectives_for_row).
+            if (v.status == RowStatus::OnTrack) {
+                v.objectives.assign(p.counted.begin(), p.counted.end());
+            } else if (v.status == RowStatus::AtRisk) {
+                v.objectives = core::objectives_for_row(state, p.card, p.block, p.block_row);
+            }
         }
     }
 }
@@ -635,6 +650,126 @@ CentreMarks centre_marks(const core::GameState& state) {
         }
     }
     std::sort(out.radii_mm.begin(), out.radii_mm.end());
+    return out;
+}
+
+namespace {
+
+// The VP a row's words state: "+3 VP per ..." reads "+3 VP each", "5 VP if ..." reads "5 VP"; empty without.
+std::string stated_vp(const std::string& text) {
+    std::size_t i = text.rfind("or instead: ", 0) == 0 ? 12 : text.rfind("plus: ", 0) == 0 ? 6 : 0;
+    const bool plus = i < text.size() && text[i] == '+';
+    if (plus) ++i;
+    const std::size_t digits = i;
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+    if (i == digits || text.compare(i, 3, " VP") != 0) return "";
+    const std::string n = text.substr(digits, i - digits);
+    const bool each = text.compare(i, 8, " VP for ") == 0 || text.compare(i, 8, " VP per ") == 0;
+    return (plus ? "+" : "") + n + " VP" + (each ? " each" : "");
+}
+
+}  // namespace
+
+// The two units of `side` nearest to any of `objectives` (by their models' distance to its area, 01.04), worded
+// "Closest: Legionaries 1 (8\") to Centre, Terminators 3 (in range)". Distance only: no judgement of which to send.
+std::string closest_units(const core::GameState& state, core::Side side, const std::vector<std::size_t>& objectives) {
+    if (!state.mission || objectives.empty()) return "";
+    struct Near {
+        float mm = 0.0f;
+        core::UnitId unit;
+        std::size_t objective = 0;
+    };
+    std::vector<Near> near;
+    for (const core::Unit& u : state.units) {
+        if (u.side != side || u.models.empty()) continue;
+        std::optional<Near> best;
+        for (const std::size_t o : objectives) {
+            if (o >= state.mission->objectives.size()) continue;
+            for (const core::Model& m : u.models) {
+                const float gap = core::objective_gap_mm(core::pose_of(m), state.mission->objectives[o]);
+                if (!best || gap < best->mm) best = Near{gap, u.id, o};
+            }
+        }
+        if (best) near.push_back(*best);
+    }
+    std::stable_sort(near.begin(), near.end(), [](const Near& a, const Near& b) { return a.mm < b.mm; });
+    std::string out;
+    for (std::size_t n = 0; n < near.size() && n < 2; ++n) {
+        const int inches = static_cast<int>(near[n].mm / core::MM_PER_INCH + 0.5f);
+        out += (n == 0 ? "Closest: " : ", ") + unit_display_name(state, near[n].unit) +
+               (near[n].mm <= core::EPS_MM ? std::string(" (in range)")
+                                          : " (" + std::to_string(inches) + "\") to " +
+                                                state.mission->objectives[near[n].objective].name + ")");
+    }
+    return out;
+}
+
+CommandPlan command_plan(const core::GameState& state, const MissionPanelView& view, core::Side side,
+                         const std::vector<CardForecast>& forecasts) {
+    CommandPlan out;
+    const SideMissionView& mine = view.sides[core::side_index(side)];
+    const SideMissionView& theirs = view.sides[1 - core::side_index(side)];
+    std::vector<std::string> names;
+    for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
+        for (const CardVpView& c : *cards) {
+            // A row "or instead: ..." is an alternative of the rows before it (core's RowLink::Or: only the best achieved
+            // row of the group gives VP). While one row of a group is on track, the group already scores: its other rows
+            // are no more to do.
+            std::vector<bool> group_on_track(c.rows.size(), false);
+            for (std::size_t i = 0; i < c.rows.size();) {
+                std::size_t end = i + 1;
+                while (end < c.rows.size() && c.rows[end].text.rfind("or instead: ", 0) == 0) ++end;
+                bool on_track = false;
+                for (std::size_t k = i; k < end; ++k) on_track = on_track || c.rows[k].status == RowStatus::OnTrack;
+                for (std::size_t k = i; k < end; ++k) group_on_track[k] = on_track;
+                i = end;
+            }
+            for (std::size_t ri = 0; ri < c.rows.size(); ++ri) {
+                const MissionRowView& r = c.rows[ri];
+                const bool phase_end = r.when.find("Command phase") != std::string::npos;
+                if (phase_end && r.status == RowStatus::OnTrack) {
+                    out.phase_end_vp += r.vp;
+                    if (!r.counting.empty()) names.push_back(r.counting);
+                    continue;
+                }
+                if (phase_end) continue;  // scores as this phase ends, or not at all this turn
+                PlanItem item;
+                item.text = r.brief;
+                if (r.status == RowStatus::AtRisk) {
+                    if (group_on_track[ri]) continue;
+                    item.vp = stated_vp(r.text);
+                } else if (r.status == RowStatus::OnTrack && r.this_turn) {
+                    // Scored later this turn, whatever its words: the end of your turn, of each turn, or (the second
+                    // player in the last battle round) "end of their turn" scored at the end of the round (D-123).
+                    item.keep = true;
+                    item.vp = std::to_string(r.vp) + " VP";
+                } else {
+                    continue;
+                }
+                item.objectives = r.objectives;
+                if (!item.keep) item.closest = closest_units(state, side, r.objectives);
+                item.note = c.name + " \u00b7 " + r.when;
+                if (!r.counting.empty()) item.note += " \u00b7 " + r.counting;
+                out.plan.push_back(std::move(item));
+            }
+        }
+    }
+    std::stable_partition(out.plan.begin(), out.plan.end(), [](const PlanItem& p) { return !p.keep; });
+    for (std::size_t n = 0; n < names.size(); ++n) out.phase_end_names += (n == 0 ? "" : ", ") + names[n];
+    for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
+        for (const CardVpView& c : *cards) {
+            if (!c.active) continue;
+            for (const CardForecast& f : forecasts) {
+                if (f.card != c.card || f.vp <= 0) continue;
+                PlanItem w;
+                w.warning = true;
+                w.text = "They score " + c.name;
+                w.vp = std::to_string(f.vp) + " VP";
+                w.note = "if the battlefield stays as it is";
+                out.plan.push_back(std::move(w));
+            }
+        }
+    }
     return out;
 }
 

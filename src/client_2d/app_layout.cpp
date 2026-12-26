@@ -2,6 +2,7 @@
 // and changes the game only through GameSession.
 
 #include "app.hpp"
+#include "board_font.hpp"
 
 #include <array>
 #include <cstdio>
@@ -137,6 +138,93 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
                     "if it dies this turn");
         ImGui::Dummy(ImVec2(avail, h));
     }
+}
+
+// Look A part 11 (D-190, the mockups' Command phase): at the start of a human player's turn, what scores as the phase
+// ends and a numbered plan for the turn from their mission (command_plan), above the Command phase's own decision.
+void App::draw_command_plan() {
+    const core::GameState& gs = state();
+    const std::optional<CommandPlan>& made = command_plan_now();
+    if (!made) return;
+    const CommandPlan& plan = *made;
+    const core::Side side = core::turn_side(gs);
+    const float avail = ImGui::GetContentRegionAvail().x;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    // Two tiles: CP now, and the VP as this phase ends.
+    {
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const float gap = 8.0f * ui_scale();
+        const float w = (avail - gap) / 2.0f;
+        const float h = ImGui::GetFrameHeight() * 2.4f;
+        const float pad = 10.0f * ui_scale();
+        const auto tile = [&](float x, const char* label, const std::string& big, const std::string& small, bool bone) {
+            const ImVec2 p(a.x + x, a.y);
+            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ImGui::ColorConvertFloat4ToU32(theme::kRaised));
+            dl->AddRect(p, ImVec2(p.x + w, p.y + h),
+                        ImGui::ColorConvertFloat4ToU32(bone ? theme::kBone : theme::kLine));
+            {
+                const theme::FontScope mono(theme::fonts().mono, 0.8f);
+                dl->AddText(ImVec2(p.x + pad, p.y + pad * 0.7f), ImGui::ColorConvertFloat4ToU32(theme::kTextDim), label);
+            }
+            float x2 = p.x + pad;
+            {
+                const theme::FontScope mono(theme::fonts().mono, 1.3f);
+                const ImVec2 size = ImGui::CalcTextSize(big.c_str());
+                dl->AddText(ImVec2(x2, p.y + h - size.y - pad * 0.6f),
+                            ImGui::ColorConvertFloat4ToU32(bone ? theme::kBone : theme::kText), big.c_str());
+                x2 += size.x + pad;
+            }
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
+            const ImVec2 size = ImGui::CalcTextSize(small.c_str());
+            dl->PushClipRect(p, ImVec2(p.x + w - pad * 0.5f, p.y + h), true);
+            dl->AddText(ImVec2(x2, p.y + h - size.y - pad * 0.8f), ImGui::ColorConvertFloat4ToU32(theme::kTextDim),
+                        small.c_str());
+            dl->PopClipRect();
+        };
+        tile(0.0f, "CP", std::to_string(gs.command_points[core::side_index(side)]), "now", false);
+        tile(w + gap, "AS THIS PHASE ENDS", "+" + std::to_string(plan.phase_end_vp) + " VP", plan.phase_end_names,
+             plan.phase_end_vp > 0);
+        ImGui::Dummy(ImVec2(avail, h));
+    }
+    if (plan.plan.empty()) return;
+    ImGui::Spacing();
+    theme::section("PLAN FOR THIS TURN");
+    int n = 0;
+    for (const PlanItem& item : plan.plan) {
+        ImGui::PushID(n);
+        const float s = ui_scale();
+        const float box = ImGui::GetFrameHeight() * 0.9f;
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const ImVec4 fill = item.warning ? theme::kSideB : item.keep ? theme::kRaised : theme::kBone;
+        dl->AddRectFilled(a, ImVec2(a.x + box, a.y + box), ImGui::ColorConvertFloat4ToU32(fill));
+        if (item.keep) dl->AddRect(a, ImVec2(a.x + box, a.y + box), ImGui::ColorConvertFloat4ToU32(theme::kBone));
+        const std::string mark = item.warning ? "!" : std::to_string(++n);
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            const ImVec2 size = ImGui::CalcTextSize(mark.c_str());
+            dl->AddText(ImVec2(a.x + (box - size.x) / 2.0f, a.y + (box - size.y) / 2.0f),
+                        ImGui::ColorConvertFloat4ToU32(item.keep ? theme::kBone : theme::kBg), mark.c_str());
+        }
+        ImGui::Indent(box + 10.0f * s);
+        ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x);
+        {
+            const theme::FontScope bold(theme::fonts().bold);
+            ImGui::TextUnformatted(((item.keep ? "Keep: " : "") + item.text).c_str());
+        }
+        if (!item.vp.empty()) {
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
+            ImGui::TextColored(item.warning ? theme::kSideB : theme::kBone, "%s", item.vp.c_str());
+            ImGui::SameLine();
+        }
+        ImGui::TextColored(theme::kTextDim, "%s", item.note.c_str());
+        if (!item.closest.empty()) ImGui::TextColored(theme::kTextDim, "%s", item.closest.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::Unindent(box + 10.0f * s);
+        ImGui::Spacing();
+        ImGui::PopID();
+    }
+    ImGui::Separator();
+    ImGui::Spacing();
 }
 
 void App::draw_unit_menu() {
@@ -493,6 +581,7 @@ void App::draw_action_content() {
             // Look A part 9: the choice the board's click asked for takes the panel until it is made or closed (so Space
             // never answers the decision behind it).
             if (menu_.empty()) {
+                draw_command_plan();
                 draw_decision();
             } else {
                 draw_panel_menu();
@@ -767,10 +856,7 @@ void App::draw_sidebar() {
     const float frame = ImGui::GetFrameHeightWithSpacing();
     draw_bot_pause();
     // M133 (D-135): the Mission panel, first in a mission-pack game (its cards are the game's VP), else after Battle.
-    // The log only with the session's own state: a state held for the dice is behind the log, whose later events (a new
-    // battle round's VP) would be read as the held round's.
-    const std::optional<MissionPanelView> mission = mission_panel_view(
-        state(), mode_ == Mode::Play && session_ && !showing_held_state() ? &session_->log() : nullptr);
+    const std::optional<MissionPanelView>& mission = mission_view_now();
     const bool pack = core::is_mission_pack(state());
     const auto draw_mission = [this, &mission] {
         if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -817,6 +903,76 @@ const std::vector<CardForecast>& App::card_forecasts_now() {
         forecasts_ = card_forecasts(state());
     }
     return forecasts_;
+}
+
+const std::optional<MissionPanelView>& App::mission_view_now() {
+    // Look A part 11 (D-190): the view's rows to do read core's objectives_for_row (a scratch copy of the state each),
+    // so it is made again only when the game has moved on, as card_forecasts_now.
+    const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
+    const ForecastKey key{generation_, mode_ == Mode::Play, step, showing_held_state()};
+    if (mission_view_key_ != key) {
+        mission_view_key_ = key;
+        // The log only with the session's own state: a state held for the dice is behind the log, whose later events (a
+        // new battle round's VP) would be read as the held round's.
+        mission_view_ = mission_panel_view(
+            state(), mode_ == Mode::Play && session_ && !showing_held_state() ? &session_->log() : nullptr);
+    }
+    return mission_view_;
+}
+
+const std::optional<CommandPlan>& App::command_plan_now() {
+    const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
+    const ForecastKey key{generation_, mode_ == Mode::Play, step, showing_held_state()};
+    if (plan_key_ != key) {
+        plan_key_ = key;
+        plan_.reset();
+        const core::GameState& gs = state();
+        if (mode_ == Mode::Play && core::phase_of(gs.flow.stage) == core::Phase::Command && !gs.result &&
+            !bot_sides_[core::side_index(core::turn_side(gs))]) {
+            if (const std::optional<MissionPanelView>& view = mission_view_now()) {
+                plan_ = command_plan(gs, *view, core::turn_side(gs), card_forecasts_now());
+            }
+        }
+    }
+    return plan_;
+}
+
+// Look A part 11 (D-190): each plan item's number beside the objectives it is about, as the mockups draw them: a bone
+// square to do, outlined to keep; several on one objective side by side.
+void App::draw_plan_marks() {
+    const std::optional<CommandPlan>& plan = command_plan_now();
+    if (!plan || !state().mission) return;
+    const auto& objectives = state().mission->objectives;
+    std::vector<int> placed(objectives.size(), 0);
+    const float s = ui_scale();
+    const float box = 18.0f * s;
+    int n = 0;
+    for (const PlanItem& item : plan->plan) {
+        if (item.warning) continue;
+        ++n;
+        for (const std::size_t o : item.objectives) {
+            if (o >= objectives.size()) continue;
+            const core::ObjectiveArea& area = objectives[o];
+            // Left of the objective's centre, clear of its plate (drawn beside the marker).
+            const Vector2 c = camera_.to_screen(area.centre.x, area.centre.y);
+            const Rectangle rect{c.x - box - 10.0f * s - static_cast<float>(placed[o]) * (box + 3.0f * s),
+                                 c.y - box / 2.0f, box, box};
+            ++placed[o];
+            const Color bone{216, 200, 155, 255};
+            if (item.keep) {
+                DrawRectangleRec(rect, Color{32, 33, 37, 235});
+                DrawRectangleLinesEx(rect, 1.5f * s, bone);
+            } else {
+                DrawRectangleRec(rect, bone);
+            }
+            const std::string text = std::to_string(n);
+            const int size = static_cast<int>(13.0f * s);
+            const int w = board_text_width(text.c_str(), size);
+            board_text(text.c_str(), static_cast<int>(rect.x + (box - static_cast<float>(w)) / 2.0f),
+                       static_cast<int>(rect.y + (box - static_cast<float>(size)) / 2.0f), size,
+                       item.keep ? bone : Color{17, 18, 20, 255});
+        }
+    }
 }
 
 void App::draw_stratagem_list() {

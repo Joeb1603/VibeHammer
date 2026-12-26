@@ -31,6 +31,10 @@ struct MissionRowView {
     int vp = 0;            // what it gives were it scored now (Scored: what it gave)
     RowStatus status = RowStatus::Later;
     std::string counting;  // what it counts now: "West, Centre" (objectives) or units' names; empty for other sets
+    // Look A part 11 (D-190): the objectives it is about now: those it counts (on track), or those whose control would
+    // achieve it (at risk: core's objectives_for_row); Mission::objectives indices.
+    std::vector<std::size_t> objectives;
+    bool this_turn = false;  // its next moment is in the turn in progress, the card's player's (core's block_due)
     friend bool operator==(const MissionRowView&, const MissionRowView&) = default;
 };
 
@@ -102,6 +106,30 @@ struct CardForecast {
     friend bool operator==(const CardForecast&, const CardForecast&) = default;
 };
 [[nodiscard]] std::vector<CardForecast> card_forecasts(const core::GameState& state);
+
+// Look A part 11 (D-190, the mockups' Command phase): the start of a player's turn read from their side of the panel.
+// `phase_end_vp`: what their rows due as this Command phase ends would give now (On track), with the objectives or
+// units they count. `plan`: this turn's ways to score, in the card's order, as numbered items: each row that scores in
+// this turn and would give nothing now (At risk: something to do, with the VP its words state) and each that would give
+// VP at the end of the turn (to keep), then one warning per card of the opponent's that would score now.
+struct PlanItem {
+    std::string text;      // the row in brief: "You control at least one central objective"
+    std::string vp;        // "3 VP", "+5 VP each", ...; empty when its words state none
+    std::string note;      // its moment and what it counts now
+    bool keep = false;     // already on track: keep it so
+    bool warning = false;  // the opponent's: "They score ..."
+    std::vector<std::size_t> objectives;  // the objectives it is about (drawn on the board with its number)
+    std::string closest;   // to do: "Closest: Legionaries 1 (8\") to Centre, ..." (the nearest units, by distance only)
+    friend bool operator==(const PlanItem&, const PlanItem&) = default;
+};
+struct CommandPlan {
+    int phase_end_vp = 0;
+    std::string phase_end_names;
+    std::vector<PlanItem> plan;
+    friend bool operator==(const CommandPlan&, const CommandPlan&) = default;
+};
+[[nodiscard]] CommandPlan command_plan(const core::GameState& state, const MissionPanelView& view, core::Side side,
+                                       const std::vector<CardForecast>& forecasts);
 
 // An operation marker or a tag drawn on the board: on an objective or a terrain area (at its middle), or on a unit
 // (at its models' middle). `text` is the label: "2 markers", "consecrated" (a tag's name with spaces for underscores).
