@@ -487,7 +487,20 @@ void App::draw_phase_bar() {
     ImGui::TextUnformatted(round_text(t).c_str());  // D-081, D-108
     if (t.result) {
         ImGui::SameLine(0.0f, gap);
-        ImGui::TextColored(theme::kGood, "Game over: %s", plain_text(*t.result).c_str());
+        // D-283: the winner in a few words; the whole result (the engine's reason, the VP) on hover.
+        const std::optional<GameOverText> over = game_over_text(s);
+        ImGui::TextColored(theme::kGood, "Game over: %s", over ? over->title.c_str() : "");
+        if (over && ImGui::IsItemHovered()) {
+            ImGui::BeginTooltip();
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
+            // The VP line says what the reason says, by army, when the result was decided on VP; otherwise (no VP, or a
+            // wipe-out, D-007, decided without them) the reason too, so the VP never seem to contradict the title.
+            if (over->vp) ImGui::TextUnformatted(over->vp->c_str());
+            if (over->points) ImGui::TextUnformatted(over->points->c_str());
+            if (!over->vp || !s.result->vp) ImGui::TextUnformatted(sentence(over->reason).c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
         return;
     }
     if (t.turn) {
