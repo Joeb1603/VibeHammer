@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/model/dice_expr.hpp"
+#include "core/types/compiled_once.hpp"
 
 namespace wh40k::core {
 
@@ -124,7 +125,7 @@ struct Unknown {
 };
 }  // namespace ability
 
-using WeaponAbility =
+using WeaponAbilityVariant =
     std::variant<ability::Assault, ability::Heavy, ability::CloseQuarters, ability::RapidFire,
                  ability::Blast, ability::TwinLinked, ability::Torrent, ability::Hazardous,
                  ability::DevastatingWounds, ability::SustainedHits, ability::ExtraAttacks, ability::IgnoresCover,
@@ -133,6 +134,8 @@ using WeaponAbility =
                  ability::Harpooned>;
 // New alternatives are appended after Unknown: the bots' state_hash hashes the variant's index, so the older ones keep
 // theirs.
+
+WH40K_VARIANT_COMPILED_ONCE(WeaponAbility, WeaponAbilityVariant);
 
 // Never throws: unrecognised text becomes ability::Unknown{text}.
 [[nodiscard]] WeaponAbility parse_weapon_ability(std::string_view text);

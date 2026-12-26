@@ -12,6 +12,7 @@
 #include <variant>
 
 #include "core/model/dice_expr.hpp"
+#include "core/types/compiled_once.hpp"
 
 namespace wh40k::core {
 
@@ -100,12 +101,14 @@ struct Unknown {
 };
 }  // namespace unit_ability
 
-using UnitAbility =
+using UnitAbilityVariant =
     std::variant<unit_ability::DeadlyDemise, unit_ability::DeepStrike, unit_ability::FeelNoPain,
                  unit_ability::FightsFirst, unit_ability::FiringDeck, unit_ability::Hover, unit_ability::Infiltrators,
                  unit_ability::Leader, unit_ability::LoneOperative, unit_ability::Scouts, unit_ability::Stealth,
                  unit_ability::Support, unit_ability::SuperHeavyWalker, unit_ability::Damaged, unit_ability::Unknown>;
 // New alternatives are appended at the end.
+
+WH40K_VARIANT_COMPILED_ONCE(UnitAbility, UnitAbilityVariant);
 
 // The core ability a datasheet ability's name names, or nullopt when it names none (a datasheet's own ability:
 // "Synapse", "Bolter Discipline", faction rules such as "Combat Doctrines"). Case, hyphens and spacing are ignored
