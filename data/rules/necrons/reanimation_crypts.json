@@ -28,9 +28,9 @@
               "side": "friendly",
               "keywords": [
                 "NECRONS"
-              ]
+              ],
+              "in_reserves": true
             },
-            "in_reserves": true,
             "count": "all"
           }
         },

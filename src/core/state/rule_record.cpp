@@ -2772,7 +2772,7 @@ RecordStep heal_step(const Json& b, const std::string& at) {
     if (d == "all") {
         h.all = true;
     } else if (d == "mortal_wounds") {
-        // M188 (D-214, HL1): as many as the mortal wounds the effect's last set inflicted ("regains up to that many").
+        // M188 (D-214, HL1): as many as the mortal wounds the effect inflicted before it ("regains up to that many").
         h.from_mortal_wounds = true;
     } else if (d == "counted") {
         // M168 (D-174): a retaliation's dice, a wound for each "on"+, at most "max".
@@ -3587,6 +3587,10 @@ void check_heal_selected(const RecordEffect& e, const std::string& where) {
             ++selects;
             one = x->count == 1 && !x->hit;
         }
+        if (std::holds_alternative<RecordSelectModel>(st)) {  // M188 (D-214, SM1): one model, of one unit
+            ++selects;
+            one = true;
+        }
         if (std::holds_alternative<RecordHeal>(st)) break;
     }
     if (selects != 1 || !one) {
@@ -3980,9 +3984,13 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const R
             // for the battle, of no option, written into the target's models when the stratagem is used.
             // M165 (D-171): for any lifetime, removed when its entry ends ("Until the start of your next Command phase,
             // your unit has the SYNAPSE keyword": Adaptive Optimisation).
-            if (!g->keyword.empty() && (e.who != RecordWho::Unit || e.steps.size() > 0 || e.models)) {
+            // M188 (D-214, SM1): or the one model its effect's only step selects ("that friendly NECRONS model has the
+            // CRYPTEK keyword": Synergistic Empowerment).
+            const bool model_selected = e.who == RecordWho::Selected && e.steps.size() == 1 &&
+                                        std::holds_alternative<RecordSelectModel>(e.steps.front()) && !e.models;
+            if (!g->keyword.empty() && !model_selected && (e.who != RecordWho::Unit || e.steps.size() > 0 || e.models)) {
                 fail(where, "D-151 (own decision): a stratagem's keyword is its target unit's (M165, D-171: no steps or "
-                            "\"models\")");
+                            "\"models\"; M188: or the model its one select_model step selects)");
             }
         } else if (const auto* m = std::get_if<RecordModify>(&b)) {
             // M158 (D-164): and its units' characteristics and tests (W1: a selected unit's too). M165 (D-171): or another

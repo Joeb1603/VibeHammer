@@ -1,0 +1,784 @@
+// M188 (D-214): batch 4.4's Reanimation Protocols and heals (D-210's cases RP1-RP3, HL1 and SM1, the survey's rows
+// "M188"): 11 records in data/rules/necrons/, each tested as AR_<Rule> through play, and the forms they needed, each
+// tested as D214_<Form>: an activation (RP1: a triggered rule other rules activate and change), its changes (RP2:
+// "on_activation": dice added, a number added, a re-roll, an optional use), an activation in Strategic Reserves (RP3),
+// a heal of the mortal wounds inflicted (HL1) and a model selected (SM1).
+
+#include "core/model/keywords.hpp"
+#include "core/state/reserves.hpp"
+#include "support/m187_fixtures.hpp"
+
+namespace {
+
+using namespace m187;
+using wh40k::test::events_of;
+using wh40k::test::in;
+using wh40k::test::row_at;
+
+// ---- battles ----
+
+// Side A the Necrons units `a` (a roster of `detachment` holding them, army rules on), with `enhancement` on the first
+// model of unit `bearer` when given; side B the Tyranids' units `b`.
+GameState army(std::vector<Json> a, const std::string& detachment = "Awakened Dynasty", const std::string& enhancement = {},
+               std::size_t bearer = 0, const std::vector<Json>& b = {termagants()}) {
+    Json scenario = small_battle(a, b);
+    scenario["points_limit"] = 2000;
+    scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
+    ArmyList list = necrons_list(a, detachment);
+    if (!enhancement.empty()) {
+        const std::string type = list.units.at(bearer + 1).models.front().type;
+        list.units[bearer + 1].enhancement = ArmyEnhancement{enhancement, detachment, type};
+        scenario["sides"]["A"]["units"][bearer]["enhancement"] = Json{{"name", enhancement}, {"model", type}};
+    }
+    add_army_rules(scenario, list, tyranids_strike_force(), factions().all, factions().resolve);
+    return build(scenario);
+}
+
+Json nec(const std::string& file, const std::vector<wh40k::test::ModelsJson>& models, float x) {
+    return unit_json("necrons/" + file + ".json", models, x);
+}
+Json warriors(float x = 10.0f, int count = 10) {
+    return nec("necron_warriors", {{"Warrior w/ gauss flayer", count, {"Gauss flayer", "Close combat weapon"}}}, x);
+}
+Json immortals(float x = 30.0f, int count = 10) {
+    return nec("immortals", {{"Immortal", count, {"Close combat weapon", "Gauss blaster"}}}, x);
+}
+Json skorpekhs(float x = 30.0f, int count = 3) {
+    return nec("skorpekh_destroyers", {{"Skorpekh Destroyer", count, {"Skorpekh hyperphase weapons"}}}, x);
+}
+Json tomb_blades(float x = 40.0f, int count = 3) {
+    return nec("tomb_blades", {{"Tomb Blade", count, {"Close combat weapon", "Twin gauss blaster"}}}, x);
+}
+Json reanimator(float x = 50.0f) {
+    return nec("canoptek_reanimator", {{"Canoptek Reanimator", 1, {"Atomiser beam", "Reanimator's claws"}}}, x);
+}
+Json macrocytes(float x = 50.0f) {
+    return nec("canoptek_macrocytes", {{"Canoptek Macrocyte w/ atomiser beam", 1, {"Atomiser beam", "Claws"}},
+                                       {"Canoptek Macrocyte w/ tesla caster", 4, {"Tesla caster", "Claws"}}},
+               x);
+}
+Json technomancer(float x = 50.0f) { return nec("technomancer", {{"Technomancer", 1, {"Staff of light"}}}, x); }
+Json void_dragon(float x = 50.0f) {
+    return nec("ctan_shard_of_the_void_dragon",
+               {{"C'tan Shard of the Void Dragon", 1, {"Spear of the Void Dragon", "Voltaic storm", "Canoptek tail blades"}}},
+               x);
+}
+Json overlord(float x = 45.0f) { return nec("overlord", {{"Overlord", 1, {"Overlord's blade", "Tachyon arrow"}}}, x); }
+Json doomsday_ark(float x = 40.0f) {
+    return nec("doomsday_ark", {{"Doomsday Ark", 1, {"Doomsday cannon", "Gauss flayer array", "Armoured bulk"}}}, x);
+}
+Json in_reserves(Json unit) {
+    unit["reserves"] = true;
+    unit["points"] = 100;  // 20.01 (D-112): the 50% limit counts it
+    unit.erase("formation");
+    return unit;
+}
+Json as_warlord(Json unit, const std::string& model) {
+    unit["warlord"] = model;
+    return unit;
+}
+
+// `n` of the unit's models destroyed (its last ones), kept for the heals (D-151).
+void destroy(Unit& u, int n) {
+    for (int i = 0; i < n; ++i) {
+        u.destroyed_models.push_back(u.models.back());
+        u.models.pop_back();
+    }
+}
+
+// The unit (side A's, of the model type `type`) wherever it is: on the battlefield or in Strategic Reserves.
+const Unit& anywhere(const GameState& gs, const std::string& type) {
+    for (const Unit& r : gs.reserves) {
+        for (const Model& m : r.models) {
+            if (m.type_name == type) return r;
+        }
+        for (const Model& m : r.destroyed_models) {
+            if (m.type_name == type) return r;
+        }
+    }
+    for (const Unit& u : gs.units) {
+        for (const Model& m : u.models) {
+            if (u.side == Side::A && m.type_name == type) return u;
+        }
+    }
+    throw std::logic_error("no unit of " + type);
+}
+
+// ---- paced play ----
+
+// Plays neutral answers until `stop` holds, returning the events.
+template <typename Stop>
+std::vector<GameEvent> play_until(GameState& gs, Stop stop, int guard = 800) {
+    std::vector<GameEvent> out;
+    for (int i = 0; i < guard && gs.pending && !stop(gs); ++i) {
+        auto e = apply_action_paced(gs, decider(gs), neutral(gs));
+        out.insert(out.end(), e.begin(), e.end());
+    }
+    EXPECT_TRUE(stop(gs)) << (gs.pending ? describe(gs, *gs.pending) : std::string("no decision"));
+    return out;
+}
+
+bool rule_roll(const GameState& gs) { return roll_pending(gs) && roll_dice_info(gs)->roll == RollKind::RuleRoll; }
+bool in_phase(const GameState& gs, Phase p, Side turn, int round = 1) {
+    return gs.flow.battle_round == round && phase_of(gs.flow.stage) == p && turn_side(gs) == turn;
+}
+
+// Side A's first Command phase played until a rule's roll (or its Movement phase).
+std::vector<GameEvent> to_command_roll(GameState& gs) {
+    auto events = start_game_paced(gs);
+    auto more = play_until(gs, [](const GameState& g) { return rule_roll(g) || in_phase(g, Phase::Movement, Side::A); });
+    events.insert(events.end(), more.begin(), more.end());
+    return events;
+}
+
+// The ChooseRuleOption pending for side A.
+const decision::ChooseRuleOption& choice(const GameState& gs) {
+    EXPECT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << (gs.pending ? describe(gs, *gs.pending) : "none");
+    return std::get<decision::ChooseRuleOption>(gs.pending->kind);
+}
+std::string option_label(const GameState& gs, std::uint32_t option) {
+    const decision::ChooseRuleOption& c = choice(gs);
+    return rule_option_label(gs, c.record, c.effect, option);
+}
+
+// Answers each pending ReturnModel of side A with its first legal set-up (revived models, app 02.02.04).
+int return_all(GameState& gs, std::vector<GameEvent>* events = nullptr) {
+    int n = 0;
+    while (deciding<decision::ReturnModel>(gs, Side::A)) {
+        EXPECT_TRUE(std::get<decision::ReturnModel>(gs.pending->kind).revive);
+        auto e = paced(gs, legal_actions(gs, Side::A).front());
+        if (events != nullptr) events->insert(events->end(), e.begin(), e.end());
+        ++n;
+    }
+    return n;
+}
+
+// ---- stratagems ----
+
+bool window_at(const GameState& g, WindowTiming t, Side side) {
+    if (!window_pending(g)) return false;
+    const std::optional<WindowInfo> w = window_info(g);
+    return w && w->timing == t && w->side == side;
+}
+
+Stratagem stratagem_named(const GameState& gs, const std::string& name) {
+    for (const Stratagem s : faction_stratagems(gs, Side::A)) {
+        if (stratagem_label(gs, s) == name) return s;
+    }
+    throw std::logic_error("no stratagem " + name);
+}
+StratagemMoment moment(WindowTiming timing) {
+    StratagemMoment m;
+    m.timing = timing;
+    return m;
+}
+// The UseStratagem of `name` on `unit` that side A's pending decision offers, if any.
+std::optional<action::UseStratagem> offer(const GameState& gs, const std::string& name, UnitId unit) {
+    if (!gs.pending || gs.pending->side != Side::A) return std::nullopt;
+    const Stratagem s = stratagem_named(gs, name);
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && u->stratagem == s && u->unit == unit) return *u;
+    }
+    return std::nullopt;
+}
+std::string use_problem(const GameState& gs, const std::string& name, const StratagemMoment& m, UnitId target) {
+    return faction_stratagem_problem(gs, Side::A, stratagem_named(gs, name), m, {target}, std::nullopt).value_or("");
+}
+// Uses `name` on `target` and runs its steps, each roll with the next of `faces` (each ChooseRuleOption answered with
+// `option`); the events.
+std::vector<GameEvent> use(GameState& gs, const std::string& name, UnitId target, std::vector<int> faces,
+                           std::uint32_t option = 0) {
+    detail::Events events;
+    EXPECT_TRUE(detail::start_faction_stratagem(gs, Side::A, stratagem_named(gs, name), {target}, std::nullopt, events));
+    ScriptedDice dice{std::move(faces)};
+    for (int guard = 0; guard < 60 && detail::triggered_rules_pending(gs); ++guard) {
+        if (const std::optional<PendingDecision> d = detail::triggered_rule_decision(gs)) {
+            if (const auto* roll = std::get_if<decision::RollDice>(&d->kind)) {
+                detail::make_rule_roll(gs, roll->roll, dice, events);
+            } else if (std::holds_alternative<decision::ChooseRuleOption>(d->kind)) {
+                gs.pending = *d;
+                const auto e = apply_action_paced(gs, Side::A, action::ChooseRuleOption{option});
+                events.insert(events.end(), e.begin(), e.end());
+            } else {
+                ADD_FAILURE() << describe(gs, *d);
+                break;
+            }
+            continue;
+        }
+        detail::triggered_rule_progress(gs, events);
+    }
+    EXPECT_FALSE(detail::triggered_rules_pending(gs));
+    EXPECT_EQ(dice.remaining(), 0u);
+    return events;
+}
+
+}  // namespace
+
+// ==== Reanimation Protocols (RP1) ====
+
+TEST(AR_ReanimationProtocols, AtTheEndOfYourCommandPhaseADamagedUnitHealsD3Wounds) {
+    GameState gs = army({immortals()});
+    Unit& im = unit_with(gs, Side::A, "Immortal");
+    const UnitId iid = im.id;
+    destroy(im, 3);
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(gs.pending->side, Side::A);
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+    EXPECT_EQ(roll_dice_info(gs)->unit, iid);
+    EXPECT_EQ(phase_of(gs.flow.stage), Phase::Command);
+    roll(gs, {4});  // D3: 2
+    std::vector<GameEvent> events;
+    EXPECT_EQ(return_all(gs, &events), 2);  // app 02.02.04: each destroyed model revived with one wound
+    for (const event::ModelReturned& r : events_of<event::ModelReturned>(events)) {
+        EXPECT_TRUE(r.revived);
+        EXPECT_EQ(r.wounds_remaining, 1);
+        EXPECT_EQ(r.rule, "Reanimation Protocols");
+    }
+    EXPECT_EQ(gs.find_unit(iid)->models.size(), 9u);
+    EXPECT_EQ(gs.find_unit(iid)->destroyed_models.size(), 1u);
+    EXPECT_FALSE(rule_roll(gs));
+}
+
+TEST(AR_ReanimationProtocols, AModelThatHasLostWoundsRegainsThemFirst) {
+    GameState gs = army({skorpekhs()});
+    Unit& sk = unit_with(gs, Side::A, "Skorpekh Destroyer");
+    const UnitId sid = sk.id;
+    sk.models.front().wounds_remaining = 2;
+    destroy(sk, 1);
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    roll(gs, {6});  // D3: 3
+    // App 02.02.04: the damaged model regains its lost wound, then the destroyed model is revived with one wound; the
+    // third wound heals it.
+    std::vector<GameEvent> back;
+    EXPECT_EQ(return_all(gs, &back), 1);
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    const Unit& after = *gs.find_unit(sid);
+    ASSERT_EQ(after.models.size(), 3u);
+    EXPECT_EQ(after.models[0].wounds_remaining, 3);
+    int total = 0;
+    for (const Model& m : after.models) total += m.wounds_remaining;
+    EXPECT_EQ(total, 3 + 3 + 2);
+}
+
+TEST(AR_ReanimationProtocols, AUnitThatHasLostNoWoundsMakesNoRoll) {
+    GameState gs = army({warriors(), immortals()});
+    destroy(unit_with(gs, Side::A, "Immortal"), 1);
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->unit, unit_with(gs, Side::A, "Immortal").id);  // the Warriors' activation heals nothing
+    roll(gs, {6});
+    EXPECT_EQ(return_all(gs), 1);  // the excess is lost (app 02.02.04)
+    const auto events = play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    EXPECT_TRUE(events_of<event::ModelReturned>(events).empty());
+}
+
+TEST(AR_ReanimationProtocols, NotAtTheEndOfTheOpponentsCommandPhase) {
+    GameState gs = army({warriors()});
+    gs.first_turn = Side::B;
+    destroy(unit_with(gs, Side::A, "Warrior w/ gauss flayer"), 3);
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return rule_roll(g) || in_phase(g, Phase::Movement, Side::B); });
+    EXPECT_FALSE(rule_roll(gs));
+    EXPECT_EQ(unit_with(gs, Side::A, "Warrior w/ gauss flayer").models.size(), 7u);
+}
+
+TEST(AR_ReanimationProtocols, AUnitInStrategicReservesDoesNotActivateAtTheEndOfYourCommandPhase) {
+    GameState gs = army({warriors(), in_reserves(immortals())});
+    ASSERT_EQ(gs.reserves.size(), 1u);
+    destroy(gs.reserves.front(), 3);
+    to_command_roll(gs);
+    EXPECT_FALSE(rule_roll(gs));  // 20.01: not on the battlefield
+    EXPECT_EQ(gs.reserves.front().models.size(), 7u);
+}
+
+// ==== Their Number is Legion (RP2: a re-roll) ====
+
+TEST(AR_TheirNumberIsLegion, TheDiceToSeeHowManyWoundsAreRegeneratedCanBeReRolled) {
+    GameState gs = army({warriors()});
+    Unit& w = unit_with(gs, Side::A, "Warrior w/ gauss flayer");
+    const UnitId wid = w.id;
+    destroy(w, 4);
+    to_command_roll(gs);
+    roll(gs, {1});  // D3: 1
+    ASSERT_EQ(choice(gs).options, 2u);
+    EXPECT_EQ(legal_actions(gs, Side::A).front(), GameAction{action::ChooseRuleOption{0}});  // keeping them listed first
+    EXPECT_EQ(option_label(gs, 0), "Keep the dice (the 1)");
+    EXPECT_EQ(option_label(gs, 1), "Re-roll the dice");
+    paced(gs, action::ChooseRuleOption{1});
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+    roll(gs, {6});  // D3: 3
+    EXPECT_FALSE(deciding<decision::ChooseRuleOption>(gs, Side::A));  // once (app 01.05.02)
+    EXPECT_EQ(return_all(gs), 3);
+    EXPECT_EQ(gs.find_unit(wid)->models.size(), 9u);
+}
+
+TEST(AR_TheirNumberIsLegion, KeptDiceHealThatMany) {
+    GameState gs = army({warriors()});
+    destroy(unit_with(gs, Side::A, "Warrior w/ gauss flayer"), 4);
+    to_command_roll(gs);
+    roll(gs, {3});  // D3: 2
+    paced(gs, action::ChooseRuleOption{0});
+    EXPECT_EQ(return_all(gs), 2);
+}
+
+TEST(AR_TheirNumberIsLegion, NotForAnotherUnitsActivation) {
+    GameState gs = army({warriors(), immortals()});
+    destroy(unit_with(gs, Side::A, "Immortal"), 4);
+    to_command_roll(gs);
+    roll(gs, {1});
+    EXPECT_FALSE(deciding<decision::ChooseRuleOption>(gs, Side::A));
+    EXPECT_EQ(return_all(gs), 1);
+}
+
+// ==== Nanoscarab Reanimation Beam (RP2: dice added, in an aura) ====
+
+namespace {
+
+// Immortals (10, 6 destroyed) beside a Canoptek Reanimator `gap` inches from the Immortals' row.
+GameState beside_reanimator(float reanimator_x) {
+    GameState gs = army({immortals(), reanimator()});
+    Unit& im = unit_with(gs, Side::A, "Immortal");
+    row_at(im, 10, 10);
+    destroy(im, 6);
+    row_at(unit_with(gs, Side::A, "Canoptek Reanimator"), reanimator_x, 10);
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_NanoscarabReanimationBeam, AUnitWithin3InchesHealsAnAdditionalD3Wounds) {
+    GameState gs = beside_reanimator(18.0f);  // 1.5" from the nearest Immortal left
+    const UnitId iid = unit_with(gs, Side::A, "Immortal").id;
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->unit, iid);
+    EXPECT_EQ(roll_dice_info(gs)->expression, "2D3");  // its D3 and the beam's, rolled together
+    roll(gs, {2, 6});  // 1 + 3
+    EXPECT_EQ(return_all(gs), 4);
+    EXPECT_EQ(gs.find_unit(iid)->models.size(), 8u);
+}
+
+TEST(AR_NanoscarabReanimationBeam, NotForAUnitMoreThan3InchesAway) {
+    GameState gs = beside_reanimator(30.0f);
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+}
+
+// ==== Recursive Reanimation (RP2: a number added) ====
+
+TEST(AR_RecursiveReanimation, PlusOneToTheBearersUnitsRoll) {
+    GameState gs = army({tomb_blades()}, "Skyshroud Spearhead", "Recursive Reanimation");
+    Unit& tb = unit_with(gs, Side::A, "Tomb Blade");
+    const UnitId tid = tb.id;
+    ASSERT_EQ(tb.models.front().enhancement, std::optional<std::string>("Recursive Reanimation"));
+    destroy(tb, 1);
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+    roll(gs, {1});  // D3: 1, +1
+    EXPECT_EQ(return_all(gs), 1);
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    EXPECT_EQ(gs.find_unit(tid)->models.back().wounds_remaining, 2);  // revived with one wound, then healed one
+}
+
+TEST(AR_RecursiveReanimation, NotWithoutTheEnhancement) {
+    GameState gs = army({tomb_blades()}, "Skyshroud Spearhead");
+    destroy(unit_with(gs, Side::A, "Tomb Blade"), 1);
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+}
+
+// ==== Nanoscarab Projector (RP2: an optional use, once per battle round) ====
+
+namespace {
+
+// Immortals and Necron Warriors (each with models destroyed) within 3" of Canoptek Macrocytes' atomiser beam model.
+GameState beside_projector() {
+    GameState gs = army({immortals(), warriors(), macrocytes()});
+    Unit& im = unit_with(gs, Side::A, "Immortal");
+    row_at(im, 10, 10);
+    destroy(im, 4);
+    Unit& w = unit_with(gs, Side::A, "Warrior w/ gauss flayer");
+    row_at(w, 10, 12.5f, +1);
+    destroy(w, 4);
+    row_at(unit_with(gs, Side::A, "Canoptek Macrocyte w/ atomiser beam"), 20, 10);
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_NanoscarabProjector, TheBearerCanMakeAUnitWithin3InchesReanimateOneAdditionalWound) {
+    GameState gs = beside_projector();
+    const Unit& macro = unit_with(gs, Side::A, "Canoptek Macrocyte w/ atomiser beam");
+    const std::uint32_t projector = record_index(gs, "Nanoscarab Projector");
+    ASSERT_TRUE(attached_to(gs, projector, macro.id));
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+    // Its use is asked before the roll (declining listed first, as D-096's windows).
+    ASSERT_EQ(choice(gs).options, 2u);
+    const UnitId first = choice(gs).unit.value();
+    EXPECT_EQ(first, unit_with(gs, Side::A, "Immortal").id);
+    EXPECT_EQ(option_label(gs, 0), "Don't use Nanoscarab Projector");
+    EXPECT_EQ(option_label(gs, 1), "Use Nanoscarab Projector (1 additional wound)");
+    EXPECT_EQ(legal_actions(gs, Side::A).front(), GameAction{action::ChooseRuleOption{0}});
+    const auto events = paced(gs, action::ChooseRuleOption{1});
+    const auto used = events_of<event::RuleUsed>(events);
+    ASSERT_EQ(used.size(), 1u);
+    EXPECT_EQ(used[0].rule, "Nanoscarab Projector");
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+    roll(gs, {1});  // D3: 1, +1
+    EXPECT_EQ(return_all(gs), 2);
+    // Once per battle round: the Warriors' activation (in range too) is not asked about.
+    ASSERT_TRUE(rule_roll(gs)) << describe(gs, *gs.pending);
+    EXPECT_EQ(roll_dice_info(gs)->unit, unit_with(gs, Side::A, "Warrior w/ gauss flayer").id);
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+}
+
+TEST(AR_NanoscarabProjector, DecliningLeavesItForTheNextActivation) {
+    GameState gs = beside_projector();
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A); });
+    paced(gs, action::ChooseRuleOption{0});
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+    roll(gs, {1});
+    EXPECT_EQ(return_all(gs), 1);
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << describe(gs, *gs.pending);  // the Warriors'
+    EXPECT_EQ(choice(gs).unit, std::optional<UnitId>(unit_with(gs, Side::A, "Warrior w/ gauss flayer").id));
+    paced(gs, action::ChooseRuleOption{1});
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+}
+
+TEST(AR_NanoscarabProjector, NotForAUnitMoreThan3InchesFromTheBearer) {
+    GameState gs = beside_projector();
+    row_at(unit_with(gs, Side::A, "Canoptek Macrocyte w/ atomiser beam"), 40, 10);
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+}
+
+// ==== Technomancer (SM1: a model selected) ====
+
+namespace {
+
+// Skorpekh Destroyers (W3; the second and third within 6" of the Technomancer, the first not) and `n` Technomancers,
+// played to side A's first Movement phase, where the Destroyers' models are then wounded (so Reanimation Protocols
+// healed nothing at the end of the Command phase).
+GameState with_technomancers(int n, const std::vector<int>& wounds) {
+    std::vector<Json> units{skorpekhs()};
+    for (int i = 0; i < n; ++i) units.push_back(technomancer(50.0f + 5.0f * static_cast<float>(i)));
+    GameState gs = army(units);
+    row_at(unit_with(gs, Side::A, "Skorpekh Destroyer"), 10, 10);
+    int k = 0;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.models.front().type_name == "Technomancer") row_at(u, 20, 10 + 2.5f * static_cast<float>(k++));
+    }
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    Unit& sk = unit_with(gs, Side::A, "Skorpekh Destroyer");
+    for (std::size_t i = 0; i < wounds.size(); ++i) sk.models[i].wounds_remaining = wounds[i];
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_Technomancer, AtTheEndOfYourMovementPhaseAModelWithin6InchesRegainsUpToD3LostWounds) {
+    GameState gs = with_technomancers(1, {1, 1, 1});
+    const Unit& sk = unit_with(gs, Side::A, "Skorpekh Destroyer");
+    const UnitId sid = sk.id;
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+    EXPECT_EQ(phase_of(gs.flow.stage), Phase::Movement);
+    ASSERT_EQ(choice(gs).options, 2u);  // the two within 6" (the first is 8" away)
+    EXPECT_TRUE(has(option_label(gs, 0), "Skorpekh Destroyer"));
+    EXPECT_TRUE(has(option_label(gs, 1), "model " + std::to_string(sk.models[2].id.v)));
+    const auto events = paced(gs, action::ChooseRuleOption{1});
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+    roll(gs, {6});  // D3: 3, of which the model can regain 2
+    const Unit& after = *gs.find_unit(sid);
+    EXPECT_EQ(after.models[2].wounds_remaining, 3);
+    EXPECT_EQ(after.models[1].wounds_remaining, 1);
+    EXPECT_EQ(after.models[0].wounds_remaining, 1);
+    play_until(gs, [](const GameState& g) { return rule_roll(g) || in_phase(g, Phase::Shooting, Side::A); });
+    EXPECT_FALSE(rule_roll(gs));
+}
+
+TEST(AR_Technomancer, OnlyAModelThatHasLostWounds) {
+    GameState gs = with_technomancers(1, {3, 3, 2});  // own decision (D-214): "regains up to D3 lost wounds"
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+    ASSERT_TRUE(rule_roll(gs));  // the one model that can is selected without a decision
+    roll(gs, {6});
+    EXPECT_EQ(unit_with(gs, Side::A, "Skorpekh Destroyer").models[2].wounds_remaining, 3);
+}
+
+TEST(AR_Technomancer, NoModelToSelectNoRoll) {
+    GameState gs = with_technomancers(1, {1, 3, 3});  // only the one 8" away has lost wounds
+    play_until(gs, [](const GameState& g) { return rule_roll(g) || in_phase(g, Phase::Shooting, Side::A); });
+    EXPECT_FALSE(rule_roll(gs));
+    EXPECT_EQ(unit_with(gs, Side::A, "Skorpekh Destroyer").models[0].wounds_remaining, 1);
+}
+
+TEST(AR_Technomancer, EachModelCanOnlyBeSelectedOncePerTurn) {
+    GameState gs = with_technomancers(2, {3, 3, 1});
+    play_until(gs, [](const GameState& g) { return rule_roll(g) || in_phase(g, Phase::Shooting, Side::A); });
+    ASSERT_TRUE(rule_roll(gs));
+    roll(gs, {1});  // D3: 1
+    EXPECT_EQ(unit_with(gs, Side::A, "Skorpekh Destroyer").models[2].wounds_remaining, 2);
+    // The second Technomancer can't select it again this turn, and no other model has lost wounds.
+    play_until(gs, [](const GameState& g) { return rule_roll(g) || in_phase(g, Phase::Shooting, Side::A); });
+    EXPECT_FALSE(rule_roll(gs));
+    EXPECT_EQ(unit_with(gs, Side::A, "Skorpekh Destroyer").models[2].wounds_remaining, 2);
+}
+
+// ==== Matter Absorption (HL1: the mortal wounds inflicted) ====
+
+namespace {
+
+// The C'tan Shard of the Void Dragon (`wounds` remaining) 5" from a Doomsday Ark of side B, played to side A's first
+// Movement phase and then wounded; then to the start of its Shooting phase's first roll.
+GameState absorbing(int wounds) {
+    GameState gs = army({void_dragon()}, "Awakened Dynasty", {}, 0, {termagants(), doomsday_ark()});
+    row_at(unit_with(gs, Side::A, "C'tan Shard of the Void Dragon"), 20, 18);
+    row_at(unit_with(gs, Side::B, "Doomsday Ark"), 20, 26);
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    unit_with(gs, Side::A, "C'tan Shard of the Void Dragon").models.front().wounds_remaining = wounds;
+    play_until(gs, [](const GameState& g) { return rule_roll(g) || deciding<decision::SelectRuleTargets>(g, Side::A); });
+    if (deciding<decision::SelectRuleTargets>(gs, Side::A)) {
+        paced(gs, action::SelectRuleTargets{{unit_with(gs, Side::B, "Doomsday Ark").id}});
+    }
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_MatterAbsorption, OnA2PlusTheVehicleSuffersD3MortalWoundsAndThisModelRegainsThatMany) {
+    GameState gs = absorbing(10);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(phase_of(gs.flow.stage), Phase::Shooting);
+    roll(gs, {2});  // 2+
+    ASSERT_TRUE(roll_pending(gs)) << describe(gs, *gs.pending);
+    roll(gs, {5});  // D3: 3 mortal wounds
+    play_until(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A) || !g.flow.rule_running; });
+    EXPECT_EQ(unit_with(gs, Side::B, "Doomsday Ark").models.front().wounds_remaining, 11);
+    EXPECT_EQ(unit_with(gs, Side::A, "C'tan Shard of the Void Dragon").models.front().wounds_remaining, 13);
+}
+
+TEST(AR_MatterAbsorption, UpToThatManyLostWounds) {
+    GameState gs = absorbing(15);
+    roll(gs, {6});
+    roll(gs, {6});  // D3: 3, of which it can regain 1
+    play_until(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A) || !g.flow.rule_running; });
+    EXPECT_EQ(unit_with(gs, Side::B, "Doomsday Ark").models.front().wounds_remaining, 11);
+    EXPECT_EQ(unit_with(gs, Side::A, "C'tan Shard of the Void Dragon").models.front().wounds_remaining, 16);
+}
+
+TEST(AR_MatterAbsorption, OnA1NothingIsInflictedOrRegained) {
+    GameState gs = absorbing(10);
+    roll(gs, {1});
+    play_until(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A) || !g.flow.rule_running; });
+    EXPECT_EQ(unit_with(gs, Side::B, "Doomsday Ark").models.front().wounds_remaining, 14);
+    EXPECT_EQ(unit_with(gs, Side::A, "C'tan Shard of the Void Dragon").models.front().wounds_remaining, 10);
+}
+
+// ==== REANIMATION CRYPTS (RP1, RP3: activations of units in Strategic Reserves) ====
+
+TEST(AR_ReanimationCrypts, EachNecronsUnitInReservesActivatesItsReanimationProtocols) {
+    GameState gs = army({as_warlord(overlord(), "Overlord"), warriors(), in_reserves(immortals()), in_reserves(skorpekhs())},
+                        "Hypercrypt Legion");
+    ASSERT_EQ(gs.reserves.size(), 2u);
+    destroy(gs.reserves[0], 4);  // the Immortals
+    gs.reserves[1].models.front().wounds_remaining = 1;  // a Skorpekh Destroyer
+    destroy(unit_with(gs, Side::A, "Warrior w/ gauss flayer"), 2);
+    const UnitId lord = unit_with(gs, Side::A, "Overlord").id;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return window_at(g, WindowTiming::CommandAbilities, Side::A); });
+    EXPECT_FALSE(offer(gs, "REANIMATION CRYPTS", unit_with(gs, Side::A, "Warrior w/ gauss flayer").id));  // the Warlord
+    const std::optional<action::UseStratagem> use_it = offer(gs, "REANIMATION CRYPTS", lord);
+    ASSERT_TRUE(use_it);
+    paced(gs, *use_it);
+    // Each unit in Reserves in turn (unit order): its own roll; its models healed and revived with no set-up.
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->unit, gs.reserves[0].id);
+    roll(gs, {6});  // D3: 3
+    EXPECT_FALSE(deciding<decision::ReturnModel>(gs, Side::A));
+    EXPECT_EQ(gs.reserves[0].models.size(), 9u);
+    EXPECT_EQ(gs.reserves[0].destroyed_models.size(), 1u);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->unit, gs.reserves[1].id);
+    roll(gs, {3});  // D3: 2
+    EXPECT_EQ(gs.reserves[1].models.front().wounds_remaining, 3);
+    // Not the units on the battlefield (until the end of the phase, by the army rule).
+    EXPECT_FALSE(rule_roll(gs) && roll_dice_info(gs)->unit == unit_with(gs, Side::A, "Overlord").id);
+    EXPECT_EQ(unit_with(gs, Side::A, "Warrior w/ gauss flayer").models.size(), 8u);
+}
+
+TEST(AR_ReanimationCrypts, ARevivedModelIsSetUpWithItsUnit) {
+    GameState gs = army({as_warlord(overlord(), "Overlord"), in_reserves(immortals())}, "Hypercrypt Legion");
+    destroy(gs.reserves[0], 2);
+    const UnitId iid = gs.reserves[0].id;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return window_at(g, WindowTiming::CommandAbilities, Side::A); });
+    paced(gs, *offer(gs, "REANIMATION CRYPTS", unit_with(gs, Side::A, "Overlord").id));
+    roll(gs, {6});
+    ASSERT_EQ(find_in_reserves(gs, iid)->models.size(), 10u);
+    EXPECT_TRUE(find_in_reserves(gs, iid)->destroyed_models.empty());
+    // 20.01: the whole unit is set up as it arrives (D-112's ingress set-up), the revived models with it.
+    for (const Model& m : find_in_reserves(gs, iid)->models) EXPECT_EQ(m.wounds_remaining, 1);
+}
+
+// ==== ENDLESS SERVITUDE (RP1) ====
+
+namespace {
+
+// Skorpekh Destroyers on an objective (Starshatter Arsenal), a Void Dragon on another, played to side A's first
+// Movement phase and then wounded; then to the end of its Fight phase's window.
+GameState servitude(bool on_objective) {
+    GameState gs = army({skorpekhs(), void_dragon()}, "Starshatter Arsenal");
+    row_at(unit_with(gs, Side::A, "Skorpekh Destroyer"), 10, 10);
+    row_at(unit_with(gs, Side::A, "C'tan Shard of the Void Dragon"), 40, 10);
+    Mission mission;
+    for (const char* name : {"Skorpekh Destroyer", "C'tan Shard of the Void Dragon"}) {
+        ObjectiveArea area;
+        area.name = name;
+        area.centre = unit_with(gs, Side::A, name).models.front().position;
+        if (!on_objective) area.centre.x += in(20.0f);
+        area.diameter_mm = in(1.5f);
+        mission.objectives.push_back(area);
+    }
+    gs.mission = mission;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    unit_with(gs, Side::A, "Skorpekh Destroyer").models.front().wounds_remaining = 1;
+    unit_with(gs, Side::A, "C'tan Shard of the Void Dragon").models.front().wounds_remaining = 10;
+    play_until(gs, [](const GameState& g) {
+        return (window_at(g, WindowTiming::EndOfPhase, Side::A) && phase_of(g.flow.stage) == Phase::Fight) ||
+               in_phase(g, Phase::Command, Side::B);
+    });
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_EndlessServitude, AtTheEndOfYourFightPhaseAUnitOnAnObjectiveYouControlActivatesItsReanimationProtocols) {
+    GameState gs = servitude(true);
+    ASSERT_TRUE(window_at(gs, WindowTiming::EndOfPhase, Side::A));
+    EXPECT_EQ(gs.mission->objectives.at(0).controller, std::optional<Side>(Side::A));
+    const UnitId sid = unit_with(gs, Side::A, "Skorpekh Destroyer").id;
+    EXPECT_FALSE(offer(gs, "ENDLESS SERVITUDE", unit_with(gs, Side::A, "C'tan Shard of the Void Dragon").id));  // MONSTER
+    const std::optional<action::UseStratagem> use_it = offer(gs, "ENDLESS SERVITUDE", sid);
+    ASSERT_TRUE(use_it);
+    paced(gs, *use_it);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->unit, sid);
+    roll(gs, {6});  // D3: 3, of which it can regain 2
+    EXPECT_EQ(gs.find_unit(sid)->models.front().wounds_remaining, 3);
+}
+
+TEST(AR_EndlessServitude, NotOffTheObjectives) {
+    GameState gs = servitude(false);
+    EXPECT_FALSE(window_at(gs, WindowTiming::EndOfPhase, Side::A));  // nothing to use it on: no window
+    EXPECT_FALSE(offer(gs, "ENDLESS SERVITUDE", unit_with(gs, Side::A, "Skorpekh Destroyer").id));
+}
+
+// ==== POTENTIALITY SYPHON (RP1, RP2: the activation's addition for a CRYPTEK unit) ====
+
+namespace {
+
+// A Technomancer and Skorpekh Destroyers (Cryptek Conclave), each on an objective, wounded after side A's Command phase,
+// played to side A's window in its opponent's Command phase.
+GameState syphoning() {
+    GameState gs = army({skorpekhs(), technomancer()}, "Cryptek Conclave");
+    row_at(unit_with(gs, Side::A, "Skorpekh Destroyer"), 10, 10);
+    row_at(unit_with(gs, Side::A, "Technomancer"), 40, 10);
+    Mission mission;
+    for (const char* name : {"Skorpekh Destroyer", "Technomancer"}) {
+        ObjectiveArea area;
+        area.name = name;
+        area.centre = unit_with(gs, Side::A, name).models.front().position;
+        area.diameter_mm = in(1.5f);
+        mission.objectives.push_back(area);
+    }
+    gs.mission = mission;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Shooting, Side::A); });  // after the Technomancer's
+    unit_with(gs, Side::A, "Skorpekh Destroyer").models.front().wounds_remaining = 1;
+    unit_with(gs, Side::A, "Technomancer").models.front().wounds_remaining = 1;
+    play_until(gs, [](const GameState& g) { return window_at(g, WindowTiming::CommandAbilities, Side::A); });
+    EXPECT_EQ(turn_side(gs), Side::B);
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_PotentialitySyphon, InYourOpponentsCommandPhaseAUnitOnAnObjectiveActivatesItsReanimationProtocols) {
+    GameState gs = syphoning();
+    const UnitId sid = unit_with(gs, Side::A, "Skorpekh Destroyer").id;
+    const std::optional<action::UseStratagem> use_it = offer(gs, "POTENTIALITY SYPHON", sid);
+    ASSERT_TRUE(use_it);
+    paced(gs, *use_it);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3");
+    roll(gs, {1});
+    EXPECT_EQ(gs.find_unit(sid)->models.front().wounds_remaining, 2);
+}
+
+TEST(AR_PotentialitySyphon, ACryptekUnitReanimatesAnAdditional1Wound) {
+    GameState gs = syphoning();
+    const UnitId tid = unit_with(gs, Side::A, "Technomancer").id;
+    paced(gs, *offer(gs, "POTENTIALITY SYPHON", tid));
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+    roll(gs, {1});
+    EXPECT_EQ(gs.find_unit(tid)->models.front().wounds_remaining, 3);
+}
+
+// ==== SYNERGISTIC EMPOWERMENT (SM1: a model selected, a keyword granted to it) ====
+
+namespace {
+
+GameState empowering(float immortals_x) {
+    GameState gs = army({immortals(), technomancer(), void_dragon(38.0f)}, "Cryptek Conclave");
+    row_at(unit_with(gs, Side::A, "Immortal"), immortals_x, 10);
+    row_at(unit_with(gs, Side::A, "Technomancer"), 30, 10);
+    row_at(unit_with(gs, Side::A, "C'tan Shard of the Void Dragon"), 30, 16);
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return window_at(g, WindowTiming::StartOfPhase, Side::A); });
+    EXPECT_EQ(phase_of(gs.flow.stage), Phase::Shooting);
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_SynergisticEmpowerment, AFriendlyModelWithin12InchesOfTheCryptekHasTheCryptekKeywordUntilTheEndOfThePhase) {
+    GameState gs = empowering(20.0f);
+    const UnitId tid = unit_with(gs, Side::A, "Technomancer").id;
+    const UnitId iid = unit_with(gs, Side::A, "Immortal").id;
+    paced(gs, *offer(gs, "SYNERGISTIC EMPOWERMENT", tid));
+    // The Immortals' ten models and the Technomancer's own (the C'tan, a MONSTER, excluded).
+    ASSERT_EQ(choice(gs).options, 11u);
+    EXPECT_TRUE(has(option_label(gs, 0), "Immortal"));
+    const ModelId picked = gs.find_unit(iid)->models[3].id;
+    paced(gs, action::ChooseRuleOption{3});
+    const Unit& im = *gs.find_unit(iid);
+    for (const Model& m : im.models) EXPECT_EQ(model_has_keyword(im, m, "CRYPTEK"), m.id == picked) << m.id.v;
+    play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Charge, Side::A); });
+    for (const Model& m : gs.find_unit(iid)->models) EXPECT_FALSE(model_has_keyword(*gs.find_unit(iid), m, "CRYPTEK"));
+}
+
+TEST(AR_SynergisticEmpowerment, NotAModelMoreThan12InchesAway) {
+    GameState gs = empowering(2.0f);  // the Immortals' nearest model 15" away
+    paced(gs, *offer(gs, "SYNERGISTIC EMPOWERMENT", unit_with(gs, Side::A, "Technomancer").id));
+    // Only the Technomancer's own model: selected without a decision.
+    EXPECT_FALSE(deciding<decision::ChooseRuleOption>(gs, Side::A));
+    const Unit& t = unit_with(gs, Side::A, "Technomancer");
+    EXPECT_TRUE(model_has_keyword(t, t.models.front(), "CRYPTEK"));
+}
