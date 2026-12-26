@@ -1,0 +1,3266 @@
+{
+ "kind": "vibehammer-batch46-survey",
+ "note": "M220 (D-250): every rule text not applied in the Imperial Knights and Chaos Knights catalogues at M220 (their own and the allied units' they offer), the Bondsman texts and the Porphyrion's Bastion of Firepower BSData hides in infoGroups (case X9: no inventory key yet), the abilities of the 4 Acastus datasheets that don't load (case X7) and Sir Hekhtur's rule (case X8), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones of this batch that build them (`engine`), the sibling batches' milestones that build a shared form it needs (`shared`) and the milestone that writes its record (`record`). `hash` is the text's hash in docs/dev/coverage/army_rules.json (cases X7, X8, X9: of its text in data/units/, Wahapedia or BSData), `keys` how many source keys share it (0: no key yet), `drafted` whether the reader drafted a record that parses. `faction` is chaos_knights, imperial_knights or allied. Structure only: no rule text. D250_Survey checks that every rule not applied in the two catalogues has a row.",
+ "catalogues": [
+  "data/catalogues/chaos_chaos_knights.json",
+  "data/catalogues/imperium_imperial_knights.json"
+ ],
+ "cases": {
+  "KR1": {
+   "milestone": "M222",
+   "kind": "choice",
+   "what": "a random selection: a choose (or doctrine) step answered by selecting an option or by rolling dice against a face table (D6 \"1 or 2\" / \"3 or 4\" / \"5 or 6\"; 2D6, each die one option, a duplicate no extra effect), the answer recording whether it was random; a re-roll of those dice by another rule"
+  },
+  "KO1": {
+   "milestone": "M222",
+   "kind": "oath",
+   "what": "Code Chivalric's Oath: a Deed and a Quality determined at the end of the Read Mission Objectives step (KR1); the Quality's blocks for every model with the rule for the battle; the Deed's completion conditions (an enemy CHARACTER model selected at the start of the battle from the whole army, destroyed at the end of a turn; more objective markers controlled than the opponent at the end of their turn; more enemy units destroyed this battle round than its number); the first completion fulfils the Oath: the army is Honoured (an army state a filter reads) and gains 2CP, or 3CP if random, beyond 08.02's cap"
+  },
+  "KO2": {
+   "milestone": "M222",
+   "kind": "oath",
+   "what": "additional Oaths at the start of your turn once the current one is fulfilled, excluding earlier picks (a random repeat picks an unpicked one), Qualities accumulating, 1CP for a later Deed"
+  },
+  "KO3": {
+   "milestone": "M222",
+   "kind": "oath",
+   "what": "expended Enhancements: a limit \"until refreshed\", spent by its use, refreshed for every such effect of the army when the Oath is fulfilled"
+  },
+  "KD1": {
+   "milestone": "M222",
+   "kind": "dread",
+   "what": "Dread abilities: numbered abilities active for the army that accumulate until the end of the battle (one from the start; at the start of battle rounds 1, 3 and 5 one selected or two random, KR1), held by every model with the rule; one extra at battle round 1; one for the bearer until your next Command phase; on D-180's doctrines (\"in_addition\", the army's)"
+  },
+  "KD2": {
+   "milestone": "M222",
+   "kind": "aura",
+   "what": "an addition to the range of every Aura ability of a model (record and datasheet auras), not one rule by name"
+  },
+  "KB1": {
+   "milestone": "M223",
+   "kind": "bondsman",
+   "what": "Bondsman: a selection family across records (each Duty selects one ARMIGER unit within 12\" not affected by any Bondsman ability, its blocks held by it until your next Command phase); \"affected by (the bearer's) Bondsman ability\" as filter parts; the count of units under one model's selection; the selector's state read in the selected unit's effect (the Preceptor's quarry, the bearer's OC); a stratagem WHEN \"when a friendly unit uses a Bondsman ability\" and a TARGET of a model with the units its selection holds"
+  },
+  "KL1": {
+   "milestone": "M223",
+   "kind": "line",
+   "what": "the defensive line: two 40 mm foundation markers on two selected objectives at the start of the first battle round; \"on your defensive line\" (a base or hull crossing any line from any part of one marker to any part of the other: the convex hull of the two circles) for friendly and enemy units; \"no enemy units on your defensive line\""
+  },
+  "KS1": {
+   "milestone": "M223",
+   "kind": "surge",
+   "what": "Malefic Surge: a named state of a unit (Empowered) until your next Command phase, ended by the first use of a rule that consumes it; rules usable only while it holds; \"while using X\" as a filter part; a rule that makes its unit make a Malefic Surge"
+  },
+  "KA1": {
+   "milestone": "M224",
+   "kind": "aura",
+   "what": "auras widened: to the aura's own unit while N models of the keyword it affects are within range; a selected unit affected by every such aura of a model; units treated as within range of every aura of one unit"
+  },
+  "KH1": {
+   "milestone": "M224",
+   "kind": "trigger",
+   "what": "a rule of a model that hears another friendly unit's trigger within N\" of the model: selected to move (+N\" M until the end of the phase), has shot (a select of the units hit)"
+  },
+  "KG1": {
+   "milestone": "M224",
+   "kind": "grant",
+   "what": "a triggered grant of a core ability to the rule's own unit for less than the battle (Fights First, Feel No Pain X+, Deep Strike until your next Shooting phase); Super-Heavy Walker granted, and turned off for an effect's lifetime; Feel No Pain against attacks made by Battle-shocked models"
+  },
+  "KM1": {
+   "milestone": "M224",
+   "kind": "muster",
+   "what": "muster: the army must include N or more units of a filter; select exactly N of them"
+  },
+  "KT1": {
+   "milestone": "M224",
+   "kind": "objective",
+   "what": "an objective held at a Level of Control of 5 (unless it would otherwise be higher) until the opponent's is greater at the end of a phase (14.02, 14.03); \"secure\" of one selected objective the unit is in range of"
+  },
+  "KT2": {
+   "milestone": "M224",
+   "kind": "stratagem",
+   "what": "stratagem steps: the units the WHEN's move passed over; a step made only if an earlier step destroyed models; steps run after its unit has shot; a test for each friendly unit of a filter; a reaction to being selected as a charge target; [BLAST] attacks at engaged units with a mortal wound per unmodified Hit roll of 1"
+  },
+  "KT3": {
+   "milestone": "M224",
+   "kind": "action",
+   "what": "an action started although the unit shot this phase (M174b's eligibility gains \"shot\")"
+  },
+  "KC1": {
+   "milestone": "M224",
+   "kind": "condition",
+   "what": "\"select one other\" (not the rule's own unit); a rule of the models of a keyword measured from the model alone"
+  },
+  "KX1": {
+   "milestone": "M224",
+   "kind": "not in play",
+   "what": "a faction's army rule keeps 22.02's \"not in play\" outside its army faction with a real record (replacing M167's and M180's stubs)"
+  },
+  "ST3v": {
+   "milestone": "M203",
+   "kind": "shared",
+   "what": "combined TARGETs (one unit and up to N, one or more, or two or more others of a filter relative to it), one selection for all targets, \"can only select that enemy unit\" (a variant of Astra Militarum's ST3)"
+  },
+  "ST6v": {
+   "milestone": "M191",
+   "kind": "shared",
+   "what": "an effect held by the WHEN's destroyer for the battle, for attacks by friendly units of a filter: a weapon ability or a re-roll (a variant of Necrons' ST6)"
+  },
+  "ST7v": {
+   "milestone": "M191",
+   "kind": "shared",
+   "what": "a stratagem once per battle round, once per turn, or the same unit once per battle round (a variant of Necrons' ST7)"
+  },
+  "DD1v": {
+   "milestone": "M204",
+   "kind": "shared",
+   "what": "Deadly Demise on 4+ instead of a 6 from a stratagem, +1 for a unit of a keyword (a variant of Astra Militarum's DD1)"
+  },
+  "HL1v": {
+   "milestone": "M188",
+   "kind": "shared",
+   "what": "a later step's amount from an earlier step's result: a heal per success, one roll used twice (a variant of Necrons' HL1)"
+  },
+  "CH2v": {
+   "milestone": "M189",
+   "kind": "shared",
+   "what": "another rule's selection changed: its count and its range (a variant of Necrons' CH2)"
+  },
+  "UN1v": {
+   "milestone": "M190",
+   "kind": "shared",
+   "what": "a rule for each unit of a filter at the start of the Command phase, mandatory too (a variant of Necrons' UN1)"
+  },
+  "AT3v": {
+   "milestone": "M203",
+   "kind": "shared",
+   "what": "an attack filter on the attack's Damage characteristic (a variant of Astra Militarum's AT3)"
+  },
+  "CN4": {
+   "milestone": "M203",
+   "kind": "shared",
+   "what": "wholly within N\" of a battlefield edge (Astra Militarum's CN4)"
+  },
+  "MS1": {
+   "milestone": "M189",
+   "kind": "shared",
+   "what": "[RAPID FIRE X] granted (Necrons' MS1)"
+  },
+  "SD1": {
+   "milestone": "M204",
+   "kind": "shared",
+   "what": "shoot on death (Astra Militarum's SD1), with Animalistic Rage's fight"
+  },
+  "LT1": {
+   "milestone": "M230",
+   "kind": "long tail",
+   "what": "an objective marker with a model's aura while controlled (Tyrant's Shadow)"
+  },
+  "LT2": {
+   "milestone": "M230",
+   "kind": "long tail",
+   "what": "a just-destroyed unit shoots or fights at the unit that destroyed it before its Deadly Demise, which waits for the Consolidation moves (Animalistic Rage)"
+  },
+  "LT3": {
+   "milestone": "M230",
+   "kind": "long tail",
+   "what": "a unit carried inside a model that is not a TRANSPORT: its emergency disembark when the model is destroyed, the unit not destroyed until it is, core stratagems only (Sir Hekhtur)"
+  },
+  "X1": {
+   "milestone": "faction",
+   "kind": "not in play",
+   "what": "an Adeptus Mechanicus army rule or detachment rule on an allied datasheet: not in play in an Imperial Knights army (22.02), a \"not_in_play\" record"
+  },
+  "X3": {
+   "milestone": "faction",
+   "kind": "inventory",
+   "what": "already played: a catalogue restriction (limit_listed), a rule another record holds (rule_listed) or a core definition restated (core_definition)"
+  },
+  "X7": {
+   "milestone": "M221",
+   "kind": "load",
+   "what": "the datasheet doesn't load yet (no sourced hull footprint): read from its file, its hash the text's; M221 makes it load"
+  },
+  "X8": {
+   "milestone": "M221",
+   "kind": "data",
+   "what": "no datasheet: Sir Hekhtur's, from Wahapedia 000002770 (M221's correction)"
+  },
+  "X9": {
+   "milestone": "M201",
+   "kind": "data",
+   "what": "a BSData infoGroup the fetch tool skips (the Bondsman texts, the Imperial Knights Porphyrion's Bastion of Firepower): no inventory key until M201 (PF1's variant, or M221 as the fallback) reads it; its hash the text's"
+  }
+ },
+ "rows": [
+  {
+   "n": 1,
+   "faction": "chaos_knights",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Harbingers of Dread",
+   "hash": "fnv1a64:065d6558b1177226",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KD1",
+    "KR1",
+    "KD2",
+    "KX1"
+   ],
+   "engine": [
+    "M222",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 2,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Traitoris Lance",
+   "name": "Paragons of Terror",
+   "hash": "fnv1a64:44236fc560769f66",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KD1"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 3,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Iconoclast Fiefdom",
+   "name": "Wretched Thralls",
+   "hash": "fnv1a64:3c405c1928dc265e",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 4,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Lords of Dread",
+   "name": "Tyrannical Court",
+   "hash": "fnv1a64:92ab59ebdb0aa692",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 5,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Houndpack Lance",
+   "name": "Marked Prey",
+   "hash": "fnv1a64:c698cb054d12fb80",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KM1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 6,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Infernal Lance",
+   "name": "Malefic Surge",
+   "hash": "fnv1a64:178fc576125f45da",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1",
+    "KG1"
+   ],
+   "engine": [
+    "M223",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 7,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Helhunt Lance",
+   "name": "Masters of the Pack",
+   "hash": "fnv1a64:e477d1721ad4498f",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KA1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 8,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Bastions of Tyranny",
+   "name": "Annihilate the Unworthy",
+   "hash": "fnv1a64:09e5de5e4fe39bf9",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 9,
+   "faction": "chaos_knights",
+   "kind": "detachment_rule",
+   "detachment": "Hunting Warpack",
+   "name": "Scenting Fear",
+   "hash": "fnv1a64:945c898045187b40",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 10,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Traitoris Lance",
+   "name": "CONQUERORS WITHOUT MERCY",
+   "hash": "fnv1a64:f30676c0844fa537",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 11,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Traitoris Lance",
+   "name": "IMPERIOUS ADVANCE",
+   "hash": "fnv1a64:d28072e61f5331d9",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KG1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 12,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Traitoris Lance",
+   "name": "A LONG LEASH",
+   "hash": "fnv1a64:6080cfb4ccd5b081",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST3v",
+    "KA1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [
+    "M203"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 13,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Traitoris Lance",
+   "name": "DISDAIN FOR THE WEAK",
+   "hash": "fnv1a64:52789ea796e974d1",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KG1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 14,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Traitoris Lance",
+   "name": "STORM OF DARKNESS",
+   "hash": "fnv1a64:cafb92d5b01dcd33",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 15,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Traitoris Lance",
+   "name": "PTERRORSHADES",
+   "hash": "fnv1a64:1252090b1b4aa9cf",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST7v",
+    "HL1v"
+   ],
+   "engine": [],
+   "shared": [
+    "M188",
+    "M191"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 16,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Iconoclast Fiefdom",
+   "name": "AVENGE THE MASTERS!",
+   "hash": "fnv1a64:b1d6943d71f288e4",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST6v"
+   ],
+   "engine": [],
+   "shared": [
+    "M191"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 17,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Iconoclast Fiefdom",
+   "name": "DARK SACRIFICE",
+   "hash": "fnv1a64:f3cd57c7a05a2166",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "HL1v"
+   ],
+   "engine": [],
+   "shared": [
+    "M188"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 18,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Iconoclast Fiefdom",
+   "name": "COURSING THRALLS",
+   "hash": "fnv1a64:1ffd20f1f918543d",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 19,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Lords of Dread",
+   "name": "CRUSHED LIKE VERMIN",
+   "hash": "fnv1a64:955cad0b127ddda4",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT2"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 20,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Lords of Dread",
+   "name": "TROPHY HUNTER",
+   "hash": "fnv1a64:9d69e89d921d5815",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 21,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Lords of Dread",
+   "name": "TITANIC DUEL",
+   "hash": "fnv1a64:66b343959b17d5b8",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 22,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Lords of Dread",
+   "name": "RUNES OF DISDAIN",
+   "hash": "fnv1a64:68b214ed555b5061",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 23,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Lords of Dread",
+   "name": "SPITEFUL DEMISE",
+   "hash": "fnv1a64:339afc3c0e7ca9bb",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "DD1v"
+   ],
+   "engine": [],
+   "shared": [
+    "M204"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 24,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Lords of Dread",
+   "name": "CLAIMED FOR THE DARK GODS",
+   "hash": "fnv1a64:87f27df4319ca8a7",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 25,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Houndpack Lance",
+   "name": "HUNGRY FOR COMBAT",
+   "hash": "fnv1a64:da05b0efe781fb4a",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST3v"
+   ],
+   "engine": [],
+   "shared": [
+    "M203"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 26,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Houndpack Lance",
+   "name": "VOX-HOWL",
+   "hash": "fnv1a64:37f9cba9ff685a4c",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST7v",
+    "KT2"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [
+    "M191"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 27,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Houndpack Lance",
+   "name": "ANIMALISTIC RAGE",
+   "hash": "fnv1a64:b49f8ce95394e859",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "SD1",
+    "LT2"
+   ],
+   "engine": [],
+   "shared": [
+    "M204"
+   ],
+   "record": "M230"
+  },
+  {
+   "n": 28,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Houndpack Lance",
+   "name": "ENCIRCLING PACK",
+   "hash": "fnv1a64:83aa0e88fddd63a7",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "CN4"
+   ],
+   "engine": [],
+   "shared": [
+    "M203"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 29,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Houndpack Lance",
+   "name": "HARRYING HOUNDS",
+   "hash": "fnv1a64:fb37af5eff368e2c",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 30,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Houndpack Lance",
+   "name": "CUNNING HUNTER",
+   "hash": "fnv1a64:c0070961688d15f7",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 31,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Infernal Lance",
+   "name": "HELLFORGED CONSTRUCTION",
+   "hash": "fnv1a64:0391dfafa7df4228",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 32,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Infernal Lance",
+   "name": "PROFANE SYMBIOSIS",
+   "hash": "fnv1a64:5bb957ff8c4ff9c5",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1",
+    "ST7v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M191"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 33,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Infernal Lance",
+   "name": "CORRUPTING TAINT",
+   "hash": "fnv1a64:657c9b19e0c0d6d0",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1",
+    "KT1"
+   ],
+   "engine": [
+    "M223",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 34,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Infernal Lance",
+   "name": "UNLEASH BALEFIRE",
+   "hash": "fnv1a64:b072384e27cf1da4",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT2"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 35,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Infernal Lance",
+   "name": "WARP VISION",
+   "hash": "fnv1a64:e9202a9bc5757f53",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 36,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Infernal Lance",
+   "name": "DIABOLIC BULWARK",
+   "hash": "fnv1a64:2bbeff9568d56b94",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 37,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Helhunt Lance",
+   "name": "FLUSH THE QUARRY",
+   "hash": "fnv1a64:6112b8b65ab40a1e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST3v"
+   ],
+   "engine": [],
+   "shared": [
+    "M203"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 38,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Helhunt Lance",
+   "name": "MERCILESS FUSILLADE",
+   "hash": "fnv1a64:b5c97a9b38276945",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST3v"
+   ],
+   "engine": [],
+   "shared": [
+    "M203"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 39,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Helhunt Lance",
+   "name": "BEASTHIDE MANIFESTATION",
+   "hash": "fnv1a64:f923f81224cdffe2",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 40,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Helhunt Lance",
+   "name": "CONTEMPTUOUS VOLLEYS",
+   "hash": "fnv1a64:2807e01dd3696b43",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 41,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Helhunt Lance",
+   "name": "FERAL ARROGANCE",
+   "hash": "fnv1a64:cd2a79343dc1c92b",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 42,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Helhunt Lance",
+   "name": "GOADED BEAST",
+   "hash": "fnv1a64:177e2bacc0c37347",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 43,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Bastions of Tyranny",
+   "name": "RUNE-CURSED STRONGHOLD",
+   "hash": "fnv1a64:a34f16f761d44df5",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 44,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Bastions of Tyranny",
+   "name": "PITILESS FOCUS",
+   "hash": "fnv1a64:5c21311e0c7d31f8",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 45,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Bastions of Tyranny",
+   "name": "INTIMIDATING REMINDER",
+   "hash": "fnv1a64:d9dff1e56ea9daad",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 46,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Hunting Warpack",
+   "name": "STALKING FOCUS",
+   "hash": "fnv1a64:548cdd907a9b6bee",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 47,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Hunting Warpack",
+   "name": "INSENSATE BLOODTHIRST",
+   "hash": "fnv1a64:f11c65dd29b6ead5",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 48,
+   "faction": "chaos_knights",
+   "kind": "stratagem",
+   "detachment": "Hunting Warpack",
+   "name": "LEASH OF THE MASTERS",
+   "hash": "fnv1a64:43470bbb3785a2e9",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT3"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 49,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Traitoris Lance",
+   "name": "Malevolent Heraldry",
+   "hash": "fnv1a64:d6fea568b0f4e852",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KR1",
+    "KD1"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 50,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Traitoris Lance",
+   "name": "Nightmare's Master",
+   "hash": "fnv1a64:999477732ebd7bb7",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 51,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Traitoris Lance",
+   "name": "Tyrant's Shadow",
+   "hash": "fnv1a64:b4443359bb80d941",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KD1",
+    "KT1",
+    "LT1"
+   ],
+   "engine": [
+    "M222",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M230"
+  },
+  {
+   "n": 52,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Traitoris Lance",
+   "name": "Veil of Medrengard",
+   "hash": "fnv1a64:7d4d1ba1cc3608ec",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 53,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Iconoclast Fiefdom",
+   "name": "Cruel Lashmaster",
+   "hash": "fnv1a64:d8fb434b43e71ff9",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KH1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 54,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Iconoclast Fiefdom",
+   "name": "Iconoclast Idol",
+   "hash": "fnv1a64:f937a14ef8e2eb92",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 55,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Lords of Dread",
+   "name": "Blade of Celerity",
+   "hash": "fnv1a64:5cf2b4b7d78d5f77",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KG1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 56,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Lords of Dread",
+   "name": "Blessing of the Dark Master",
+   "hash": "fnv1a64:7b8415240825293c",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 57,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Lords of Dread",
+   "name": "Mirror of Fates",
+   "hash": "fnv1a64:d71be5bbdfa6b6b0",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 58,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Lords of Dread",
+   "name": "Putrid Carapace",
+   "hash": "fnv1a64:0c530d1ce974576f",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 59,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Lords of Dread",
+   "name": "Throne Mechanicum of Skulls",
+   "hash": "fnv1a64:f58e437a9e4ad689",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 60,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Lords of Dread",
+   "name": "Warp-borne Stalker",
+   "hash": "fnv1a64:74e170d634aa1b73",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 61,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Houndpack Lance",
+   "name": "Final Howl (Aura)",
+   "hash": "fnv1a64:c2e48c6af400775b",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 62,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Houndpack Lance",
+   "name": "Loping Predator",
+   "hash": "fnv1a64:52c3fa0e6dfcb6cd",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 63,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Houndpack Lance",
+   "name": "Panoply of the Cursed Knights",
+   "hash": "fnv1a64:0960ab8d7cebbb39",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 64,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Houndpack Lance",
+   "name": "Preyslayer's Mantle",
+   "hash": "fnv1a64:dfaea401e8c08bb7",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KG1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 65,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Infernal Lance",
+   "name": "Bestial Aspect",
+   "hash": "fnv1a64:4c49587529f20fda",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 66,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Infernal Lance",
+   "name": "Blasphemous Engine",
+   "hash": "fnv1a64:1bf6dcc480f7e635",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 67,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Infernal Lance",
+   "name": "Fleshmetal Fusion",
+   "hash": "fnv1a64:ceb8510aef2b4037",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1",
+    "AT3v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M203"
+   ],
+   "record": "M227"
+  },
+  {
+   "n": 68,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Infernal Lance",
+   "name": "Knight Diabolus",
+   "hash": "fnv1a64:fbd7f9152dfd980d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KS1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 69,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Helhunt Lance",
+   "name": "Aspect of the Beast",
+   "hash": "fnv1a64:9c79cf4ab1539ed2",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KD1"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 70,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Helhunt Lance",
+   "name": "Hunter's Helm",
+   "hash": "fnv1a64:61d57d281903c708",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 71,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Helhunt Lance",
+   "name": "Octagram of Conjuration",
+   "hash": "fnv1a64:2dfbd453ce41de1d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KH1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 72,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Helhunt Lance",
+   "name": "Throne Tyrannicus",
+   "hash": "fnv1a64:ec6bdf0d366ae208",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KA1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M227"
+  },
+  {
+   "n": 73,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Bastions of Tyranny",
+   "name": "Hate-filled Dominion",
+   "hash": "fnv1a64:5515b2c118921e68",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 74,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Bastions of Tyranny",
+   "name": "Pterrorshade Rookery",
+   "hash": "fnv1a64:573017030af471c4",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 75,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Hunting Warpack",
+   "name": "Snarling Rivalry",
+   "hash": "fnv1a64:d979c277dd0171bd",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 76,
+   "faction": "chaos_knights",
+   "kind": "enhancement",
+   "detachment": "Hunting Warpack",
+   "name": "Soul-spoor Auspicator",
+   "hash": "fnv1a64:bb80098473a2ab5e",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M225"
+  },
+  {
+   "n": 77,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Doctrina Imperatives",
+   "hash": "fnv1a64:027fbcbd392b2f84",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 78,
+   "faction": "allied",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Baffling Data Screed",
+   "hash": "fnv1a64:01af22fc76e42b30",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "X1"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 79,
+   "faction": "imperial_knights",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Code Chivalric",
+   "hash": "fnv1a64:8201f6192a433b2f",
+   "keys": 2,
+   "drafted": false,
+   "cases": [
+    "KO1",
+    "KR1",
+    "KX1"
+   ],
+   "engine": [
+    "M222",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 80,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Valourstrike Lance",
+   "name": "Bold Gallantry",
+   "hash": "fnv1a64:2ddb4521e68c690a",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 81,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Questor Forgepact",
+   "name": "Cogbound Alliance",
+   "hash": "fnv1a64:5eb8543e79c44d06",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 82,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Questor Forgepact",
+   "name": "Mechanicus Allies",
+   "hash": "fnv1a64:d97647a45e104895",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 83,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Questor Forgepact",
+   "name": "Sacristan Pledge",
+   "hash": "fnv1a64:c93a628631a55e0d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KC1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 84,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Questor Forgepact",
+   "name": "Assisted Targeting (Aura)",
+   "hash": "fnv1a64:2f1ae8933fc3e7f4",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 85,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Gate Warden Lance",
+   "name": "Dauntless Defenders",
+   "hash": "fnv1a64:f7a3202955a29c1e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 86,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Gate Warden Lance",
+   "name": "Against the Horde",
+   "hash": "fnv1a64:9841dad677fd1a06",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 87,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Questoris Companions",
+   "name": "Heroes of Legend",
+   "hash": "fnv1a64:c727de6b30f9fece",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KO2"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 88,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Questoris Companions",
+   "name": "Valour's Reward",
+   "hash": "fnv1a64:a92348929ca1cb0d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KO3"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 89,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Spearhead-at-Arms",
+   "name": "Knightly Teachings",
+   "hash": "fnv1a64:94fc97f851bc4384",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "KO1",
+    "CH2v"
+   ],
+   "engine": [
+    "M222",
+    "M223"
+   ],
+   "shared": [
+    "M189"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 90,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Spearhead-at-Arms",
+   "name": "Keywords",
+   "hash": "fnv1a64:26d05719130582c7",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 91,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Freeblade Company",
+   "name": "Knights of Legend",
+   "hash": "fnv1a64:22b0c3e015f77bea",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "UN1v"
+   ],
+   "engine": [],
+   "shared": [
+    "M190"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 92,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Freeblade Company",
+   "name": "Feel No Pain",
+   "hash": "fnv1a64:90487032fd6930be",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "X3"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 93,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Dominus Foebreakers",
+   "name": "Rain of Devastation",
+   "hash": "fnv1a64:d06b02a054524e40",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 94,
+   "faction": "imperial_knights",
+   "kind": "detachment_rule",
+   "detachment": "Throne-bonded Outriders",
+   "name": "Driven From Their Lairs",
+   "hash": "fnv1a64:9522d7faaa28ff88",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 95,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Valourstrike Lance",
+   "name": "THUNDERSTOMP",
+   "hash": "fnv1a64:b2e996ed43b9ac12",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 96,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Valourstrike Lance",
+   "name": "FULL TILT",
+   "hash": "fnv1a64:c9d09e96cfbf079c",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 97,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Valourstrike Lance",
+   "name": "TACTICAL FOIL",
+   "hash": "fnv1a64:bfa9fd1827c99b19",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 98,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Valourstrike Lance",
+   "name": "VOW OF RETRIBUTION",
+   "hash": "fnv1a64:017beeddf21ddb03",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 99,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Valourstrike Lance",
+   "name": "RUN THEM THROUGH!",
+   "hash": "fnv1a64:a88e13f7e4ef90ca",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 100,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Valourstrike Lance",
+   "name": "ROTATE ION SHIELDS",
+   "hash": "fnv1a64:aa63cd531d729c7f",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 101,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questor Forgepact",
+   "name": "IN THE SHADOW OF GIANTS",
+   "hash": "fnv1a64:f6075bb8f0114b4b",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 102,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questor Forgepact",
+   "name": "VENGEANCE OF THE MACHINE CULT",
+   "hash": "fnv1a64:623e9f6b69f60f4e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "ST6v"
+   ],
+   "engine": [],
+   "shared": [
+    "M191"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 103,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questor Forgepact",
+   "name": "OMNISSIAH’S GRACE",
+   "hash": "fnv1a64:767ccd6e0a80b769",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 104,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Gate Warden Lance",
+   "name": "DRIVE THEM OUT!",
+   "hash": "fnv1a64:b9330721fe22bd8e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 105,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Gate Warden Lance",
+   "name": "TITANIC BOMBARDMENT",
+   "hash": "fnv1a64:b9e1e7cc11659590",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 106,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Gate Warden Lance",
+   "name": "STEADFAST SUPERIORITY",
+   "hash": "fnv1a64:ec2be492b67ac038",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 107,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Gate Warden Lance",
+   "name": "MARSHAL THE DEFENCE",
+   "hash": "fnv1a64:82217692f1d7ffec",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 108,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Gate Warden Lance",
+   "name": "FORTRESS OF INTIMIDATION",
+   "hash": "fnv1a64:015e871b82bbdcd3",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1",
+    "KT2"
+   ],
+   "engine": [
+    "M223",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 109,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Gate Warden Lance",
+   "name": "LANCEBREAKER",
+   "hash": "fnv1a64:2f994cd8bd741b0d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 110,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questoris Companions",
+   "name": "UNSTOPPABLE WARRIOR",
+   "hash": "fnv1a64:e70bdf0297ff04f3",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 111,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questoris Companions",
+   "name": "DRIVEN BY THE PAST",
+   "hash": "fnv1a64:06f63f28f5c24280",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 112,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questoris Companions",
+   "name": "COURAGEOUS STAND",
+   "hash": "fnv1a64:b8bdd01dc934e0f5",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 113,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questoris Companions",
+   "name": "TITANIC DUEL",
+   "hash": "fnv1a64:850acb2eac3d4dce",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 114,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questoris Companions",
+   "name": "MOMENT OF GLORY",
+   "hash": "fnv1a64:56ae38c6f2d163a6",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 115,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Questoris Companions",
+   "name": "HERO’S TREAD",
+   "hash": "fnv1a64:481ca688ffe39ab3",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 116,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Spearhead-at-Arms",
+   "name": "EXEMPLAR’S WISDOM",
+   "hash": "fnv1a64:f3367dd52480075d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "ST3v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M203"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 117,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Spearhead-at-Arms",
+   "name": "THIN THEIR RANKS",
+   "hash": "fnv1a64:fd84a754261c552c",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "ST3v",
+    "MS1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M189",
+    "M203"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 118,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Spearhead-at-Arms",
+   "name": "VIRTUE OF COURAGE",
+   "hash": "fnv1a64:47753cdf93a3e99e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "ST3v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M203"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 119,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Spearhead-at-Arms",
+   "name": "LET DUTY BE YOUR SHIELD",
+   "hash": "fnv1a64:371483d59c97d7c3",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 120,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Spearhead-at-Arms",
+   "name": "MANTLE OF THE MENTOR",
+   "hash": "fnv1a64:b4c00d7b01668a52",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "ST3v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M203"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 121,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Spearhead-at-Arms",
+   "name": "SQUIRES OFTHE HUNT",
+   "hash": "fnv1a64:f7cea93d68a9c59c",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "ST3v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M203"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 122,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Freeblade Company",
+   "name": "STRENGTH FROM EXILE",
+   "hash": "fnv1a64:ed27e90ad11b5ac0",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 123,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Freeblade Company",
+   "name": "NOBLE SACRIFICE",
+   "hash": "fnv1a64:4070692ca7692146",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "DD1v"
+   ],
+   "engine": [],
+   "shared": [
+    "M204"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 124,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Freeblade Company",
+   "name": "SURVIVOR OF STRIFE",
+   "hash": "fnv1a64:dcc95df08b731742",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 125,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Freeblade Company",
+   "name": "POINT‑BLANK BARRAGE",
+   "hash": "fnv1a64:9c400f6332c0293a",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT2"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 126,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Freeblade Company",
+   "name": "FLANKING MANOEUVRES",
+   "hash": "fnv1a64:ce3707f4054d0e79",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 127,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Freeblade Company",
+   "name": "FULL TILT",
+   "hash": "fnv1a64:cb4e8602200c6bbc",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 128,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Dominus Foebreakers",
+   "name": "GROUND-SHAKING STRIDES",
+   "hash": "fnv1a64:fb9821485ae0f493",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 129,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Dominus Foebreakers",
+   "name": "FOEBREAKER FIRESTORM",
+   "hash": "fnv1a64:be6f618601ea7bf4",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 130,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Dominus Foebreakers",
+   "name": "FIRE SHOCKED",
+   "hash": "fnv1a64:58288f4b533869fc",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 131,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Throne-bonded Outriders",
+   "name": "HONOURED TO SERVE",
+   "hash": "fnv1a64:3cca4ab115d16a39",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KT3"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 132,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Throne-bonded Outriders",
+   "name": "NEURAL LASH",
+   "hash": "fnv1a64:b36dd777913f69eb",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 133,
+   "faction": "imperial_knights",
+   "kind": "stratagem",
+   "detachment": "Throne-bonded Outriders",
+   "name": "HELM CONDITIONING",
+   "hash": "fnv1a64:47d0e82645ca865f",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "CH2v"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [
+    "M189"
+   ],
+   "record": "M228"
+  },
+  {
+   "n": 134,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Galvanic Field",
+   "hash": "fnv1a64:e6621e0101f2c4ec",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 135,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Defend the Divine Work",
+   "hash": "fnv1a64:44b9579e08cfaf4e",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 136,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Control Edict",
+   "hash": "fnv1a64:6647c5155d1e18d9",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 137,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Servo-skull Uplink",
+   "hash": "fnv1a64:a05e30d11ca520fd",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 138,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Objective Scouted",
+   "hash": "fnv1a64:33ac35757984ec29",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 139,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Rad-saturation (Aura)",
+   "hash": "fnv1a64:7d1a7a4eae9f746b",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 140,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Lord of the Machine Cult",
+   "hash": "fnv1a64:95f696a1e891d4e8",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 141,
+   "faction": "allied",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Data-spike",
+   "hash": "fnv1a64:6ea9727733dda04e",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 142,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Valourstrike Lance",
+   "name": "Bearer of the Evanescent Ion",
+   "hash": "fnv1a64:90f4dfc5ed24a90d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KC1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 143,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Valourstrike Lance",
+   "name": "Bearer of the Iron Chalice",
+   "hash": "fnv1a64:2951d9e94e314716",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KC1",
+    "KO1"
+   ],
+   "engine": [
+    "M222",
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 144,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Valourstrike Lance",
+   "name": "Bearer of the Judicant's Helm",
+   "hash": "fnv1a64:410723755200c2d4",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KC1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 145,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Valourstrike Lance",
+   "name": "Bearer of the Lancer's Sigil",
+   "hash": "fnv1a64:b396ad4382f15fe6",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KC1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 146,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Questor Forgepact",
+   "name": "Knight of the Opus Machina (Aura)",
+   "hash": "fnv1a64:12e22dc248c4d63b",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 147,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Questor Forgepact",
+   "name": "Magos Questoris",
+   "hash": "fnv1a64:8517951e941edf82",
+   "keys": 1,
+   "drafted": true,
+   "cases": [
+    "KC1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 148,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Gate Warden Lance",
+   "name": "Acquisitor-at-Arms",
+   "hash": "fnv1a64:ced31dfdbbbe9455",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1",
+    "KB1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 149,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Gate Warden Lance",
+   "name": "Augury Halo",
+   "hash": "fnv1a64:139bbf3118efb36e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 150,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Gate Warden Lance",
+   "name": "Purgation's Hand",
+   "hash": "fnv1a64:8b3453d86bed5f78",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KL1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 151,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Gate Warden Lance",
+   "name": "Vengeful Tread",
+   "hash": "fnv1a64:305739f719f6c6cf",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 152,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Questoris Companions",
+   "name": "Crushing Condemnation",
+   "hash": "fnv1a64:54e567579d5cb847",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KO3"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 153,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Questoris Companions",
+   "name": "Herald of Triumph",
+   "hash": "fnv1a64:9bdc3a6c92b2f02a",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KO3"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 154,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Questoris Companions",
+   "name": "Pennant of Silvered Fury",
+   "hash": "fnv1a64:6ea839081dd00016",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KO3"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 155,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Questoris Companions",
+   "name": "Wyrmslayer Divination",
+   "hash": "fnv1a64:eb2c5ed91835037e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KO3"
+   ],
+   "engine": [
+    "M222"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 156,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Spearhead-at-Arms",
+   "name": "Fables of Nightmare",
+   "hash": "fnv1a64:0d1ba26735947e8f",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 157,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Spearhead-at-Arms",
+   "name": "Martial Tuition",
+   "hash": "fnv1a64:8e9e699abbfb7450",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 158,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Spearhead-at-Arms",
+   "name": "Mentor's Pride",
+   "hash": "fnv1a64:e654745cec36587e",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 159,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Spearhead-at-Arms",
+   "name": "Tales of Heroism",
+   "hash": "fnv1a64:bdb6ced2b79ea97d",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KB1"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 160,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Freeblade Company",
+   "name": "Bringer of Justice",
+   "hash": "fnv1a64:c8fb4917e96e3d6c",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 161,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Freeblade Company",
+   "name": "Hunter's Eye",
+   "hash": "fnv1a64:a8d3903a9e74d35c",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 162,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Freeblade Company",
+   "name": "Mysterious Guardian",
+   "hash": "fnv1a64:a843cdee913fd4c6",
+   "keys": 1,
+   "drafted": false,
+   "cases": [
+    "KG1"
+   ],
+   "engine": [
+    "M224"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 163,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Freeblade Company",
+   "name": "Sanctuary",
+   "hash": "fnv1a64:5e1a213d2fa5cf6a",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 164,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Dominus Foebreakers",
+   "name": "Archeotech Autoloaders",
+   "hash": "fnv1a64:ae3255f967a14083",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 165,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Dominus Foebreakers",
+   "name": "Blessed Plate",
+   "hash": "fnv1a64:1b0cd55d3c546743",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 166,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Throne-bonded Outriders",
+   "name": "Ancestral Overbleed",
+   "hash": "fnv1a64:ba63f952e1540bfd",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 167,
+   "faction": "imperial_knights",
+   "kind": "enhancement",
+   "detachment": "Throne-bonded Outriders",
+   "name": "Gyro-optimised Actuators",
+   "hash": "fnv1a64:2010c54d9693beb6",
+   "keys": 1,
+   "drafted": true,
+   "cases": [],
+   "engine": [],
+   "shared": [],
+   "record": "M226"
+  },
+  {
+   "n": 168,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Paladin’s Duty (Bondsman)",
+   "hash": "fnv1a64:a24d367f0994a885",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 169,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Errant's Duty (Bondsman)",
+   "hash": "fnv1a64:2bb7951c5245220a",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 170,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Gallant's Duty (Bondsman)",
+   "hash": "fnv1a64:b07d7af780e50c29",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 171,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warden's Duty (Bondsman)",
+   "hash": "fnv1a64:59ce6d87eca42c62",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 172,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Crusader's Duty (Bondsman)",
+   "hash": "fnv1a64:35f61fb30fbfba4a",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 173,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Mentor (Bondsman)",
+   "hash": "fnv1a64:c139096637d2ec31",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 174,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bastion of Firepower",
+   "hash": "fnv1a64:a6c66bb08c8ffb52",
+   "keys": 0,
+   "drafted": true,
+   "cases": [
+    "X9"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M229"
+  },
+  {
+   "n": 175,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Lancer’s Duty (Bondsman)",
+   "hash": "fnv1a64:4e1c7c74a020e265",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 176,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Castigator’s Duty (Bondsman)",
+   "hash": "fnv1a64:5f379a1af72380b0",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 177,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Acheron’s Duty (Bondsman)",
+   "hash": "fnv1a64:afda2a4e9eaf8eba",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 178,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Atrapos’ Duty (Bondsman)",
+   "hash": "fnv1a64:814c87861164e6df",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 179,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Magaera’s Duty (Bondsman)",
+   "hash": "fnv1a64:b3f211059183ec47",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 180,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Styrix’s Duty (Bondsman)",
+   "hash": "fnv1a64:d1d5dc27a29f35ac",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 181,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Warden's Duty (Bondsman)",
+   "hash": "fnv1a64:318187d3b0638e1e",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 182,
+   "faction": "imperial_knights",
+   "kind": "army_rule",
+   "detachment": null,
+   "name": "Bondsman",
+   "hash": "fnv1a64:07bfde065afefef9",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "KB1",
+    "X9"
+   ],
+   "engine": [
+    "M223"
+   ],
+   "shared": [],
+   "record": "M228"
+  },
+  {
+   "n": 183,
+   "faction": "chaos_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Sunderer of Fortresses",
+   "hash": "fnv1a64:87fef5054affc05a",
+   "keys": 0,
+   "drafted": true,
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M229"
+  },
+  {
+   "n": 184,
+   "faction": "chaos_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Bastion of Firepower",
+   "hash": "fnv1a64:ec00712b4ead021c",
+   "keys": 0,
+   "drafted": true,
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M229"
+  },
+  {
+   "n": 185,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "Sunderer of Fortresses",
+   "hash": "fnv1a64:929102541c51deeb",
+   "keys": 0,
+   "drafted": true,
+   "cases": [
+    "X7"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M229"
+  },
+  {
+   "n": 186,
+   "faction": "imperial_knights",
+   "kind": "datasheet_ability",
+   "detachment": null,
+   "name": "USING SIR HEKHTUR",
+   "hash": "fnv1a64:e74fa6daeb83edc1",
+   "keys": 0,
+   "drafted": false,
+   "cases": [
+    "LT3",
+    "X8"
+   ],
+   "engine": [],
+   "shared": [],
+   "record": "M230"
+  }
+ ]
+}

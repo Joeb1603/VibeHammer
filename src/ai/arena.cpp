@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <memory>
 #include <variant>
 
 #include "auto_actions.hpp"
@@ -13,6 +14,7 @@
 #include "core/data/faction_index.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/random_roster.hpp"
+#include "core/data/rule_records.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/actions.hpp"
 #include "core/engine/move_not_made.hpp"
@@ -722,10 +724,12 @@ core::GameState random_armies_battle(const ArmySource& source, std::uint64_t see
 
 std::vector<std::string> add_catalogue_factions(ArmySource& source, const std::filesystem::path& repo_root) {
     std::vector<std::string> ids;
+    std::shared_ptr<const core::RuleRecords> records;  // read once for every faction (D-291)
     for (const core::FactionIndexEntry& e : core::faction_index(repo_root, source.factions)) {
         ids.push_back(e.id);
         if (core::find_faction(source.factions, e.id) == nullptr) {
-            source.factions.push_back(core::catalogue_faction(repo_root, e));
+            if (!records) records = core::shared_rule_records(repo_root);
+            source.factions.push_back(core::catalogue_faction(repo_root, e, records));
         }
     }
     return ids;
