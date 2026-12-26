@@ -40,9 +40,13 @@ namespace theme = app::theme;
 std::string g_last_headline;
 // Look A (D-190, the layout pass): the amber main action is drawn pinned at the action panel's foot, after the panel's
 // content: the decision names it (`g_pin_label`, this frame) and learns of a click on it the next frame
-// (`g_pin_clicked`, the label that was clicked), so a click only ever presses the button that carried that label.
+// (`g_pin_clicked`, the label that was clicked, at the step it was clicked: `g_pin_clicked_step`), so a click only ever
+// presses the button that carried that label at that step (never a later decision's button with the same label).
 std::string g_pin_label;
+std::string g_pin_tooltip;
 std::string g_pin_clicked;
+std::size_t g_pin_step = 0;          // the session's step the panel was drawn for this frame (DecisionPanel::draw)
+std::size_t g_pin_clicked_step = 0;  // the step the pinned button was clicked at
 bool g_pin_had = false;
 
 const ImVec4 kHighlight{1.0f, 0.85f, 0.3f, 1.0f};
@@ -208,10 +212,11 @@ void headline(const core::GameState& gs, core::Side side, const std::string& tex
 // The bar's main action: full column width and taller than the other buttons. Look A part 7 (D-190): the one that Space
 // answers (`keyed`) is the amber main action with its key on it ("Fire   [Space]"); another (ending the phase while a
 // plan is open) is a plain full-width button, so only one button ever looks like the main action.
-bool primary_button(const std::string& label, bool keyed) {
+bool primary_button(const std::string& label, bool keyed, const char* tooltip = nullptr) {
     if (keyed && g_pin_label.empty()) {
         g_pin_label = label;
-        const bool pressed = g_pin_clicked == label;
+        g_pin_tooltip = tooltip != nullptr ? tooltip : "";
+        const bool pressed = g_pin_clicked == label && g_pin_clicked_step == g_pin_step;
         g_pin_clicked.clear();
         return pressed;
     }
@@ -226,6 +231,7 @@ bool primary_button(const std::string& label, bool keyed) {
     const bool pressed = ImGui::Button((keyed ? label + "   [Space]" : label).c_str(),
                                        ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.5f));
     if (keyed) ImGui::PopStyleColor(5);
+    if (tooltip != nullptr) ImGui::SetItemTooltip("%s", tooltip);
     return pressed;
 }
 
@@ -290,6 +296,7 @@ void DecisionPanel::clear_headline() {
     g_last_headline.clear();
     g_pin_had = !g_pin_label.empty();
     g_pin_label.clear();
+    g_pin_tooltip.clear();
 }
 
 bool DecisionPanel::pinned_last_frame() { return g_pin_had; }
@@ -308,8 +315,12 @@ void DecisionPanel::draw_pinned_main() {
     const theme::FontScope font(theme::fonts().heading, 1.2f);
     const ImVec2 at = ImGui::GetCursorScreenPos();
     const ImVec2 size(ImGui::GetContentRegionAvail().x, std::round(ImGui::GetFrameHeight() * 1.6f));
-    if (ImGui::Button(("##pinned" + g_pin_label).c_str(), size)) g_pin_clicked = g_pin_label;
+    if (ImGui::Button(("##pinned" + g_pin_label).c_str(), size)) {
+        g_pin_clicked = g_pin_label;
+        g_pin_clicked_step = g_pin_step;
+    }
     ImGui::PopStyleColor(5);
+    if (!g_pin_tooltip.empty()) ImGui::SetItemTooltip("%s", g_pin_tooltip.c_str());
     // The label centred, then the key in a dark chip on its right.
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const char* key = "Space";
@@ -319,10 +330,24 @@ void DecisionPanel::draw_pinned_main() {
         key_size = ImGui::CalcTextSize(key);
     }
     const float pad = ImGui::GetFontSize() * 0.35f;
-    const ImVec2 text = ImGui::CalcTextSize(g_pin_label.c_str());
+    // A label wider than the button is cut with "..." (never a split UTF-8 character) so the key chip stays inside it;
+    // the whole label is then the button's hover.
+    std::string shown = g_pin_label;
+    const float room = size.x - pad * 4.0f - key_size.x;
+    if (ImGui::CalcTextSize(shown.c_str()).x > room) {
+        const float dots = ImGui::CalcTextSize("...").x;
+        std::size_t n = shown.size();
+        while (n > 0 && ImGui::CalcTextSize(shown.c_str(), shown.c_str() + n).x + dots > room) {
+            --n;
+            while (n > 0 && (static_cast<unsigned char>(shown[n]) & 0xC0) == 0x80) --n;
+        }
+        shown = shown.substr(0, n) + "...";
+        if (g_pin_tooltip.empty()) ImGui::SetItemTooltip("%s", g_pin_label.c_str());
+    }
+    const ImVec2 text = ImGui::CalcTextSize(shown.c_str());
     const float total = text.x + pad * 3.0f + key_size.x;
     const float x = at.x + std::max(pad, (size.x - total) * 0.5f);
-    dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ImGui::GetColorU32(theme::kBg), g_pin_label.c_str());
+    dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ImGui::GetColorU32(theme::kBg), shown.c_str());
     const ImVec2 k0(x + text.x + pad * 1.5f, at.y + (size.y - key_size.y) * 0.5f - pad * 0.3f);
     const ImVec2 k1(k0.x + key_size.x + pad, k0.y + key_size.y + pad * 0.6f);
     dl->AddRect(k0, k1, ImGui::GetColorU32(theme::kBg), 0.0f, ImDrawFlags_None, 1.2f);
@@ -361,6 +386,7 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
                                                   std::optional<core::ModelId> selected_model,
                                                   BoardInteraction* board) {
     const core::GameState& gs = session.state();
+    g_pin_step = session.history().size();  // look A (D-190): a pinned click counts only at the step it was made
     if (!session.pending()) {
         ImGui::TextWrapped("%s", gs.result ? sentence(plain_text(gs.result->reason)).c_str() : "Nothing to decide.");
         return {};
@@ -382,8 +408,10 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
         ImGui::TextWrapped("Pick the casualties on the board, or use the default order.");
         ImGui::TableNextColumn();
-        if (primary_button("Use default order", true) || primary_key(keys_)) chosen = casualties_->action();
-        ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);  // D-058
+        // D-058: the default order's wording on the button's hover (the pinned button's, at the panel's foot).
+        if (primary_button("Use default order", true, kDefaultCasualtyOrderText) || primary_key(keys_)) {
+            chosen = casualties_->action();
+        }
         ImGui::EndTable();
         return chosen;
     }
@@ -789,7 +817,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             const bool default_order = std::holds_alternative<core::action::OrderCasualties>(steps[i]);
             const bool commit_blocked =
                 !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(steps[i]);
-            std::string label = default_order ? board.default_order_label() : action_label(gs, steps[i]);
+            const std::string full_label = default_order ? board.default_order_label() : action_label(gs, steps[i]);
+            std::string label = full_label;
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && !core::is_core_stratagem(use->stratagem)) {
                 // "LET THE GALAXY BURN (1CP): Havocs 3": the stratagem once as a heading, each target its own button.
@@ -810,7 +839,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             }
             // D-058 (M47): "Use default order", or "Default order for the rest" after picks (it keeps them).
             ImGui::BeginDisabled(commit_blocked);
-            if (row.button(label)) chosen = steps[i];
+            // A grouped stratagem's button shows its target alone; its summary is still looked up by the whole label.
+            if (row.button(label, &full_label)) chosen = steps[i];
             ImGui::EndDisabled();
             if (commit_blocked) commit_blocked_tooltip(commit_problems);
             if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
