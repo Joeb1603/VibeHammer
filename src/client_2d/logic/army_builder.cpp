@@ -516,6 +516,17 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
     list_mut(side).units.push_back(std::move(*unit));
     touched(side);
     select(side, list(side).units.size() - 1);
+    // D-280 (the playtest of 2026-12-26): a roster with no Warlord yet takes the first unit that may be one, so a new
+    // list isn't refused for a Warlord the player didn't know to pick; the Warlord control still changes it.
+    if (has_roster(side) && !list(side).roster->warlord) {
+        const std::size_t added = list(side).units.size() - 1;
+        for (const WarlordOptionView& o : warlord_options(side)) {
+            if (o.unit == added && !o.refusal) {
+                list_mut(side).roster->warlord = core::ArmyWarlord{added, o.model};
+                break;
+            }
+        }
+    }
     return std::nullopt;
 }
 

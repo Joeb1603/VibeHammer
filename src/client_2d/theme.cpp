@@ -30,7 +30,7 @@ void apply_style(ImGuiStyle& style) {
     style.WindowBorderSize = 1.0f;
     style.ChildBorderSize = 1.0f;
     style.PopupBorderSize = 1.0f;
-    style.FrameBorderSize = 0.0f;
+    style.FrameBorderSize = 1.0f;  // an unticked checkbox and an empty field are seen on any panel
     style.TabBorderSize = 0.0f;
     style.WindowPadding = ImVec2(10.0f, 10.0f);
     style.FramePadding = ImVec2(8.0f, 4.0f);
