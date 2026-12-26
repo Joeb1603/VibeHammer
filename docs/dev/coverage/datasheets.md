@@ -257,7 +257,7 @@ The sweep tests of D-071, D-102, D-105, D-115, D-116 and D-117 claim things of t
 | Hover | 15 |
 | Super-Heavy Walker | 41 |
 | hull | 42 |
-| surge move | 15 |
+| surge move | 16 |
 
 ## Excluded
 

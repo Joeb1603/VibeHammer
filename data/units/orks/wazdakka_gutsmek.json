@@ -20,6 +20,18 @@
   ],
   "abilities": [
     {
+      "name": "Turbo Engine",
+      "text": "When this unit is selected to make an **advance/fall-back move**, that move does not prevent this unit from being **eligible to declare a charge**."
+    },
+    {
+      "name": "Pulse Jet",
+      "text": "In your Movement phase, when this unit is **selected to move**, if this unit is **unengaged**, this unit can make a **pulse jet move**."
+    },
+    {
+      "name": "Shokk Attack Engine",
+      "text": "In your Command phase, if this unit is **unengaged**, you can place this unit in **strategic reserves**."
+    },
+    {
       "name": "Full Throttle",
       "text": "In your Command phase, select one Throttlerokkit Shokka Engine ability. This unit has that ability until the start of your next Command phase."
     },

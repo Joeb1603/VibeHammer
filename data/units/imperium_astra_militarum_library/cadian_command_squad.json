@@ -22,6 +22,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This unit’s **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit."
+    },
+    {
       "name": "Cadia Stands!",
       "text": "While this unit contains an **OFFICER** model and this unit is within range of an objective, this unit can re-roll battle‑shock rolls."
     },

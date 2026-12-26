@@ -18,6 +18,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This unit’s **^^Officer^^** can issue up to 2 Orders to **^^Regiment^^** or **^^Gaunt’s Ghosts^^** units."
+    },
+    {
       "name": "Covert Stealth Team",
       "text": "At the end of your opponent’s turn, if this unit is **unengaged**, you can use this ability. If you do:\n- Place this unit in **strategic reserves**.\n- This unit has **Deep Strike** until the start of your next Shooting phase.\n- This unit must make an **ingress move** in your next Movement phase (including in your first turn)."
     },

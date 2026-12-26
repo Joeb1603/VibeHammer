@@ -27,6 +27,10 @@
       "text": "While another **^^Officer^^** model is in the same unit as this model, you can re-roll Battle-shock tests taken for that unit."
     },
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit. This **^^Officer^^** can only issue the Duty and Honour! and Fix Bayonets! Orders."
+    },
+    {
       "name": "Leader",
       "text": "This model can be attached to the following units:\n- **CADIAN SHOCK TROOPS**\n- **CATACHAN JUNGLE FIGHTERS**\n- **DEATH KORPS GRENADIER SQUAD**\n- **DEATH KORPS OF KRIEG**\n- **KASRKIN**\n- **KRIEG COMBAT ENGINEERS**\n- **TEMPESTUS SCIONS**"
     },

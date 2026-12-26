@@ -148,6 +148,7 @@ add_executable(wh40k_tests
     m187_necrons_abilities_4_test.cpp
     m187_necrons_abilities_5_test.cpp
     m200_batch45_test.cpp
+    m201_profile_types_test.cpp
     m220_batch46_test.cpp
     m225_records_test.cpp
     m181d_records_test.cpp

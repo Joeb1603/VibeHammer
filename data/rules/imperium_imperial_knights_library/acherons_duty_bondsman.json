@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "11d3-167b-6dff-a4c2",
+    "name": "Acheron’s Duty (Bondsman)",
+    "hash": "fnv1a64:afda2a4e9eaf8eba"
+  },
+  "not_in_play": {
+    "army_faction": "Imperial Knights"
+  }
+}

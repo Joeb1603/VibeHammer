@@ -663,8 +663,11 @@ built once. M225 wrote the Chaos Knights' records that need no new form (D-255):
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
-milestones are in `docs/plan_archive.md`.
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M201 (batch 4.5,
+D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
+(Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
+weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
