@@ -10,7 +10,8 @@
 // soon as the mortal wounds that destroyed the model are inflicted. Each entry: the D6 (its player's RollDice), on a 6
 // the instance that applies (24.02, its player's choice when they differ), the units within 6" of the model, X per unit
 // (rolled per unit when random), then each unit's 06.02 in unit order, with its player's casualty order. Once a side has
-// no models on the battlefield nothing more of any deadly demise is resolved: the game ends (D-007, as D-071 and D-099).
+// no models on the battlefield nothing more of any deadly demise is resolved: the game ends (D-007, as D-071 and D-099;
+// D-271: not in a mission-pack game, whose battle goes on, D-128).
 
 #include <algorithm>
 #include <stdexcept>
@@ -25,6 +26,7 @@
 #include "core/rules/mortal_wounds.hpp"
 #include "core/rules/random_characteristics.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
 
@@ -40,7 +42,10 @@ bool side_has_models_left(const GameState& state, Side side) {
                        [side](const Unit& u) { return u.side == side && !is_destroyed(u); });
 }
 
+// D-271: in a mission-pack game the battle doesn't end when a side has no models left (D-128), so a deadly demise is
+// still resolved there: this is true unless a side's last model is gone in a game that ends on it (D-007).
 bool both_sides_have_models(const GameState& state) {
+    if (is_mission_pack(state)) return true;
     return side_has_models_left(state, Side::A) && side_has_models_left(state, Side::B);
 }
 

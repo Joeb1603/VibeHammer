@@ -486,11 +486,17 @@ TEST(AR_EnduringVengeance, DreadnoughtsReRollHitRollsOfOne) {
 
 TEST(AR_IronstormAutoTargeters, VehiclesButWalkersReRollOneHitAndOneWound) {
     const RuleRecord r = parsed("ironstorm_auto_targeters");
-    ASSERT_EQ(r.effects.front().blocks.size(), 2u);
-    EXPECT_EQ(block<RecordReroll>(r.effects.front(), 0).roll, RecordRoll::Hit);
-    EXPECT_EQ(block<RecordReroll>(r.effects.front(), 1).roll, RecordRoll::Wound);
-    EXPECT_EQ(block<RecordReroll>(r.effects.front(), 0).dice, RecordDice::One);
-    EXPECT_EQ(block<RecordReroll>(r.effects.front(), 0).attacks.attacker->not_keywords, std::vector<std::string>{"WALKER"});
+    // D-270: one hit roll and one wound roll each time the unit shoots: two optional effects, each once per phase (as
+    // D-195's Aqullon Optics), not one effect that re-rolled one die of each roll of each batch.
+    ASSERT_EQ(r.effects.size(), 2u);
+    for (const RecordEffect& e : r.effects) {
+        EXPECT_EQ(e.limit, RuleLimit::OncePerPhase);
+        EXPECT_EQ(e.blocks.size(), 1u);
+        EXPECT_EQ(block<RecordReroll>(e, 0).dice, RecordDice::One);
+        EXPECT_EQ(block<RecordReroll>(e, 0).attacks.attacker->not_keywords, std::vector<std::string>{"WALKER"});
+    }
+    EXPECT_EQ(block<RecordReroll>(r.effects[0], 0).roll, RecordRoll::Hit);
+    EXPECT_EQ(block<RecordReroll>(r.effects[1], 0).roll, RecordRoll::Wound);
     GameState gs = battle("Ironstorm Spearhead", {lancer(), redemptor(10)});
     EXPECT_TRUE(rerolls(gs, unit_with(gs, Side::A, "Gladiator Lancer"), RecordRoll::Hit));
 }
@@ -793,6 +799,10 @@ TEST(AR_MartialParagon, OneHitAndOneWoundDieReRolled) {
     Unit& c = unit_with(gs, Side::A, "Captain");
     EXPECT_TRUE(rerolls(gs, c, RecordRoll::Hit));
     EXPECT_TRUE(rerolls(gs, c, RecordRoll::Wound));
+    // D-270: one of each per phase, as Ironstorm Auto-Targeters.
+    const RuleRecord r = parsed("martial_paragon");
+    ASSERT_EQ(r.effects.size(), 2u);
+    for (const RecordEffect& e : r.effects) EXPECT_EQ(e.limit, RuleLimit::OncePerPhase);
 }
 
 TEST(AR_CyberFamiliar, AfterDeploymentUpToThreeUnitsRedeployedIntoReservesToo) {

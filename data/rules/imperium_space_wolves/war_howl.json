@@ -10,11 +10,22 @@
     {
       "who": "unit",
       "while": {
-        "models": {
-          "contains": [
-            "Blood Claw"
-          ]
-        }
+        "any_of": [
+          {
+            "models": {
+              "contains": [
+                "Blood Claw"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Blood Claw Pack Leader"
+              ]
+            }
+          }
+        ]
       },
       "do": [
         {
@@ -39,11 +50,22 @@
     {
       "who": "unit",
       "while": {
-        "models": {
-          "contains": [
-            "Wolf Guard Headtaker w/ Storm Shield"
-          ]
-        }
+        "any_of": [
+          {
+            "models": {
+              "contains": [
+                "Wolf Guard Headtaker w/ Storm Shield"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Wolf Guard Headtaker w/ paired weapons"
+              ]
+            }
+          }
+        ]
       },
       "do": [
         {
