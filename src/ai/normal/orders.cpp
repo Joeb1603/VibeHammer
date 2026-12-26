@@ -191,7 +191,7 @@ double order_option_value(const GameState& state, std::uint32_t option) {
     return gain - lost;
 }
 
-std::optional<PolicyResult> decide_orders(const GameState& state, core::Side side, const std::vector<GameAction>& legal,
+std::optional<PolicyResult> decide_orders(const GameState& state, core::Side /*side*/, const std::vector<GameAction>& legal,
                                           const MoveWeights& weights) {
     if (weights.orders <= 0.0 || !state.pending || !state.army_rules || !core::orders_in_play(*state.army_rules)) {
         return std::nullopt;
@@ -235,7 +235,6 @@ std::optional<PolicyResult> decide_orders(const GameState& state, core::Side sid
         }
         if (most != nullptr) return single(*most, core::record_name(state, t->record) + ": the Order to every unit it can (D-232)");
     }
-    (void)side;
     return std::nullopt;
 }
 
