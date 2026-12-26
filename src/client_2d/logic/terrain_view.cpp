@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 #include "core/engine/engine.hpp"
@@ -94,7 +95,25 @@ std::vector<std::string> terrain_tooltip(const core::GameState& state, const cor
         if (core::has_dense(a)) {
             out.push_back("  and are hidden unless they shot this turn or last: visible only within 15\" (13.09)");
         }
-        for (const core::TerrainFeature& f : a.features) out.push_back(feature_line(f));
+        // D-283: features with the same rules are one line ("Centre wall 1 and 13 more: dense, ..."), so a ruin's
+        // fourteen walls don't make a tooltip taller than the board.
+        std::vector<std::pair<std::string, std::vector<std::string>>> groups;  // the rules, the features' names
+        for (const core::TerrainFeature& f : a.features) {
+            const std::string line = feature_line(f);
+            const std::string rules = line.substr(2 + f.name.size());  // ": dense, ..."
+            auto g = std::find_if(groups.begin(), groups.end(), [&](const auto& e) { return e.first == rules; });
+            if (g == groups.end()) {
+                groups.emplace_back(rules, std::vector<std::string>{f.name});
+            } else {
+                g->second.push_back(f.name);
+            }
+        }
+        for (const auto& [rules, names] : groups) {
+            std::string who = names.front();
+            if (names.size() == 2) who += " and " + names[1];
+            if (names.size() > 2) who += " and " + std::to_string(names.size() - 1) + " more";
+            out.push_back("  " + who + rules);
+        }
     }
     return out;
 }
