@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "be60-a5ae-6c7c-df47",
+    "name": "Implacable Resistance",
+    "hash": "fnv1a64:c70421d91a6fb271"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

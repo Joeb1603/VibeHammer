@@ -61,6 +61,7 @@
 #include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/state/rule_uses.hpp"
+#include "core/types/compiled_once.hpp"
 
 namespace wh40k::core {
 
@@ -999,7 +1000,7 @@ struct RecordExplosives {
     friend bool operator==(const RecordExplosives&, const RecordExplosives&) = default;
 };
 
-using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
+using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
                                  RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
@@ -1011,6 +1012,8 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
                                  RecordNoStratagems, RecordExplosives>;
+
+WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -1704,7 +1707,8 @@ struct RecordFightNext {
     friend bool operator==(const RecordFightNext&, const RecordFightNext&) = default;
 };
 
-using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
+using RecordStepVariant =
+    std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
                                 RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp,
                                 RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
@@ -1712,6 +1716,8 @@ using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, Re
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
                                 RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep,
                                 RecordFightNext>;
+
+WH40K_VARIANT_COMPILED_ONCE(RecordStep, RecordStepVariant);
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test

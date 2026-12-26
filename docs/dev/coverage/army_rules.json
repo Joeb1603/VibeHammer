@@ -6,8 +6,8 @@
     "engine": 733,
     "record": 6435,
     "hand_written": 339,
-    "not_applied": 2925,
-    "not_in_play": 239,
+    "not_applied": 2924,
+    "not_in_play": 240,
     "stale": 0,
     "not_selectable": 4878,
     "empty_links": 74
@@ -137818,8 +137818,8 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 83,
-          "not_in_play": 0
+          "not_applied": 82,
+          "not_in_play": 1
         },
         "wargear_ability": {
           "engine": 0,
@@ -140244,8 +140244,8 @@
             "name": "Implacable Resistance"
           },
           "name": "Implacable Resistance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-178: out: Crucible content (D-163 section 4)",
+          "status": "not_in_play",
           "units": [
             "Dynastic Conqueror [Crucible]"
           ]

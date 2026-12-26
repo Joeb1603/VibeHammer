@@ -184,4 +184,6 @@ std::string_view event_rule(const GameEvent& e) {
         e);
 }
 
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(GameEvent, GameEventVariant)
+
 }  // namespace wh40k::core

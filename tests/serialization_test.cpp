@@ -69,7 +69,7 @@ TEST(Serialization, EveryWeaponAbilityRoundTrips) {
         ability::IndirectFire{}, ability::Precision{},  // M101 (24.19, 24.28)
         ability::Harpooned{}};                          // M166 (D-172)
     // Guard: the list above covers every alternative of the variant.
-    ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility>);
+    ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility::Variant>);
     for (const auto& a : all) {
         EXPECT_EQ(round_trip_ability(a), a);
     }

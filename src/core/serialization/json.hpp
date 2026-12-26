@@ -262,4 +262,9 @@ void to_json(Json& j, const WeaponAbility& v);
 void from_json(const Json& j, WeaponAbility& v);
 }  // namespace ability
 
+// WeaponAbility is a class of this namespace (core/types/compiled_once.hpp, D-290), so ADL (nlohmann's serializer)
+// looks for its JSON functions here.
+inline void to_json(Json& j, const WeaponAbility& v) { ability::to_json(j, v); }
+inline void from_json(const Json& j, WeaponAbility& v) { ability::from_json(j, v); }
+
 }  // namespace wh40k::core
