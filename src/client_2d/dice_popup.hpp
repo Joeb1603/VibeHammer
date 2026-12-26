@@ -118,4 +118,7 @@ private:
     bool window_focus_ = false;
 };
 
+// D-190 part 23: whether the mouse rests on one of the open window's offers: its card then shows beside the panel.
+[[nodiscard]] bool dice_offer_hovered();
+
 }  // namespace wh40k::client

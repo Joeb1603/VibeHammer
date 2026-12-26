@@ -1,0 +1,156 @@
+#include "move_card.hpp"
+
+#include <algorithm>
+#include <cstdio>
+
+#include "core/engine/engine.hpp"
+#include "core/engine/movement.hpp"
+#include "core/geometry/distance.hpp"
+#include "core/geometry/path.hpp"
+#include "dice_cards.hpp"
+#include "mission_view.hpp"
+#include "move_plan.hpp"
+#include "unit_style.hpp"
+
+namespace wh40k::client {
+
+namespace {
+
+std::string inches(float mm) {
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.1f", static_cast<double>(mm / core::MM_PER_INCH));
+    std::string s = buf;
+    if (s.size() > 2 && s.compare(s.size() - 2, 2, ".0") == 0) s.resize(s.size() - 2);
+    return s + "\"";
+}
+
+std::string heading_of(const core::MoveInProgress& mv) {
+    switch (mv.type) {
+        case core::MoveType::Normal: return "MOVING";
+        case core::MoveType::Advance: return "ADVANCING";
+        case core::MoveType::FallBack: return "FALLING BACK";
+        case core::MoveType::Charge: return "CHARGE MOVE";
+        case core::MoveType::PileIn: return "PILE IN";
+        case core::MoveType::Consolidation: return "CONSOLIDATE";
+        case core::MoveType::Scout: return "SCOUT MOVE";
+        case core::MoveType::Surge: return "SURGE MOVE";
+        default: return "MOVING";
+    }
+}
+
+std::string names_of(const core::GameState& state, const std::vector<core::UnitId>& units) {
+    std::string s;
+    for (std::size_t i = 0; i < units.size(); ++i) {
+        s += (i == 0 ? "" : i + 1 == units.size() ? " and " : ", ") + unit_display_name(state, units[i]);
+    }
+    return s;
+}
+
+// What the move's own rules ask of where it ends (09.05-09.07, 11.04, 12.03, 12.08, 21.02, 24.32), in a few words.
+std::string ending_text(const core::GameState& state, const core::MoveInProgress& mv) {
+    switch (mv.type) {
+        case core::MoveType::Charge:
+            return "In combat with " + names_of(state, mv.targets) + ", and with no unit you didn't charge";
+        case core::MoveType::PileIn: return "In combat, and still with every unit it was in combat with";
+        case core::MoveType::Consolidation: return "Ends where this consolidation has to";
+        case core::MoveType::Scout: return "More than 8\" from every enemy unit";
+        case core::MoveType::Surge: return "In combat with no unit but the one it surges at";
+        default: return "Not ending in combat range of an enemy";
+    }
+}
+
+bool starts_with(const std::string& s, const char* prefix) { return s.rfind(prefix, 0) == 0; }
+
+// The VP `side`'s active cards would score were the turn to end now (core's forecast, D-136).
+int forecast_of(const core::GameState& state, core::Side side) {
+    int vp = 0;
+    for (const CardForecast& f : card_forecasts(state)) {
+        if (state.mission->cards[f.card].side == side) vp += f.vp;
+    }
+    return vp;
+}
+
+}  // namespace
+
+std::optional<MoveCard> move_card(const core::GameState& state) {
+    if (!state.flow.move || !state.pending || !std::holds_alternative<core::decision::MoveModels>(state.pending->kind)) {
+        return std::nullopt;
+    }
+    const core::MoveInProgress& mv = *state.flow.move;
+    const core::Unit* unit = state.find_unit(mv.unit);
+    if (unit == nullptr) return std::nullopt;
+
+    MoveCard card;
+    card.heading = heading_of(mv);
+    card.unit = mv.unit;
+    card.targets = mv.targets;
+    card.started = !mv.paths.empty();
+    card.problems = core::move_end_problems(state);
+
+    // The furthest a model may go and the furthest one has gone. Models of different M are judged each by its own.
+    std::optional<float> low;
+    std::optional<float> high;
+    float furthest = 0.0f;
+    for (const core::Model& m : unit->models) {
+        if (const std::optional<float> max = core::max_move_distance_mm(state, m.id)) {
+            low = low ? std::min(*low, *max) : *max;
+            high = high ? std::max(*high, *max) : *max;
+        }
+    }
+    for (const core::ModelPath& p : mv.paths) furthest = std::max(furthest, core::path_length(p.points));
+    std::string limit;
+    if (low && high) limit = core::more_than(*high, *low) ? inches(*low) + " to " + inches(*high) : inches(*high);
+    card.line = std::to_string(unit->models.size()) + " of " + std::to_string(unit->starting_strength) + " models";
+    if (mv.type == core::MoveType::Advance && unit->phase_flags.advance_roll) {
+        card.line += " \u00b7 rolled " + std::to_string(*unit->phase_flags.advance_roll);
+    } else if (mv.type == core::MoveType::Charge && unit->phase_flags.charge_roll) {
+        card.line += " \u00b7 rolled " + std::to_string(*unit->phase_flags.charge_roll);
+    }
+    if (!limit.empty()) card.line += " \u00b7 up to " + limit;
+    card.prompt = "Drag " + unit_display_name(state, mv.unit) + (limit.empty() ? "." : ": up to " + limit + ".");
+
+    // Core's reasons sorted under the check each is about: the unit's coherency (03.03), a base on another base or in a
+    // wall (03.01), and the rest: what this kind of move asks of its end.
+    std::string coherency;
+    std::string clear;
+    std::string ending;
+    for (const std::string& p : card.problems) {
+        std::string& slot = starts_with(p, "03.03") ? coherency : starts_with(p, "03.01") ? clear : ending;
+        if (slot.empty()) slot = sentence(plain_text(p));
+    }
+    const auto check = [&card](std::string text, std::string problem) {
+        const CheckState s = !card.started ? CheckState::Open : problem.empty() ? CheckState::Good : CheckState::Bad;
+        card.checks.push_back({s, std::move(text), s == CheckState::Bad ? std::move(problem) : std::string()});
+    };
+    if (!limit.empty()) {
+        check("Every model within " + limit + (card.started ? " (furthest " + inches(furthest) + ")" : std::string()), "");
+    }
+    check("The unit stays together (2\")", coherency);
+    check("No model on another, or in a wall", clear);
+    check(ending_text(state, mv), ending);
+
+    // What the move is worth: this side's cards were the turn to end now, against the same with the unit back where it
+    // started. Only in the unit's own turn: a reaction's move isn't planned for the end of this turn.
+    if (card.started && card.problems.empty() && core::turn_side(state) == unit->side && state.mission &&
+        !state.mission->cards.empty()) {
+        core::GameState before = state;
+        core::Unit* back = before.find_unit(mv.unit);
+        for (core::Model& m : back->models) {
+            for (const core::ModelStart& s : mv.starts) {
+                if (s.model != m.id) continue;
+                m.position = s.position;
+                m.facing_deg = s.facing_deg;
+            }
+        }
+        const int was = forecast_of(before, unit->side);
+        const int now = forecast_of(state, unit->side);
+        if (was != now) {
+            card.checks.push_back({now > was ? CheckState::Points : CheckState::Bad,
+                                   now > was ? "This move scores for you" : "This move costs you points",
+                                   "End of your turn: " + std::to_string(was) + " \u2192 " + std::to_string(now) + " VP"});
+        }
+    }
+    return card;
+}
+
+}  // namespace wh40k::client

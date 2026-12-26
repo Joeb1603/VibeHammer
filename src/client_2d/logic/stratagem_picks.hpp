@@ -134,6 +134,16 @@ struct DecisionCard {
 // (Point-blank Destruction's [PISTOL] for an engaged unit). False for any other action or decision.
 [[nodiscard]] bool shoot_step_stratagem_does_nothing(const core::GameState& state, const core::GameAction& action);
 
+// The review of 2026-12-26 (D-190 part 23): one offer on a roll's card, in words: what gives it, its price ("1 CP", "once
+// per turn"; empty: none) and what it does to which die ("Re-roll the 1").
+struct RollOffer {
+    core::GameAction action;
+    std::string name;
+    std::string price;
+    std::string what;
+    friend bool operator==(const RollOffer&, const RollOffer&) = default;
+};
+
 class StratagemPicks {
 public:
     StratagemPicks() = default;
@@ -147,10 +157,18 @@ public:
     [[nodiscard]] bool offers(core::Stratagem s) const;
     [[nodiscard]] int cost(core::Stratagem s) const;  // its CP (0 when not offered)
 
-    // Command Re-roll's die: a click picks a pickable die, or drops it again; others are ignored.
+    // The die to change: a click picks a pickable die, or drops it again; others are ignored.
     void pick(std::size_t die);
     [[nodiscard]] std::optional<std::size_t> picked() const noexcept { return picked_; }
+    // A die some offer can change: Command Re-roll's, or a record's re-roll or roll change (D-190 part 23).
     [[nodiscard]] bool pickable(std::size_t die) const;
+    // Whether the player picked the die themselves (false for the only pickable one, picked already).
+    [[nodiscard]] bool picked_by_hand() const noexcept { return picked_by_hand_ && picked_.has_value(); }
+    // The offers to show on the roll's card now: those on the picked die, and those that need no pick (a whole roll, a
+    // rule's several dice, a rule's only answer). Every answer but the decline can be reached by picking a die.
+    [[nodiscard]] std::vector<RollOffer> roll_offers() const;
+    // Whether some die has to be picked to see its offers, and none is.
+    [[nodiscard]] bool needs_pick() const;
     // Whether Command Re-roll can be submitted now: it is offered, and a die is picked (a charge roll needs none).
     [[nodiscard]] bool reroll_ready() const;
 
@@ -201,6 +219,7 @@ private:
     std::vector<ReactionChoice> extra_;
     [[nodiscard]] std::string base_hint() const;
     std::optional<std::size_t> picked_;
+    bool picked_by_hand_ = false;
     std::vector<RuleChoice> rules_;  // M147 (D-149)
 };
 

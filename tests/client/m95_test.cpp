@@ -150,6 +150,26 @@ TEST(M95_Undo, AStratagemIsTakenBackOnItsOwnAndADeclineWithItsRoll) {
 
 // ==== StratagemPicks ====
 
+// D-190 part 23: nothing is offered until a die is picked; then one offer, with its price and what it does.
+TEST(D190_RollOffers, OneOfferForThePickedDie) {
+    const GameSession s = at_hit_window();
+    StratagemPicks picks(s.state());
+    EXPECT_TRUE(picks.needs_pick());
+    EXPECT_FALSE(picks.picked_by_hand());
+    EXPECT_TRUE(picks.roll_offers().empty());
+    picks.pick(0);
+    EXPECT_FALSE(picks.needs_pick());
+    EXPECT_TRUE(picks.picked_by_hand());
+    const std::vector<RollOffer> offers = picks.roll_offers();
+    ASSERT_EQ(offers.size(), 1u);
+    EXPECT_EQ(offers[0].name, "Command Re-roll");
+    EXPECT_EQ(offers[0].price, "1 CP");
+    EXPECT_EQ(offers[0].what, "Re-roll the " + std::to_string(picks.info().faces[0]));
+    EXPECT_EQ(offers[0].action, *picks.command_reroll());
+    picks.pick(0);
+    EXPECT_TRUE(picks.roll_offers().empty());
+}
+
 TEST(M95_Picks, ADieIsPickedForCommandRerollAndPickedAgainToDropIt) {
     const GameSession s = at_hit_window();
     StratagemPicks picks(s.state());

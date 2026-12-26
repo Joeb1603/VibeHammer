@@ -21,6 +21,8 @@
 #include "timeline.hpp"
 #include "datasheet_view.hpp"
 #include "head_to_head.hpp"
+#include "move_card.hpp"
+#include "stratagem_picks.hpp"
 #include "action_text.hpp"
 #include "board_interaction.hpp"
 #include "choice_groups.hpp"
@@ -569,4 +571,43 @@ TEST(D190_MissionRows, BriefsUseTheShortWords) {
 // Look A (D-190, layout pass 2): a row's brief starts with "Hold", not "You hold".
 TEST(D190_MissionRows, ABriefStartsWithHold) {
     EXPECT_EQ(short_words("you control at least one central objective"), "hold a central objective");
+}
+
+// ==== D-190 part 23 (the review of 2026-12-26) ====
+
+// The move card: its checks are open before anything moves, then ticked or crossed by core's own reasons.
+TEST(D190_MoveCard, TheChecksAreCoresReasonsSortedByWhatTheyAreAbout) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t open = 0;
+    std::size_t good = 0;
+    std::size_t bad = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MoveCard> card = move_card(gs);
+        const bool moving = gs.pending && std::holds_alternative<decision::MoveModels>(gs.pending->kind);
+        EXPECT_EQ(card.has_value(), moving && gs.flow.move.has_value()) << "frame " << f;
+        if (!card) continue;
+        EXPECT_FALSE(card->heading.empty());
+        EXPECT_EQ(card->started, !gs.flow.move->paths.empty());
+        EXPECT_EQ(card->problems, move_end_problems(gs));
+        std::size_t crossed = 0;
+        for (const MoveCheck& c : card->checks) {
+            EXPECT_EQ(c.text.find("D-0"), std::string::npos) << c.text;
+            if (c.state == CheckState::Open) ++open;
+            if (c.state == CheckState::Good) ++good;
+            if (c.state == CheckState::Bad && c.text.find("points") == std::string::npos) ++crossed;
+            if (!card->started) EXPECT_EQ(c.state, CheckState::Open) << c.text;
+        }
+        // Once a model has moved, a problem always crosses a check, and only a problem does.
+        if (card->started) EXPECT_EQ(crossed > 0, !card->problems.empty()) << "frame " << f;
+        bad += crossed;
+    }
+    EXPECT_GT(open, 0u);
+    EXPECT_GT(good, 0u);
+    EXPECT_GT(bad, 0u);
+}
+
+TEST(D190_PlainText, AnArrowIsDrawnAsOne) {
+    EXPECT_EQ(plain_text("Save 3+ -> 4+"), "Save 3+ \u2192 4+");
 }
