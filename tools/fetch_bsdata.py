@@ -415,9 +415,10 @@ CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enha
                     "enhancement_bearer",   # M152 (D-154): an enhancement's bearer (the file's expression form)
                     "datasheet_keywords", "hidden_for_catalogues",   # M157 (D-163): keywords, a link's catalogues
                     "add_model_types",   # M168b (D-175): model types a rule adds in play, missing from BSData
-                    "drop_links", "rule_name", "unit_characteristic")   # M172 (D-179)
+                    "drop_links", "rule_name", "unit_characteristic",   # M172 (D-179)
+                    "model_name", "add_enhancements")   # M185 (D-211)
 TREE_KINDS = ("weapon_keywords", "drop_model", "datasheet_keywords", "hidden_for_catalogues", "drop_links", "rule_name",
-              "unit_characteristic")
+              "unit_characteristic", "model_name")
 LIST_KINDS = ("datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): `expect` and `value` are lists of names
 
 
@@ -441,11 +442,17 @@ class Corrections:
                 raise ValueError(f"correction {c['id']}: {c['kind']} replaces one list of names with another")
             if c["kind"] == "add_model_types":
                 check_added_model_types(c)
+            if c["kind"] == "add_enhancements" and not (
+                    isinstance(c["expect"], list) and isinstance(c["value"], list) and c["value"] and all(
+                        isinstance(v, dict) and isinstance(v.get("wahapedia"), str) and
+                        set(v) <= {"wahapedia", "bearer", "unread"} for v in c["value"])):
+                raise ValueError(f"correction {c['id']}: add_enhancements expects BSData's enhancement names and adds "
+                                 "[{\"wahapedia\": id, \"bearer\": ..., \"unread\": ...}]")
             if c["kind"] == "drop_links" and (c["value"] is not None or not isinstance(c["expect"], str) or not all(
                     isinstance(x, str) and x for x in c.get("in", ["-"]))):
                 raise ValueError(f"correction {c['id']}: drop_links expects the target's name, value null and "
                                  "\"in\" a list of entry ids")
-            if c["kind"] in ("rule_name", "unit_characteristic") and not (
+            if c["kind"] in ("rule_name", "unit_characteristic", "model_name") and not (
                     isinstance(c["expect"], str) and isinstance(c["value"], str) and c["value"]):
                 raise ValueError(f"correction {c['id']}: {c['kind']} replaces one text with another")
             if c["kind"] == "unit_characteristic" and not c.get("characteristic"):
@@ -633,6 +640,12 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
             hit[0]["name"] = c["value"]
             hit[0]["modifiers"] = [m for m in hit[0].get("modifiers", []) if m.get("field") != "name"] + [
                 {"field": "name", "type": "set", "value": c["value"]}]
+    for c in corrections.of_kind("model_name"):
+        # M185 (D-211): a model entry's name (`id`: the entry; the Canoptek Tomb Crawlers' second model, which BSData
+        # names as the first, so the two 1-1 model types can't be told apart and fail 02.06's count)
+        hit = by_id.get(c["id"])
+        if hit is not None and hit[0].get("type") == "model" and corrections.check(c, hit[0].get("name")):
+            hit[0]["name"] = c["value"]
     for c in corrections.of_kind("unit_characteristic"):
         # M172 (D-179): a Unit profile's characteristic (the Captain on Bike's and Kaius Konorius' bases, "-" in BSData)
         hit = by_id.get(c["id"])
@@ -1778,6 +1791,7 @@ class ListReader:
         self.third_pass = False
         # M185 (D-211): the forms of M185 run only in a fourth pass, for a datasheet the first three can't read
         self.fourth_pass = False
+        self.identical: list[tuple[tuple[str, str], str]] = []   # M185 (D-211): equipped-identically errors, where
         self.carriers: dict[str, set[str]] = {}
         self._index_carriers(self.unit, 0)
         # M181c (D-200): weapons a unit limit counts by name over several entries, with the most a unit of the
@@ -1908,6 +1922,22 @@ class ListReader:
             self.fail(where, f"skipped subtree '{node.name}' holds weapons ({weapons[:3]})")
         return True
 
+    def identical_error(self, m: dict) -> tuple[str, str] | None:
+        """M185 (D-211): an error added while the unit has at least one of each of two entries ("All models must be
+        equipped identically", "All models must have the same weapons"): the two entry ids, or None."""
+        groups = m.get("conditionGroups", [])
+        if m.get("field") != "error" or m.get("type") != "add" or m.get("conditions") or m.get("repeats") or \
+                len(groups) != 1:
+            return None
+        g = groups[0]
+        conds = g.get("conditions", [])
+        if g.get("type") != "and" or g.get("conditionGroups") or g.get("localConditionGroups") or len(conds) != 2:
+            return None
+        if not all(c.get("field") == "selections" and c.get("type") == "atLeast" and float(c.get("value", 0)) == 1
+                   and c.get("scope") in (self.uid, "self", "unit") and c.get("childId") for c in conds):
+            return None
+        return conds[0]["childId"], conds[1]["childId"]
+
     def crusade_gated(self, node: LNode) -> bool:
         """M185 (D-211): an upgrade with no points, no weapon and no children, hidden while no Crusade entry is taken
         (its one "hidden" modifier counts only Crusade's entries: Index.crusade_entries)."""
@@ -1959,6 +1989,7 @@ class ListReader:
         exact: list[int] = []   # M166 (D-172): the "equalTo" brackets below the composition's maximum
         ranged: list[tuple[int, int]] = []   # M181c (D-200): the brackets of a lower and an upper count (from, to)
         allied: tuple[str, int] | None = None   # M181c (D-200): another catalogue's army: its name and the change
+        steps: list[tuple[int, int]] = []   # M185 (D-211): (from how many models, the points added)
         for m in u.mods:
             if self.dropped_modifier(m) or self.visibility_modifier(m):
                 continue
@@ -1987,6 +2018,14 @@ class ListReader:
                 # 6 to 9 models): read when the next bracket starts where it ends
                 brackets.append({"min_models": rng[0], "points": int(float(m["value"]))})
                 ranged.append(rng)
+            elif self.fourth_pass and plain and m.get("field") == PTS and m.get("type") == "increment" and \
+                    c.get("childId") == "model" and c.get("field") == "selections" and \
+                    c.get("scope") in (self.uid, "self", "unit-self") and c.get("type") in ("atLeast", "greaterThan"):
+                # M185 (D-211): the points stepped up by model count (the Lokhust Heavy Destroyers' 50, +50 from 2
+                # models, +65 from 3: Wahapedia's 50, 100 and 165): each step a bracket of the sum so far
+                steps.append((int(float(c["value"])) + (1 if c["type"] == "greaterThan" else 0), int(float(m["value"]))))
+            elif self.fourth_pass and (pair := self.identical_error(m)) is not None:
+                self.identical.append((pair, u.name))
             elif m.get("field") == PTS and m.get("type") == "increment" and self.surcharge_shape(m):
                 k = m["conditionGroups"][0]["localConditionGroups"][0]["value"]
                 surcharge = {"earlier_copies": int(float(k)), "points": int(float(m["value"]))}
@@ -2013,6 +2052,13 @@ class ListReader:
             else:
                 self.fail(u.name, f"modifier {m}")
         self.check_modgroups(u, u.name)
+        if steps:
+            if brackets or per_model is not None:
+                self.fail(u.name, "points stepped by model count beside other size brackets")
+            for n in sorted({n for n, _ in steps}):
+                brackets.append({"min_models": n, "points": base + sum(v for k, v in steps if k <= n)})
+            print(f"note: D-079: {u.name}: points stepped by model count, read as brackets {brackets} (D-211)",
+                  file=sys.stderr)
         if copies is None:
             # M136 (D-138): BSData gives this datasheet no copy limit: 25.03's unit limit from its keywords (3, 2 at
             # Incursion; doubled for BATTLELINE and DEDICATED TRANSPORT; 1 for an EPIC HERO).
@@ -2029,6 +2075,18 @@ class ListReader:
         if self.third_pass and not self.single:
             self.group_maxima(self.unit, 0)
         wargear = [self.read_model(n, mt) for n, mt in zip(self.model_nodes, self.model_types)]
+        for (a, b), where in self.identical:
+            # M185 (D-211): "All models must be equipped identically" (Immortals, Lychguard): an error while the unit
+            # has both of two options of one slot, so every model of the unit takes the same option there
+            found = [s for w in wargear for s in w["slots"]
+                     if any(e.id == a or e.link_id == a for o in s["options"] for e in o["_entries"])
+                     and any(e.id == b or e.link_id == b for o in s["options"] for e in o["_entries"])]
+            if len(found) != 1:
+                self.fail(where, f"an equipped-identically error over {a} and {b}, not two options of one slot")
+                continue
+            found[0]["identical"] = True
+            print(f"note: D-079: '{where}': every model takes the same option of slot '{found[0]['name']}' (D-211)",
+                  file=sys.stderr)
         for name, most in sorted(self.by_name.items()):
             # M181c (D-200): a weapon counted by name over several entries: the unit of the composition's minimum with
             # its defaults carries no more than the limit allows (else the default unit would break it)
@@ -2548,7 +2606,9 @@ class ListReader:
                 if not self.dropped_modifier(m) and not (self.third_pass and self.per_models_error(m, k, None, where)):
                     self.fail(where, f"modifier {m}")
             self.check_modgroups(k, where)
-            if not any(x.type == "model" for x in k.kids()):
+            if not any(x.type == "model" for x in k.kids()) and not (self.fourth_pass and self.holds_models(k)):
+                # M185 (D-211): a group whose model types sit in a group inside it, beside a unit-level upgrade (the
+                # Skorpekh and Ophydian Destroyers' Unit Composition: the Plasmacyte and "3-6 Destroyers")
                 self.fail(where, "a unit-level group without model types")
             self.check_unit_children(k)
 
@@ -2560,11 +2620,18 @@ class ListReader:
         if any(c.get("field") != "selections" or c.get("type") != "max" for c in k.cons
                if not self.dropped_constraint(c)):
             return False
-        if any(not self.dropped_modifier(m) for m in k.mods) or k.raw.get("modifierGroups") or \
-                k.link.get("modifierGroups"):
+        # M185 (D-211): in the fourth pass a modifier of its own maximum (the Plasmacyte's 2, 1 below 6 models) changes
+        # nothing about a unit that doesn't take it
+        own_max = {c.get("id") for c in k.cons if c.get("type") == "max"} if self.fourth_pass else set()
+        if any(not self.dropped_modifier(m) and m.get("field") not in own_max for m in k.mods) or \
+                k.raw.get("modifierGroups") or k.link.get("modifierGroups"):
             return False
         print(f"note: D-079: '{where}': an optional unit-level upgrade, not offered (D-179)", file=sys.stderr)
         return True
+
+    def holds_models(self, g: LNode, depth: int = 0) -> bool:
+        """M185 (D-211): a group with a model type in a group inside it, at any depth."""
+        return depth < 8 and any(k.type == "model" or k.is_group and self.holds_models(k, depth + 1) for k in g.kids())
 
     # -- one model type ---------------------------------------------------------------------------
     def read_model(self, m: LNode, mt: dict) -> dict:
@@ -2702,6 +2769,10 @@ class ListReader:
             if not (c.get("field") == "selections" and c.get("scope") == "parent"):
                 self.fail(where, f"constraint {c}")
         for m in g.mods:
+            if self.fourth_pass and (pair := self.identical_error(m)) is not None:
+                if not any(p == pair for p, _ in self.identical):
+                    self.identical.append((pair, where))   # M185 (D-211): read once however often the group is
+                continue
             if id(m) not in self.handled and not self.dropped_modifier(m):
                 self.fail(where, f"modifier {m}")
         self.check_modgroups(g, where)
@@ -2876,6 +2947,10 @@ class ListReader:
                 self.fail(where, f"constraint {c}")
         for m in e.mods:
             if id(m) in self.handled:
+                continue
+            if self.fourth_pass and (pair := self.identical_error(m)) is not None:
+                if not any(p == pair for p, _ in self.identical):
+                    self.identical.append((pair, where))   # M185 (D-211): on an option (Lychguard), once
                 continue
             if m.get("field") not in handled and not self.dropped_modifier(m) \
                     and not self.per_models_error(m, e, model, where):
@@ -4580,8 +4655,45 @@ def read_enhancements(rd: RosterData, stem: str, dets: list[dict]) -> list[dict]
         rec["text"] = "\n\n".join(r["text"] for r in rule_texts(rd, node) if r["text"])
         correct_bearer(getattr(rd.cs, "corrections", None), rec)   # M152 (D-154)
         out.append(rec)
+    out += added_enhancements(getattr(rd.cs, "corrections", None), dets, out)   # M185 (D-211)
     order = {d: i for i, d in enumerate(names.values())}
     return sorted(out, key=lambda r: (order[r["detachments"][0]], r["name"], r["id"]))
+
+
+def added_enhancements(corrections: "Corrections | None", dets: list[dict], read: list[dict],
+                       folder: Path | None = None) -> list[dict]:
+    """M185 (D-211): add_enhancements: a detachment's enhancements BSData lacks (`id`: the detachment; `expect`: the
+    names BSData gives it), each from Wahapedia's export by its id (`value`: [{"wahapedia": id, "bearer": ...,
+    "unread": ...}]): its name, cost and description exactly as the export has them (the description is the text
+    whose hash the inventory keys), with the bearer written in the catalogue file's form (Wahapedia's "X only" line)."""
+    if corrections is None:
+        return []
+    out: list[dict] = []
+    rows = None
+    for d in dets:
+        c = corrections.find("add_enhancements", d["id"])
+        if c is None or not corrections.check(c, [r["name"] for r in read if d["name"] in r["detachments"]]):
+            continue
+        if rows is None:
+            rows = {r["id"]: r for r in wahapedia_rows("Enhancements.csv", folder or WAHAPEDIA)}
+        for v in c["value"]:
+            w = rows.get(v["wahapedia"])
+            if w is None:
+                raise ValueError(f"correction {c['id']}: no Wahapedia enhancement {v['wahapedia']}")
+            if w["detachment"] != d["name"]:
+                raise ValueError(f"correction {c['id']}: Wahapedia's {w['name']} is {w['detachment']}'s, not "
+                                 f"{d['name']}'s")
+            rec = {"name": w["name"], "id": f"wahapedia:{v['wahapedia']}", "points": int(w["cost"]),
+                   "detachments": [d["name"]]}
+            if w.get("upgrade") == "true":
+                rec["upgrade"] = True
+            if "bearer" in v:
+                rec["bearer"] = v["bearer"]
+            if v.get("unread"):
+                rec["unread"] = v["unread"]
+            rec["text"] = w["description"]
+            out.append(rec)
+    return out
 
 
 def warlord_nodes(rd: RosterData, entry: dict) -> list[list[dict]]:
