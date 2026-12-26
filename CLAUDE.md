@@ -635,7 +635,11 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M201 (batch 4.5,
+D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
+(Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
+weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance). The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay

@@ -1635,6 +1635,14 @@ or slower (D-186's standard), and fewer units in a line (D-194 section 5); the o
 
 ---
 
+### M201 (batch 4.5, D-231): Astra Militarum's tanks and infantry load
+
+Scope by the batch's design (M200, section 3 and section 5's M201 row), in three pull requests: (1) PF1, the BSData
+profile types the fetch tool skipped, for every faction, with profiles inside info groups, and a record or a stated
+reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); (2) the footprints of the hulls with a
+source and the X5 links; (3) list building for the infantry datasheets, after M181d's fourth pass merges.
+Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.
