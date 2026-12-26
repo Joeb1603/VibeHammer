@@ -1549,7 +1549,7 @@ ActivationChanges activation_changes(const GameState& state, const Unit& unit, s
             if (out.heal.is_fixed()) {
                 out.heal = x->heal;
             } else if (out.heal.sides == x->heal.sides) {
-                out.heal.num_dice += x->heal.num_dice;
+                out.heal.num_dice = static_cast<std::uint8_t>(out.heal.num_dice + x->heal.num_dice);
             }
         }
         out.add += x->add;

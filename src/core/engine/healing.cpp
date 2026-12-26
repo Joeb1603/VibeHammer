@@ -157,12 +157,12 @@ DiceExpr activation_dice(const GameState& state, const RecordHeal& h, const Unit
         if (d.is_fixed()) {
             const int fixed = d.modifier;
             d = c.heal;
-            d.modifier += fixed;
+            d.modifier = static_cast<std::int16_t>(d.modifier + fixed);
         } else {
-            d.num_dice += c.heal.num_dice;
+            d.num_dice = static_cast<std::uint8_t>(d.num_dice + c.heal.num_dice);
         }
     }
-    d.modifier += c.add + res.rule.activation_add + res.activation_added;
+    d.modifier = static_cast<std::int16_t>(d.modifier + c.add + res.rule.activation_add + res.activation_added);
     return d;
 }
 
