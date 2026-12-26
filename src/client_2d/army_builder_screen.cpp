@@ -1080,7 +1080,9 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
     if (!ImGui::BeginPopup("##add_popup")) return;
     if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
     ImGui::SetNextItemWidth(em * 12.0f);
-    ImGui::InputTextWithHint("##search", "Search name or keyword", search_[si].data(), search_[si].size());
+    // Typing replaces the last search (its text selected as the popup opens).
+    ImGui::InputTextWithHint("##search", "Search name or keyword", search_[si].data(), search_[si].size(),
+                             ImGuiInputTextFlags_AutoSelectAll);
     ImGui::SameLine();
     ImGui::SetNextItemWidth(em * 9.0f);
     if (ImGui::BeginCombo("##kw", filter_keyword_[si].empty() ? "Any type" : filter_keyword_[si].c_str())) {
@@ -1097,7 +1099,13 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
     const auto addable = std::count_if(all.begin(), all.end(), [](const AddUnitView& v) { return !v.refusal; });
     ImGui::TextDisabled("%d of %d can be added; greyed ones say why", static_cast<int>(addable),
                         static_cast<int>(all.size()));
-    ImGui::BeginChild("##add_list", ImVec2(0.0f, em * 26.0f), ImGuiChildFlags_Borders);
+    // The list fits between the window's top and the button the popup opens above (a 768-pixel window would push
+    // the search box off the screen with a fixed height).
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float header = ImGui::GetFrameHeightWithSpacing() + ImGui::GetTextLineHeightWithSpacing() +
+                         style.WindowPadding.y * 2.0f + style.ItemSpacing.y + em;
+    const float list_height = std::clamp(button.y - header, em * 8.0f, em * 26.0f);
+    ImGui::BeginChild("##add_list", ImVec2(0.0f, list_height), ImGuiChildFlags_Borders);
     constexpr ImGuiTableFlags kAdd = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
     if (ImGui::BeginTable("##add_table", 3, kAdd)) {
         ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch);
