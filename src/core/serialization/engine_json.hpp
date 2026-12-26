@@ -76,4 +76,11 @@ void to_json(Json& j, const GameEvent& v);
 void from_json(const Json& j, GameEvent& v);
 }  // namespace event
 
+// GameAction and GameEvent are classes of this namespace (core/types/compiled_once.hpp, D-290), so ADL (nlohmann's
+// serializer) looks for their JSON functions here.
+inline void to_json(Json& j, const GameAction& v) { action::to_json(j, v); }
+inline void from_json(const Json& j, GameAction& v) { action::from_json(j, v); }
+inline void to_json(Json& j, const GameEvent& v) { event::to_json(j, v); }
+inline void from_json(const Json& j, GameEvent& v) { event::from_json(j, v); }
+
 }  // namespace wh40k::core

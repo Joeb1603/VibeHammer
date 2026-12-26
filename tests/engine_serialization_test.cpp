@@ -109,7 +109,7 @@ TEST(Serialization, EveryDecisionKindRoundTrips) {
         {Side::B, decision::PlaceMarker{21, UnitId{4}}},                                            // M168b (D-175)
         {Side::A, decision::RuleShoot{7, UnitId{6}, UnitId{3}}},                                    // M168b (D-175)
     };
-    ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind>);
+    ASSERT_EQ(all.size(), std::variant_size_v<DecisionKind::Variant>);
     for (const auto& d : all) {
         EXPECT_EQ(round_trip(d), d) << describe(d);
     }
@@ -334,7 +334,7 @@ TEST(Serialization, EveryActionKindRoundTrips) {
         action::PlaceMarker{Position{300.5f, 120.0f, 0.0f}},                                      // M168b (D-175)
         action::DeclineRuleShooting{UnitId{6}},                                                   // M168b (D-175)
     };
-    ASSERT_EQ(all.size(), std::variant_size_v<GameAction>);
+    ASSERT_EQ(all.size(), std::variant_size_v<GameAction::Variant>);
     for (const auto& a : all) {
         EXPECT_EQ(round_trip_action(a), a) << action_name(a);
     }
@@ -560,7 +560,7 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::ObjectiveStateChanged{"MORTIS SNARES", Side::B, 2, "North", "snared", true},                    // M174
         event::ChargeTargetsCleared{"Combat Embarkation", UnitId{7}, Side::B},                                 // M181b
     };
-    ASSERT_EQ(all.size(), std::variant_size_v<GameEvent>);
+    ASSERT_EQ(all.size(), std::variant_size_v<GameEvent::Variant>);
     for (const auto& e : all) {
         EXPECT_EQ(round_trip_event(e), e) << event_name(e);
         Json j;

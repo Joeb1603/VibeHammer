@@ -585,4 +585,6 @@ std::string describe(const GameState& state, const PendingDecision& d) {
     return side_label(d.side) + ": " + what_to_do(d) + " (" + std::string(decision_rule(state, d)) + ")";
 }
 
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(DecisionKind, DecisionKindVariant)
+
 }  // namespace wh40k::core
