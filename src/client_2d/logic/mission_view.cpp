@@ -163,6 +163,47 @@ std::string counted_names(const core::GameState& state, const core::ScoringCount
     return out;
 }
 
+}  // namespace
+
+// Look A (D-190, layout pass 2): a row's words in the mockups' short form ("Hold a central objective"), the card's whole
+// wording staying the row's hover: "you control" reads "hold", counts read as numbers, "there is" goes.
+std::string short_words(std::string text) {
+    static const std::array<std::pair<const char*, const char*>, 15> kSwaps{{
+        {"There is exactly ", "Exactly "},
+        {"there is exactly ", "exactly "},
+        {"There are no ", "No "},
+        {"there are no ", "no "},
+        {"There are ", ""},
+        {"there are ", ""},
+        {"There is ", ""},
+        {"there is ", ""},
+        {"You control ", "Hold "},
+        {"you control", "you hold"},
+        {"two or more ", "2+ "},
+        {"three or more ", "3+ "},
+        {"four or more ", "4+ "},
+        {"your opponent's ", "their "},
+        {", other than your home objective", " but your home"},
+    }};
+    if (text.rfind("you control ", 0) == 0) text.replace(0, 12, "hold ");
+    for (const auto& [from, to] : kSwaps) {
+        for (std::size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + std::string(to).size())) {
+            text.replace(at, std::string(from).size(), to);
+        }
+    }
+    // "at least one" reads "a" ("an" before a vowel); "at least one of your units" stays as it is.
+    const std::string one = "at least one ";
+    for (std::size_t at = text.find(one); at != std::string::npos; at = text.find(one, at + 1)) {
+        if (text.compare(at + one.size(), 3, "of ") == 0) continue;
+        const char next = at + one.size() < text.size() ? text[at + one.size()] : ' ';
+        const bool vowel = std::string("aeiouAEIOU").find(next) != std::string::npos;
+        text.replace(at, one.size(), vowel ? "an " : "a ");
+    }
+    return text;
+}
+
+namespace {
+
 // A row's words without the VP the panel shows beside them: "3 VP if you control ..." reads "You control ...", "+5 VP for
 // each objective ..." reads "Each objective ...", "or instead: 5 VP if ..." reads "Or: ...".
 std::string brief_row(std::string text) {
@@ -185,6 +226,7 @@ std::string brief_row(std::string text) {
         }
         text.erase(0, i);
     }
+    text = short_words(text);
     if (lead.empty() && !text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
     return lead + text;
 }

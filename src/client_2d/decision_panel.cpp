@@ -164,10 +164,46 @@ void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pic
             continue;
         }
         ImGui::PushID(g.heading.c_str());
+        if (groups.size() == 1) {
+            // Look A (D-190, layout pass 2): a heading that holds every answer is a list, as the mockups draw a choice:
+            // the heading small, then one full-width row per answer ("Termagants 1", not "select Termagants 1").
+            theme::section(theme::upper(g.heading).c_str());
+            for (std::size_t k = 0; k < g.items.size(); ++k) {
+                const std::size_t i = g.indices[k];
+                std::string shown = g.items[k];
+                if (shown.rfind("select ", 0) == 0 && shown.size() > 7) {
+                    shown.erase(0, 7);
+                    if (shown.front() >= 'a' && shown.front() <= 'z') shown.front() = static_cast<char>(shown.front() - 'a' + 'A');
+                }
+                ImGui::PushID(static_cast<int>(i));
+                const ImVec2 at = ImGui::GetCursorScreenPos();
+                const float w = ImGui::GetContentRegionAvail().x;
+                const float pad = ImGui::GetStyle().FramePadding.x * 1.5f;
+                // A label wider than the panel wraps inside its row (the playability review's finding 3).
+                const float wrap = std::max(1.0f, w - pad * 2.0f);
+                const ImVec2 t = ImGui::CalcTextSize(shown.c_str(), nullptr, false, wrap);
+                const float h = std::max(ImGui::GetFrameHeight() * 1.15f, t.y + ImGui::GetStyle().FramePadding.y * 2.0f);
+                if (ImGui::Selectable("##row", false, ImGuiSelectableFlags_None, ImVec2(w, h))) pick(i);
+                const bool over = ImGui::IsItemHovered();
+                if (over) hovered(i);
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                dl->AddRect(at, ImVec2(at.x + w, at.y + h), ImGui::GetColorU32(over ? theme::kTextDim : theme::kLine));
+                dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(at.x + pad, at.y + (h - t.y) * 0.5f),
+                            ImGui::GetColorU32(theme::kText), shown.c_str(), nullptr, wrap);
+                if (row.hover() != nullptr && *row.hover() && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                    if (const std::string text = (*row.hover())(labels[i]); !text.empty()) {
+                        ImGui::SetTooltip("%s", text.c_str());
+                    }
+                }
+                ImGui::PopID();
+            }
+            ImGui::PopID();
+            row.restart();
+            continue;
+        }
         const std::string title = g.heading + ": " + std::to_string(g.items.size()) + " choices";
-        // D-282: a heading that holds every answer starts open (there was nothing else to click but it).
-        const ImGuiTreeNodeFlags open = groups.size() == 1 ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None;
-        if (ImGui::TreeNodeEx(title.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth | open)) {
+        // D-282's heading that holds every answer is the list above (layout pass 2), so a heading here starts closed.
+        if (ImGui::TreeNodeEx(title.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth)) {
             ButtonRow inner(row.hover());
             for (std::size_t k = 0; k < g.items.size(); ++k) {
                 const std::size_t i = g.indices[k];

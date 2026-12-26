@@ -682,6 +682,11 @@ private:
     [[nodiscard]] float next_bar_height() const;
     // The selected unit under the decision in the action panel.
     void draw_selected_unit();
+    [[nodiscard]] bool menu_footer_shown() const;
+    [[nodiscard]] bool menu_is_melee() const;
+    void draw_menu_footer();
+    // The click menu's entry chosen: the menu closes and the board takes the choice (D-029, D-041, D-043).
+    void choose_menu_entry(MenuEntry picked);
     // The rings' toggles, in Settings.
     void draw_rings();
 
@@ -878,6 +883,7 @@ private:
     BoardInteraction board_;            // D-029: clicks on the board for the current decision
     std::optional<BoardKey> board_key_;  // the decision board_ was built for
     std::vector<MenuEntry> menu_;        // the open click menu's entries
+    std::optional<std::size_t> menu_focus_;          // D-190 layout pass 2: the weapon choice "Fire" fires
     std::optional<std::size_t> menu_hovered_;  // D-190: the entry under the mouse last frame, drawn on the board
     bool open_menu_ = false;
     std::optional<core::UnitId> menu_unit_;  // D-043: the unit whose click opened the menu
