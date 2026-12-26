@@ -31,6 +31,7 @@ struct MissionRowView {
     int vp = 0;            // what it gives were it scored now (Scored: what it gave)
     RowStatus status = RowStatus::Later;
     std::string counting;  // what it counts now: "West, Centre" (objectives) or units' names; empty for other sets
+    bool this_turn = false;  // its next moment is in the turn in progress, the card's player's (core's block_due)
     friend bool operator==(const MissionRowView&, const MissionRowView&) = default;
 };
 
