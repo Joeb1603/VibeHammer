@@ -40,6 +40,10 @@ public:
     // D-185 (item 9): whether Enter or Space presses the bar's main button this frame (off while another window answers
     // them).
     void set_keys(bool on) noexcept { keys_ = on; }
+    // Look A part 7 (D-190): the headline the panel drew last ("Pick a target for the Havocs 3"), for the bar under the
+    // board; cleared before each frame's panel.
+    [[nodiscard]] static const std::string& last_headline();
+    static void clear_headline();
     std::vector<core::GameAction> draw(const GameSession& session, std::optional<core::ModelId> selected_model,
                                        BoardInteraction* board = nullptr);
     // Forget the editors: call when the session is replaced (new game, load) or rebuilt (undo), so the next

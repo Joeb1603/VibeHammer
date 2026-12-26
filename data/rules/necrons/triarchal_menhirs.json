@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "7422-7fbf-8694-364c",
+    "name": "Triarchal Menhirs",
+    "hash": "fnv1a64:d414ff5575cd1f5d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "model_destroyed",
+        "if": {
+          "unit": {
+            "none_of": [
+              {
+                "models": {
+                  "contains": [
+                    "Szarekh"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "destroy_model": {
+            "models": {
+              "types": [
+                "Triarchal Menhir"
+              ]
+            },
+            "up_to": "all"
+          }
+        }
+      ]
+    }
+  ]
+}

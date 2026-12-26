@@ -325,6 +325,11 @@
       "kind": "long tail",
       "what": "a rule's shooting as if it were your Shooting phase in the Reinforcements step of the opponent's Movement phase, once per turn, only at the enemy unit just set up from Reserves within N\" of and visible to the rule's unit, if it is an eligible target (RuleShoot and the attacks refuse any phase but the Shooting phase)"
     },
+    "LT19": {
+      "milestone": "M193",
+      "kind": "long tail",
+      "what": "a rule's shooting after an enemy unit has shot (has_shot) by one model of the rule's unit that is within N\" of the unit the attacks targeted, measured as that unit stands once the enemy unit has shot (the targets as they stood when targeted are D-175's has_shot condition; a step condition measured from the targets now is a new form)"
+    },
     "X13": {
       "milestone": "M185",
       "kind": "data",
@@ -1979,9 +1984,11 @@
       "hash": "fnv1a64:95f52a7974887ba2",
       "keys": 1,
       "reader": "in_part",
-      "cases": [],
+      "cases": [
+        "LT19"
+      ],
       "engine": [],
-      "record": "M187"
+      "record": "M193"
     },
     {
       "n": 112,

@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Distortion Fields (Aura)",
+    "hash": "fnv1a64:5b0663833680e807"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "detachment_listed"
+        }
+      ]
+    }
+  ]
+}

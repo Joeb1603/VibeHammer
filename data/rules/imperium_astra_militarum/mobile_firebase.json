@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010792003",
+    "hash": "fnv1a64:ec8662f8965340d4"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "self",
+    "moves": [
+      "advance",
+      "fall_back"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ARMOURED SKIRMISHER"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ARMOURED SKIRMISHER"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "turn",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "advanced",
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2e4-afdd-efdd-c5c8",
+    "name": "Translocation Shroud",
+    "hash": "fnv1a64:cd77a036c20cb4f4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "advance": {
+            "instead": 6
+          }
+        },
+        {
+          "move_through": {
+            "moves": [
+              "normal",
+              "advance",
+              "fall_back"
+            ],
+            "models": {},
+            "terrain": "all"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d504-e79e-f4d9-90aa",
+    "name": "Inescapable Death",
+    "hash": "fnv1a64:7cf36799f6a7ec11"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "limit_for": "army",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "FireOverwatch"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "overwatch": {
+            "hits_on": 2
+          }
+        }
+      ]
+    }
+  ]
+}

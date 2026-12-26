@@ -5,6 +5,7 @@
 #include "core/rules/core_abilities.hpp"
 
 #include <algorithm>
+#include <set>
 #include <numeric>
 #include <stdexcept>
 #include <string>
@@ -378,16 +379,145 @@ std::optional<std::string> check_allocation_order(const Unit& target, std::span<
     return std::nullopt;
 }
 
+namespace {
+
+// D-273: what 05.03's three bullets need to know of each group, read once.
+struct OrderFacts {
+    std::vector<bool> character;
+    std::vector<bool> wounded;
+    bool wounded_non_character = false;
+    std::size_t non_characters = 0;
+    std::size_t wounded_characters = 0;
+};
+
+OrderFacts order_facts(const Unit& target, std::span<const AllocationGroup> groups) {
+    OrderFacts f;
+    for (const AllocationGroup& g : groups) {
+        const bool wounded = group_has_wounded_model(target, g);
+        f.character.push_back(g.character);
+        f.wounded.push_back(wounded);
+        if (g.character) {
+            f.wounded_characters += wounded ? 1 : 0;
+        } else {
+            ++f.non_characters;
+            f.wounded_non_character |= wounded;
+        }
+    }
+    return f;
+}
+
+// Whether group `g` can come next after `placed` groups, of which `non_characters` non-CHARACTER and
+// `wounded_characters` wounded CHARACTER groups: the bullets of 05.03 read on a prefix (check_allocation_order's).
+bool can_come_next(const OrderFacts& f, std::size_t g, std::size_t placed, std::size_t non_characters,
+                   std::size_t wounded_characters) {
+    if (placed == 0 && f.wounded_non_character && (f.character[g] || !f.wounded[g])) return false;
+    if (!f.character[g]) return true;
+    if (non_characters < f.non_characters) return false;  // no CHARACTER group before a non-CHARACTER one
+    return f.wounded[g] || wounded_characters == f.wounded_characters;
+}
+
+// Saturating arithmetic for the count.
+std::size_t times_capped(std::size_t a, std::size_t b, std::size_t cap) {
+    if (a == 0 || b == 0) return 0;
+    return a > cap / b ? cap : std::min(cap, a * b);
+}
+
+std::size_t factorial_capped(std::size_t n, std::size_t cap) {
+    std::size_t out = 1;
+    for (std::size_t i = 2; i <= n && out < cap; ++i) out = times_capped(out, i, cap);
+    return std::min(out, cap);
+}
+
+// Walks the legal orders in lexicographic order, extending `order`; `visit` returns false to stop. Returns false
+// once stopped.
+template <typename Visit>
+bool walk_orders(const OrderFacts& f, std::vector<std::size_t>& order, std::vector<bool>& used,
+                 std::size_t non_characters, std::size_t wounded_characters, std::size_t depth, Visit& visit) {
+    if (order.size() == depth) return visit(order);
+    for (std::size_t g = 0; g < used.size(); ++g) {
+        if (used[g] || !can_come_next(f, g, order.size(), non_characters, wounded_characters)) continue;
+        used[g] = true;
+        order.push_back(g);
+        const bool go_on = walk_orders(f, order, used, non_characters + (f.character[g] ? 0 : 1),
+                                       wounded_characters + (f.character[g] && f.wounded[g] ? 1 : 0), depth, visit);
+        order.pop_back();
+        used[g] = false;
+        if (!go_on) return false;
+    }
+    return true;
+}
+
+// The first legal completion of a legal prefix: the lowest legal group at each place.
+std::vector<std::size_t> first_completion(const OrderFacts& f, std::vector<std::size_t> order) {
+    std::vector<bool> used(f.character.size(), false);
+    std::size_t non_characters = 0;
+    std::size_t wounded_characters = 0;
+    for (const std::size_t g : order) {
+        used[g] = true;
+        non_characters += f.character[g] ? 0 : 1;
+        wounded_characters += f.character[g] && f.wounded[g] ? 1 : 0;
+    }
+    while (order.size() < used.size()) {
+        std::size_t g = 0;
+        while (used[g] || !can_come_next(f, g, order.size(), non_characters, wounded_characters)) ++g;
+        used[g] = true;
+        order.push_back(g);
+        non_characters += f.character[g] ? 0 : 1;
+        wounded_characters += f.character[g] && f.wounded[g] ? 1 : 0;
+    }
+    return order;
+}
+
+}  // namespace
+
+std::size_t legal_allocation_order_count(const Unit& target, std::span<const AllocationGroup> groups,
+                                         std::size_t limit) {
+    if (limit == 0) return 0;
+    const OrderFacts f = order_facts(target, groups);
+    std::size_t wounded_non_characters = 0;
+    for (std::size_t g = 0; g < groups.size(); ++g) {
+        wounded_non_characters += !f.character[g] && f.wounded[g] ? 1 : 0;
+    }
+    // The non-CHARACTER groups come first (a wounded one first of all), then the wounded CHARACTER groups, then the
+    // others: each part in any order.
+    const std::size_t non_character_orders =
+        f.wounded_non_character
+            ? times_capped(wounded_non_characters, factorial_capped(f.non_characters - 1, limit), limit)
+            : factorial_capped(f.non_characters, limit);
+    const std::size_t characters = groups.size() - f.non_characters;
+    return times_capped(times_capped(non_character_orders, factorial_capped(f.wounded_characters, limit), limit),
+                        factorial_capped(characters - f.wounded_characters, limit), limit);
+}
+
+std::vector<std::size_t> first_legal_allocation_order(const Unit& target, std::span<const AllocationGroup> groups) {
+    return first_completion(order_facts(target, groups), {});
+}
+
 std::vector<std::vector<std::size_t>> legal_allocation_orders(const Unit& target,
                                                               std::span<const AllocationGroup> groups) {
-    std::vector<std::size_t> order(groups.size());
-    std::iota(order.begin(), order.end(), std::size_t{0});
+    const OrderFacts f = order_facts(target, groups);
     std::vector<std::vector<std::size_t>> out;
-    do {
-        if (!check_allocation_order(target, groups, order)) {
-            out.push_back(order);
-        }
-    } while (std::next_permutation(order.begin(), order.end()));
+    std::vector<std::size_t> order;
+    std::vector<bool> used(groups.size(), false);
+    if (legal_allocation_order_count(target, groups, kMaxListedAllocationOrders + 1) <= kMaxListedAllocationOrders) {
+        // Every legal order, in lexicographic order (as the permutations filtered by check_allocation_order were).
+        auto all = [&out](const std::vector<std::size_t>& o) {
+            out.push_back(o);
+            return true;
+        };
+        walk_orders(f, order, used, 0, 0, groups.size(), all);
+        return out;
+    }
+    // D-273: too many to list: the first completion of every legal prefix, the shorter prefixes first.
+    std::set<std::vector<std::size_t>> listed;
+    for (std::size_t depth = 1; depth <= groups.size() && out.size() < kMaxListedAllocationOrders; ++depth) {
+        auto add = [&](const std::vector<std::size_t>& prefix) {
+            std::vector<std::size_t> full = first_completion(f, prefix);
+            if (listed.insert(full).second) out.push_back(std::move(full));
+            return out.size() < kMaxListedAllocationOrders;
+        };
+        walk_orders(f, order, used, 0, 0, depth, add);
+    }
     return out;
 }
 

@@ -1,0 +1,47 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1ff-6384-ef1a-8297",
+    "name": "Malevolent Arcing",
+    "hash": "fnv1a64:a6b55643522d7107"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "targets": true,
+              "weapons": [
+                "Twin tesla destructor"
+              ],
+              "within_in": 3
+            },
+            "count": "all"
+          }
+        },
+        {
+          "roll": {
+            "on": 5,
+            "units": "selected",
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

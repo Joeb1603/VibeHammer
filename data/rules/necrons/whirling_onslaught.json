@@ -1,0 +1,54 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "66e-26f2-7c38-e4d8",
+    "name": "Whirling Onslaught",
+    "hash": "fnv1a64:4c2c6be9787d33d0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "none_of": [
+          {
+            "this_turn": [
+              "charged"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "charged"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

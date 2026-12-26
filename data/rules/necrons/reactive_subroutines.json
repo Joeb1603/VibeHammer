@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008547005",
+    "hash": "fnv1a64:9e27ae42893e4fc9"
+  },
+  "cp": 1,
+  "when": {
+    "on": "ends_move",
+    "phase": "movement",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    },
+    "moves": [
+      "normal",
+      "advance",
+      "fall_back"
+    ]
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CANOPTEK"
+      ]
+    },
+    "near_trigger_unit": 8
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": 6
+          }
+        }
+      ]
+    }
+  ]
+}

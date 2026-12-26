@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "9878-8c91-dee3-c0a1",
+    "hash": "fnv1a64:d27cbff93498755c"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ],
+        "not_keywords": [
+          "TITANIC"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Stealth"
+          }
+        }
+      ]
+    }
+  ]
+}

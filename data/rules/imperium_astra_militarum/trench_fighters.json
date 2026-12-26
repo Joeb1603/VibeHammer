@@ -1,0 +1,68 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009858002",
+    "hash": "fnv1a64:c73c2c3166f49e8d"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "INFANTRY"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "models": {
+        "keywords": [
+          "REGIMENT"
+        ]
+      },
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4,
+            "modifiers": [
+              {
+                "add": 2,
+                "if": {
+                  "keywords": [
+                    "REGIMENT"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "for": "phase",
+      "models": {
+        "not_keywords": [
+          "REGIMENT"
+        ]
+      },
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 4
+          }
+        }
+      ]
+    }
+  ]
+}

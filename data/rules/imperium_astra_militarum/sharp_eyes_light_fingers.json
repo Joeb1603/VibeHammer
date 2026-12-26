@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "b1a5-e69f-d3f2-3714",
+    "hash": "fnv1a64:48992ab65d8169ea"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot"
+      },
+      "who": "selected",
+      "for": "until_has_shot",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": "all"
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 6
+          }
+        }
+      ]
+    }
+  ]
+}

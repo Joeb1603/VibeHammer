@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "467f-efca-7dce-54bc",
+    "hash": "fnv1a64:d0244062e395112f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed",
+        "if": {
+          "on_battlefield": true
+        }
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "any_keywords": [
+                "REGIMENT",
+                "SQUADRON"
+              ]
+            },
+            "up_to": 2,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}
