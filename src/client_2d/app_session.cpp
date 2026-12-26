@@ -98,7 +98,7 @@ void App::start_session(GameSession session) {
     reasons_.clear();
     drag_.reset();
     reset_deployment_editor();  // M76: the placement and "Auto-place the rest" belong to the old game
-    quiet_windows_.reset();     // D-282: the old game's windows
+    quiet_windows_.clear();     // D-282: the old game's windows
     open_sheets_.clear();  // D-034
     notice_open_ = false;  // M145 (D-147): opened again by a new game only
     fit_pending_ = true;

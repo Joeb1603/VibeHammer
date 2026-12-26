@@ -65,7 +65,7 @@ TEST(D282_QuietWindows, TheSameOfferIsDeclinedForTheRestOfThePhase) {
     EXPECT_TRUE(std::holds_alternative<action::DeclineStratagems>(*decline));
 
     AutoSettings settings;
-    settings.quiet = quiet;
+    settings.quiet = {QuietWindows{}, *quiet};  // another moment's first: a second "Not again" keeps the first
     EXPECT_TRUE(next_auto_action(s.state(), legal, settings).has_value());
     settings.bot_controlled[1] = true;  // a bot answers its own windows
     EXPECT_FALSE(next_auto_action(s.state(), legal, settings).has_value());
