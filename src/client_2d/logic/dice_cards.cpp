@@ -240,9 +240,9 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
         if (const core::Model* model = core::find_model(state, sel.attacker)) {
             const core::WeaponAbilities in_play = core::weapon_abilities(state, *attacker, *model, *p);
             for (const core::SourcedAbility& g : in_play.granted()) {
-                const bool own = std::any_of(p->abilities.begin(), p->abilities.end(), [&g](const core::WeaponAbility& a) {
-                    return a.index() == g.ability.index();
-                });
+                // The same ability with another X ([ANTI-VEHICLE 4+] beside [ANTI-INFANTRY 4+]) is a grant to show.
+                const bool own = std::any_of(p->abilities.begin(), p->abilities.end(),
+                                             [&g](const core::WeaponAbility& a) { return a == g.ability; });
                 if (own) continue;
                 const std::string source = modifier_source_name(state, g.source);
                 m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(g.ability) +
@@ -298,8 +298,12 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
             }
             const int need = std::clamp(skill - applied, 2, 6);
             const int base = p->skill.value_or(skill);
-            WorkingTable t{melee ? "WS" : "BS", plus(base), base == need ? "none" : signed_text(base - need),
-                           plus(need)};
+            // The modifier: the characteristic's change and the roll's, as applied (before the 2+/6+ bounds, as the
+            // wound table shows its own); the result: what a die needs, Indirect shooting's floor included (10.07).
+            const int modifier = (base - skill) + applied;
+            const int shown = ap.unmodified_hit_fails_to > 1 ? std::max(need, ap.unmodified_hit_fails_to + 1) : need;
+            WorkingTable t{melee ? "WS" : "BS", plus(base), modifier == 0 ? "none" : signed_text(modifier),
+                           plus(std::min(shown, 6))};
             m.table = t;
             if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
                 // 10.07: Indirect shooting fails an unmodified roll up to N whatever the BS and its modifiers.

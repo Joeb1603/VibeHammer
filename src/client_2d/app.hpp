@@ -623,8 +623,9 @@ private:
     void draw_ruler(Vector2 at, const std::optional<Ruler>& r);
 
     // D-159 (playtest item 5): who is attacking whom: a line from each attacking model to the target unit, coloured by
-    // weapon (the batch resolved now bright, the rest faint), and a banner over the board naming the attacker, its
-    // targets and the weapon now; kept up while the attack's dice cards still show (the bot's too).
+    // weapon (the batch resolved now bright, the rest faint), and, with several weapons, a colour key over the board
+    // (Look A, D-190: no banner; the dice card names the attacker, the target and the weapon); kept up while the
+    // attack's dice cards still show (the bot's too).
     void draw_attack_lines();
     void draw_fire_preview(const core::GameState& gs);  // D-190: the hovered weapon choice's shots
 

@@ -200,8 +200,17 @@ void draw_keyword_tokens(const std::string& keywords, const CardPlacement& place
         h.in_this_game = true;
         i = close + 1;
         // Look A (D-190): a granted ability's source after it ("[LETHAL HITS] (Onslaught)") stays on its token.
+        // Its parentheses balanced: a core source's name has its rule number in its own ("Plunging Fire (22.05)").
         if (keywords.compare(i, 2, " (") == 0) {
-            const std::size_t end = keywords.find(')', i);
+            std::size_t end = std::string::npos;
+            int depth = 0;
+            for (std::size_t k = i + 1; k < keywords.size(); ++k) {
+                if (keywords[k] == '(') ++depth;
+                if (keywords[k] == ')' && --depth == 0) {
+                    end = k;
+                    break;
+                }
+            }
             if (end != std::string::npos) {
                 h.title += keywords.substr(i, end - i + 1);
                 i = end + 1;
@@ -470,10 +479,11 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     // their colour, then, on an attack's card, "Attacker -> Target" large in their sides' colours, as the mockups'.
     {
         namespace theme = app::theme;
-        std::string head = card.title;
+        // In capitals once plain_text has named its units and dropped its codes (it reads them in their own case).
+        std::string head = plain_text(card.title);
         for (char& ch : head) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
         theme::FontScope label_font(theme::fonts().heading, 0.9f);
-        ImGui::TextColored(theme::kTextDim, "%s", plain_text(head).c_str());
+        ImGui::TextColored(theme::kTextDim, "%s", head.c_str());
         ImGui::SameLine();
         // D-158: a secondary card drawn is a draw, not a roll.
         ImGui::TextColored(side_colour, "%s",
@@ -489,7 +499,8 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
             const std::size_t colon = title.find(':');
             return colon == std::string::npos ? title : title.substr(0, colon);
         };
-        // The save and damage rolls are the target's player's: the attacker is the other side.
+        // The save (and Feel No Pain) rolls are the target's player's: the attacker is the other side. The hit, wound
+        // and damage rolls are the attacker's.
         const bool target_rolls = card.roll && (*card.roll == core::RollKind::Save || *card.roll == core::RollKind::FeelNoPain);
         const core::Side attacker_side = target_rolls ? (card.roller == core::Side::A ? core::Side::B : core::Side::A)
                                                       : card.roller;
