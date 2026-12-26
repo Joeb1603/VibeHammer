@@ -3,10 +3,16 @@
 
 #include "app.hpp"
 
+#include <array>
+#include <cstdio>
+
 namespace wh40k::client::app {
 
 bool App::menu_entry(const MenuEntry& e, bool* hovered) {
-    const std::string forecast = e.forecast ? (e.best ? "Best here. " : "") + forecast_text(*e.forecast) : std::string();
+    // Look A part 10 (D-190): the "AGAINST" block below the entries has the forecast's four numbers, so an entry says it
+    // in short.
+    const std::string forecast =
+        e.forecast ? (e.best ? "Best here \u00b7 " : "Expected: ") + forecast_short(*e.forecast) : std::string();
     if (e.detail.empty() && e.effects.empty() && forecast.empty()) {
         const bool clicked = ImGui::Selectable(e.label.c_str());
         if (hovered != nullptr) *hovered = ImGui::IsItemHovered();
@@ -47,6 +53,92 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     return clicked;
 }
 
+// Look A part 10 (D-190, the mockups' "AGAINST TYRANNOFEX"): the target's T, Sv and W, the forecast of the focused
+// weapon choice as four tiles (hits, wounds, unsaved, damage), a bar of the wounds it is expected to take, and the VP
+// destroying it now would add (core's destroy_value), as the mockups draw them. The mockups' "kill chance" is not
+// shown: the forecast is an expectation, not a probability; the models it expects to destroy stand in its place.
+void App::draw_target_block(std::optional<std::size_t> focus) {
+    if (!focus || *focus >= menu_.size() || !menu_[*focus].forecast) return;
+    const MenuEntry& e = menu_[*focus];
+    const AttackForecast& f = *e.forecast;
+    std::optional<core::UnitId> attacker;
+    if (const auto* shoot = std::get_if<core::action::Shoot>(&e.action)) attacker = shoot->unit;
+    if (const auto* fight = std::get_if<core::action::Fight>(&e.action)) attacker = fight->unit;
+    const std::optional<TargetPanelView> t = target_panel_view(state(), f.target, attacker);
+    if (!t) return;
+    ImGui::Spacing();
+    theme::section(("AGAINST " + theme::upper(t->name)).c_str());
+    {
+        std::string stats = "T" + std::to_string(t->toughness) + "  SV" +
+                            (t->save > 0 ? std::to_string(t->save) + "+" : std::string("-"));
+        if (t->invulnerable) stats += "  INV" + std::to_string(*t->invulnerable) + "+";
+        stats += "  W" + std::to_string(t->wounds);
+        const theme::FontScope mono(theme::fonts().mono, 0.85f);
+        ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(stats.c_str()).x);
+        ImGui::TextColored(theme::kTextDim, "%s", stats.c_str());
+    }
+    // Four tiles in a row, the damage in rust.
+    const float avail = ImGui::GetContentRegionAvail().x;
+    const float tile_w = avail / 4.0f;
+    const float tile_h = ImGui::GetFrameHeight() * 2.6f;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 origin = ImGui::GetCursorScreenPos();
+    const std::array<std::pair<double, const char*>, 4> tiles{{{f.hits, "hits"}, {f.wounds, "wounds"},
+                                                               {f.unsaved, "unsaved"}, {f.damage, "damage"}}};
+    for (std::size_t i = 0; i < tiles.size(); ++i) {
+        const ImVec2 a(origin.x + tile_w * static_cast<float>(i), origin.y);
+        const ImVec2 b(a.x + tile_w, a.y + tile_h);
+        dl->AddRectFilled(a, b, ImGui::ColorConvertFloat4ToU32(theme::kRaised));
+        dl->AddRect(a, b, ImGui::ColorConvertFloat4ToU32(theme::kLine));
+        char number[16];
+        std::snprintf(number, sizeof(number), "%.1f", tiles[i].first);
+        {
+            const theme::FontScope mono(theme::fonts().mono, 1.35f);
+            const ImVec2 size = ImGui::CalcTextSize(number);
+            dl->AddText(ImVec2(a.x + (tile_w - size.x) / 2.0f, a.y + tile_h * 0.14f),
+                        ImGui::ColorConvertFloat4ToU32(i == 3 ? theme::kSideB : theme::kText), number);
+        }
+        const ImVec2 size = ImGui::CalcTextSize(tiles[i].second);
+        dl->AddText(ImVec2(a.x + (tile_w - size.x) / 2.0f, b.y - size.y - tile_h * 0.12f),
+                    ImGui::ColorConvertFloat4ToU32(theme::kTextDim), tiles[i].second);
+    }
+    ImGui::Dummy(ImVec2(avail, tile_h));
+    // The bar: the wounds it is expected to take of those it has left.
+    {
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const float bar_h = 4.0f * ui_scale();
+        const float share = t->wounds_left > 0 ? static_cast<float>(std::min(1.0, f.damage / t->wounds_left)) : 0.0f;
+        dl->AddRectFilled(a, ImVec2(a.x + avail, a.y + bar_h), ImGui::ColorConvertFloat4ToU32(theme::kLine));
+        dl->AddRectFilled(a, ImVec2(a.x + avail * share, a.y + bar_h), ImGui::ColorConvertFloat4ToU32(theme::kSideB));
+        ImGui::Dummy(ImVec2(avail, bar_h));
+        char left[64];
+        std::snprintf(left, sizeof(left), "~%.1f of %d wounds", f.damage, t->wounds_left);
+        char right[64];
+        std::snprintf(right, sizeof(right), "%.1f of %d model%s", f.models_destroyed, t->models, t->models == 1 ? "" : "s");
+        ImGui::TextColored(theme::kTextDim, "%s", left);
+        ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(right).x);
+        ImGui::TextColored(theme::kTextDim, "%s", right);
+    }
+    if (t->vp_if_destroyed > 0) {
+        // The mockups' bone-edged box: "+4 VP  if it dies this turn".
+        ImGui::Spacing();
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const float h = ImGui::GetFrameHeight() * 1.5f;
+        dl->AddRectFilled(a, ImVec2(a.x + avail, a.y + h), ImGui::ColorConvertFloat4ToU32(theme::kRaised));
+        dl->AddRectFilled(a, ImVec2(a.x + 3.0f * ui_scale(), a.y + h), ImGui::ColorConvertFloat4ToU32(theme::kBone));
+        const std::string vp = "+" + std::to_string(t->vp_if_destroyed) + " VP";
+        const float pad = 10.0f * ui_scale();
+        const ImVec2 size = ImGui::CalcTextSize(vp.c_str());
+        const float y = a.y + (h - size.y) / 2.0f;
+        dl->AddRect(ImVec2(a.x + pad, y - 3.0f), ImVec2(a.x + pad + size.x + 10.0f, y + size.y + 3.0f),
+                    ImGui::ColorConvertFloat4ToU32(theme::kBone));
+        dl->AddText(ImVec2(a.x + pad + 5.0f, y), ImGui::ColorConvertFloat4ToU32(theme::kBone), vp.c_str());
+        dl->AddText(ImVec2(a.x + pad + size.x + 22.0f, y), ImGui::ColorConvertFloat4ToU32(theme::kText),
+                    "if it dies this turn");
+        ImGui::Dummy(ImVec2(avail, h));
+    }
+}
+
 void App::draw_unit_menu() {
     // Look A part 9 (D-190): nothing floats over the board: the menu is drawn in the action panel (draw_panel_menu), and
     // a click on the board or Esc closes it as a click off the popup did.
@@ -67,14 +159,27 @@ void App::draw_panel_menu() {
     if (menu_.empty()) return;
     theme::section("CHOOSE");
     std::optional<MenuEntry> picked;
+    // Look A part 10 (D-190): the "AGAINST" block reads the entry under the mouse, else the best one, else the first
+    // with a forecast.
+    std::optional<std::size_t> focus;
     for (std::size_t i = 0; i < menu_.size(); ++i) {
         ImGui::PushID(static_cast<int>(i));
         if (menu_[i].custom || menu_[i].cancel) ImGui::Separator();
         bool hovered = false;
         if (menu_entry(menu_[i], &hovered)) picked = menu_[i];
-        if (hovered) menu_hovered_ = i;
+        if (hovered) {
+            menu_hovered_ = i;
+            if (menu_[i].forecast) focus = i;
+        }
         ImGui::PopID();
     }
+    for (std::size_t i = 0; i < menu_.size() && !focus; ++i) {
+        if (menu_[i].forecast && menu_[i].best) focus = i;
+    }
+    for (std::size_t i = 0; i < menu_.size() && !focus; ++i) {
+        if (menu_[i].forecast) focus = i;
+    }
+    draw_target_block(focus);
     ImGui::Spacing();
     ImGui::Separator();
     if (picked) {
