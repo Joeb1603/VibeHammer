@@ -101,13 +101,15 @@ struct BlockTiming {
     bool this_turn = false;
     std::size_t moment = kRoundMoments.size();
 };
-// `achieving`: a Tactical secondary card whose Achieve decision is waiting (Secondaries::due): the moment it was offered
-// at has been scored, but its VP come only when its player achieves it, so it stays open, this turn.
-BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock& b, core::Side side, bool achieving) {
+// `achieving`: the moment of a Tactical secondary card's waiting Achieve decision (Secondaries::due): the moment it was
+// offered at has been scored, but its VP come only when its player achieves it, so a block due at that moment stays
+// open, this turn (achieving scores only the blocks due at it: score_card_due_blocks).
+BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock& b, core::Side side,
+                         std::optional<core::ScoringMoment> achieving) {
     BlockTiming t;
     if (b.trigger == core::ScoringTrigger::EndOfBattle) return t;  // after the last battle round: never this turn
     const std::size_t scored = moments_scored(state);
-    if (achieving) {
+    if (achieving && core::block_due(state, b, side, *achieving, core::turn_side(state))) {
         t.this_turn = true;
         t.moment = scored > 0 ? scored - 1 : 0;
         return t;
@@ -129,13 +131,16 @@ BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock&
     return t;
 }
 
-// Whether `side`'s card `name` waits for its player's Achieve decision.
-bool achieve_waiting(const core::GameState& state, core::Side side, const std::string& name) {
-    if (!state.mission || !state.mission->secondaries) return false;
+// The moment `side`'s card `name` waits at for its player's Achieve decision, if it does.
+std::optional<core::ScoringMoment> achieve_waiting(const core::GameState& state, core::Side side,
+                                                   const std::string& name) {
+    if (!state.mission || !state.mission->secondaries) return std::nullopt;
     for (const core::SecondaryDue& d : state.mission->secondaries->due) {
-        if (d.side == side && d.step == core::SecondaryStep::Achieve && d.card == name) return true;
+        if (d.side == side && d.step == core::SecondaryStep::Achieve && d.card == name) {
+            return static_cast<core::ScoringMoment>(d.moment);
+        }
     }
-    return false;
+    return std::nullopt;
 }
 
 std::string counted_names(const core::GameState& state, const core::ScoringCount& count,
@@ -236,6 +241,9 @@ struct PendingRow {
     std::size_t moment = 0; // BlockTiming::moment
     int raw = 0;            // evaluate_block's VP, before any cap
     bool this_turn = false;
+    // Another row of its `or` chain gives VP now (evaluate_block gives a chain only its highest achieved row): this row
+    // gives nothing, but the chain is not at risk.
+    bool superseded = false;
 };
 
 std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::size_t ci, const RowScores& scores,
@@ -249,7 +257,8 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
     // The card's VP this battle round, shown once (on the first row of its first block whose moments have passed): the
     // card's VP are kept per battle round, not per block or row.
     bool scored_shown = false;
-    const bool achieving = c.kind == core::CardKind::Secondary && achieve_waiting(state, c.side, c.name);
+    const std::optional<core::ScoringMoment> achieving =
+        c.kind == core::CardKind::Secondary ? achieve_waiting(state, c.side, c.name) : std::nullopt;
     for (std::size_t bi = 0; bi < c.blocks.size(); ++bi) {
         const core::ScoringBlock& b = c.blocks[bi];
         const int last = b.last_round == 0 ? state.battle_rounds : b.last_round;
@@ -258,6 +267,16 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
         const std::vector<core::RowOutcome> outcomes = core::evaluate_block(state, c.side, b);
         const BlockTiming timing = block_timing(state, b, c.side, achieving);
         const bool passed = timing.passed;
+        // Whether each row's `or` chain (a row and the `or` rows after it) gives VP now.
+        std::vector<bool> chain_gives(b.rows.size(), false);
+        for (std::size_t g = 0; g < b.rows.size();) {
+            std::size_t end = g + 1;
+            while (end < b.rows.size() && b.rows[end].link == core::RowLink::Or) ++end;
+            bool gives = false;
+            for (std::size_t k = g; k < end && k < outcomes.size(); ++k) gives = gives || outcomes[k].vp > 0;
+            for (std::size_t k = g; k < end; ++k) chain_gives[k] = gives;
+            g = end;
+        }
         for (std::size_t i = 0; i < b.rows.size(); ++i) {
             MissionRowView v;
             v.text = row_text(b.rows[i]);
@@ -275,9 +294,10 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
                 if (v.vp > 0) scored_shown = true;
             } else {
                 // Its VP and status come from allocate_pending, once every card of the side is read.
-                pending.push_back(PendingRow{ci, bi, out.size(), timing.moment,
-                                             i < outcomes.size() ? outcomes[i].vp : 0,
-                                             timing.this_turn && core::turn_side(state) == c.side});
+                const int raw = i < outcomes.size() ? outcomes[i].vp : 0;
+                pending.push_back(PendingRow{ci, bi, out.size(), timing.moment, raw,
+                                             timing.this_turn && core::turn_side(state) == c.side,
+                                             raw <= 0 && chain_gives[i]});
                 if (i < outcomes.size()) v.counting = counted_names(state, b.rows[i].test.count, outcomes[i].items);
             }
             out.push_back(std::move(v));
@@ -327,7 +347,9 @@ void allocate_pending(const core::GameState& state, core::Side side, std::vector
             if (cv.card != p.card || p.row >= cv.rows.size()) continue;
             MissionRowView& v = cv.rows[p.row];
             v.vp = vp;
-            v.status = vp > 0 ? RowStatus::OnTrack : (avail > 0 && p.this_turn) ? RowStatus::AtRisk : RowStatus::Later;
+            v.status = vp > 0                                           ? RowStatus::OnTrack
+                       : (avail > 0 && p.this_turn && !p.superseded) ? RowStatus::AtRisk
+                                                                       : RowStatus::Later;
             if (vp == 0 && avail <= 0) v.counting.clear();
         }
     }
