@@ -137,6 +137,11 @@ const FactionIndexEntry* find_index_entry_by_bsdata_id(const std::vector<Faction
 }
 
 Faction catalogue_faction(const std::filesystem::path& repo_root, const FactionIndexEntry& entry) {
+    return catalogue_faction(repo_root, entry, shared_rule_records(repo_root));  // M146 (D-148)
+}
+
+Faction catalogue_faction(const std::filesystem::path& repo_root, const FactionIndexEntry& entry,
+                          std::shared_ptr<const RuleRecords> records) {
     Faction f;
     f.id = entry.id;
     f.name = entry.name;
@@ -151,8 +156,18 @@ Faction catalogue_faction(const std::filesystem::path& repo_root, const FactionI
     const std::vector<std::string>& keywords = army_faction_keywords(*c);
     f.faction_keyword = keywords.empty() ? entry.name : keywords.front();
     f.loaded.data = std::move(c);
-    f.loaded.records = shared_rule_records(repo_root);  // M146 (D-148)
+    f.loaded.records = std::move(records);
     return f;
+}
+
+std::vector<Faction> catalogue_factions(const std::filesystem::path& repo_root,
+                                        const std::vector<FactionIndexEntry>& entries) {
+    std::vector<Faction> out;
+    if (entries.empty()) return out;
+    const std::shared_ptr<const RuleRecords> records = shared_rule_records(repo_root);
+    out.reserve(entries.size());
+    for (const FactionIndexEntry& e : entries) out.push_back(catalogue_faction(repo_root, e, records));
+    return out;
 }
 
 }  // namespace wh40k::core
