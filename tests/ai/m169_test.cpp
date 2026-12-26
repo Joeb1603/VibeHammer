@@ -298,7 +298,7 @@ Replay play_m169_replay(const wh40k::ai::BotConfig& config = {}) {
 
 TEST(M169_Replay, TheBotGameReplaysWithCoreOnly) {
     const Replay saved = load_replay(m169_replay_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatMissionSequence);  // written before format 9 (D-199)
     ASSERT_TRUE(saved.initial.state.has_value());
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << "step " << *r.failed_step << ": " << r.reasons.front();
@@ -326,7 +326,12 @@ TEST(M169_Replay, TheSavedFileMatchesTheGame) {
     for (std::size_t i = 0; i < saved.steps.size(); ++i) {
         ASSERT_EQ(nlohmann::json(saved.steps[i]).dump(), nlohmann::json(played.steps[i]).dump()) << "step " << i;
     }
-    EXPECT_EQ(nlohmann::json(saved).dump(2), nlohmann::json(played).dump(2));
+    // M181b (D-199): the file is format 8 and a game is recorded as format 9 since; the same steps (no window opened
+    // again in it), so the file converts to exactly the game.
+    EXPECT_EQ(with_roll_steps(saved, repo_root()), played);
+    Replay as_written = played;
+    as_written.format = saved.format;
+    EXPECT_EQ(nlohmann::json(saved).dump(2), nlohmann::json(as_written).dump(2));
 }
 
 // Writes tests/replays/m169_rule_surge_bot.json. Run on purpose only:

@@ -685,8 +685,9 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
     // Unholy Bloodshed, each a UseRule); M165 (D-171): m165_swarming_masses.json (Swarming Masses); M168 (D-174):
     // m168_malign_sacrifice.json (Malign Sacrifice, a UseRule); M168b (D-175): m168b_seed_spore_mines.json (Seed Spore
     // Mines, a UseRule); M169 (D-176): m169_rule_surge_bot.json (the bot's own stratagems and rules in its round);
-    // M181 (D-198): m181_devout_push.json (DEVOUT PUSH, then a rolled pile-in move).
-    EXPECT_EQ(with_stratagems, 15);
+    // M181 (D-198): m181_devout_push.json (DEVOUT PUSH, then a rolled pile-in move); M181b (D-199):
+    // m181b_primarch.json (Primarch of the First Legion's choice and Mist-wreathed Shadow Realms, each a UseRule).
+    EXPECT_EQ(with_stratagems, 16);
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 
@@ -991,8 +992,8 @@ TEST(D095_Replays, AFormatOneReplayStillRunsAndConvertsToItsFormatTwoFile) {
 TEST(D095_Replays, AnUnknownFormatIsRefusedAndARollStepCantStandInAFormatOneReplay) {
     Json j = Json(load_replay(kReplayDir / "m8_shooting.json"));
     // D-096 (M95): 3 was the current format; D-097 (M96): 4; D-099 (M97): 5; D-108 (M106): 6; D-114 (M112): 7;
-    // D-128 (M126): 8 is.
-    j["format"] = 9;
+    // D-128 (M126): 8; D-199 (M181b): 9 is.
+    j["format"] = 10;
     EXPECT_THROW((void)j.get<Replay>(), DataError);
     // Format 1 makes every roll inside its step: a RollDice step there answers nothing (05.01: no roll is waiting).
     // D-096: it declines every window there too, so a DeclineStratagems step answers nothing either (M96: the end of

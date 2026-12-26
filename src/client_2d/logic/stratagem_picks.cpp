@@ -507,6 +507,8 @@ std::string target_words(const Json& t) {
     const bool several = t.contains("count");
     const std::string is = several ? "are " : "is ";
     std::vector<std::string> parts;  // each after "that", joined by "and"
+    // M181b (D-199, F6): "TARGET: That enemy unit" (the one that destroyed the WHEN's unit).
+    if (t.value("destroyer", false)) return "that " + unit_words(f) + " (the one that destroyed it)";
     if (t.value("targeted", false)) parts.push_back(is + "a target of one or more of those attacks");
     if (t.value("not_selected_to_shoot", false)) {
         parts.push_back(several ? "have not been selected to shoot this phase" : "has not been selected to shoot this phase");
@@ -671,7 +673,14 @@ std::optional<std::string> move_block_words(const Json& b) {
         const bool ds = x.value("deep_strike", false);
         std::string s = ds ? "it can be set up using the Deep Strike ability" : "it can be set up from Reserves";
         if (x.value("your_movement_phase", false)) s = "in your Movement phase, " + s;  // M166 (D-172)
-        if (x.contains("from_round")) s += " in the Reinforcements step of your first, second or third Movement phase";
+        if (x.value("repositioned", false)) {
+            // M181b (D-199, F2): a repositioned unit's arrival (20.02, 20.04), forced or not.
+            s = std::string(x.value("must", false) ? "it must be set up from Strategic Reserves"
+                                                   : "it can be set up from Strategic Reserves") +
+                " in the Reinforcements step of your next Movement phase, even in the first battle round";
+        } else if (x.contains("from_round")) {
+            s += " in the Reinforcements step of your first, second or third Movement phase";
+        }
         if (x.contains("more_than_in")) {
             s += ", anywhere on the battlefield more than " + text_of(x.at("more_than_in")) +
                  "\" horizontally away from all enemy units";
@@ -1111,6 +1120,9 @@ std::optional<std::string> m168b_block_words(const Json& b) {
         if (x.value("engage", std::string()) == "trigger") {
             where += " (it can be set up within Engagement Range of the destroyed model's unit, but of no other enemy unit)";
         }
+        if (x.value("engage", std::string()) == "selected") {  // M181b (D-199, F4)
+            where += " within Engagement Range of the selected unit (and of no other enemy unit)";
+        }
         s += where;
         if (x.value("attach", false)) s += "; it attaches to that unit as its Leader (19.01)";
         return s;
@@ -1320,6 +1332,12 @@ std::optional<std::string> m174b_block_words(const Json& b) {
         return n + " to hazard rolls made for " + whose;
     }
     // Steps: a rule's embark and disembark (TP1), its shooting as snap or normal shooting (ST2).
+    if (b.contains("embark") && b.at("embark").value("selected", false)) {  // M181b (D-199, F1)
+        return std::string("the selected unit embarks within this TRANSPORT") +
+               (b.at("embark").value("new_charge_targets", false)
+                    ? "; that enemy unit then selects new targets for its charge (11.04)"
+                    : "");
+    }
     if (b.contains("embark")) {
         return "it embarks within a friendly TRANSPORT it is wholly within " +
                text_of(b.at("embark").at("wholly_within_in")) + "\" of and eligible to embark within";
@@ -1633,8 +1651,17 @@ std::string block_words(const Json& b) {
             Json units = x.at("units");
             const bool reserves = units.is_object() && units.value("in_reserves", false);  // M179 (D-196, F5)
             if (reserves) units.erase("in_reserves");
+            // M181b (D-199, F1): one of that enemy unit's charge targets, eligible to embark within this TRANSPORT.
+            const bool charge_targets = units.is_object() && units.value("charge_targets", false);
+            const bool embark = units.is_object() && units.value("embark", false);
+            if (units.is_object()) {
+                units.erase("charge_targets");
+                units.erase("embark");
+            }
             s = "select " + std::string(x.value("up_to", false) ? "up to " : "") + text_of(x.value("count", Json(1))) + " " +
                 unit_words(units) + (reserves ? " in Strategic Reserves" : "");
+            if (charge_targets) s += " that was selected as a target of that charge";
+            if (embark) s += std::string(charge_targets ? " and" : " that") + " can embark within this TRANSPORT (18.01)";
         }
         if (x.contains("as")) s += " as your new " + name_words(x.at("as").get<std::string>());
         if (x.value("from", std::string()) == "transport") s += ", measured from the TRANSPORT it is embarked within";  // D-189
@@ -1679,6 +1706,9 @@ std::string block_words(const Json& b) {
     if (b.contains("move")) {  // M150 (D-152): app 03.01.04
         const Json& mv = b.at("move");
         // M175 (D-191, F1): "up_to": "M" is a Normal move (09.05).
+        if (mv.value("type", std::string()) == "fall_back") {  // M181b (D-199, F3)
+            return "it can make a Fall Back move of up to " + text_of(mv.at("up_to")) + "\"";
+        }
         std::string s = mv.at("up_to") == "M" ? std::string("it can make a Normal move")
                                               : "it can make a Normal move of up to " + text_of(mv.at("up_to")) + "\"";
         // M160 (D-166, M4): another distance for some units, a Fall Back move when engaged, an end towards a unit.
@@ -1784,6 +1814,10 @@ std::string block_words(const Json& b) {
         if (name == "limit_listed") {  // M180 (D-197): an allowance the muster checks' category limits already count
             return "units it lets the army include beyond a category's limit (checked when the army is mustered)";
         }
+        if (name == "muster_listed") {  // M181b (D-199): a Muster Armies rule the muster checks already carry
+            return "its limits on the army's units, and its DEDICATED TRANSPORTs starting with a unit embarked (checked "
+                   "when the army is mustered, 18.01)";
+        }
         if (name == "army_rule_copy") {  // M166 (D-172): a wargear ability that is the army rule of its name
             return "its unit has the army rule of the same name (applied with that rule)";
         }
@@ -1803,7 +1837,9 @@ std::string block_words(const Json& b) {
             !c.value("objectives", false)) {
             return "your " + name_words(c.at("as").get<std::string>()) + " holds";
         }
-        std::string s = "select one: ";
+        // M181b (D-199, F5): one to N of its named options.
+        std::string s = c.is_object() && c.contains("up_to") ? "select up to " + text_of(c.at("up_to")) + ": "
+                                                             : std::string("select one: ");
         for (std::size_t i = 0; i < opts.size(); ++i) {
             std::string option;
             for (const Json& d : opts.at(i)) option += (option.empty() ? "" : ", ") + block_words(d);

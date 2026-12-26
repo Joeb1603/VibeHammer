@@ -329,7 +329,7 @@ TEST(M134_Replay, TheBotGameReplaysToItsResultWithCoreOnly) {
     ASSERT_TRUE(saved.initial.scenario.has_value());
     EXPECT_EQ(*saved.initial.scenario, kM134Fixture);
     EXPECT_EQ(saved.initial.seed, kM134Seed);
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatMissionSequence);  // written before format 9 (D-199)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << "step " << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);
@@ -352,7 +352,12 @@ TEST(M134_Replay, TheSavedFileMatchesTheGame) {
     for (std::size_t i = 0; i < saved.steps.size(); ++i) {
         ASSERT_EQ(Json(saved.steps[i]).dump(), Json(g.replay.steps[i]).dump()) << "step " << i;
     }
-    EXPECT_EQ(Json(saved).dump(2), Json(g.replay).dump(2));
+    // M181b (D-199): the file is format 8 and a game is recorded as format 9 since; the same steps (no window opened
+    // again in it), so the file converts to exactly the game.
+    EXPECT_EQ(with_roll_steps(saved, repo_root()), g.replay);
+    Replay as_written = g.replay;
+    as_written.format = saved.format;
+    EXPECT_EQ(Json(saved).dump(2), Json(as_written).dump(2));
 }
 
 // Writes tests/data/scenarios/m134_mission_pack.json and tests/replays/m134_mission_pack_bot_game.json. Run on purpose

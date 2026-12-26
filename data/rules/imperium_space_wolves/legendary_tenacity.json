@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c35a-6d78-2169-3d23",
+    "name": "Legendary Tenacity",
+    "hash": "fnv1a64:5e18313b7ab65a35"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b014-911d-271a-5b8e",
+    "name": "Captain of the Honour Guard",
+    "hash": "fnv1a64:3f6bf1cbc48cf7c9"
+  },
+  "muster": {
+    "name": "Captain of the Honour Guard",
+    "support_with": {
+      "keywords": [
+        "Marneus Calgar"
+      ]
+    }
+  }
+}

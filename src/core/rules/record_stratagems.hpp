@@ -49,6 +49,10 @@ struct StratagemMoment {
     std::vector<UnitId> left{};         // M176 (D-192, F6): a fall back's units it was engaged with as it began
 };
 
+// M181b (D-199, W3): the open window's moment (its destroyer, last model, targets, ...), as the engine reads a WHEN there;
+// nullopt without an open window. For display (the client's Stratagems panel).
+[[nodiscard]] std::optional<StratagemMoment> window_moment(const GameState& state);
+
 // The window timing a stratagem's (or a triggered rule's) trigger opens at.
 [[nodiscard]] std::optional<WindowTiming> trigger_timing(RecordTrigger t);
 

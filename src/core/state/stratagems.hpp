@@ -141,6 +141,9 @@ struct StratagemWindow {
     // began (in unit order), kept only for a faction stratagem in play whose TARGET reads it ("fell_back_from"); JSON
     // "left", omitted when empty.
     std::vector<UnitId> left{};
+    // M181b (D-199, W1): the window a core stratagem's effect closed, opened again once the effect is resolved (a save
+    // or replay of format 8 or older never met it: declined there). JSON "reopened", omitted when false.
+    bool reopened = false;
     friend bool operator==(const StratagemWindow&, const StratagemWindow&) = default;
 };
 

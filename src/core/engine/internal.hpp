@@ -82,6 +82,9 @@ void open_window(GameState& state, WindowTiming timing, std::optional<UnitId> un
 // M148 (D-150): opens a triggered rules' window `w` (its side's optional rules with the stratagems of its moment), if
 // its side can use one of them (never once the battle is over); otherwise nothing.
 void open_offer_window(GameState& state, StratagemWindow w);
+// M181b (D-199, W1): closes the open window as a core stratagem's effect begins (Fire Overwatch, Heroic Intervention,
+// Rapid Ingress, Crushing Impact), keeping it to open again once the effect is resolved (FlowState::reopen_window).
+void close_window_for_effect(GameState& state, Events& events);
 // charge.cpp: 11.02 Declare Charge for `unit` (D-097: also by 15.11 Heroic Intervention, in its mode).
 void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events,
                     std::optional<UnitId> harpooned = std::nullopt);  // M166 (D-172): [HARPOONED]'s unit
@@ -582,6 +585,9 @@ void apply_disembarked_move(GameState& state, const action::StartMove& a, DiceSo
 void offer_embark(GameState& state, UnitId unit);
 // M174b (D-189, TP1): a rule's embark and disembark steps.
 void offer_rule_embark(GameState& state, UnitId unit, int within_in);
+// M181b (D-199, F1): `unit` embarks within `transport` now (18.02's removal: its action ends, it leaves the battlefield):
+// the Embark decision's answer, and a rule's embark of the unit it selected (Combat Embarkation).
+void embark_unit(GameState& state, Side side, UnitId unit, UnitId transport, Events& events);
 bool queue_rule_disembark(GameState& state, UnitId unit, Events& events);
 // M174b (D-189, TP1): a disembark move just selected waits for the rules its selection triggered (Aggressive
 // Disembarkation's window) before its first step.

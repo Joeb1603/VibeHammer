@@ -46,6 +46,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.forced_fights.clear();
     state.flow.battle_shock_tests.clear();  // D-095
     state.flow.window.reset();              // D-096
+    state.flow.reopen_window.reset();       // D-199 (W1): a window an effect closed opens no more
     state.flow.snap_shooter.reset();        // D-097
     state.flow.effect.reset();              // D-099
     state.flow.feel_no_pain.reset();        // D-106
@@ -480,6 +481,15 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             // M168b (D-175, Codex review): the set back up rolls are made; the end of the phase's other rules now.
             state.flow.phase_end_rules_waiting = false;
             end_of_phase_rules(state, events);
+            continue;
+        }
+        if (state.flow.reopen_window) {
+            // M181b (D-199, W1): the window a core stratagem's effect closed opens again for its sides now that the
+            // effect is resolved (a second use there: D-192's known limit).
+            StratagemWindow w = std::move(*state.flow.reopen_window);
+            state.flow.reopen_window.reset();
+            w.reopened = true;  // format 8 and older never met it (D-199: declined there)
+            open_offer_window(state, std::move(w));
             continue;
         }
         if (auto d = stage_decision(state)) {

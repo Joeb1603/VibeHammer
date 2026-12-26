@@ -1,0 +1,16 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Let Loose the Wolves",
+    "hash": "fnv1a64:c8faec835ed7d429"
+  },
+  "muster": {
+    "name": "Let Loose the Wolves",
+    "split": {
+      "types": [
+        "Hunting Wolves"
+      ]
+    }
+  }
+}

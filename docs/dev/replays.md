@@ -117,6 +117,9 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D175_Replay.DISABLED_RegenerateM168bReplay
 # and m181_devout_push.json (army rules on: DEVOUT PUSH, then a pile-in move of a rolled D3+3", seed 181) (M181):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D198_Replay.DISABLED_RegenerateM181Replay
+# and m181b_primarch.json (army rules on: Primarch of the First Legion's choice of two, then Mist-wreathed Shadow Realms
+# and the Lion's ingress move in battle round 1, seed 1812) (M181b):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D199_Replay.DISABLED_RegenerateM181bReplay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -493,3 +496,15 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   as it starts (a `RollDice{FightMove}` step), and commit it where they stand; it stops there. `D095_Closure` checks it
   paced only. A later milestone that adds records to those catalogues changes the generator's game (record indices),
   not the saved file: keep its rules out as M168 did (`without_records`).
+- M181b (D-199): **format 9** (`kReplayFormatReopenedWindows`): a file may record an answer to a window opened again
+  once a core stratagem's effect is resolved (D-199 W1, `StratagemWindow::reopened`). A file of formats 3 to 8 never
+  met it, so replaying one declines it (as D-097, D-099 and D-114 decline the windows of their day), and
+  `with_roll_steps` writes the decline as a step; no existing file changes (the tests that read a format-8 file name
+  `kReplayFormatMissionSequence`). `m110_reserves.json` (format 6) meets one at its last step, the End of Movement
+  window after Rapid Ingress (Side B can still use Fire Overwatch there), and declines it (`D199_Format`). New:
+  `m181b_primarch.json` (`D199_Replay`, format 9), army rules on: Lion El'Jonson and an
+  Intercessor Squad against ten Termagants (Inner Circle Task Force), seed 1812: at side A's first Command phase the
+  Lion uses Primarch of the First Legion and selects Mist-wreathed Shadow Realms and Martial Exemplar (a
+  `ChooseRuleOption` of a set of two options), then uses Mist-wreathed Shadow Realms (into Strategic Reserves as a
+  repositioned unit); in that turn's Move Units step, battle round 1, he makes an ingress move where the engine proposes;
+  it stops there. `D095_Closure` checks it paced only. Every other replay is byte for byte the same. `m181_devout_push.json`'s generator keeps M181b's rules out (`without_records`).

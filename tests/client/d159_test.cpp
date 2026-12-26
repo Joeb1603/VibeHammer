@@ -15,7 +15,10 @@
 
 #include "attack_view.hpp"
 #include "board_interaction.hpp"
+#include "core/data/load_error.hpp"
 #include "core/engine/engine.hpp"
+#include "core/engine/replay.hpp"
+#include "core/serialization/json.hpp"
 #include "saved_game.hpp"
 #include "session.hpp"
 #include "session_fixtures.hpp"
@@ -76,6 +79,26 @@ TEST(D159_SnapShootOnTheBoard, TheBoardPicksTheTargetWithTheShooterFixed) {
     ASSERT_TRUE(picked.submit);
     ASSERT_TRUE(s.submit(*picked.submit).ok());
     EXPECT_TRUE(s.state().flow.attack.has_value());
+}
+
+// M181b (D-199): Fire Overwatch's window is kept while its snap shooting is resolved, to open again after it. A save of
+// format 8 taken at the SnapShoot decision (its engine kept no such window) loads, and the game it plays keeps the
+// window; a format-9 save must match as it is.
+TEST(M181b_Session, AFormatEightSaveTakenDuringFireOverwatchLoads) {
+    const GameSession s = at_snap_shoot();
+    ASSERT_TRUE(s.state().flow.reopen_window.has_value());
+    GameState as_written = s.state();
+    as_written.flow.reopen_window.reset();
+    nlohmann::json old = s.to_save_json();
+    old["format"] = kReplayFormatMissionSequence;
+    old["state"] = as_written;
+    const GameSession loaded = GameSession::from_save_json(old);
+    EXPECT_EQ(loaded.state(), s.state());
+    EXPECT_EQ(loaded.history(), s.history());
+    EXPECT_EQ(GameSession::from_save_json(s.to_save_json()).state(), s.state());
+    nlohmann::json wrong = s.to_save_json();
+    wrong["state"] = as_written;
+    EXPECT_THROW((void)GameSession::from_save_json(wrong), DataError);
 }
 
 TEST(D159_SnapShootOnTheBoard, WithNoTargetInReachAStepButtonEndsIt) {

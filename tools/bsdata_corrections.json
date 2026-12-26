@@ -2120,6 +2120,18 @@
       ]
     },
     {
+      "id": "41c1-b2e0-571b-12ae",
+      "entry": "Cato Sicarius: Support (Imperium - Ultramarines)",
+      "kind": "rule_name",
+      "expect": "Support",
+      "value": "Leader",
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000004184 (Cato Sicarius), ability 000008346 (Leader)",
+        "BSData sets the profile's name to \"Leader\" under a roster condition (no Marneus Calgar in the force) the fetch tool can't evaluate for a datasheet (D-105); Captain of the Honour Guard's record makes it Support while the army includes Marneus Calgar (D-199)",
+        "M181b (D-199)"
+      ]
+    },
+    {
       "id": "59fe-687e-4a74-ad8a",
       "entry": "Captain on Bike: Base (Imperium - Space Marines)",
       "kind": "unit_characteristic",

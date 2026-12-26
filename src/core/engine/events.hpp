@@ -892,6 +892,14 @@ struct UnitSetUpByRule {
     Side side = Side::A;
     friend bool operator==(const UnitSetUpByRule&, const UnitSetUpByRule&) = default;
 };
+// M181b (D-199, F1): a rule embarked one of `unit`'s charge targets, so `unit` selects new charge targets for its charge
+// move (11.04; Combat Embarkation).
+struct ChargeTargetsCleared {
+    std::string rule;
+    UnitId unit;
+    Side side = Side::A;  // the rule's side
+    friend bool operator==(const ChargeTargetsCleared&, const ChargeTargetsCleared&) = default;
+};
 // A rule placed (`removed` false) or removed one of `side`'s markers named `name` at `position`; removed by `by`'s move.
 struct MarkerChanged {
     std::string rule;
@@ -1067,7 +1075,8 @@ using GameEvent =
                  event::FightingDeadRemoved, event::UnitPlacedInReserves, event::UnitAddedToArmy,
                  event::UnitSetUpByRule, event::MarkerChanged, event::ModelAdded, event::ModelSetBackUp,
                  event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
-                 event::LeaderAttached, event::DoctrineActive, event::ObjectiveStateChanged>;
+                 event::LeaderAttached, event::DoctrineActive, event::ObjectiveStateChanged,
+                 event::ChargeTargetsCleared>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

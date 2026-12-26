@@ -57,7 +57,7 @@ GameSession GameSession::from_steps(core::GameState initial, const std::vector<c
 }
 
 nlohmann::json GameSession::to_save_json() const {
-    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108, D-114, D-128 (format 8)
+    return nlohmann::json{{"format", core::kReplayFormatCurrent},  // D-096, D-097, D-099, D-108, D-114, D-128, D-199 (9)
                           {"kind", "vibehammer-save"},
                           {"initial", initial()},
                           {"steps", history()},
@@ -79,7 +79,7 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         if (j.at("kind") != "vibehammer-save" || (!rolls_inline && !rolls_recorded && !windows_recorded &&
                                                   !reactions_recorded && !own_turn && !pre_battle &&
                                                   !core::replay_format_paced(format.get<int>()))) {
-            throw core::DataError("not a VibeHammer save (format 1 to 8)");
+            throw core::DataError("not a VibeHammer save (format 1 to 9)");
         }
         const core::GameState initial = j.at("initial").get<core::GameState>();
         std::vector<core::ReplayStep> steps = j.at("steps").get<std::vector<core::ReplayStep>>();
@@ -95,8 +95,16 @@ GameSession GameSession::from_save_json(const nlohmann::json& j) {
         // D-114: format 6, without the windows just after a unit is selected to fight (15.03) and at the start of the
         // opponent's Shooting phase (15.10).
         if (pre_battle) steps = core::with_roll_steps_from_format6(initial, steps);
+        // D-199 (M181b): formats 7 and 8, without the windows opened again once a core stratagem's effect is resolved.
+        if (format == core::kReplayFormatLastCoreStratagems || format == core::kReplayFormatMissionSequence) {
+            steps = core::with_roll_steps_from_format8(initial, steps);
+        }
         GameSession s = from_steps(initial, steps);
-        if (!(s.state() == j.at("state").get<core::GameState>())) {
+        // D-199 (M181b): a save of format 8 or older taken while a core stratagem's effect was resolved (15.06, 15.07,
+        // 15.08, 15.11) never kept the window that opens again after it; the game it plays keeps it, the rest the same.
+        core::GameState played = s.state();
+        if (format != core::kReplayFormatReopenedWindows) played.flow.reopen_window.reset();
+        if (!(played == j.at("state").get<core::GameState>())) {
             throw core::DataError("the save's state does not match its initial state and steps");
         }
         return s;

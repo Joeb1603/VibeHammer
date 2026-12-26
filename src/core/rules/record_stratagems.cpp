@@ -254,7 +254,10 @@ bool positional_filter(const RecordUnitFilter& f) {
     };
     return f.objective || f.opponent_zone_in != 0 || f.edge_in != 0 || !f.near.empty() || !f.in_aura.empty() ||
            !f.objective_chosen.empty() || !f.near_marker.empty() || f.terrain_area.has_value() || f.hidden.has_value() ||
-           !f.visible_to.empty() || !f.objective_state.empty() || any(f.any_of) || any(f.all_of) || any(f.none_of);
+           !f.visible_to.empty() || !f.objective_state.empty() || any(f.any_of) || any(f.all_of) || any(f.none_of) ||
+           // M181b (D-199, W2): a TRANSPORT within range, and the parts that read its models without a position.
+           f.embark_within_in != 0 || !f.has_ability.empty() || !f.equipped_with.empty() || !f.has_models.empty() ||
+           f.at_least_models != 0 || !f.every_other.empty() || f.led || f.attached.has_value();
 }
 
 std::optional<std::string> faction_when_problem(const GameState& state, Side side, Stratagem s,
@@ -340,6 +343,27 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
                                           const StratagemMoment& moment, UnitId target) {
     const RecordTarget& t = r.stratagem->target;
     const std::string name = label_of(state, s);
+    if (t.destroyer) {
+        // M181b (D-199, F6): "TARGET: That enemy unit" (the one that destroyed the WHEN's unit, the window's destroyer):
+        // an enemy unit, so 01.07's battle-shock is its own player's (no own stratagem targets it).
+        const Unit* e = on_field(state, target);
+        if (e == nullptr || e->side == side) {
+            return "15.01 (D-199): " + name + " targets an enemy unit on the battlefield (" + unit_label(target) +
+                   " is not)";
+        }
+        if (!contains(moment.hit, target)) {
+            return "15.01 (D-199): " + unit_label(target) + " is not " + name +
+                   "'s TARGET (it did not destroy the unit its WHEN is about)";
+        }
+        if (contains(state.stratagems[side_index(side)].targeted_this_phase, target)) {
+            return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
+                   " this phase";
+        }
+        if (!record_unit_matches(state, t.units, side, *e)) {
+            return "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET (its keywords)";
+        }
+        return std::nullopt;
+    }
     // M165 (D-171): or one of its units in Strategic Reserves (Seeded Broods).
     // M168 (D-174): or the destroyed unit its WHEN is about ("even though it was just destroyed").
     // M174b (D-189, TP1): or a unit embarked within a TRANSPORT on the battlefield.
@@ -568,7 +592,11 @@ std::vector<std::vector<UnitId>> faction_target_sets(const GameState& state, Sid
     const RuleRecord& r = *faction_stratagem_record(state, s);
     std::vector<UnitId> single;
     const RecordTarget& t = r.stratagem->target;
-    if (t.embarked || t.embarked_in_targeted) {  // M174b (D-189, TP1): a unit embarked within a TRANSPORT
+    if (t.destroyer) {  // M181b (D-199, F6): the enemy unit that destroyed the WHEN's unit
+        for (const UnitId u : moment.hit) {
+            if (!target_problem(state, side, r, s, moment, u)) single.push_back(u);
+        }
+    } else if (t.embarked || t.embarked_in_targeted) {  // M174b (D-189, TP1): a unit embarked within a TRANSPORT
         for (const EmbarkedUnit& e : state.embarked) {
             if (e.unit.side == side && !target_problem(state, side, r, s, moment, e.unit.id)) single.push_back(e.unit.id);
         }

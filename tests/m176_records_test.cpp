@@ -613,9 +613,13 @@ TEST(AR_JudgementOfTheGoldenHost, AfterAChargeAD6PerModelEngagedMortalWoundOnA3P
 }
 
 TEST(AR_DeathBegetsVengeance, TheDestroyerIsHatedForTheBattle) {
-    const Json s = first_block(record_json("blood_angels/death_begets_vengeance")).at("select");
-    EXPECT_TRUE(s.at("units").at("destroyer").get<bool>());
-    EXPECT_EQ(s.at("as"), "hated");
+    // M181b (D-199, F6): "TARGET: That enemy unit": the enemy unit that destroyed it is the stratagem's TARGET, its
+    // effect for the battle (D-192's reading, a selection of the destroyer, replaced).
+    const Json r = record_json("blood_angels/death_begets_vengeance");
+    EXPECT_TRUE(r.at("target").at("destroyer").get<bool>());
+    EXPECT_EQ(r.at("target").at("units").at("side"), "enemy");
+    EXPECT_EQ(r.at("effects").at(0).at("for"), "battle");
+    EXPECT_EQ(first_block(r).at("modify").at("attacks").at("attacker").at("keywords"), Json::array({"DEATH COMPANY"}));
 }
 
 TEST(AR_NoBarrierToRetribution, DeathCompanyDreadnoughtsGainMobile) {
@@ -1259,9 +1263,10 @@ TEST(AR_DeathBegetsVengeance, OnlyWhenAnEnemyUnitDestroyedTheDeathCompanyUnit) {
     const UnitId gants = id_of(gs, Side::B, "Termagants");
     gs.find_unit(d)->models.clear();  // just destroyed
     StratagemMoment m = moment(WindowTiming::AfterDestroyed, d);
-    EXPECT_NE(use_problem(gs, Side::A, "DEATH BEGETS VENGEANCE", m, d).find("destroyed by an enemy unit"), std::string::npos);
+    // M181b (D-199, F6): its TARGET is that enemy unit.
+    EXPECT_NE(use_problem(gs, Side::A, "DEATH BEGETS VENGEANCE", m, gants).find("destroyed by an enemy unit"), std::string::npos);
     m.hit = {gants};
-    EXPECT_EQ(use_problem(gs, Side::A, "DEATH BEGETS VENGEANCE", m, d).find("destroyed by an enemy unit"), std::string::npos);
+    EXPECT_EQ(use_problem(gs, Side::A, "DEATH BEGETS VENGEANCE", m, gants), "");
     EXPECT_TRUE(parsed("blood_angels/death_begets_vengeance").stratagem->when.by_enemy);
     // Only a stratagem's destroyed WHEN.
     Json bad = record_json("blood_angels/death_begets_vengeance");

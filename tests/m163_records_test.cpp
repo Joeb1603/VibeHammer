@@ -1419,7 +1419,7 @@ Match m163_match(GameState initial) {
 
 TEST(D169_Replay, TheM163ReplayPlaysADesperatePact) {
     const Replay saved = load_replay(m163_path());
-    EXPECT_EQ(saved.format, kReplayFormatCurrent);
+    EXPECT_EQ(saved.format, kReplayFormatMissionSequence);  // written before format 9 (D-199)
     const ReplayResult r = run_replay(saved, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     EXPECT_EQ(replay_expectation(r.final_state), saved.expect);

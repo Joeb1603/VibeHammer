@@ -185,6 +185,41 @@ void read_roster_fields(const Json& uj, Datasheet& ds, Unit& unit, const std::st
         }
         ds.bodyguards = b.get<std::vector<std::string>>();
     }
+    if (uj.contains("role")) {
+        // M181b (D-199, LS2): "replace this unit's Leader ability with the Support ability" (Captain of the Honour
+        // Guard, by the roster: army_problems checks it).
+        if (uj.at("role") != "support" || leader_role(ds) != AttachedRole::Leader) {
+            fail(where + ": 24.34 (D-199): 'role' is \"support\", for a unit with the Leader ability");
+        }
+        ds = as_support(ds);
+        unit.abilities = ds.abilities;
+    }
+}
+
+// M181b (D-199, LS1): the models of a unit split in the Declare Battle Formations step that form its second unit: those
+// of the "types" ({"types": [...]}), or the second half of its models in their order ({"equal": true}: the first has
+// the odd one). Each unit has one or more models.
+std::vector<std::size_t> split_models(const Unit& unit, const Json& split, const std::string& where) {
+    const bool equal = split.is_object() && split.size() == 1 && split.contains("equal") && split.at("equal") == true;
+    const bool types = split.is_object() && split.size() == 1 && split.contains("types") && split.at("types").is_array() &&
+                       !split.at("types").empty() &&
+                       std::all_of(split.at("types").begin(), split.at("types").end(),
+                                   [](const Json& t) { return t.is_string() && !t.get<std::string>().empty(); });
+    if (!equal && !types) fail(where + ": 25.04 (D-199): 'split' is {\"equal\": true} or {\"types\": [model types]}");
+    std::vector<std::size_t> out;
+    for (std::size_t m = 0; m < unit.models.size(); ++m) {
+        if (equal) {
+            if (m >= unit.models.size() - unit.models.size() / 2) out.push_back(m);
+        } else {
+            for (const Json& t : split.at("types")) {
+                if (t.get<std::string>() == unit.models[m].type_name) out.push_back(m);
+            }
+        }
+    }
+    if (out.empty() || out.size() == unit.models.size()) {
+        fail(where + ": 25.04 (D-199): a split makes two units of one or more models each");
+    }
+    return out;
 }
 
 // 02.06 / 02.07: build the unit's models from the scenario's model groups.
@@ -1344,6 +1379,16 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             Unit unit = std::move(entries[i].unit);
             const std::string& uwhere = entries[i].where;
             const Json& uj = *entries[i].json;
+            // M181b (D-199, LS1): split in the Declare Battle Formations step: the second unit takes these of its own
+            // models (and their share of its points), its leader and support units stay with the first.
+            std::vector<std::size_t> picked;
+            if (uj.contains("split")) {
+                picked = split_models(unit, uj.at("split"), uwhere);
+                if (unit.transport) fail(uwhere + ": 25.04 (D-199): a TRANSPORT is not split");
+            }
+            const int own_points = unit.points;
+            const int own_models = static_cast<int>(unit.models.size());
+            std::optional<Unit> second;
             // D-109: 19.01's leader part, then the support part, each its models after the bodyguard's.
             std::vector<std::pair<std::size_t, std::size_t>> part_models;  // (first model index, count) per part
             std::vector<std::size_t> part_entries;                          // M146 (D-148): each part's entry
@@ -1376,6 +1421,28 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                     unit.attached[p].models.push_back(unit.models[part_models[p].first + m].id);
                 }
             }
+            if (!picked.empty()) {
+                // M181b (D-199, LS1): its own models keep their numbers (their order is the formation's), the second
+                // unit is numbered next.
+                Unit rest = unit;
+                rest.attached.clear();
+                rest.models.clear();
+                std::vector<Model> kept;
+                for (std::size_t m = 0; m < unit.models.size(); ++m) {
+                    const bool moves = std::find(picked.begin(), picked.end(), m) != picked.end();
+                    (moves ? rest.models : kept).push_back(unit.models[m]);
+                }
+                unit.models = std::move(kept);
+                rest.points = own_points * static_cast<int>(rest.models.size()) / own_models;
+                unit.points -= rest.points;
+                if (unit.starting_wounds > 0) {
+                    rest.starting_wounds = static_cast<int>(sum_of_wounds_characteristics(rest));
+                    unit.starting_wounds = static_cast<int>(sum_of_wounds_characteristics(unit));
+                }
+                rest.id = UnitId{next_unit++};
+                rest.starting_strength = static_cast<int>(rest.models.size());  // "with new starting strengths"
+                second = std::move(rest);
+            }
             if (parts != nullptr) {  // M146 (D-148): each datasheet's models, for the records' attachments
                 BuiltPart body{unit.id, unit.side, entries[i].ds.name, entries[i].ds.faction_keywords, {},
                                entries[i].ds.entry_abilities, entries[i].unit_file};
@@ -1392,6 +1459,11 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).
             unit.starting_strength = static_cast<int>(unit.models.size());
             entry_ids[i] = unit.id;
+            if (second && parts != nullptr) {
+                parts->push_back(BuiltPart{second->id, second->side, entries[i].ds.name, entries[i].ds.faction_keywords,
+                                           {}, entries[i].ds.entry_abilities, entries[i].unit_file});
+                for (const Model& m : second->models) parts->back().models.push_back(m.id);
+            }
             // M114 (D-116): 23.01: "all AIRCRAFT units must be placed in strategic reserves" (with the army, D-112).
             if (is_aircraft(unit) &&
                 (entries[i].embarked_in || !uj.contains("reserves") || !uj.at("reserves").is_boolean() ||
@@ -1403,6 +1475,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             if (entries[i].embarked_in) {
                 // M111 (D-113): 18.01: it starts embarked within its TRANSPORT (checked once every unit is formed).
                 to_embark.emplace_back(*entries[i].embarked_in, std::move(unit));
+                if (second) to_embark.emplace_back(*entries[i].embarked_in, std::move(*second));  // M181b (D-199)
                 continue;
             }
 
@@ -1419,6 +1492,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                         fail(uwhere + ": 20.01 (D-112): a FORTIFICATIONS unit can't be placed in strategic reserves");
                     }
                     gs.reserves.push_back(std::move(unit));
+                    if (second) gs.reserves.push_back(std::move(*second));  // M181b (D-199)
                     continue;
                 }
             }
@@ -1428,9 +1502,29 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                     fail(uwhere + ": D-081: a unit set up by hand (deployment \"alternating\") takes no formation");
                 }
                 gs.undeployed.push_back(std::move(unit));
+                if (second) gs.undeployed.push_back(std::move(*second));  // M181b (D-199)
                 continue;
             }
             // D-109: the bodyguard's formation places every model of the attached unit.
+            if (second) {
+                // M181b (D-199, LS1): one formation for both units' models (the auto-layout's slot), the first unit's
+                // (its leader's and support's too) before the second's, so each unit stands together in coherency
+                // (03.03); then each unit its own.
+                std::vector<Model> both = unit.models;
+                both.insert(both.end(), second->models.begin(), second->models.end());
+                place_formation(both, parse_formation(require(uj, "formation", uwhere), uwhere), gs.battlefield,
+                                info.deployment_zone.value(), uwhere);
+                for (Unit* u : {&unit, &*second}) {
+                    for (Model& m : u->models) {
+                        m = *std::find_if(both.begin(), both.end(), [&m](const Model& x) { return x.id == m.id; });
+                    }
+                }
+                check_set_up(unit, zone, uwhere);
+                check_set_up(*second, zone, uwhere);
+                gs.units.push_back(std::move(unit));
+                gs.units.push_back(std::move(*second));
+                continue;
+            }
             place_formation(unit.models, parse_formation(require(uj, "formation", uwhere), uwhere),
                             gs.battlefield, info.deployment_zone.value(), uwhere);
             check_set_up(unit, zone, uwhere);

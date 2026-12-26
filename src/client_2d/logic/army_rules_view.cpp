@@ -382,9 +382,8 @@ std::vector<StratagemRow> stratagem_list(const core::GameState& state, core::Sid
             row.why = "15.01: it costs " + std::to_string(cost) + " CP; you have " + std::to_string(cp) + " CP";
         } else if (window_for_side && row.faction) {
             // The window's own checks (15.01's limits, its WHEN and TARGET), as core words them.
-            core::StratagemMoment moment;
-            moment.timing = window->timing;
-            moment.unit = window->unit;
+            // M181b (D-199, W3): the window's whole moment (its destroyer, last model, targets, ...), as the engine reads it.
+            const core::StratagemMoment moment = core::window_moment(state).value_or(core::StratagemMoment{});
             const std::vector<std::vector<core::UnitId>> sets = core::faction_target_sets(state, side, s, moment);
             const std::optional<std::string> problem =
                 sets.empty() ? core::faction_when_problem(state, side, s, moment)

@@ -902,6 +902,97 @@ bool roster_embarks_as_bodyguard(const Catalogue& c, const RuleRecords* records,
     return false;
 }
 
+namespace {
+
+// M181b (D-199): the records whose muster part is for a unit of datasheet `sheet` at `unit_file`: its own datasheet
+// abilities' and the army rules its datasheet lists (as roster_transport_spaces reads them).
+template <typename F>
+void for_unit_muster(const Catalogue& c, const RuleRecords* records, const std::string& unit_file, const Datasheet& sheet,
+                     F&& f) {
+    if (records == nullptr) return;
+    const CatalogueDatasheet* d = offered_by_path(c, unit_file);  // D-145: a frozen copy too
+    for (const RuleRecord& r : records->records) {
+        if (!r.muster) continue;
+        const bool own = d != nullptr && r.key.kind == RuleKind::DatasheetAbility &&
+                         record_is_for(r, RuleKey{RuleKind::DatasheetAbility, d->id, r.key.name, {}});
+        const bool army = r.key.kind == RuleKind::ArmyRule &&
+                          std::any_of(sheet.abilities.begin(), sheet.abilities.end(),
+                                      [&r](const AbilityText& a) { return a.name == r.key.name; });
+        if (own || army) f(*r.muster);
+    }
+}
+
+}  // namespace
+
+const RecordMusterSplit* unit_split_rule(const Catalogue& c, const RuleRecords* records, const std::string& unit_file,
+                                         const Datasheet& sheet) {
+    const RecordMusterSplit* out = nullptr;
+    for_unit_muster(c, records, unit_file, sheet, [&out](const RecordMuster& m) {
+        if (m.split && out == nullptr) out = &*m.split;
+    });
+    return out;
+}
+
+std::vector<ArmyProblem> split_problems(const ArmyList& list, const Catalogue& c, const RuleRecords* records,
+                                        std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    if (!list.roster) return out;
+    for (std::size_t i = 0; i < list.units.size() && i < sheets.size(); ++i) {
+        const ArmyUnit& u = list.units[i];
+        if (!u.split || sheets[i] == nullptr) continue;
+        const RecordMusterSplit* split = unit_split_rule(c, records, u.unit_file, *sheets[i]);
+        if (split == nullptr) {
+            out.push_back({i, "25.04 (D-199): " + sheets[i]->name + " has no rule that splits it into two units"});
+            continue;
+        }
+        if (u.attached_to) {
+            out.push_back({i, "25.04 (D-199): " + sheets[i]->name + " is split, so it is no leader or support unit"});
+            continue;
+        }
+        int all = 0;
+        int second = 0;
+        for (const ArmyModelGroup& g : u.models) {
+            all += g.count;
+            if (std::any_of(split->types.begin(), split->types.end(),
+                            [&g](const std::string& t) { return same_keyword(t, g.type); })) {
+                second += g.count;
+            }
+        }
+        if (split->equal) second = all / 2;
+        if (second < 1 || second >= all) {
+            out.push_back({i, "25.04 (D-199): " + sheets[i]->name + " can't be split into two units of one or more "
+                              "models each"});
+        }
+    }
+    return out;
+}
+
+bool roster_support(const Catalogue& c, const RuleRecords* records, const ArmyList& list, std::size_t i,
+                    const Datasheet& sheet, std::span<const Datasheet* const> sheets) {
+    if (!list.roster || i >= list.units.size() || leader_role(sheet) != AttachedRole::Leader) return false;
+    bool out = false;
+    for_unit_muster(c, records, list.units[i].unit_file, sheet, [&](const RecordMuster& m) {
+        if (!m.support_with || out) return;
+        out = std::any_of(sheets.begin(), sheets.end(), [&m](const Datasheet* s) {
+            return s != nullptr && sheet_matches(*m.support_with, *s);
+        });
+    });
+    return out;
+}
+
+std::vector<Datasheet> roster_role_sheets(const Catalogue& c, const RuleRecords* records, const ArmyList& list,
+                                          std::span<const Datasheet* const> sheets) {
+    std::vector<Datasheet> out;
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        if (sheets[i] == nullptr) {
+            out.emplace_back();
+        } else {
+            out.push_back(roster_support(c, records, list, i, *sheets[i], sheets) ? as_support(*sheets[i]) : *sheets[i]);
+        }
+    }
+    return out;
+}
+
 std::optional<std::string> inclusion_problem(std::span<const MusterPart> parts, const Datasheet& sheet) {
     for (const MusterPart& p : parts) {
         for (const RecordUnitFilter& f : p.muster->cannot_include) {

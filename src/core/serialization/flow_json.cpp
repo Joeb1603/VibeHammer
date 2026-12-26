@@ -779,6 +779,7 @@ void to_json(Json& j, const StratagemWindow& v) {
     if (!v.lost_models.empty()) j["lost_models"] = v.lost_models;  // D-191: omitted when empty
     if (!v.targets.empty()) j["targets"] = v.targets;              // D-192: omitted when empty
     if (!v.left.empty()) j["left"] = v.left;
+    if (v.reopened) j["reopened"] = true;  // D-199: omitted when false
 }
 void from_json(const Json& j, StratagemWindow& v) {
     j.at("timing").get_to(v.timing);
@@ -823,6 +824,7 @@ void from_json(const Json& j, StratagemWindow& v) {
     if (const auto it = j.find("targets"); it != j.end()) it->get_to(v.targets);
     v.left.clear();
     if (const auto it = j.find("left"); it != j.end()) it->get_to(v.left);
+    v.reopened = j.value("reopened", false);  // D-199
 }
 
 // D-096 (M95): one side's record of the stratagems it has used (15.01).
@@ -1058,6 +1060,7 @@ void to_json(Json& j, const FlowState& v) {
     if (!v.set_back_ups.empty()) j["set_back_ups"] = v.set_back_ups;  // M168b (D-175)
     if (v.rule_shooter) j["rule_shooter"] = *v.rule_shooter;
     if (v.phase_end_rules_waiting) j["phase_end_rules_waiting"] = true;  // M168b (D-175)
+    if (v.reopen_window) j["reopen_window"] = *v.reopen_window;          // M181b (D-199)
 }
 void from_json(const Json& j, FlowState& v) {
     j.at("stage").get_to(v.stage);
@@ -1191,6 +1194,8 @@ void from_json(const Json& j, FlowState& v) {
         if (!it->is_boolean()) throw DataError("state JSON: D-175: \"phase_end_rules_waiting\" is true or false");
         v.phase_end_rules_waiting = it->get<bool>();
     }
+    v.reopen_window.reset();  // M181b (D-199)
+    if (const auto it = j.find("reopen_window"); it != j.end()) v.reopen_window = it->get<StratagemWindow>();
     v.end_of_turn_rules_done = false;
     if (const auto it = j.find("end_of_turn_rules_done"); it != j.end()) {  // M127 (D-129)
         if (!it->is_boolean()) throw DataError("state JSON: D-129: \"end_of_turn_rules_done\" is true or false");

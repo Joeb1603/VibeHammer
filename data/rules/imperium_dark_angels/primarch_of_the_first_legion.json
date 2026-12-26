@@ -1,0 +1,165 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "15d3-ebc7-d28b-daf4",
+    "name": "Primarch of the First Legion",
+    "hash": "fnv1a64:366e35308853e887"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
+            ],
+            "as": "primarch",
+            "names": [
+              "Mist-wreathed Shadow Realms",
+              "Martial Exemplar",
+              "No Hiding from the Watchers"
+            ],
+            "up_to": 2
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self",
+        "if": {
+          "unit": {
+            "chosen": {
+              "as": "primarch",
+              "option": 1
+            },
+            "near": {
+              "engaged": true,
+              "units": {
+                "side": "enemy"
+              },
+              "none": true
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "until_your_next_shooting_phase",
+      "do": [
+        {
+          "to_reserves": "subject"
+        },
+        {
+          "set_up": {
+            "from_round": 1,
+            "repositioned": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DARK ANGELS"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "primarch",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DARK ANGELS"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "primarch",
+          "option": 3
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+ against psychic attacks"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "DARK ANGELS"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "primarch",
+          "option": 3
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

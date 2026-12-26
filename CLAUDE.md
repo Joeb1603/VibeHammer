@@ -624,7 +624,18 @@ a required part with points, an entry that removes a slot and weapons counted by
 another catalogue's army (`ListBuilding::allied`, the file's `"allied_points"`, `unit_points(..., army_catalogue)`; the
 Agents of the Imperium's Assigned Agent costs); 781 datasheets with list building; the Drop Pod and Invader ATVs still
 wait for a sourced footprint; a query reads an active Combat Doctrine only as its own `pre` picks it (the soak found
-M178's doctrines crashing Explosives' range). The finished milestones are
+M178's doctrines crashing Explosives' range). M181b wrote the long tail, part 2 (D-199): Combat Embarkation (both
+Repulsors), Miraculous Savior, Primarch of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves,
+Captain of the Honour Guard and Assigned Agents (the inert hand-written `"muster_listed"`), each tested as `AR_<Rule>`,
+with the forms they needed: an embark of a charge target within the rule's TRANSPORT and the charging unit's new charge
+targets, a repositioned unit's arrival in the first battle round and a forced one, a rule's Fall Back move of up to D6",
+a set-up engaged with the selected unit, a choice of up to N options, an aura's Feel No Pain (read through the state),
+a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the enemy destroyer), a unit split in the Declare Battle Formations step (format 2's unit
+`"split"`, the scenario's, the builder's checkbox) and a Leader made Support while the army includes a unit (format 2's
+roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
+limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
+format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
+panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -838,6 +849,8 @@ std::optional<RollDiceInfo> roll_dice_info(const GameState&);                   
 // MoveInProgress::rule_move_in; Redeploy answers decision::Redeploy in Stage::Redeploy (inline play stops there).
 // D-153 (M151): a fight on death's D6 is RollDice{FightOnDeath} (the destroyed model's player, answered inline); its unit
 // then answers 12.08's ForcedFight.
+// D-199 (M181b): a window a core stratagem's effect closed opens again once the effect is resolved
+// (StratagemWindow::reopened); replays and saves are format 9, and formats 3-8 decline it.
 bool                    window_pending(const GameState&);                           // a window is pending
 std::optional<WindowInfo> window_info(const GameState&);                            // what it offers, for display and the bot
 std::optional<std::string> forecast_stratagem_problem(const GameState&, Side, Stratagem, WindowTiming,
@@ -1350,6 +1363,21 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   of Lone Operative (`record_lone_operative_lost`, read by `lone_operative_mm(state, unit)`), a choice of one option
   kept under `"as"` (no decision), and the hand-written `kSelflessProtector` (`selfless_protector` in
   `core/rules/stratagem_targets.hpp`). A new random fight move or CP rule is one of these forms, never code keyed on a
+  rule's name.
+- M181b's forms (D-199): a select step's `"charge_targets"` and `"embark"` (`select_candidates_of`), the embark step's
+  `"selected"` and `"new_charge_targets"` (`embark_unit` in `engine/transports.cpp`, `event::ChargeTargetsCleared`; an
+  effect whose later step needs its selection is used only while it has one, `selection_found`), a set-up permission's
+  `"repositioned"` and `"must"` (a triggered rule's own permission after its `"to_reserves"` step, held by its entry;
+  `ArrivalRules::must`, `must_arrive` in `engine/reserves.cpp`), an aura's Feel No Pain (`aura_feel_no_pain` in
+  `core/rules/core_abilities.cpp`, read through the state, never written into models), a move step's
+  `"type": "fall_back"` (`RecordMoveStep::fall_back`, `begin_rule_fall_back`), `place_unit`'s `"engage": "selected"`
+  (`Where::must_engage` in `core/state/deployment.cpp`), `choose`'s `"up_to"` (a `kOptionSet` answer, read by
+  `chosen_holds`), a TARGET's `"destroyer"` (`target_problem`, `faction_target_sets`), the muster parts `"split"`
+  (`RecordMusterSplit`, `ArmyUnit::split`, `unit_split_rule`, `split_problems`, the scenario's `split_models`) and
+  `"support_with"` (`roster_support`, `roster_role_sheets`, `as_support`, the scenario's `"role"`), the window kept
+  for after a core stratagem's effect (`FlowState::reopen_window`, `close_window_for_effect`, reopened in `advance`),
+  `window_moment` (`core/rules/record_stratagems.hpp`, read by the client's Stratagems panel) and `positional_filter`
+  over every part that reads models. A new split, role or forced arrival is one of these forms, never code keyed on a
   rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot

@@ -1443,11 +1443,61 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       after the review's fixes with the same 72 game lines (last on cb1ff450, the PR review's second round, where the 21
       identity runs were the same again too). The full `ctest` (Release, GCC 13) after the review's fixes and the
       replay: 4,972 of 4,972 (106 disabled regeneration and seed-search tests not run).
-11b. **M181b: the long tail, part 2** (xhigh). The heavy texts: Combat Embarkation (two keys), Miraculous Saviour,
-    Primarch of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves, Captain of the Honour Guard,
-    Assigned Agents' DEDICATED TRANSPORT clause, and D-192's known limits (a window that does not reopen after Heroic
-    Intervention or Rapid Ingress). Handoff: `/mnt/project-files/handoffs/m181b_prompt.md`. Batch 4.3 is complete only
-    when M181, M181b and M181c have all merged; M183's review comes after.
+11b. **M181b: the long tail, part 2** (xhigh). The third part of D-178's long tail by the coordinator's split of
+    2026-12-24 (D-198 section 1): the heavy texts M181 left, and D-192's known limits. Done: D-199.
+    - Rules: 01.03.02 (sequencing), 03.02 (set up), 09.07 (Fall Back), 11.02-11.04 (charge targets, the charge move),
+      12.09 (End of Fight phase), 15.01, 15.06, 15.07, 15.08, 15.11 (the windows those stratagems close), 18.01-18.02
+      (transport capacity, embarking), 19.01 (forming attached units), 20.01-20.04 (strategic reserves, repositioned
+      units, ingress), 24.22 (Leader), 24.34 (Support), 25.04 (mustering), D-109, D-112, D-113, D-151, D-154, D-174,
+      D-175, D-192 (its known limits (a)-(d)), D-197; the texts of Combat Embarkation (the Space Marines' and the Black
+      Templars' Repulsors), Miraculous Savior (the Sanguinor), Primarch of the First Legion (Lion El'Jonson), Acrobatic
+      Escape (the Callidus Assassin), Old Greymanes (Grey Hunters), Let Loose the Wolves (Wolf Guard Headtakers),
+      Captain of the Honour Guard (Cato Sicarius) and Assigned Agents' DEDICATED TRANSPORT clause (all twelve
+      catalogues), and the rows the coverage report still lists as not applied in the twelve catalogues.
+    - Scope: each text applied by a record with the smallest new form it needs, read strictly and played, or its reason
+      in D-199 (the coordinator's ruling where that leaves batch 4.3 incomplete); D-192's known limits: (a) the window
+      Fire Overwatch, Heroic Intervention, Rapid Ingress and Crushing Impact close opened again once their effect is
+      resolved, (b) a destroyed WHEN's TARGET read with every filter part of the destroyed unit's last model, (c) the
+      client's Stratagems panel reading the open window's moment, (d) Death Begets Vengeance's TARGET as the enemy
+      destroyer; a split unit (Old Greymanes, Let Loose the Wolves) and a Leader made Support (Captain of the Honour
+      Guard) are list building: format 2's unit, `army_problems`, the scenario, the builder; random rosters, the
+      importer and the bot's attach plan stay as they are (the bot's answers to the new decisions are M182's).
+    - Acceptance: the texts applied by their records, each tested as `AR_<Rule>` (`tests/m181b_records_test.cpp`); each
+      new form read strictly and played (`D199_*`); D-192's limits each tested; every record worded by the client
+      (`M169_Cards`); the twelve Space Marines catalogues with nothing "not applied" but D-199's reasons; the coverage
+      reports regenerated; a replay of the milestone's flow; the identity sets against the pre-M181b binary on `main`
+      (the army-rules set re-recorded where play changes by design, each changed run named with its reason); the soak
+      with army rules on (both missions); the full `ctest`.
+    - Results: the texts applied by 14 records (D-199 section 1: Combat Embarkation twice, Miraculous Savior, Primarch
+      of the First Legion, Acrobatic Escape, Old Greymanes, Let Loose the Wolves, Captain of the Honour Guard, Assigned
+      Agents as the inert `"muster_listed"`, and four copies of M178's shared records under the keys the regenerated
+      report still listed: The Emperor's Shield, Legendary Tenacity, Iron Father, Healing Balms) and Death Begets
+      Vengeance re-read, each tested as `AR_<Rule>` (`tests/m181b_records_test.cpp`), with seven forms (F1-F7: an
+      embark of a charge target with new charge targets, a repositioned unit's and a forced arrival, a rule's Fall Back
+      move, a set-up engaged with the selected unit, a choice of up to N options, a TARGET that destroyed the WHEN's
+      unit, an aura's Feel No Pain) and two list-building forms (LS1 a unit split in Declare Battle Formations, format
+      2's unit `"split"`; LS2 a Leader made Support, `roster_role_sheets`); D-192's limits (W1 the window a core
+      stratagem's effect closed opens again, W2 a destroyed WHEN's last model for every part that reads models, W3 the
+      Stratagems panel reading `window_moment`, and Death Begets Vengeance's TARGET the enemy destroyer), each tested
+      (`D199_*`); Cato Sicarius' profile named Leader by the corrections table (`rule_name`). Readings in D-199 section
+      5 (Primarch's "up to two" from Wahapedia, Martial Exemplar's re-rolls mandatory by D-195, the Callidus
+      repositioned and not destroyed at the end of battle round 3). The coverage reports regenerated: 10,671 rules, 733
+      by the engine, 6,435 by records, 339 hand-written, 2,931 not applied, 233 not in play (from 6,393, 319 and 2,993);
+      the twelve Space Marines catalogues have nothing "not applied". The code review fixed six findings (an army
+      rule's muster refusal, option sets in `strip_ended_grants` and a rule_used trigger, a split unit's formation, three
+      stale counts). Replays: `tests/replays/m181b_primarch.json` (`D199_Replay`: Primarch's choice of two, then
+      Mist-wreathed Shadow Realms and the Lion's ingress move in battle round 1, seed 1812; format 9), every other replay
+      byte for byte the same. Saves and replays are format 9 (the second review's finding, PR 171: a window opened again
+      is recorded, and formats 3 to 8 decline it, so `m110_reserves.json`, which meets one at its last step, and older
+      saves play as they did; `D199_Format`), and a save of format 8 or older taken while a core stratagem's effect is
+      resolved loads (the third review's finding). The identity sets against `main` (7e9f887b, M181's hashes): the first pass
+      found `reopen_window` left in the game over state when Fire Overwatch's snap shooting ends the game (five runs'
+      final state hashes), fixed in `end_game` with a test; on the final binary all 21 runs identical, line for line
+      (`/mnt/project-files/handoffs/m181b_identity/final_bea4e00d.txt`). The soak with army rules on (`--soak 1 --army-rules 1`, both missions): 36 of 36 faction rows drawn and clean, 72 of
+      72 games clean; 12 games differ from M181's soak, each with an army whose catalogue gained M181b's records
+      (Assigned Agents in every Imperium catalogue, the chapters' new records), every one clean. The full `ctest` (Release, GCC 13) on the final commit:
+      5,007 of 5,007 (108 disabled regeneration and seed-search tests not run; the two bot games' file checks, which
+      compare a format-9 game with a format-8 file, rerun after their fix).
 11c. **M181c: the last datasheets' list building** (high; the third part of M181, by the coordinator's split of
     2026-12-24: M181 the small forms and data fixes, M181b the heavy texts, M181c the datasheets). Done: D-200.
     - Rules: 02.06-02.07 (unit composition, wargear options), 25.01-25.04 (mustering: points, copy limits, allies),

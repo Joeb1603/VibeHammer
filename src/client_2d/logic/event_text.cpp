@@ -462,6 +462,9 @@ std::string later_body(const T& x) {
         // M174 (D-187): "MORTIS SNARES: objective 'North' is snared (Side A)" / "... is no longer snared".
         return x.rule + ": objective '" + x.name + "' is " + (x.ended ? "no longer " : "") + x.state + " (" +
                side(x.side) + ")";
+    } else if constexpr (std::is_same_v<T, ev::ChargeTargetsCleared>) {
+        // M181b (D-199): "Combat Embarkation: unit 7 selects new charge targets for its charge move (11.04)".
+        return x.rule + ": " + unit(x.unit) + " selects new charge targets for its charge move (11.04)";
     } else {
         static_assert(sizeof(T) == 0, "unhandled event");
     }

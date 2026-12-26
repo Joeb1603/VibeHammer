@@ -1198,6 +1198,24 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
 
 void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t unit) {
     const float em = ImGui::GetFontSize();
+    if (const std::optional<SelectionOptionView> s = b.split_option(side, unit)) {
+        // M181b (D-199, LS1): the unit split in two in the Declare Battle Formations step.
+        ImGui::PushID("split");
+        bool chosen = s->chosen;
+        ImGui::BeginDisabled(s->refusal.has_value());
+        if (ImGui::Checkbox(("Split by " + s->rule).c_str(), &chosen)) note(b.set_split(side, unit, chosen));
+        ImGui::EndDisabled();
+        if (s->refusal && ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(em * 30.0f);
+            ImGui::TextColored(kErrorColour, "%s", plain_first(*s->refusal).c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        } else {
+            ImGui::SetItemTooltip("Split into two units in the Declare Battle Formations step, each with its own "
+                                  "Starting Strength (its leaders stay with the first).");
+        }
+        ImGui::PopID();
+    }
     for (const SelectionOptionView& o : b.selection_options(side, unit)) {
         ImGui::PushID(o.rule.c_str());
         bool chosen = o.chosen;

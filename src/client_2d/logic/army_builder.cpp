@@ -665,6 +665,17 @@ std::optional<std::string> ArmyBuilder::attach_refusal(Side side, std::size_t un
     std::vector<const core::Datasheet*> ptrs;
     std::vector<std::optional<std::size_t>> attached_to;
     for (std::size_t i = 0; i < trial.units.size(); ++i) sheets.push_back(datasheet(side, i));
+    const core::Faction* roles_faction = trial.roster ? faction_of(trial.faction) : nullptr;
+    if (roles_faction != nullptr && roles_faction->loaded.data != nullptr) {
+        // M181b (D-199, LS2): each unit in the role the army gives it (a Leader made Support: Captain of the Honour Guard).
+        std::vector<const core::Datasheet*> own;
+        for (const std::optional<core::Datasheet>& s : sheets) own.push_back(s ? &*s : nullptr);
+        std::vector<core::Datasheet> roles =
+            core::roster_role_sheets(*roles_faction->loaded.data, roles_faction->loaded.records.get(), trial, own);
+        for (std::size_t i = 0; i < sheets.size(); ++i) {
+            if (sheets[i]) sheets[i] = std::move(roles[i]);
+        }
+    }
     for (std::size_t i = 0; i < trial.units.size(); ++i) {
         ptrs.push_back(sheets[i] ? &*sheets[i] : nullptr);
         attached_to.push_back(trial.units[i].attached_to);
@@ -1688,6 +1699,45 @@ std::optional<std::string> ArmyBuilder::set_selected(Side side, std::size_t unit
     }
     touched(side);
     return std::nullopt;
+}
+
+std::optional<std::string> ArmyBuilder::set_split(Side side, std::size_t unit, bool split) {
+    if (!has_roster(side)) return std::string("D-142: a format-1 list records no roster (muster it first)");
+    if (auto p = check_unit(side, unit)) return p;
+    core::ArmyUnit& u = list_mut(side).units[unit];
+    if (u.split == split) return std::nullopt;
+    u.split = split;
+    touched(side);
+    return std::nullopt;
+}
+
+std::optional<SelectionOptionView> ArmyBuilder::split_option(Side side, std::size_t unit) const {
+    const core::ArmyList& l = list(side);
+    if (!l.roster || unit >= l.units.size()) return std::nullopt;
+    const core::Datasheet* sheet = sheet_ptr(l.units[unit].unit_file);
+    const core::Faction& f = faction(side);
+    if (sheet == nullptr || f.loaded.data == nullptr) return std::nullopt;
+    const core::RuleRecords* records = f.loaded.records.get();
+    const core::RecordMusterSplit* split = core::unit_split_rule(*f.loaded.data, records, l.units[unit].unit_file, *sheet);
+    if (split == nullptr) return std::nullopt;
+    SelectionOptionView o;
+    for (const core::RuleRecord& r : records->records) {
+        if (r.muster && r.muster->split && &*r.muster->split == split) o.rule = r.muster->rule;
+    }
+    o.chosen = l.units[unit].split;
+    if (!o.chosen) {
+        core::ArmyList trial = l;
+        trial.units[unit].split = true;
+        std::vector<const core::Datasheet*> sheets;
+        for (const core::ArmyUnit& u : trial.units) sheets.push_back(sheet_ptr(u.unit_file));
+        for (const core::ArmyProblem& p : core::split_problems(trial, *f.loaded.data, records, sheets)) {
+            if (p.unit == unit) {
+                o.refusal = p.reason;
+                break;
+            }
+        }
+    }
+    return o;
 }
 
 std::vector<SelectionOptionView> ArmyBuilder::selection_options(Side side, std::size_t unit) const {
