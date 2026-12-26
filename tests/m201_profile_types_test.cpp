@@ -43,7 +43,7 @@ Datasheet sheet(const std::string& path) { return load_datasheet(repo_root() / "
 bool has_ability(const Datasheet& d, const std::string& name) {
     return std::any_of(d.abilities.begin(), d.abilities.end(), [&](const AbilityText& a) { return a.name == name; });
 }
-const AbilityText& ability(const Datasheet& d, const std::string& name) {
+const AbilityText& ability_named(const Datasheet& d, const std::string& name) {
     const auto it = std::find_if(d.abilities.begin(), d.abilities.end(), [&](const AbilityText& a) { return a.name == name; });
     if (it == d.abilities.end()) throw std::logic_error("no ability " + name);
     return *it;
@@ -99,11 +99,11 @@ Json record_json(const std::string& file) { return read_json_file(repo_root() / 
 // section.
 TEST(D231_ProfileTypes, ADatasheetsOwnProfileTypeIsAnAbility) {
     const Datasheet d = sheet("imperium_astra_militarum_library/commissar_yarrick.json");
-    EXPECT_NE(ability(d, "Orders").text.find("can issue up to 2 Orders"), std::string::npos);
+    EXPECT_NE(ability_named(d, "Orders").text.find("can issue up to 2 Orders"), std::string::npos);
     for (const char* name : {"Inspiring Hero (Aura)", "Counterstrategist", "Decisive Command"}) {
         SCOPED_TRACE(name);
         EXPECT_TRUE(has_ability(d, name));
-        EXPECT_FALSE(ability(d, name).ability.has_value());  // the datasheet's own, not a core ability
+        EXPECT_FALSE(ability_named(d, name).ability.has_value());  // the datasheet's own, not a core ability
     }
 }
 
