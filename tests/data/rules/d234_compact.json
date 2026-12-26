@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0008",
+    "name": "Compact",
+    "hash": "fnv1a64:d234000000000008"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "transport_spaces": {
+            "models": {
+              "types": [
+                "Helbrute"
+              ]
+            },
+            "spaces": 7,
+            "as_keywords": [
+              "INFANTRY"
+            ],
+            "transports": {
+              "keywords": [
+                "CHAOS"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

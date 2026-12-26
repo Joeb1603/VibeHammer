@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0006",
+    "name": "Tough",
+    "hash": "fnv1a64:d234000000000006"
+  },
+  "effects": [
+    {
+      "models": {
+        "types": [
+          "Aspiring Champion"
+        ]
+      },
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2,
+            "wounds": "D3"
+          }
+        }
+      ]
+    }
+  ]
+}

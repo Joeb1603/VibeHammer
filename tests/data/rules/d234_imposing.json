@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0011",
+    "name": "Imposing",
+    "hash": "fnv1a64:d234000000000011"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "set_up": {
+            "edge_in": 8,
+            "more_than_in": 6
+          }
+        }
+      ]
+    }
+  ]
+}

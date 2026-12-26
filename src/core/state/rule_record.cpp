@@ -5238,6 +5238,15 @@ void check_roll_rules(const RecordEffect& e, const std::string& where) {
 
 void check_special_blocks(const RecordEffect& e, bool stratagem, const std::string& where) {
     for (const RecordBlock& b : e.blocks) {
+        if (const auto* sd = std::get_if<RecordFightOnDeath>(&b); sd != nullptr && sd->shoot) {
+            // M204 (D-234, SD1): a shoot on death is its unit's own ability, always; for some of its models ("models")
+            // and while a condition holds ("while": "while the Fire Coordinator model is on the battlefield").
+            if (stratagem || e.trigger || e.who == RecordWho::Army || e.who == RecordWho::Leaders ||
+                e.when != RecordWhen::Always) {
+                fail(where, "D-234: a shoot on death is its unit's own ability (\"who\": \"unit\" or \"models\"), always");
+            }
+            continue;
+        }
         if (std::holds_alternative<RecordFightOnDeath>(b) &&
             (e.trigger || e.who == RecordWho::Army || e.who == RecordWho::Leaders || e.while_unit ||
              e.while_on_battlefield || e.models ||
@@ -6307,7 +6316,7 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         fail(where, "D-174: a \"retaliate\" block (M168b: or a mortal_thralls one) goes with a \"retaliation\" effect");
     }
     const bool at_deadly_demise = r.stratagem && r.stratagem->when.on.front() == RecordTrigger::DeadlyDemise;
-    if (automatic != at_deadly_demise) {
+    if (automatic != at_deadly_demise && !(at_deadly_demise && demise_on)) {
         fail(where, "D-174: \"deadly_demise\" (automatic) is a deadly_demise moment's stratagem's effect, and that "
                     "moment's");
     }

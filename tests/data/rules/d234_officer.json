@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0005",
+    "name": "Officer",
+    "hash": "fnv1a64:d234000000000005"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "shoot_on_death": {
+            "on": 2,
+            "at": "destroyer",
+            "as": "normal",
+            "phase": "shooting"
+          }
+        }
+      ]
+    }
+  ]
+}

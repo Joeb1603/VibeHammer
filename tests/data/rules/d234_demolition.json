@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0016",
+    "name": "Demolition",
+    "hash": "fnv1a64:d234000000000016"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "units": "self"
+      },
+      "do": [
+        {
+          "destroy_model": {
+            "models": {
+              "types": [
+                "Chaos Rhino"
+              ]
+            },
+            "deadly_demise": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d234-test-0003",
+    "hash": "fnv1a64:d234000000000003"
+  },
+  "cp": 1,
+  "when": {
+    "on": "deadly_demise",
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "opponent"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "VEHICLE"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "VEHICLE"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "deadly_demise": {
+            "on": 4,
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "keywords": [
+                    "TRANSPORT"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
