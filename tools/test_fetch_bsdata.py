@@ -2390,15 +2390,26 @@ class D231_ProfileTypes(unittest.TestCase):
             self.assertFalse(fb.section_profile(section("x", t, Capacity="6")))
         self.assertEqual(fb.profile_text(section("x", "Transport", Capacity="6")), "")
 
-    def test_an_info_groups_profiles_are_abilities_and_its_rule_links_are_not(self):
+    def test_an_info_groups_profiles_are_abilities_and_its_catalogues_rule_links_too(self):
         group = {"name": "Duty (Bondsman)", "profiles": [section("Duty (Bondsman)", "Abilities", Description="Bonded.")],
-                 "infoLinks": [{"id": "l1", "name": "Sustained Hits", "type": "rule", "targetId": "sh"}]}
-        hidden = {"name": "Gone", "hidden": True, "profiles": [section("Gone", "Abilities", Description="No.")]}
-        out, err = convert(hero(weapon_entry("w1", "Sword"), infoGroups=[group, hidden]))
-        names = [a["name"] for a in out["abilities"]]
-        self.assertIn("Duty (Bondsman)", names, err)
+                 "infoLinks": [{"id": "l1", "name": "Sustained Hits", "type": "rule", "targetId": "sh"},
+                               {"id": "l2", "name": "Bondsman", "type": "rule", "targetId": "bo"}]}
+        hidden = {"name": "Gone", "hidden": True, "profiles": [section("Gone", "Abilities", Description="No."),
+                  ], "infoLinks": [{"id": "l3", "name": "Secret", "type": "rule", "targetId": "se"}]}
+        unit_ = hero(weapon_entry("w1", "Sword"), infoGroups=[group, hidden])
+        game_system = {"sharedRules": [{"id": "sh", "name": "Sustained Hits", "description": "Core."}]}
+        catalogue = {"gameSystemId": "gs", "sharedSelectionEntries": [unit_],
+                     "sharedRules": [{"id": "bo", "name": "Bondsman", "description": "Select an Armiger."},
+                                     {"id": "se", "name": "Secret", "description": "No."}]}
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            out = fb.extract_entry(unit_, [catalogue, game_system], fb.Index([catalogue, game_system]))
+        names = {a["name"]: a for a in out["abilities"]}
+        self.assertIn("Duty (Bondsman)", names, err.getvalue())
         self.assertNotIn("Gone", names)
-        self.assertNotIn("Sustained Hits", names)
+        self.assertNotIn("Secret", names)                 # a hidden group's links are left out with it
+        self.assertNotIn("Sustained Hits", names)         # the game system's rule: the text's keyword, not read
+        self.assertEqual(names["Bondsman"], {"name": "Bondsman", "text": "Select an Armiger.", "core": True})
 
     def test_a_leader_in_an_info_group_is_read(self):
         group = {"name": "Leader", "profiles": [section("Leader", "Abilities", Description="Attach to: Guards.")]}
