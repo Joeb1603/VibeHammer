@@ -1658,11 +1658,28 @@ the coverage report rather than merging it.
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
 9. **M208: the records of M203's and M204's cases** (high). 32 rows.
-10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
-11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
+10. **M213: transport capacities** (high, D-243). By the coordinator's ruling of 2026-12-26: its own small milestone,
+    after the pull requests queued then and before M209. 25 datasheets of fourteen factions have a transport capacity our
+    block (D-113, D-139, D-211) can't hold, so it is display text (`"transport_text"`): no unit can embark, and a
+    DEDICATED TRANSPORT (marked *) can't be in a legal list (18.01). 21 of them load:
+    - wording the reader doesn't know (a typo, "the", a datasheet's name or its singular as a keyword, a second pool
+      with costs): Chaos Land Raider (Chaos Space Marines; Emperor's Children), Chaos Rhino* (Emperor's Children),
+      Sororitas Rhino*, Stormraven Gunship (Grey Knights), Kapricus Carrier*, Gorkanaut, Morkanaut, Hunta Rig, Kill Rig;
+    - one of several keyword sets, or of several named units: Inquisitorial Chimera*, Taurox Prime*, Archaeopter
+      Transvector, Thunderhawk Gunship, Ynnari Raider*, Ynnari Venom*;
+    - an exclusion with exceptions: Falcon, Wave Serpent*;
+    - a condition on W: Hierophant, Tyrannocyte*; one load or another: Tyrannocyte*, Orion Assault Dropship.
+
+    Four don't load for want of a footprint: Immolator*, Skorpius Dunerider*, Manta, Tidewall Shieldline.
+    - Acceptance: each of the 21 has a `"transport"` block, or its reason in D-243; the first two of the four are read
+      by the same forms; embarking (18.01) tested in the muster checks and in play for each new form, the failure cases
+      too; a legal list with each DEDICATED TRANSPORT; Rapid Deployment's shock disembark tested through play; no
+      capacity read before changes; the coverage reports regenerated; the full `ctest` and both identity sets.
+11. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
+12. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.
-12. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
-13. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
+13. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
+14. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
 
 M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).
 
