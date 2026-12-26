@@ -2,12 +2,16 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
+#include <map>
+#include <tuple>
 #include <utility>
 
 #include "card_text.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/engine/engine.hpp"
+#include "core/rules/scoring.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "core/rules/secondaries.hpp"
 #include "core/rules/unit_actions.hpp"
@@ -40,7 +44,319 @@ std::string tag_label(std::string name) {
 
 bool contains(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 
-CardVpView card_view(const core::GameState& state, std::size_t i, const core::SecondaryHand* hand) {
+// Look A part 8 (D-190): a block's moment in a few words (in the last battle round, "or the end of your turn in the
+// fifth battle round" reads as the end of your turn, as core's block_due scores it).
+std::string trigger_words(const core::GameState& state, const core::ScoringBlock& b) {
+    using T = core::ScoringTrigger;
+    const T t = b.trigger;
+    if (t == T::EndOfYourTurn) return "end of your turn";
+    if (t == T::EndOfYourCommandPhase) {
+        if (b.last_round_at_end_of_your_turn && state.flow.battle_round == state.battle_rounds) return "end of your turn";
+        return "end of your Command phase";
+    }
+    if (t == T::StartOfYourCommandPhase) return "start of your Command phase";
+    if (t == T::EndOfATurn) return "end of each turn";
+    if (t == T::EndOfOpponentsTurn || t == T::EndOfOpponentsTurnOrLastRound) return "end of their turn";
+    if (t == T::EndOfBattle) return "end of the battle";
+    return "";
+}
+
+// The scoring moments of a battle round in order, each with its turn in the round (0: the first, 1: the second).
+struct RoundMoment {
+    int turn = 0;
+    core::ScoringMoment moment = core::ScoringMoment::EndOfTurn;
+};
+constexpr std::array<RoundMoment, 7> kRoundMoments{{
+    {0, core::ScoringMoment::StartOfCommandPhase},
+    {0, core::ScoringMoment::EndOfCommandPhase},
+    {0, core::ScoringMoment::EndOfTurn},
+    {1, core::ScoringMoment::StartOfCommandPhase},
+    {1, core::ScoringMoment::EndOfCommandPhase},
+    {1, core::ScoringMoment::EndOfTurn},
+    {1, core::ScoringMoment::EndOfLastRound},
+}};
+
+// How many of kRoundMoments the engine has scored already this battle round, by the stage now: the start of the
+// Command phase is scored on entering it, its end on leaving it, the End of Turn step's scoring on entering it (or, with
+// a secondary deck, before its secondary decisions: end_of_turn_rules_done), the end of the last battle round on
+// entering the End of Battle Round step.
+std::size_t moments_scored(const core::GameState& state) {
+    const core::Stage stage = state.flow.stage;
+    if (stage == core::Stage::StartOfBattleRound) return 0;
+    if (stage == core::Stage::EndOfBattleRound) return kRoundMoments.size();
+    const std::size_t base = state.flow.turn_in_round == 0 ? 0 : 3;
+    if (stage == core::Stage::StartOfTurn) return base;
+    if (stage == core::Stage::EndOfTurn) return base + (state.flow.end_of_turn_rules_done ? 3 : 2);
+    const core::Phase phase = core::phase_of(stage);
+    if (phase == core::Phase::Command) return base + 1;
+    if (phase != core::Phase::None) return base + 2;
+    return base;
+}
+
+// Where a block of a card of `side` stands this battle round, by core's block_due at each moment: whether every moment
+// it is scored at has passed, whether the next one is in the turn in progress, and that moment's place in the round
+// (kRoundMoments' index; after them for the end of the battle), the order the engine scores in.
+struct BlockTiming {
+    bool passed = false;
+    bool this_turn = false;
+    std::size_t moment = kRoundMoments.size();
+};
+// `achieving`: the moment of a Tactical secondary card's waiting Achieve decision (Secondaries::due): the moment it was
+// offered at has been scored, but its VP come only when its player achieves it, so a block due at that moment stays
+// open, this turn (achieving scores only the blocks due at it: score_card_due_blocks).
+BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock& b, core::Side side,
+                         std::optional<core::ScoringMoment> achieving) {
+    BlockTiming t;
+    if (b.trigger == core::ScoringTrigger::EndOfBattle) return t;  // after the last battle round: never this turn
+    const std::size_t scored = moments_scored(state);
+    if (achieving && core::block_due(state, b, side, *achieving, core::turn_side(state))) {
+        t.this_turn = true;
+        t.moment = scored > 0 ? scored - 1 : 0;
+        return t;
+    }
+    bool any_due = false;
+    for (std::size_t k = 0; k < kRoundMoments.size(); ++k) {
+        const RoundMoment& m = kRoundMoments[k];
+        // The engine scores the end of the last battle round only in the last battle round.
+        if (m.moment == core::ScoringMoment::EndOfLastRound && state.flow.battle_round != state.battle_rounds) continue;
+        const core::Side turn_side = m.turn == 0 ? state.first_turn : core::opponent(state.first_turn);
+        if (!core::block_due(state, b, side, m.moment, turn_side)) continue;
+        any_due = true;
+        if (k < scored) continue;
+        t.this_turn = m.turn == state.flow.turn_in_round;
+        t.moment = k;
+        return t;  // its next moment is still to come
+    }
+    t.passed = any_due;
+    return t;
+}
+
+// The moment `side`'s card `name` waits at for its player's Achieve decision, if it does.
+std::optional<core::ScoringMoment> achieve_waiting(const core::GameState& state, core::Side side,
+                                                   const std::string& name) {
+    if (!state.mission || !state.mission->secondaries) return std::nullopt;
+    for (const core::SecondaryDue& d : state.mission->secondaries->due) {
+        if (d.side == side && d.step == core::SecondaryStep::Achieve && d.card == name) {
+            return static_cast<core::ScoringMoment>(d.moment);
+        }
+    }
+    return std::nullopt;
+}
+
+std::string counted_names(const core::GameState& state, const core::ScoringCount& count,
+                          const std::vector<std::uint32_t>& items) {
+    std::vector<std::string> names;
+    for (const std::uint32_t item : items) {
+        if (count.set == core::ScoringSet::Objectives && item < state.mission->objectives.size()) {
+            names.push_back(state.mission->objectives[item].name);
+        } else if (count.set == core::ScoringSet::Units) {
+            names.push_back(unit_display_name(state, core::UnitId{item}));
+        } else {
+            return "";
+        }
+    }
+    std::string out;
+    for (std::size_t n = 0; n < names.size() && n < 3; ++n) out += (n == 0 ? "" : ", ") + names[n];
+    if (names.size() > 3) out += " +" + std::to_string(names.size() - 3) + " more";
+    return out;
+}
+
+// A row's words without the VP the panel shows beside them: "3 VP if you control ..." reads "You control ...", "+5 VP for
+// each objective ..." reads "Each objective ...", "or instead: 5 VP if ..." reads "Or: ...".
+std::string brief_row(std::string text) {
+    std::string lead;
+    for (const char* p : {"or instead: ", "plus: "}) {
+        if (text.rfind(p, 0) == 0) {
+            lead = text.rfind("or", 0) == 0 ? "Or: " : "Plus: ";
+            text.erase(0, std::string(p).size());
+        }
+    }
+    std::size_t i = 0;
+    if (i < text.size() && text[i] == '+') ++i;
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+    if (text.compare(i, 4, " VP ") == 0) {
+        i += 4;
+        if (text.compare(i, 3, "if ") == 0) {
+            i += 3;
+        } else if (text.compare(i, 4, "for ") == 0) {
+            i += 4;
+        }
+        text.erase(0, i);
+    }
+    if (lead.empty() && !text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    return lead + text;
+}
+
+// The VP each row of each card gave this battle round, read from the session's log (core's MissionVpScored, one per row
+// scored, after the round's BattleRoundStarted); `known` is false when the log doesn't reach back to the round's start
+// (a game loaded mid-round), and the card's VP this round are then shown once instead.
+struct RowScores {
+    bool known = false;
+    std::map<std::tuple<std::size_t, std::size_t, std::size_t>, int> vp;  // (card, block, row) -> VP this round
+};
+RowScores row_scores_this_round(const std::vector<LogEntry>* log, int round) {
+    RowScores out;
+    if (log == nullptr) return out;
+    std::vector<const core::event::MissionVpScored*> seen;
+    for (auto it = log->rbegin(); it != log->rend() && !out.known; ++it) {
+        for (auto e = it->events.rbegin(); e != it->events.rend(); ++e) {
+            if (const auto* r = std::get_if<core::event::BattleRoundStarted>(&*e); r != nullptr && r->round == round) {
+                out.known = true;
+                break;
+            }
+            if (const auto* v = std::get_if<core::event::MissionVpScored>(&*e)) seen.push_back(v);
+        }
+    }
+    if (!out.known) return out;
+    for (const core::event::MissionVpScored* v : seen) out.vp[{v->card, v->block, v->row}] += v->vp;
+    return out;
+}
+
+// What `side` can still gain from cards of `kind` (the mission's source caps, as score_block applies them).
+int source_room(const core::GameState& state, core::Side side, core::CardKind kind) {
+    const core::Mission& m = *state.mission;
+    const core::VpCap& cap = kind == core::CardKind::Primary ? m.vp_caps.primary : m.vp_caps.secondary;
+    int battle = 0;
+    int in_round = 0;
+    const int round = state.flow.battle_round;
+    for (const core::ScoringCard& c : m.cards) {
+        if (c.side != side || c.kind != kind) continue;
+        for (std::size_t r = 0; r < c.vp_by_round.size(); ++r) {
+            battle += c.vp_by_round[r];
+            if (static_cast<int>(r) + 1 == round) in_round += c.vp_by_round[r];
+        }
+    }
+    int room = std::numeric_limits<int>::max();
+    if (cap.battle) room = std::min(room, std::max(0, *cap.battle - battle));
+    if (cap.round) room = std::min(room, std::max(0, *cap.round - in_round));
+    return room;
+}
+
+// A row whose moments are still to come this battle round: what it would give before any cap, and where it is scored
+// (the allowances are shared in the engine's scoring order, allocate_pending).
+struct PendingRow {
+    std::size_t card = 0;   // index into Mission::cards
+    std::size_t block = 0;
+    std::size_t row = 0;    // index into the card's rows
+    std::size_t moment = 0; // BlockTiming::moment
+    int raw = 0;            // evaluate_block's VP, before any cap
+    bool this_turn = false;
+    // Another row of its `or` chain gives VP now (evaluate_block gives a chain only its highest achieved row): this row
+    // gives nothing, but the chain is not at risk.
+    bool superseded = false;
+};
+
+std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::size_t ci, const RowScores& scores,
+                                          std::vector<PendingRow>& pending) {
+    const core::ScoringCard& c = state.mission->cards[ci];
+    std::vector<MissionRowView> out;
+    const int round = state.flow.battle_round;
+    if (!c.active || state.result || round < 1 || round > state.battle_rounds) return out;
+    const std::size_t r = static_cast<std::size_t>(round - 1);
+    const int scored_this_round = r < c.vp_by_round.size() ? c.vp_by_round[r] : 0;
+    // The card's VP this battle round, shown once (on the first row of its first block whose moments have passed): the
+    // card's VP are kept per battle round, not per block or row.
+    bool scored_shown = false;
+    const std::optional<core::ScoringMoment> achieving =
+        c.kind == core::CardKind::Secondary ? achieve_waiting(state, c.side, c.name) : std::nullopt;
+    for (std::size_t bi = 0; bi < c.blocks.size(); ++bi) {
+        const core::ScoringBlock& b = c.blocks[bi];
+        const int last = b.last_round == 0 ? state.battle_rounds : b.last_round;
+        if (round < b.first_round || round > last) continue;
+        if (b.trigger == core::ScoringTrigger::EndOfBattle && round != state.battle_rounds) continue;
+        const std::vector<core::RowOutcome> outcomes = core::evaluate_block(state, c.side, b);
+        const BlockTiming timing = block_timing(state, b, c.side, achieving);
+        const bool passed = timing.passed;
+        // Whether each row's `or` chain (a row and the `or` rows after it) gives VP now.
+        std::vector<bool> chain_gives(b.rows.size(), false);
+        for (std::size_t g = 0; g < b.rows.size();) {
+            std::size_t end = g + 1;
+            while (end < b.rows.size() && b.rows[end].link == core::RowLink::Or) ++end;
+            bool gives = false;
+            for (std::size_t k = g; k < end && k < outcomes.size(); ++k) gives = gives || outcomes[k].vp > 0;
+            for (std::size_t k = g; k < end; ++k) chain_gives[k] = gives;
+            g = end;
+        }
+        for (std::size_t i = 0; i < b.rows.size(); ++i) {
+            MissionRowView v;
+            v.text = row_text(b.rows[i]);
+            v.brief = brief_row(v.text);
+            v.when = trigger_words(state, b);
+            if (passed && scores.known) {
+                // Its moments have passed this round: what this row gave.
+                const auto found = scores.vp.find({ci, bi, i});
+                v.vp = found == scores.vp.end() ? 0 : found->second;
+                v.status = v.vp > 0 ? RowStatus::Scored : RowStatus::Later;
+            } else if (passed) {
+                // Its moments have passed and the log doesn't say which row gave what: the card's VP this round, once.
+                v.status = scored_this_round > 0 ? RowStatus::Scored : RowStatus::Later;
+                v.vp = scored_this_round > 0 && !scored_shown ? scored_this_round : 0;
+                if (v.vp > 0) scored_shown = true;
+            } else {
+                // Its VP and status come from allocate_pending, once every card of the side is read.
+                const int raw = i < outcomes.size() ? outcomes[i].vp : 0;
+                pending.push_back(PendingRow{ci, bi, out.size(), timing.moment, raw,
+                                             timing.this_turn && core::turn_side(state) == c.side,
+                                             raw <= 0 && chain_gives[i]});
+                if (i < outcomes.size()) v.counting = counted_names(state, b.rows[i].test.count, outcomes[i].items);
+            }
+            out.push_back(std::move(v));
+        }
+    }
+    return out;
+}
+
+// The pending rows of one side's cards, in the engine's scoring order (the moment, then the card, block and row, as
+// score_mission goes through Mission::cards), each given what is left of its block's "up to", its card's cap and its
+// source's battle and battle-round caps (as score_block applies them; Mission::vp_caps), shared with the rows before it.
+// A row that can gain nothing more is Later, never At risk: nothing it could do would score.
+void allocate_pending(const core::GameState& state, core::Side side, std::vector<PendingRow> pending,
+                      std::vector<CardVpView>& cards) {
+    const core::Mission& m = *state.mission;
+    std::stable_sort(pending.begin(), pending.end(), [](const PendingRow& x, const PendingRow& y) {
+        return std::tie(x.moment, x.card, x.block, x.row) < std::tie(y.moment, y.card, y.block, y.row);
+    });
+    constexpr int kNone = std::numeric_limits<int>::max();
+    std::map<std::size_t, int> card_room;
+    std::map<std::pair<std::size_t, std::size_t>, int> block_room;
+    std::array<int, 2> source{source_room(state, side, core::CardKind::Primary),
+                              source_room(state, side, core::CardKind::Secondary)};
+    for (const PendingRow& p : pending) {
+        const core::ScoringCard& c = m.cards[p.card];
+        if (!card_room.contains(p.card)) {
+            int room = kNone;
+            if (c.cap) {
+                int total = 0;
+                for (const int vp : c.vp_by_round) total += vp;
+                room = std::max(0, *c.cap - total);
+            }
+            card_room[p.card] = room;
+        }
+        const std::pair<std::size_t, std::size_t> bk{p.card, p.block};
+        if (!block_room.contains(bk)) {
+            const core::ScoringBlock& b = c.blocks[p.block];
+            block_room[bk] = b.cap ? *b.cap : kNone;
+        }
+        int& src = source[c.kind == core::CardKind::Primary ? 0 : 1];
+        const int avail = std::min({card_room[p.card], block_room[bk], src});
+        const int vp = std::min(std::max(0, p.raw), avail);
+        card_room[p.card] -= card_room[p.card] == kNone ? 0 : vp;
+        block_room[bk] -= block_room[bk] == kNone ? 0 : vp;
+        src -= src == kNone ? 0 : vp;
+        for (CardVpView& cv : cards) {
+            if (cv.card != p.card || p.row >= cv.rows.size()) continue;
+            MissionRowView& v = cv.rows[p.row];
+            v.vp = vp;
+            v.status = vp > 0                                           ? RowStatus::OnTrack
+                       : (avail > 0 && p.this_turn && !p.superseded) ? RowStatus::AtRisk
+                                                                       : RowStatus::Later;
+            if (vp == 0 && avail <= 0) v.counting.clear();
+        }
+    }
+}
+
+CardVpView card_view(const core::GameState& state, std::size_t i, const core::SecondaryHand* hand,
+                     const RowScores& scores, std::vector<PendingRow>& pending) {
     const core::ScoringCard& c = state.mission->cards[i];
     CardVpView v;
     v.card = i;
@@ -63,6 +379,7 @@ CardVpView card_view(const core::GameState& state, std::size_t i, const core::Se
         v.status = "set aside";  // WHEN DRAWN: shuffled back into the deck
     }
     v.lines = card_lines(c, state.battle_rounds);
+    v.rows = card_rows_now(state, i, scores, pending);
     return v;
 }
 
@@ -109,7 +426,7 @@ const core::MissionState* mission_state(const core::GameState& state) {
 
 }  // namespace
 
-std::optional<MissionPanelView> mission_panel_view(const core::GameState& state) {
+std::optional<MissionPanelView> mission_panel_view(const core::GameState& state, const std::vector<LogEntry>* log) {
     if (!state.mission || (state.mission->cards.empty() && !core::is_mission_pack(state))) return std::nullopt;
     const core::Mission& m = *state.mission;
     MissionPanelView v;
@@ -126,6 +443,7 @@ std::optional<MissionPanelView> mission_panel_view(const core::GameState& state)
     const bool both_chosen = with_secondaries &&
                              core::secondary_hand(state, Side::A)->mode != core::SecondaryMode::Undecided &&
                              core::secondary_hand(state, Side::B)->mode != core::SecondaryMode::Undecided;
+    const RowScores scores = row_scores_this_round(log, state.flow.battle_round);
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t si = core::side_index(side);
         SideMissionView& s = v.sides[si];
@@ -147,10 +465,16 @@ std::optional<MissionPanelView> mission_panel_view(const core::GameState& state)
                 s.swap_used = hand->swap_used;
             }
         }
+        std::vector<CardVpView> cards;
+        std::vector<PendingRow> pending;
         for (std::size_t i = 0; i < m.cards.size(); ++i) {
-            const core::ScoringCard& c = m.cards[i];
-            if (c.side != side) continue;
-            CardVpView cv = card_view(state, i, hand);
+            if (m.cards[i].side == side) cards.push_back(card_view(state, i, hand, scores, pending));
+        }
+        allocate_pending(state, side, std::move(pending), cards);
+        for (CardVpView& cv : cards) {
+            const core::ScoringCard& c = m.cards[cv.card];
+            const std::size_t r = static_cast<std::size_t>(std::max(0, state.flow.battle_round - 1));
+            if (state.flow.battle_round >= 1 && r < c.vp_by_round.size()) s.scored_this_round += c.vp_by_round[r];
             if (cv.primary) {
                 s.primary_vp += cv.total;
                 s.primaries.push_back(std::move(cv));

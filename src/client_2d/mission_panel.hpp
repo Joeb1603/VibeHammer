@@ -6,12 +6,17 @@
 // what it would score were the turn to end now ("+3 now", core's forecast), so the mission reads at a glance. Display
 // only: drawn from mission_panel_view and card_forecasts.
 
+#include <optional>
 #include <vector>
 
 #include "mission_view.hpp"
 
 namespace wh40k::client {
 
-void draw_mission_panel(const MissionPanelView& view, const std::vector<CardForecast>& forecasts = {});
+// Look A part 8 (D-190): `yours`, the side a human plays against the bot: its cards come first as "YOUR MISSION", each
+// way to score on its own line (scored, on track, at risk or later, what it counts), and the bot's cards shrink to a
+// "They want" box. Without it (hotseat, bot against bot) both sides are drawn the same way.
+void draw_mission_panel(const MissionPanelView& view, const std::vector<CardForecast>& forecasts = {},
+                        std::optional<core::Side> yours = std::nullopt);
 
 }  // namespace wh40k::client
