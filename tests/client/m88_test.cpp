@@ -77,6 +77,16 @@ TEST(M88_Board, TheAreasAndThenTheFeaturesAreMarked) {
     EXPECT_TRUE(terrain_marks(wh40k::test::load_v1_scenario()).empty());
 }
 
+// D-283: features with the same rules are one line, so a ruin's walls don't make the tooltip taller than the board.
+TEST(D283_TerrainTooltip, FeaturesWithTheSameRulesAreOneLine) {
+    const GameState gs = terrain_scenario();
+    const std::vector<std::string> centre = terrain_tooltip(gs, at(22, 30));
+    const auto walls = std::count_if(centre.begin(), centre.end(),
+                                     [](const std::string& l) { return l.find("5.00\" tall") != std::string::npos; });
+    EXPECT_EQ(walls, 1);
+    EXPECT_TRUE(contains(centre, "and 3 more: dense, 5.00\" tall"));
+}
+
 TEST(M88_Board, HoveringAnAreaExplainsItsRules) {
     const GameState gs = terrain_scenario();
     const std::vector<std::string> centre = terrain_tooltip(gs, at(22, 30));
