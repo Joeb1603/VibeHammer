@@ -276,6 +276,11 @@ TEST(D201_Psychic, ALibrariansLevelItsLevelsUsedAndItsPsychicAbilities) {
     EXPECT_EQ(unit_rule_tags(gs, librarian), std::vector<std::string>{"psyker 0/1"});
     librarian.psychic_levels = 1;
     EXPECT_EQ(unit_psychic_lines(gs, librarian)[0], "Psyker level 1: 1 of 1 psychic levels used this battle round");
+    // 19.04: once the models its abilities come from are gone (the Librarian of an attached unit destroyed), the
+    // unit no longer lists them.
+    Unit gone = *found;
+    for (Model& m : gone.models) m.id = ModelId{m.id.v + 1000};
+    for (const std::string& line : unit_psychic_lines(gs, gone)) EXPECT_FALSE(contains(line, "Veil of Time")) << line;
     // An Intercessor Squad is no psyker.
     const Unit* squad = game_unit(gs, "Intercessor Squad");
     ASSERT_NE(squad, nullptr);

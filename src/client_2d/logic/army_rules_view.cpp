@@ -325,11 +325,16 @@ std::vector<std::string> unit_psychic_lines(const core::GameState& state, const 
         }
         out.push_back(line);
     }
-    // Its psychic abilities: the records attached to its models whose effects are psychic abilities (D-187, PS1).
+    // Its psychic abilities: the records attached to its models whose effects are psychic abilities (D-187, PS1), while
+    // one of those models is still in the unit (19.04: a destroyed Leader's abilities end; core's any_source_in).
     std::vector<std::string> abilities;
     const core::ArmyRulesState& ar = *state.army_rules;
     for (const core::RecordAttachment& a : ar.attachments) {
         if (a.side != unit.side || a.unit != std::optional(unit.id) || a.record >= ar.records.size()) continue;
+        const bool source_in = a.models.empty() || std::any_of(unit.models.begin(), unit.models.end(), [&a](const core::Model& m) {
+                                   return std::find(a.models.begin(), a.models.end(), m.id) != a.models.end();
+                               });
+        if (!source_in) continue;
         for (const core::RecordEffect& e : ar.records[a.record].effects) {
             if (e.psychic_level <= 0) continue;
             const std::string item =
