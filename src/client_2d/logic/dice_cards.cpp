@@ -1352,7 +1352,14 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::FightOnDeath:  // M151 (D-153): app 05.04.05
             card.purpose = info->rule + ": " + (info->model ? "model " + std::to_string(info->model->v) + " of " : std::string()) +
                            unit + " is destroyed";
-            card.need = "One D6: on a " + need + " it is not removed yet and fights with its unit after the attacking unit";
+            // M182a (D-201, M183's check): a rule "with_unit" (M175, D-191) keeps the model with its unit, which is not
+            // made to fight next; it is removed once its unit has fought or at the end of the phase.
+            if (!state.flow.fights_on_death.empty() && state.flow.fights_on_death.front().with_unit) {
+                card.need = "One D6: on a " + need + " it is not removed yet: it can fight when its unit fights, and is "
+                            "removed once its unit has fought or at the end of the phase";
+            } else {
+                card.need = "One D6: on a " + need + " it is not removed yet and fights with its unit after the attacking unit";
+            }
             break;
         case core::RollKind::FightMove:  // M181 (D-198): DEVOUT PUSH, Tactical Focus, Singular Will
             card.purpose = info->rule + ": " + unit + "'s move distance";

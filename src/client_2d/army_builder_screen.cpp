@@ -326,7 +326,11 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
             ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken; the "
                                    "rules below have no record yet, so a battle with army rules on lists them in its "
                                    "pre-game notice and on the datasheets but doesn't apply them.");
-            ImGui::Text("%d rules applied (by the engine or a record).", c.applied);
+            if (c.army_rules_off) {  // M182a (D-201)
+                ImGui::TextUnformatted("The \"Army rules\" box is off, so this battle applies none of the army "
+                                       "rules, whether or not they have a record.");
+            }
+            ImGui::Text("%d rules applied (by the engine or a record) with army rules on.", c.applied);
             const auto section = [](const char* title, const std::vector<std::string>& items) {
                 if (items.empty()) return;
                 ImGui::SeparatorText(title);
@@ -523,6 +527,9 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
     ImGui::SameLine();
     const int models = b.models(side, unit);
     ImGui::TextDisabled("%s, %d model%s, %d pts", side_name(side), models, models == 1 ? "" : "s", b.unit_points(side, unit));
+    if (const std::string ally = b.points_note(side, unit); !ally.empty()) {  // M182a (D-201): D-200's allied price
+        ImGui::SetItemTooltip("It %s.", ally.c_str());
+    }
     if (ImGui::Button("Datasheet")) out.datasheet = std::pair{side, unit};
     ImGui::SetItemTooltip("The unit's datasheet: profiles, weapons, abilities and keywords.");
     // No Close button: the column always shows a unit while a list has one (D-190, part 4), so closing would only
@@ -741,7 +748,7 @@ void ArmyBuilderScreen::draw_battle_options(ArmyBuilder& b, AppSettings& s, Buil
         if (ImGui::RadioButton(label.c_str(), b.battle_size() == size)) b.set_battle_size(size);
     }
     ImGui::SetItemTooltip("Both armies are built for one battle size: its points total and its unit limit (2 at "
-                          "Incursion, 3 at Strike Force; double for BATTLELINE, 1 for an EPIC HERO), Detachment Points "
+                          "Incursion, 3 at Strike Force; double for BATTLELINE and DEDICATED TRANSPORT, 1 for an EPIC HERO), Detachment Points "
                           "(2, 3) and enhancements (2, 4). A side still on its stock list takes the stock list for the "
                           "size.");
     ImGui::SameLine(0.0f, gap);
@@ -1006,6 +1013,9 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
                 };
                 statuses("Rules", d.rules);
                 statuses("Stratagems", d.stratagems);
+                if (!b.army_rules()) {  // M182a (D-201)
+                    ImGui::TextDisabled("Army rules are off for this battle, so none of these is played.");
+                }
                 if (d.three_dp) ImGui::TextDisabled("A 3DP detachment can be an Incursion army's only detachment.");
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
@@ -1135,6 +1145,7 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
                 ImGui::PushTextWrapPos(em * 30.0f);
                 if (v.refusal) ImGui::TextColored(kErrorColour, "%s", plain_first(*v.refusal).c_str());
                 if (!v.coverage.empty()) ImGui::TextDisabled("Engine coverage: %s.", v.coverage.c_str());
+                if (!v.points_note.empty()) ImGui::TextDisabled("Points: %s.", v.points_note.c_str());  // M182a
                 std::string kw;
                 for (const std::string& k : v.keywords) kw += (kw.empty() ? "" : ", ") + k;
                 ImGui::TextDisabled("%s", kw.c_str());
@@ -1143,7 +1154,8 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
             }
             ImGui::TableNextColumn();
             if (v.points > 0) {
-                ImGui::TextDisabled("%d pts", v.points);
+                ImGui::TextDisabled("%d pts%s", v.points, v.points_note.empty() ? "" : " (ally)");  // M182a (D-201)
+                if (!v.points_note.empty()) ImGui::SetItemTooltip("%s.", v.points_note.c_str());
             } else {
                 ImGui::TextDisabled("-");
             }
@@ -1218,8 +1230,10 @@ void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t u
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         } else {
-            ImGui::SetItemTooltip("Split into two units in the Declare Battle Formations step, each with its own "
-                                  "Starting Strength (its leaders stay with the first).");
+            // M182a (D-201): how it divides the unit.
+            ImGui::SetItemTooltip("Split into two units in the Declare Battle Formations step%s%s, each with its own "
+                                  "Starting Strength (its leaders stay with the first).",
+                                  s->how.empty() ? "" : ": ", s->how.c_str());
         }
         ImGui::PopID();
     }

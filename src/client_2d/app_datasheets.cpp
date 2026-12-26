@@ -94,7 +94,7 @@ void App::draw_datasheets() {
             draw_datasheet(datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr),
                            army_rule_lines(state(), *u),  // M153 (D-155)
                            [this](std::string_view name) { return summaries_.for_name(state(), name); },  // D-190
-                           scores_of(*u));
+                           scores_of(*u), unit_rule_state_lines(state(), *u));  // M182a (D-201)
         }
         ImGui::End();
         if (open) keep.push_back(id);
@@ -112,7 +112,7 @@ const std::optional<UnitScores>& App::scores_of(const core::Unit& unit) {
 
 void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect,
                          const std::function<std::string(std::string_view)>& summary_of,
-                         const std::optional<UnitScores>& scores) {
+                         const std::optional<UnitScores>& scores, const std::vector<std::string>& unit_rules) {
     ImGui::Text("%s, %s", v.side.c_str(), v.models.c_str());
     // Look A (D-190, part 5): the rough scores, with what they measure on the hover.
     if (scores) {
@@ -133,6 +133,15 @@ void App::draw_datasheet(const DatasheetView& v, const std::vector<std::string>&
     if (v.battle_shocked) {
         ImGui::SameLine();
         ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
+    }
+    // M182a (D-201): its Combat Doctrines and psychic levels now, before its profile.
+    if (!unit_rules.empty()) {
+        ImGui::PushTextWrapPos(0.0f);
+        for (const std::string& line : unit_rules) {
+            ImGui::Bullet();
+            ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.85f, 1.0f), "%s", line.c_str());
+        }
+        ImGui::PopTextWrapPos();
     }
     constexpr ImGuiTableFlags kTable = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
     if (ImGui::BeginTable("##stats", 9, kTable)) {

@@ -301,6 +301,18 @@ void App::draw_selected_unit() {
         ImGui::TextColored(status->engaged() ? theme::kAmber : theme::kText, "%s",
                            unit_status_text(state(), *status).c_str());
     }
+    // M182a (D-201): its Combat Doctrines and psyker level, by name (what each does is on its datasheet).
+    if (const std::vector<std::string> tags = unit_rule_tags(state(), *u); !tags.empty()) {
+        std::string line;
+        for (const std::string& t : tags) line += (line.empty() ? "" : "  \u00b7  ") + t;
+        ImGui::TextColored(theme::kBone, "%s", line.c_str());
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+            for (const std::string& l : unit_rule_state_lines(state(), *u)) ImGui::BulletText("%s", l.c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    }
     const DatasheetView v = datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr);
     constexpr ImGuiTableFlags kTable = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit |
                                        ImGuiTableFlags_BordersInnerH;
@@ -591,6 +603,31 @@ void App::draw_stratagem_list() {
         ImGui::TextDisabled("%s", row.why.c_str());
         ImGui::Unindent();
     }
+    // M182a (D-201): the side's Combat Doctrines (D-180): each once per battle, and the units it is active for now.
+    if (const std::vector<DoctrineView> doctrines = side_doctrine_views(state(), stratagems_side_); !doctrines.empty()) {
+        ImGui::SeparatorText("Combat Doctrines");
+        for (const DoctrineView& d : doctrines) {
+            ImGui::TextColored(d.active_for.empty() ? ImVec4(0.75f, 0.75f, 0.75f, 1.0f) : ImVec4(0.45f, 0.95f, 0.45f, 1.0f),
+                               "%s", d.title.c_str());
+            if (ImGui::BeginItemTooltip()) {
+                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+                ImGui::TextUnformatted(d.effect.c_str());
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+            ImGui::Indent();
+            std::string status = doctrine_status_text(d);
+            if (!d.active_for.empty()) {
+                status += ". Active for " + std::to_string(d.active_for.size()) +
+                          (d.active_for.size() == 1 ? " unit: " : " units: ");
+                for (std::size_t i = 0; i < d.active_for.size(); ++i) {
+                    status += (i == 0 ? "" : ", ") + unit_display_name(state(), d.active_for[i]);
+                }
+            }
+            ImGui::TextDisabled("%s", status.c_str());
+            ImGui::Unindent();
+        }
+    }
     ImGui::PopTextWrapPos();
 }
 
@@ -860,6 +897,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
             if (const std::optional<UnitStatus> status = unit_status(s, u.id)) {
                 ImGui::TextUnformatted(unit_status_text(s, *status).c_str());
             }
+            for (const std::string& t : unit_rule_tags(s, u)) ImGui::TextColored(theme::kBone, "%s", t.c_str());  // M182a
             ImGui::TextDisabled("Click for its datasheet.");
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
@@ -951,13 +989,17 @@ void App::draw_play_options() {
                           "Space), so you can see what it rolled; also with the dice pop-ups off. Off: its dice go "
                           "on by themselves at the bot's speed.");
     if (ImGui::Checkbox("Offer stratagems", &settings_.offer_stratagems)) sync_auto_answers();  // D-096
+    // M182a (D-201, M183's check): every core stratagem the setting covers, and the army rules' own uses.
     ImGui::SetItemTooltip("Ask you whenever you can use a stratagem: Command Re-roll just after one of your rolls, "
-                          "Insane Bravery just before a battle-shock roll (15.02, 15.04); in your opponent's turn, "
-                          "Fire Overwatch at the end of their Movement phase, Heroic Intervention at the end of their "
-                          "Charge phase, Counteroffensive just after one of their units has fought and Smokescreen "
-                          "at the start of their Shooting phase (15.08, 15.11, 15.12, 15.10); Epic Challenge just "
-                          "after one of your CHARACTER units is selected to fight (15.03). Off: you are never asked, "
-                          "and keep your CP.");
+                          "Insane Bravery just before a battle-shock roll (15.02, 15.04); in your turn, Explosives "
+                          "when you pick a unit to shoot, Crushing Impact just after a charge move (15.05, 15.06) and "
+                          "Epic Challenge just after one of your CHARACTER units is selected to fight (15.03); in your "
+                          "opponent's turn, Fire Overwatch and Rapid Ingress at the end of their Movement phase, "
+                          "Heroic Intervention at the end of their Charge phase, Counteroffensive just after one of "
+                          "their units has fought and Smokescreen at the start of their Shooting phase (15.08, 15.07, "
+                          "15.11, 15.12, 15.10). With army rules on, also your army's own stratagems and the rules "
+                          "you can choose to use. Off: you are never asked, those rules aren't used, and you keep "
+                          "your CP.");
     if (ImGui::Checkbox("Skip steps with nothing to do", &settings_.skip_empty_steps) && settings_.skip_empty_steps) auto_actions_as_group();
     ImGui::SetItemTooltip("When ending the step or passing is the only thing a side can do, do it for them.");
     ImGui::Checkbox("Fix illegal moves", &settings_.fix_moves);  // D-052

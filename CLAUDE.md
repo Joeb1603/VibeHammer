@@ -635,11 +635,14 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). M220 surveyed batch 4.6,
-the Knights (D-250): 186 texts of the Imperial Knights and Chaos Knights catalogues by case and record milestone
-(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
-Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. The finished milestones are in
-`docs/plan_archive.md`.
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M182a made the client for
+batch 4.3 (D-201): a choice's options in words (option sets, "up to N"), an allied unit's price and a split's division
+in the builder, Combat Doctrines and psychic levels in the datasheet window and the sidebar, the "Attached to" control
+reading the roster's roles and bodyguards, and M183's check of the client's player-facing text against what the engine
+applies (D-201 section 5). M220 surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos
+Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the
+cases (Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms,
+each built once. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1382,6 +1385,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `window_moment` (`core/rules/record_stratagems.hpp`, read by the client's Stratagems panel) and `positional_filter`
   over every part that reads models. A new split, role or forced arrival is one of these forms, never code keyed on a
   rule's name.
+- The client for batch 4.3 (M182a, D-201): `rule_option_words` and `rule_choice_up_to` (`stratagem_picks.hpp`: a
+  choice's options in words, read wherever a choice is shown), `unit_doctrine_lines`, `unit_psychic_lines`,
+  `unit_rule_tags` and `side_doctrine_views` (`army_rules_view.hpp`), `AddUnitView::points_note`,
+  `SelectionOptionView::how` and `ArmyBuilder::leading_sheets` (each leader in its roster role with the roster's
+  bodyguards, as `army_problems` reads it), `deployment_order_text` (`rules_help.hpp`). A player-facing claim about
+  what the engine applies is read against the engine when written (D-201 section 5), never left to go stale.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

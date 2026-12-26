@@ -596,9 +596,12 @@ private:
     // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
     // `summary`: an ability's one-sentence summary by its name (D-190), empty when it has none; none in the builder.
     // `scores`: the unit's rough scores (D-190 part 5), shown under its models when given.
+    // `unit_rules`: its Combat Doctrines and psychic levels now (M182a, D-201: unit_doctrine_lines, unit_psychic_lines),
+    // shown at the top.
     static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {},
                                const std::function<std::string(std::string_view)>& summary = {},
-                               const std::optional<UnitScores>& scores = std::nullopt);
+                               const std::optional<UnitScores>& scores = std::nullopt,
+                               const std::vector<std::string>& unit_rules = {});
     // D-190 part 5: a unit's rough scores, kept while the unit is unchanged.
     const std::optional<UnitScores>& scores_of(const core::Unit& unit);
 
