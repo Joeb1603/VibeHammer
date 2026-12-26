@@ -3582,5 +3582,240 @@ class D203_WeightedGroupMaximum(unittest.TestCase):
         self.assertIn("with no weapons that count each model type its weight", err)
 
 
+
+# ---- M201 (D-231): the Astra Militarum's infantry ----
+
+class D231_ListBuilding(unittest.TestCase):
+    """M201 (D-231): the sixth pass's forms, read only for a datasheet the first five passes can't read."""
+
+    @staticmethod
+    def size_cond(kind: str, value: int, scope: str = "unit") -> dict:
+        return {"childId": "model", "field": "selections", "scope": scope, "type": kind, "value": value}
+
+    def test_one_enhancement_per_character_is_the_army_lists_own_form(self):
+        error = {"field": "error", "type": "add", "value": "Can only take 1 Enhancement per character.",
+                 "conditions": [{"childId": "any", "field": fb.ENHANCEMENT_COST, "scope": "self", "type": "atLeast",
+                                 "value": 2, "includeChildSelections": True}]}
+        out, err = convert(hero(modifiers=[error]))
+        self.assertIn("list_building", out, err)
+        # another count of the Enhancements cost is a rule the list must still read: not dropped
+        error["conditions"][0]["value"] = 3
+        out, err = convert(hero(modifiers=[error]))
+        self.assertNotIn("list_building", out)
+
+    def test_a_model_types_maximum_scoped_to_the_unit_is_its_maximum(self):
+        out, err = convert(self.kasrkin())
+        self.assertIn("list_building", out, err)
+        self.assertEqual([(m["name"], m["max"]) for m in out["model_types"]][2:], [("Gunner", 2), ("Melta", 2)])
+        self.assertIn({"model_types": ["Gunner", "Melta"], "max": 3}, out["list_building"]["unit_limits"])
+        # with a modifier of it, it is not read
+        squad = self.kasrkin()
+        squad["selectionEntryGroups"][0]["selectionEntries"][0]["modifiers"] = [
+            {"field": "m3-max", "type": "set", "value": 1, "conditions": [self.size_cond("lessThan", 10)]}]
+        out, err = convert(squad)
+        self.assertNotIn("list_building", out)
+
+    def kasrkin(self, **unit_kw) -> dict:
+        """A Sergeant, 2-9 Troopers and up to 3 special weapon troopers, at most 2 of each type (scoped to the unit)."""
+        gunners = []
+        for mid, name in (("m3", "Gunner"), ("m4", "Melta")):
+            g = d203_model(mid, name, 0, 2)
+            g["constraints"] = [{"id": f"{mid}-max", "type": "max", "field": "selections", "scope": "u", "value": 2}]
+            gunners.append(g)
+        return d203_unit(d203_model("m1", "Sergeant", 1, 1), d203_model("m2", "Trooper", 2, 9),
+                         groups=[d203_group("g-sp", "Specials", None, 3, *gunners)], **unit_kw)
+
+    # -- sizes whose entries hold groups of model types --
+    def grouped_sizes(self, *, raise_special: bool = True, bracket: int = 10) -> dict:
+        special = d203_model("sp", "Gunner", 0, 1, weapon_entry("sp-w", "Flamer"))
+        if raise_special:   # one more Gunner in the 20-model size, as an "ancestor" condition on the shared entry
+            special["modifiers"] = [{"field": "sp-max", "type": "increment", "value": 1, "conditions": [
+                {"childId": "s20", "field": "selections", "scope": "ancestor", "type": "instanceOf", "value": 1}]}]
+        specials = {"id": "g-sp", "name": "Special weapons", "type": "selectionEntryGroup",
+                    "selectionEntries": [special]}
+
+        def size(sid: str, n: int) -> dict:
+            troopers = d203_group(f"{sid}-t", f"{n - n // 10} Troopers", n - n // 10, n - n // 10,
+                                  d203_model(f"{sid}-m", "Trooper", n - n // 10 - n // 10, n - n // 10),
+                                  entryLinks=[{"id": f"{sid}-l", "name": "Special weapons", "targetId": "g-sp",
+                                               "type": "selectionEntryGroup",
+                                               "constraints": [{"id": f"{sid}-lmax", "type": "max",
+                                                                "field": "selections", "scope": "parent",
+                                                                "value": n // 10}]}])
+            sergeants = d203_model(f"{sid}-s", "Sergeant", n // 10, n // 10)
+            return {"id": sid, "name": f"{n} models", "type": "upgrade", "selectionEntries": [sergeants],
+                    "selectionEntryGroups": [troopers]}
+        ten, twenty = size("s10", 10), size("s20", 20)
+        twenty["modifiers"] = [{"field": "hidden", "type": "set", "value": True, "conditions": [
+            {"childId": sorted(fb.OTHER_FORCES)[0], "field": "selections", "scope": "force", "type": "instanceOf",
+             "value": 1}]}]
+        group = d203_group("g-size", "Unit Composition", 1, 1, ten, twenty)
+        squad = d203_unit(groups=[group], pts=70)
+        squad["modifiers"] = [{"field": PTS, "type": "set", "value": 145, "conditions": [
+            self.size_cond("greaterThan", bracket, "u")]}]
+        squad["entryLinks"] = [{"id": "wl", "name": "Warlord", "targetId": "warlord", "type": "selectionEntry"}]
+        return squad, specials, {"id": "warlord", "name": "Warlord", "type": "upgrade"}
+
+    def test_sizes_whose_entries_hold_groups_of_model_types(self):
+        squad, specials, warlord = self.grouped_sizes()
+        out, err = convert(squad, specials, warlord)
+        self.assertIn("list_building", out, err)
+        self.assertIn("its sizes ['10 models', '20 models'] read as one datasheet of 10-20 models (D-203)", err)
+        self.assertEqual(out["composition"], {"min_models": 10, "max_models": 20})
+        lb = out["list_building"]
+        # the bracket from 11 models is the 20-model size's cost (below its minimum)
+        self.assertEqual(lb["points"], [{"min_models": 10, "points": 70}, {"min_models": 20, "points": 145}])
+        self.assertIn("the size bracket {'min_models': 11, 'points': 145} below its 20 models is its cost (D-231)", err)
+        # every unit allowed is one of a size: 10 or 20 models, the 20's two Sergeants and its second Gunner
+        units = fb.enumerate_units(out["model_types"], 10, 20, lb["unit_limits"])
+        names = [m["name"] for m in out["model_types"]]
+        got = sorted(tuple(sorted(zip(names, u))) for u in units)
+        self.assertEqual(got, sorted([
+            (("Gunner", 0), ("Sergeant", 1), ("Trooper", 9)), (("Gunner", 1), ("Sergeant", 1), ("Trooper", 8)),
+            (("Gunner", 0), ("Sergeant", 2), ("Trooper", 18)), (("Gunner", 1), ("Sergeant", 2), ("Trooper", 17)),
+            (("Gunner", 2), ("Sergeant", 2), ("Trooper", 16))]))
+
+    def test_an_ancestor_condition_holds_only_in_its_own_size(self):
+        squad, specials, warlord = self.grouped_sizes(raise_special=False)
+        out, err = convert(squad, specials, warlord)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(next(m["max"] for m in out["model_types"] if m["name"] == "Gunner"), 1)
+
+    def test_the_grouped_form_leaves_d203s_sizes_as_they_were(self):
+        sizes = D203_UnitLevelEntries().sizes()
+        out, err = convert(sizes)
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("D-231", err)
+        self.assertIsNotNone(fb.size_entries(fb.Index([{"sharedSelectionEntries": [sizes]}]), sizes))
+
+    def test_a_size_entry_hidden_other_than_by_another_game_mode_is_not_read(self):
+        squad, specials, warlord = self.grouped_sizes()
+        twenty = squad["selectionEntryGroups"][0]["selectionEntries"][1]
+        twenty["modifiers"][0]["conditions"][0]["childId"] = "some-detachment"
+        out, err = convert(squad, specials, warlord)
+        self.assertNotIn("list_building", out)
+        self.assertEqual(out["model_types"], [])
+
+    def test_default_weapons_that_differ_between_sizes_are_the_wargears(self):
+        squad, specials, warlord = self.grouped_sizes()
+        # the 20-model size's Sergeant's pistol group names the 10-model size's entry as its default (BSData's copy)
+        for sid, default in (("s10", "s10-p1"), ("s20", "s10-p1")):
+            entry = next(e for e in squad["selectionEntryGroups"][0]["selectionEntries"] if e["id"] == sid)
+            sergeant = entry["selectionEntries"][0]
+            sergeant["selectionEntries"] = [weapon_entry(f"{sid}-sw", "Chainsword")]
+            sergeant["selectionEntryGroups"] = [{
+                "id": f"{sid}-pg", "name": "Pistol", "defaultSelectionEntryId": default,
+                "constraints": [{"id": f"{sid}-pmin", "type": "min", "field": "selections", "scope": "parent",
+                                 "value": 1},
+                                {"id": f"{sid}-pmax", "type": "max", "field": "selections", "scope": "parent",
+                                 "value": 1}],
+                "selectionEntries": [weapon_entry(f"{sid}-p1", "Laspistol", lo=0),
+                                     weapon_entry(f"{sid}-p2", "Bolt pistol", lo=0)]}]
+        out, err = convert(squad, specials, warlord)
+        self.assertIn("list_building", out, err)
+        sergeant = next(m for m in out["model_types"] if m["name"] == "Sergeant")
+        self.assertEqual(sorted(sergeant["default_weapons"]), ["Chainsword", "Laspistol"])
+        self.assertIn("as its wargear's slots give them in every size (D-231)", err)
+
+    # -- an optional upgrade of models taken together --
+    def recon(self, team_kw: dict | None = None) -> dict:
+        team = {"id": "team", "name": "Weapons Team", "type": "upgrade",
+                "constraints": [{"id": "team-max", "type": "max", "field": "selections", "scope": "parent", "value": 1}],
+                "selectionEntries": [d203_model("t1", "Trooper w/ Missile launcher", 1, 1),
+                                     d203_model("t2", "Trooper w/ Laspistol", 1, 1)], **(team_kw or {})}
+        needs_team = {"childId": "team", "field": "selections", "scope": "parent", "type": "atLeast", "value": 1}
+        longlas = d203_model("m3", "Trooper w/ Long-las", 0, 2, weapon_entry("ll", "Long-las"))
+        longlas["modifiers"] = [{"field": "m3-max", "type": "set", "value": 1, "conditions": [needs_team]},
+                                {"field": "error", "type": "add", "value": "Not 2 long-las and a team",
+                                 "conditionGroups": [{"type": "and", "conditions": [needs_team, {
+                                     "childId": "m3", "field": "selections", "scope": "parent", "type": "atLeast",
+                                     "value": 2}]}]}]
+        troopers = d203_group("g9", "9 Troopers", 9, 9, d203_model("m2", "Trooper", 7, 9), longlas, team,
+                              modifiers=[{"field": "g9-max", "type": "set", "value": 8, "conditions": [needs_team]},
+                                         {"field": "g9-min", "type": "set", "value": 8, "conditions": [needs_team]}])
+        return d203_unit(d203_model("m1", "Sergeant", 1, 1), groups=[troopers])
+
+    def test_an_optional_upgrade_of_models_that_are_no_model_type_is_not_offered(self):
+        out, err = convert(self.recon())
+        self.assertIn("list_building", out, err)
+        self.assertEqual([m["name"] for m in out["model_types"]], ["Sergeant", "Trooper", "Trooper w/ Long-las"])
+        self.assertNotIn("Missile launcher", json.dumps(out["list_building"]))
+        self.assertIn("an optional unit-level upgrade of models taken together (Trooper w/ Missile launcher and "
+                      "Trooper w/ Laspistol), none of them a model type; not offered (D-231)", err)
+        # with points it is not
+        out, err = convert(self.recon({"costs": [{"typeId": PTS, "value": 10}]}))
+        self.assertNotIn("list_building", out)
+
+    # -- maxima by the unit's size --
+    def test_a_model_types_maximum_set_to_0_below_n_models(self):
+        sniper = d203_model("m3", "Trooper w/ Sniper", 0, 1)
+        sniper["modifiers"] = [{"field": "m3-max", "type": "set", "value": 0,
+                                "conditions": [self.size_cond("lessThan", 10)]}]
+        out, err = convert(d203_unit(groups=[d203_group("g5", "5-10", None, 10, d203_model("m2", "Trooper", 5, 10),
+                                                        sniper)]))
+        self.assertIn("list_building", out, err)
+        self.assertIn({"model_type": "Trooper w/ Sniper", "max": 1, "below_models": {"models": 10, "max": 0}},
+                      out["list_building"]["unit_limits"])
+
+    def test_unit_level_upgrades_taken_away_below_n_models_are_not_offered(self):
+        mutt = gear("mutt", "Battlemutt", modifiers=[{"field": "mutt-max", "type": "set", "value": 0,
+                                                      "conditions": [self.size_cond("lessThan", 10)]}])
+        out, err = convert(d203_unit(groups=[d203_group("g5", "5-10", None, 10, d203_model("m2", "Trooper", 5, 10)),
+                                             d203_group("g-w", "Wargear Options", None, None, mutt)]))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Battlemutt", json.dumps(out["list_building"]))
+        # one that raises its maximum is not
+        mutt["modifiers"][0]["value"] = 2
+        out, err = convert(d203_unit(groups=[d203_group("g5", "5-10", None, 10, d203_model("m2", "Trooper", 5, 10)),
+                                             d203_group("g-w", "Wargear Options", None, None, mutt)]))
+        self.assertNotIn("list_building", out)
+
+    def scions(self, group_mod: dict | None, weapon_mod: dict | None) -> dict:
+        flamer = weapon_entry("fl", "Flamer")
+        flamer["constraints"] = flamer.get("constraints", []) + [
+            {"id": "fl-umax", "type": "max", "field": "selections", "scope": "unit", "value": 1}]
+        if weapon_mod:
+            flamer["modifiers"] = [weapon_mod]
+        specials = d203_group("g-sp", "Special weapons", None, 2, d203_model("m3", "Scion w/ Flamer", 0, 2, flamer),
+                              d203_model("m4", "Scion w/ Melta", 0, 2, weapon_entry("me", "Meltagun")),
+                              modifiers=[group_mod] if group_mod else [])
+        body = d203_group("g4", "4-9 Scions", 4, 9, d203_model("m2", "Scion", 0, 9), selectionEntryGroups=[specials])
+        return d203_unit(d203_model("m1", "Tempestor", 1, 1), groups=[body])
+
+    def test_a_groups_maximum_and_a_weapons_unit_maximum_raised_at_n_models(self):
+        group_mod = {"field": "g-sp-max", "type": "set", "value": 4, "conditions": [self.size_cond("atLeast", 10)]}
+        weapon_mod = {"field": "fl-umax", "type": "increment", "value": 1,
+                      "conditions": [self.size_cond("equalTo", 10)]}
+        out, err = convert(self.scions(group_mod, weapon_mod))
+        self.assertIn("list_building", out, err)
+        limits = out["list_building"]["unit_limits"]
+        self.assertIn({"model_types": ["Scion w/ Flamer", "Scion w/ Melta"], "max": 4,
+                       "below_models": {"models": 10, "max": 2}}, limits)
+        self.assertIn({"weapons": ["Flamer"], "max": 2, "below_models": {"models": 10, "max": 1}}, limits)
+        # "equal to" a count below the composition's maximum is not "from" it: not read
+        weapon_mod["conditions"] = [self.size_cond("equalTo", 9)]
+        out, err = convert(self.scions(group_mod, weapon_mod))
+        self.assertNotIn("list_building", out)
+        # a group's maximum lowered is not read either
+        out, err = convert(self.scions(dict(group_mod, value=1), None))
+        self.assertNotIn("list_building", out)
+
+    def test_a_condition_that_the_force_is_not_another_game_modes_holds(self):
+        incursion = {"field": "u-copies", "type": "set", "value": 2, "conditionGroups": [{"type": "and", "conditions": [
+            {"childId": fb.INCURSION, "field": "selections", "scope": "roster", "type": "atLeast", "value": 1},
+            {"childId": sorted(fb.OTHER_FORCES)[0], "field": "selections", "scope": "force", "type": "notInstanceOf",
+             "value": 1}]}]}
+        copies = {"id": "u-copies", "type": "max", "field": "selections", "scope": "force", "value": 3}
+        # the sixth pass reads it only for a datasheet the first five can't read: Gunners scoped to the unit
+        out, err = convert(self.kasrkin(constraints=[copies], modifiers=[incursion]))
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["max_copies"], {"default": 3, "incursion": 2})
+        self.assertIn("always hold in matched play (D-231)", err)
+
+    def test_a_form_of_the_sixth_pass_leaves_an_earlier_read_unchanged(self):
+        out, err = convert(d203_unit(d203_model("m1", "Sergeant", 1, 1), d203_model("m2", "Trooper", 4, 4)))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("D-231", err)
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)
