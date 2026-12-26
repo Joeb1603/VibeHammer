@@ -905,6 +905,10 @@ bool heal_progress(GameState& state, Events& events);
 [[nodiscard]] bool heal_roll_running(const GameState& state);
 void roll_heal_amount(GameState& state, DiceSource& dice, Events& events);
 void describe_heal_roll(const GameState& state, RollDiceInfo& info);
+// M188 (D-214, RP2): an activation's heal, rolled, whose dice its player can re-roll: the ChooseRuleOption (0 keep them,
+// 1 re-roll them) is pending; its answer.
+[[nodiscard]] bool heal_reroll_offered(const GameState& state);
+void choose_heal_reroll(GameState& state, std::uint32_t option, Events& events);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::HealWound& d);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ReturnModel& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::HealWound& a);

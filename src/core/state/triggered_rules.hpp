@@ -91,6 +91,10 @@ struct RuleResolution {
     // range of as the rule started (Codex on PR 141: its other steps may destroy the unit first). Omitted from JSON
     // when empty.
     std::vector<std::uint32_t> state_objectives;
+    // M188 (D-214): a select_model step's model (SM1: `selected` holds its unit), and the mortal wounds the effect's last
+    // set inflicted (HL1: a heal "dice": "mortal_wounds" reads them). Each omitted from JSON when unset.
+    std::vector<ModelId> selected_models;
+    int inflicted = 0;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

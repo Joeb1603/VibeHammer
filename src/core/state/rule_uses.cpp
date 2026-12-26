@@ -78,6 +78,7 @@ void to_json(nlohmann::json& j, const TriggeredRule& v) {
     if (v.about_model) j["about_model"] = *v.about_model;  // M168 (D-174)
     if (v.count != 0) j["count"] = v.count;                 // M168 (D-174)
     if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
+    if (v.activation_add != 0) j["activation_add"] = v.activation_add;  // M188 (D-214)
 }
 void from_json(const nlohmann::json& j, TriggeredRule& v) {
     v = TriggeredRule{};
@@ -91,6 +92,7 @@ void from_json(const nlohmann::json& j, TriggeredRule& v) {
     if (const auto it = j.find("about_model"); it != j.end()) v.about_model = it->get<Model>();  // M168 (D-174)
     v.count = j.value("count", 0);
     v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
+    v.activation_add = j.value("activation_add", 0);                 // M188 (D-214)
 }
 
 void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
@@ -106,6 +108,7 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     if (v.in_addition) j["in_addition"] = true;  // M173 (D-180)
     if (v.objective) j["objective"] = *v.objective;  // M174 (D-187)
     if (v.feature) j["feature"] = nlohmann::json::array({v.feature->first, v.feature->second});  // M174 (D-187)
+    if (!v.selected_models.empty()) j["selected_models"] = v.selected_models;  // M188 (D-214)
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -125,6 +128,7 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("feature"); it != j.end()) {  // M174 (D-187)
         v.feature = std::pair<std::uint32_t, std::uint32_t>{it->at(0).get<std::uint32_t>(), it->at(1).get<std::uint32_t>()};
     }
+    if (const auto it = j.find("selected_models"); it != j.end()) it->get_to(v.selected_models);  // M188 (D-214)
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
     v.until = *l;

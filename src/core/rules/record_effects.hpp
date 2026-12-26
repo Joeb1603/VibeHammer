@@ -353,6 +353,29 @@ struct RecordExplosivesRange {
 [[nodiscard]] bool warlord_has_keyword(const GameState& state, Side side, const std::vector<std::string>& keywords);
 // M168 (D-174): the models of `unit` a destroy_model step can destroy (of its filter), in model order.
 [[nodiscard]] std::vector<ModelId> destroy_candidates(const RecordDestroyModel& step, const Unit& unit);
+// M188 (D-214, RP1): the definition of activation `name` (RecordEffect::activation) that `unit` has: a record of its
+// side attached to it (one of its parts', 19.04) with an effect of that activation; nullopt where it has none (it then
+// doesn't activate: own decision, D-214).
+struct ActivationRef {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+};
+[[nodiscard]] std::optional<ActivationRef> unit_activation(const GameState& state, const Unit& unit, std::string_view name);
+// M188 (D-214, RP2): what the "on_activation" blocks of activation `name` that hold for `unit` (its own side's rules:
+// its own, while led, in an aura) change in its heal: the dice added, the number added to its roll, whether its dice can
+// be re-rolled, and the records that change it (in record order, once each).
+struct ActivationChanges {
+    DiceExpr heal = DiceExpr::fixed(0);
+    int add = 0;
+    bool reroll = false;
+    std::vector<std::uint32_t> records;
+};
+[[nodiscard]] ActivationChanges activation_changes(const GameState& state, const Unit& unit, std::string_view name);
+// M188 (D-214, SM1): the models a select_model step of triggered rule `rule` can select now, in unit then model order:
+// see RecordSelectModel.
+[[nodiscard]] std::vector<std::pair<UnitId, ModelId>> select_model_candidates(const GameState& state,
+                                                                              const TriggeredRule& rule,
+                                                                              const RecordSelectModel& step);
 // M168 (D-174): how many times `unit` can be selected by a "once_each" selection named `as` (1 without a
 // "selected_up_to" block for it).
 [[nodiscard]] int record_selection_times(const GameState& state, const Unit& unit, const std::string& as);

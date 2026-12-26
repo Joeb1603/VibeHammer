@@ -19,6 +19,7 @@
 #include "core/rules/record_effects.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 
 namespace wh40k::core::detail {
@@ -47,7 +48,11 @@ const RecordEffect& running_effect(const GameState& state) {
     return state.army_rules->records.at(res.rule.record).effects.at(res.rule.effect);
 }
 
-// The unit healed, on the battlefield: the subject, or (M159, D-165, K3) the effect's one selected unit.
+// M188 (D-214): the running effect is an activation's definition (RP1): its heal is the activation's.
+bool activation_heal(const GameState& state) { return !running_effect(state).activation.empty(); }
+
+// The unit healed, on the battlefield: the subject, or (M159, D-165, K3) the effect's one selected unit. M188 (D-214,
+// RP3): an activation's subject in Strategic Reserves too (REANIMATION CRYPTS).
 const Unit* subject_of(const GameState& state) {
     const RuleResolution& res = *state.flow.rule_running;
     const RecordHeal* h = running_heal(state);
@@ -58,8 +63,13 @@ const Unit* subject_of(const GameState& state) {
     }
     if (!id) return nullptr;
     const Unit* u = state.find_unit(*id);
+    if (u == nullptr && activation_heal(state)) u = find_in_reserves(state, *id);
     return u != nullptr && !is_destroyed(*u) ? u : nullptr;
 }
+
+// M188 (D-214, RP3): the subject is in Strategic Reserves (no model of it is set up: app 01.02.03's set-up is on the
+// battlefield).
+bool in_reserves(const GameState& state, const Unit& u) { return state.find_unit(u.id) == nullptr; }
 
 // M159 (D-165, K3): the models the heal is for: of its "models" filter; the rule's own models where the effect is the
 // bearer's ("this model regains"); once one model has regained a wound under "one_model", that model.
@@ -69,6 +79,11 @@ bool heals_model(const GameState& state, const RecordHeal* h, const Unit& u, con
     if (h->models && !record_model_matches(*h->models, u, m)) return false;
     if (h->units == RecordUnits::Subject && running_effect(state).who == RecordWho::Models && !res.rule.models.empty() &&
         std::find(res.rule.models.begin(), res.rule.models.end(), m.id) == res.rule.models.end()) {
+        return false;
+    }
+    // M188 (D-214, SM1): the model a select_model step selected ("That model regains up to D3 lost wounds").
+    if (h->units == RecordUnits::Selected && !res.selected_models.empty() &&
+        std::find(res.selected_models.begin(), res.selected_models.end(), m.id) == res.selected_models.end()) {
         return false;
     }
     return !(h->one_model && res.healed_model && *res.healed_model != m.id);
@@ -86,6 +101,8 @@ std::vector<ModelId> wounded_models(const GameState& state, const Unit& u) {
 // M159 (D-165, own decisions): a heal of one model, of all lost wounds, or of the bearer's own models revives none.
 bool revives(const GameState& state, const RecordHeal& h) {
     if (h.return_models) return true;
+    // M188 (D-214, SM1): nor of a model selected (one on the battlefield).
+    if (h.units == RecordUnits::Selected && !state.flow.rule_running->selected_models.empty()) return false;
     return !h.one_model && !h.all && running_effect(state).who != RecordWho::Models;
 }
 
@@ -120,6 +137,46 @@ const Model* destroyed_model(const Unit& u, ModelId id) {
     const auto it = std::find_if(u.destroyed_models.begin(), u.destroyed_models.end(),
                                  [id](const Model& m) { return m.id == id; });
     return it != u.destroyed_models.end() ? &*it : nullptr;
+}
+
+// M188 (D-214): an activation's heal has something to heal: a model of its subject that has lost wounds, or a destroyed
+// one it can revive (own decision: otherwise no dice are rolled, as nothing would be healed).
+bool anything_to_heal(const GameState& state, const RecordHeal& h, const Unit& u) {
+    if (!h.return_models && !wounded_models(state, u).empty()) return true;
+    return revives(state, h) && !returnable(state, u).empty();
+}
+
+// M188 (D-214, RP2): the activation's heal dice: its own, the "on_activation" dice of the same sides added to them
+// (Nanoscarab Reanimation Beam's "an additional D3"), and the additions to the roll (Recursive Reanimation's +1, the
+// activating step's "add").
+DiceExpr activation_dice(const GameState& state, const RecordHeal& h, const Unit& u) {
+    const RuleResolution& res = *state.flow.rule_running;
+    const ActivationChanges c = activation_changes(state, u, running_effect(state).activation);
+    DiceExpr d = h.amount;
+    if (!c.heal.is_fixed() && (d.is_fixed() || d.sides == c.heal.sides)) {
+        if (d.is_fixed()) {
+            const int fixed = d.modifier;
+            d = c.heal;
+            d.modifier += fixed;
+        } else {
+            d.num_dice += c.heal.num_dice;
+        }
+    }
+    d.modifier += c.add + res.rule.activation_add;
+    return d;
+}
+
+// The heal's dice: an activation's (above), else the step's own.
+DiceExpr heal_dice(const GameState& state, const RecordHeal& h) {
+    const Unit* u = activation_heal(state) ? subject_of(state) : nullptr;
+    return u != nullptr ? activation_dice(state, h, *u) : h.amount;
+}
+
+// M188 (D-214): where a returned or revived model goes in its unit: among the bodyguard models, in model order.
+void insert_model(Unit& u, Model m) {
+    std::size_t at = 0;
+    while (at < u.models.size() && attached_part_of(u, u.models[at].id) == nullptr && u.models[at].id.v < m.id.v) ++at;
+    u.models.insert(u.models.begin() + static_cast<std::ptrdiff_t>(at), std::move(m));
 }
 
 // The models of `ids` that can be set up somewhere (a position the scan finds).
@@ -157,10 +214,18 @@ std::optional<PendingDecision> heal_decision(const GameState& state) {
     const RuleResolution& res = *state.flow.rule_running;
     if (!res.started) {
         // progress sets the amount (M159: or heals them all); M168 (D-174): a retaliation's counted dice are rolled
-        if (h->all || (h->amount.is_fixed() && h->counted_on == 0)) return std::nullopt;
+        // M188 (D-214, HL1): the mortal wounds inflicted are no dice.
+        if (h->all || h->from_mortal_wounds || (heal_dice(state, *h).is_fixed() && h->counted_on == 0)) return std::nullopt;
+        if (activation_heal(state) && !anything_to_heal(state, *h, *u)) return std::nullopt;  // M188 (D-214): progress
         return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, u->id}};  // its player's (D-095)
     }
+    if (heal_reroll_offered(state)) {
+        // M188 (D-214, RP2): "you can re-roll the dice to see how many wounds are regenerated": keep them (listed
+        // first), or re-roll them.
+        return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit, 2}};
+    }
     if (res.heal_left <= 0) return std::nullopt;
+    if (in_reserves(state, *u)) return std::nullopt;  // M188 (D-214, RP3): progress heals and revives without a set-up
     if (!h->return_models) {
         const std::vector<ModelId> wounded = wounded_models(state, *u);
         if (wounded.size() > 1) return PendingDecision{res.rule.side, decision::HealWound{u->id, wounded}};
@@ -180,7 +245,7 @@ bool heal_progress(GameState& state, Events& events) {
     const Unit* subject = subject_of(state);
     if (!res.started && subject != nullptr && h->all) {
         // M159 (D-165, K3): "regains all of its lost wounds": each model the heal is for, to its full W.
-        Unit& u = *state.find_unit(subject->id);
+        Unit& u = *find_any_unit(state, subject->id);
         for (const ModelId id : wounded_models(state, u)) {
             Model& m = *find_model(u, id);
             m.wounds_remaining = wounds_characteristic(u, m);
@@ -191,14 +256,19 @@ bool heal_progress(GameState& state, Events& events) {
         return true;
     }
     if (!res.started && subject != nullptr) {
-        res.heal_left = h->amount.fixed_value();
+        // M188 (D-214): the mortal wounds inflicted (HL1); an activation's heal with nothing to heal heals nothing.
+        const DiceExpr d = heal_dice(state, *h);
+        const bool nothing = activation_heal(state) && !anything_to_heal(state, *h, *subject);
+        res.heal_left = nothing ? 0 : h->from_mortal_wounds ? res.inflicted : d.is_fixed() ? d.fixed_value() : 0;
         res.started = true;
         return true;
     }
     if (subject != nullptr && res.heal_left > 0 && !h->return_models) {
         const std::vector<ModelId> wounded = wounded_models(state, *subject);
-        if (wounded.size() == 1) {
-            Unit& u = *state.find_unit(subject->id);
+        // M188 (D-214, RP3): in Strategic Reserves, each wound to the first model that has lost wounds (no pick: the
+        // models are not on the battlefield).
+        if (wounded.size() == 1 || (!wounded.empty() && in_reserves(state, *subject))) {
+            Unit& u = *find_any_unit(state, subject->id);
             Model& m = *find_model(u, wounded.front());
             m.wounds_remaining += 1;  // app 02.02.04: one lost wound
             res.heal_left -= 1;
@@ -207,9 +277,33 @@ bool heal_progress(GameState& state, Events& events) {
             return true;
         }
     }
+    if (subject != nullptr && res.heal_left > 0 && in_reserves(state, *subject) && revives(state, *h)) {
+        // M188 (D-214, RP3, own decision): in Strategic Reserves, a destroyed model revived (or returned) is in its unit
+        // with no set-up (app 01.02.03's set-up is on the battlefield; the unit is set up as it arrives): the first in
+        // the order destroyed.
+        const std::vector<ModelId> back = returnable(state, *subject);
+        if (!back.empty()) {
+            Unit& u = *find_any_unit(state, subject->id);
+            const auto it = std::find_if(u.destroyed_models.begin(), u.destroyed_models.end(),
+                                         [&back](const Model& m) { return m.id == back.front(); });
+            Model m = std::move(*it);
+            u.destroyed_models.erase(it);
+            m.wounds_remaining = h->return_models ? wounds_characteristic(u, m) : 1;
+            events.push_back(event::ModelReturned{record_name(state, res.rule.record), u.id, m.id, m.position,
+                                                  m.facing_deg, m.wounds_remaining, !h->return_models});
+            res.returned.push_back(m.id);
+            res.heal_left -= 1;
+            insert_model(u, std::move(m));
+            return true;
+        }
+    }
     // Nothing left to heal or return (the excess is lost, app 02.02.04), or the subject left the battlefield.
     res.heal_left = 0;
     res.healed_model.reset();
+    if (activation_heal(state)) {  // M188 (D-214): the activation's dice and re-roll are done with
+        res.faces.clear();
+        res.reroll.reset();
+    }
     res.step += 1;
     res.started = false;
     res.owed.clear();
@@ -219,7 +313,8 @@ bool heal_progress(GameState& state, Events& events) {
 void roll_heal_amount(GameState& state, DiceSource& dice, Events& events) {
     const RecordHeal& h = *running_heal(state);
     RuleResolution& res = *state.flow.rule_running;
-    CharacteristicRoll r = roll_characteristic(dice, h.amount);
+    CharacteristicRoll r = roll_characteristic(dice, heal_dice(state, h));  // M188 (D-214): an activation's dice
+    if (activation_heal(state)) res.faces = r.dice;  // read by the re-roll's choice
     if (h.counted_on != 0) {
         // M168 (D-174): a retaliation's dice: a wound for each success, at most "max".
         r.dice.clear();
@@ -241,8 +336,9 @@ void roll_heal_amount(GameState& state, DiceSource& dice, Events& events) {
 void describe_heal_roll(const GameState& state, RollDiceInfo& info) {
     const RecordHeal* h = running_heal(state);
     if (h == nullptr) return;
-    info.dice = h->amount.num_dice;
-    info.expression = to_string(h->amount);
+    const DiceExpr d = heal_dice(state, *h);  // M188 (D-214): an activation's dice
+    info.dice = d.num_dice;
+    info.expression = to_string(d);
     if (h->counted_on != 0) {  // M168 (D-174)
         info.dice = state.flow.rule_running->rule.count;
         info.expression = std::to_string(info.dice) + "D6";
@@ -251,6 +347,26 @@ void describe_heal_roll(const GameState& state, RollDiceInfo& info) {
 }
 
 bool heal_roll_running(const GameState& state) { return running_heal(state) != nullptr; }
+
+bool heal_reroll_offered(const GameState& state) {
+    const RecordHeal* h = running_heal(state);
+    if (h == nullptr || !activation_heal(state)) return false;
+    const RuleResolution& res = *state.flow.rule_running;
+    const Unit* u = subject_of(state);
+    return u != nullptr && res.started && !res.faces.empty() && !res.reroll &&
+           activation_changes(state, *u, running_effect(state).activation).reroll;
+}
+
+void choose_heal_reroll(GameState& state, std::uint32_t option, Events& events) {
+    RuleResolution& res = *state.flow.rule_running;
+    events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), res.rule.side, res.rule.unit, option,
+                                             rule_option_label(state, res.rule.record, res.rule.effect, option)});
+    res.reroll = option;
+    if (option == 0) return;  // the dice stand
+    // Re-roll: the whole roll again (app 01.05.02: dice added together are re-rolled together), at most once.
+    res.started = false;
+    res.heal_left = 0;
+}
 
 std::vector<GameAction> legal_for(const GameState&, const decision::HealWound& d) {
     std::vector<GameAction> out;
@@ -282,7 +398,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::He
 
 void apply_details(GameState& state, Side, const action::HealWound& a, DiceSource&, Events& events) {
     RuleResolution& res = *state.flow.rule_running;
-    Unit& u = *state.find_unit(subject_of(state)->id);  // the decision's unit: the heal's (the pending is answered)
+    Unit& u = *find_any_unit(state, subject_of(state)->id);  // the decision's unit: the heal's (the pending is answered)
     Model& m = *find_model(u, a.model);
     m.wounds_remaining += 1;  // app 02.02.04
     res.heal_left -= 1;
@@ -320,13 +436,11 @@ void apply_details(GameState& state, Side, const action::ReturnModel& a, DiceSou
     // App 01.02.03: with its full W (a return); app 02.02.04: with one wound remaining (a revive).
     m.wounds_remaining = revive ? 1 : wounds_characteristic(u, m);
     // Among the bodyguard models (the returned models are never CHARACTER models), in model order.
-    std::size_t at = 0;
-    while (at < u.models.size() && attached_part_of(u, u.models[at].id) == nullptr && u.models[at].id.v < m.id.v) ++at;
     events.push_back(event::ModelReturned{record_name(state, res.rule.record), u.id, m.id, m.position, m.facing_deg,
                                           m.wounds_remaining, revive});
     res.returned.push_back(m.id);
     res.heal_left -= 1;
-    u.models.insert(u.models.begin() + static_cast<std::ptrdiff_t>(at), std::move(m));
+    insert_model(u, std::move(m));
 }
 
 ValidationResult validate_details(const GameState&, Side, const action::StopReturningModels&) {

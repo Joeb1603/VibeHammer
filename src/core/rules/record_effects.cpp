@@ -1062,7 +1062,11 @@ bool entry_holds(const GameState& s, const ActiveRuleEffect& x, const RecordEffe
         return std::any_of(unit.models.begin(), unit.models.end(),
                            [&shape](const Model& m) { return within_shape(pose_of(m), shape); });
     }
-    if (e.who == RecordWho::Selected) return std::find(x.selected.begin(), x.selected.end(), unit.id) != x.selected.end();
+    if (e.who == RecordWho::Selected) {
+        if (std::find(x.selected.begin(), x.selected.end(), unit.id) == x.selected.end()) return false;
+        // M188 (D-214, SM1): a model selected: its blocks are that model's alone (none for the unit as a whole).
+        return x.selected_models.empty() || (model != nullptr && contains(x.selected_models, model->id));
+    }
     return entry_subject(x, unit, model);
 }
 
@@ -1505,6 +1509,85 @@ std::vector<ModelId> destroy_candidates(const RecordDestroyModel& step, const Un
     return out;
 }
 
+std::optional<ActivationRef> unit_activation(const GameState& state, const Unit& unit, std::string_view name) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    for (const RecordAttachment& a : ar->attachments) {
+        if (a.side != unit.side || a.unit != unit.id) continue;
+        const RuleRecord& rec = ar->records[a.record];
+        for (std::uint32_t ei = 0; ei < rec.effects.size(); ++ei) {
+            if (rec.effects[ei].activation == name) return ActivationRef{a.record, ei};
+        }
+    }
+    return std::nullopt;
+}
+
+ActivationChanges activation_changes(const GameState& state, const Unit& unit, std::string_view name) {
+    ActivationChanges out;
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return out;
+    const auto relevant = [](const RecordBlock& b) { return std::holds_alternative<RecordOnActivation>(b); };
+    for_each_owned_block_of(state, *ar, unit, nullptr, relevant, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+        const auto* x = std::get_if<RecordOnActivation>(&b);
+        if (x == nullptr || owner != unit.side || x->name != name) return;
+        if (!x->heal.is_fixed()) {
+            // Dice of the same sides added together (own decision, D-214: "heals an additional D3 wounds").
+            if (out.heal.is_fixed()) {
+                out.heal = x->heal;
+            } else if (out.heal.sides == x->heal.sides) {
+                out.heal.num_dice += x->heal.num_dice;
+            }
+        }
+        out.add += x->add;
+        out.reroll = out.reroll || x->reroll;
+        if (std::find(out.records.begin(), out.records.end(), ri) == out.records.end()) out.records.push_back(ri);
+    });
+    std::sort(out.records.begin(), out.records.end());
+    return out;
+}
+
+std::vector<std::pair<UnitId, ModelId>> select_model_candidates(const GameState& state, const TriggeredRule& rule,
+                                                                const RecordSelectModel& step) {
+    std::vector<std::pair<UnitId, ModelId>> out;
+    const Unit* own = rule.unit ? state.find_unit(*rule.unit) : nullptr;
+    if (own == nullptr || is_destroyed(*own) || !records_in_play(state)) return out;
+    // Measured from the rule's models (its trigger's, else its attachment's: a bearer), or ("from") from its unit's
+    // models of that filter ("within 12\" of a CRYPTEK model in your unit").
+    std::vector<const Model*> origin;
+    std::vector<ModelId> sources = rule.models;
+    if (sources.empty() && !step.from) {
+        for (const RecordAttachment& a : state.army_rules->attachments) {
+            if (a.record == rule.record && a.side == rule.side && a.unit == rule.unit) sources = a.models;
+        }
+    }
+    for (const Model& m : own->models) {
+        if (m.wounds_remaining <= 0) continue;
+        if (step.from ? model_matches(*step.from, *own, m) : sources.empty() || contains(sources, m.id)) origin.push_back(&m);
+    }
+    const float range = inches_to_mm(static_cast<float>(step.within_in));
+    for (const Unit& u : state.units) {  // on the battlefield, in unit order
+        if (u.side != rule.side || is_destroyed(u)) continue;
+        for (const Model& m : u.models) {
+            if (m.wounds_remaining <= 0 || !model_matches(step.units, u, m)) continue;
+            if (step.lost_wounds && !is_wounded(u, m)) continue;
+            if (std::none_of(origin.begin(), origin.end(), [&](const Model* o) {
+                    return within(base_distance(pose_of(*o), pose_of(m)), range);
+                })) {
+                continue;
+            }
+            // "Each model can only be selected for this ability once per turn": not a model an entry of this rule (its
+            // side's) in force selected.
+            if (step.once_each && std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+                    return x.record == rule.record && x.side == rule.side && contains(x.selected_models, m.id);
+                })) {
+                continue;
+            }
+            out.emplace_back(u.id, m.id);
+        }
+    }
+    return out;
+}
+
 BattleShockStepRule battle_shock_step_rule(const GameState& state, const Unit& unit) {
     BattleShockStepRule out;
     const ArmyRulesState* ar = rules_of(state);
@@ -1752,6 +1835,27 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
                 dice += (dice.empty() ? "" : " and ") + std::string("the ") + std::to_string(res->faces[k]);
             }
             return option == 0 ? "Keep the dice (" + dice + ")" : "Re-roll " + dice;
+        }
+    }
+    if (const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
+        res != nullptr && res->rule.record == record && res->rule.effect == effect && state.army_rules &&
+        record < state.army_rules->records.size()) {
+        const RecordEffect& e = state.army_rules->records[record].effects.at(effect);
+        const RecordStep* st = res->step < e.steps.size() ? &e.steps[res->step] : nullptr;
+        if (st != nullptr && std::holds_alternative<RecordHeal>(*st) && !e.activation.empty() && option < 2) {
+            // M188 (D-214, RP2): an activation's re-roll: keep the dice, or re-roll them.
+            std::string dice;
+            for (const int f : res->faces) dice += (dice.empty() ? "" : " and ") + std::string("the ") + std::to_string(f);
+            return option == 0 ? "Keep the dice" + (dice.empty() ? std::string() : " (" + dice + ")") : "Re-roll the dice";
+        }
+        if (const auto* sm = st != nullptr ? std::get_if<RecordSelectModel>(st) : nullptr) {
+            // M188 (D-214, SM1): the model selected, and its unit.
+            const auto c = select_model_candidates(state, res->rule, *sm);
+            if (option < c.size()) {
+                const Unit* u = state.find_unit(c[option].first);
+                const Model* m = u != nullptr ? find_model(*u, c[option].second) : nullptr;
+                if (m != nullptr) return m->type_name + " (model " + std::to_string(m->id.v) + ") of " + u->name;
+            }
         }
     }
     if (const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
