@@ -6586,6 +6586,13 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     for (std::size_t i = 0; !muster_only && i < j.at("effects").size(); ++i) {
         r.effects.push_back(effect_of(j.at("effects")[i], r, where + " effect " + std::to_string(i + 1)));
     }
+    // M203 (D-233, AT3; Codex on PR 204): a select step of the units hit by weapons of some abilities.
+    r.reads_hit_abilities = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+        return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+            const auto* x = std::get_if<RecordSelect>(&st);
+            return x != nullptr && !x->abilities.empty();
+        });
+    });
     // M203 (D-233, GR1): a rule granted is written when the game is built, so the effect holds always for its units (a
     // static "while").
     for (const RecordEffect& e : r.effects) {

@@ -1535,7 +1535,17 @@ std::optional<std::string> m203_block_words(const Json& b) {
         const std::string at = x.at("at") == "selected" ? ", but only at the selected unit (if it is an eligible target)"
                                : x.at("at") == "any"    ? " at any eligible target"
                                                         : ", but only at that enemy unit (if it is an eligible target)";
-        return who + " can shoot as if it were your Shooting phase" + with + at;
+        // M174b (D-189 section 6): snap or normal shooting, and when a unit can use normal shooting (Codex on PR 204).
+        std::string how = " can shoot as if it were your Shooting phase";
+        if (x.contains("as")) {
+            how = x.at("as") == "normal" ? " can shoot using normal shooting" : " can shoot using snap shooting";
+            if (x.at("as") != "normal" && x.contains("normal_if")) {
+                std::string st = state_words(x.at("normal_if"));
+                if (st.rfind(" that ", 0) == 0) st = st.substr(6);
+                how += " (or normal shooting if it " + st + ")";
+            }
+        }
+        return who + how + with + at;
     }
     if (b.contains("redeploy") && b.at("redeploy").value("other", false)) {  // CN5
         Json rest = b;

@@ -422,6 +422,20 @@ std::optional<std::pair<std::uint32_t, UnitId>> mortal_thralls_for(const GameSta
     return std::nullopt;
 }
 
+// M203 (D-233, AT3): the selected profile's own abilities, read as its name is (none for a model no longer in its unit:
+// require_model would throw once the attacking model is destroyed, by its own rule or a hazard roll).
+static std::vector<WeaponAbility> selected_profile_abilities(const GameState& state, UnitId attacker,
+                                                             const WeaponSelection& sel) {
+    const Unit* u = find_unit_anywhere(state, attacker);
+    if (u == nullptr) return {};
+    for (const Model& m : u->models) {
+        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
+        const Weapon& w = m.weapons[sel.weapon_index];
+        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].abilities;
+    }
+    return {};
+}
+
 // 05.02 for the batch being rolled, one per hit (none with no hits); then the batch is no longer being rolled. A
 // [TWIN-LINKED] batch with a failed wound roll waits for its attacker's re-roll choice (24.38, D-072); every other
 // batch goes straight on to 05.03.
@@ -465,6 +479,14 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     if (r.hits->hits() > 0 && records_in_play(state) &&
         std::find(f.hit_batches.begin(), f.hit_batches.end(), r.batch) == f.hit_batches.end()) {
         f.hit_batches.push_back(r.batch);
+        // M203 (D-233, AT3; Codex on PR 204): the hitting profiles' abilities as they hit, for a selection of the units
+        // hit by weapons of some abilities once the unit has shot (its model can be gone by then).
+        if (any_record(state, &RuleRecord::reads_hit_abilities)) {
+            if (f.hit_abilities.size() < f.selections.size()) f.hit_abilities.resize(f.selections.size());
+            for (const std::size_t si : batch.selections) {
+                f.hit_abilities[si] = selected_profile_abilities(state, f.attacker, f.selections[si]);
+            }
+        }
     }
     const WoundRolls wounds = judge_wound_rolls(batch.profile, toughness, faces, f.automatic_wounds);
     // M151 (D-153): Hive Predators: the hits the attacks that scored a critical hit scored (with their sustained hits).
@@ -753,20 +775,6 @@ static std::string selected_profile_name(const GameState& state, UnitId attacker
     return {};
 }
 
-// M203 (D-233, AT3): the selected profile's own abilities, read as its name is (none for a model no longer in its unit:
-// require_model would throw once the attacking model is destroyed, by its own rule or a hazard roll).
-static std::vector<WeaponAbility> selected_profile_abilities(const GameState& state, UnitId attacker,
-                                                             const WeaponSelection& sel) {
-    const Unit* u = find_unit_anywhere(state, attacker);
-    if (u == nullptr) return {};
-    for (const Model& m : u->models) {
-        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
-        const Weapon& w = m.weapons[sel.weapon_index];
-        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].abilities;
-    }
-    return {};
-}
-
 void finish_attacks(GameState& state, Events& events) {
     // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
     // rules), offered once the attacks' own rules (emergency disembarks, deadly demises) are resolved.
@@ -806,7 +814,9 @@ void finish_attacks(GameState& state, Events& events) {
             for (const std::size_t si : f.batches[b].selections) {
                 t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
                 t.hit_profiles.push_back(selected_profile_name(state, f.attacker, f.selections[si]));  // M167 (D-173)
-                t.hit_abilities.push_back(selected_profile_abilities(state, f.attacker, f.selections[si]));  // D-233
+                t.hit_abilities.push_back(si < f.hit_abilities.size() ? f.hit_abilities[si]  // D-233: as they hit
+                                                                      : selected_profile_abilities(state, f.attacker,
+                                                                                                   f.selections[si]));
             }
         }
         shot = std::move(t);

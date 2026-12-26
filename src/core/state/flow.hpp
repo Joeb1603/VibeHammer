@@ -245,6 +245,10 @@ struct AttackFlow {
     // M168b (D-175): the units these ranged attacks target, as they were when targeted, kept only while a has_shot rule
     // in play reads its attacks' targets (Guns Blazing: "targeted a friendly unit within 3\""); JSON omitted when empty.
     std::vector<Unit> targeted{};
+    // M203 (D-233, AT3; Codex on PR 204): each selection's profile abilities, taken as its batch scores a hit (its model
+    // can be gone by the time the unit has shot: a hazard roll), indexed by selection; kept only while a record reads
+    // them (RuleRecord::reads_hit_abilities). JSON omitted when empty.
+    std::vector<std::vector<WeaponAbility>> hit_abilities{};
     friend bool operator==(const AttackFlow&, const AttackFlow&) = default;
 };
 

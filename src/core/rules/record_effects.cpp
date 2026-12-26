@@ -962,8 +962,14 @@ bool aura_target_model(const GameState& s, const RecordAura& aura, Side side, co
 
 bool source_reaches(const GameState& s, const ArmyRulesState& ar, const RuleRecord& r, Side side, const RecordAura& aura,
                     const Unit& su, const Model& m, const Unit& unit, const Model* model) {
-    // M203 (D-233, CN4): an aura of no range reaches the units that disembarked from its TRANSPORT this turn.
-    if (aura.range_in == 0) return aura.units.disembarked_from && unit.turn_flags.disembarked_from == su.id;
+    // M203 (D-233, CN4): an aura of no range reaches the units that disembarked from its TRANSPORT this turn (its
+    // "models" still read: D-164, W3; Codex on PR 204).
+    if (aura.range_in == 0) {
+        if (!aura.units.disembarked_from || unit.turn_flags.disembarked_from != su.id) return false;
+        return !aura.models || std::any_of(unit.models.begin(), unit.models.end(), [&](const Model& t) {
+            return aura_target_model(s, aura, side, unit, t, model);
+        });
+    }
     std::vector<Modifier> mods;
     range_modifiers(s, ar, r.key.name, side, su, m, mods);
     const float base = inches_to_mm(static_cast<float>(aura.range_in));

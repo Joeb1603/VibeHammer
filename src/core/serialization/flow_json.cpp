@@ -664,6 +664,11 @@ void to_json(Json& j, const AttackFlow& v) {
     if (!v.destroyed.empty()) j["destroyed"] = v.destroyed;              // D-165; omitted when empty
     if (!v.wounded.empty()) j["wounded"] = v.wounded;                    // D-174; omitted when empty
     if (!v.targeted.empty()) j["targeted"] = v.targeted;                 // D-175; omitted when empty
+    if (!v.hit_abilities.empty()) {                                      // D-233; omitted when empty
+        Json a = Json::array();
+        for (const std::vector<WeaponAbility>& x : v.hit_abilities) a.push_back(abilities_to_json(x));
+        j["hit_abilities"] = std::move(a);
+    }
 }
 void from_json(const Json& j, AttackFlow& v) {
     j.at("attacker").get_to(v.attacker);
@@ -699,6 +704,10 @@ void from_json(const Json& j, AttackFlow& v) {
     if (const auto it = j.find("wounded"); it != j.end()) it->get_to(v.wounded);  // D-174
     v.targeted.clear();
     if (const auto it = j.find("targeted"); it != j.end()) it->get_to(v.targeted);  // D-175
+    v.hit_abilities.clear();  // D-233
+    if (const auto it = j.find("hit_abilities"); it != j.end()) {
+        for (const Json& x : *it) v.hit_abilities.push_back(abilities_from_json(x));
+    }
 }
 
 // M159 (D-165).

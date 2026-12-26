@@ -46,6 +46,7 @@
 #include "support/army_fixtures.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
+#include "support/long_tail_fixtures.hpp"
 #include "test_helpers.hpp"
 
 using namespace wh40k::core;
@@ -62,7 +63,7 @@ const std::vector<std::string> kRecords{
     "d233_engine_of_wrath", "d233_fusillade_only", "d233_servo_sentry", "d233_fiery",        "d233_fields",
     "d233_death_mask",      "d233_flares",        "d233_designated",   "d233_steel_hammer",  "d233_war_dogs",
     "d233_guerrilla",       "d233_others",        "d233_plain",        "d233_conquering",
-    "d233_wrath_eligible",  "d233_one_damage"};
+    "d233_wrath_eligible",  "d233_one_damage",    "d233_transport_champion", "d233_hazard_hits"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -438,6 +439,19 @@ TEST(D233_Conditions, TheUnitsThatDisembarkedFromTheTransportThisTurnWhereverThe
     EXPECT_EQ(oc(b.gs, r), model_objective_control(*b.gs.find_unit(r), b.gs.find_unit(r)->models[0]).value);
 }
 
+// Codex on PR 204: an aura of no range still reads its "models" (D-164, W3).
+TEST(D233_Conditions, ARangeFreeAuraOnlyHoldsForItsModels) {
+    Battle b = battle({A("d233_transport_champion", {"Helbrute"})}, 12.0f, {helbrute()});
+    const UnitId r = unit_with(b.gs, Side::A, "Helbrute").id;
+    Unit& l = *b.gs.find_unit(b.legion);
+    ASSERT_EQ(l.models[0].type_name, "Aspiring Champion");
+    const int champion = oc(b.gs, b.legion, 0);
+    const int other = oc(b.gs, b.legion, 1);
+    l.turn_flags.disembarked_from = r;
+    EXPECT_EQ(oc(b.gs, b.legion, 0), champion + 1);
+    EXPECT_EQ(oc(b.gs, b.legion, 1), other);
+}
+
 TEST(D233_Conditions, AModelOfWNOrMore) {
     Battle b = battle({A("d233_heavy_bodies", {"Legionaries", "Helbrute"})}, 12.0f, {helbrute()});
     const UnitId h = unit_with(b.gs, Side::A, "Helbrute").id;
@@ -615,6 +629,50 @@ TEST(D233_Attacks, AnAttackOfMoreAttacksOnlyWithAFixedDamageOf1) {
     EXPECT_EQ(batch_of(b.gs, after.models[1], "Boltgun", t).attack_dice, before[0] + 1);  // D1
     EXPECT_EQ(batch_of(b.gs, after.models[2], "Boltgun", t).attack_dice, before[1]);      // D2
     EXPECT_EQ(batch_of(b.gs, after.models[3], "Boltgun", t).attack_dice, before[2]);      // D3: a random D
+}
+
+// Codex on PR 204: the units hit by weapons of an ability are read from the profiles as their attacks hit, so a hit by a
+// model that its own hazard roll destroyed once the unit had resolved its attacks (24.15, 06.03) still counts.
+TEST(D233_Attacks, AUnitHitByAHazardousWeaponWhoseModelItsHazardRollDestroyed) {
+    Battle b = battle({A("d233_hazard_hits")});
+    Unit& l = *b.gs.find_unit(b.legion);
+    Model& gunner = l.models[1];
+    const std::size_t boltgun = weapon_index(gunner, "Boltgun");
+    gunner.weapons[boltgun].profiles[0].abilities.push_back(ability::Hazardous{});
+    gunner.wounds_remaining = 1;  // its hazard roll's mortal wound destroys it (06.02: a model that lost wounds first)
+    const ModelId gunner_id = gunner.id;
+    start_game_paced(b.gs);
+    long_tail::drive(b.gs, [](const GameState& g) { return long_tail::deciding<decision::Shoot>(g, Side::A); });
+    (void)apply_action_paced(b.gs, Side::A,
+                             action::Shoot{b.legion, ShootingType::Normal, {ShotDeclaration{gunner_id, boltgun, 0, b.gants}}});
+    // Every hit, wound and save roll a 6 (no damage), the hazard roll a 1.
+    for (int i = 0; i < 400 && b.gs.pending && !long_tail::deciding<decision::Shoot>(b.gs, Side::A); ++i) {
+        const auto* r = std::get_if<decision::RollDice>(&b.gs.pending->kind);
+        if (r != nullptr && (r->roll == RollKind::Hit || r->roll == RollKind::Wound || r->roll == RollKind::Save ||
+                             r->roll == RollKind::Hazard)) {
+            ScriptedDice dice{std::vector<int>(static_cast<std::size_t>(roll_dice_info(b.gs)->dice),
+                                               r->roll == RollKind::Hazard ? 1 : 6)};
+            (void)apply_action_paced(b.gs, decider(b.gs), long_tail::neutral(b.gs), dice);
+        } else {
+            (void)apply_action_paced(b.gs, decider(b.gs), long_tail::neutral(b.gs));
+        }
+    }
+    const Unit& after = *b.gs.find_unit(b.legion);
+    ASSERT_TRUE(std::none_of(after.models.begin(), after.models.end(), [&](const Model& m) { return m.id == gunner_id; }));
+    const auto it = std::find_if(b.gs.rule_effects.begin(), b.gs.rule_effects.end(),
+                                 [](const ActiveRuleEffect& x) { return x.name == "hazarded"; });
+    ASSERT_NE(it, b.gs.rule_effects.end());
+    EXPECT_EQ(it->selected, std::vector<UnitId>{b.gants});
+}
+
+TEST(D233_Attacks, TheHitAbilitiesRoundTripAndAreOmittedWhenEmpty) {
+    AttackFlow f;
+    f.attacker = UnitId{1};
+    EXPECT_FALSE(Json(f).contains("hit_abilities"));
+    f.hit_abilities = {{}, {ability::Hazardous{}, ability::IndirectFire{}}};
+    const Json j = f;
+    EXPECT_EQ(j.at("hit_abilities").size(), 2u);
+    EXPECT_EQ(j.get<AttackFlow>(), f);
 }
 
 // The Necrons' variant (forms_necrons.md): a stratagem's re-roll of the attacks within half range.

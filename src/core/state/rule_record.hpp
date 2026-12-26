@@ -2259,6 +2259,9 @@ struct RuleRecord {
     // UnitPhaseFlags::stratagems).
     bool reads_was_charged = false;
     bool reads_against_closest = false;  // M203 (D-233, AT4): an attack filter's "against": "closest"
+    // M203 (D-233, AT3; Codex on PR 204): a select step's units hit by weapons of some "abilities" (the engine then keeps
+    // each hitting selection's profile abilities as its batch hits: AttackFlow::hit_abilities).
+    bool reads_hit_abilities = false;
     bool has_screen = false;             // M203 (D-233, CV1): a "screen" block
     bool reads_disembarked_from = false;
     bool reads_stratagems = false;
