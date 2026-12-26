@@ -24,7 +24,7 @@ GameState::GameState(GameState&&) noexcept = default;
 GameState& GameState::operator=(const GameState&) = default;
 GameState& GameState::operator=(GameState&&) noexcept = default;
 GameState::~GameState() = default;
-bool operator==(const GameState&, const GameState&) = default;
+bool GameState::operator==(const GameState&) const = default;
 
 const Unit* GameState::find_unit(UnitId id) const {
     for (const Unit& u : units) {
