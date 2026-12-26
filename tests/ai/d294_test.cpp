@@ -131,7 +131,8 @@ TEST(D294_Scenarios, TheEditsChangeTheBoardAndTheHand) {
 // A hand is of Tactical cards: a Fixed player's cards score by other blocks.
 TEST(D294_Scenarios, AHandIsRefusedOnAPositionWithFixedSecondaries) {
     Json position = read_json_file(scenario_dir() / "positions/meh_r2A.json");
-    position["state"]["mission"]["secondaries"]["hands"][0]["mode"] = "fixed";
+    position["state"]["mission"]["secondaries"]["hands"][0] = {{"mode", "fixed"},
+                                                               {"fixed", {"Assassination", "Engage on All Fronts"}}};
     const auto path = std::filesystem::path(::testing::TempDir()) / "d294_fixed_position.json";
     write_text_file(path, position.dump());
     EXPECT_THROW(edited("secondary_action", [&](Json& j) { j["position"] = path.string(); }), DataError);
