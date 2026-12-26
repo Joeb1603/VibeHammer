@@ -1635,6 +1635,14 @@ or slower (D-186's standard), and fewer units in a line (D-194 section 5); the o
 
 ---
 
+### M187: the Necrons datasheet and wargear abilities with no new form (D-213)
+
+Batch 4.4 (Necrons, planned by D-210): the survey's 58 rows "M187" (60 keys), written from M184's validated drafts,
+each read against its text and tested in play as `AR_<Rule>`. **Done:** 54 records in `data/rules/necrons/` (56 keys),
+`tests/m187_necrons_abilities_{1..5}_test.cpp`, `D213_Survey`, the coverage report regenerated; no engine change. Four
+rows wait (D-213 section 3): Hyperspace Hunters, Chittering Swarm and Wraith Form for an engine form each, Weapon
+Sentinels for M185's data fix (the Tomb Crawlers' duplicate model type).
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.

@@ -130,7 +130,7 @@ TEST(D213_Survey, EveryM187RowIsAppliedByItsRecordOrWaits) {
             if (kWaiting.count(row.name) != 0) {
                 EXPECT_EQ(s, "not_applied");
             } else if (row.name == "Deadly Demise") {
-                EXPECT_EQ(s, "hand_written");  // the Silent King's copy of the core rule (core_definition, D-165)
+                EXPECT_EQ(s, "hand_written");  // the Silent King's copy of the core rule (core_definition, D-171)
             } else {
                 EXPECT_EQ(s, "record");
             }

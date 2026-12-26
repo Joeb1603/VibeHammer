@@ -635,8 +635,10 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
-in `docs/plan_archive.md`.
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M187 (batch 4.4, Necrons; D-213) wrote the Necrons datasheet
+and wargear abilities with no new form: 54 records in `data/rules/necrons/` from D-210's drafts, each tested in play
+(`tests/support/m187_fixtures.hpp` builds the Necrons battles); four rows wait for an engine form or M185's data. The
+finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
