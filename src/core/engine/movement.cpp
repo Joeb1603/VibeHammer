@@ -13,6 +13,7 @@
 #include "core/dice/dice.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/engine/move_not_made.hpp"
 #include "core/state/transports.hpp"
 #include "core/geometry/closest.hpp"
 #include "core/geometry/distance.hpp"
@@ -842,6 +843,18 @@ void apply_details(GameState& state, Side, const action::ProposeModelMove& a, Di
     events.push_back(event::ModelMoveProposed{mv.unit, a.model, std::move(path.points), length, std::move(facings)});
 }
 
+namespace {
+
+// M182b (D-202): the two moves a commit with no model moved ends "not made" (D-168, D-198; move_not_made.hpp).
+bool rule_move_unmade(const MoveInProgress& mv) {
+    return mv.rule_move() && !mv.instead_of_consolidation && mv.paths.empty();
+}
+bool fight_move_unmade(const MoveInProgress& mv) {
+    return (mv.type == MoveType::PileIn || mv.type == MoveType::Consolidation) && mv.fight_move_in && mv.paths.empty();
+}
+
+}  // namespace
+
 ValidationResult validate_details(const GameState&, Side, const action::CommitUnitMove&) {
     return ValidationResult::success();  // always possible; failing end conditions revert the move (03.01)
 }
@@ -850,20 +863,19 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     std::vector<std::string> problems = move_end_problems(state);
     if (!problems.empty()) {
         const MoveInProgress& rule = move_of(state);
-        if (rule.rule_move() && !rule.instead_of_consolidation && rule.paths.empty()) {
+        if (rule_move_unmade(rule)) {
             // M162 (D-168, own decision): a rule's move "can" be made: committed with no model moved where staying
             // put would not stand (a Fall Back move of an engaged unit with nowhere to go), it is not made.
-            problems.push_back("D-168: no model was moved, so the rule's move is not made");
+            problems.emplace_back(kRuleMoveNotMade);
             events.push_back(event::UnitMoveReverted{rule.unit, std::move(problems)});
             finish_move(state);
             return;
         }
-        if ((rule.type == MoveType::PileIn || rule.type == MoveType::Consolidation) && rule.fight_move_in &&
-            rule.paths.empty()) {
+        if (fight_move_unmade(rule)) {
             // M181 (D-198, F1, the review of M181): a rolled pile-in or consolidation goes back to its MoveModels
             // decision with the same distance (revert_move); committed with no model moved where staying put would not
             // stand, it is not made, so the unit is never held at a move it can't make (as D-168's rule move).
-            problems.push_back("D-198: no model was moved, so the move of the rolled distance is not made");
+            problems.emplace_back(kFightMoveNotMade);
             events.push_back(event::UnitMoveReverted{rule.unit, std::move(problems)});
             const MoveInProgress not_made = rule;
             finish_move(state);
@@ -1624,6 +1636,17 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         out.push_back("D-189: " + detail::unit_label(u.id) + " must end its move within range of an objective (14.02)");
     }
     return out;
+}
+
+bool commit_not_made(const GameState& state) {
+    if (!state.flow.move) return false;
+    const MoveInProgress& mv = *state.flow.move;
+    if (!detail::rule_move_unmade(mv) && !detail::fight_move_unmade(mv)) return false;
+    return !move_end_problems(state).empty();
+}
+
+bool move_not_made(const event::UnitMoveReverted& e) {
+    return !e.reasons.empty() && (e.reasons.back() == kRuleMoveNotMade || e.reasons.back() == kFightMoveNotMade);
 }
 
 }  // namespace wh40k::core

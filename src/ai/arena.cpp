@@ -17,6 +17,7 @@
 #include "core/data/rule_records.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/actions.hpp"
+#include "core/engine/move_not_made.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/oval.hpp"
@@ -35,8 +36,10 @@ namespace wh40k::ai {
 namespace {
 
 std::size_t reverts_in(const client::LogEntry& entry) {
+    // M182b (D-202): a rule's move or a rolled fight move ended "not made" (D-168, D-198) is no revert.
     return static_cast<std::size_t>(std::count_if(entry.events.begin(), entry.events.end(), [](const core::GameEvent& e) {
-        return std::holds_alternative<core::event::UnitMoveReverted>(e);
+        const auto* r = std::get_if<core::event::UnitMoveReverted>(&e);
+        return r != nullptr && !core::move_not_made(*r);
     }));
 }
 
