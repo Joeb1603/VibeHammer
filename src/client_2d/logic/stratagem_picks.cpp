@@ -1802,7 +1802,11 @@ std::string block_words(const Json& b) {
             s = "select up to " + text_of(c.at("incursion")) + " at Incursion, up to " + text_of(c.at("strike_force")) +
                 " at Strike Force, " + unit_words(x.at("units"), "units");
         } else if (x.value("count", Json(1)) == "all") {  // M176 (D-192, F5): every unit of the filter
-            s = "select all " + unit_words(x.at("units"), "units");
+            Json units = x.at("units");
+            // M188 (D-214, RP3): every unit in Strategic Reserves (Reanimation Crypts).
+            const bool reserves = units.is_object() && units.value("in_reserves", false);
+            if (reserves) units.erase("in_reserves");
+            s = "select all " + unit_words(units, "units") + (reserves ? " in Strategic Reserves" : "");
         } else {
             Json units = x.at("units");
             const bool reserves = units.is_object() && units.value("in_reserves", false);  // M179 (D-196, F5)
@@ -2022,8 +2026,8 @@ std::string block_words(const Json& b) {
     if (b.contains("heal")) {
         const Json& h = b.at("heal");
         const std::string n = text_of(h.at("dice"));
-        if (n == "mortal_wounds") {  // M188 (D-214, HL1)
-            return std::string("it regains up to as many lost wounds as the mortal wounds that unit suffered (app "
+        if (n == "mortal_wounds") {  // M188 (D-214, HL1): the rule's own unit or model, after that unit's mortal wounds
+            return std::string("this unit regains up to as many lost wounds as the mortal wounds that unit suffered (app "
                                "02.02.04)");
         }
         // M159 (D-165, K3): the healing forms.
@@ -2083,6 +2087,9 @@ std::string effect_words(const Json& effects, const Json& values = Json(), bool 
             if (model_selected && b.contains("heal") && b.at("heal").value("units", std::string()) == "selected") {
                 w = "that model regains up to " + text_of(b.at("heal").at("dice")) + " lost wounds (app 02.02.04)";
             }
+            if (model_selected && b.contains("grant") && b.at("grant").is_object() && b.at("grant").contains("keyword")) {
+                w = "that model has the " + b.at("grant").at("keyword").get<std::string>() + " keyword";
+            }
             s += (s.empty() ? "" : "; ") + w;
         }
         if (e.contains("activation")) s = "it activates its " + e.at("activation").get<std::string>() + ": " + s;  // M188
@@ -2125,7 +2132,9 @@ std::string effect_words(const Json& effects, const Json& values = Json(), bool 
             return b.contains("select_model") && b.at("select_model").value("once_each", false);
         });
         if (e.contains("for") && once_each_model) {  // M188 (D-214, SM1)
-            s += " (each model can only be selected once, " + lifetime_words(e.at("for").get<std::string>()) + ")";
+            const std::string f = e.at("for").get<std::string>();
+            s += " (each model can only be selected once " +
+                 (f == "turn" ? std::string("per turn") : f == "phase" ? std::string("per phase") : lifetime_words(f)) + ")";
         } else if (e.contains("for") && !std::any_of(e.at("do").begin(), e.at("do").end(),
                                               [](const Json& b) { return b.contains("select"); })) {
             s += ", " + lifetime_words(e.at("for").get<std::string>());

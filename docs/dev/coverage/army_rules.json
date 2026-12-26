@@ -4,9 +4,9 @@
   "totals": {
     "rules": 11477,
     "engine": 733,
-    "record": 6981,
+    "record": 6992,
     "hand_written": 401,
-    "not_applied": 2854,
+    "not_applied": 2843,
     "not_in_play": 508,
     "stale": 0,
     "not_selectable": 4426,
@@ -149474,23 +149474,23 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 2,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 53,
+          "record": 57,
           "hand_written": 0,
-          "not_applied": 32,
+          "not_applied": 28,
           "not_in_play": 1
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 2,
+          "record": 3,
           "hand_written": 1,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -149502,16 +149502,16 @@
         },
         "enhancement": {
           "engine": 0,
-          "record": 26,
+          "record": 27,
           "hand_written": 0,
-          "not_applied": 12,
+          "not_applied": 11,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 32,
+          "record": 36,
           "hand_written": 0,
-          "not_applied": 31,
+          "not_applied": 27,
           "not_in_play": 0
         },
         "core_ability": {
@@ -149532,8 +149532,8 @@
             "name": "Reanimation Protocols"
           },
           "name": "Reanimation Protocols",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imotekh the Stormlord",
             "Orikan the Diviner",
@@ -150065,8 +150065,8 @@
             "name": "REANIMATION CRYPTS"
           },
           "name": "REANIMATION CRYPTS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:025a15e2491b060a",
@@ -150175,8 +150175,8 @@
             "name": "ENDLESS SERVITUDE"
           },
           "name": "ENDLESS SERVITUDE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ad4647c71d337594",
@@ -150208,8 +150208,8 @@
             "name": "SYNERGISTIC EMPOWERMENT"
           },
           "name": "SYNERGISTIC EMPOWERMENT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:dacefff6f7039f52",
@@ -150219,8 +150219,8 @@
             "name": "POTENTIALITY SYPHON"
           },
           "name": "POTENTIALITY SYPHON",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:8168e15fda093a08",
@@ -150817,8 +150817,8 @@
             "name": "Technomancer"
           },
           "name": "Technomancer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Technomancer"
           ]
@@ -150930,8 +150930,8 @@
             "name": "Their Number is Legion"
           },
           "name": "Their Number is Legion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Necron Warriors"
           ]
@@ -150958,8 +150958,8 @@
             "name": "Nanoscarab Reanimation Beam (Aura)"
           },
           "name": "Nanoscarab Reanimation Beam (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Reanimator"
           ]
@@ -151211,8 +151211,8 @@
             "name": "Matter Absorption"
           },
           "name": "Matter Absorption",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "C'tan Shard of the Void Dragon"
           ]
@@ -151827,8 +151827,8 @@
             "name": "Nanoscarab Projector"
           },
           "name": "Nanoscarab Projector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Macrocytes"
           ]
@@ -152380,8 +152380,8 @@
             "name": "Recursive Reanimation"
           },
           "name": "Recursive Reanimation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:07daf5a9802c35f8",
