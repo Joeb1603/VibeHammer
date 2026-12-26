@@ -18,6 +18,7 @@
 #include "core/data/load_error.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
+#include "core/serialization/json.hpp"
 #include "saved_game.hpp"
 #include "session.hpp"
 #include "session_fixtures.hpp"
