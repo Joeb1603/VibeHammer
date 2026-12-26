@@ -412,10 +412,10 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         float below_centre = 0.0f;  // Look A (D-190): the label goes inside the area, under its marker
         if (!labels && m.shape) {
             // M129 (D-131): a terrain objective: its polygon.
-            fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.16f : 0.07f));
+            fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.09f : 0.03f));
             draw_world_loop(cam, m.shape->vertices, thick, ColorAlpha(tint, ring_alpha));
         } else if (!labels) {
-            DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.16f : 0.07f));
+            DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.09f : 0.03f));
             DrawRing(c, std::max(0.0f, r - thick), r, 0.0f, 360.0f, 96, ColorAlpha(tint, ring_alpha));
         }
         if (m.marker_radius_mm > 0.0f) {  // M93 (D-094): the 40 mm marker itself, inside its 3" range
@@ -495,13 +495,23 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         const int w = width_at(size);
         if (static_cast<float>(w) <= room || m.shape) {
             const float gap = 3.0f * ui_scale;
-            const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
-            const int ty = below_centre > 0.0f ? static_cast<int>(std::lround(c.y + below_centre + gap))
-                                               : static_cast<int>(std::lround(c.y)) - size / 2;
             const float pad = 4.0f * ui_scale;
-            const Rectangle plate{static_cast<float>(tx) - pad, static_cast<float>(ty) - 2.0f * ui_scale,
-                                  static_cast<float>(w) + 2.0f * pad, static_cast<float>(size) + 4.0f * ui_scale};
-            labels->take(plate);
+            const float pw = static_cast<float>(w) + 2.0f * pad;
+            const float ph = static_cast<float>(size) + 4.0f * ui_scale;
+            // Look A (D-190, the board pass): the plate beside its marker as the mockups', in the first place clear of the
+            // other labels and of every base: under the marker, above it, to its right, to its left (else under it).
+            std::vector<Rectangle> places;
+            if (below_centre > 0.0f) {
+                places.push_back(Rectangle{c.x - pw * 0.5f, c.y + below_centre + gap - 2.0f * ui_scale, pw, ph});
+                places.push_back(Rectangle{c.x - pw * 0.5f, c.y - below_centre - gap - ph, pw, ph});
+                places.push_back(Rectangle{c.x + below_centre + gap, c.y - ph * 0.5f, pw, ph});
+                places.push_back(Rectangle{c.x - below_centre - gap - pw, c.y - ph * 0.5f, pw, ph});
+            } else {
+                places.push_back(Rectangle{c.x - pw * 0.5f, c.y - ph * 0.5f, pw, ph});
+            }
+            const Rectangle plate = labels->place(places);
+            const int tx = static_cast<int>(std::lround(plate.x + pad));
+            const int ty = static_cast<int>(std::lround(plate.y + 2.0f * ui_scale));
             DrawRectangleRec(plate, kPlate);
             DrawRectangleLinesEx(plate, 1.0f, m.controller ? tint : kPlateEdge);
             int x = tx;
@@ -581,17 +591,8 @@ void draw_terrain_features(const core::GameState& state, const BoardCamera& cam,
                 break;
         }
     }
-    // The areas' names, at the top of each area (objective areas carry the objective's label already).
-    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
-    for (const core::TerrainArea& a : state.terrain) {
-        if (a.objective) continue;
-        const core::Rect b = core::shape_bounds(a.shape);
-        const Vector2 top = cam.to_screen(0.5f * (b.min_x + b.max_x), b.max_y);
-        const int w = board_text_width(a.name.c_str(), size);
-        const int tx = static_cast<int>(std::lround(top.x)) - w / 2;
-        const int ty = static_cast<int>(std::lround(top.y)) + 2;
-        board_text(a.name.c_str(), tx, ty, size, ColorAlpha(kAreaEdge, 0.7f));
-    }
+    // Look A (D-190, the board pass): no area names on the board, as the mockups; hovering an area names it with its
+    // features and rules (terrain_tooltip), and objective areas carry the objective's plate.
 }
 
 }  // namespace
@@ -788,6 +789,15 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
     // ("Shooting"), the objectives' and the roles' first, then the units' tags, which move round them.
     LabelSpace space(visible);
     draw_busy_unit(state, cam, ui_scale, space);  // Look A (D-190)
+    // Look A (D-190, the board pass): every base held too, so the objectives' plates and the units' tags look for a
+    // place clear of the models first (each keeps its first place when none is clear).
+    for (const core::Unit& unit : state.units) {
+        for (const core::Model& model : unit.models) {
+            const Vector2 mc = cam.to_screen(model.position);
+            const float mr = cam.to_px(std::max(model.base.diameter_mm, model.base.length_mm) * 0.5f);
+            space.take(Rectangle{mc.x - mr, mc.y - mr, 2.0f * mr, 2.0f * mr});
+        }
+    }
     draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
     if (state.deployment_map) draw_role_labels(state, cam, ui_scale, space);
     // The "in combat" tags stand at fixed places under their units, so they are taken before any unit's tag is placed.
