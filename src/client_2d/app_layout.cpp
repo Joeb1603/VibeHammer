@@ -461,7 +461,7 @@ void App::unit_swatch(core::UnitId id) {
     const float em = ImGui::GetTextLineHeight();
     const ImVec2 p = ImGui::GetCursorScreenPos();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p, ImVec2(p.x + em, p.y + em), ImGui::GetColorU32(to_imvec(to_color(style->tint))), 2.0f);
+    dl->AddRectFilled(p, ImVec2(p.x + em, p.y + em), ImGui::GetColorU32(to_imvec(unit_color(state(), id))), 0.0f);
     const ImVec2 t = ImGui::CalcTextSize(style->label.c_str());
     const ImVec2 at(p.x + (em - t.x) * 0.5f, p.y + (em - t.y) * 0.5f);
     dl->AddText(ImVec2(at.x + 1.0f, at.y + 1.0f), IM_COL32(0, 0, 0, 255), style->label.c_str());

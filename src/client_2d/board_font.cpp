@@ -1,6 +1,8 @@
 #include "board_font.hpp"
 
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <optional>
 
 namespace wh40k::client {
@@ -22,7 +24,19 @@ bool load_board_font(const std::filesystem::path& data_root) {
     const std::filesystem::path file = data_root / "data" / "fonts" / "Barlow-SemiBold.ttf";
     std::error_code ec;
     if (!std::filesystem::exists(file, ec)) return false;
-    Font font = LoadFontEx(file.string().c_str(), kAtlasSize, nullptr, 0);
+    // Printable ASCII, Latin-1 (the middle dot and the multiplication sign the board's plates use, "WEST \u00B7 HELD",
+    // "NE \u00D7", and the accents of datasheet names such as "Stornbr\u00F6w") and the general punctuation of
+    // datasheet names (the curly apostrophe of "Shas\u2019ui", the non-breaking hyphen of "Leader\u2011beast"), so a
+    // hovered unit's name on the board never shows "?".
+    constexpr int kAscii = 0x7F - 0x20;
+    constexpr int kLatin1 = 0x100 - 0xA0;
+    constexpr int kPunctuation = 0x2028 - 0x2010;
+    std::array<int, kAscii + kLatin1 + kPunctuation> codepoints{};
+    std::size_t next = 0;
+    for (int cp = 0x20; cp < 0x7F; ++cp) codepoints[next++] = cp;
+    for (int cp = 0xA0; cp < 0x100; ++cp) codepoints[next++] = cp;
+    for (int cp = 0x2010; cp < 0x2028; ++cp) codepoints[next++] = cp;
+    Font font = LoadFontEx(file.string().c_str(), kAtlasSize, codepoints.data(), static_cast<int>(codepoints.size()));
     if (font.texture.id == 0 || font.glyphCount == 0) return false;
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
     g_board_font = font;
