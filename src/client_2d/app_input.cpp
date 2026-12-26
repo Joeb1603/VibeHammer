@@ -343,6 +343,10 @@ void App::draw_measure() {
 }
 
 void App::press(Vector2 mouse, const std::optional<HoveredModel>& hovered) {
+    if (!menu_.empty()) {  // look A part 9: a click off the panel's menu closes it, as a click off the popup did
+        close_unit_menu();
+        return;
+    }
     if (deploy_press(mouse)) return;  // M76: the unit being placed by hand
     const auto moving = moving_unit();
     if (const auto handle = unit_handle_screen(); handle && distance_px(*handle, mouse) <= kHandlePx * ui_scale()) {
@@ -484,7 +488,9 @@ void App::handle_keys() {
     const bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
     if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
     if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
-    if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
+    if (mode_ == Mode::Play && !esc_for_ui && !menu_.empty() && IsKeyPressed(KEY_ESCAPE)) {
+        close_unit_menu();  // look A part 9: Esc closes the panel's menu first, as it closed the popup
+    } else if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
         board_.cancel();
         if (!moving_unit()) clear_selection();  // D-041: as Cancel
     }
