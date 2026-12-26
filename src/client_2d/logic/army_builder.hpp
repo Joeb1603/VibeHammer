@@ -576,6 +576,8 @@ private:
     // M182a (D-201): `unit` (of datasheet `sheet`, `earlier` copies before it) at its allied price in words.
     [[nodiscard]] std::string allied_points_note(core::Side side, const core::Datasheet& sheet, const core::ArmyUnit& unit,
                                                  int earlier) const;
+    // M181d (D-203): the copies before `unit` (of datasheet `sheet`) its copy surcharge counts (core::CopyCounter).
+    [[nodiscard]] int earlier_copies(core::Side side, std::size_t unit, const core::Datasheet& sheet) const;
     [[nodiscard]] int copies(core::Side side, const std::string& unit_file) const;
     void touched(core::Side side);
 

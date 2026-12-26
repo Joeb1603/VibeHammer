@@ -264,6 +264,34 @@ TEST(AR_DropPodAssault, TheDropPodStartsTheBattleInStrategicReserves) {
     EXPECT_TRUE(in_reserves);
 }
 
+TEST(AR_DropPodAssault, AListsDropPodCountsTowardTheReservesLimitWithoutItsFlag) {
+    // 20.01 (D-112): the record puts the Drop Pod and its passengers in Strategic Reserves when the game is built, so a
+    // roster's check counts them there, and its custom battle has the points limit the 50% needs.
+    const std::string pod_file = "data/units/imperium_space_marines/drop_pod.json";
+    const std::string squad_file = "data/units/imperium_space_marines/intercessor_squad.json";
+    ArmyList l = list_with({});
+    const std::optional<ArmyUnit> pod = default_unit(factions().resolve(pod_file), pod_file);
+    std::optional<ArmyUnit> squad = default_unit(factions().resolve(squad_file), squad_file);
+    ASSERT_TRUE(pod && squad);
+    l.units.push_back(*pod);
+    squad->embarked_in = 1;
+    l.units.push_back(*squad);
+    const Faction* sm = find_faction(factions().all, kSM);
+    ASSERT_NE(sm, nullptr);
+    const std::vector<ArmyProblem> legal = army_problems(l, *sm, factions().resolve);
+    ASSERT_TRUE(legal.empty()) << legal.front().reason;
+    const std::vector<ArmyProblem> small = army_problems(l, *sm, factions().resolve, 200);
+    EXPECT_TRUE(std::any_of(small.begin(), small.end(),
+                            [](const ArmyProblem& p) { return p.reason.rfind("20.01", 0) == 0; }));
+    Json scenario = custom_battle_scenario(l, tyranids_strike_force(), Side::A, factions().all, factions().resolve);
+    EXPECT_EQ(scenario.value("points_limit", 0), 2000);
+    add_army_rules(scenario, l, tyranids_strike_force(), factions().all, factions().resolve);
+    const GameState gs = build(scenario);
+    bool in_reserves = false;
+    for (const Unit& u : gs.reserves) in_reserves = in_reserves || u.name == "Drop Pod";
+    EXPECT_TRUE(in_reserves);
+}
+
 TEST(AR_DeploymentComplete, NoUnitEmbarksWithinTheDropPod) {
     EXPECT_TRUE(std::holds_alternative<RecordNoEmbark>(sm_record("deployment_complete").effects.at(0).blocks.at(0)));
     const RuleRecord t = sm_record("transport_drop_pod");

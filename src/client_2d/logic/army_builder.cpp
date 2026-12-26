@@ -1048,14 +1048,18 @@ int ArmyBuilder::unit_points(Side side, std::size_t unit) const {
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
     if (!sheet || !sheet->list_building) return 0;
     const auto& units = list(side).units;
-    core::CopyCounter copies;  // M181d (D-203): the copies its surcharge counts
-    for (std::size_t i = 0; i < unit; ++i) {
-        const std::optional<core::Datasheet> earlier = datasheet(side, i);
-        copies.add(earlier ? &*earlier : nullptr, units[i].unit_file);
-    }
-    return core::unit_points(*sheet, units[unit], copies.earlier(&*sheet, units[unit].unit_file),
+    return core::unit_points(*sheet, units[unit], earlier_copies(side, unit, *sheet),
                              core::army_catalogue(faction(side))) +
            core::enhancement_points(list(side), unit, faction(side));
+}
+
+int ArmyBuilder::earlier_copies(Side side, std::size_t unit, const core::Datasheet& sheet) const {
+    // M181d (D-203): the copies its surcharge counts (by its file, or by a surcharge's keyword), each earlier unit's
+    // datasheet read once per builder (sheet_ptr)
+    const auto& units = list(side).units;
+    core::CopyCounter copies;
+    for (std::size_t i = 0; i < unit && i < units.size(); ++i) copies.add(sheet_ptr(units[i].unit_file), units[i].unit_file);
+    return copies.earlier(&sheet, units[unit].unit_file);
 }
 
 std::string ArmyBuilder::allied_points_note(Side side, const core::Datasheet& sheet, const core::ArmyUnit& unit,
@@ -1080,10 +1084,7 @@ std::string ArmyBuilder::allied_points_note(Side side, const core::Datasheet& sh
 std::string ArmyBuilder::points_note(Side side, std::size_t unit) const {
     const std::optional<core::Datasheet> sheet = datasheet(side, unit);
     if (!sheet || !sheet->list_building) return {};
-    const auto& units = list(side).units;
-    int earlier = 0;
-    for (std::size_t i = 0; i < unit; ++i) earlier += units[i].unit_file == units[unit].unit_file ? 1 : 0;
-    return allied_points_note(side, *sheet, units[unit], earlier);
+    return allied_points_note(side, *sheet, list(side).units[unit], earlier_copies(side, unit, *sheet));
 }
 
 int ArmyBuilder::models(Side side, std::size_t unit) const {

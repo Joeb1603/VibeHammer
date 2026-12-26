@@ -1808,16 +1808,20 @@ def without_repeats_of(node: dict, ids: set) -> dict:
     return {**node, "modifiers": mods} if changed else node
 
 
+ENUMERATED_UNITS_CAP = 200000
+
+
 def enumerate_units(types: list[dict], lo: int, hi: int, limits: list[dict]) -> list[tuple[int, ...]]:
     """M181d (D-203): every unit (models of each type, in `types` order) of lo to hi models within each type's minimum
-    and maximum and the limits on model types (unit_limits that count model types)."""
+    and maximum and the limits on model types (unit_limits that count model types). Stops past ENUMERATED_UNITS_CAP
+    units: a list longer than the cap is incomplete, and its caller must not read it as every unit."""
     names = [t["name"] for t in types]
     counting = [(l, [names.index(n) for n in (l.get("model_types") or [l["model_type"]])]) for l in limits
                 if "model_type" in l or "model_types" in l]
     out: list[tuple[int, ...]] = []
 
     def rec(i: int, acc: list[int], total: int) -> None:
-        if total > hi or len(out) > 200000:
+        if total > hi or len(out) > ENUMERATED_UNITS_CAP:
             return
         if i == len(types):
             if total >= lo and all(sum(acc[j] for j in js) <= limit_size_max(l, total) for l, js in counting):
@@ -1866,6 +1870,8 @@ def merge_sizes(name: str, sizes: list[dict]):
         return None
     for sz in sizes:
         units = enumerate_units(sz["models"], *sz["comp"], sz["lb"]["unit_limits"])
+        if len(units) > ENUMERATED_UNITS_CAP:
+            return fail(f"its size '{sz['entry']}' allows too many units to check")
         if not units:
             return fail(f"its size '{sz['entry']}' allows no unit")
         sz["lo"], sz["hi"] = min(sum(x) for x in units), max(sum(x) for x in units)
@@ -1936,6 +1942,9 @@ def merge_sizes(name: str, sizes: list[dict]):
     types = [merged[t] for t in order]
     allowed = set().union(*(sz["units"] for sz in sizes))
     units = enumerate_units(types, 0, sum(t["max"] for t in types), limits)
+    if len(units) > ENUMERATED_UNITS_CAP:
+        # an incomplete list would leave units unchecked: the merged reading could allow one no size allows
+        return fail("its merged reading allows too many units to check")
     units = [x for x in units if sum(x) >= sizes[0]["lo"]]
     for x in units:
         size = next((sz for sz in sizes if sz["lo"] <= sum(x) <= sz["hi"]), None)
@@ -3148,7 +3157,9 @@ class ListReader:
         same_name = {o.get("id") for o in self.idx.by_id.values() if isinstance(o, dict) and "id" in o and
                      o.get("name", "").strip() == name and not o.get("type") and
                      "targetId" not in o and o.get("id") in self.idx.linked_categories()}
-        if not name or same_name - {cat}:
+        if not name or same_name - {cat} or name == self.unit.name:
+            # a category named as the datasheet is no keyword extract_entry writes (the core refuses a surcharge
+            # counting a keyword the datasheet doesn't have)
             return None
         return name
 

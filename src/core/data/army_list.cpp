@@ -789,13 +789,16 @@ bool in_reserves(const ArmyList& list, std::size_t i) {
 namespace {
 
 // M168b (D-175, Codex review): whether a format-2 list's unit of `unit_file` holds a datasheet ability whose record
-// starts it in Strategic Reserves uncounted (Aerial Seeding: the faction's records, as the inventory reads them: the
-// datasheet's BSData id, the ability's name, its text's hash).
-bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
-    if (!faction.loaded.data || !faction.loaded.records) return false;
+// starts it in Strategic Reserves (the faction's records, as the inventory reads them: the datasheet's BSData id, the
+// ability's name, its text's hash): true uncounted (Aerial Seeding), false counted (M181d, D-203: Drop Pod Assault),
+// nullopt when none does.
+std::optional<bool> record_reserves(const std::string& unit_file, const DatasheetResolver& resolve,
+                                    const Faction& faction) {
+    if (!faction.loaded.data || !faction.loaded.records) return std::nullopt;
     const CatalogueDatasheet* offered = offered_at(*faction.loaded.data, unit_file);  // D-145: a frozen copy too
-    if (offered == nullptr) return false;
+    if (offered == nullptr) return std::nullopt;
     const std::string& id = offered->id;
+    std::optional<bool> out;
     try {
         const Datasheet sheet = resolve(unit_file);
         for (const AbilityText& a : sheet.abilities) {
@@ -804,14 +807,29 @@ bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver
             for (const RecordEffect& e : r->effects) {
                 for (const RecordBlock& b : e.blocks) {
                     const auto* x = std::get_if<RecordStartInReserves>(&b);
-                    if (x != nullptr && x->uncounted) return true;
+                    if (x == nullptr) continue;
+                    if (x->uncounted) return true;
+                    out = false;
                 }
             }
         }
     } catch (const DataError&) {
         // army_problems reports a datasheet that can't be loaded.
     }
-    return false;
+    return out;
+}
+
+bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
+    return record_reserves(unit_file, resolve, faction) == std::optional<bool>(true);
+}
+
+// M181d (D-203): whether a format-2 list's unit i starts the battle in Strategic Reserves counted toward 20.01's limit
+// by a record of its carrier's datasheet (Drop Pod Assault), whatever its own flag: attach_records puts it there when the
+// game is built, so the list's check and the scenario's points limit count it as a unit placed there.
+bool counted_in_reserves_by_record(const ArmyList& list, std::size_t i, const DatasheetResolver& resolve,
+                                   const Faction* faction) {
+    return faction != nullptr && list.roster &&
+           record_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction) == std::optional<bool>(false);
 }
 
 // M110 (D-112) / M139 (D-141): the points of the units in strategic reserves, each with its enhancement's when `faction`
@@ -829,7 +847,7 @@ int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, c
         }
         const int earlier = copies.earlier(sheet ? &*sheet : nullptr, u.unit_file);
         copies.add(sheet ? &*sheet : nullptr, u.unit_file);
-        if (!in_reserves(list, i)) continue;
+        if (!in_reserves(list, i) && !counted_in_reserves_by_record(list, i, resolve, faction)) continue;
         if (faction != nullptr && list.roster &&
             uncounted_in_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction)) {
             continue;
@@ -1734,6 +1752,9 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                 slot_of[f.front()] = next++;
             }
         }
+        for (std::size_t i = 0; i < list.units.size() && !any_reserves; ++i) {
+            any_reserves = counted_in_reserves_by_record(list, i, resolve, faction);  // M181d (D-203)
+        }
         any_reserves_in_battle = any_reserves_in_battle || any_reserves;
         Json units = Json::array();
         CopyCounter copies;  // M181d (D-203)
@@ -1854,6 +1875,8 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
                 unit["reserves"] = true;  // D-112 (20.01)
                 any_reserves = true;
             }
+            // M181d (D-203): a unit a record starts in Strategic Reserves, counted toward 20.01's limit (Drop Pod Assault)
+            any_reserves = any_reserves || counted_in_reserves_by_record(list, i, resolve, faction);
             units.push_back(std::move(unit));
         }
         const std::string name = list.name.empty() ? faction->name : list.name;
