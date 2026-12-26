@@ -381,7 +381,7 @@ Rectangle App::board_area() const {
     const float top = bar_height_;
     const float right = has_view() ? right_width() : 0.0f;
     return Rectangle{panel_width(), top, std::max(1.0f, static_cast<float>(GetScreenWidth()) - panel_width() - right),
-                     std::max(1.0f, static_cast<float>(GetScreenHeight()) - top)};
+                     std::max(1.0f, static_cast<float>(GetScreenHeight()) - top - next_bar_height())};
 }
 
 Rectangle App::action_area() const {

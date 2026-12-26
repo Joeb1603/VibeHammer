@@ -1,0 +1,51 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010788005",
+    "hash": "fnv1a64:f2fe40d775fd1033"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "TITANIC"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "TITANIC"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "no_cover": {}
+        }
+      ]
+    }
+  ]
+}

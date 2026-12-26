@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "f5d4-b4fb-2a44-9165",
+    "hash": "fnv1a64:cc470b160ada2384"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

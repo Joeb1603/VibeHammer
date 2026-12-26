@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010792007",
+    "hash": "fnv1a64:a06e97cfe44c211e"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM"
+      ],
+      "this_turn": [
+        "disembarked"
+      ]
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

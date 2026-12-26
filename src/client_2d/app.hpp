@@ -672,6 +672,9 @@ private:
     void draw_menu_popups();
     // The step and whose input the game waits for, at the top of the action panel.
     void draw_step_line();
+    // Look A part 7 (D-190): the bar under the board saying what to do next, with the keys (the mockups' bottom bar).
+    void draw_next_bar();
+    [[nodiscard]] float next_bar_height() const;
     // The selected unit under the decision in the action panel.
     void draw_selected_unit();
     // The rings' toggles, in Settings.

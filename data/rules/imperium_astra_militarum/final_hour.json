@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009866002",
+    "hash": "fnv1a64:84132a28e171de62"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "SQUADRON"
+      ],
+      "not_keywords": [
+        "OFFICER"
+      ],
+      "strength": "below_half"
+    }
+  },
+  "effects": [
+    {
+      "for": "battle_round",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Hazardous",
+            "weapons": {
+              "type": "ranged"
+            },
+            "attacks": {
+              "without": [
+                "One Shot"
+              ]
+            }
+          }
+        },
+        {
+          "ignore_modifiers": {
+            "values": [
+              "BS",
+              "hit"
+            ],
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
