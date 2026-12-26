@@ -247,8 +247,10 @@ std::string state_words(const Json& f) {
     if (f.contains("any_of")) {
         std::string alt;
         for (const Json& a : f.at("any_of")) alt += (alt.empty() ? "" : " or ") + branch(a);
-        // M183 (D-209): beside other parts, the alternatives are bracketed ("... and (A or B)").
-        if (!alt.empty() && f.at("any_of").size() > 1 && !parts.empty()) alt = "(" + alt + ")";
+        // M183 (D-209): beside other parts (those before it, or an "all_of" / "none_of" after it), the alternatives
+        // are bracketed ("... and (A or B)").
+        const bool beside = !parts.empty() || f.contains("all_of") || f.contains("none_of");
+        if (!alt.empty() && f.at("any_of").size() > 1 && beside) alt = "(" + alt + ")";
         if (!alt.empty()) parts.push_back(alt);
     }
     if (f.contains("all_of")) {
@@ -257,9 +259,15 @@ std::string state_words(const Json& f) {
     if (f.contains("none_of")) {
         const Json& n = f.at("none_of");
         std::string one = n.size() == 1 ? branch(n.at(0)) : std::string();
-        if (one.rfind("is not ", 0) == 0) {
+        // Negating the leading "is" negates the whole branch only when it is one part (or a keyed noun phrase whose
+        // relative clause holds the rest): "is X and is Y" negated is not "is not X and is Y".
+        const bool keyed_one = n.size() == 1 && n.at(0).is_object() &&
+                               (n.at(0).contains("keywords") || n.at(0).contains("any_keywords") ||
+                                n.at(0).contains("not_keywords") || n.at(0).contains("types"));
+        const bool one_part = keyed_one || one.find(" and ") == std::string::npos;
+        if (one_part && one.rfind("is not ", 0) == 0) {
             parts.push_back("is " + one.substr(7));
-        } else if (one.rfind("is ", 0) == 0) {  // M183 (D-209): one part: "is not below Half-strength"
+        } else if (one_part && one.rfind("is ", 0) == 0) {  // M183 (D-209): one part: "is not below Half-strength"
             parts.push_back("is not " + one.substr(3));
         } else if (!one.empty() && one.front() != '(') {  // "is not a unit that has the Assault Doctrine active"
             parts.push_back("is not a unit that " + one);
@@ -326,14 +334,24 @@ bool summed_roll(const std::string& roll) {
     return roll == "charge" || roll == "battle_shock" || roll == "leadership";
 }
 
+// A step's "from" (RecordFrom), empty where it has none.
+std::string from_of(const Json& step) {
+    return step.contains("from") && step.at("from").is_string() ? step.at("from").get<std::string>() : std::string();
+}
+
 // M183 (D-209): a step's units, where "engaged": true is measured from the units the step is measured from (D-165:
-// "within Engagement Range of this unit", not of any enemy unit).
-std::string measured_unit_words(const Json& units, const std::string& noun = "unit") {
+// "within Engagement Range of this unit", not of any enemy unit). Only where the step is measured from the rule's unit
+// (no "from", or "from": "unit"): a step measured from the trigger's unit, a victim, a TRANSPORT or the selected units
+// keeps the filter's own words.
+std::string measured_unit_words(const Json& units, const std::string& from, const std::string& noun = "unit") {
     if (!units.is_object() || !units.contains("engaged") || !units.at("engaged").get<bool>()) return unit_words(units, noun);
+    if (!from.empty() && from != "rule" && from != "unit") return unit_words(units, noun);
     Json rest = units;
     rest.erase("engaged");
     const std::string w = unit_words(rest, noun);
     const std::string st = state_words(rest);
+    // unit_words ends with the filter's state words, except where it words a subject of its own ("hit", "selected").
+    if (st.size() > w.size() || w.compare(w.size() - st.size(), st.size(), st) != 0) return unit_words(units, noun);
     const std::string head = w.substr(0, w.size() - st.size());
     return head + " within Engagement Range of this unit" + st;
 }
@@ -1498,7 +1516,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
     if (b.contains("test")) {
         const Json& t = b.at("test");
         const bool shock = t.value("kind", std::string()) == "battle_shock";
-        std::string s = t.contains("units") ? measured_unit_words(t.at("units")) + " takes a " : std::string("it takes a ");
+        std::string s = t.contains("units") ? measured_unit_words(t.at("units"), from_of(t)) + " takes a " : std::string("it takes a ");
         s += shock ? "Battle-shock test" : "Leadership test";
         for (const Json& m : t.value("modifiers", Json::array())) {
             if (m.contains("subtract")) s += ", subtracting " + text_of(m.at("subtract"));
@@ -1758,7 +1776,7 @@ std::string block_words(const Json& b) {
                 units.erase("embark");
             }
             s = "select " + std::string(x.value("up_to", false) ? "up to " : "") + text_of(x.value("count", Json(1))) + " " +
-                measured_unit_words(units) + (reserves ? " in Strategic Reserves" : "");
+                measured_unit_words(units, from_of(x)) + (reserves ? " in Strategic Reserves" : "");
             if (charge_targets) s += " that was selected as a target of that charge";
             if (embark) s += std::string(charge_targets ? " and" : " that") + " can embark within this TRANSPORT (18.01)";
         }
