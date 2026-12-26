@@ -639,20 +639,27 @@ panel reading the open window's moment; and four keys M178 left (copies of share
 batch 4.3 (D-201): a choice's options in words (option sets, "up to N"), an allied unit's price and a split's division
 in the builder, Combat Doctrines and psychic levels in the datasheet window and the sidebar, the "Attached to" control
 reading the roster's roles and bodyguards, and M183's check of the client's player-facing text against what the engine
-applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
-coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
-each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside
-batch 4.4 and the Knights) with its survey and design (D-230, approved by the coordinator): the 260 texts left (the
-inventory's, the 31 unloaded hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record
-milestone (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202),
-and the Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
-of the Imperial Knights and Chaos Knights catalogues by case and record milestone
-(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
-Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6, D-256) wrote the
-Imperial Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/`
-(Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge);
-no engine change. M201 (batch 4.5,
+applies (D-201 section 5). M182b made the bot for batch 4.3 (D-202; the coordinator split M182 into M182a, the client,
+and M182b, the bot): a rule's move or a rolled pile-in or consolidation that can't stand is committed "not made" (core's
+read-only `commit_not_made`), never reset again and again; batch 4.3's positional answers behind `rule_answers` (normal
+shooting beside snap, an assault disembark, a token set up anywhere, a surge move to an objective, objective and feature
+choices); the attach plan attaching a Leader the army makes Support; and the chooser weighing the Pile In decision
+(`pile_in_chooser`: DEVOUT PUSH), making the fight moves in its playouts (`playout_moves`), counting units off the
+battlefield (`playout_offboard`) and bounded by a budget in unit-steps (`chooser_budget`, the PLAN's ruling 6); with
+army rules off every game plays as before; saves and replays keep format 9. M184 started batch 4.4 (Necrons) with its
+survey and design (D-210, approved by the coordinator): the 214 texts left
+(`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone, each engine milestone writing its
+own rows' records, the forms shared with Astra Militarum's batch built once (its M201, M203 and M204), and the
+Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
+with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
+hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
+(`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the
+Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos
+Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases
+(Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
+built once. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
+`data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M201 (batch 4.5,
 D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
 (Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
 weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
@@ -1409,6 +1416,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `SelectionOptionView::how` and `ArmyBuilder::leading_sheets` (each leader in its roster role with the roster's
   bodyguards, as `army_problems` reads it), `deployment_order_text` (`rules_help.hpp`). A player-facing claim about
   what the engine applies is read against the engine when written (D-201 section 5), never left to go stale.
+- The bot for batch 4.3 (M182b, D-202): `core/engine/move_not_made.hpp` (`commit_not_made`, `move_not_made`: a move the
+  engine ends "not made", read by `Bot::decide`, the fallback, `continue_fight_move` and the arena's revert count);
+  `normal/rule_answers.hpp` (`decide_rule_shoot`, `assault_disembark`, `decide_anywhere_marker`,
+  `surge_objective_instead` / `continue_objective_surge`, `decide_rule_option`, behind `MoveWeights::rule_answers`);
+  `attach_plan.cpp`'s Support first (core's `roster_support`); in `normal/rule_chooser.hpp` the Pile In decision
+  (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
+  (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
+  decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

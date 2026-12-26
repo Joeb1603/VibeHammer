@@ -100,6 +100,20 @@ std::optional<PolicyResult> decide_arrival(analysis::OddsCache& cache, const Gam
                                       " stays in strategic reserves: no legal spot to arrive (20.04)",
                             {}};
     }
+    // M182b (D-202): a unit that must make an ingress move (ArrivalRules::must, D-199: the engine offers no staying)
+    // arrives at the engine's own proposal (D-004) when no candidate of its own is legal, never at a stay it can't make
+    // (before, the defaults' answer and the bot's fallback found a legal one: no stall, so behind the rule_answers key).
+    if (const core::Unit* u = weights.rule_answers > 0.0 ? core::find_in_reserves(state, *unit) : nullptr;
+        u != nullptr && core::arrival_rules(state, *u).must) {
+        for (const GameAction& a : legal) {
+            const auto* d = std::get_if<core::action::DeployUnit>(&a);
+            if (d != nullptr && d->unit == *unit && !core::is_template(a)) {
+                return PolicyResult{a, client::unit_display_name(state, *unit) +
+                                           " must arrive from strategic reserves: the engine's set-up (20.04, D-199, D-202)",
+                                    {}};
+            }
+        }
+    }
     (void)side;
     return std::nullopt;
 }
