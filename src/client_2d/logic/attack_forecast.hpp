@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/engine/actions.hpp"
+#include "core/model/weapon.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
@@ -49,7 +50,8 @@ struct BestChoice {
 // Look A part 10 (D-190): the shooting panel's "AGAINST <target>" block, as the mockups draw it: the target's name, its
 // T as the wound rolls read it (05.02, 19.02), its first model's Sv (and invulnerable save) and W, the wounds and models
 // it has left, and the VP its side's opponent would add by destroying it now (core's read-only destroy_value; 0 when
-// nothing reads it).
+// nothing reads it). `kind` is the attacks' type, so Sv and InSv are read as the save rolls against them read them
+// (M161, D-167: a record's save against ranged or melee attacks).
 struct TargetPanelView {
     std::string name;
     int toughness = 0;
@@ -62,6 +64,7 @@ struct TargetPanelView {
     friend bool operator==(const TargetPanelView&, const TargetPanelView&) = default;
 };
 [[nodiscard]] std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
-                                                               std::optional<core::UnitId> attacker);
+                                                               std::optional<core::UnitId> attacker,
+                                                               std::optional<core::WeaponKind> kind = std::nullopt);
 
 }  // namespace wh40k::client

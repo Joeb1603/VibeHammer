@@ -62,9 +62,16 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
     const MenuEntry& e = menu_[*focus];
     const AttackForecast& f = *e.forecast;
     std::optional<core::UnitId> attacker;
-    if (const auto* shoot = std::get_if<core::action::Shoot>(&e.action)) attacker = shoot->unit;
-    if (const auto* fight = std::get_if<core::action::Fight>(&e.action)) attacker = fight->unit;
-    const std::optional<TargetPanelView> t = target_panel_view(state(), f.target, attacker);
+    std::optional<core::WeaponKind> kind;
+    if (const auto* shoot = std::get_if<core::action::Shoot>(&e.action)) {
+        attacker = shoot->unit;
+        kind = core::WeaponKind::Ranged;
+    }
+    if (const auto* fight = std::get_if<core::action::Fight>(&e.action)) {
+        attacker = fight->unit;
+        kind = core::WeaponKind::Melee;
+    }
+    const std::optional<TargetPanelView> t = target_panel_view(state(), f.target, attacker, kind);
     if (!t) return;
     ImGui::Spacing();
     theme::section(("AGAINST " + theme::upper(t->name)).c_str());
