@@ -642,7 +642,10 @@ reading the roster's roles and bodyguards, and M183's check of the client's play
 applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
 coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
 each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. M201 (batch 4.5,
+M203 and M204), and the Crucible's Implacable Resistance out. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
+of the Imperial Knights and Chaos Knights catalogues by case and record milestone
+(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M201 (batch 4.5,
 D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
 (Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
 weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the

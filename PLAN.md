@@ -1704,6 +1704,52 @@ reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); 
 source and the X5 links; (3) list building for the infantry datasheets, after M181d's fourth pass merges.
 Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
 
+### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
+
+Fifth in the user's faction order (2026-12-08: "the Knights (Imperial and Chaos)"), started before batches 4.4 and 4.5
+end by the coordinator's ruling of 2026-12-25 (the user asked for as much at once as the usage allows). Batch mode, as
+batch 4.3: each milestone starts from its handoff, a rule the text leaves open is decided conservatively and marked "own
+decision" in its decision file (D-250 onwards: M220 D-250, M221 D-251, ..., M232 D-262), records written by hand, tests
+(`AR_<Rule>_*` for records), the full `ctest` and both identity sets, and a PR merged into `main` after Codex's review.
+Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's `forms_*.md`).
+
+1. **M220: the survey and the design of batch 4.6** (high, plan mode). ✅ Done: D-250; the design approved by the
+   coordinator on 2026-12-26. Every text not applied in the two catalogues, the texts BSData keeps in infoGroups, the
+   Acastus datasheets' and Sir Hekhtur's, classified by case and record milestone; the case vocabulary fixed.
+   - Acceptance: `docs/dev/coverage/batch46_survey.{md,json}`, a row per text with its cases and record milestone,
+     `D250_Survey` checking every rule not applied in the two catalogues has one; the vocabulary in D-250 section 2.
+   - Results: 186 rows (167 inventory texts, 168 keys; 15 infoGroup texts, X9; 3 texts of the 4 Acastus datasheets
+     that don't load, X7; Sir Hekhtur's, X8). 93 need no new case; texts needing each engine milestone's cases M222 14,
+     M223 43, M224 31; records by milestone M225 40, M226 49, M227 34, M228 56, M229 4, M230 3.
+2. **M221: data** (high): the four Acastus Knights' hull footprints (sourced, for the user's spot-check), Sir Hekhtur's
+   datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
+   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2).
+3. **M222: Oaths and Dread** (xhigh): KR1, KO1-KO3, KD1, KD2 on test-only records.
+4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
+5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
+   KX1, and any variant of a sibling's shared form a merged sibling left out.
+6. **M225: Chaos Knights records with no new case** (high): 40 texts.
+7. **M226: Imperial Knights and allied records with no new case** (high): 49 texts.
+8. **M227: Chaos Knights records on the new cases** (high): 34 texts (needs M222-M224 and the siblings' M188, M191,
+   M203, M204).
+9. **M228: Imperial Knights records on the new cases** (high): 56 texts (Magos Questoris from M226) (needs M222-M224, the infoGroups' keys, and
+   the siblings' M189, M190, M191, M203, M204).
+10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
+    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5).
+11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
+12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
+    the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).
+13. **M232: the review** (high): D-177's pattern, batch 4.7 proposed.
+
+**Done when** (batch 4.6): every datasheet of the two factions and the two Knights libraries loads and has list
+building, Sir Hekhtur included (the allied datasheets of other catalogues are their batches', D-250 section 5);
+every rule they offer is applied by a record or a hand-written rule and tested, the allied units' included; with army
+rules on, a bot-against-bot game with each of the 16 detachments runs to the end clean and the soak stays clean; with
+army rules off every game plays byte for byte as before; the coverage table shows nothing "not applied" in the two
+catalogues but the rules not in play; the review has proposed batch 4.7.
+
+---
+
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is
 `docs/roadmap.md`. The items below are the nearer, smaller ones; each roadmap item still becomes a milestone here first.
