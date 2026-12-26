@@ -1193,7 +1193,10 @@ std::vector<std::string> unit_problems(const Datasheet& ds, const ArmyUnit& unit
             if (!w.slots[s].identical) continue;
             std::set<std::size_t> taken;
             for (std::size_t i = 0; i < unit.models.size(); ++i) {
-                if (unit.models[i].type == w.model_type && fits[i].fits()) taken.insert(fits[i].options[s]);
+                // A group skipped above (no such model type, a count below 1) has no fit: its options are empty.
+                if (unit.models[i].type == w.model_type && fits[i].fits() && s < fits[i].options.size()) {
+                    taken.insert(fits[i].options[s]);
+                }
             }
             if (taken.size() > 1) {
                 out.push_back("D-211: every '" + w.model_type + "' model takes the same option of slot '" +
