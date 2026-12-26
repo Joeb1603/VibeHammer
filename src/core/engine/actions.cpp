@@ -162,4 +162,6 @@ bool is_template(const GameAction& a) {
     return false;
 }
 
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(GameAction, GameActionVariant)
+
 }  // namespace wh40k::core
