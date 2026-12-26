@@ -222,5 +222,156 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 4,
+        "points": 115
+      },
+      {
+        "min_models": 5,
+        "points": 140
+      },
+      {
+        "min_models": 6,
+        "points": 250
+      },
+      {
+        "min_models": 10,
+        "points": 275
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sword Brother",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Pistol Option",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Option",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Thunder Hammer",
+                "weapons": [
+                  "Thunder Hammer"
+                ]
+              },
+              {
+                "name": "Master-crafted Power Weapon",
+                "weapons": [
+                  "Master-crafted Power Weapon"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Sword Brother w/ Twin Lightning Claws",
+        "fixed": [
+          "Twin Lightning Claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Plasma pistol"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 4,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Hand flamer"
+        ],
+        "max": 4
+      },
+      {
+        "weapons": [
+          "Hand flamer"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 4,
+          "add": 2
+        }
+      },
+      {
+        "weapons": [
+          "Thunder Hammer"
+        ],
+        "max": 2
+      },
+      {
+        "weapons": [
+          "Thunder Hammer"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 4,
+          "add": 1
+        }
+      },
+      {
+        "model_type": "Sword Brother w/ Twin Lightning Claws",
+        "max": 0,
+        "per_models": {
+          "models": 4,
+          "add": 1
+        }
+      }
+    ]
   }
 }

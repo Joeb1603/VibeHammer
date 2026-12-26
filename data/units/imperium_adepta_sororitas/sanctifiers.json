@@ -154,7 +154,7 @@
     },
     {
       "name": "Sanctifier w/ hand flamer",
-      "min": 4,
+      "min": 2,
       "max": 4,
       "stats": {
         "M": 6,
@@ -447,5 +447,117 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 9,
+        "points": 110
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Sanctifier w/ simulacrum imperialis",
+        "fixed": [
+          "Close combat weapon",
+          "Ministorum hand flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sanctifier w/ two hand flamers",
+        "fixed": [
+          "Close combat weapon",
+          "Ministorum hand flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Missionary w/ plasma gun",
+        "fixed": [
+          "Sanctifier melee weapon"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Plasma gun",
+            "options": [
+              {
+                "name": "Plasma gun",
+                "weapons": [
+                  "Plasma gun"
+                ]
+              },
+              {
+                "name": "Meltagun",
+                "weapons": [
+                  "Meltagun"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Sanctifier w/ hand flamer",
+        "fixed": [
+          "Sanctifier melee weapon",
+          "Ministorum hand flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Miraculist",
+        "fixed": [
+          "Holy fire",
+          "Burning hands"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Cult Assassin",
+        "fixed": [
+          "Death Cult blades"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Missionary w/ flamer",
+        "fixed": [
+          "Sanctifier melee weapon",
+          "Ministorum flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Salvationist",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Sanctifier w/ hand flamer",
+          "Sanctifier w/ simulacrum imperialis",
+          "Sanctifier w/ two hand flamers"
+        ],
+        "max": 4
+      }
+    ]
   }
 }

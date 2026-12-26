@@ -181,14 +181,14 @@ TEST(M182b_AttachPlan, WithoutCalgarCatoIsAnOrdinaryLeader) {
     EXPECT_EQ(first_problem(planned_two, resolve), "");
 }
 
-TEST(M182b_AttachPlan, TheDataGivesCatoNoBodyguardARosterCanTake) {
-    // The data as it is: Cato leads only Victrix Honour Guard, which no roster can take (no list-building data, D-200).
-    // Without Calgar he stays a free Leader (legal); with Calgar the list is illegal (25.04) and kept as given, as
-    // every illegal list (D-109).
+TEST(M182b_AttachPlan, TheDataGivesCatoOnlyTheVictrixHonourGuard) {
+    // The data as it is: Cato leads only Victrix Honour Guard, which rosters can take since M181d gave it list building
+    // (D-203). Without Calgar he stays a free Leader (legal); with Calgar and no Victrix Honour Guard the list is illegal
+    // (25.04) and kept as given, as every illegal list (D-109); with them, the plan attaches him (D-202).
     const DatasheetResolver& resolve = data_resolver();
     const Datasheet cato = resolve(path_of("Cato Sicarius"));
     EXPECT_EQ(cato.bodyguards, std::vector<std::string>{"Victrix Honour Guard"});
-    EXPECT_FALSE(resolve(path_of("Victrix Honour Guard")).list_building.has_value());
+    EXPECT_TRUE(resolve(path_of("Victrix Honour Guard")).list_building.has_value());
     const ArmyList alone = roster({"Chaplain", "Cato Sicarius", "Intercessor Squad", "Intercessor Squad"});
     const ArmyList planned = attach_leaders(alone, ultramarines(), resolve);
     EXPECT_FALSE(planned.units[1].attached_to.has_value());
@@ -196,6 +196,10 @@ TEST(M182b_AttachPlan, TheDataGivesCatoNoBodyguardARosterCanTake) {
     const ArmyList with = roster({"Marneus Calgar", "Cato Sicarius", "Intercessor Squad"});
     ASSERT_NE(first_problem(with, resolve), "");
     EXPECT_EQ(attach_leaders(with, ultramarines(), resolve), with);
+    const ArmyList guarded = roster({"Marneus Calgar", "Cato Sicarius", "Intercessor Squad", "Victrix Honour Guard"});
+    const ArmyList attached = attach_leaders(guarded, ultramarines(), resolve);
+    EXPECT_EQ(attached.units[1].attached_to, std::optional<std::size_t>(3));
+    EXPECT_EQ(first_problem(attached, resolve), "");
 }
 
 TEST(M182b_AttachPlan, ACalgarListIllegalForOtherReasonsIsKept) {
@@ -221,17 +225,22 @@ TEST(M182b_AttachPlan, RandomUltramarinesRostersStayLegal) {
 }
 
 TEST(M182b_AttachPlan, ARandomRosterWithCatoAndCalgarIsLegalAndKeptLegal) {
-    // With the stand-in pairing, seed 290 draws both (found by a search; another seed if the data changes): Cato is
-    // attached as Support (25.04), and the plan keeps the roster legal, Calgar led to a bodyguard if one is free.
+    // With the stand-in pairing, the first seed that draws both (searched here, so a data change moves it, M181d):
+    // Cato is attached as Support (25.04), and the plan keeps the roster legal, Calgar led to a bodyguard if one is free.
     const DatasheetResolver resolve = stand_in_resolver();
-    const ArmyList l = random_roster_army(ultramarines(), resolve, 290, BattleSize::StrikeForce);
+    ArmyList l;
     std::optional<std::size_t> calgar;
     std::optional<std::size_t> cato;
-    for (std::size_t i = 0; i < l.units.size(); ++i) {
-        if (l.units[i].unit_file == path_of("Marneus Calgar")) calgar = i;
-        if (l.units[i].unit_file == path_of("Cato Sicarius")) cato = i;
+    for (std::uint64_t seed = 1; seed <= 2000 && !(calgar && cato); ++seed) {
+        l = random_roster_army(ultramarines(), resolve, seed, BattleSize::StrikeForce);
+        calgar.reset();
+        cato.reset();
+        for (std::size_t i = 0; i < l.units.size(); ++i) {
+            if (l.units[i].unit_file == path_of("Marneus Calgar")) calgar = i;
+            if (l.units[i].unit_file == path_of("Cato Sicarius")) cato = i;
+        }
     }
-    ASSERT_TRUE(calgar && cato) << "seed 290 no longer draws both: search for another";
+    ASSERT_TRUE(calgar && cato) << "no seed of the first 2,000 draws both";
     EXPECT_EQ(first_problem(l, resolve), "");
     EXPECT_TRUE(l.units[*cato].attached_to.has_value());
     EXPECT_EQ(roles(l, resolve)[*cato], std::optional<AttachedRole>(AttachedRole::Support));

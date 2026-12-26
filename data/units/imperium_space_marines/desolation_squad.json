@@ -200,5 +200,90 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 140
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Desolation Marine",
+        "fixed": [
+          "Bolt pistol",
+          "Ceramite Fists",
+          "Castellan Launcher"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Superfrag Rocket Launcher",
+            "options": [
+              {
+                "name": "Superfrag Rocket Launcher",
+                "weapons": [
+                  "Superfrag Rocket Launcher"
+                ]
+              },
+              {
+                "name": "Superkrak Rocket Launcher",
+                "weapons": [
+                  "Superkrak Rocket Launcher"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Desolation Sergeant",
+        "fixed": [
+          "Bolt pistol",
+          "Ceramite Fists",
+          "Castellan Launcher"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Superfrag Rocket Launcher",
+            "options": [
+              {
+                "name": "Superfrag Rocket Launcher",
+                "weapons": [
+                  "Superfrag Rocket Launcher"
+                ]
+              },
+              {
+                "name": "Vengor launcher",
+                "weapons": [
+                  "Vengor launcher"
+                ],
+                "points": 5
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Superkrak Rocket Launcher"
+        ],
+        "max": 3
+      }
+    ]
   }
 }

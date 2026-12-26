@@ -209,5 +209,70 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 165
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Death Company Dreadnought",
+        "fixed": [
+          "Twin Icarus ironhail heavy stubber"
+        ],
+        "slots": [
+          {
+            "name": "Melee Weapon Option",
+            "default": "Blood Fists & Blood Fist Bolt Rifles",
+            "options": [
+              {
+                "name": "Blood Fists & Blood Fist Bolt Rifles",
+                "weapons": [
+                  "Blood Fists",
+                  "Blood Fist Bolt Rifles"
+                ]
+              },
+              {
+                "name": "Blood Talons",
+                "weapons": [
+                  "Blood Talons"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Ranged Weapon Option",
+            "default": "Twin Heavy Bolter",
+            "options": [
+              {
+                "name": "Twin Heavy Bolter",
+                "weapons": [
+                  "Twin Heavy Bolter"
+                ]
+              },
+              {
+                "name": "Twin Multi-melta",
+                "weapons": [
+                  "Twin Multi-melta"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

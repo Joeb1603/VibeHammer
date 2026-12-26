@@ -1673,10 +1673,12 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         }
         return x;
     }
-    if (kind == "start_in_reserves") {  // Aerial Seeding
-        if (b != Json{{"uncounted", true}}) fail(at, "D-175: \"start_in_reserves\" is {\"uncounted\": true}");
+    if (kind == "start_in_reserves") {  // Aerial Seeding; M181d (D-203): {} counted toward the limit (Drop Pod Assault)
+        if (b != Json{{"uncounted", true}} && b != Json::object()) {
+            fail(at, "D-175: \"start_in_reserves\" is {\"uncounted\": true} (M181d, D-203: or {})");
+        }
         RecordStartInReserves x;
-        x.uncounted = true;
+        x.uncounted = b.contains("uncounted");
         return x;
     }
     if (kind == "arrival_disembark") {  // Aerial Seeding

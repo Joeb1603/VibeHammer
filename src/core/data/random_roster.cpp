@@ -376,7 +376,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             return roster_muster_parts(faction, with);
         }();
         std::map<const RecordMuster*, int> allied_points;  // each "allies" part's units' points so far
-        std::map<std::string, int> copies;  // by file: the points of later copies (unit_points)
+        CopyCounter copies;  // the points of later copies (unit_points; M181d, D-203: by a surcharge's keyword)
         std::map<std::string, int> named;   // by datasheet name: 25.03's unit limit
         int points = 0;
         const auto category_ok = [&](const Datasheet& ds, int cost) {
@@ -389,10 +389,11 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 const std::optional<int> cap = category_limit_cap(limit, size, chosen, army);
                 if (!cap) continue;
                 int count = limit.per == LimitPer::Points ? cost : 1;
-                std::map<std::string, int> earlier;
+                CopyCounter earlier;  // M181d (D-203)
                 for (const ArmyUnit& u : list.units) {
                     const Datasheet& us = pool.sheets.at(u.unit_file);
-                    const int e = earlier[u.unit_file]++;
+                    const int e = earlier.earlier(&us, u.unit_file);
+                    earlier.add(&us, u.unit_file);
                     if (std::find(limit.datasheets.begin(), limit.datasheets.end(), us.name) == limit.datasheets.end()) {
                         continue;
                     }
@@ -425,7 +426,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             if (named[ds.name] >= roster_unit_limit(ds, size)) return false;  // 25.03: units with the same datasheet name
             const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
-            const int cost = unit_points(ds, *unit, copies[file], c.name);
+            const int cost = unit_points(ds, *unit, copies.earlier(&ds, file), c.name);
             if (points + cost > points_limit || !category_ok(ds, cost)) return false;
             if (inclusion_problem(parts, ds)) return false;  // M173 (D-180, AS1)
             if (!at_most_ok(*unit)) return false;            // M179 (D-196, F6)
@@ -448,7 +449,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             }
             list.units.push_back(*unit);
             points += cost;
-            ++copies[file];
+            copies.add(&ds, file);
             ++named[ds.name];
             for (const MusterPart& p : parts) {
                 if (p.muster->allies && muster_filter_matches(p.muster->allies->units, ds)) allied_points[p.muster] += cost;

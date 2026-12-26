@@ -166,5 +166,70 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 130
+      },
+      {
+        "min_models": 4,
+        "points": 260
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Inceptor Sergeant",
+        "fixed": [
+          "Ceramite Fists"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Assault Bolters",
+            "options": [
+              {
+                "name": "Assault Bolters",
+                "weapons": [
+                  "Assault Bolters"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Inceptor",
+        "fixed": [
+          "Ceramite Fists"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Assault Bolters",
+            "options": [
+              {
+                "name": "Assault Bolters",
+                "weapons": [
+                  "Assault Bolters"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

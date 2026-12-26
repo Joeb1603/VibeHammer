@@ -370,10 +370,10 @@ TEST(D195_Survey, EveryM178RowWithAKeyIsAppliedByItsRecord) {
         ++applied;
     }
     EXPECT_EQ(rows, 118);
-    // M181d (D-203): Thunderhawk Cluster Bombs is keyed (a wargear option's ability) and applied by its record.
-    EXPECT_EQ(applied, 114);
-    EXPECT_EQ(waiting, (std::set<std::string>{"Aggressive Reconnaissance", "Deployment Complete", "Drop Pod Assault",
-                                               "Transport"}));
+    // M181d (D-203): Thunderhawk Cluster Bombs is keyed (a wargear option's ability) and applied by its record, and the
+    // Drop Pod loads with its three records (its Transport sentence the inert "transport_listed").
+    EXPECT_EQ(applied, 117);
+    EXPECT_EQ(waiting, (std::set<std::string>{"Aggressive Reconnaissance"}));
 }
 
 TEST(D195_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {

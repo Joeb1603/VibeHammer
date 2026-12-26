@@ -269,7 +269,7 @@ const std::vector<std::string>& m180_files() {
                     "ancients_banner_grey_knights_terminators", "arbites_medi_kit", "blessed_wardings", "endurant_shield",
                     "feel_no_pain_arbites_medi_kit", "glovodan_psyber_eagle", "healing_serum",
                     "narthecium_grey_knights_terminators", "salvationist_medikit", "simulacrum_imperialis_sanctifiers",
-                    "soulguilt_scanner", "storm_shield_deathwatch_kill_team"};
+                    "soulguilt_scanner", "storm_shield_deathwatch_kill_team", "storm_shield_aquila_kill_team"};
                 if (m181d.count(e.path().stem().string()) != 0) continue;
                 // M201's Bondsman abilities and rule (D-231), read from BSData's info groups, are tested in its own file.
                 if (e.path().stem().string().find("bondsman") != std::string::npos) continue;

@@ -647,7 +647,11 @@ choices, a Combat Doctrine by what it gives its units); the attach plan attachin
 the chooser weighing the Pile In decision (`pile_in_chooser`: DEVOUT PUSH), making the fight moves in its playouts
 (`playout_moves`), counting units off the battlefield (`playout_offboard`) and bounded by a budget in unit-steps
 (`chooser_budget`, the PLAN's ruling 6); with army rules off every game plays as before; saves and replays keep format
-9. M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the coordinator): the 214 texts left
+9. M181d (D-203) put abilities on non-weapon wargear in play for the models that carry them (the fetch tool's
+`"carried"`, the inventory keying an option's wargear, Thunderhawk Cluster Bombs) and read the last 31 Space Marines
+datasheets' list building in a fourth pass of the fetch tool (each form a legal subset; a copy surcharge counting a
+shared keyword, `CopyCounter`), with the Drop Pod's sourced footprint and records. M184 started batch 4.4 (Necrons) with its survey and design
+(D-210, approved by the coordinator): the 214 texts left
 (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone, each engine milestone writing its
 own rows' records, the forms shared with Astra Militarum's batch built once (its M201, M203 and M204), and the
 Crucible's Implacable Resistance out. M183 reviewed batch 4.3 (D-209, `docs/dev/reviews/2026-12-26_phase4_batch43_review.md`): every batch 4.3 card

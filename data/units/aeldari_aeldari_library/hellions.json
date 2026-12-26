@@ -202,5 +202,72 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 90
+      },
+      {
+        "min_models": 6,
+        "points": 180
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Hellion",
+        "fixed": [
+          "Hellglaive",
+          "Splinter Pods"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Heliarch",
+        "fixed": [
+          "Splinter Pods"
+        ],
+        "slots": [
+          {
+            "name": "Weapon Option",
+            "default": "Hellglaive",
+            "options": [
+              {
+                "name": "Hellglaive",
+                "weapons": [
+                  "Hellglaive"
+                ]
+              },
+              {
+                "name": "1 Splinter pistol and 1 Power weapon",
+                "weapons": [
+                  "Power Weapon",
+                  "Splinter Pistol"
+                ]
+              },
+              {
+                "name": "1 Splinter pistol and 1 Stunclaw",
+                "weapons": [
+                  "Stunclaw",
+                  "Splinter Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

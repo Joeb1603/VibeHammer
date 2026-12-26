@@ -208,5 +208,61 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Captain in Gravis Armour",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "Master-crafted Heavy Bolt Rifle and Master-crafted Power Weapon",
+            "options": [
+              {
+                "name": "Master-crafted Heavy Bolt Rifle and Master-crafted Power Weapon",
+                "weapons": [
+                  "Master-crafted Heavy Bolt Rifle",
+                  "Master-crafted power weapon"
+                ]
+              },
+              {
+                "name": "Boltstorm Gauntlet, Powerfist, and Relic weapon: Relic Chainsword",
+                "weapons": [
+                  "Boltstorm Gauntlet",
+                  "Relic Chainsword"
+                ]
+              },
+              {
+                "name": "Boltstorm Gauntlet, Powerfist, and Relic weapon: Relic Blade",
+                "weapons": [
+                  "Boltstorm Gauntlet",
+                  "Relic Blade"
+                ]
+              },
+              {
+                "name": "Boltstorm Gauntlet, Powerfist, and Relic weapon: Relic Power Fist",
+                "weapons": [
+                  "Boltstorm Gauntlet",
+                  "Relic Power Fist"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

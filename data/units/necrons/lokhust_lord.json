@@ -152,5 +152,45 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lokhust Lord",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Staff of light",
+            "options": [
+              {
+                "name": "Lord's blade",
+                "weapons": [
+                  "Lord's blade"
+                ]
+              },
+              {
+                "name": "Staff of light",
+                "weapons": [
+                  "Staff of light"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

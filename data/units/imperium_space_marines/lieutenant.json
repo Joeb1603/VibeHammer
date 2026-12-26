@@ -285,5 +285,249 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 50
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lieutenant",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "Bolt pistol, Ceramite Fists and Master-crafted Bolter",
+            "options": [
+              {
+                "name": "Neo-volkite pistol & Master-crafted Power Weapon: Master-crafted power weapon",
+                "weapons": [
+                  "Master-crafted Power Weapon",
+                  "Neo-volkite Pistol",
+                  "Master-crafted power weapon"
+                ]
+              },
+              {
+                "name": "Neo-volkite pistol & Master-crafted Power Weapon: Power fist",
+                "weapons": [
+                  "Master-crafted Power Weapon",
+                  "Neo-volkite Pistol",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Neo-volkite pistol & Master-crafted Power Weapon: Ceramite Fists",
+                "weapons": [
+                  "Master-crafted Power Weapon",
+                  "Neo-volkite Pistol",
+                  "Ceramite Fists"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Master-crafted power weapon and Master-crafted Bolter",
+                "weapons": [
+                  "Bolt pistol",
+                  "Master-crafted power weapon",
+                  "Master-crafted Bolter"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Master-crafted power weapon and Plasma pistol",
+                "weapons": [
+                  "Bolt pistol",
+                  "Master-crafted power weapon",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Master-crafted power weapon and Master-crafted power weapon",
+                "weapons": [
+                  "Bolt pistol",
+                  "Master-crafted power weapon",
+                  "Master-crafted power weapon (Lieutenant)"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Master-crafted power weapon and Power fist",
+                "weapons": [
+                  "Bolt pistol",
+                  "Master-crafted power weapon",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Power fist and Master-crafted Bolter",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power fist",
+                  "Master-crafted Bolter"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Power fist and Plasma pistol",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power fist",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Power fist and Master-crafted power weapon",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power fist",
+                  "Master-crafted power weapon (Lieutenant)"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Power fist and Power fist",
+                "weapons": [
+                  "Bolt pistol",
+                  "Power fist",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Ceramite Fists and Master-crafted Bolter",
+                "weapons": [
+                  "Bolt pistol",
+                  "Ceramite Fists",
+                  "Master-crafted Bolter"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Ceramite Fists and Plasma pistol",
+                "weapons": [
+                  "Bolt pistol",
+                  "Ceramite Fists",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Ceramite Fists and Master-crafted power weapon",
+                "weapons": [
+                  "Bolt pistol",
+                  "Ceramite Fists",
+                  "Master-crafted power weapon (Lieutenant)"
+                ]
+              },
+              {
+                "name": "Bolt pistol, Ceramite Fists and Power fist",
+                "weapons": [
+                  "Bolt pistol",
+                  "Ceramite Fists",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted power weapon and Master-crafted Bolter",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Master-crafted power weapon",
+                  "Master-crafted Bolter"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted power weapon and Plasma pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Master-crafted power weapon",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted power weapon and Master-crafted power weapon",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Master-crafted power weapon",
+                  "Master-crafted power weapon (Lieutenant)"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted power weapon and Power fist",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Master-crafted power weapon",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Power fist and Master-crafted Bolter",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Power fist",
+                  "Master-crafted Bolter"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Power fist and Plasma pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Power fist",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Power fist and Master-crafted power weapon",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Power fist",
+                  "Master-crafted power weapon (Lieutenant)"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Power fist and Power fist",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Power fist",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Ceramite Fists and Master-crafted Bolter",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Ceramite Fists",
+                  "Master-crafted Bolter"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Ceramite Fists and Plasma pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Ceramite Fists",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Ceramite Fists and Master-crafted power weapon",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Ceramite Fists",
+                  "Master-crafted power weapon (Lieutenant)"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Ceramite Fists and Power fist",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Ceramite Fists",
+                  "Power fist"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

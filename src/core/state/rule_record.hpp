@@ -882,7 +882,9 @@ struct RecordSurgeOptions {
     friend bool operator==(const RecordSurgeOptions&, const RecordSurgeOptions&) = default;
 };
 // "start_in_reserves": {"uncounted": true}: the unit starts the battle in Strategic Reserves (20.01), and it (with the units
-// embarked within it) counts toward no limit on Reserves (Aerial Seeding).
+// embarked within it) counts toward no limit on Reserves (Aerial Seeding). M181d (D-203): {}: it starts there and counts
+// toward the limit as any unit placed in Strategic Reserves (Drop Pod Assault: "must start the battle in strategic
+// reserves").
 struct RecordStartInReserves {
     bool uncounted = false;
     friend bool operator==(const RecordStartInReserves&, const RecordStartInReserves&) = default;

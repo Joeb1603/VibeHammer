@@ -516,7 +516,8 @@ TEST(D196_Survey, EveryRecordIsInPlayOnAUnitOfItsDatasheet) {
         }
     }
     EXPECT_GE(checked, 120);
-    EXPECT_EQ(unloaded, std::set<std::string>{"Wolf Scouts"});
+    // M181d (D-203): the Wolf Scouts have list building, so every datasheet with a record here builds a unit.
+    EXPECT_TRUE(unloaded.empty());
 }
 
 // ==== D-196's forms ====

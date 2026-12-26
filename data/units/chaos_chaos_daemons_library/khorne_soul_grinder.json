@@ -182,5 +182,54 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 180
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15,
+      "keyword": "Soul Grinder"
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Khorne Soul Grinder",
+        "fixed": [
+          "Torrent of burning blood",
+          "Harvester cannon",
+          "Iron claw"
+        ],
+        "slots": [
+          {
+            "name": "Melee weapon",
+            "default": "Warpsword",
+            "options": [
+              {
+                "name": "Warpclaw",
+                "weapons": [
+                  "Warpclaw"
+                ]
+              },
+              {
+                "name": "Warpsword",
+                "weapons": [
+                  "Warpsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -271,6 +271,69 @@ TEST(AR_StormShield, DeathwatchVeteransEveryModelTypeThatCarriesTheShieldIsABear
     EXPECT_EQ(bearer_types(gs, "Storm shield", "Storm shield"), (std::vector<std::string>{sgt, vet}));
 }
 
+// ---- M181d part 2: the wargear abilities the newly built datasheets bring (D-203 section 6) ----
+
+TEST(AR_RelicShield, TheCaptainsShieldIsTheSameRecordAndOnlyTheShieldOptionCarriesIt) {
+    const RuleRecord r = parsed("space_marines", "relic_shield");
+    EXPECT_NE(std::find(r.also_ids.begin(), r.also_ids.end(), "6c10-5b51-5bc0-8d2c"), r.also_ids.end());
+    const GameState shield =
+        battle({unit("imperium_space_marines/captain", {{"Captain", 1, {"Master-crafted power weapon", "Heavy Bolt Pistol"}}}, 30)});
+    EXPECT_EQ(bearer_types(shield, "Relic Shield", "Relic Shield"), std::vector<std::string>{"Captain"});
+    EXPECT_EQ(wounds_of(shield, "Captain"), std::optional<int>(6));
+    const GameState fist = battle(
+        {unit("imperium_space_marines/captain", {{"Captain", 1, {"Heavy Bolt Pistol", "Master-crafted bolter", "Power fist"}}}, 30)});
+    EXPECT_TRUE(bearer_types(fist, "Relic Shield", "Relic Shield").empty());
+    EXPECT_EQ(wounds_of(fist, "Captain"), std::optional<int>(5));
+}
+
+TEST(AR_StormShield, DeathwatchTerminatorsTheHammerAndShieldModelsHaveFourWounds) {
+    const RuleRecord r = parsed("space_marines", "storm_shield_deathwatch_terminator_squad");
+    ASSERT_EQ(r.effects.size(), 1u);
+    EXPECT_EQ(r.key.entry, "Storm Shield");
+    EXPECT_EQ(block<RecordModify>(r.effects.front()).value, ModifiedValue::Wounds);
+    EXPECT_EQ(block<RecordModify>(r.effects.front()).modifier.amount, DiceExpr::fixed(1));
+    const GameState gs = battle({unit("imperium_space_marines/deathwatch_terminator_squad",
+                                      {{"Deathwatch Terminator Sergeant", 1, {"Power fist", "Storm bolter"}},
+                                       {"Deathwatch Terminator", 2, {"Thunder Hammer"}},
+                                       {"Deathwatch Terminator", 2, {"Power fist", "Storm bolter"}}},
+                                      30)});
+    EXPECT_EQ(bearer_types(gs, "Storm Shield", "Storm Shield"), std::vector<std::string>{"Deathwatch Terminator"});
+    int four = 0;
+    int three = 0;
+    for (const Unit& u : gs.units) {
+        if (u.side != Side::A) continue;
+        for (const Model& m : u.models) {
+            if (m.type_name == "Deathwatch Terminator") (m.characteristics.wounds == 4 ? four : three) += 1;
+        }
+    }
+    EXPECT_EQ(four, 2);
+    EXPECT_EQ(three, 2);
+}
+
+TEST(AR_StormShield, TheKillTeamsShieldsSetAFourPlusInvulnerableSave) {
+    for (const auto& [folder, file] : std::vector<std::pair<std::string, std::string>>{
+             {"space_marines", "astartes_shield_decimus_kill_team"}, {"agents_of_the_imperium", "storm_shield_aquila_kill_team"}}) {
+        SCOPED_TRACE(file);
+        const RuleRecord r = parsed(folder, file);
+        EXPECT_EQ(r.key.kind, RuleKind::WargearAbility);
+        ASSERT_EQ(r.effects.size(), 1u);
+        EXPECT_EQ(r.effects.front().who, RecordWho::Models);
+        EXPECT_EQ(block<RecordModify>(r.effects.front()).value, ModifiedValue::InvulnSave);
+        EXPECT_EQ(block<RecordModify>(r.effects.front()).modifier.op, ModifierOp::Set);
+        EXPECT_EQ(block<RecordModify>(r.effects.front()).modifier.amount, DiceExpr::fixed(4));
+    }
+}
+
+TEST(AR_HaywireMine, TheWolfScoutsMineIsTheDatasheetAbilitysTwoEffectsAsWargear) {
+    const RuleRecord mine = parsed("space_wolves", "haywire_mine_wolf_scouts");
+    const RuleRecord ability = parsed("space_marines", "haywire_mine");
+    EXPECT_EQ(mine.key.kind, RuleKind::WargearAbility);
+    EXPECT_EQ(mine.key.entry, "Haywire Mine");
+    ASSERT_EQ(mine.effects.size(), ability.effects.size());
+    EXPECT_EQ(read_json_file(repo_root() / "data/rules/imperium_space_wolves/haywire_mine_wolf_scouts.json").at("effects"),
+              read_json_file(repo_root() / "data/rules/imperium_space_marines/haywire_mine.json").at("effects"));
+}
+
 TEST(AR_BlessedWardings, ASixPlusInvulnerableSaveForTheUnitWhileLeading) {
     const RuleRecord r = parsed("agents_of_the_imperium", "blessed_wardings");
     const RecordEffect& e = r.effects.at(0);

@@ -430,5 +430,198 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 90
+      },
+      {
+        "min_models": 6,
+        "points": 170
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Death Company Marine w/Eviscerator",
+        "fixed": [
+          "Eviscerator"
+        ],
+        "slots": [
+          {
+            "name": "Replace Pistol",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              },
+              {
+                "name": "Inferno Pistol",
+                "weapons": [
+                  "Inferno Pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Death Company Marine w/ Chainsword and Heavy Bolt Pistol",
+        "fixed": [
+          "Heavy Bolt Pistol",
+          "Chainsword"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Company Marine w/ alternate weapons",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Replace Chainsword",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Bolt rifle and combat blade",
+                "weapons": [
+                  "Combat blade",
+                  "Bolt Rifle"
+                ]
+              },
+              {
+                "name": "Thunder Hammer",
+                "weapons": [
+                  "Thunder Hammer"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Replace Pistol",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Hand flamer",
+                "weapons": [
+                  "Hand flamer"
+                ]
+              },
+              {
+                "name": "Inferno Pistol",
+                "weapons": [
+                  "Inferno Pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Death Company Marine w/ Bolt Rifle",
+        "fixed": [
+          "Combat blade",
+          "Bolt Rifle",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Company Marine w/ Bolt Rifle and Grenade Launcher",
+        "fixed": [
+          "Combat blade",
+          "Grenade Launcher",
+          "Bolt Rifle",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Hand flamer",
+          "Inferno Pistol",
+          "Plasma pistol"
+        ],
+        "max": 1
+      },
+      {
+        "weapons": [
+          "Eviscerator"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      },
+      {
+        "weapons": [
+          "Power fist",
+          "Power weapon",
+          "Thunder Hammer"
+        ],
+        "max": 1
+      }
+    ]
   }
 }

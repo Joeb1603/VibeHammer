@@ -1181,9 +1181,10 @@ std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& 
     detachment_checks(list, c, out);  // 25.03, 25.04
     std::vector<int> points(list.units.size(), 0);  // each unit's, its enhancement's included (D-076)
     {
-        std::map<std::string, int> copies;
+        CopyCounter copies;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
-            const int earlier = copies[list.units[i].unit_file]++;
+            const int earlier = copies.earlier(sheets[i], list.units[i].unit_file);
+            copies.add(sheets[i], list.units[i].unit_file);
             if (sheets[i] == nullptr || !sheets[i]->list_building) continue;
             points[i] = unit_points(*sheets[i], list.units[i], earlier, c.name);  // M181c (D-200)
             if (const Enhancement* e = roster_enhancement(c, list, i)) points[i] += e->points;

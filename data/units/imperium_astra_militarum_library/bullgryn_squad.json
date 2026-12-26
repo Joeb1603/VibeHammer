@@ -154,5 +154,108 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 90
+      },
+      {
+        "min_models": 4,
+        "points": 200
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Bullgryn",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Slabshield",
+            "default": "Slabshield",
+            "options": [
+              {
+                "name": "Slabshield",
+                "weapons": [],
+                "wargear": [
+                  "Slabshield"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Grenadier Gauntlet",
+            "default": "Grenadier gauntlet",
+            "options": [
+              {
+                "name": "Bullgryn maul",
+                "weapons": [
+                  "Bullgryn maul"
+                ]
+              },
+              {
+                "name": "Grenadier gauntlet",
+                "weapons": [
+                  "Grenadier gauntlet"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Bullgryn Bone 'ead",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Grenadier Gauntlet",
+            "default": "Grenadier gauntlet",
+            "options": [
+              {
+                "name": "Bullgryn maul",
+                "weapons": [
+                  "Bullgryn maul"
+                ]
+              },
+              {
+                "name": "Grenadier gauntlet",
+                "weapons": [
+                  "Grenadier gauntlet"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Slabshield",
+            "default": "Slabshield",
+            "options": [
+              {
+                "name": "Slabshield",
+                "weapons": [],
+                "wargear": [
+                  "Slabshield"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

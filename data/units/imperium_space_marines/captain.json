@@ -226,5 +226,87 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Captain",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear",
+            "default": "Heavy Bolt Pistol, Master-crafted Bolter, Melee Weapon: Power fist",
+            "options": [
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted Bolter, Melee Weapon: Power fist",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Master-crafted bolter",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted Bolter, Melee Weapon: Master-crafted power weapon",
+                "weapons": [
+                  "Heavy Bolt Pistol",
+                  "Master-crafted bolter",
+                  "Master-crafted power weapon"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol, Master-crafted power weapon and 1 Relic Shield",
+                "weapons": [
+                  "Master-crafted power weapon",
+                  "Heavy Bolt Pistol"
+                ],
+                "wargear": [
+                  "Relic Shield"
+                ]
+              },
+              {
+                "name": "Plasma pistol and Power fist",
+                "weapons": [
+                  "Plasma pistol",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Plasma pistol and Master-crafted power weapon",
+                "weapons": [
+                  "Plasma pistol",
+                  "Master-crafted power weapon"
+                ]
+              },
+              {
+                "name": "Neo-volkite Pistol and Power fist",
+                "weapons": [
+                  "Neo-volkite Pistol",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Neo-volkite Pistol and Master-crafted power weapon",
+                "weapons": [
+                  "Neo-volkite Pistol",
+                  "Master-crafted power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -148,5 +148,60 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 90
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Wych",
+        "fixed": [
+          "Splinter Pistol",
+          "Hekatarii Blade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hekatrix",
+        "fixed": [
+          "Hekatarii Blade"
+        ],
+        "slots": [
+          {
+            "name": "Pistol Choice",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Splinter Pistol",
+                "weapons": [
+                  "Splinter Pistol"
+                ]
+              },
+              {
+                "name": "Blast Pistol",
+                "weapons": [
+                  "Blast Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

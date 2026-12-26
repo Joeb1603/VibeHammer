@@ -94,6 +94,9 @@ struct PointsBracket {  // a unit of at least `min_models` models (up to the nex
 struct CopySurcharge {  // a copy costs `points` more when `earlier_copies` copies come earlier in the army
     int earlier_copies = 0;
     int points = 0;
+    // M181d (D-203): the copies counted are the units of any datasheet with this keyword (BSData's category several
+    // datasheets share: the four Soul Grinders'), not the datasheet's own
+    std::optional<std::string> keyword;
 };
 
 // M181c (D-200): the points a unit costs in an army whose catalogue is not the datasheet's own (BSData's "primary

@@ -154,5 +154,52 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 250
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 30
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Caladius Annihilator Grav-tank",
+        "fixed": [
+          "Arachnus Blaze Carronade",
+          "Armoured hull"
+        ],
+        "slots": [
+          {
+            "name": "Hull weapon",
+            "default": "Twin Lastrum Bolt Cannon",
+            "options": [
+              {
+                "name": "Twin Lastrum Bolt Cannon",
+                "weapons": [
+                  "Twin Lastrum Bolt Cannon"
+                ]
+              },
+              {
+                "name": "Twin Neutronium Cascade Projectors",
+                "weapons": [
+                  "Twin Neutronium Cascade Projectors"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

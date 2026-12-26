@@ -352,5 +352,250 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 190
+      },
+      {
+        "min_models": 6,
+        "points": 380
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 40
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Deathwatch Terminator",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Terminator Weapons",
+            "default": "Power Fist & Storm Bolter",
+            "options": [
+              {
+                "name": "Storm Bolter & Power Weapon",
+                "weapons": [
+                  "Storm bolter",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Thunder Hammer & Storm Shield",
+                "weapons": [
+                  "Thunder Hammer"
+                ],
+                "wargear": [
+                  "Storm Shield"
+                ],
+                "points": 5
+              },
+              {
+                "name": "Storm Bolter & Chainfist",
+                "weapons": [
+                  "Storm bolter",
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Power Fist & Storm Bolter",
+                "weapons": [
+                  "Power fist",
+                  "Storm bolter"
+                ]
+              },
+              {
+                "name": "Twin Lightning Claws",
+                "weapons": [
+                  "Twin Lightning Claws"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Deathwatch Terminator w/ Heavy Weapon",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Terminator Heavy Weapons",
+            "default": "Assault Cannon: Power fist",
+            "options": [
+              {
+                "name": "Assault Cannon: Power fist",
+                "weapons": [
+                  "Assault Cannon",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Assault Cannon: Chainfist",
+                "weapons": [
+                  "Assault Cannon",
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Assault Cannon: Power weapon",
+                "weapons": [
+                  "Assault Cannon",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Heavy Flamer: Power fist",
+                "weapons": [
+                  "Heavy Flamer",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Heavy Flamer: Chainfist",
+                "weapons": [
+                  "Heavy Flamer",
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Heavy Flamer: Power weapon",
+                "weapons": [
+                  "Heavy Flamer",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Plasma Cannon: Power fist",
+                "weapons": [
+                  "Plasma cannon",
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Plasma Cannon: Chainfist",
+                "weapons": [
+                  "Plasma cannon",
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Plasma Cannon: Power weapon",
+                "weapons": [
+                  "Plasma cannon",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Cyclone Missile Launcher, Storm Bolter and/or melee weapon: Storm Bolter & Power Weapon",
+                "weapons": [
+                  "Cyclone missile launcher",
+                  "Storm bolter",
+                  "Power weapon"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Cyclone Missile Launcher, Storm Bolter and/or melee weapon: Thunder Hammer & Storm Shield",
+                "weapons": [
+                  "Cyclone missile launcher",
+                  "Thunder Hammer"
+                ],
+                "wargear": [
+                  "Storm Shield"
+                ],
+                "points": 15
+              },
+              {
+                "name": "Cyclone Missile Launcher, Storm Bolter and/or melee weapon: Storm Bolter & Chainfist",
+                "weapons": [
+                  "Cyclone missile launcher",
+                  "Storm bolter",
+                  "Chainfist"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Cyclone Missile Launcher, Storm Bolter and/or melee weapon: Power Fist & Storm Bolter",
+                "weapons": [
+                  "Cyclone missile launcher",
+                  "Power fist",
+                  "Storm bolter"
+                ],
+                "points": 10
+              },
+              {
+                "name": "Cyclone Missile Launcher, Storm Bolter and/or melee weapon: Twin Lightning Claws",
+                "weapons": [
+                  "Cyclone missile launcher",
+                  "Twin Lightning Claws"
+                ],
+                "points": 10
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Deathwatch Terminator Sergeant",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Terminator Weapons",
+            "default": "Power Fist & Storm Bolter",
+            "options": [
+              {
+                "name": "Storm Bolter & Power Weapon",
+                "weapons": [
+                  "Storm bolter",
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Thunder Hammer & Storm Shield",
+                "weapons": [
+                  "Thunder Hammer"
+                ],
+                "wargear": [
+                  "Storm Shield"
+                ],
+                "points": 5
+              },
+              {
+                "name": "Storm Bolter & Chainfist",
+                "weapons": [
+                  "Storm bolter",
+                  "Chainfist"
+                ]
+              },
+              {
+                "name": "Power Fist & Storm Bolter",
+                "weapons": [
+                  "Power fist",
+                  "Storm bolter"
+                ]
+              },
+              {
+                "name": "Twin Lightning Claws",
+                "weapons": [
+                  "Twin Lightning Claws"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

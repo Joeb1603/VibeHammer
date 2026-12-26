@@ -216,5 +216,97 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 85
+      },
+      {
+        "min_models": 4,
+        "points": 170
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ravenwing Huntmaster",
+        "fixed": [
+          "Bolt Pistol",
+          "Corvus Hammers"
+        ],
+        "slots": [
+          {
+            "name": "Bike weapon",
+            "default": "Plasma Talon",
+            "options": [
+              {
+                "name": "Grenade Launcher",
+                "weapons": [
+                  "Grenade Launcher"
+                ]
+              },
+              {
+                "name": "Plasma Talon",
+                "weapons": [
+                  "Plasma Talon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Ravenwing Black Knight w/ Plasma Talon",
+        "fixed": [
+          "Bolt Pistol",
+          "Plasma Talon",
+          "Corvus Hammers"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ravenwing Black Knight w/ Grenade Launcher",
+        "fixed": [
+          "Bolt Pistol",
+          "Grenade Launcher",
+          "Corvus Hammers"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Grenade Launcher"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 6,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Grenade Launcher"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 1
+        }
+      }
+    ]
   }
 }

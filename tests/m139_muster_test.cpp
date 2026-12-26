@@ -370,9 +370,10 @@ TEST(R25_03_SelectBattleSize, BSDatasForceLimitsCrossCheckTheComputedOnes) {
     }
     // M181c (D-200): the Harlequins' Death Jester and Troupe Master (one each, their own restriction) and, without an
     // Incursion modifier, the Armigers' and the Purgation Squad's 3 (25.03's 2 holds) read since M181c gave them list
-    // building.
-    EXPECT_EQ(lower, (std::set<std::string>{"Chaplain Grimaldus", "Death Jester", "Patriarch", "Shadowseer",
-                                            "Troupe Master"}));
+    // building. M181d (D-203): the Emperor's Champion (one, its own restriction) and the Victrix Honour Guard (one
+    // copy: its Chapter Champion and Chapter Ancient are one each in the army) read since M181d gave them list building.
+    EXPECT_EQ(lower, (std::set<std::string>{"Chaplain Grimaldus", "Death Jester", "Emperor's Champion", "Patriarch",
+                                            "Shadowseer", "Troupe Master", "Victrix Honour Guard"}));
     EXPECT_EQ(higher, (std::set<std::string>{"Armiger Helverin", "Armiger Moirax", "Armiger Warglaive", "Mucolid Spores",
                                              "Purgation Squad"}));
 }

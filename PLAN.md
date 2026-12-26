@@ -1544,6 +1544,10 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       pass form tested on synthetic BSData (`D203_*` in `tools/test_fetch_bsdata.py`); `git diff` of `data/units/`
       shows no list building that existed before changed; the coverage reports regenerated; the identity sets; the
       soak with army rules on; the full `ctest`.
+    - Results: part 1 (PR 183, D-203 sections 1-3); part 2 (D-203 sections 4-7): all 31 datasheets build (and 21 of
+      other catalogues), no earlier list building changed, the Soul Grinders' shared surcharge, the Drop Pod loads
+      with its three records, five more wargear records; the Invader ATVs, Immolator and Acastus Knights stay data
+      absences.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step

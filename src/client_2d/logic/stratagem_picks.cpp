@@ -1112,6 +1112,8 @@ std::optional<std::string> m168b_block_words(const Json& b) {
                            "closest enemy unit");
     }
     if (b.contains("start_in_reserves")) {
+        // M181d (D-203): {} counts toward the limits (Drop Pod Assault), "uncounted" doesn't (Aerial Seeding)
+        if (!b.at("start_in_reserves").contains("uncounted")) return std::string("it must start the battle in Reserves");
         return std::string("it must start the battle in Reserves; neither it nor any unit embarked within it counts "
                            "towards the limits on Reserves units");
     }

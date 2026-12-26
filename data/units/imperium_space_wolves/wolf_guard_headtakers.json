@@ -195,5 +195,82 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 3,
+        "points": 85
+      },
+      {
+        "min_models": 4,
+        "points": 170
+      },
+      {
+        "min_models": 7,
+        "points": 230
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Wolf Guard Headtaker w/ Storm Shield",
+        "fixed": [
+          "Master-crafted Power Weapon",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Wolf Guard Headtaker w/ paired weapons",
+        "fixed": [
+          "Paired Master-crafted Power Weapons",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Hunting Wolves",
+        "fixed": [
+          "Teeth and Claws"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Wolf Guard Headtaker w/ Storm Shield",
+          "Wolf Guard Headtaker w/ paired weapons"
+        ],
+        "max": 6
+      },
+      {
+        "model_type": "Hunting Wolves",
+        "max": 6,
+        "below_models": {
+          "models": 7,
+          "max": 0
+        }
+      },
+      {
+        "model_type": "Hunting Wolves",
+        "max": 1,
+        "per_models": {
+          "models": 2,
+          "add": 1
+        }
+      }
+    ]
   }
 }
