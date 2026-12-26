@@ -125,11 +125,11 @@ Arcing arcing_battle() {
 
 // Through play: the Barge shoots its twin tesla destructor at the target, every hit roll a 1; then the rule's rolls are
 // answered with `rule_faces` in order (each D6, then a struck unit's D3), every other decision neutral.
-void shoot_arcing(Arcing& a, std::vector<int> rule_faces) {
+void shoot_arcing(Arcing& a, std::vector<int> rule_faces, const std::string& weapon = "Twin tesla destructor") {
     a.gs = at(a.gs, Stage::Shoot, Side::A);
     a.gs.pending = compute_decision(a.gs);
     ASSERT_TRUE(deciding<decision::Shoot>(a.gs, Side::A)) << describe(a.gs, *a.gs.pending);
-    const action::Shoot volley = fire(a.gs, a.barge, "Twin tesla destructor", a.gants[0]);
+    const action::Shoot volley = fire(a.gs, a.barge, weapon, a.gants[0]);
     ASSERT_EQ(volley.shots.size(), 1u);
     paced(a.gs, volley);
     std::deque<int> faces(rule_faces.begin(), rule_faces.end());
@@ -288,10 +288,11 @@ TEST(AR_MalevolentArcing, OnlyTheTwinTeslaDestructorsTargetInYourShootingPhase) 
     t.aimed = {{m, a.gants[0]}};
     t.aimed_profiles = {"Twin tesla destructor"};
     EXPECT_EQ(triggered_effects(gs, t, a.record), std::set<std::uint32_t>{0});
-    // The gauss cannon's target is not rolled for.
-    detail::Trigger cannon = t;
-    cannon.aimed_profiles = {"Gauss cannon"};
-    EXPECT_TRUE(triggered_effects(gs, cannon, a.record).empty());
+    // The gauss cannon's target is not rolled for: no rule roll follows its attacks.
+    Arcing c = arcing_battle();
+    const int target = model_count(c.gs, c.gants[0]);
+    shoot_arcing(c, {}, "Gauss cannon");
+    EXPECT_EQ(model_count(c.gs, c.gants[0]), target);
     // Not in the opponent's Shooting phase.
     EXPECT_TRUE(triggered_effects(at(a.gs, Stage::Shoot, Side::B), t, a.record).empty());
 }
@@ -505,7 +506,8 @@ TEST(AR_QuantumInvader, TheNightScytheCanArriveFromReservesInTheFirstBattleRound
         EXPECT_NE(d->unit, ark);
     }
     EXPECT_TRUE(scythe_arrives);
-    const RecordSetUpPermission& p = std::get<RecordSetUpPermission>(parsed("quantum_invader").effects.front().blocks.front());
+    const RuleRecord invader = parsed("quantum_invader");
+    const RecordSetUpPermission& p = std::get<RecordSetUpPermission>(invader.effects.front().blocks.front());
     EXPECT_EQ(p.from_round, 1);
     EXPECT_FALSE(p.deep_strike);  // every set-up from Reserves, not only by Deep Strike
 }

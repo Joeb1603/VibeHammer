@@ -95,6 +95,8 @@ TEST(AR_GrandStrategist, GainsOneCPAtTheStartOfYourCommandPhaseWhileOnTheBattlef
     // Not on the battlefield (in Strategic Reserves): none.
     Json reserves = battle_json({necron("Necron Warriors", 20), necron("Imotekh the Stormlord", 40)});
     reserves["sides"]["A"]["units"][1]["reserves"] = true;
+    reserves["sides"]["A"]["units"][1].erase("formation");
+    reserves["sides"]["A"]["units"][1]["points"] = 100;  // 20.01 (D-112): the 50% limit counts it
     const GameState away = until_movement(build(reserves));
     ASSERT_NE(find_in_reserves(away, unit_with(with, Side::A, "Imotekh the Stormlord").id), nullptr);
     EXPECT_EQ(cp(away), cp(without));
@@ -297,7 +299,7 @@ std::pair<GameState, std::vector<GameEvent>> collected(bool trazyn) {
 }  // namespace
 
 TEST(AR_AncientCollector, WhileLeadingItsUnitKeepsTheObjectiveItControlsAtTheEndOfYourCommandPhase) {
-    const auto [gs, events] = collected(true);
+    auto [gs, events] = collected(true);
     const ObjectiveArea& now = gs.mission->objectives.at(0);
     EXPECT_EQ(now.controller, std::optional<Side>(Side::A));
     EXPECT_EQ(now.secured_by, std::optional<Side>(Side::A));
@@ -308,7 +310,7 @@ TEST(AR_AncientCollector, WhileLeadingItsUnitKeepsTheObjectiveItControlsAtTheEnd
 }
 
 TEST(AR_AncientCollector, NotWithoutTrazynLeadingTheUnit) {
-    const auto [gs, events] = collected(false);
+    auto [gs, events] = collected(false);
     EXPECT_EQ(gs.mission->objectives.at(0).controller, std::optional<Side>(Side::A));
     EXPECT_EQ(gs.mission->objectives.at(0).secured_by, std::nullopt);
     EXPECT_TRUE(events_of<event::ObjectiveSecured>(events).empty());
@@ -404,14 +406,17 @@ TEST(AR_EngrammaticLogic, NotForAUnitMoreThan12AwayOrAnEnemyUnit) {
     Unit& gants = unit_with(l.gs, Side::B, "Termagants");
     row_at(gants, 10, 20, +1);
     gants.battle_shocked = true;
-    ASSERT_LT(gap_in(l.gs, l.warden, gants.id), 12.0f);
+    const UnitId gants_id = gants.id;
+    ASSERT_LT(gap_in(l.gs, l.warden, gants_id), 12.0f);
     start_game_paced(l.gs);
-    bool offered = false;
-    for (int i = 0; i < 400 && l.gs.pending && phase_of(l.gs.flow.stage) != Phase::Movement; ++i) {
-        offered = offered || rule_offer(l.gs, Side::A, l.record, 0).has_value();
-        apply_action_paced(l.gs, decider(l.gs), neutral(l.gs));
-    }
-    EXPECT_FALSE(offered);
+    const std::uint32_t record = l.record;
+    drive(l.gs, [record](const GameState& g) { return rule_offer(g, Side::A, record, 0).has_value(); });
+    // Used with no unit to select (the Warriors 14" away, the Termagants an enemy unit): nothing is selected and both
+    // stay Battle-shocked.
+    paced(l.gs, *rule_offer(l.gs, Side::A, l.record, 0));
+    EXPECT_FALSE(deciding<decision::SelectRuleTargets>(l.gs, Side::A));
+    EXPECT_TRUE(l.gs.find_unit(l.warriors)->battle_shocked);
+    EXPECT_TRUE(l.gs.find_unit(gants_id)->battle_shocked);
 }
 
 // ==== United In Destruction and Crimson Harvest (Skorpekh Lord) ====
@@ -420,7 +425,7 @@ TEST(AR_UnitedInDestruction, WhileLeadingTheUnitsMeleeWeaponsHaveLethalHits) {
     GameState gs = battle({necron("Skorpekh Destroyers", 20), leading("Skorpekh Lord", 0)});
     const Unit& gants = unit_with(gs, Side::B, "Termagants");
     const Model d = unit_with(gs, Side::A, "Skorpekh Destroyer").models.front();
-    const Model lord = unit_with(gs, Side::A, "Skorpekh Lord").models.front();
+    const Model lord = wh40k::test::model_of(unit_with(gs, Side::A, "Skorpekh Lord"), "Skorpekh Lord");
     EXPECT_TRUE(lethal_hits(attack_profile(gs, d, "Skorpekh hyperphase weapons", gants, kFighting)));
     EXPECT_TRUE(lethal_hits(attack_profile(gs, lord, "Hyperphase harvester", gants, kFighting)));
     EXPECT_FALSE(lethal_hits(attack_profile(gs, lord, "Enmitic annihilator", gants, kShooting)));  // a ranged weapon
@@ -506,7 +511,7 @@ TEST(AR_DestroyerCult, WhileLeadingTheUnitsRangedAttacksScoreCriticalHitsOnASucc
     GameState gs = battle({necron("Lokhust Destroyers", 20), leading("Lokhust Lord", 0)});
     const Unit& gants = unit_with(gs, Side::B, "Termagants");
     const Model d = unit_with(gs, Side::A, "Lokhust Destroyer").models.front();
-    const Model lord = unit_with(gs, Side::A, "Lokhust Lord").models.front();
+    const Model lord = wh40k::test::model_of(unit_with(gs, Side::A, "Lokhust Lord"), "Lokhust Lord");
     const AttackProfile cannon = attack_profile(gs, d, "Gauss cannon", gants, kShooting);
     EXPECT_EQ(cannon.critical_hit_on_success, 5);
     EXPECT_EQ(cannon.critical_hit_on, 6);  // an unmodified 5 that fails is no critical hit
@@ -523,7 +528,7 @@ TEST(AR_DrivenByHatred, ItsAttacksAtABelowHalfStrengthUnitCanReRollTheHitAndTheW
     GameState gs = battle({necron("Lokhust Destroyers", 20), leading("Lokhust Lord", 0)});
     Unit& gants = unit_with(gs, Side::B, "Termagants");
     const Model d = unit_with(gs, Side::A, "Lokhust Destroyer").models.front();
-    const Model lord = unit_with(gs, Side::A, "Lokhust Lord").models.front();
+    const Model lord = wh40k::test::model_of(unit_with(gs, Side::A, "Lokhust Lord"), "Lokhust Lord");
     const std::uint32_t rec = record_index(gs, "Driven by Hatred");
     EXPECT_TRUE(attack_profile(gs, lord, "Staff of light", gants, kShooting).roll_rules.empty());
     gants.models.resize(5);  // at half-strength: not below it

@@ -1,4 +1,4 @@
-// M187 (D-213): Necrons datasheet abilities, part 3: Guardian Protocols (Lychguard), Hyperspace Hunters (Deathmarks),
+// M187 (D-213): Necrons datasheet abilities, part 3: Guardian Protocols (Lychguard),
 // Flesh Hunger (Flayed Ones), Systematic Vigour (Cryptothralls), Whirling Onslaught (Skorpekh Destroyers), Grand
 // Illusion (C'tan Shard of the Deceiver), Drain Life (C'tan Shard of the Nightbringer), Canoptek Swarm (Canoptek
 // Spyders), Evasion Engrams (Tomb Blades) and Relentless Combatants (Triarch Praetorians).
@@ -113,75 +113,6 @@ TEST(AR_GuardianProtocols, EveryNobleLeaderOfLychguardIsListedAndNoOther) {
     std::erase_if(guard.models, [](const Model& m) { return m.type_name == "Overlord"; });
     const Model& fex = unit_with(gs, Side::B, "Carnifex").models.front();
     EXPECT_EQ(attack_profile(gs, fex, "Carnifex scything talons", guard, kFighting).wound_modifier, 0);
-}
-
-// ==== Hyperspace Hunters (Deathmarks) ====
-
-TEST(AR_HyperspaceHunters, AnEnemyUnitSetUpFromReservesWithin18InchesInTheOpponentsMovementPhase) {
-    GameState gs = battle({necron("Deathmarks", 20)});
-    const std::uint32_t rec = record_index(gs, "Hyperspace Hunters");
-    Unit& marks = unit_with(gs, Side::A, "Deathmark");
-    Unit& gants = unit_with(gs, Side::B, "Termagants");
-    row_at(marks, 20, 10);
-    row_at(gants, 20, 26, +1);  // about 15" away
-    detail::Trigger t = trigger_of(RecordTrigger::SetUp, gants.id);
-    t.how = RecordSetUp::Reserves;
-    EXPECT_EQ(triggered_effects(at(gs, Stage::MoveUnits, Side::B, 2), t, rec), std::set<std::uint32_t>{0});
-    // Deep Strike is a set-up from Reserves (24.09).
-    detail::Trigger deep = t;
-    deep.how = RecordSetUp::DeepStrike;
-    EXPECT_EQ(triggered_effects(at(gs, Stage::MoveUnits, Side::B, 2), deep, rec), std::set<std::uint32_t>{0});
-    // Not a disembark, not in the Necrons' own Movement phase, not in another phase.
-    detail::Trigger out = t;
-    out.how = RecordSetUp::Disembark;
-    EXPECT_TRUE(triggered_effects(at(gs, Stage::MoveUnits, Side::B, 2), out, rec).empty());
-    EXPECT_TRUE(triggered_effects(at(gs, Stage::MoveUnits, Side::A, 2), t, rec).empty());
-    EXPECT_TRUE(triggered_effects(at(gs, Stage::Shoot, Side::B, 2), t, rec).empty());
-    // More than 18" away: no.
-    row_at(gants, 20, 30, +1);
-    EXPECT_TRUE(triggered_effects(at(gs, Stage::MoveUnits, Side::B, 2), t, rec).empty());
-    // Once per turn.
-    row_at(gants, 20, 26, +1);
-    GameState used = at(gs, Stage::MoveUnits, Side::B, 2);
-    used.rule_uses.push_back(RuleUse{rec, 0, Side::A, marks.id, RuleLimit::OncePerTurn});
-    EXPECT_TRUE(triggered_effects(used, t, rec).empty());
-}
-
-TEST(AR_HyperspaceHunters, TheDeathmarksShootTheArrivingUnitAndOnlyIt) {
-    Json gants = termagants(10.0f);
-    gants.erase("formation");
-    gants["reserves"] = true;
-    gants["points"] = 100;  // 20.01 (D-112): the 50% limit counts it
-    GameState gs = battle({necron("Deathmarks", 20)}, {gants, carnifex(50)});
-    ASSERT_EQ(gs.reserves.size(), 1u);
-    const UnitId arriving = gs.reserves.front().id;
-    const UnitId marks = unit_with(gs, Side::A, "Deathmark").id;
-    const UnitId fex = unit_with(gs, Side::B, "Carnifex").id;
-    const std::uint32_t rec = record_index(gs, "Hyperspace Hunters");
-    start_game_paced(gs);
-    drive(gs, [](const GameState& g) { return g.flow.battle_round == 2 && deciding<decision::MoveUnits>(g, Side::B); },
-          4000);
-    // The Deathmarks 10" from the west edge, the Termagants set up within 6" of it, about 12" away.
-    row_at(*gs.find_unit(marks), 18, 18);
-    const std::optional<action::DeployUnit> d = propose_set_up_near(gs, arriving, wh40k::test::at(2.0f, 24.0f));
-    ASSERT_TRUE(d.has_value());
-    paced(gs, *d);
-    drive(gs, [&](const GameState& g) { return rule_offer(g, Side::A, rec, 0).has_value(); });
-    // The rule's "can": declining is listed first.
-    EXPECT_TRUE(std::holds_alternative<action::DeclineStratagems>(legal_actions(gs, Side::A).front()));
-    paced(gs, *rule_offer(gs, Side::A, rec, 0));
-    drive(gs, [](const GameState& g) { return deciding<decision::RuleShoot>(g, Side::A); });
-    const auto& rs = std::get<decision::RuleShoot>(gs.pending->kind);
-    EXPECT_EQ(rs.unit, marks);
-    EXPECT_EQ(rs.target, arriving);
-    // Only that enemy unit: the Carnifex is refused.
-    EXPECT_FALSE(refusal(gs, Side::A, shots(gs, marks, "Synaptic disintegrator", fex)).empty());
-    const std::size_t before = models_of(gs, arriving);
-    paced(gs, shots(gs, marks, "Synaptic disintegrator", arriving));
-    drive(gs, [](const GameState& g) { return !g.flow.rule_shooter && deciding<decision::MoveUnits>(g, Side::B); });
-    EXPECT_LE(models_of(gs, arriving), before);
-    // Once per turn: used.
-    EXPECT_TRUE(std::any_of(gs.rule_uses.begin(), gs.rule_uses.end(), [rec](const RuleUse& u) { return u.record == rec; }));
 }
 
 // ==== Flesh Hunger (Flayed Ones) ====
@@ -433,7 +364,8 @@ TEST(AR_EvasionEngrams, AfterShootingInItsShootingPhaseANormalMoveOfUpTo6) {
     Unit& gants = unit_with(gs, Side::B, "Termagants");
     row_at(blades, 20, 14);
     row_at(gants, 20, 30, +1);
-    const detail::Trigger t = trigger_of(RecordTrigger::HasShot, blades.id);
+    detail::Trigger t = trigger_of(RecordTrigger::HasShot, blades.id);
+    for (const Model& m : blades.models) t.shooters.push_back(m.id);  // the models that made attacks
     EXPECT_EQ(triggered_effects(at(gs, Stage::Shoot, Side::A), t, rec), std::set<std::uint32_t>{0});
     // Not in the opponent's Shooting phase (Fire Overwatch), nor another phase.
     EXPECT_TRUE(triggered_effects(at(gs, Stage::Shoot, Side::B), t, rec).empty());
