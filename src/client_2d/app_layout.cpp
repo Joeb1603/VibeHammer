@@ -493,9 +493,11 @@ void App::draw_phase_bar() {
         if (over && ImGui::IsItemHovered()) {
             ImGui::BeginTooltip();
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
-            // The VP line says what the reason says, by army: the reason only when there are no VP.
-            ImGui::TextUnformatted(over->vp ? over->vp->c_str() : sentence(over->reason).c_str());
+            // The VP line says what the reason says, by army, when the result was decided on VP; otherwise (no VP, or a
+            // wipe-out, D-007, decided without them) the reason too, so the VP never seem to contradict the title.
+            if (over->vp) ImGui::TextUnformatted(over->vp->c_str());
             if (over->points) ImGui::TextUnformatted(over->points->c_str());
+            if (!over->vp || !s.result->vp) ImGui::TextUnformatted(sentence(over->reason).c_str());
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
