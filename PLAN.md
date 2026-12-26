@@ -1672,7 +1672,8 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
     the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).
 13. **M232: the review** (high): D-177's pattern, batch 4.7 proposed.
 
-**Done when** (batch 4.6): every datasheet of the two catalogues loads and has list building, Sir Hekhtur included;
+**Done when** (batch 4.6): every datasheet of the two factions and the two Knights libraries loads and has list
+building, Sir Hekhtur included (the allied datasheets of other catalogues are their batches', D-250 section 5);
 every rule they offer is applied by a record or a hand-written rule and tested, the allied units' included; with army
 rules on, a bot-against-bot game with each of the 16 detachments runs to the end clean and the soak stays clean; with
 army rules off every game plays byte for byte as before; the coverage table shows nothing "not applied" in the two
