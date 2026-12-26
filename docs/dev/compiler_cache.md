@@ -83,7 +83,7 @@ The shared folder takes files of up to about 500 MB, so a save is a tar split in
   exits with 1, and the previous save stays.
 - takes each part's checksum as it is written and reads every part back, then waits for the mount (rclone) to
   upload every part before writing `complete`: rclone uploads a closed file in the background and gives it the store's
-  modification time once it is uploaded, so a part whose time never changes was not kept (15 minutes at most,
+  modification time once it is uploaded (whole microseconds, so a part already uploaded when its time was noted counts too), so a part whose time never changes was not kept (15 minutes at most,
   `BUILD_CACHE_UPLOAD_WAIT`). A store that is full can accept a write and not keep it, and such a save looked whole. A
   save that fails is deleted. This is what the mount shows; nothing reads the store past rclone's cache.
 
