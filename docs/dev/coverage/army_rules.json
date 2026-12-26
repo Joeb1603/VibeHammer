@@ -4,10 +4,10 @@
   "totals": {
     "rules": 10762,
     "engine": 732,
-    "record": 6527,
-    "hand_written": 339,
-    "not_applied": 2930,
-    "not_in_play": 234,
+    "record": 6579,
+    "hand_written": 342,
+    "not_applied": 2873,
+    "not_in_play": 236,
     "stale": 0,
     "not_selectable": 4878,
     "empty_links": 74
@@ -49161,9 +49161,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 102,
+          "record": 110,
           "hand_written": 3,
-          "not_applied": 60,
+          "not_applied": 52,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -50701,8 +50701,8 @@
             "name": "Control Edict"
           },
           "name": "Control Edict",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Marshal"
           ]
@@ -50715,8 +50715,8 @@
             "name": "Servo-skull Uplink"
           },
           "name": "Servo-skull Uplink",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Marshal"
           ]
@@ -50729,8 +50729,8 @@
             "name": "Objective Scouted"
           },
           "name": "Objective Scouted",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Rangers"
           ]
@@ -50758,8 +50758,8 @@
             "name": "Rad-saturation (Aura)"
           },
           "name": "Rad-saturation (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Vanguard"
           ]
@@ -50800,8 +50800,8 @@
             "name": "Lord of the Machine Cult"
           },
           "name": "Lord of the Machine Cult",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Dominus"
           ]
@@ -50814,8 +50814,8 @@
             "name": "Data-spike"
           },
           "name": "Data-spike",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Dominus"
           ]
@@ -50898,8 +50898,8 @@
             "name": "Galvanic Field"
           },
           "name": "Galvanic Field",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Manipulus"
           ]
@@ -50912,8 +50912,8 @@
             "name": "Defend the Divine Work"
           },
           "name": "Defend the Divine Work",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Manipulus"
           ]
@@ -95436,14 +95436,14 @@
           "engine": 0,
           "record": 5,
           "hand_written": 4,
-          "not_applied": 3,
-          "not_in_play": 0
+          "not_applied": 1,
+          "not_in_play": 2
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 102,
+          "record": 110,
           "hand_written": 3,
-          "not_applied": 8,
+          "not_applied": 0,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -95455,23 +95455,23 @@
         },
         "detachment_rule": {
           "engine": 2,
-          "record": 0,
-          "hand_written": 0,
-          "not_applied": 15,
+          "record": 4,
+          "hand_written": 3,
+          "not_applied": 8,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 0,
+          "record": 9,
           "hand_written": 0,
-          "not_applied": 26,
+          "not_applied": 17,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 0,
+          "record": 23,
           "hand_written": 0,
-          "not_applied": 39,
+          "not_applied": 16,
           "not_in_play": 0
         },
         "core_ability": {
@@ -95492,8 +95492,8 @@
             "name": "Doctrina Imperatives"
           },
           "name": "Doctrina Imperatives",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Adeptus Mechanicus",
+          "status": "not_in_play",
           "units": [
             "Tech-Priest Manipulus",
             "Skitarii Marshal",
@@ -95509,8 +95509,8 @@
             "name": "Baffling Data Screed"
           },
           "name": "Baffling Data Screed",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Adeptus Mechanicus",
+          "status": "not_in_play",
           "units": [
             "Tech-Priest Manipulus",
             "Tech-Priest Dominus"
@@ -95714,8 +95714,8 @@
             "name": "Bold Gallantry"
           },
           "name": "Bold Gallantry",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6fc54886a9a892f4",
@@ -95736,8 +95736,8 @@
             "name": "Cogbound Alliance"
           },
           "name": "Cogbound Alliance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:d97647a45e104895",
@@ -95747,8 +95747,8 @@
             "name": "Mechanicus Allies"
           },
           "name": "Mechanicus Allies",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:c93a628631a55e0d",
@@ -95769,8 +95769,8 @@
             "name": "Assisted Targeting (Aura)"
           },
           "name": "Assisted Targeting (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f7a3202955a29c1e",
@@ -95846,8 +95846,8 @@
             "name": "Keywords"
           },
           "name": "Keywords",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:22b0c3e015f77bea",
@@ -95868,8 +95868,8 @@
             "name": "Feel No Pain"
           },
           "name": "Feel No Pain",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:d06b02a054524e40",
@@ -95879,8 +95879,8 @@
             "name": "Rain of Devastation"
           },
           "name": "Rain of Devastation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9522d7faaa28ff88",
@@ -95901,8 +95901,8 @@
             "name": "THUNDERSTOMP"
           },
           "name": "THUNDERSTOMP",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c9d09e96cfbf079c",
@@ -95912,8 +95912,8 @@
             "name": "FULL TILT"
           },
           "name": "FULL TILT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:bfa9fd1827c99b19",
@@ -95923,8 +95923,8 @@
             "name": "TACTICAL FOIL"
           },
           "name": "TACTICAL FOIL",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:017beeddf21ddb03",
@@ -95934,8 +95934,8 @@
             "name": "VOW OF RETRIBUTION"
           },
           "name": "VOW OF RETRIBUTION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a88e13f7e4ef90ca",
@@ -95945,8 +95945,8 @@
             "name": "RUN THEM THROUGH!"
           },
           "name": "RUN THEM THROUGH!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:aa63cd531d729c7f",
@@ -95956,8 +95956,8 @@
             "name": "ROTATE ION SHIELDS"
           },
           "name": "ROTATE ION SHIELDS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f6075bb8f0114b4b",
@@ -95967,8 +95967,8 @@
             "name": "IN THE SHADOW OF GIANTS"
           },
           "name": "IN THE SHADOW OF GIANTS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:623e9f6b69f60f4e",
@@ -95989,8 +95989,8 @@
             "name": "OMNISSIAH’S GRACE"
           },
           "name": "OMNISSIAH’S GRACE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b9330721fe22bd8e",
@@ -96033,8 +96033,8 @@
             "name": "MARSHAL THE DEFENCE"
           },
           "name": "MARSHAL THE DEFENCE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:015e871b82bbdcd3",
@@ -96066,8 +96066,8 @@
             "name": "UNSTOPPABLE WARRIOR"
           },
           "name": "UNSTOPPABLE WARRIOR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:06f63f28f5c24280",
@@ -96077,8 +96077,8 @@
             "name": "DRIVEN BY THE PAST"
           },
           "name": "DRIVEN BY THE PAST",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b8bdd01dc934e0f5",
@@ -96088,8 +96088,8 @@
             "name": "COURAGEOUS STAND"
           },
           "name": "COURAGEOUS STAND",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:850acb2eac3d4dce",
@@ -96099,8 +96099,8 @@
             "name": "TITANIC DUEL"
           },
           "name": "TITANIC DUEL",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:56ae38c6f2d163a6",
@@ -96110,8 +96110,8 @@
             "name": "MOMENT OF GLORY"
           },
           "name": "MOMENT OF GLORY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:481ca688ffe39ab3",
@@ -96165,8 +96165,8 @@
             "name": "LET DUTY BE YOUR SHIELD"
           },
           "name": "LET DUTY BE YOUR SHIELD",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b4c00d7b01668a52",
@@ -96198,8 +96198,8 @@
             "name": "STRENGTH FROM EXILE"
           },
           "name": "STRENGTH FROM EXILE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4070692ca7692146",
@@ -96220,8 +96220,8 @@
             "name": "SURVIVOR OF STRIFE"
           },
           "name": "SURVIVOR OF STRIFE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9c400f6332c0293a",
@@ -96242,8 +96242,8 @@
             "name": "FLANKING MANOEUVRES"
           },
           "name": "FLANKING MANOEUVRES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:cb4e8602200c6bbc",
@@ -96253,8 +96253,8 @@
             "name": "FULL TILT"
           },
           "name": "FULL TILT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fb9821485ae0f493",
@@ -96264,8 +96264,8 @@
             "name": "GROUND-SHAKING STRIDES"
           },
           "name": "GROUND-SHAKING STRIDES",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:be6f618601ea7bf4",
@@ -96275,8 +96275,8 @@
             "name": "FOEBREAKER FIRESTORM"
           },
           "name": "FOEBREAKER FIRESTORM",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:58288f4b533869fc",
@@ -96286,8 +96286,8 @@
             "name": "FIRE SHOCKED"
           },
           "name": "FIRE SHOCKED",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:3cca4ab115d16a39",
@@ -96308,8 +96308,8 @@
             "name": "NEURAL LASH"
           },
           "name": "NEURAL LASH",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:47d0e82645ca865f",
@@ -96354,8 +96354,8 @@
             "name": "Galvanic Field"
           },
           "name": "Galvanic Field",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Manipulus"
           ]
@@ -96368,8 +96368,8 @@
             "name": "Defend the Divine Work"
           },
           "name": "Defend the Divine Work",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Manipulus"
           ]
@@ -96396,8 +96396,8 @@
             "name": "Control Edict"
           },
           "name": "Control Edict",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Marshal"
           ]
@@ -96410,8 +96410,8 @@
             "name": "Servo-skull Uplink"
           },
           "name": "Servo-skull Uplink",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Marshal"
           ]
@@ -96440,8 +96440,8 @@
             "name": "Objective Scouted"
           },
           "name": "Objective Scouted",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Rangers"
           ]
@@ -96469,8 +96469,8 @@
             "name": "Rad-saturation (Aura)"
           },
           "name": "Rad-saturation (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skitarii Vanguard"
           ]
@@ -96483,8 +96483,8 @@
             "name": "Lord of the Machine Cult"
           },
           "name": "Lord of the Machine Cult",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Dominus"
           ]
@@ -96497,8 +96497,8 @@
             "name": "Data-spike"
           },
           "name": "Data-spike",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Dominus"
           ]
@@ -98482,8 +98482,8 @@
             "name": "Knight of the Opus Machina (Aura)"
           },
           "name": "Knight of the Opus Machina (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:8517951e941edf82",
@@ -98537,8 +98537,8 @@
             "name": "Vengeful Tread"
           },
           "name": "Vengeful Tread",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:54e567579d5cb847",
@@ -98636,8 +98636,8 @@
             "name": "Bringer of Justice"
           },
           "name": "Bringer of Justice",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a8d3903a9e74d35c",
@@ -98647,8 +98647,8 @@
             "name": "Hunter's Eye"
           },
           "name": "Hunter's Eye",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a843cdee913fd4c6",
@@ -98669,8 +98669,8 @@
             "name": "Sanctuary"
           },
           "name": "Sanctuary",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ae3255f967a14083",
@@ -98680,8 +98680,8 @@
             "name": "Archeotech Autoloaders"
           },
           "name": "Archeotech Autoloaders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1b0cd55d3c546743",
@@ -98691,8 +98691,8 @@
             "name": "Blessed Plate"
           },
           "name": "Blessed Plate",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ba63f952e1540bfd",
@@ -98702,8 +98702,8 @@
             "name": "Ancestral Overbleed"
           },
           "name": "Ancestral Overbleed",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2010c54d9693beb6",
@@ -98713,8 +98713,8 @@
             "name": "Gyro-optimised Actuators"
           },
           "name": "Gyro-optimised Actuators",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         }
       ]
     },

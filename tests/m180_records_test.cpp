@@ -264,6 +264,8 @@ const std::vector<std::string>& m180_files() {
                                                         "tox_cycler",         "selfless_protector",   "thundershock",
                                                         "acrobatic_escape"};
                 if (m181.count(e.path().stem().string()) != 0) continue;
+                // M221's record in the Imperial Knights library (D-251) is tested in its own file.
+                if (e.path().stem() == "sunderer_of_fortresses") continue;
                 names.push_back(folder + "/" + e.path().stem().string());
             }
             std::sort(names.begin(), names.end());

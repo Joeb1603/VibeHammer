@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010756007",
+    "hash": "fnv1a64:ce3707f4054d0e79"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_phase",
+    "phase": "fight",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ARMIGER"
+      ],
+      "edge": {
+        "within_in": 9
+      }
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}
