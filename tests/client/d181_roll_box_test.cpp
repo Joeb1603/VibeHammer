@@ -190,3 +190,35 @@ TEST(D190_WoundTable, OnTheWoundCardOnlyWithItsRowLit) {
         EXPECT_TRUE(other->matchup->wound_table.empty()) << title;
     }
 }
+
+// Look A (D-190, Joe's playtest of 2026-12-26): each attack roll's working as a table, base | modifier | needs, whose
+// "needs" is the number the card's need line gives; a save's invulnerable save on its own line.
+TEST(D190_WorkingTable, HitWoundAndSaveCardsCarryTheTableTheirNeedReads) {
+    GameState gs = mf::at_side_a_shooting();
+    ScriptedDice dice{4, 4, 4, 4, 6, 6, 6, 6, 1, 1, 1, 1};
+    const action::Shoot shoot{gs.units[mf::kHavocs].id, ShootingType::Normal, lascannons_at(gs, mf::kTyrant)};
+    const std::vector<LogEntry> log{LogEntry{"Shoot", apply_action(gs, Side::A, shoot, dice)}};
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
+    for (const char* title : {"Hit rolls", "Wound rolls"}) {
+        const DiceCard* card = find_card(cards, title);
+        ASSERT_NE(card, nullptr) << title;
+        ASSERT_TRUE(card->matchup && card->matchup->table) << title;
+        // "Need 3+ to ..." -> "3+", or the roll its modifier makes it ("..., so a 4+ hits").
+        const std::size_t so = card->need.find(", so a ");
+        const std::size_t at = so == std::string::npos ? 5 : so + 7;
+        const std::string need = card->need.substr(at, card->need.find('+', at) - at + 1);
+        EXPECT_EQ(card->matchup->table->result, need) << title;
+        EXPECT_FALSE(card->matchup->table->invuln) << title;
+    }
+    const DiceCard* hit = find_card(cards, "Hit rolls");
+    EXPECT_EQ(hit->matchup->table->base, cell(hit->matchup->attacker, "BS")->value);
+    const DiceCard* save = find_card(cards, "Save rolls");
+    ASSERT_NE(save, nullptr);
+    ASSERT_TRUE(save->matchup && save->matchup->table);
+    EXPECT_EQ(save->matchup->table->base, cell(save->matchup->target, "Sv")->value);
+    EXPECT_EQ(save->matchup->table->modifier, "AP " + cell(save->matchup->attacker, "AP")->value);
+    if (const StatCell* inv = cell(save->matchup->target, "InSv")) {
+        ASSERT_TRUE(save->matchup->table->invuln);
+        EXPECT_EQ(*save->matchup->table->invuln, inv->value);
+    }
+}
