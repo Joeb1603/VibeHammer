@@ -798,6 +798,9 @@ class D138_Report(unittest.TestCase):
                 "footprint to tools/hull_footprints.json)"]
         self.assertIn("no sourced footprint", fb.data_absence("... D-070: base is null ...", hull))
         self.assertIsNone(fb.data_absence("field 'AP' must be an integer", []))
+        self.assertIn("no numeric Range", fb.data_absence(
+            "datasheet 'Deathstrike' weapon 'Deathstrike Missile' profile 'Deathstrike Missile': ranged weapon needs a "
+            "numeric range_in", []))
         self.assertEqual(fb.sizeless_state(hull), "unsourced")
         self.assertEqual(fb.sizeless_state(["note: 'Rhino': base 'Hull': footprint from tools/hull_footprints.json"]),
                          "sourced")
@@ -1537,8 +1540,9 @@ class D146_Corrections(unittest.TestCase):
     def test_the_shipped_table_cites_sources_and_matches_bsdata_at_the_pin(self):
         shipped = fb.shipped_corrections()
         # M152 (D-154): and 116 enhancement bearers; M157 (D-163): 12 more; M168b (D-175): the Horrors' model types;
-        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader
-        self.assertEqual(len(shipped.items), 142)
+        # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader;
+        # M201 (D-231): the Primaris Psyker's stale Feel No Pain link
+        self.assertEqual(len(shipped.items), 143)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData

@@ -1,5 +1,5 @@
 {
-  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found). M166 (D-172): the Harridan, Hierophant and Sporocyst from the bases other editions gave them (Wahapedia's 10th and 9th edition pages, fetched on 2026-12-16) and a retailer's lead, for a spot-check. M172 (D-179): the Space Marines' Land Raiders and Baal Predator from the Chaos kits' hulls (the same plastic hulls), the Astraeus and the Thunderhawk Gunship from retailers' figures (search summaries, for a spot-check); the Drop Pod and the Invader ATV have none (no footprint found: Wahapedia's 10th edition pages give \"Use model\", and a retailer's 200 mm length for the ATV comes with no width).",
+  "note": "M115 (D-117), M136 (D-138): 17.02. The footprints of models BSData gives no base size for (\"Hull\", \"-\", \"Unique\" or no base text), researched by us (not GW text). \"kits\": one footprint per model kit (its hull's length and width in mm), shared by every model profile of that kit, each with its source and marked for the user's spot-check; \"footprints\": a model profile's name to its sizes (none). tools/fetch_bsdata.py writes such a model's base as an oval of these sizes marked \"hull\" (the engine's footprints are round or oval: a rectangle is TODO(hull-rectangle)). A profile in neither list stays null (the loader refuses it) and the coverage report lists it as unsourced. M136's research found a citable size for one kit only: GW publishes no hull sizes, and in the cloud session only search summaries could be read (pages could not be fetched); every other hull waits for a source or the user's measurement. M144 (D-146): the Warhound, Reaver and Warlord Titans from search leads the user chose (bases or approximations, for a spot-check); the Warbringer Nemesis Titan has none (no size found). M164 (D-170): the Chaos Land Raider, Chaos Predators, Chaos Vindicator and Noctilith Crown from search leads (forum measurements, for a spot-check); the Khorne Lord of Skulls has none (a length of \"just over 7 in\" from a retailer, no width found). M166 (D-172): the Harridan, Hierophant and Sporocyst from the bases other editions gave them (Wahapedia's 10th and 9th edition pages, fetched on 2026-12-16) and a retailer's lead, for a spot-check. M172 (D-179): the Space Marines' Land Raiders and Baal Predator from the Chaos kits' hulls (the same plastic hulls), the Astraeus and the Thunderhawk Gunship from retailers' figures (search summaries, for a spot-check); the Drop Pod and the Invader ATV have none (no footprint found: Wahapedia's 10th edition pages give \"Use model\", and a retailer's 200 mm length for the ATV comes with no width). M201 (D-231): the Astra Militarum's Leman Russ, Baneblade, Chimera and Taurox hulls from forum measurements (search summaries, for a spot-check; /mnt/project-files/handoffs/m201_hull_research.md has every figure found); the Rogal Dorn, Centaur RSV, Hippogriff AFV, Cyclops Demolition Vehicle and Aegis Defence Line have none (no size found: Wahapedia gives \"Use model\"; the Cyclops' Horus Heresy 2.0 base of 25 mm is a different game's and not used).",
   "kits": [
     {
       "kit": "Rhino (the plastic Rhino hull: Rhino, Chaos Rhino, Sororitas Rhino, Imperial Rhino, Anathema Psykana Rhino)",
@@ -166,6 +166,68 @@
       "spot_check": true,
       "profiles": [
         "Thunderhawk Gunship"
+      ]
+    },
+    {
+      "kit": "Leman Russ (the plastic Leman Russ hull with its sponsons: every Leman Russ variant and the Leman Russ Commander)",
+      "length_mm": 120,
+      "width_mm": 108,
+      "source": "Length: DakkaDakka forum posts \"approximately 12cm long and 8cm wide (without sponsons)\" and \"the Leman Russ I just measured is 12cm x 8cm give or take (ignoring sponsons)\" (thread 543286 as the search placed them), Bolter & Chainsword topic 328699 (2016: \"width: 3.15\\\" length: 4.6\\\"\", not including the turret), the DakkaDakka wiki's \"Scale Model Kits for 40K\" (11 x 8 cm); width with sponsons: DakkaDakka thread 251932 (2009: \"Width from side sponson to side sponson = 4.25\\\"\"); read through web search summaries on 2026-12-25 (M201, D-231), the pages themselves not fetched. The 2023 kit builds all seven turret weapons on one hull (retailer listings), so one entry covers every profile: own decision. Without sponsons 120 x 80 mm; the turret barrel's overhang has no source.",
+      "spot_check": true,
+      "profiles": [
+        "Leman Russ Battle Tank",
+        "Leman Russ Commander",
+        "Leman Russ Demolisher",
+        "Leman Russ Eradicator",
+        "Leman Russ Executioner",
+        "Leman Russ Exterminator",
+        "Leman Russ Punisher",
+        "Leman Russ Vanquisher"
+      ]
+    },
+    {
+      "kit": "Baneblade (the plastic Baneblade hull with its sponsons: every variant the kit builds)",
+      "length_mm": 240,
+      "width_mm": 180,
+      "source": "DakkaDakka thread 659748 (a Reddit measurement quoted: \"Length (from front of tracks to fuel canisters at rear): 24cm\", 14 cm wide without sponsons, 18 cm with), DakkaDakka thread 206556 (2008: \"Width: 14cm Not including Sponsons. 18cm including sponsons\"; the plastic kit \"an inch or so longer\" than Forge World's 9 x 5.5 in), Bolter & Chainsword topic 347600 (an owner's model \"exactly 7\\\"\" sponson to sponson); read through web search summaries on 2026-12-25 (M201, D-231), the pages themselves not fetched. The kit builds the Banehammer, Banesword, Doomhammer, Hellhammer, Shadowsword, Stormlord and Stormsword (retailer listings), so one entry covers them: own decision. The main gun's overhang has no source.",
+      "spot_check": true,
+      "profiles": [
+        "Baneblade",
+        "Banehammer",
+        "Banesword",
+        "Doomhammer",
+        "Hellhammer",
+        "Shadowsword",
+        "Stormlord",
+        "Stormsword"
+      ]
+    },
+    {
+      "kit": "Chimera (the plastic Chimera hull: the Chimera, the Inquisitorial Chimera and the variants built on it)",
+      "length_mm": 121,
+      "width_mm": 89,
+      "source": "Bolter & Chainsword topic 328699 (2016: \"A Chimera is: width: 3.5\\\" length: 4.75\\\" height: 2\\\" (again not counting turret)\"), the DakkaDakka wiki's \"Scale Model Kits for 40K\" (Chimera and Basilisk both 11.5 x 9 cm); read through web search summaries on 2026-12-25 (M201, D-231), the pages themselves not fetched. Other figures from the same searches: 3.75 x 4.75 in (Bolter & Chainsword topic 268935, perhaps the older, wider kit), 3.6 x 4.5 in, 3.5 x 5 in. The Basilisk, Hellhound, Hydra, Wyvern, Manticore and Deathstrike use the Chimera hull (DakkaDakka thread 771344; Bolter & Chainsword topic 321186): own decision. The Inquisitorial Chimera is the same kit (Warhammer Community's preview of 2024-08-04, \"Sunday Preview - The Imperial Agents Mobilise\": the Ordo Malleus battleforce includes \"a Chimera to transport Coteaz and his retinue\"; found by the M181d thread). The Basilisk's barrel and the Deathstrike's missile overhang the hull; no measurement found.",
+      "spot_check": true,
+      "profiles": [
+        "Chimera",
+        "Inquisitorial Chimera",
+        "Basilisk",
+        "Deathstrike",
+        "Hellhound",
+        "Hydra",
+        "Manticore",
+        "Wyvern"
+      ]
+    },
+    {
+      "kit": "Taurox (the plastic Taurox hull: Taurox and Taurox Prime)",
+      "length_mm": 114,
+      "width_mm": 70,
+      "source": "DakkaDakka thread 593415 (2014: an owner's model \"4.5\\\" by 2.75\\\"\") and thread 768159 (2018: \"roughly 110mm/70mm/70mm\"); read through web search summaries on 2026-12-25 (M201, D-231), the pages themselves not fetched. The Taurox Prime is the same hull with other weapons: own decision.",
+      "spot_check": true,
+      "profiles": [
+        "Taurox",
+        "Taurox Prime"
       ]
     }
   ],

@@ -380,11 +380,10 @@ TEST(D144_FeelNoPainCondition, TheFetchToolNamesItFromTheDatasheetsOwnText) {
     // A bare "Feel No Pain" named from "This model has a 5+ Feel No Pain".
     EXPECT_EQ(fnp_of("data/units/genestealer_cults/abominant.json"),
               (std::vector<UnitAbility>{ua::FeelNoPain{5}, fnp(5)}));
-    // Left as BSData has them, and refused: no text gives the X (the Datasmith; Lemartes' is corrected to 6+ since M172,
-    // D-179), or the statement is no plain restriction ("While this model is leading a unit, models in that unit have
-    // ...", the Primaris Psyker).
-    for (const char* file : {"data/units/imperium_adeptus_mechanicus/cybernetica_datasmith.json",
-                             "data/units/imperium_astra_militarum_library/primaris_psyker.json"}) {
+    // Left as BSData has it, and refused: no text gives the X (the Datasmith; Lemartes' is corrected to 6+ since M172,
+    // D-179). The Primaris Psyker's ("While this model is leading a unit, models in that unit have ...") is a stale
+    // link the corrections table drops since M201 (D-231, X5).
+    for (const char* file : {"data/units/imperium_adeptus_mechanicus/cybernetica_datasmith.json"}) {
         SCOPED_TRACE(file);
         const Datasheet ds = load_datasheet(repo_root() / file);
         const auto refused = refused_ability_problem(ds.abilities, ds.name);
