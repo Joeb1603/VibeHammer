@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "15c0-9294-7eb8-f3a7",
+    "entry": "Narthecium",
+    "name": "Narthecium",
+    "hash": "fnv1a64:b042428b4f0f09da"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "heal": {
+            "dice": 1,
+            "return_models": true,
+            "models": {
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -63,6 +63,9 @@
       "wargear": "Stimm-needler",
       "model_types": [
         "Kabalite Agent with stimm-needler"
+      ],
+      "carried": [
+        "Kabalite Agent with stimm-needler"
       ]
     },
     {
@@ -71,6 +74,9 @@
       "wargear": "Stimm-needler",
       "model_types": [
         "Kabalite Agent with stimm-needler"
+      ],
+      "carried": [
+        "Kabalite Agent with stimm-needler"
       ]
     },
     {
@@ -78,6 +84,9 @@
       "text": "**[PISTOL]** and **[CLOSE-QUARTERS]** are identical for all rules purposes. \n\nUnits containing one or more models with a **[CLOSE-QUARTERS]** weapon can shoot using **close-quarters shooting** (10.06). When using another **shooting type**, for each model in that unit (excluding **MONSTER/VEHICLE** models), you can only select one of the following to make attacks with: \n- One or more of its **[CLOSE-QUARTERS]** weapons. \n- One or more of its other ranged weapons.",
       "wargear": "Stimm-needler",
       "model_types": [
+        "Kabalite Agent with stimm-needler"
+      ],
+      "carried": [
         "Kabalite Agent with stimm-needler"
       ]
     }
