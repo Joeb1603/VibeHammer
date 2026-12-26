@@ -752,7 +752,8 @@ needs the X11/GL dev packages (libxrandr, libxinerama, libxcursor, libxi, libgl1
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/linux && (cd build/linux && ctest)
 ```
-A Linux build compiles through ccache when it is on `PATH` (`cmake/Ccache.cmake`, `WH40K_CCACHE`) and links with lld
+Build with `-j4` in a 4-core cloud container (a full Release build peaks at about 5 GB since D-290). A Linux build
+compiles through ccache when it is on `PATH` (`cmake/Ccache.cmake`, `WH40K_CCACHE`) and links with lld
 (`cmake/FastLinker.cmake`, `WH40K_LLD`: GNU ld runs out of memory on the Debug test programs in a cloud container). In a
 cloud session run `tools/build_cache.sh restore` before configuring and `tools/build_cache.sh save` after a build: it
 carries the cache between containers through the project's shared folder (`docs/dev/compiler_cache.md`). The Windows
@@ -891,7 +892,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 
 ## Code conventions
 
-- C++20. Use `std::variant`/`std::visit` for actions and events. Use `std::optional` instead of sentinel values. Use strong ID types (`struct UnitId { uint32_t v; }`) instead of raw ints.
+- C++20. Use `std::variant`/`std::visit` for actions and events. A variant of many alternatives that many files copy
+  (the events, actions, decisions, abilities, record blocks and steps) is declared with `WH40K_VARIANT_COMPILED_ONCE`
+  (`core/types/compiled_once.hpp`) and defined in one .cpp, so its copy and move code is compiled once (D-290); its
+  alternatives' list is the `<Name>Variant` alias. `GameState`'s special members are defaulted in `game_state.cpp`. Use `std::optional` instead of sentinel values. Use strong ID types (`struct UnitId { uint32_t v; }`) instead of raw ints.
 - Namespaces: `wh40k::core`, `wh40k::client`.
 - Files: `snake_case.hpp/.cpp`. Types: `PascalCase`. Functions and variables: `snake_case`. Constants: `kPascalCase` or `UPPER_CASE` for unit-conversion constants.
 - No exceptions for rule violations. Those go in `ValidationResult`. Exceptions are only for programmer errors and corrupt data files.
