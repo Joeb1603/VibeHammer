@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cmath>
 #include <string>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -312,7 +313,9 @@ void fill_terrain_shape(const BoardCamera& cam, const core::TerrainShape& shape,
 // M133 (D-135): the cards' operation markers and tags, stacked under the middle of their objective, terrain area or
 // unit: a marker as a diamond in its owner's colour (with the count when there are several), a tag as a small label
 // on a dark plate edged in its owner's colour. Hover the place for the details (mission_tooltip, the unit's hover box).
-void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+// With `hold`, nothing is drawn: each mark's place is taken in the labels' space, so the objectives' plates and the
+// units' tags placed after it move clear of the marks drawn over everything (D-282).
+void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, float ui_scale, LabelSpace* hold) {
     const std::vector<MissionMark> marks = mission_marks(state);
     const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
     const float line = static_cast<float>(size) + 6.0f * ui_scale;
@@ -330,6 +333,20 @@ void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, fl
         // marker drawn there covered it ("Cen[marker] 0 / 0").
         const float y = c.y - line * (1.0f + static_cast<float>(k));
         const Color owner = m.owner ? side_color(*m.owner) : Color{200, 200, 205, 255};
+        const std::string text = m.marker ? (m.count > 1 ? std::to_string(m.count) + " markers" : std::string("marker"))
+                                          : m.text;
+        const int w = board_text_width(text.c_str(), size);
+        const float x = m.marker ? c.x - 10.0f * ui_scale : c.x - static_cast<float>(w) * 0.5f;
+        const Rectangle plate{x - 3.0f * ui_scale, y - static_cast<float>(size) * 0.5f - 2.0f * ui_scale,
+                              static_cast<float>(w) + 6.0f * ui_scale, static_cast<float>(size) + 4.0f * ui_scale};
+        if (hold) {
+            hold->take(plate);
+            if (m.marker) {
+                const float r = 7.0f * ui_scale;
+                hold->take(Rectangle{c.x - 20.0f * ui_scale - r, y - r, 2.0f * r, 2.0f * r});
+            }
+            continue;
+        }
         if (m.marker) {
             const float r = 7.0f * ui_scale;
             const Vector2 top{c.x - 20.0f * ui_scale, y - r};
@@ -343,12 +360,6 @@ void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, fl
             DrawLineV(bottom, right, BLACK);
             DrawLineV(right, top, BLACK);
         }
-        const std::string text = m.marker ? (m.count > 1 ? std::to_string(m.count) + " markers" : std::string("marker"))
-                                          : m.text;
-        const int w = board_text_width(text.c_str(), size);
-        const float x = m.marker ? c.x - 10.0f * ui_scale : c.x - static_cast<float>(w) * 0.5f;
-        const Rectangle plate{x - 3.0f * ui_scale, y - static_cast<float>(size) * 0.5f - 2.0f * ui_scale,
-                              static_cast<float>(w) + 6.0f * ui_scale, static_cast<float>(size) + 4.0f * ui_scale};
         DrawRectangleRec(plate, Color{20, 20, 24, 200});
         DrawRectangleLinesEx(plate, 1.5f * ui_scale, owner);
         board_text(text.c_str(), static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)) - size / 2, size,
@@ -458,9 +469,10 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
                 DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, Color{240, 200, 60, 230});
             }
         }
-        // Look A (D-190): the name inside the objective's own area, under its marker, so two areas close together never
-        // carry each other's names (Joe's playtest: South centre's name was drawn over North centre). The text shrinks
-        // to the area's width, and is left out when the area is too small on screen to hold it.
+        // Look A (D-190): the name inside the objective's own area, under its marker (or beside it while that place is
+        // held), so two areas close together never carry each other's names (Joe's playtest: South centre's name was
+        // drawn over North centre). The text shrinks to the area's width, and is left out when the area is too small
+        // on screen to hold it.
         if (!labels) continue;
         // Look A: in capitals on a dark plate edged in the controller's colour (the mockups' "WEST · HELD 10 : 0"), and
         // taken in the labels' space first, so the units' tags move clear of it.
@@ -499,13 +511,19 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
             const float pw = static_cast<float>(w) + 2.0f * pad;
             const float ph = static_cast<float>(size) + 4.0f * ui_scale;
             // Look A (D-190, the board pass): the plate beside its marker as the mockups', in the first place clear of the
-            // other labels and of every base: under the marker, above it, to its right, to its left (else under it).
+            // other labels and of every base: under the marker, above it, to its right, to its left (else the first of
+            // them inside the board's visible area). A place beside the marker is offered only while the plate stays
+            // inside the objective's own range, so two areas close together never carry each other's names.
             std::vector<Rectangle> places;
             if (below_centre > 0.0f) {
                 places.push_back(Rectangle{c.x - pw * 0.5f, c.y + below_centre + gap - 2.0f * ui_scale, pw, ph});
-                places.push_back(Rectangle{c.x - pw * 0.5f, c.y - below_centre - gap - ph, pw, ph});
-                places.push_back(Rectangle{c.x + below_centre + gap, c.y - ph * 0.5f, pw, ph});
-                places.push_back(Rectangle{c.x - below_centre - gap - pw, c.y - ph * 0.5f, pw, ph});
+                if (m.shape || below_centre + gap + ph <= r) {
+                    places.push_back(Rectangle{c.x - pw * 0.5f, c.y - below_centre - gap - ph, pw, ph});
+                }
+                if (!m.shape && below_centre + gap + pw <= r) {
+                    places.push_back(Rectangle{c.x + below_centre + gap, c.y - ph * 0.5f, pw, ph});
+                    places.push_back(Rectangle{c.x - below_centre - gap - pw, c.y - ph * 0.5f, pw, ph});
+                }
             } else {
                 places.push_back(Rectangle{c.x - pw * 0.5f, c.y - ph * 0.5f, pw, ph});
             }
@@ -592,7 +610,20 @@ void draw_terrain_features(const core::GameState& state, const BoardCamera& cam,
         }
     }
     // Look A (D-190, the board pass): no area names on the board, as the mockups; hovering an area names it with its
-    // features and rules (terrain_tooltip), and objective areas carry the objective's plate.
+    // features and rules (terrain_tooltip), and objective areas carry the objective's plate. The review: they stay
+    // while a decision picks areas by name (a card's selection of terrain areas, or the Shoot step of a player whose
+    // actions take a terrain area as their subject), so the player can find the one the list names.
+    if (!terrain_names_wanted(state)) return;
+    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
+    for (const core::TerrainArea& a : state.terrain) {
+        if (a.objective) continue;
+        const core::Rect b = core::shape_bounds(a.shape);
+        const Vector2 top = cam.to_screen(0.5f * (b.min_x + b.max_x), b.max_y);
+        const int w = board_text_width(a.name.c_str(), size);
+        const int tx = static_cast<int>(std::lround(top.x)) - w / 2;
+        const int ty = static_cast<int>(std::lround(top.y)) + 2;
+        board_text(a.name.c_str(), tx, ty, size, ColorAlpha(kAreaEdge, 0.85f));
+    }
 }
 
 }  // namespace
@@ -798,8 +829,11 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             space.take(Rectangle{mc.x - mr, mc.y - mr, 2.0f * mr, 2.0f * mr});
         }
     }
-    draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
+    // The cards' marks (drawn last, over everything) and the roles' labels (at fixed places) are held before the
+    // objectives' plates are placed, so a plate moved off its first place never lands under them (D-282).
+    draw_mission_marks(state, cam, ui_scale, &space);
     if (state.deployment_map) draw_role_labels(state, cam, ui_scale, space);
+    draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
     // The "in combat" tags stand at fixed places under their units, so they are taken before any unit's tag is placed.
     for (const core::Unit& unit : state.units) {
         if (unit_style(state, unit.id)) draw_in_combat_tag(state, unit, cam, ui_scale, space);
@@ -810,7 +844,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
                           ui_scale, space);
         }
     }
-    draw_mission_marks(state, cam, ui_scale);  // M133 (D-135): over everything
+    draw_mission_marks(state, cam, ui_scale, nullptr);  // M133 (D-135): over everything
 }
 
 // Look A (D-190): the unit the game is busy with (either side's: Joe's ask, to see which unit the enemy selected), each
