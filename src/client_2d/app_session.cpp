@@ -229,6 +229,8 @@ void App::cli_dice(int mode) {
 void App::save_game() {
     if (!session_) return;
     try {
+        // A first save goes to a folder that may not exist yet (saves/ beside the game).
+        if (const fs::path path = save_path_; path.has_parent_path()) fs::create_directories(path.parent_path());
         save_game_file(save_path_, *session_, SavePlayers{bot_sides_});  // M39: and its players
         kept_steps_ = session_->history();  // D-183
         status_ = std::string("Saved to ") + save_path_;

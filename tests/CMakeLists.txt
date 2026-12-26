@@ -138,6 +138,7 @@ add_executable(wh40k_tests
     m181_records_test.cpp
     m181b_records_test.cpp
     m181c_datasheets_test.cpp
+    m184_batch44_test.cpp
     m187_necrons_survey_test.cpp
     m187_necrons_abilities_1_test.cpp
     m187_necrons_abilities_2_test.cpp

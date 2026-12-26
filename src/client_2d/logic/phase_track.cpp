@@ -222,8 +222,10 @@ std::optional<PhaseNotice> phase_notice(const core::GameState& state, core::Side
                      "Mission cards may score now.";
             break;
         case core::Phase::Movement:
+            // M182a (D-201, M183's check): 15.08's target is any visible enemy unit within 24", and 15.07 is offered too.
             n.body = "Your opponent moves its units and may bring in reserves. When it has finished moving, you may be "
-                     "offered Fire Overwatch (a stratagem: shoot one unit at a unit that moved, hitting only on 6s).";
+                     "offered Fire Overwatch (a stratagem: one of your units shoots at a visible enemy unit within "
+                     "24\", hitting only on 6s) or Rapid Ingress (a unit in reserves arrives now).";
             break;
         case core::Phase::Shooting:
             n.body = "Your opponent shoots. Each time one of your units is hit and wounded, you roll its saves: the roll "

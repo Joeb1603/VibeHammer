@@ -130,7 +130,7 @@ Added in M145 (the rules inventory, D-147):
   itself; a scripted run doesn't).
 
 Added in M153 (the client for army rules, D-155):
-- `--open-stratagems A|B` opens the sidebar's Stratagems panel on that side (the Game section folded so the list
+- `--open-stratagems A|B` opens the sidebar's Stratagems panel on that side (the Battle section folded so the list
   shows): each faction stratagem, then the core ten, "Usable now" in green or why not. The panel exists only with army
   rules on.
 - `--open-sheet <unit id>` opens that unit's datasheet window from the first frame (D-190 part 5: its rough scores).

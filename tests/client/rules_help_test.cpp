@@ -64,7 +64,7 @@ TEST(M24_RulesHelp, EveryWeaponAbilityHasPlainHelp) {
                                          ability::OneShot{},
                                          ability::IndirectFire{}, ability::Precision{},  // M101 (24.19, 24.28)
                                          ability::Harpooned{}};                          // M166 (D-172)
-    ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility>);
+    ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility::Variant>);
     for (const WeaponAbility& a : all) expect_readable(weapon_ability_help(a));
     EXPECT_TRUE(weapon_ability_help(ability::Heavy{}).in_this_game);
     EXPECT_EQ(weapon_ability_help(ability::RapidFire{2}).rule, "24.30");
@@ -102,7 +102,8 @@ TEST(M24_RulesHelp, EveryKeywordOnTheDatasheetsHasPlainHelp) {
     EXPECT_TRUE(keyword_help("Explosives").in_this_game);  // M97 (D-099)
     EXPECT_TRUE(keyword_help("Grenades").in_this_game);
     EXPECT_NE(keyword_help("Monster").summary.find("15.06"), std::string::npos);
-    EXPECT_FALSE(keyword_help("Infantry").in_this_game);  // no terrain yet
+    // M182a (D-201, M183's check): terrain is in the game since M88 (13.06, 13.08, 13.09).
+    EXPECT_TRUE(keyword_help("Infantry").in_this_game);
 }
 
 TEST(M24_RulesHelp, DatasheetRowsCarryTheirAbilitiesHelp) {

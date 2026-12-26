@@ -516,6 +516,17 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
     list_mut(side).units.push_back(std::move(*unit));
     touched(side);
     select(side, list(side).units.size() - 1);
+    // D-280 (the playtest of 2026-12-26): a roster with no Warlord yet takes the first unit that may be one, so a new
+    // list isn't refused for a Warlord the player didn't know to pick; the Warlord control still changes it.
+    if (has_roster(side) && !list(side).roster->warlord) {
+        const std::size_t added = list(side).units.size() - 1;
+        for (const WarlordOptionView& o : warlord_options(side)) {
+            if (o.unit == added && !o.refusal) {
+                list_mut(side).roster->warlord = core::ArmyWarlord{added, o.model};
+                break;
+            }
+        }
+    }
     return std::nullopt;
 }
 
@@ -657,25 +668,35 @@ bool ArmyBuilder::in_reserves(Side side, std::size_t unit) const {
     return u.reserves;
 }
 
+std::vector<std::optional<core::Datasheet>> ArmyBuilder::leading_sheets(Side side, const core::ArmyList& l) const {
+    std::vector<std::optional<core::Datasheet>> sheets;
+    for (std::size_t i = 0; i < l.units.size(); ++i) sheets.push_back(datasheet(side, i));
+    const core::Faction* f = l.roster ? faction_of(l.faction) : nullptr;
+    if (f == nullptr || f->loaded.data == nullptr) return sheets;
+    // M181b (D-199, LS2): each unit in the role the army gives it (a Leader made Support: Captain of the Honour Guard).
+    std::vector<const core::Datasheet*> own;
+    for (const std::optional<core::Datasheet>& s : sheets) own.push_back(s ? &*s : nullptr);
+    std::vector<core::Datasheet> roles = core::roster_role_sheets(*f->loaded.data, f->loaded.records.get(), l, own);
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        if (sheets[i]) sheets[i] = std::move(roles[i]);
+    }
+    // M182a (D-201): a leader's bodyguards as army_problems reads them (D-140, D-168, D-189 section 3).
+    const core::RecordMarks* marks = core::roster_marks(*f, l);
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        if (!sheets[i] || !core::leader_role(*sheets[i])) continue;
+        sheets[i]->bodyguards = core::roster_bodyguards(*f->loaded.data, l, i, *sheets[i], marks, f->loaded.records.get());
+    }
+    return sheets;
+}
+
 std::optional<std::string> ArmyBuilder::attach_refusal(Side side, std::size_t unit, std::size_t bodyguard) const {
-    // D-109: core's 19.01 / 24.22 / 24.34 rules on the list as it would be.
+    // D-109: core's 19.01 / 24.22 / 24.34 rules on the list as it would be, each leader with the roster's bodyguards
+    // (M182a, D-201: as army_problems reads them).
     core::ArmyList trial = list(side);
     trial.units[unit].attached_to = bodyguard;
-    std::vector<std::optional<core::Datasheet>> sheets;
+    const std::vector<std::optional<core::Datasheet>> sheets = leading_sheets(side, trial);
     std::vector<const core::Datasheet*> ptrs;
     std::vector<std::optional<std::size_t>> attached_to;
-    for (std::size_t i = 0; i < trial.units.size(); ++i) sheets.push_back(datasheet(side, i));
-    const core::Faction* roles_faction = trial.roster ? faction_of(trial.faction) : nullptr;
-    if (roles_faction != nullptr && roles_faction->loaded.data != nullptr) {
-        // M181b (D-199, LS2): each unit in the role the army gives it (a Leader made Support: Captain of the Honour Guard).
-        std::vector<const core::Datasheet*> own;
-        for (const std::optional<core::Datasheet>& s : sheets) own.push_back(s ? &*s : nullptr);
-        std::vector<core::Datasheet> roles =
-            core::roster_role_sheets(*roles_faction->loaded.data, roles_faction->loaded.records.get(), trial, own);
-        for (std::size_t i = 0; i < sheets.size(); ++i) {
-            if (sheets[i]) sheets[i] = std::move(roles[i]);
-        }
-    }
     for (std::size_t i = 0; i < trial.units.size(); ++i) {
         ptrs.push_back(sheets[i] ? &*sheets[i] : nullptr);
         attached_to.push_back(trial.units[i].attached_to);
@@ -694,13 +715,15 @@ std::optional<std::string> ArmyBuilder::attach_refusal(Side side, std::size_t un
 std::vector<AttachOptionView> ArmyBuilder::attach_options(Side side, std::size_t unit) const {
     std::vector<AttachOptionView> out;
     if (unit >= list(side).units.size()) return out;
-    const std::optional<core::Datasheet> sheet = datasheet(side, unit);
+    // M182a (D-201): the units it can lead with the roster (its detachments' pairings, its enhancement, its records).
+    const std::vector<std::optional<core::Datasheet>> sheets = leading_sheets(side, list(side));
+    const std::optional<core::Datasheet>& sheet = sheets[unit];
     if (!sheet || !core::leader_role(*sheet)) return out;
     const std::optional<std::size_t> now = list(side).units[unit].attached_to;
     out.push_back(AttachOptionView{std::nullopt, "Not attached", std::nullopt, !now});
     for (std::size_t b = 0; b < list(side).units.size(); ++b) {
         if (b == unit) continue;
-        const std::optional<core::Datasheet> other = datasheet(side, b);
+        const std::optional<core::Datasheet>& other = sheets[b];
         if (!other || core::cannot_lead(*sheet, *other)) continue;  // only the units it can lead (19.01)
         out.push_back(AttachOptionView{b, unit_label(side, b), attach_refusal(side, unit, b), now == b});
     }
@@ -1027,6 +1050,34 @@ int ArmyBuilder::unit_points(Side side, std::size_t unit) const {
            core::enhancement_points(list(side), unit, faction(side));
 }
 
+std::string ArmyBuilder::allied_points_note(Side side, const core::Datasheet& sheet, const core::ArmyUnit& unit,
+                                            int earlier) const {
+    if (!sheet.list_building || !sheet.list_building->allied) return {};
+    const std::string& own = sheet.list_building->allied->catalogue;
+    const std::string_view army = core::army_catalogue(faction(side));
+    if (army == own) return {};
+    // A catalogue's BSData name without its alliance ("Imperium - Agents of the Imperium" -> "Agents of the Imperium").
+    const std::size_t dash = own.find(" - ");
+    const std::string name = dash == std::string::npos ? own : own.substr(dash + 3);
+    const int at_own = core::unit_points(sheet, unit, earlier, own);
+    if (army.empty()) {
+        // D-200: no catalogue known (a format-1 list): the higher of its two prices.
+        return "costs " + std::to_string(core::unit_points(sheet, unit, earlier)) + " pts, the higher of its price in an " +
+               name + " army (" + std::to_string(at_own) + ") and as an ally";
+    }
+    return "costs " + std::to_string(core::unit_points(sheet, unit, earlier, army)) + " pts as an ally (" +
+           std::to_string(at_own) + " in an " + name + " army)";
+}
+
+std::string ArmyBuilder::points_note(Side side, std::size_t unit) const {
+    const std::optional<core::Datasheet> sheet = datasheet(side, unit);
+    if (!sheet || !sheet->list_building) return {};
+    const auto& units = list(side).units;
+    int earlier = 0;
+    for (std::size_t i = 0; i < unit; ++i) earlier += units[i].unit_file == units[unit].unit_file ? 1 : 0;
+    return allied_points_note(side, *sheet, units[unit], earlier);
+}
+
 int ArmyBuilder::models(Side side, std::size_t unit) const {
     if (check_unit(side, unit)) return 0;
     int n = 0;
@@ -1130,6 +1181,7 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
                 v.limit = core::unit_limit(sheet, battle_size_);  // M116 (D-118): 25.03
                 if (const std::optional<core::ArmyUnit> u = core::default_unit(sheet, file)) {
                     v.points = core::unit_points(sheet, *u, 0, core::army_catalogue(faction(side)));
+                    v.points_note = allied_points_note(side, sheet, *u, 0);  // M182a (D-201)
                 } else {
                     v.refusal = "D-079: no playable '" + sheet.name + "' unit can be made";
                 }
@@ -1416,6 +1468,7 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
         // M181c (D-200): a datasheet with allied points costs the army's price
         if (const std::optional<core::ArmyUnit> u = core::default_unit(*sheet, unit_file)) {
             v.points = core::unit_points(*sheet, *u, 0, core::army_catalogue(faction(side)));
+            v.points_note = allied_points_note(side, *sheet, *u, 0);  // M182a (D-201)
         }
     }
     if (v.copies >= v.limit) v.refusal = list_limit_text(list(side), v.limit, info.name);
@@ -1725,6 +1778,15 @@ std::optional<SelectionOptionView> ArmyBuilder::split_option(Side side, std::siz
         if (r.muster && r.muster->split && &*r.muster->split == split) o.rule = r.muster->rule;
     }
     o.chosen = l.units[unit].split;
+    if (split->equal) {  // M182a (D-201): how the split divides the unit
+        o.how = "as equal a number of models as possible in each";
+    } else if (!split->types.empty()) {
+        std::string types;
+        for (std::size_t i = 0; i < split->types.size(); ++i) {
+            types += (i == 0 ? "" : i + 1 == split->types.size() ? " and " : ", ") + split->types[i];
+        }
+        o.how = "its " + types + " models form the second unit";
+    }
     if (!o.chosen) {
         core::ArmyList trial = l;
         trial.units[unit].split = true;
@@ -2029,6 +2091,15 @@ CoverageView ArmyBuilder::coverage(Side side) const {
     if (!v.stratagems.empty()) unplayed.push_back(counted(v.stratagems.size(), "stratagem", "stratagems"));
     if (!unplayed.empty()) parts.push_back("not applied: " + joined(unplayed));
     v.line = parts.empty() ? std::string("The engine plays all of this list.") : "Coverage: " + joined(parts) + ".";
+    // M182a (D-201, M183's check): with the "Army rules" box off the battle plays only the core rules, whatever the
+    // records apply.
+    if (!army_rules_) {
+        v.army_rules_off = true;
+        v.line = "Army rules are off: only the core rules, the datasheets' core abilities and the core stratagems are "
+                 "played." +
+                 (v.refused_weapons.empty() ? std::string()
+                                            : " " + counted(v.refused_weapons.size(), "weapon refused.", "weapons refused."));
+    }
     return v;
 }
 

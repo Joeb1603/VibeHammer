@@ -218,9 +218,9 @@ void App::draw_not_set_up(const core::GameState& s) {
     if (deploying) {
         ImGui::TextColored(to_imvec(side_color(now)), "%s sets up a unit (03.02, D-081)", side_name(now).c_str());
         ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        ImGui::TextWrapped("%zu of %zu units set up. The sides take turns, the side taking the second turn first; "
-                           "once one is done, the other sets up the rest.",
-                           s.units.size(), s.units.size() + s.undeployed.size());
+        // M182a (D-201): the Defender first in a mission-pack game.
+        ImGui::TextWrapped("%zu of %zu units set up. %s", s.units.size(), s.units.size() + s.undeployed.size(),
+                           deployment_order_text(s).c_str());
         ImGui::PopStyleColor();
     }
     for (const core::Side side : {now, core::opponent(now)}) {
