@@ -7,14 +7,14 @@ Every rule text not applied in the Imperial Knights and Chaos Knights catalogues
 | Record | Rules | Keys | Need no new case |
 |---|---:|---:|---:|
 | M225 | 40 | 40 | 40 |
-| M226 | 50 | 50 | 50 |
+| M226 | 49 | 49 | 49 |
 | M227 | 34 | 34 | 0 |
-| M228 | 55 | 42 | 0 |
+| M228 | 56 | 43 | 0 |
 | M229 | 4 | 0 | 4 |
 | M230 | 3 | 2 | 0 |
-| all | 186 | 168 | 94 |
+| all | 186 | 168 | 93 |
 
-"Need no new case": no case of M222, M223, M224, a sibling's shared form or the long tail (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M222 14, M223 43, M224 30; of a sibling batch's milestone: M188 2, M189 3, M190 1, M191 5, M203 11, M204 3; the long tail (M230) 3.
+"Need no new case": no case of M222, M223, M224, a sibling's shared form or the long tail (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M222 14, M223 43, M224 31; of a sibling batch's milestone: M188 2, M189 3, M190 1, M191 5, M203 11, M204 3; the long tail (M230) 3.
 
 ## The cases
 
@@ -36,7 +36,7 @@ Every rule text not applied in the Imperial Knights and Chaos Knights catalogues
 | KT1 | M224 | objective | an objective held at a Level of Control of 5 (unless it would otherwise be higher) until the opponent's is greater at the end of a phase (14.02, 14.03); "secure" of one selected objective the unit is in range of | 4 |
 | KT2 | M224 | stratagem | stratagem steps: the units the WHEN's move passed over; a step made only if an earlier step destroyed models; steps run after its unit has shot; a test for each friendly unit of a filter; a reaction to being selected as a charge target; [BLAST] attacks at engaged units with a mortal wound per unmodified Hit roll of 1 | 5 |
 | KT3 | M224 | action | an action started although the unit shot this phase (M174b's eligibility gains "shot") | 2 |
-| KC1 | M224 | condition | "select one other" (not the rule's own unit); a rule of the models of a keyword measured from the model alone | 5 |
+| KC1 | M224 | condition | "select one other" (not the rule's own unit); a rule of the models of a keyword measured from the model alone | 6 |
 | KX1 | M224 | not in play | a faction's army rule keeps 22.02's "not in play" outside its army faction with a real record (replacing M167's and M180's stubs) | 2 |
 | ST3v | M203 | shared | combined TARGETs (one unit and up to N, one or more, or two or more others of a filter relative to it), one selection for all targets, "can only select that enemy unit" (a variant of Astra Militarum's ST3) | 9 |
 | ST6v | M191 | shared | an effect held by the WHEN's destroyer for the battle, for attacks by friendly units of a filter: a weapon ability or a re-roll (a variant of Necrons' ST6) | 2 |
@@ -205,7 +205,7 @@ Every rule text not applied in the Imperial Knights and Chaos Knights catalogues
 | 144 | enhancement | Valourstrike Lance | Bearer of the Judicant's Helm | 1 |  | KC1 | M228 |
 | 145 | enhancement | Valourstrike Lance | Bearer of the Lancer's Sigil | 1 |  | KC1 | M228 |
 | 146 | enhancement | Questor Forgepact | Knight of the Opus Machina (Aura) | 1 | yes | none | M226 |
-| 147 | enhancement | Questor Forgepact | Magos Questoris | 1 | yes | none | M226 |
+| 147 | enhancement | Questor Forgepact | Magos Questoris | 1 | yes | KC1 | M228 |
 | 148 | enhancement | Gate Warden Lance | Acquisitor-at-Arms | 1 |  | KL1 KB1 | M228 |
 | 149 | enhancement | Gate Warden Lance | Augury Halo | 1 |  | KL1 | M228 |
 | 150 | enhancement | Gate Warden Lance | Purgation's Hand | 1 |  | KL1 | M228 |

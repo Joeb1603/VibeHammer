@@ -201,12 +201,12 @@ TEST(D250_Survey, TheTotalsOfTheDecision) {
     }
     EXPECT_EQ(survey().at("rows").size(), 186u);
     EXPECT_EQ(keys, 168);
-    EXPECT_EQ(no_case, 94);
+    EXPECT_EQ(no_case, 93);
     EXPECT_EQ(by_faction,
               (std::map<std::string, int>{{"allied", 10}, {"chaos_knights", 78}, {"imperial_knights", 98}}));
     EXPECT_EQ(by_record, (std::map<std::string, int>{
-                             {"M225", 40}, {"M226", 50}, {"M227", 34}, {"M228", 55}, {"M229", 4}, {"M230", 3}}));
-    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M222", 14}, {"M223", 43}, {"M224", 30}}));
+                             {"M225", 40}, {"M226", 49}, {"M227", 34}, {"M228", 56}, {"M229", 4}, {"M230", 3}}));
+    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M222", 14}, {"M223", 43}, {"M224", 31}}));
     EXPECT_EQ(by_shared, (std::map<std::string, int>{
                              {"M188", 2}, {"M189", 3}, {"M190", 1}, {"M191", 5}, {"M203", 11}, {"M204", 3}}));
 }

@@ -1650,8 +1650,8 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
    - Acceptance: `docs/dev/coverage/batch46_survey.{md,json}`, a row per text with its cases and record milestone,
      `D250_Survey` checking every rule not applied in the two catalogues has one; the vocabulary in D-250 section 2.
    - Results: 186 rows (167 inventory texts, 168 keys; 15 infoGroup texts, X9; 3 texts of the 4 Acastus datasheets
-     that don't load, X7; Sir Hekhtur's, X8). 94 need no new case; texts needing each engine milestone's cases M222 14,
-     M223 43, M224 30; records by milestone M225 40, M226 50, M227 34, M228 55, M229 4, M230 3.
+     that don't load, X7; Sir Hekhtur's, X8). 93 need no new case; texts needing each engine milestone's cases M222 14,
+     M223 43, M224 31; records by milestone M225 40, M226 49, M227 34, M228 56, M229 4, M230 3.
 2. **M221: data** (high): the four Acastus Knights' hull footprints (sourced, for the user's spot-check), Sir Hekhtur's
    datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
    5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2).
@@ -1660,12 +1660,13 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
 5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
    KX1, and any variant of a sibling's shared form a merged sibling left out.
 6. **M225: Chaos Knights records with no new case** (high): 40 texts.
-7. **M226: Imperial Knights and allied records with no new case** (high): 50 texts.
+7. **M226: Imperial Knights and allied records with no new case** (high): 49 texts.
 8. **M227: Chaos Knights records on the new cases** (high): 34 texts (needs M222-M224 and the siblings' M188, M191,
    M203, M204).
-9. **M228: Imperial Knights records on the new cases** (high): 55 texts (needs M222-M224, the infoGroups' keys, and
+9. **M228: Imperial Knights records on the new cases** (high): 56 texts (Magos Questoris from M226) (needs M222-M224, the infoGroups' keys, and
    the siblings' M189, M190, M191, M203, M204).
-10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts and PF1's 6 keys.
+10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
+    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5).
 11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
 12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
     the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).
