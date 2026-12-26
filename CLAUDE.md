@@ -645,17 +645,22 @@ read-only `commit_not_made`), never reset again and again; batch 4.3's positiona
 shooting beside snap, an assault disembark, a token set up anywhere, a surge move to an objective, objective and feature
 choices); the attach plan attaching a Leader the army makes Support; and the chooser weighing the Pile In decision
 (`pile_in_chooser`: DEVOUT PUSH), making the fight moves in its playouts (`playout_moves`), counting units off the
-battlefield (`playout_offboard`) and bounded by a budget in rounds (`chooser_budget`, the PLAN's ruling 6); with army
-rules off every game plays as before; saves and replays keep format 9. M184 started batch 4.4 (Necrons) with its survey
-and design (D-210, approved by the coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`,
-`D210_Survey`) by case and milestone, each engine milestone writing its own rows' records, the forms shared with Astra
-Militarum's batch built once (its M201, M203 and M204), and the Crucible's Implacable Resistance out. M220 surveyed
-batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos Knights catalogues by case and record
-milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the
-defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6,
-D-256) wrote the Imperial Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and
-`data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos
-Questoris waits for M228's Sacristan Pledge); no engine change. The finished milestones are in `docs/plan_archive.md`.
+battlefield (`playout_offboard`) and bounded by a budget in unit-steps (`chooser_budget`, the PLAN's ruling 6); with
+army rules off every game plays as before; saves and replays keep format 9. M184 started batch 4.4 (Necrons) with its
+survey and design (D-210, approved by the coordinator): the 214 texts left
+(`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone, each engine milestone writing its
+own rows' records, the forms shared with Astra Militarum's batch built once (its M201, M203 and M204), and the
+Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
+with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
+hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
+(`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the
+Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos
+Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases
+(Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
+built once. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
+`data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
+milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

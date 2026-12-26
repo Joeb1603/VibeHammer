@@ -94,10 +94,10 @@ TEST(M118_Board, TheTerritoryLineAndTheRoleLabels) {
     EXPECT_EQ((*line)[1], at(44.0f, 60.0f));
     const std::vector<RoleLabel> labels = role_labels(gs);
     ASSERT_EQ(labels.size(), 2u);
-    EXPECT_EQ(labels[0].text, "Attacker: Side A");
+    EXPECT_EQ(labels[0].text, "Attacker: " + gs.side(Side::A).name);  // D-281: the army's name
     EXPECT_EQ(labels[0].edge, BattlefieldEdge::North);
     EXPECT_EQ(labels[0].at, at(22.0f, 60.0f));
-    EXPECT_EQ(labels[1].text, "Defender: Side B");
+    EXPECT_EQ(labels[1].text, "Defender: " + gs.side(Side::B).name);
     EXPECT_EQ(labels[1].at, at(22.0f, 0.0f));
     const std::vector<RoleLabel> dow = role_labels(load(kDoW));
     EXPECT_EQ(dow[0].edge, BattlefieldEdge::West);

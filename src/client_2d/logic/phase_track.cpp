@@ -42,9 +42,12 @@ PhaseTrack phase_track(const core::GameState& state) {
     // D-081: the deployment step is nobody's turn either (01.03); it comes before battle round 1.
     t.deploying = stage == core::Stage::Deploy || stage == core::Stage::Redeploy;  // M150 (D-152): step 9 too
     t.pre_battle = stage == core::Stage::PreBattle;  // D-108: nobody's turn either
+    // D-281: the mission pack's roll-offs and secondaries (battle round 0) are nobody's turn either ("Battle round 0
+    // of 5", "Side A's turn" before).
+    t.before_battle = state.flow.battle_round == 0 && !t.deploying && !t.pre_battle;
     const bool between_turns = stage == core::Stage::NotStarted || stage == core::Stage::StartOfBattleRound ||
                                stage == core::Stage::EndOfBattleRound || stage == core::Stage::GameOver ||
-                               t.deploying || t.pre_battle;
+                               t.deploying || t.pre_battle || t.before_battle;
     if (!between_turns) t.turn = core::turn_side(state);
     const core::Phase phase = core::phase_of(stage);
     for (std::size_t i = 0; i < kTurnPhases.size(); ++i) {
@@ -59,6 +62,7 @@ std::string round_text(const PhaseTrack& t) {
     const std::string of = " of " + std::to_string(t.rounds);
     if (t.deploying) return "Deployment (before battle round 1" + of + ")";                          // D-081
     if (t.pre_battle) return "Resolve Pre-battle Abilities (before battle round 1" + of + ")";  // D-108
+    if (t.before_battle) return "Before the battle (" + std::to_string(t.rounds) + " battle rounds)";  // D-281
     return "Battle round " + std::to_string(t.round) + of;
 }
 
