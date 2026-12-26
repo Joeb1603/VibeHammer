@@ -5,24 +5,24 @@
   "totals": {
     "datasheets": 1087,
     "converted": 1087,
-    "loads": 1009,
-    "list_building": 806,
+    "loads": 1034,
+    "list_building": 831,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
     "excluded_crusade": 2,
     "excluded_missing": 0,
     "refused_profiles": 15,
-    "unreadable_abilities": 3,
-    "data_absences": 78,
+    "unreadable_abilities": 2,
+    "data_absences": 53,
     "gaps": 0,
     "sizeless": {
-      "sourced": 47,
-      "unsourced": 77
+      "sourced": 73,
+      "unsourced": 51
     },
     "without_list_building_reported": 203,
     "points_crosscheck": {
-      "agree": 802,
+      "agree": 827,
       "differ": 3,
       "not_in_wahapedia": 1
     }
@@ -199,8 +199,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 103,
-      "loads": 65,
-      "list_building": 41,
+      "loads": 89,
+      "list_building": 65,
       "not_converted": 0,
       "written_here": 27
     },
@@ -215,8 +215,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 97,
-      "loads": 88,
-      "list_building": 73,
+      "loads": 89,
+      "list_building": 74,
       "not_converted": 0,
       "written_here": 36
     },
@@ -231,8 +231,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 93,
-      "loads": 83,
-      "list_building": 68,
+      "loads": 84,
+      "list_building": 69,
       "not_converted": 0,
       "written_here": 32
     },
@@ -247,8 +247,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 98,
-      "loads": 90,
-      "list_building": 82,
+      "loads": 91,
+      "list_building": 83,
       "not_converted": 0,
       "written_here": 37
     },
@@ -263,8 +263,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 61,
-      "loads": 55,
-      "list_building": 50,
+      "loads": 56,
+      "list_building": 51,
       "not_converted": 0,
       "written_here": 0
     },
@@ -279,8 +279,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 61,
-      "loads": 55,
-      "list_building": 50,
+      "loads": 56,
+      "list_building": 51,
       "not_converted": 0,
       "written_here": 32
     },
@@ -295,8 +295,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 136,
-      "loads": 99,
-      "list_building": 78,
+      "loads": 124,
+      "list_building": 103,
       "not_converted": 0,
       "written_here": 0
     },
@@ -311,8 +311,8 @@
       "excluded_crusade": 1,
       "excluded_missing": 0,
       "converted": 158,
-      "loads": 150,
-      "list_building": 129,
+      "loads": 151,
+      "list_building": 130,
       "not_converted": 0,
       "written_here": 15
     },
@@ -327,8 +327,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 157,
-      "loads": 149,
-      "list_building": 129,
+      "loads": 150,
+      "list_building": 130,
       "not_converted": 0,
       "written_here": 14
     },
@@ -343,8 +343,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 159,
-      "loads": 151,
-      "list_building": 131,
+      "loads": 152,
+      "list_building": 132,
       "not_converted": 0,
       "written_here": 16
     },
@@ -359,8 +359,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 143,
-      "loads": 135,
-      "list_building": 117,
+      "loads": 136,
+      "list_building": 118,
       "not_converted": 0,
       "written_here": 0
     },
@@ -375,8 +375,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 90,
-      "loads": 82,
-      "list_building": 68,
+      "loads": 83,
+      "list_building": 69,
       "not_converted": 0,
       "written_here": 29
     },
@@ -391,8 +391,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 137,
-      "list_building": 119,
+      "loads": 138,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 2
     },
@@ -407,8 +407,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 66,
-      "loads": 60,
-      "list_building": 55,
+      "loads": 61,
+      "list_building": 56,
       "not_converted": 0,
       "written_here": 0
     },
@@ -423,8 +423,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 137,
-      "list_building": 119,
+      "loads": 138,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 2
     },
@@ -439,8 +439,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 137,
-      "list_building": 119,
+      "loads": 138,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 2
     },
@@ -455,8 +455,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 137,
-      "list_building": 119,
+      "loads": 138,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 2
     },
@@ -471,8 +471,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 143,
-      "loads": 135,
-      "list_building": 117,
+      "loads": 136,
+      "list_building": 118,
       "not_converted": 0,
       "written_here": 82
     },
@@ -487,8 +487,8 @@
       "excluded_crusade": 1,
       "excluded_missing": 0,
       "converted": 164,
-      "loads": 156,
-      "list_building": 135,
+      "loads": 157,
+      "list_building": 136,
       "not_converted": 0,
       "written_here": 21
     },
@@ -503,8 +503,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 151,
-      "loads": 143,
-      "list_building": 124,
+      "loads": 144,
+      "list_building": 125,
       "not_converted": 0,
       "written_here": 8
     },
@@ -519,8 +519,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 145,
-      "loads": 137,
-      "list_building": 119,
+      "loads": 138,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 2
     },
@@ -9445,18 +9445,17 @@
       "catalogue": "Imperium - Agents of the Imperium",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Inquisitorial Chimera' model type 'Inquisitorial Chimera': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Inquisitorial Chimera': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Inquisitorial Chimera' model type 'Inquisitorial Chimera' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Inquisitorial Chimera': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Inquisitorial Chimera': Transport profile not read into a capacity: alternatives in 'INQUISITOR INFANTRY and INQUISITORIAL AGENT'; written as transport_text (D-139)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_agents_of_the_imperium/martial_agent_crucible.json",
@@ -9791,18 +9790,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Baneblade' model type 'Baneblade': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Baneblade': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Baneblade' model type 'Baneblade' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Baneblade': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Baneblade/Baneblade/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/banehammer.json",
@@ -9811,18 +9809,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Banehammer' model type 'Banehammer': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Banehammer': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Banehammer' model type 'Banehammer' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Banehammer': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Banehammer/Banehammer/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/banesword.json",
@@ -9831,18 +9828,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Banesword' model type 'Banesword': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Banesword': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Banesword' model type 'Banesword' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Banesword': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Banesword/Banesword/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/basilisk.json",
@@ -9851,17 +9847,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Basilisk' model type 'Basilisk': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Basilisk': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Basilisk' model type 'Basilisk' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Basilisk': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/bullgryn_squad.json",
@@ -10032,18 +10027,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Chimera' model type 'Chimera': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Chimera': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Chimera' model type 'Chimera' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Chimera': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Chimera': a detachment's modifier group, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/commissar.json",
@@ -10159,17 +10153,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
         "loads": false,
-        "problem": "datasheet 'Deathstrike' model type 'Deathstrike': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "problem": "datasheet 'Deathstrike' weapon 'Deathstrike Missile' profile 'Deathstrike Missile': ranged weapon needs a numeric range_in"
       },
       "notes": [
-        "warning: 'Deathstrike': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Deathstrike' model type 'Deathstrike' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Deathstrike': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "absence": "a ranged weapon with no numeric Range in BSData (D-231: M210)",
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/doomhammer.json",
@@ -10178,18 +10172,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Doomhammer' model type 'Doomhammer': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Doomhammer': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Doomhammer' model type 'Doomhammer' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Doomhammer': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Doomhammer/Doomhammer/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/field_ordnance_battery.json",
@@ -10260,18 +10253,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Hellhammer' model type 'Hellhammer': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Hellhammer': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Hellhammer' model type 'Hellhammer' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Hellhammer': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Hellhammer/Hellhammer/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/hellhound.json",
@@ -10280,18 +10272,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Hellhound' model type 'Hellhound': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Hellhound': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Hellhound' model type 'Hellhound' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Hellhound': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Hellhound': a detachment's modifier group, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/hippogriff_afv.json",
@@ -10321,18 +10312,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Hydra' model type 'Hydra': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Hydra': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Hydra' model type 'Hydra' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Hydra': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Hydra': a detachment's modifier group, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/kasrkin.json",
@@ -10404,17 +10394,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Battle Tank' model type 'Leman Russ Battle Tank': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Battle Tank' model type 'Leman Russ Battle Tank' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_commander.json",
@@ -10423,17 +10412,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Commander' model type 'Leman Russ Commander': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Commander': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Commander' model type 'Leman Russ Commander' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Commander': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_demolisher.json",
@@ -10442,17 +10430,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Demolisher' model type 'Leman Russ Demolisher': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Demolisher' model type 'Leman Russ Demolisher' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_eradicator.json",
@@ -10461,17 +10448,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Eradicator' model type 'Leman Russ Eradicator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Eradicator' model type 'Leman Russ Eradicator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_executioner.json",
@@ -10480,17 +10466,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Executioner' model type 'Leman Russ Executioner': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Executioner' model type 'Leman Russ Executioner' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_exterminator.json",
@@ -10499,17 +10484,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Exterminator' model type 'Leman Russ Exterminator': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Exterminator' model type 'Leman Russ Exterminator' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_punisher.json",
@@ -10518,17 +10502,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Punisher' model type 'Leman Russ Punisher': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Punisher' model type 'Leman Russ Punisher' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/leman_russ_vanquisher.json",
@@ -10537,17 +10520,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Leman Russ Vanquisher' model type 'Leman Russ Vanquisher': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Leman Russ Battle Tank': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Leman Russ Vanquisher' model type 'Leman Russ Vanquisher' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Leman Russ Battle Tank': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/lord_marshal_dreir.json",
@@ -10578,17 +10560,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Manticore' model type 'Manticore': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Manticore': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Manticore' model type 'Manticore' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Manticore': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/militarum_tempestus_command_squad.json",
@@ -10662,14 +10643,9 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "list_building": true,
-        "loads": true,
-        "unreadable_abilities": [
-          "Feel No Pain"
-        ]
+        "loads": true
       },
-      "notes": [
-        "note: 'Primaris Psyker' ability 'Feel No Pain': 0 statements of its X or condition in the datasheet's texts; left as it is (the engine refuses it, D-144)"
-      ]
+      "notes": []
     },
     {
       "path": "data/units/imperium_astra_militarum_library/ratlings.json",
@@ -10785,18 +10761,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Shadowsword' model type 'Shadowsword': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Shadowsword': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Shadowsword' model type 'Shadowsword' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Shadowsword': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Shadowsword/Shadowsword/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/sly_marbo.json",
@@ -10816,18 +10791,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Stormlord' model type 'Stormlord': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Stormlord': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Stormlord' model type 'Stormlord' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Stormlord': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Stormlord/Stormlord/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/stormsword.json",
@@ -10836,18 +10810,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Stormsword' model type 'Stormsword': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Stormsword': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Stormsword' model type 'Stormsword' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Stormsword': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Stormsword/Stormsword/Character Upgrade': a detachment's upgrade, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/taurox.json",
@@ -10856,18 +10829,17 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Taurox' model type 'Taurox': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Taurox': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Taurox' model type 'Taurox' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Taurox': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: D-079: 'Taurox': a detachment's modifier group, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/taurox_prime.json",
@@ -10876,19 +10848,18 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Taurox Prime' model type 'Taurox Prime': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Taurox Prime': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Taurox Prime' model type 'Taurox Prime' has a missing max, base or profile; the engine's loader will refuse this file",
+        "note: 'Taurox Prime': base 'Hull': footprint from tools/hull_footprints.json (D-138)",
         "note: 'Taurox Prime': Transport profile not read into a capacity: alternatives in 'Militarum Tempestus Infantry or Astra Militarum Infantry Character'; written as transport_text (D-139)",
         "note: D-079: 'Taurox Prime': a detachment's modifier group, left to its muster rule (D-172)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_astra_militarum_library/tech_priest_enginseer.json",
@@ -10968,17 +10939,16 @@
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
         "flags": [
-          "FRAME"
+          "FRAME",
+          "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Wyvern' model type 'Wyvern': D-070: base is null (the fetch tool could not read the datasheet's base size; D-117: a model without a base, BSData's \"Hull\", needs its footprint in tools/hull_footprints.json)"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
-        "warning: 'Wyvern': can't read base 'Hull'; writing null (the loader refuses it) (17.02: add its footprint to tools/hull_footprints.json)",
-        "warning: 'Wyvern' model type 'Wyvern' has a missing max, base or profile; the engine's loader will refuse this file"
+        "note: 'Wyvern': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)",
-      "sizeless": "unsourced"
+      "sizeless": "sourced"
     },
     {
       "path": "data/units/imperium_black_templars/castellan.json",
@@ -21250,7 +21220,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 802,
+    "agree": 827,
     "differ": [
       {
         "path": "data/units/imperium_space_marines/astraeus.json",
@@ -22035,17 +22005,20 @@
     },
     {
       "id": "9bf4-280f-bbe2-6fbb",
-      "entry": "Tech-Priest Manipulus and Tech-Priest Dominus: Feel No Pain 5+ (Imperium - Adeptus Mechanicus)",
+      "entry": "Tech-Priest Manipulus and Tech-Priest Dominus: Feel No Pain 5+ (Imperium - Adeptus Mechanicus); Primaris Psyker: the bare Feel No Pain link (Imperium - Astra Militarum - Library)",
       "kind": "drop_links",
       "expect": "Feel No Pain",
       "value": null,
       "sources": [
         "BSData's own links (Imperium - Adeptus Mechanicus.json): each Tech-Priest's Feel No Pain 5+ is hidden unless the force has the Lords of the Forge detachment, a condition the fetch tool doesn't read (it reads a datasheet bare, D-137), so the datasheets had it in every army",
         "docs/wahapedia/Detachment_abilities.csv: War-Form Mantles (000010874), a Lords of the Forge detachment ability: \"Friendly TECH-PRIEST models have: 4+ InSv. Feel No Pain 5+.\"; docs/wahapedia/Datasheets_abilities.csv: the Adeptus Mechanicus Tech-priest Dominus (000000839) and Manipulus (000001580) and the Imperial Knights' (000003839, 000003840) have no Feel No Pain of their own",
-        "M220's survey (D-250 section 5); D-251: the Lords of the Forge detachment's record gives it back in the Adeptus Mechanicus batch"
+        "M220's survey (D-250 section 5); D-251: the Lords of the Forge detachment's record gives it back in the Adeptus Mechanicus batch",
+        "Primaris Psyker, M201 (D-231): docs/wahapedia/Datasheets_abilities.csv: datasheet 000000889 (Primaris Psyker) has the core ability 000008346 (Leader), Malign Wardings and Psychic Barrier; no Feel No Pain of its own",
+        "Primaris Psyker, M201 (D-231): BSData's Malign Wardings (the same datasheet): \"While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks\": the link is that ability's definition, not the model's own (survey row 75, case X5, D-230); the datasheet ability's record applies it",
+        "Primaris Psyker, M201 (D-231): M201 (D-231): without an X the link is an unreadable core ability, which refuses the datasheet when a game is built (D-144)"
       ],
       "status": "applied",
-      "links": 2
+      "links": 3
     },
     {
       "id": "2896-d4b4-a766-d0a9",

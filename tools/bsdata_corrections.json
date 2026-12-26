@@ -2213,18 +2213,22 @@
     },
     {
       "id": "9bf4-280f-bbe2-6fbb",
-      "entry": "Tech-Priest Manipulus and Tech-Priest Dominus: Feel No Pain 5+ (Imperium - Adeptus Mechanicus)",
+      "entry": "Tech-Priest Manipulus and Tech-Priest Dominus: Feel No Pain 5+ (Imperium - Adeptus Mechanicus); Primaris Psyker: the bare Feel No Pain link (Imperium - Astra Militarum - Library)",
       "kind": "drop_links",
       "expect": "Feel No Pain",
       "value": null,
       "in": [
         "2d9b-610a-dc4d-15ae",
-        "6424-ed86-9e15-3e14"
+        "6424-ed86-9e15-3e14",
+        "4ad0-e988-a513-9530"
       ],
       "sources": [
         "BSData's own links (Imperium - Adeptus Mechanicus.json): each Tech-Priest's Feel No Pain 5+ is hidden unless the force has the Lords of the Forge detachment, a condition the fetch tool doesn't read (it reads a datasheet bare, D-137), so the datasheets had it in every army",
         "docs/wahapedia/Detachment_abilities.csv: War-Form Mantles (000010874), a Lords of the Forge detachment ability: \"Friendly TECH-PRIEST models have: 4+ InSv. Feel No Pain 5+.\"; docs/wahapedia/Datasheets_abilities.csv: the Adeptus Mechanicus Tech-priest Dominus (000000839) and Manipulus (000001580) and the Imperial Knights' (000003839, 000003840) have no Feel No Pain of their own",
-        "M220's survey (D-250 section 5); D-251: the Lords of the Forge detachment's record gives it back in the Adeptus Mechanicus batch"
+        "M220's survey (D-250 section 5); D-251: the Lords of the Forge detachment's record gives it back in the Adeptus Mechanicus batch",
+        "Primaris Psyker, M201 (D-231): docs/wahapedia/Datasheets_abilities.csv: datasheet 000000889 (Primaris Psyker) has the core ability 000008346 (Leader), Malign Wardings and Psychic Barrier; no Feel No Pain of its own",
+        "Primaris Psyker, M201 (D-231): BSData's Malign Wardings (the same datasheet): \"While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks\": the link is that ability's definition, not the model's own (survey row 75, case X5, D-230); the datasheet ability's record applies it",
+        "Primaris Psyker, M201 (D-231): M201 (D-231): without an X the link is an unreadable core ability, which refuses the datasheet when a game is built (D-144)"
       ]
     },
     {
@@ -2351,21 +2355,6 @@
       "sources": [
         "docs/wahapedia/Enhancements.csv: Pantheon of Woe (000001129): Singularity Matrix 45, Quantum Goad 45, Animus Damper 35, Reletavistic Tether 40, each \"<datasheet> model only\"",
         "BSData at the pin gives Pantheon of Woe no enhancement; Cosmic Distortion's Restrictions give each NECRONS MONSTER unit its Necrodermal Binding at its points (D-210 ruling 3: M185 adds them, M190 makes them compulsory)"
-      ]
-    },
-    {
-      "id": "9bf4-280f-bbe2-6fbb",
-      "entry": "Primaris Psyker: the bare Feel No Pain link (Imperium - Astra Militarum - Library)",
-      "kind": "drop_links",
-      "expect": "Feel No Pain",
-      "value": null,
-      "in": [
-        "4ad0-e988-a513-9530"
-      ],
-      "sources": [
-        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000000889 (Primaris Psyker) has the core ability 000008346 (Leader), Malign Wardings and Psychic Barrier; no Feel No Pain of its own",
-        "BSData's Malign Wardings (the same datasheet): \"While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks\": the link is that ability's definition, not the model's own (survey row 75, case X5, D-230); the datasheet ability's record applies it",
-        "M201 (D-231): without an X the link is an unreadable core ability, which refuses the datasheet when a game is built (D-144)"
       ]
     }
   ]

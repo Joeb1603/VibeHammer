@@ -1543,8 +1543,8 @@ class D146_Corrections(unittest.TestCase):
         # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader;
         # M185 (D-211): the Tomb Crawlers' model name, TRIARCH and Pantheon of Woe's bindings; M221 (D-251): Sir Hekhtur's
         # datasheet, the Magaera's faction, two bearers, a tag, the Tech-Priests' links and the Knight Defender's Bondsman
-        # name; M201 (D-231): the Primaris Psyker's stale Feel No Pain link
-        self.assertEqual(len(shipped.items), 153)
+        # name (with M201's (D-231) Primaris Psyker, whose stale Feel No Pain link the same entry drops)
+        self.assertEqual(len(shipped.items), 152)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
         # The reports --all writes record each correction's status at the pin (D137_Datasheets and D139_RosterData
