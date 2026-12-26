@@ -116,7 +116,9 @@ bool is_either_trigger(RecordTrigger k) {
            k == RecordTrigger::SelectsChargeTargets;  // M174 (D-187, TG1)
 }
 
-bool measures(const RecordUnitFilter& f) { return f.within_in > 0 || f.visible || f.engaged; }
+bool measures(const RecordUnitFilter& f) {
+    return f.within_in > 0 || f.visible || f.engaged || f.wholly_within_in > 0 || f.disembarked_from;  // D-233
+}
 
 // M159 (D-165): a filter's distance parts ("within_in", "visible", "engaged") measured from `from`'s models (`models`
 // only, where given) to `to`; with `last`, to that model (a destroyed unit's last model, 05.04.06: never visible or
@@ -146,7 +148,19 @@ bool measured_from(const GameState& state, const RecordUnitFilter& f, const Unit
                       }))) {
         return false;
     }
-    return true;
+    // M203 (D-233, CN4): wholly within N" of the measured models (D-009: every model of `to` wholly within that distance
+    // of one of them; never a destroyed unit's last model, own decision), and disembarked this turn from `from`.
+    if (f.wholly_within_in > 0) {
+        const float range = inches_to_mm(static_cast<float>(f.wholly_within_in));
+        if (last != nullptr || to.models.empty() || !std::all_of(to.models.begin(), to.models.end(), [&](const Model& n) {
+                return std::any_of(from.models.begin(), from.models.end(), [&](const Model& m) {
+                    return mine(m) && wholly_within_of(pose_of(n), pose_of(m), range);
+                });
+            })) {
+            return false;
+        }
+    }
+    return !f.disembarked_from || to.turn_flags.disembarked_from == from.id;
 }
 
 // M159 (D-165): a unit trigger's own facts: the attacks' victims ("destroyed"), the victim, the attacker ("by"), the
@@ -291,6 +305,17 @@ ActiveRuleEffect* entry_of(GameState& state, const TriggeredRule& r) {
         if (x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == unit) return &x;
     }
     return nullptr;
+}
+
+// M203 (D-233, ST3): a stratagem's "steps": "once": the selection or choice its first target's steps made is kept by the
+// entries of its other targets too (begun as it was used, each still without one; one use per phase, 15.01).
+void share_once(GameState& state, const TriggeredRule& r, const ActiveRuleEffect& made) {
+    if (!effect_of(state, r).steps_once) return;
+    for (ActiveRuleEffect& x : state.rule_effects) {
+        if (&x == &made || x.record != r.record || x.effect != r.effect || x.side != r.side) continue;
+        if (x.selected.empty()) x.selected = made.selected;
+        if (!x.option) x.option = made.option;
+    }
 }
 
 bool in_force(const GameState& state, const TriggeredRule& r) {
@@ -1383,7 +1408,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const EmbarkedUnit* in = find_embarked(state, *a.unit);
                     if (in == nullptr || state.find_unit(in->transport) == nullptr) continue;
                 }
-            } else if (o.on_battlefield) {
+                // M203 (D-233, CN5): "if the bearer is on the battlefield": itself, not embarked (Guerrilla Honours).
+                if (o.on_battlefield_itself && state.find_unit(*a.unit) == nullptr) continue;
+            } else if (o.on_battlefield || o.on_battlefield_itself) {
                 continue;  // no unit to be on the battlefield (own decision: a unit's rule only)
             }
             const auto rest = [&](TriggeredRule r) {
@@ -1609,9 +1636,22 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 const bool aimed = aimed_select != nullptr;
                 const auto& hits = aimed ? t.aimed : psychic ? t.psychic_hits : t.hits;
                 const auto& profiles = aimed ? t.aimed_profiles : t.hit_profiles;
+                // M203 (D-233, AT3): a selection of the units hit by attacks of weapons with an ability of their own.
+                const std::vector<WeaponAbility>* kinds = nullptr;
+                for (const RecordStep& st : e.steps) {
+                    const auto* x = std::get_if<RecordSelect>(&st);
+                    if (x != nullptr && !x->abilities.empty()) kinds = &x->abilities;
+                }
                 for (std::size_t h = 0; h < hits.size(); ++h) {
                     const auto& [model, hit] = hits[h];
                     if (named != nullptr && (psychic || h >= profiles.size() || !profile_named(profiles[h], *named))) {
+                        continue;
+                    }
+                    if (kinds != nullptr && (aimed || psychic || h >= t.hit_abilities.size() ||
+                                             std::none_of(kinds->begin(), kinds->end(), [&](const WeaponAbility& k) {
+                                                 return std::any_of(t.hit_abilities[h].begin(), t.hit_abilities[h].end(),
+                                                                    [&k](const WeaponAbility& w) { return w.index() == k.index(); });
+                                             }))) {
                         continue;
                     }
                     if ((r.models.empty() || contains(r.models, model)) && (!o.bearer || contains(attackers, model)) &&
@@ -1658,6 +1698,16 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // M168b (D-175): the rule's own unit or any enemy unit ends a move (Floating Death).
                 const Unit* u = t.unit ? state.find_unit(*t.unit) : nullptr;
                 if (u == nullptr || is_destroyed(*u) || holder == nullptr) continue;
+                if (!o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) continue;  // M203 (D-233, CN5)
+                if (o.units) {
+                    // M203 (D-233, CN5): an enemy unit of the filter, measured from the rule's models (its whole unit
+                    // with "from": "unit": "within 8\" of the bearer's unit", Tripwires).
+                    if (u->side == a.side || !record_unit_matches(state, *o.units, a.side, *u)) continue;
+                    if (measures(*o.units) &&
+                        !measured_from(state, *o.units, *holder, o.from_unit ? std::vector<ModelId>{} : a.models, *u, nullptr)) {
+                        continue;
+                    }
+                }
                 if (u->id != holder->id && u->side == a.side) continue;
                 r.unit = holder->id;
                 r.about = u->id;
@@ -2282,8 +2332,20 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
     }
     if (const auto* shoot = std::get_if<RecordShootStep>(&st)) {
         // "this model can shoot as if it were your Shooting phase, but it must target only that enemy unit".
-        if (res.rule.unit && res.rule.about && on_battlefield(state, *res.rule.unit) && on_battlefield(state, *res.rule.about)) {
-            RuleShooting r{res.rule.record, *res.rule.unit, *res.rule.about};
+        // M203 (D-233, ST3): or the unit the effect selected ("at": "selected"), or any target ("any"; the target noted
+        // is its own unit: no restriction), with some models and weapons.
+        std::optional<UnitId> at = res.rule.about;
+        if (shoot->at == RecordShootAt::Selected) at = res.selected.empty() ? std::nullopt : std::optional<UnitId>(res.selected.front());
+        if (shoot->at == RecordShootAt::Any) at = res.rule.unit;
+        if (res.rule.unit && at && on_battlefield(state, *res.rule.unit) && on_battlefield(state, *at)) {
+            RuleShooting r{res.rule.record, *res.rule.unit, *at, false, false, false, shoot->at == RecordShootAt::Any, {}, {}};
+            if (shoot->models) {
+                const Unit& own = *state.find_unit(*res.rule.unit);
+                for (const Model& m : own.models) {
+                    if (record_model_matches(*shoot->models, own, m)) r.models.push_back(m.id);
+                }
+            }
+            r.weapons = shoot->weapons;
             // M174b (D-189, ST2): "Your unit shoots using snap shooting; or, if your unit is at half-strength or below,
             // normal shooting" (Power of the Machine Spirit); "shoot using normal shooting" (Burning Vengeance).
             if (shoot->as == RecordShootAs::Snap) {
@@ -3102,7 +3164,8 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
             if (set_aside) r.candidates = set_aside->hit;  // M165 (D-171): a has_shot WHEN's units hit, for a "hit" select
             if (e.retaliation) continue;  // M168 (D-174): run once an attacking unit's attacks are resolved
             if (e.reaction) continue;     // M174 (D-187, OB1): heard while its objective state is in force
-            if (e.steps.empty()) {
+            // M203 (D-233, ST3): "steps": "once": the steps are the first target's; the others' blocks hold from now.
+            if (e.steps.empty() || (e.steps_once && t != targets.front())) {
                 begin_effect(state, r, e);  // its blocks hold from now (app 01.02.02)
                 continue;
             }
@@ -3749,6 +3812,7 @@ void apply_details(GameState& state, Side side, const action::ChooseRuleOption& 
     if (ActiveRuleEffect* x = entry_of(state, res.rule)) {
         x->option = a.option;  // its blocks hold from now
         write_core_grants(state, res.rule, effect_of(state, res.rule), x->selected, a.option);  // M158 (D-164)
+        share_once(state, res.rule, *x);  // M203 (D-233, ST3)
     }
     if (const auto* c = std::get_if<RecordChoose>(&effect_of(state, res.rule).steps.at(res.step)); c != nullptr && c->once_each) {
         // M158 (D-164, F2): each option once per battle.
@@ -3785,6 +3849,7 @@ void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& u
     if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && (!sel.as.empty() || for_selected)) {
         x->selected = units;
         chosen = x->option;
+        share_once(state, res.rule, *x);  // M203 (D-233, ST3)
     }
     if (for_selected) {
         write_core_grants(state, res.rule, e, units, std::nullopt);

@@ -137,6 +137,9 @@ struct RecordAttackEffects {
     // [Heavy]"), and [RAPID FIRE] up to its maximum range (24.30's half range read as its range).
     std::vector<WeaponAbility> removed;
     bool rapid_fire_full_range = false;
+    // M203 (D-233, AT3): a "half_range" block holds for the attack: its target is always within half range (24.25,
+    // 24.30: Close-range Titan Killer), read by make_weapon_selection.
+    bool always_half_range = false;
     [[nodiscard]] bool removes(const WeaponAbility& kind) const;
     template <typename T>
     [[nodiscard]] bool removes() const {
@@ -156,9 +159,15 @@ struct RecordAttackEffects {
         return false;
     }
 };
+// M203 (D-233, AT3): what an attack filter's "half_range" and "cover" parts read of the attack (its WeaponSelection's,
+// decided at Select Targets: 24.25 / 24.30's half range, 13.08's cover). Without them (null) those parts never match.
+struct AttackFacts {
+    bool half_range = false;
+    bool cover = false;
+};
 [[nodiscard]] RecordAttackEffects record_attack_effects(const GameState& state, const Unit& attacker,
                                                         const Model& model, const WeaponProfile& profile,
-                                                        const Unit& target);
+                                                        const Unit& target, const AttackFacts* facts = nullptr);
 
 // M158 (D-164): `m` of `unit` is of a model filter of keywords, types and "bodyguard" (an effect's "models").
 [[nodiscard]] bool record_model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m);
@@ -532,6 +541,23 @@ struct DatasheetSwitch {
 // M181 (D-198, F8): a triggered effect's "lose_rule": "Lone Operative" holds for `unit` (Dead-shot's "Enemy units do not
 // have Lone Operative"): it has no Lone Operative while the entry holds.
 [[nodiscard]] bool record_lone_operative_lost(const GameState& state, const Unit& unit);
+// M203 (D-233, AT4): the attacks with `profile` keep 10.06's -1 to hit for an engaged MONSTER/VEHICLE model despite a
+// close_quarters block's "no_hit_penalty" (its "except" abilities: Ceaseless Cannonade's [INDIRECT FIRE] weapons).
+[[nodiscard]] bool record_close_quarters_penalty_kept(const RecordCloseQuarters& cq, const WeaponProfile& profile);
+// M203 (D-233, ST3): an "only_target" block in force for `unit` for attacks of `kind`: its models can only target the
+// units of `units` (its selection's, of the record's side); with `if_eligible`, only while one of them is an eligible
+// target (MERCILESS FUSILLADE). Nullopt: no restriction.
+struct OnlyTargets {
+    std::vector<UnitId> units;
+    bool if_eligible = false;
+    std::uint32_t record = 0;
+};
+[[nodiscard]] std::optional<OnlyTargets> record_only_targets(const GameState& state, const Unit& unit, WeaponKind kind);
+// M203 (D-233, CV1): the "screen" blocks in force for `unit` (its models screen others), each with its record.
+[[nodiscard]] std::vector<std::pair<std::uint32_t, RecordScreen>> record_screens(const GameState& state, const Unit& unit);
+// M203 (D-233, ST3): a "shocked_target" block holds for `unit`: its player can target it with stratagems while it is
+// battle-shocked (01.07's bar waived: Grim Determination).
+[[nodiscard]] bool record_shocked_target(const GameState& state, const Unit& unit);
 // "fortification": `unit` is within Engagement Range only of enemy FORTIFICATION units with the rule (and of one at least).
 [[nodiscard]] bool fortification_engaged_only(const GameState& state, const Unit& unit);
 // "close_quarters": `model`'s `profile` is a weapon its block names, and `target` (engaged with `unit`) is engaged with

@@ -99,4 +99,8 @@ struct HitRuleFacts {
                                                                   ShootingType type,
                                                                   std::span<const ShotDeclaration> shots);
 
+// M203 (D-233, ST3): a rule's shooting allows `model`'s `weapon` (its RuleShooting's models and weapons; true for any
+// other unit's shooting).
+[[nodiscard]] bool rule_shooting_allows(const GameState& state, UnitId unit, const Model& model, const Weapon& weapon);
+
 }  // namespace wh40k::core

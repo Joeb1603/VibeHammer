@@ -611,13 +611,14 @@ void remove_markers_after_move(GameState& state, UnitId mover, Events& events) {
     }
 }
 
-void any_move_ended(GameState& state, UnitId unit, Events& events) {
+void any_move_ended(GameState& state, UnitId unit, Events& events, std::optional<MoveType> move) {
     if (!records_in_play(state)) return;
     remove_markers_after_move(state, unit, events);
     if (!trigger_in_play(state, RecordTrigger::EndsAnyMove)) return;
     Trigger t;
     t.kind = RecordTrigger::EndsAnyMove;
     t.unit = unit;
+    t.move = move;  // M203 (D-233, CN5)
     (void)fire_trigger(state, t, events);
 }
 
@@ -978,8 +979,16 @@ std::optional<std::string> rule_shot_problem(const GameState& state, const actio
         return "D-189: " + name + "'s unit shoots using normal shooting";
     }
     for (const ShotDeclaration& s : a.shots) {
-        if (s.target != d.target) {
+        if (s.target != d.target && !(r != nullptr && r->any_target)) {
             return "D-175: " + name + "'s unit must target only " + unit_label(d.target) + " (not " + unit_label(s.target) + ")";
+        }
+        // M203 (D-233, ST3): only some models, with some weapons ("can shoot with its sentry weapon").
+        const Unit* u = state.find_unit(d.unit);
+        const Model* m = u != nullptr ? find_model(*u, s.model) : nullptr;
+        if (m != nullptr && s.weapon_index < m->weapons.size() &&
+            !rule_shooting_allows(state, d.unit, *m, m->weapons[s.weapon_index])) {
+            return "D-233: " + name + " lets only some of its unit's models and weapons shoot (not " +
+                   m->weapons[s.weapon_index].name + " of model " + std::to_string(s.model.v) + ")";
         }
     }
     return std::nullopt;

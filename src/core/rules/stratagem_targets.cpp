@@ -165,4 +165,83 @@ std::optional<std::uint32_t> selfless_protector(const GameState& state, const Un
     return std::nullopt;
 }
 
+// ---- M203 (D-233, CV1): the records' screens ----
+
+namespace {
+
+// The models of `unit` as the only blockers (D-114).
+struct Blockers {
+    std::vector<TerrainShape> shapes;
+    std::vector<const TerrainShape*> of;
+    explicit Blockers(const Unit& unit) {
+        for (const Model& m : unit.models) shapes.push_back(base_shape(m));
+        of.reserve(shapes.size());
+        for (const TerrainShape& x : shapes) of.push_back(&x);
+    }
+};
+
+bool screen_model(const RecordScreen& sc, const Unit& target, const Model& m) {
+    return !sc.models || record_model_matches(*sc.models, target, m);
+}
+
+}  // namespace
+
+bool record_screen_cover(const GameState& state, const Unit& attacking, const Model& attacker, const Unit& target,
+                         const std::function<bool(const Model&)>& meets_cover) {
+    if (!records_in_play(state)) return false;
+    for (const Unit& d : state.units) {
+        if (d.side != target.side || is_destroyed(d)) continue;
+        const auto screens = record_screens(state, d);
+        if (screens.empty()) continue;
+        const Blockers b(d);
+        for (const auto& [ri, sc] : screens) {
+            if (!sc.cover) continue;
+            if (d.id == target.id) {
+                if (sc.self) return true;  // "an attack targets either your unit"
+                continue;
+            }
+            if (!sc.per_model) {
+                // 15.10's reading: one or more of its models not fully visible to the attacking model.
+                for (const Model& m : target.models) {
+                    if (screen_model(sc, target, m) && !fully_visible_past(posed_of(attacker), posed_of(m), b.of)) return true;
+                }
+                continue;
+            }
+            // D-198's reading: every model screened from one or more attacking models, or meeting 13.08's own conditions.
+            bool any = false;
+            const bool all = std::all_of(target.models.begin(), target.models.end(), [&](const Model& m) {
+                const bool screened = screen_model(sc, target, m) &&
+                                      std::any_of(attacking.models.begin(), attacking.models.end(), [&](const Model& a) {
+                                          return !fully_visible_past(posed_of(a), posed_of(m), b.of);
+                                      });
+                any = any || screened;
+                return screened || meets_cover(m);
+            });
+            if (all && any) return true;
+        }
+    }
+    return false;
+}
+
+std::optional<ScreenInvuln> record_screen_invuln(const GameState& state, const Unit& attacking, const Unit& target,
+                                                 const Model& model) {
+    std::optional<ScreenInvuln> best;
+    if (!records_in_play(state)) return best;
+    for (const Unit& d : state.units) {
+        if (d.side != target.side || is_destroyed(d)) continue;
+        const auto screens = record_screens(state, d);
+        if (screens.empty()) continue;
+        const Blockers b(d);
+        for (const auto& [ri, sc] : screens) {
+            if (sc.invuln == 0 || !screen_model(sc, target, model)) continue;
+            const bool screened =
+                d.id == target.id ? sc.self : std::any_of(attacking.models.begin(), attacking.models.end(), [&](const Model& a) {
+                    return !fully_visible_past(posed_of(a), posed_of(model), b.of);
+                });
+            if (screened && (!best || sc.invuln < best->invuln)) best = ScreenInvuln{ri, sc.invuln};
+        }
+    }
+    return best;
+}
+
 }  // namespace wh40k::core

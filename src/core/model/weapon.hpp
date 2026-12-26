@@ -150,6 +150,9 @@ struct SaveAgainst {
     bool psychic = false;
     std::optional<std::uint32_t> attacker_unit{};
     std::optional<std::uint32_t> attacker_model{};
+    // M203 (D-233, AT3): the attack's D, where it is a fixed number (the batch's profile: "an attack with a Damage
+    // characteristic of 1"; nullopt: random or not known).
+    std::optional<int> damage{};
 };
 
 // 02.04 Weapons: one profile.

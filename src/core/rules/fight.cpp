@@ -65,6 +65,18 @@ std::vector<UnitId> melee_targets_of(const GameState& state, const Unit& unit, c
         const Unit* e = state.find_unit(id);
         return (e != nullptr && aircraft_melee_problem(unit, model, *e).has_value()) || rule_forbids_target(unit, id);
     });
+    // M203 (D-233, ST3): "each time a model in your unit fights, it can only target that enemy unit" (ENGINE OF WRATH;
+    // with "if_eligible", only while one of them is among its targets).
+    if (records_in_play(state)) {
+        if (const std::optional<OnlyTargets> only = record_only_targets(state, unit, WeaponKind::Melee)) {
+            const auto listed = [&only](UnitId id) {
+                return std::find(only->units.begin(), only->units.end(), id) != only->units.end();
+            };
+            if (!only->if_eligible || std::any_of(out.begin(), out.end(), listed)) {
+                std::erase_if(out, [&listed](UnitId id) { return !listed(id); });
+            }
+        }
+    }
     return out;
 }
 

@@ -1,6 +1,7 @@
 #include "core/rules/record_stratagems.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <span>
 
 #include "core/geometry/distance.hpp"
@@ -339,8 +340,10 @@ bool several_ok(const GameState& state, Side side, const RecordTarget& t, UnitId
 }
 
 // One unit against the TARGET (its filter and conditions), 15.01's one stratagem per unit per phase and 01.07.
+// M203 (D-233, ST3): `units`: an "also" part's filter in place of the main part's (nullptr: the main part's).
 std::optional<std::string> target_problem(const GameState& state, Side side, const RuleRecord& r, Stratagem s,
-                                          const StratagemMoment& moment, UnitId target) {
+                                          const StratagemMoment& moment, UnitId target,
+                                          const RecordUnitFilter* units = nullptr) {
     const RecordTarget& t = r.stratagem->target;
     const std::string name = label_of(state, s);
     if (t.destroyer) {
@@ -391,7 +394,8 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
                " this phase";
     }
     // M168 (D-174, Codex on PR 125): "even though it was just destroyed" waives only the destruction: 01.07 holds.
-    if (u->battle_shocked) {
+    // M203 (D-233, ST3): unless a record lets its player target it while battle-shocked.
+    if (u->battle_shocked && !record_shocked_target(state, *u)) {
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
     // M174b (D-189, ST1): "cannot be targeted by controlling player stratagems" (Coronal Susurrant), "cannot be targeted
@@ -400,7 +404,7 @@ std::optional<std::string> target_problem(const GameState& state, Side side, con
         return "15.01 (D-189): " + record_name(state, *ri) + ": " + unit_label(target) + " can't be targeted with " + name;
     }
     const std::string not_target = "15.01 (D-151): " + unit_label(target) + " is not " + name + "'s TARGET";
-    if (!record_unit_matches(state, t.units, side, *u)) return not_target + " (its keywords)";
+    if (!record_unit_matches(state, units != nullptr ? *units : t.units, side, *u)) return not_target + " (its keywords)";
     if (t.trigger_unit && moment.unit != target) return not_target + " (the unit its WHEN is about)";
     if (t.targeted) {
         // M176 (D-192, F1): a has_shot WHEN's targets are the window's (the attacks are resolved); a targets_selected
@@ -523,6 +527,117 @@ std::vector<ModelId> stratagem_target_models(const GameState& state, Stratagem s
     return out;
 }
 
+namespace {
+
+// M203 (D-233, ST3): an "also" part's counts: the fewest and the most of its units.
+int also_min(const RecordTarget::Also& p) { return p.exactly > 0 ? p.exactly : p.at_least; }
+int also_max(const RecordTarget::Also& p) {
+    return p.exactly > 0 ? p.exactly : p.up_to > 0 ? p.up_to : std::numeric_limits<int>::max();
+}
+
+// M203 (D-233, ST3): `other` as one of an "also" part's units beside the main part's unit `main`: the part's filter and
+// the TARGET's conditions (target_problem), within N" of and visible to the main part's unit, engaged with an enemy unit
+// it is engaged with too.
+std::optional<std::string> also_problem(const GameState& state, Side side, const RuleRecord& r, Stratagem s,
+                                        const StratagemMoment& moment, const RecordTarget::Also& p, UnitId main,
+                                        UnitId other) {
+    if (other == main) return "15.01 (D-233): " + unit_label(other) + " is listed twice";
+    if (auto q = target_problem(state, side, r, s, moment, other, &p.units)) return q;
+    const Unit* m = on_field(state, main);
+    const Unit* o = on_field(state, other);
+    const std::string name = label_of(state, s);
+    if (m == nullptr || o == nullptr) {
+        return "15.01 (D-233): " + name + "'s units are on the battlefield (" + unit_label(other) + " is not)";
+    }
+    if (p.within_in > 0) {
+        const float range = inches_to_mm(static_cast<float>(p.within_in));
+        const bool near = std::any_of(m->models.begin(), m->models.end(), [&](const Model& x) {
+            const std::optional<float> d = model_distance_to_unit(pose_of(x), *o);
+            return d && within(*d, range);
+        });
+        if (!near) {
+            return "15.01 (D-233): " + unit_label(other) + " is not within " + std::to_string(p.within_in) + "\" of " +
+                   unit_label(main) + " (" + name + ")";
+        }
+    }
+    if (p.visible && std::none_of(m->models.begin(), m->models.end(),
+                                  [&](const Model& x) { return unit_visible_to_model(state, x, *o); })) {
+        return "15.01 (D-233): " + unit_label(other) + " is not visible to " + unit_label(main) + " (" + name + ")";
+    }
+    if (p.engaged_with_same) {
+        const std::vector<UnitId> mine = engaged_enemy_units(state, *m);
+        const std::vector<UnitId> theirs = engaged_enemy_units(state, *o);
+        if (std::none_of(mine.begin(), mine.end(), [&](UnitId e) { return contains(theirs, e); })) {
+            return "15.01 (D-233): " + unit_label(other) + " is not engaged with an enemy unit " + unit_label(main) +
+                   " is engaged with (" + name + ")";
+        }
+    }
+    return std::nullopt;
+}
+
+// M203 (D-233, ST3): the further targets (after the main part's unit, `targets[0]`) listed part by part in the order of
+// the parts: each part takes the units that follow, as many as it can (at most its most), and needs its fewest.
+std::optional<std::string> also_targets_problem(const GameState& state, Side side, const RuleRecord& r, Stratagem s,
+                                                const StratagemMoment& moment, const std::vector<UnitId>& targets) {
+    const std::string name = label_of(state, s);
+    std::size_t next = 1;
+    for (const RecordTarget::Also& p : r.stratagem->target.also) {
+        int taken = 0;
+        while (next < targets.size() && taken < also_max(p) &&
+               !also_problem(state, side, r, s, moment, p, targets[0], targets[next])) {
+            ++taken;
+            ++next;
+        }
+        if (taken < also_min(p)) {
+            if (next < targets.size()) {
+                if (auto q = also_problem(state, side, r, s, moment, p, targets[0], targets[next])) return q;
+            }
+            return "15.01 (D-233): " + name + " targets " + std::to_string(also_min(p)) + " or more units of a part " +
+                   "beside " + unit_label(targets[0]) + " (" + std::to_string(taken) + " listed)";
+        }
+    }
+    if (next < targets.size()) {
+        return "15.01 (D-233): " + unit_label(targets[next]) + " is not one of " + name + "'s further targets";
+    }
+    return std::nullopt;
+}
+
+// M203 (D-233, ST3): the sets of further targets offered (each part's units in unit order: its fewest, or every count up
+// to its most where that is small; own decision: at most kAlsoSets sets).
+constexpr std::size_t kAlsoSets = 64;
+void add_also_sets(const GameState& state, Side side, const RuleRecord& r, Stratagem s, const StratagemMoment& moment,
+                   std::size_t part, std::vector<UnitId>& set, std::vector<std::vector<UnitId>>& out) {
+    if (out.size() >= kAlsoSets) return;
+    const std::vector<RecordTarget::Also>& parts = r.stratagem->target.also;
+    if (part == parts.size()) {
+        out.push_back(set);
+        return;
+    }
+    const RecordTarget::Also& p = parts[part];
+    std::vector<UnitId> cands;
+    for (const Unit& u : state.units) {
+        if (u.side == side && !contains(set, u.id) && !also_problem(state, side, r, s, moment, p, set.front(), u.id)) {
+            cands.push_back(u.id);
+        }
+    }
+    const int lo = also_min(p);
+    const int hi = std::min<int>(p.at_least > 0 ? lo : also_max(p), static_cast<int>(cands.size()));
+    // Each subset of `cands` of a size from lo to hi, in unit order.
+    const auto grow = [&](auto& self, std::size_t from, int size) -> void {
+        if (out.size() >= kAlsoSets) return;
+        if (size >= lo) add_also_sets(state, side, r, s, moment, part + 1, set, out);
+        if (size == hi) return;
+        for (std::size_t k = from; k < cands.size(); ++k) {
+            set.push_back(cands[k]);
+            self(self, k + 1, size + 1);
+            set.pop_back();
+        }
+    };
+    grow(grow, 0, 0);
+}
+
+}  // namespace
+
 std::optional<std::string> faction_stratagem_problem(const GameState& state, Side side, Stratagem s,
                                                      const StratagemMoment& moment, const std::vector<UnitId>& targets,
                                                      std::optional<RuleBlockRef> discount) {
@@ -554,6 +669,7 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
             targets.begin() + static_cast<std::ptrdiff_t>(k)) {
             return "15.01: " + unit_label(targets[k]) + " is listed twice";
         }
+        if (k > 0 && !r.stratagem->target.also.empty()) continue;  // M203 (D-233): the "also" parts' own checks
         if (auto p = target_problem(state, side, r, s, moment, targets[k])) return p;
         // M168 (D-174, Codex on PR 125): a TARGET model of the unit.
         if (r.stratagem->target.model) {
@@ -564,6 +680,7 @@ std::optional<std::string> faction_stratagem_problem(const GameState& state, Sid
         }
     }
     const RecordTarget& t = r.stratagem->target;
+    if (!t.also.empty()) return also_targets_problem(state, side, r, s, moment, targets);  // M203 (D-233, ST3)
     if (targets.size() > 1) {
         if (static_cast<int>(targets.size()) > t.up_to) {
             return "15.01 (D-151): " + name + " targets " + (t.up_to > 1 ? "up to " + std::to_string(t.up_to) + " units"
@@ -604,6 +721,15 @@ std::vector<std::vector<UnitId>> faction_target_sets(const GameState& state, Sid
         for (const Unit& u : t.in_reserves ? state.reserves : state.units) {  // M165 (D-171): or in Strategic Reserves
             if (u.side == side && !target_problem(state, side, r, s, moment, u.id)) single.push_back(u.id);
         }
+    }
+    if (!t.also.empty()) {  // M203 (D-233, ST3): the main part's unit and its further targets
+        for (const UnitId u : single) {
+            std::vector<UnitId> set{u};
+            std::vector<std::vector<UnitId>> sets;
+            add_also_sets(state, side, r, s, moment, 0, set, sets);
+            out.insert(out.end(), sets.begin(), sets.end());
+        }
+        return out;
     }
     for (const UnitId u : single) out.push_back({u});
     if (t.up_to < 2) return out;

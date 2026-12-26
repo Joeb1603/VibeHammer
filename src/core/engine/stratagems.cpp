@@ -219,7 +219,7 @@ std::optional<std::string> roll_problem(const GameState& state, Side side, Strat
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
                " this phase";
     }
-    if (u->battle_shocked) {
+    if (u->battle_shocked && !record_shocked_target(state, *u)) {  // M203 (D-233, ST3)
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
     if (auto p = no_stratagems_problem(state, *u, s)) return p;  // M174b (D-189, ST1)
@@ -377,7 +377,7 @@ std::optional<std::string> rapid_ingress_problem(const GameState& state, Side si
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
                " this phase";
     }
-    if (u->battle_shocked) {
+    if (u->battle_shocked && !record_shocked_target(state, *u)) {  // M203 (D-233, ST3)
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
     if (auto p = no_stratagems_problem(state, *u, Stratagem::RapidIngress)) return p;  // M174b (D-189, ST1)
@@ -422,7 +422,7 @@ std::optional<std::string> reaction_problem(const GameState& state, Side side, S
         return "15.01: " + unit_label(target) + " has already been targeted by a stratagem of " + side_label(side) +
                " this phase";
     }
-    if (u->battle_shocked) {
+    if (u->battle_shocked && !record_shocked_target(state, *u)) {  // M203 (D-233, ST3)
         return "01.07: " + unit_label(target) + " is battle-shocked, so its player can't target it with stratagems";
     }
     if (auto p = no_stratagems_problem(state, *u, s)) return p;  // M174b (D-189, ST1)
@@ -1112,7 +1112,9 @@ std::optional<std::string> explosives_problem(const GameState& state, Side side,
     if (contains(rec.targeted_this_phase, target)) {
         return "15.01: " + who + " has already been targeted by a stratagem of " + side_label(side) + " this phase";
     }
-    if (u->battle_shocked) return "01.07: " + who + " is battle-shocked, so its player can't target it with stratagems";
+    if (u->battle_shocked && !record_shocked_target(state, *u)) {  // M203 (D-233, ST3)
+        return "01.07: " + who + " is battle-shocked, so its player can't target it with stratagems";
+    }
     if (auto p = no_stratagems_problem(state, *u, s)) return p;  // M174b (D-189, ST1)
     const bool keyword =
         std::any_of(u->models.begin(), u->models.end(), [u](const Model& m) { return is_explosives_or_grenades(*u, m); });
@@ -1538,6 +1540,20 @@ ValidationResult validate_details(const GameState&, Side, const action::DeclineS
     return ValidationResult::success();
 }
 
+// M203 (D-233, CN4): "if this unit was targeted with the X Stratagem this phase": the core stratagem's name is noted on
+// each of its targets (UnitPhaseFlags::stratagems), only for a record that reads it.
+void note_stratagem_target(GameState& state, const action::UseStratagem& a) {
+    if (!is_core_stratagem(a.stratagem) || !any_record(state, &RuleRecord::reads_stratagems)) return;
+    const auto note = [&](Unit& u) {
+        if (u.id == a.unit || std::find(a.also.begin(), a.also.end(), u.id) != a.also.end()) {
+            u.phase_flags.stratagems.emplace_back(stratagem_key(a.stratagem));
+        }
+    };
+    for (Unit& u : state.units) note(u);
+    for (Unit& u : state.reserves) note(u);
+    for (EmbarkedUnit& e : state.embarked) note(e.unit);
+}
+
 void apply_details(GameState& state, Side side, const action::UseStratagem& a, DiceSource& dice, Events& events) {
     // 15.01: 1. select the target; 2. pay the CP; 3. resolve the effect.
     const std::size_t i = side_index(side);
@@ -1564,6 +1580,7 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
     if (!a.discount || !record_effect(state, *a.discount).cost_uncounted) rec.used_this_phase.push_back(a.stratagem);
     rec.targeted_this_phase.push_back(a.unit);
     for (const UnitId u : a.also) rec.targeted_this_phase.push_back(u);
+    note_stratagem_target(state, a);  // M203 (D-233, CN4)
     // M168b (D-175): a faction stratagem's own once-per-battle restriction too.
     if (once_per_battle(a.stratagem) ||
         (!is_core_stratagem(a.stratagem) &&

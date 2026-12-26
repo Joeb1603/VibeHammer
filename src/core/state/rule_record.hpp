@@ -2258,6 +2258,8 @@ struct RuleRecord {
     // "stratagems_this_phase" (the engine then records UnitTurnFlags::was_charged and disembarked_from and
     // UnitPhaseFlags::stratagems).
     bool reads_was_charged = false;
+    bool reads_against_closest = false;  // M203 (D-233, AT4): an attack filter's "against": "closest"
+    bool has_screen = false;             // M203 (D-233, CV1): a "screen" block
     bool reads_disembarked_from = false;
     bool reads_stratagems = false;
     // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the

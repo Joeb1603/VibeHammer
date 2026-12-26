@@ -108,7 +108,9 @@ std::vector<UnitId> retarget_options(const GameState& state, const AttackFlow& f
     }
     // M168b (D-175, Codex review): a rule's shooting targets only its enemy unit (Guns Blazing), so it gets no other.
     std::optional<UnitId> only;
-    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker) only = state.flow.rule_shooter->target;
+    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker && !state.flow.rule_shooter->any_target) {
+        only = state.flow.rule_shooter->target;  // M203 (D-233): not a rule's shooting at any target
+    }
     for (const Unit& t : state.units) {
         if (t.side == unit.side || is_destroyed(t)) continue;
         if (only && t.id != *only) continue;
@@ -216,6 +218,8 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
         });
         against.attacker_unit = f.attacker.v;
         against.attacker_model = sel.attacker.v;
+        // M203 (D-233, AT3): the batch's D, where it is fixed ("an attack with a Damage characteristic of 1").
+        if (f.batches[index].profile.damage.is_fixed()) against.damage = f.batches[index].profile.damage.fixed_value();
     }
     BatchInProgress b{index, split.saves, create_allocation_groups(state, target, against), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
@@ -788,6 +792,7 @@ void finish_attacks(GameState& state, Events& events) {
             for (const std::size_t si : f.batches[b].selections) {
                 t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
                 t.hit_profiles.push_back(selected_profile_name(state, f.attacker, f.selections[si]));  // M167 (D-173)
+                t.hit_abilities.push_back(selected_profile(state, f.selections[si]).abilities);     // M203 (D-233)
             }
         }
         shot = std::move(t);

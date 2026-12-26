@@ -892,7 +892,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
         card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
         surge_move_committed(state);
         finish_move(state);
-        any_move_ended(state, u.id, events);  // M168b (D-175)
+        any_move_ended(state, u.id, events, MoveType::Surge);  // M168b (D-175)
         return;
     }
     for (const ModelPath& p : mv.paths) {
@@ -913,7 +913,7 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     card_rules_move_ended(state, u.id, events);       // M122 (D-124): "each time a friendly unit ends a move"
     // M168b (D-175): "each time ... ends a move" (Floating Death) and the markers it removes: queued now, resolved once
     // the move is finished (finish_move below, on every path of this function).
-    any_move_ended(state, u.id, events);
+    any_move_ended(state, u.id, events, mv.type);
     if (mv.rule_move()) {
         // M150 (D-152): a rule's move: app 07.02.01, it triggers no other phase-locked rule (ends_move); a Normal move
         // instead of a consolidation counts as the unit's consolidation (12.08: it has consolidated this phase).
@@ -936,6 +936,12 @@ void apply_details(GameState& state, Side, const action::CommitUnitMove&, DiceSo
     if (mv.type == MoveType::Charge) {
         // 11.04 After Moving: every model has Fights First (24.13) until the end of the turn.
         u.turn_flags.made_charge_move = true;
+        // M203 (D-233, CN4): "was charged this turn": its charge targets, recorded only for a record that reads it.
+        if (any_record(state, &RuleRecord::reads_was_charged)) {
+            for (const UnitId target : mv.targets) {
+                if (Unit* t = state.find_unit(target)) t->turn_flags.was_charged = true;
+            }
+        }
         // M168b (D-175): unless a rule's charge gives no Charge bonus (Merciless Pursuit: own decision, Fights First
         // and [LANCE]).
         if (state.flow.charge && state.flow.charge->unit == u.id && state.flow.charge->no_bonus) {

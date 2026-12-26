@@ -499,6 +499,8 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     place(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 18.02's "set up on the battlefield this turn", 24.16 [HEAVY]
     unit.turn_flags.disembarked = true;       // FAQ Q18
+    // M203 (D-233, CN4): "disembarked from this TRANSPORT this turn", recorded only for a record that reads it.
+    if (any_record(state, &RuleRecord::reads_disembarked_from)) unit.turn_flags.disembarked_from = d.transport;
     mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     const bool shocked = d.mode == DisembarkMode::Combat || d.mode == DisembarkMode::Emergency;
     // Not eligible to declare a charge. M174b (D-189, TP1): app 18.06 Assault Disembark has no such After Moving.
