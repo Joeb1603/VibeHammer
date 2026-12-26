@@ -1,5 +1,5 @@
 {
-  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited), datasheet_keywords (M157, D-163: a datasheet entry's own category links by name, BSData's \"Faction: X\" form included) and hidden_for_catalogues (M157, D-163: the primary catalogues, by id, a link's \"hidden\" modifier names); drop_links (M172, D-179: every info link to a rule or profile, `id` the target and `expect` its name, or only inside the entries \"in\" names), rule_name (M172, D-179: a rule link's name, its name modifiers dropped) and unit_characteristic (M172, D-179: a Unit profile's \"characteristic\"). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
+  "note": "M144 (D-146): corrections over BSData, applied by tools/fetch_bsdata.py (--all). BSData stays the source of data/; each correction overrides one entry, keyed by its BSData id, and cites its sources. `expect` is BSData's value it replaces: a correction whose `expect` BSData no longer has (a later catalogue set) is stale, not applied, and reported (docs/dev/coverage/, a swap's change list). Kinds: weapon_keywords (a weapon profile's Keywords text), drop_model (a model entry removed from its unit; `expect` is the model's name), enhancement_points, enhancement_upgrade (25.04's Upgrade tag), enhancement_bearer (M152, D-154: whom an enhancement can be given to, as the catalogue file's bearer expression; `expect` null where BSData names no bearer; from Wahapedia's \"X only\" line, the row cited), datasheet_keywords (M157, D-163: a datasheet entry's own category links by name, BSData's \"Faction: X\" form included) and hidden_for_catalogues (M157, D-163: the primary catalogues, by id, a link's \"hidden\" modifier names); drop_links (M172, D-179: every info link to a rule or profile, `id` the target and `expect` its name, or only inside the entries \"in\" names), rule_name (M172, D-179: a rule link's name, its name modifiers dropped) and unit_characteristic (M172, D-179: a Unit profile's \"characteristic\"); model_name (M185, D-211: a model entry's name) and add_enhancements (M185, D-211: a detachment's enhancements BSData lacks, `id` the detachment, `expect` BSData's enhancement names, each added from Wahapedia's export by its id with its bearer). Wahapedia's export and the Munitorum Field Manual transcription are third-party and unverified.",
   "corrections": [
     {
       "id": "e6ea-f4d7-ac69-0368",
@@ -2151,6 +2151,75 @@
       "value": "40mm",
       "sources": [
         "docs/wahapedia/Datasheets_models.csv: datasheet 000004248 (Kaius Konorius), base_size \"40mm\""
+      ]
+    },
+    {
+      "id": "263f-f618-5046-e1b7",
+      "entry": "Canoptek Tomb Crawlers: its second model (Necrons)",
+      "kind": "model_name",
+      "expect": "Tomb Crawler w/ twin gauss reaper",
+      "value": "Tomb Crawler w/ twin gauss reaper or dimensional isolator",
+      "sources": [
+        "BSData at the pin (Necrons.json): the unit's two model entries are both named \"Tomb Crawler w/ twin gauss reaper\", each 1-1; the second holds the \"Weapon choice\" group (twin gauss reaper or dimensional isolator) and renames itself \"Tomb Crawler w/ dimensional isolator\" once the isolator is taken",
+        "docs/wahapedia/Datasheets_unit_composition.csv: datasheet 000004177 (Canoptek Tomb Crawlers): \"2 Canoptek Tomb Crawlers\"",
+        "docs/wahapedia/Datasheets_options.csv: datasheet 000004177: \"1 model's twin gauss reaper can be replaced with 1 transdimensional isolator\""
+      ]
+    },
+    {
+      "id": "6829-6dcb-b342-afe4",
+      "entry": "Triarch Praetorians (Necrons)",
+      "kind": "datasheet_keywords",
+      "expect": [
+        "Faction: Necrons",
+        "Infantry",
+        "Fly",
+        "Triarch Praetorians"
+      ],
+      "value": [
+        "Faction: Necrons",
+        "Infantry",
+        "Fly",
+        "Triarch Praetorians",
+        "Triarch"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_keywords.csv: datasheet 000000539 (Triarch Praetorians): \"Triarch\" (D-210 own decision 3: two stratagems target TRIARCH units)"
+      ]
+    },
+    {
+      "id": "1707-57c5-676e-90d9",
+      "entry": "Pantheon of Woe: the Necrodermal Bindings (Necrons)",
+      "kind": "add_enhancements",
+      "expect": [],
+      "value": [
+        {
+          "wahapedia": "000010672002",
+          "bearer": {
+            "datasheet": "C'tan Shard of the Deceiver"
+          }
+        },
+        {
+          "wahapedia": "000010672003",
+          "bearer": {
+            "datasheet": "C'tan Shard of the Nightbringer"
+          }
+        },
+        {
+          "wahapedia": "000010672004",
+          "bearer": {
+            "datasheet": "C'tan Shard of the Void Dragon"
+          }
+        },
+        {
+          "wahapedia": "000010672005",
+          "bearer": {
+            "datasheet": "Transcendent C'tan"
+          }
+        }
+      ],
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Pantheon of Woe (000001129): Singularity Matrix 45, Quantum Goad 45, Animus Damper 35, Reletavistic Tether 40, each \"<datasheet> model only\"",
+        "BSData at the pin gives Pantheon of Woe no enhancement; Cosmic Distortion's Restrictions give each NECRONS MONSTER unit its Necrodermal Binding at its points (D-210 ruling 3: M185 adds them, M190 makes them compulsory)"
       ]
     }
   ]

@@ -103,5 +103,53 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 80
+      },
+      {
+        "min_models": 6,
+        "points": 160
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Lychguard",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Weapons",
+            "default": "Warscythe",
+            "options": [
+              {
+                "name": "Warscythe",
+                "weapons": [
+                  "Warscythe"
+                ]
+              },
+              {
+                "name": "Hyperphase sword and dispersion shield",
+                "weapons": [
+                  "Hyperphase sword"
+                ],
+                "wargear": [
+                  "Dispersion shield"
+                ]
+              }
+            ],
+            "identical": true
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }
