@@ -2,15 +2,15 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 11477,
+    "rules": 11483,
     "engine": 733,
-    "record": 6860,
+    "record": 6864,
     "hand_written": 398,
-    "not_applied": 2978,
+    "not_applied": 2980,
     "not_in_play": 508,
     "stale": 0,
-    "not_selectable": 4426,
-    "empty_links": 68
+    "not_selectable": 4425,
+    "empty_links": 69
   },
   "catalogues": [
     {
@@ -149481,14 +149481,14 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 3,
           "hand_written": 0,
-          "not_applied": 85,
+          "not_applied": 83,
           "not_in_play": 1
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 1,
+          "record": 2,
           "hand_written": 0,
           "not_applied": 3,
           "not_in_play": 0
@@ -149504,7 +149504,7 @@
           "engine": 0,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 38,
+          "not_applied": 42,
           "not_in_play": 0
         },
         "stratagem": {
@@ -149522,8 +149522,8 @@
           "not_in_play": 0
         }
       },
-      "not_selectable": 53,
-      "empty_links": 51,
+      "not_selectable": 52,
+      "empty_links": 52,
       "rules": [
         {
           "hash": "fnv1a64:20efc39cdddf0516",
@@ -149557,6 +149557,7 @@
             "Flayed Ones",
             "Cryptothralls",
             "Skorpekh Destroyers",
+            "Triarch Stalker",
             "C'tan Shard of the Deceiver",
             "C'tan Shard of the Nightbringer",
             "C'tan Shard of the Void Dragon",
@@ -151045,6 +151046,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:78c45442e62bb28f",
+          "key": {
+            "entry": "Dispersion shield",
+            "id": "c4e3-f6b0-f3aa-9d90",
+            "kind": "wargear_ability",
+            "name": "Dispersion Shield"
+          },
+          "name": "Dispersion Shield",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Lychguard"
+          ]
+        },
+        {
           "hash": "fnv1a64:3d62e0633324a5d6",
           "key": {
             "id": "b7d7-14c9-63c1-ded5",
@@ -151139,6 +151155,52 @@
           "status": "not_applied",
           "units": [
             "Skorpekh Destroyers"
+          ]
+        },
+        {
+          "hash": "fnv1a64:7533537d77609806",
+          "key": {
+            "id": "14fa-6813-e51b-7942",
+            "kind": "datasheet_ability",
+            "name": "Targeting Relay"
+          },
+          "name": "Targeting Relay",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Triarch Stalker"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D3"
+          },
+          "name": "Deadly Demise D3",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Triarch Stalker",
+            "Doomsday Ark",
+            "Canoptek Doomstalker",
+            "Ghost Ark",
+            "Night Scythe",
+            "Doom Scythe"
+          ]
+        },
+        {
+          "hash": "fnv1a64:69b469da60863699",
+          "key": {
+            "kind": "core_ability",
+            "name": "Scouts 8\""
+          },
+          "name": "Scouts 8\"",
+          "reason": "core ability (24.31)",
+          "status": "engine",
+          "units": [
+            "Triarch Stalker",
+            "Canoptek Macrocytes"
           ]
         },
         {
@@ -151239,8 +151301,8 @@
             "name": "C'tan Shard"
           },
           "name": "C'tan Shard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Transcendent C'tan"
           ]
@@ -151396,23 +151458,6 @@
           "status": "not_applied",
           "units": [
             "Doomsday Ark"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D3"
-          },
-          "name": "Deadly Demise D3",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Doomsday Ark",
-            "Canoptek Doomstalker",
-            "Ghost Ark",
-            "Night Scythe",
-            "Doom Scythe"
           ]
         },
         {
@@ -151806,19 +151851,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:69b469da60863699",
-          "key": {
-            "kind": "core_ability",
-            "name": "Scouts 8\""
-          },
-          "name": "Scouts 8\"",
-          "reason": "core ability (24.31)",
-          "status": "engine",
-          "units": [
-            "Canoptek Macrocytes"
-          ]
-        },
-        {
           "hash": "fnv1a64:6b3ba7bb47f5cfc5",
           "key": {
             "entry": "Nanoscarab projector",
@@ -151856,8 +151888,8 @@
             "name": "Weapon Sentinels"
           },
           "name": "Weapon Sentinels",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Tomb Crawlers"
           ]
@@ -152336,6 +152368,50 @@
             "name": "Murdermind"
           },
           "name": "Murdermind",
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
+        },
+        {
+          "hash": "fnv1a64:0e22adb1f9322263",
+          "key": {
+            "id": "wahapedia:000010672004",
+            "kind": "enhancement",
+            "name": "Animus Damper"
+          },
+          "name": "Animus Damper",
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
+        },
+        {
+          "hash": "fnv1a64:e9941969011affac",
+          "key": {
+            "id": "wahapedia:000010672003",
+            "kind": "enhancement",
+            "name": "Quantum Goad"
+          },
+          "name": "Quantum Goad",
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
+        },
+        {
+          "hash": "fnv1a64:55bac497136e15de",
+          "key": {
+            "id": "wahapedia:000010672005",
+            "kind": "enhancement",
+            "name": "Reletavistic Tether"
+          },
+          "name": "Reletavistic Tether",
+          "reason": "D-147: no record yet",
+          "status": "not_applied"
+        },
+        {
+          "hash": "fnv1a64:4e3bbb8889e76c6a",
+          "key": {
+            "id": "wahapedia:000010672002",
+            "kind": "enhancement",
+            "name": "Singularity Matrix"
+          },
+          "name": "Singularity Matrix",
           "reason": "D-147: no record yet",
           "status": "not_applied"
         },
