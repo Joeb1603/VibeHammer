@@ -1533,6 +1533,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
     stratagem such as DEVOUT PUSH).
+    - **M182a: the client half** (the coordinator's split of 2026-12-25; D-201). Results: a choice's options in words
+      (a set of options joined, "choose up to N", no record's JSON in a nameless option, core's event label too), an
+      allied unit's price and a split's division in the builder, Combat Doctrines (the unit's, with their lifetime;
+      the side's in the Stratagems panel) and psychic levels in the datasheet window, the selected unit's panel and
+      the army list, the "Attached to" control reading the roster's roles and bodyguards (`leading_sheets`), and M183's
+      check of the client's claims brought forward (D-201 section 5: keyword help, Fire Overwatch's and four other
+      core stratagem cards, the army-rules-off notice and coverage line, the pack's deployment order, a fight on death
+      that stays with its unit). Not done: the 744 batch 4.3 cards read against their sources (stopped by the usage
+      limit; M183's).
 12b. **M182b: the bot for batch 4.3** (xhigh; the bot half of M182, by the coordinator's split of 2026-12-25: M182a the
     client, M182b the bot). Done: D-202.
     - Rules: 12.03, 12.08, 15.09, 18.04, app 18.06, 19.01, 20.04, 21.02, 25.04, D-156 (the chooser), D-162, D-176, D-186,
