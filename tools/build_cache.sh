@@ -52,6 +52,18 @@ complete_saves() {
 # Size in whole MB (rounded up) of a file or folder.
 size_mb() { du -smD "$1" | cut -f1; }  # -D: a symlinked folder is measured whole
 
+# The MB the saves in progress have reserved (their cache's size, in "reserved") and not yet written.
+unwritten_reservations_mb() {
+    local old reserved total=0
+    for old in "$shared"/save-*; do
+        [[ -d "$old" && ! -f "$old/complete" && -f "$old/reserved" ]] || continue
+        reserved="$(cat "$old/reserved" 2>/dev/null)"
+        [[ "$reserved" =~ ^[0-9]+$ ]] || continue
+        (( reserved > $(size_mb "$old") )) && total=$(( total + reserved - $(size_mb "$old") ))
+    done
+    echo "$total"
+}
+
 # Deletes the older complete saves (all but the newest $keep_complete and the one "latest" names) and the saves that
 # died ($abandoned_minutes without a write and no "complete"). There is no lock (the shared folder is a network mount):
 # a save in progress keeps writing and so is never taken for a dead one, and a running restore reads a kept save.
@@ -116,6 +128,17 @@ case "${1:-}" in
         written="$(mktemp)"
         # Whatever stops this save before it is complete (a write refused, a part that doesn't read back), its folder goes.
         trap 'rm -f "$sums" "$written"; [[ -f "$shared/$name/complete" ]] || rm -rf "$shared/${name:?}"' EXIT
+        # The budget: what the shared folder holds and what every save in progress has reserved, this one's included,
+        # must fit in it, or nothing is written (a write that doesn't fit in a full store can look written and not be
+        # kept). The reservation is written before the check, so of two saves at once at least the later one counts
+        # the other's; both may withdraw, never both go over.
+        size_mb "$dir" > "$shared/$name/reserved"
+        need_mb=$(( $(size_mb "$shared") + $(unwritten_reservations_mb) ))
+        if (( need_mb > budget_gb * 1024 )); then
+            echo "build_cache: not saved: the saves would hold $((need_mb / 1024)) GB, over the ${budget_gb} GB budget" \
+                 "(BUILD_CACHE_BUDGET_GB); the previous save stays" >&2
+            exit 1
+        fi
         # A new folder, named in "latest" only once it is whole (its file "complete"): a restore running meanwhile reads
         # the previous save, which this save keeps. Each part's checksum is taken from the stream as it is written, and
         # its modification time noted as it is closed.
@@ -127,7 +150,7 @@ case "${1:-}" in
         # Read every part back before marking the save complete: a part the store didn't keep whole fails here.
         touch "$shared/$name"
         if ! (cd "$shared/$name" && sha256sum --quiet -c "$sums") ||
-           [[ "$(ls "$shared/$name" | wc -l)" -ne "$(wc -l < "$sums")" ]]; then
+           [[ "$(ls "$shared/$name"/ccache.tar.* | wc -l)" -ne "$(wc -l < "$sums")" ]]; then
             echo "build_cache: not saved: the parts written to $shared/$name did not read back whole" >&2
             exit 1
         fi
