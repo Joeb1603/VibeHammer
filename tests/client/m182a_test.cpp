@@ -376,6 +376,8 @@ TEST(D201_Claims, TheCoreStratagemsCardsAreEleventhEditionsWhenAndTarget) {
     EXPECT_TRUE(contains(core_stratagem_card(Stratagem::Explosives)->target, "EXPLOSIVES or GRENADES"));
     EXPECT_TRUE(contains(core_stratagem_card(Stratagem::RapidIngress)->target, "not AIRCRAFT"));
     EXPECT_TRUE(contains(core_stratagem_card(Stratagem::CrushingImpact)->when, "MONSTER or VEHICLE"));
+    const GameState gs = load_v1_scenario();
+    EXPECT_TRUE(contains(explosives_tooltip(gs, gs.units.front().id), "within 8\""));
 }
 
 TEST(D201_Claims, ThePregameNoticeWithArmyRulesOffKeepsTheCoreAbilitiesAndStratagems) {

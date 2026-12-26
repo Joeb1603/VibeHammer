@@ -99,13 +99,18 @@ struct RuleCard {
 [[nodiscard]] std::string rule_card_line(const RuleCard& card);
 
 // M182a (D-201): option `option` of record `record`'s effect `effect` in words, for a ChooseRuleOption answer: a choose
-// step's option by its name or its blocks' words (`full`: the name with them: "Martial Exemplar (re-roll ...)"), a set of
-// options (D-199 F5's "up to N", kOptionSet) as each held joined by "and", and every other choice (a doctrine, a
-// terrain feature, an objective, the dice of a roll of options, ...) as core's rule_option_label words it.
+// step's option as core's rule_option_label words it where it can ("Swarming Instincts ([SUSTAINED HITS 1] ...)"), else
+// by its name with its blocks' words, or those words alone (never the record's JSON); a set of options (D-199 F5's
+// "up to N", kOptionSet) as each held joined by "and"; every other choice (a doctrine, a terrain feature, an objective,
+// the dice of a roll of options, ...) as core's rule_option_label words it.
 [[nodiscard]] std::string rule_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect,
-                                            std::uint32_t option, bool full = false);
+                                            std::uint32_t option);
 // M182a (D-201): the "up to N" of the effect's choose step a ChooseRuleOption is about (D-199 F5); 0: one option.
 [[nodiscard]] int rule_choice_up_to(const core::GameState& state, std::uint32_t record, std::uint32_t effect);
+
+// M182a (D-201, M183's check): the Explosives button's tooltip at the Shoot step for `unit`, with the range a record sets
+// (D-189), 8" otherwise (15.05).
+[[nodiscard]] std::string explosives_tooltip(const core::GameState& state, core::UnitId unit);
 
 // M182a (D-201): an effect's lifetime in words ("until the start of your next Command phase"), as the cards word it.
 [[nodiscard]] std::string lifetime_text(core::RuleLifetime lifetime);

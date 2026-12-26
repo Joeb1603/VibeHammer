@@ -2224,39 +2224,49 @@ const Json* choose_step_json(const core::GameState& state, std::uint32_t record,
     return nullptr;
 }
 
-// One option of a choose step in words: its name, or its blocks' words; `full`: the name with its blocks' words.
-std::optional<std::string> choose_option_words(const Json& c, std::uint32_t option, bool full) {
-    if (c.is_object() && !c.contains("options")) return std::nullopt;
+// One option of a choose step in words: core's label where it words the option (a named option's "Name (its words)",
+// a nameless one's "[LETHAL HITS]": the labels the decision's buttons always had), else the name with its blocks' words
+// from block_words, or those words alone for a nameless option (core gives "Option N" for a block it can't word).
+std::string choose_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect, const Json& c,
+                                std::uint32_t option) {
+    const std::string label = core::rule_option_label(state, record, effect, option);
+    if (c.is_object() && !c.contains("options")) return label;
     const Json& opts = c.is_object() ? c.at("options") : c;
-    if (!opts.is_array() || option >= opts.size()) return std::nullopt;  // an objective marker: core's label
+    if (!opts.is_array() || option >= opts.size()) return label;  // an objective marker: core's label
+    const bool named = c.is_object() && c.contains("names") && option < c.at("names").size();
+    const std::string name = named ? c.at("names").at(option).get<std::string>() : std::string();
+    if (label != "Option " + std::to_string(option + 1) && label != name) return label;
     std::string words;
     for (const Json& d : opts.at(option)) words += (words.empty() ? "" : ", ") + block_words(d);
-    if (c.is_object() && c.contains("names") && option < c.at("names").size()) {
-        const std::string name = c.at("names").at(option).get<std::string>();
-        return full && !words.empty() ? name + " (" + words + ")" : name;
-    }
-    if (words.empty()) return std::nullopt;
-    return words;
+    if (named) return words.empty() ? name : name + " (" + words + ")";
+    return words.empty() ? label : words;
 }
 
 }  // namespace
 
 std::string rule_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect,
-                              std::uint32_t option, bool full) {
+                              std::uint32_t option) {
     const Json* c = option == core::kEveryOption ? nullptr : choose_step_json(state, record, effect);
     if (c == nullptr) return core::rule_option_label(state, record, effect, option);
     if ((option & core::kOptionSet) != 0) {
         // M181b (D-199, F5): a set of options ("up to 2"): each held, in the options' order.
         std::string out;
         for (std::uint32_t k = 0; k < 31; ++k) {
-            if (!core::option_set_holds(option, k)) continue;
-            const std::optional<std::string> w = choose_option_words(*c, k, full);
-            out += (out.empty() ? "" : " and ") + (w ? *w : core::rule_option_label(state, record, effect, k));
+            if (core::option_set_holds(option, k)) out += (out.empty() ? "" : " and ") + choose_option_words(state, record, effect, *c, k);
         }
         return out.empty() ? core::rule_option_label(state, record, effect, option) : out;
     }
-    const std::optional<std::string> w = choose_option_words(*c, option, full);
-    return w ? *w : core::rule_option_label(state, record, effect, option);
+    return choose_option_words(state, record, effect, *c, option);
+}
+
+std::string explosives_tooltip(const core::GameState& state, core::UnitId unit) {
+    int range_in = 8;
+    if (const core::Unit* thrower = state.find_unit(unit); thrower != nullptr) {
+        if (const std::optional<core::RecordExplosivesRange> r = core::record_explosives(state, *thrower)) range_in = r->range_in;
+    }
+    return "Explosives (15.05): one model of the unit throws at an unengaged enemy unit within " +
+           std::to_string(range_in) + "\" that it can see: six D6, each 4+ is a mortal wound. The unit can still shoot "
+           "afterwards.";
 }
 
 std::string lifetime_text(core::RuleLifetime lifetime) { return lifetime_words(std::string(core::to_string(lifetime))); }
