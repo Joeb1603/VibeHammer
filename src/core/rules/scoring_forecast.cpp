@@ -43,6 +43,8 @@ int block_vp(const GameState& state, Side side, const ScoringBlock& block, std::
 std::vector<ScoringPoint> scorings_after_turn(const GameState& state, Side turn_side, int round) {
     std::vector<ScoringPoint> out;
     if (round < 1 || round > state.battle_rounds) return out;
+    // At most three; reserved, as GCC 13's -O3 otherwise reports a false stringop-overflow in the vector's growth.
+    out.reserve(3);
     out.push_back(ScoringPoint{ScoringMoment::EndOfTurn, turn_side, round});
     const Side next = opponent(turn_side);
     if (turn_side == state.first_turn) {

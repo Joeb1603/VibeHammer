@@ -203,4 +203,6 @@ WeaponAbility parse_weapon_ability(std::string_view text) {
     return ability::Unknown{std::string(text)};
 }
 
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(WeaponAbility, WeaponAbilityVariant)
+
 }  // namespace wh40k::core

@@ -64,7 +64,7 @@ TEST(M24_RulesHelp, EveryWeaponAbilityHasPlainHelp) {
                                          ability::OneShot{},
                                          ability::IndirectFire{}, ability::Precision{},  // M101 (24.19, 24.28)
                                          ability::Harpooned{}};                          // M166 (D-172)
-    ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility>);
+    ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility::Variant>);
     for (const WeaponAbility& a : all) expect_readable(weapon_ability_help(a));
     EXPECT_TRUE(weapon_ability_help(ability::Heavy{}).in_this_game);
     EXPECT_EQ(weapon_ability_help(ability::RapidFire{2}).rule, "24.30");

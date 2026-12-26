@@ -18,6 +18,14 @@ Rect zone_rect(const Battlefield& field, const DeploymentZone& zone) {
     throw std::logic_error("zone_rect: invalid BattlefieldEdge");
 }
 
+GameState::GameState() = default;
+GameState::GameState(const GameState&) = default;
+GameState::GameState(GameState&&) noexcept = default;
+GameState& GameState::operator=(const GameState&) = default;
+GameState& GameState::operator=(GameState&&) noexcept = default;
+GameState::~GameState() = default;
+bool operator==(const GameState&, const GameState&) = default;
+
 const Unit* GameState::find_unit(UnitId id) const {
     for (const Unit& u : units) {
         if (u.id == id) {
