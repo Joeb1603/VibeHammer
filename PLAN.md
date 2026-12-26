@@ -1684,8 +1684,9 @@ writes its own rows' records** (D-210 section 3).
    Support and the Overlord's Leader conditions, the Night Scythe's and Ghost Ark's capacities, the Transcendent C'tan's
    enhancement bar, TRIARCH on the Triarch Praetorians, the four Necrodermal Bindings into the catalogue (a sourced
    correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13).
-3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (all twelve detachments), and
-   `load_rule_records` rejecting trailing content (the coordinator's ruling 5).
+3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (the four army rules left and eleven
+   detachments; Pantheon of Woe's are all engine milestones'), and `load_rule_records` rejecting trailing content (the
+   coordinator's ruling 5). ✅ Done: D-212; 69 records, each tested as `AR_<Rule>`, `D212_Survey` and `D212_Loader`.
 4. **M187: the datasheets' texts with no new case** (high, D-213): 53 rows (five handed back, D-210 own decision 8); done: 53 records (55
    keys), each tested in play (`tests/m187_necrons_abilities_{1..5}_test.cpp`, `D213_Survey`), no engine change.
 5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows.
