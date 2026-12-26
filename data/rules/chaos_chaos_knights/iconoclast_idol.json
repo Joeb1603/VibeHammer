@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "80fb-b674-d736-1ca7",
+    "hash": "fnv1a64:f937a14ef8e2eb92"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "DAMNED"
+          ],
+          "within_in": 6
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

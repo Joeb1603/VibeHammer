@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010309004",
+    "hash": "fnv1a64:68b214ed555b5061"
+  },
+  "cp": 2,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "opponent"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CHAOS KNIGHTS",
+        "CHARACTER"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

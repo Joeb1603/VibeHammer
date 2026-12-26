@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "3a52-269a-4a26-f018",
+    "hash": "fnv1a64:92ab59ebdb0aa692"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "models": {
+        "keywords": [
+          "CHAOS KNIGHTS",
+          "CHARACTER"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 2
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "stratagem_targets",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "WARLORD"
+          ]
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "limit_for": "army",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "wahapedia": [
+              "000010309002"
+            ],
+            "any_target": true
+          }
+        }
+      ]
+    }
+  ]
+}
