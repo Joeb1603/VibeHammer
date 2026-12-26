@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e667-b37c-61c-4893",
+    "name": "Advanced Quantum Shielding",
+    "hash": "fnv1a64:184ddd7f58b5dcb4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "49fd-a80d-8cc0-c76b",
+    "name": "Lord of the Storm",
+    "hash": "fnv1a64:877cb52502ef88a5"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "roll": {
+            "units": {
+              "side": "enemy",
+              "within_in": 12
+            },
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": []
+              },
+              {
+                "from": 2,
+                "to": 5,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3"
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 6,
+                "to": 6,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3+3"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
