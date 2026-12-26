@@ -646,8 +646,10 @@ void App::draw_sidebar() {
     const float frame = ImGui::GetFrameHeightWithSpacing();
     draw_bot_pause();
     // M133 (D-135): the Mission panel, first in a mission-pack game (its cards are the game's VP), else after Battle.
+    // The log only with the session's own state: a state held for the dice is behind the log, whose later events (a new
+    // battle round's VP) would be read as the held round's.
     const std::optional<MissionPanelView> mission = mission_panel_view(
-        state(), mode_ == Mode::Play && session_ ? &session_->log() : nullptr);
+        state(), mode_ == Mode::Play && session_ && !showing_held_state() ? &session_->log() : nullptr);
     const bool pack = core::is_mission_pack(state());
     const auto draw_mission = [this, &mission] {
         if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
