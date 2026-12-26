@@ -1529,6 +1529,21 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       Space Marines army throwing once a Combat Doctrine was active (M178's doctrines, read by Explosives' range):
       fixed (section 6, `D200_Doctrines`); then 36 of 36 rows clean, 72 games clean. Both identity sets identical to
       the pre-M181c binary on `main` (21 runs). The full `ctest` after merging M179: 4,910 of 4,910 passed (Release, GCC 13).
+11d. **M181d: the last 31 datasheets and wargear abilities** (high; the coordinator's milestone of 2026-12-26, for
+    batch 4.3's "every datasheet ... has list building"). Decision: D-203.
+    - Rules: 02.06-02.07, 25.01-25.04, D-079, D-138, D-179, D-200 (the list reader's passes), D-200 sections 4 and 5.
+    - Scope: part 1 (its own pull request, first, because other factions' surveys need it): an ability on non-weapon
+      wargear keyed in the rules inventory and attached to its bearers, for a wargear option a model's loadout took
+      and for required wargear a model type carries (BSData's entries that are no weapon), for every catalogue; with
+      it Thunderhawk Cluster Bombs' record (D-200 section 4). Part 2: list building for the 31 datasheets D-200
+      section 5 left without it, each form read in a fourth pass that runs only for a datasheet the first three can't
+      read (D-179's rule: a legal subset of the options, never wider; every datasheet that builds reads as before), a
+      sourced footprint for the Drop Pod and the Invader ATVs or a data absence (never a guess), the records of the
+      wargear abilities part 1 shows and of the rules the newly loading datasheets bring, or each its reason.
+    - Acceptance: the inventory's new key and its bearers tested (`D203_*`, `AR_ThunderhawkClusterBombs`); each fourth
+      pass form tested on synthetic BSData (`D203_*` in `tools/test_fetch_bsdata.py`); `git diff` of `data/units/`
+      shows no list building that existed before changed; the coverage reports regenerated; the identity sets; the
+      soak with army rules on; the full `ctest`.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
@@ -1553,7 +1568,7 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     - Acceptance: each answer tested with its key on and off (`M182b_*` in `tests/ai/m182b_*_test.cpp`); a stall found
       fixed with a test; both identity sets identical with the new keys at 0, the army-rules runs re-recorded at the
       defaults with the reasons; the soak with army rules on; the full `ctest`.
-    - Results: see D-202 (sections 5 and 6).
+    - Results: see D-202 (sections 5 and 6); the Combat Doctrines answers in a follow-up pull request (section 2b).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the
@@ -1775,6 +1790,14 @@ Questoris left for M228 (it reads Sacristan Pledge's use, an M228 row).
 
 ---
 
+### M201 (batch 4.5, D-231): Astra Militarum's tanks and infantry load
+
+Scope by the batch's design (M200, section 3 and section 5's M201 row), in three pull requests: (1) PF1, the BSData
+profile types the fetch tool skipped, for every faction, with profiles inside info groups, and a record or a stated
+reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); (2) the footprints of the hulls with a
+source and the X5 links; (3) list building for the infantry datasheets, after M181d's fourth pass merges.
+Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
+
 ### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
 
 Fifth in the user's faction order (2026-12-08: "the Knights (Imperial and Chaos)"), started before batches 4.4 and 4.5
@@ -1815,7 +1838,7 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
    the siblings' M189, M190, M191, M203, M204).
 10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
     Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5). M221 wrote the 3 X7 texts' records
-    (D-251 section 2); the Imperial Porphyrion's Bastion of Firepower gets its Chaos twin's record once PF1 reads it.
+    (D-251 section 2), the Imperial Porphyrion's Bastion of Firepower among them (PF1 reads it).
 11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
 12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
     the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).

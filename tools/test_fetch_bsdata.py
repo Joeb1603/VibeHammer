@@ -654,6 +654,94 @@ class D138_EntryAbilities(unittest.TestCase):
         self.assertEqual(out["abilities"], [])
 
 
+class D203_CarriedWargear(unittest.TestCase):
+    """M181d (D-203): a non-weapon wargear entry every model of a type has (required all the way down, outside any
+    choice) names that type under "carried"; an optional one, or one in a choice, doesn't."""
+
+    @staticmethod
+    def ability(eid: str, name: str, lo: int, hi: int) -> dict:
+        return {"id": eid, "name": name, "type": "upgrade", "profiles": [
+            {"name": name, "typeName": "Abilities", "characteristics": [{"name": "Description", "$text": "Helps."}]}],
+            "constraints": [{"id": eid + "-min", "type": "min", "field": "selections", "scope": "parent",
+                             "value": lo},
+                            {"id": eid + "-max", "type": "max", "field": "selections", "scope": "parent",
+                             "value": hi}]}
+
+    def convert_with(self, *entries: dict) -> list:
+        unit_ = unit("u", "Squad", selectionEntries=[
+            {"id": "m1", "name": "Trooper", "type": "model", "profiles": [profile("Trooper", **STATS, Base="32mm")],
+             "selectionEntries": list(entries),
+             "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 5}]}])
+        out, _ = convert(unit_)
+        return out["entry_abilities"]
+
+    def test_a_required_entry_is_carried(self):
+        got = self.convert_with(self.ability("vx", "Vox-caster", 1, 1))
+        self.assertEqual(got[0]["carried"], ["Trooper"])
+
+    def test_an_optional_entry_is_not(self):
+        got = self.convert_with(self.ability("vx", "Vox-caster", 0, 1))
+        self.assertNotIn("carried", got[0])
+
+    def test_two_model_types_carrying_it_share_one_record(self):
+        def trooper(mid: str, name: str) -> dict:
+            return {"id": mid, "name": name, "type": "model", "profiles": [profile(name, **STATS, Base="32mm")],
+                    "selectionEntries": [self.ability("vx-" + mid, "Vox-caster", 1, 1)],
+                    "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 5}]}
+        out, _ = convert(unit("u", "Squad", selectionEntries=[trooper("m1", "Trooper"), trooper("m2", "Sergeant")]))
+        got = [a for a in out["entry_abilities"] if a["name"] == "Vox-caster"]
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["model_types"], ["Trooper", "Sergeant"])
+        self.assertEqual(got[0]["carried"], ["Trooper", "Sergeant"])
+
+    def test_a_modified_bound_is_a_choice(self):
+        e = self.ability("vx", "Vox-caster", 1, 1)
+        e["modifiers"] = [{"type": "set", "field": "vx-max", "value": 2}]
+        got = self.convert_with(e)
+        self.assertNotIn("carried", got[0])
+
+    def test_a_bound_modified_in_a_modifier_group_is_a_choice(self):
+        e = self.ability("vx", "Vox-caster", 1, 1)
+        e["modifierGroups"] = [{"modifiers": [{"type": "set", "field": "vx-min", "value": 0}]}]
+        got = self.convert_with(e)
+        self.assertNotIn("carried", got[0])
+
+    def test_a_bound_modified_on_the_entry_link_is_a_choice(self):
+        # The link's constraints with a modifier on the link (deref keeps the constraints, not the modifiers).
+        target = {"id": "vx", "name": "Vox-caster", "type": "upgrade", "profiles": [
+            {"name": "Vox-caster", "typeName": "Abilities",
+             "characteristics": [{"name": "Description", "$text": "Helps."}]}]}
+        unit_ = unit("u", "Squad", selectionEntries=[
+            {"id": "m1", "name": "Trooper", "type": "model", "profiles": [profile("Trooper", **STATS, Base="32mm")],
+             "entryLinks": [{"id": "vl", "name": "Vox-caster", "targetId": "vx", "type": "selectionEntry",
+                             "constraints": [{"id": "vl-min", "type": "min", "field": "selections",
+                                              "scope": "parent", "value": 1},
+                                             {"id": "vl-max", "type": "max", "field": "selections",
+                                              "scope": "parent", "value": 1}],
+                             "modifiers": [{"type": "set", "field": "vl-max", "value": 2}]}],
+             "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 5}]}])
+        out, _ = convert(unit_, target)
+        got = [a for a in out["entry_abilities"] if a["name"] == "Vox-caster"]
+        self.assertEqual(len(got), 1)
+        self.assertNotIn("carried", got[0])
+        # Without the link's modifier it is carried (the test reaches the link).
+        del unit_["selectionEntries"][0]["entryLinks"][0]["modifiers"]
+        out, _ = convert(unit_, target)
+        got = [a for a in out["entry_abilities"] if a["name"] == "Vox-caster"]
+        self.assertEqual(got[0]["carried"], ["Trooper"])
+
+    def test_an_entry_in_a_group_is_not(self):
+        group = {"id": "g", "name": "Kit", "type": "selectionEntryGroup",
+                 "selectionEntries": [self.ability("vx", "Vox-caster", 1, 1)],
+                 "constraints": [{"type": "min", "field": "selections", "scope": "parent", "value": 1}]}
+        unit_ = unit("u", "Squad", selectionEntries=[
+            {"id": "m1", "name": "Trooper", "type": "model", "profiles": [profile("Trooper", **STATS, Base="32mm")],
+             "selectionEntryGroups": [group],
+             "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 5}]}])
+        out, _ = convert(unit_)
+        self.assertTrue(all("carried" not in a for a in out["entry_abilities"]))
+
+
 class D138_ListBuilding(unittest.TestCase):
     def test_an_epic_heros_roster_scoped_limit_and_an_optional_weapon(self):
         out, err = convert(hero(weapon_entry("w1", "Sword"), weapon_entry("w2", "Pistol", lo=0, pts=5)))
@@ -2445,6 +2533,77 @@ class D200_ListBuilding(unittest.TestCase):
         out, err = convert(hero(weapon_entry("w1", "Sword")))
         self.assertIn("list_building", out, err)
         self.assertNotIn("D-200", err)
+
+
+
+def section(name: str, type_name: str, **chars_) -> dict:
+    """M201 (D-231): a profile of a type of its own (PF1)."""
+    return {"name": name, "typeName": type_name,
+            "characteristics": [{"name": k, "$text": v} for k, v in chars_.items()]}
+
+
+class D231_ProfileTypes(unittest.TestCase):
+    def test_a_section_profile_on_the_datasheet_is_one_of_its_abilities(self):
+        out, err = convert(hero(weapon_entry("w1", "Sword"), profiles=[
+            profile("Hero", **STATS, InSv="4+", Base="40mm"),
+            section("Orders", "Orders", Orders="This model can issue 1 Order per battle round."),
+            section("Aura of Dread (Aura)", "Warmaster", Effect="While a friendly unit is within 6\"..."),
+            section("Table", "Deed", Description="Gain 1CP.", D6="1 or 2")]))
+        names = {a["name"]: a["text"] for a in out["abilities"]}
+        self.assertEqual(names["Orders"], "This model can issue 1 Order per battle round.", err)
+        self.assertEqual(names["Aura of Dread (Aura)"], "While a friendly unit is within 6\"...")
+        self.assertEqual(names["Table"], "Gain 1CP.")   # a Description is the text, as an Abilities profile's
+        self.assertFalse(any("core" in a for a in out["abilities"]))
+
+    def test_a_section_profile_of_several_characteristics_lists_each(self):
+        p = section("Calistus", "Martial Ka'tah", When="Fight phase.", Effect="+1 to hit.")
+        self.assertTrue(fb.section_profile(p))
+        self.assertEqual(fb.profile_text(p), "When: Fight phase.\nEffect: +1 to hit.")
+
+    def test_the_game_systems_own_profile_types_are_not_sections(self):
+        for t in ("Unit", "Transport", "Ranged Weapons", "Melee Weapons"):
+            self.assertFalse(fb.section_profile(section("x", t, Capacity="6")))
+        self.assertEqual(fb.profile_text(section("x", "Transport", Capacity="6")), "")
+
+    def test_an_info_groups_profiles_are_abilities_and_its_catalogues_rule_links_too(self):
+        group = {"name": "Duty (Bondsman)", "profiles": [section("Duty (Bondsman)", "Abilities", Description="Bonded.")],
+                 "infoLinks": [{"id": "l1", "name": "Sustained Hits", "type": "rule", "targetId": "sh"},
+                               {"id": "l2", "name": "Bondsman", "type": "rule", "targetId": "bo"}]}
+        hidden = {"name": "Gone", "hidden": True, "profiles": [section("Gone", "Abilities", Description="No."),
+                  ], "infoLinks": [{"id": "l3", "name": "Secret", "type": "rule", "targetId": "se"}]}
+        unit_ = hero(weapon_entry("w1", "Sword"), infoGroups=[group, hidden])
+        game_system = {"sharedRules": [{"id": "sh", "name": "Sustained Hits", "description": "Core."}]}
+        catalogue = {"gameSystemId": "gs", "sharedSelectionEntries": [unit_],
+                     "sharedRules": [{"id": "bo", "name": "Bondsman", "description": "Select an Armiger."},
+                                     {"id": "se", "name": "Secret", "description": "No."}]}
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            out = fb.extract_entry(unit_, [catalogue, game_system], fb.Index([catalogue, game_system]))
+        names = {a["name"]: a for a in out["abilities"]}
+        self.assertIn("Duty (Bondsman)", names, err.getvalue())
+        self.assertNotIn("Gone", names)
+        self.assertNotIn("Secret", names)                 # a hidden group's links are left out with it
+        self.assertNotIn("Sustained Hits", names)         # the game system's rule: the text's keyword, not read
+        self.assertEqual(names["Bondsman"], {"name": "Bondsman", "text": "Select an Armiger.", "core": True})
+
+    def test_a_leader_in_an_info_group_is_read(self):
+        group = {"name": "Leader", "profiles": [section("Leader", "Abilities", Description="Attach to: Guards.")]}
+        out, _ = convert(hero(weapon_entry("w1", "Sword"), infoGroups=[group]))
+        self.assertIn("Leader", [a["name"] for a in out["abilities"]])
+
+    def test_a_weapon_shaped_profile_type_is_a_weapons_profile(self):
+        power = section("Cosmic fire", "C'tan Powers", Range='18"', A="3D6", BS="N/A", S="6", AP="-2", D="1",
+                        Keywords="Torrent")
+        powers = {"id": "ct", "name": "C'tan Powers", "type": "upgrade", "profiles": [power], "constraints": [
+            {"id": "ct-min", "type": "min", "field": "selections", "scope": "parent", "value": 1},
+            {"id": "ct-max", "type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        out, err = convert(hero(weapon_entry("w1", "Sword"), powers))
+        w = out["weapons"]["C'tan Powers"]
+        self.assertEqual(w["type"], "ranged", err)
+        self.assertEqual(w["profiles"][0]["name"], "Cosmic fire")
+        self.assertEqual(w["profiles"][0]["range_in"], 18)
+        self.assertFalse(fb.section_profile(power))
+        self.assertIn("C'tan Powers", out["model_types"][0]["default_weapons"])
 
 
 if __name__ == "__main__":

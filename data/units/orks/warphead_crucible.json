@@ -53,12 +53,12 @@
     },
     {
       "name": "Roar of Mork (psychic level 1)",
-      "text": "",
+      "text": "In your Movement phase, if this unit is not **battle-shocked**, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n- On a 1, this unit is **battle-shocked**.\n- Select one enemy unit (excluding **MONSTER/VEHICLE** units) within 12\" of this unit. That enemy unit makes a **battle-shock roll**, with -1 from that **battle-shock roll** for every 10 models in this unit.",
       "core": true
     },
     {
       "name": "Visions of Violence (psychic level 1)",
-      "text": "",
+      "text": "At the start of the Fight phase, if this unit is not **battle-shocked**, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n- On a 1, this unit is **battle-shocked**.\n- This unit has **Fights First**.",
       "core": true
     }
   ],

@@ -39,6 +39,9 @@
       "wargear": "Simulacrum Imperialis",
       "model_types": [
         "Battle Sister w/ Simulacrum Imperialis"
+      ],
+      "carried": [
+        "Battle Sister w/ Simulacrum Imperialis"
       ]
     }
   ],

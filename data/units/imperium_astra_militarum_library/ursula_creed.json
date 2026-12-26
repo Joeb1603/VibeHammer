@@ -20,6 +20,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue up to 3 Orders to **^^Regiment^^** units."
+    },
+    {
       "name": "Lord Castellan",
       "text": "While this model is leading a unit, that unit can be affected by up to two different Orders at the same time."
     },

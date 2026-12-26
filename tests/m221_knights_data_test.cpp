@@ -143,7 +143,7 @@ TEST(D251_Acastus, EveryTextTheyBringIsAppliedInTheFinishedCatalogues) {
             EXPECT_EQ(r.at("status"), "record") << c.at("catalogue") << ": " << name;
         }
     }
-    EXPECT_EQ(seen, 36);   // 28 Sunderer keys (20 Imperium, 8 Chaos) and 8 Bastion keys (Chaos)
+    EXPECT_EQ(seen, 44);   // 28 Sunderer keys (20 Imperium, 8 Chaos) and 16 Bastion keys (8 Imperium, 8 Chaos)
 }
 
 TEST(AR_SundererOfFortresses, PlusOneSAndDAgainstVehiclesPlusTwoAgainstFortifications) {
@@ -186,6 +186,12 @@ TEST(AR_BastionOfFirepower, LethalHitsOnItsRangedWeaponsAfterItRemainsStationary
     knight.turn_flags.remained_stationary = true;
     EXPECT_TRUE(weapon_abilities(gs, knight, m, weapon_of(m, ranged)).has<ability::LethalHits>());
     EXPECT_FALSE(weapon_abilities(gs, knight, m, weapon_of(m, melee)).has<ability::LethalHits>());
+    // The Imperial Porphyrion's text (read from its info group since M201's PF1, D-231) differs only by a space: the
+    // same record.
+    const Json imperial = record("imperium_imperial_knights_library/bastion_of_firepower");
+    const Json chaos = record("chaos_chaos_knights_library/bastion_of_firepower");
+    EXPECT_EQ(imperial.at("effects"), chaos.at("effects"));
+    EXPECT_NE(imperial.at("source").at("hash"), chaos.at("source").at("hash"));
 }
 
 TEST(AR_DamagedKnights, TheAcastusKnightsLoseFiveOCAtOneToTenWoundsRemaining) {

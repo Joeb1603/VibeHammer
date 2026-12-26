@@ -22,6 +22,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This unit’s **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit."
+    },
+    {
       "name": "Cadia Stands!",
       "text": "While this unit contains an **OFFICER** model and this unit is within range of an objective, this unit can re-roll battle‑shock rolls."
     },
@@ -121,6 +125,9 @@
       "wargear": "Master vox",
       "model_types": [
         "Cadian Veteran Guardsman w/ Master vox"
+      ],
+      "carried": [
+        "Cadian Veteran Guardsman w/ Master vox"
       ]
     },
     {
@@ -128,6 +135,9 @@
       "text": "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed **^^Platoon^^** (excluding **^^Characters^^**) to this unit.",
       "wargear": "Medi-pack",
       "model_types": [
+        "Cadian Veteran Guardsman w/ Medi-pack"
+      ],
+      "carried": [
         "Cadian Veteran Guardsman w/ Medi-pack"
       ]
     }

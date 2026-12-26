@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bd47-a00a-e70-abd6",
+    "name": "Murderous Hurricane (psychic level 1)",
+    "hash": "fnv1a64:ac624b5e03804eca"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

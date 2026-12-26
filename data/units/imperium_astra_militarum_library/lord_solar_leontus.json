@@ -20,6 +20,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This **OFFICER** can issue up to 3 Orders to:\n- **REGIMENT** units\n- **SQUADRON** units\n- **TITANIC** units"
+    },
+    {
       "name": "The Lord Solar",
       "text": "At the start of your Command phase, If this model is on the battlefield, you gain 1CP."
     },

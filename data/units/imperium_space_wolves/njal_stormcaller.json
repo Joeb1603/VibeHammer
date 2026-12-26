@@ -30,8 +30,20 @@
       "text": "- This unit's ranged attacks have [ASSAULT].\n- When this unit is selected to make an advance move, this unit can change advance rolls to a 6."
     },
     {
+      "name": "Murderous Hurricane (psychic level 1)",
+      "text": "In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n- On a 1, this unit is battle-shocked.\n- Select one visible enemy unit within 12\". That enemy unit cannot make Snap shooting attacks."
+    },
+    {
       "name": "High Rune Priest (psyker level 3)",
       "text": "This model has the psychic abilities listed in the Psychic Abilities section."
+    },
+    {
+      "name": "Storm Caller (psychic level 1)",
+      "text": "When an enemy unit targets this unit, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- This unit has -3\" detection range until the end of the phase."
+    },
+    {
+      "name": "Tempest's Wrath (psychic level 1)",
+      "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- Select one visible enemy unit within 18\". That enemy unit is suppressed until the start of your next turn:\n - While a unit is suppressed, that unit’s attacks have -1 to hit rolls."
     },
     {
       "name": "Leader",

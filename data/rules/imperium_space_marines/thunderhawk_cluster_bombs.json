@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "3416-dfee-84ee-e21d",
+    "entry": "Thunderhawk cluster bombs",
+    "name": "Thunderhawk Cluster Bombs",
+    "hash": "fnv1a64:45506109e7a6ba58"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "phase": "movement",
+        "player": "self",
+        "moves": [
+          "normal"
+        ],
+        "units": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "moved_over": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "pool": {
+            "dice": 6,
+            "on": 3,
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

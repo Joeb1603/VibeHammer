@@ -182,8 +182,9 @@ std::optional<CasualtyPreview> preview_casualties(const GameState& state, std::s
         // M111 (D-113): a Combat Disembark's or an emergency disembark's hazard rolls, on the embarked unit.
         return preview_mortal_wounds(state, d->unit, d->pending_mortal_wounds, picks);
     }
-    if (!state.flow.deadly_demises.empty() && !state.flow.attack) {
-        // D-106 (24.08): a deadly demise's mortal wounds on the next unit within 6".
+    if (detail::deadly_demise_in_progress(state)) {
+        // D-106 (24.08): a deadly demise's mortal wounds on the next unit within 6". D-272: not while it waits for the
+        // rules its moment triggered: a rule's mortal wounds are previewed below.
         const UnitId target = std::get<decision::OrderCasualties>(state.pending->kind).target;
         return preview_mortal_wounds(state, target, detail::deadly_demise_mortal_wounds_owed(state, target), picks);
     }

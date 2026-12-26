@@ -130,8 +130,13 @@ class Index:
     def __init__(self, cats: list[dict]):
         self.by_id: dict[str, dict] = {}
         self.gainable: dict[str, set[str]] = {}   # M137: gainable_categories' cache
+        # M201 (D-231): the game system's own rules (the core and weapon abilities: a catalogue has a gameSystemId, the
+        # game system none), told apart from a catalogue's shared rules (Bondsman).
+        self.game_system_rules: set[str] = set()
         for c in cats:
             self._walk(c)
+            if "gameSystemId" not in c:
+                self.game_system_rules |= {r.get("id") for r in c.get("sharedRules", []) or []}
 
     def _walk(self, o):
         if isinstance(o, dict):
@@ -862,12 +867,25 @@ def profile_kind(p: dict) -> str:
     return "melee" if p["typeName"] == "Melee Weapons" else "ranged"
 
 
+def weapon_shaped(p: dict) -> dict:
+    """M201 (D-231): PF1. A profile of a type of its own with a weapon's characteristics (the Necrons' "C'tan Powers":
+    Range, A, BS, S, AP, D, Keywords) is a ranged weapon's profile (a melee one with WS), read as one; the entry is the
+    weapon, named as the entry (the group: "C'tan Powers"), each profile named as the power."""
+    if p.get("typeName") in GAME_SYSTEM_PROFILE_TYPES or not p.get("typeName"):
+        return p
+    names = {c.get("name") for c in p.get("characteristics", [])}
+    for kind, skill in (("Ranged Weapons", "BS"), ("Melee Weapons", "WS")):
+        if names == {"Range", "A", skill, "S", "AP", "D", "Keywords"}:
+            return {**p, "typeName": kind}
+    return p
+
+
 def weapon_from_entry(idx: Index, entry: dict, ancestry: set[str], ctx: ModContext | None = None) -> tuple[str, dict] | None:
     # D-070: profiles on the entry itself, then profiles reached through infoLinks of type "profile".
     candidates = list(entry.get("profiles", []))
     candidates += [idx.deref(l) for l in entry.get("infoLinks", []) if l.get("type") == "profile"]
-    profs = [apply_modifiers(p, ancestry, f"weapon '{entry.get('name')}'", ctx)
-             for p in candidates if p.get("typeName") in WEAPON_TYPES]
+    profs = [apply_modifiers(weapon_shaped(p), ancestry, f"weapon '{entry.get('name')}'", ctx)
+             for p in candidates if weapon_shaped(p).get("typeName") in WEAPON_TYPES]
     if not profs:
         return None
     kinds = [profile_kind(p) for p in profs]
@@ -934,13 +952,16 @@ def fallback_unit_profile(idx: Index, model: dict, unit: dict | None, siblings: 
     return None
 
 
-def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool) -> None:
+def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool,
+                         carried: bool = False) -> None:
     """M136 (D-138): the abilities a model type's own entry or one of its wargear entries carries (BSData's Abilities
     profiles and rule links on them, not the unit's): written in "entry_abilities" for display, never typed or applied
     (a datasheet ability's effect is Phase 4's; a core ability per model or per wargear needs more than the unit's
-    list). One record per ability and wargear, listing the model types it is on."""
+    list). One record per ability and wargear, listing the model types it is on. M181d (D-203): `carried`, a non-weapon
+    wargear entry every model of the type has (required, outside any choice): the record's "carried" lists those model
+    types, so the rules inventory can key its ability (a vox-caster, a medi-pack, a standard)."""
     found = [p for p in entry.get("profiles", []) if p.get("typeName") == "Abilities"]
-    weapon = any(p.get("typeName") in WEAPON_TYPES for p in entry.get("profiles", []) +
+    weapon = any(weapon_shaped(p).get("typeName") in WEAPON_TYPES for p in entry.get("profiles", []) +
                  [idx.deref(l) for l in entry.get("infoLinks", []) if l.get("type") == "profile"])
     for link in entry.get("infoLinks", []):
         tgt = idx.deref(link)
@@ -954,11 +975,14 @@ def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wa
         rec = {"name": p.get("name", ""), "text": text}
         if wargear:
             rec["wargear"] = entry.get("name", "")
-        old = next((r for r in out if {k: v for k, v in r.items() if k != "model_types"} == rec), None)
+        old = next((r for r in out if {k: v for k, v in r.items() if k not in ("model_types", "carried")} == rec), None)
         if old is None:
-            out.append({**rec, "model_types": [model_name]})
+            old = {**rec, "model_types": [model_name]}
+            out.append(old)
         elif model_name not in old["model_types"]:
             old["model_types"].append(model_name)
+        if wargear and carried and not weapon and model_name not in old.get("carried", []):
+            old.setdefault("carried", []).append(model_name)
 
 
 def weapon_key(weapons: dict, name: str, data: dict, model_name: str) -> str:
@@ -985,9 +1009,9 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
     info = parse_unit_profile(unit_prof) if unit_prof else {"stats": None, "base": None}
     default, options = [], []
 
-    def record(e: dict, selected: bool) -> None:
+    def record(e: dict, selected: bool, fixed: bool = False) -> None:
         if entry_abilities is not None:
-            note_entry_abilities(idx, e, model["name"], entry_abilities, wargear=True)
+            note_entry_abilities(idx, e, model["name"], entry_abilities, wargear=True, carried=fixed)
         w = weapon_from_entry(idx, e, ancestry, ctx)
         if w:
             key = weapon_key(weapons, w[0], w[1], model["name"])
@@ -1003,7 +1027,25 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
     # D-070: wargear is read at any depth. A node is in the default loadout when its parent is and
     # it is a min-1 entry, or it is the default entry of a required (min-1) group. Groups without a
     # min are plain containers.
-    def visit(node: dict, selected: bool) -> None:
+    # M181d (D-203): `fixed`, every model of the type has the node: required all the way down, outside any group that
+    # holds a choice (an unconditioned min 1 / max 1 entry is not a choice; a modifier on its bounds makes it one)
+    def all_modifiers(node: dict) -> list[dict]:
+        out = list(node.get("modifiers", []))
+        groups = list(node.get("modifierGroups", []))
+        while groups:
+            g = groups.pop()
+            out += g.get("modifiers", [])
+            groups += g.get("modifierGroups", [])
+        return out
+
+    def required(e: dict) -> bool:
+        # deref keeps the link's constraints but not its modifiers: read the link's (and every modifier group's) too
+        link = idx.by_id.get(e["_link_id"], {}) if e.get("_link_id") else {}
+        ids = {c.get("id") for c in e.get("constraints", [])}
+        return (constraint(e, "min") or 0) >= 1 and constraint(e, "max") == constraint(e, "min") and \
+            not any(m.get("field") in ids for m in all_modifiers(e) + all_modifiers(link))
+
+    def visit(node: dict, selected: bool, fixed: bool = False) -> None:
         for k in kids(idx, node):
             if k.get("type") == "model":
                 continue
@@ -1024,10 +1066,11 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
                     visit(k, selected)
             else:
                 sel = selected and (constraint(k, "min") or 0) >= 1
-                record(k, sel)
-                visit(k, sel)
+                fix = fixed and sel and required(k)
+                record(k, sel, fix)
+                visit(k, sel, fix)
 
-    visit(model, True)
+    visit(model, True, True)
     single = model.get("type") == "model" and model.get("_unit_is_model")
     if entry_abilities is not None and not single:
         note_entry_abilities(idx, model, model["name"], entry_abilities, wargear=False)
@@ -1461,6 +1504,69 @@ def read_transport(idx: Index, cats: list[dict], unit: dict, model_nodes: list[d
     return {"transport": block}
 
 
+# M201 (D-231): PF1. BSData gives some datasheets' abilities a profile type of their own instead of "Abilities": an
+# OFFICER's "Orders" line, Commissar Yarrick's "Hero of Hades Hive", Abaddon's "Warmaster", Lion El'Jonson's "Primarch
+# of the First Legion", a Chief Librarian's "Psychic Abilities", the Silent King's "Triarch Abilities", ... (D-231
+# section 1). Each such profile on the datasheet's own entry or in one of its info groups is one of its abilities, named
+# as the profile and with its text characteristics as its text. The game system's own profile types (a unit's, a
+# weapon's, Transport's) are not sections; nor is a profile shaped like a weapon (Range, A, BS or WS, S, AP, D), which
+# `weapon_shaped` reads as a weapon (the Necrons' "C'tan Powers", D-231 section 3). A profile of another type on a
+# detachment, an enhancement or a reference entry is not a datasheet's and isn't read here.
+GAME_SYSTEM_PROFILE_TYPES = {"Abilities", "Unit", "Ranged Weapons", "Melee Weapons", "Transport"}
+WEAPON_CHARACTERISTICS = {"Range", "A", "BS", "WS", "S", "AP", "D"}
+
+
+def section_profile(p: dict) -> bool:
+    """M201 (D-231): a datasheet's ability under a profile type of its own (PF1)."""
+    if p.get("typeName") in GAME_SYSTEM_PROFILE_TYPES or not p.get("typeName"):
+        return False
+    names = {c.get("name") for c in p.get("characteristics", [])}
+    return bool(names) and not (names & WEAPON_CHARACTERISTICS)
+
+
+def info_group_rule_links(node: dict, unit: dict, idx: Index, unit_name: str) -> list[dict]:
+    """M201 (D-231, the PR's review): the rule links inside a datasheet's info groups (recursive, a hidden group left out
+    as `info_group_profiles` does) whose rule is a catalogue's shared rule (each Imperial Knight's Bondsman, linked only
+    from its Bondsman ability's group), read as the datasheet's own rule links are. A link to a rule of the game system
+    (the core and weapon abilities the group's text names: [LETHAL HITS], Leader, Feel No Pain, ...) explains that text,
+    as a weapon's rule links do (D-138): not read."""
+    out = []
+    for g in node.get("infoGroups", []) or []:
+        if ability_name(g, g.get("name", ""), unit, idx, unit_name) is None:
+            continue
+        out += [l for l in g.get("infoLinks", []) or []
+                if l.get("type") == "rule" and l.get("targetId") not in idx.game_system_rules]
+        out += info_group_rule_links(g, unit, idx, unit_name)
+    return out
+
+
+def info_group_profiles(node: dict, unit: dict, idx: Index, unit_name: str) -> list[dict]:
+    """M201 (D-231): PF1's variant (the coordinator's ruling). BSData puts some datasheets' abilities in an info group
+    of the datasheet's entry (each Imperial Knight's Bondsman ability, the Leman Russ Punisher's Mow Down the Enemy,
+    the Norn Emissary's Unnatural Resistance, Fulgrim's Daemon Prince of Slaanesh, the Jackal Alphus' and Morvenn Vahl's
+    Leader, ...): the group's profiles are the datasheet's, read as its own profiles are; a group hidden for this
+    datasheet (its "hidden" or a "hidden" modifier, D-105) is left out. The rule links beside them are
+    `info_group_rule_links`'."""
+    out = []
+    for g in node.get("infoGroups", []) or []:
+        if ability_name(g, g.get("name", ""), unit, idx, unit_name) is None:
+            continue
+        out += list(g.get("profiles", []) or [])
+        out += info_group_profiles(g, unit, idx, unit_name)
+    return out
+
+
+def profile_text(p: dict) -> str:
+    """An ability profile's text: its Description (D-070); M201 (D-231): a section profile's only characteristic
+    ("Orders", "Effect", "Descriptions"), or each characteristic as "<name>: <text>" on a line of its own."""
+    c = chars(p)
+    if "Description" in c or not section_profile(p):
+        return c.get("Description", "")
+    if len(c) == 1:
+        return next(iter(c.values()))
+    return "\n".join(f"{k}: {v}" for k, v in c.items())
+
+
 def extract(unit_name: str, cats: list[dict], idx: Index) -> dict:
     unit = None
     for c in cats:
@@ -1547,16 +1653,18 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
             keywords.append(n)
 
     abilities = []
-    for p in unit.get("profiles", []):
-        if p.get("typeName") == "Abilities":
+    for p in unit.get("profiles", []) + info_group_profiles(unit, unit, idx, unit_name):
+        if p.get("typeName") == "Abilities" or section_profile(p):
             name = ability_name(p, p["name"], unit, idx, unit_name)
             if name is not None:
-                abilities.append({"name": name, "text": chars(p).get("Description", "")})
-    for link in unit.get("infoLinks", []):
+                abilities.append({"name": name, "text": profile_text(p)})
+    own_links = {l.get("targetId") for l in unit.get("infoLinks", [])}
+    group_links = [l for l in info_group_rule_links(unit, unit, idx, unit_name) if l.get("targetId") not in own_links]
+    for link in unit.get("infoLinks", []) + list({l.get("targetId"): l for l in group_links}.values()):
         tgt = idx.deref(link)
         # D-070: an infoLink to an Abilities profile (e.g. "Damaged: 1-5 Wounds Remaining") keeps its
         # text in the profile's Description characteristic, not in a rule's description.
-        text = tgt.get("description") or chars(tgt).get("Description", "")
+        text = tgt.get("description") or profile_text(tgt)
         # D-105 (M103): the link's modifiers give a core ability its X ("Deadly Demise" + "D6") or hide it.
         name = ability_name(link, tgt.get("name", link.get("name")), unit, idx, unit_name)
         if name is not None:
@@ -1612,8 +1720,9 @@ def extract_entry(unit: dict, cats: list[dict], idx: Index) -> dict:
     }
     bodyguards = read_bodyguards(idx, cats, unit, unit_name)
     if bodyguards and not any(a["name"] in ("Leader", "Support") for a in abilities):
-        # M136 (D-138): a Leading association without the Leader (24.22) or Support (24.34) rule (the Jackal Alphus,
-        # Morvenn Vahl at the pin): BSData's data disagrees with itself; the datasheet loads without bodyguards.
+        # M136 (D-138): a Leading association without the Leader (24.22) or Support (24.34) rule: BSData's data
+        # disagrees with itself; the datasheet loads without bodyguards. (M201, D-231: the Jackal Alphus' and Morvenn
+        # Vahl's Leader was in an info group, now read: none at the pin.)
         print(f"warning: '{unit_name}': bodyguards {bodyguards} left out: the datasheet has neither the Leader nor "
               "the Support rule (D-138)", file=sys.stderr)
         bodyguards = []
@@ -1726,7 +1835,8 @@ class LNode:
     def weapon(self) -> bool:
         cands = list(self.raw.get("profiles", []))
         cands += [self.idx.deref(l) for l in self.raw.get("infoLinks", []) if l.get("type") == "profile"]
-        return any(p.get("typeName") in WEAPON_TYPES for p in cands)
+        # M201 (D-231): a profile type shaped like a weapon (the C'tan Powers) is a weapon, as in weapon_from_entry.
+        return any(weapon_shaped(p).get("typeName") in WEAPON_TYPES for p in cands)
 
 
 def find_model_lnodes(idx: Index, raw: dict, out: list[LNode]) -> None:
@@ -1870,7 +1980,7 @@ class ListReader:
                 if any(c.get("typeId") == PTS and float(c.get("value", 0)) != 0 for c in o.get("costs", [])) or \
                         any(m.get("field") == PTS for m in o.get("modifiers", [])):
                     pts.append(o.get("name"))
-                if o.get("typeName") in WEAPON_TYPES:
+                if "typeName" in o and weapon_shaped(o).get("typeName") in WEAPON_TYPES:  # M201 (D-231)
                     weapons.append(o.get("name"))
                 for k, v in o.items():
                     if k == "targetId" and isinstance(v, str) and v in self.idx.by_id:
@@ -4221,7 +4331,9 @@ def rule_texts(rd: RosterData, node: dict, ids: bool = False) -> list[dict]:
         t = rd.idx.by_id.get(l.get("targetId", ""))
         if t is None:
             continue
-        text = t.get("description") or chars(t).get("Description", "")
+        # M201 (D-231): a linked profile's text read as a datasheet's copy of it is (profile_text: a section
+        # profile's characteristics), so a detachment's rule and the datasheets' links to it share one text and hash.
+        text = t.get("description") or profile_text(t)
         add(l.get("name") or t.get("name", ""), t.get("id", ""), text)
     return [r for i, r in enumerate(out) if r not in out[:i]]
 

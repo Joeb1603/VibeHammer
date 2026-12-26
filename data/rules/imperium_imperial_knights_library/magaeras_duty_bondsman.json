@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "adfa-19fc-7337-7350",
+    "name": "Magaera’s Duty (Bondsman)",
+    "hash": "fnv1a64:b3f211059183ec47"
+  },
+  "not_in_play": {
+    "army_faction": "Imperial Knights"
+  }
+}

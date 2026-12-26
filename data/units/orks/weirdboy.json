@@ -18,12 +18,20 @@
   ],
   "abilities": [
     {
+      "name": "Da Jump (psychic level 1, once per army, per battle round)",
+      "text": "In your Movement phase, if this unit is not **battle-shocked**, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n- On a 1, this unit is **battle-shocked**.\n- Place this unit in **strategic reserves**.\n- This unit has **Deep Strike**."
+    },
+    {
       "name": "Waaagh! Energy (psyker level 1)",
       "text": "This model has the **psychic abilities** listed in the Psychic Abilities section."
     },
     {
       "name": "Support",
       "text": "This model can be attached to the following unit:\n- **BEAST SNAGGA BOYZ**\n\n- **BOYZ**"
+    },
+    {
+      "name": "Warpath (psychic level 1)",
+      "text": "In the Fight phase, when this unit is **selected to fight**, if this unit is not **battle-shocked**, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n- On a 1, this unit is **battle-shocked**.\n- This unit's melee attacks can re-roll wound rolls of 1.\n- This unit's melee attacks have **[PSYCHIC]**."
     },
     {
       "name": "Deadly Demise D3",
@@ -47,12 +55,12 @@
     },
     {
       "name": "Roar of Mork (psychic level 1)",
-      "text": "",
+      "text": "In your Movement phase, if this unit is not **battle-shocked**, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n- On a 1, this unit is **battle-shocked**.\n- Select one enemy unit (excluding **MONSTER/VEHICLE** units) within 12\" of this unit. That enemy unit makes a **battle-shock roll**, with -1 from that **battle-shock roll** for every 10 models in this unit.",
       "core": true
     },
     {
       "name": "Visions of Violence (psychic level 1)",
-      "text": "",
+      "text": "At the start of the Fight phase, if this unit is not **battle-shocked**, you can make a **psychic roll** for this unit by rolling one D6. If you do:\n- On a 1, this unit is **battle-shocked**.\n- This unit has **Fights First**.",
       "core": true
     }
   ],

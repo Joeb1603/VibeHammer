@@ -33,6 +33,10 @@
       "model_types": [
         "Veteran w/ Storm shield and boltgun",
         "Veteran w/ Storm shield and power weapon"
+      ],
+      "carried": [
+        "Veteran w/ Storm shield and boltgun",
+        "Veteran w/ Storm shield and power weapon"
       ]
     }
   ],

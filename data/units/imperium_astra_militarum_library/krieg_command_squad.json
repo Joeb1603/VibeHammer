@@ -22,6 +22,10 @@
   ],
   "abilities": [
     {
+      "name": "Orders",
+      "text": "This unit’s **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit."
+    },
+    {
       "name": "Grim Determination",
       "text": "While this unit contains an **^^Officer^^**, you can target this unit with Stratagems even while it is Battle-shocked and Orders issued to this unit do not cease to affect this unit if it becomes Battle-shocked."
     },
@@ -115,6 +119,9 @@
       "wargear": "Alchemyk Counteragents",
       "model_types": [
         "Veteran Guardsman w/ Alchemyk counteragents"
+      ],
+      "carried": [
+        "Veteran Guardsman w/ Alchemyk counteragents"
       ]
     },
     {
@@ -122,6 +129,9 @@
       "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
       "wargear": "Alchemyk Counteragents",
       "model_types": [
+        "Veteran Guardsman w/ Alchemyk counteragents"
+      ],
+      "carried": [
         "Veteran Guardsman w/ Alchemyk counteragents"
       ]
     },
@@ -131,6 +141,9 @@
       "wargear": "Servo-scribes",
       "model_types": [
         "Veteran Guardsman w/ Alchemyk counteragents"
+      ],
+      "carried": [
+        "Veteran Guardsman w/ Alchemyk counteragents"
       ]
     },
     {
@@ -139,6 +152,9 @@
       "wargear": "Master vox",
       "model_types": [
         "Veteran Guardsman w/ Master vox"
+      ],
+      "carried": [
+        "Veteran Guardsman w/ Master vox"
       ]
     },
     {
@@ -146,6 +162,9 @@
       "text": "Add 1 to the Objective Control characteristic of models in the bearer’s unit.",
       "wargear": "Regimental standard",
       "model_types": [
+        "Veteran Guardsman w/ Regimental standard"
+      ],
+      "carried": [
         "Veteran Guardsman w/ Regimental standard"
       ]
     }

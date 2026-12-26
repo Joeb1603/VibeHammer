@@ -265,10 +265,19 @@ const std::vector<std::string>& m180_files() {
                                                         "acrobatic_escape"};
                 if (m181.count(e.path().stem().string()) != 0) continue;
                 // M221's records in the Imperial Knights library (D-251) are tested in its own file.
-                if (e.path().stem() == "sunderer_of_fortresses" ||
+                if (e.path().stem() == "sunderer_of_fortresses" || e.path().stem() == "bastion_of_firepower" ||
                     e.path().stem() == "damaged_1_10_wounds_remaining_acastus_knights") {
                     continue;
                 }
+                // M181d's (D-203): the wargear abilities its form keys, tested in m181d_wargear_records_test.cpp.
+                static const std::set<std::string> m181d{
+                    "ancients_banner_grey_knights_terminators", "arbites_medi_kit", "blessed_wardings", "endurant_shield",
+                    "feel_no_pain_arbites_medi_kit", "glovodan_psyber_eagle", "healing_serum",
+                    "narthecium_grey_knights_terminators", "salvationist_medikit", "simulacrum_imperialis_sanctifiers",
+                    "soulguilt_scanner", "storm_shield_deathwatch_kill_team"};
+                if (m181d.count(e.path().stem().string()) != 0) continue;
+                // M201's Bondsman abilities and rule (D-231), read from BSData's info groups, are tested in its own file.
+                if (e.path().stem().string().find("bondsman") != std::string::npos) continue;
                 names.push_back(folder + "/" + e.path().stem().string());
             }
             std::sort(names.begin(), names.end());

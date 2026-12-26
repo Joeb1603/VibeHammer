@@ -643,11 +643,11 @@ applies (D-201 section 5). M182b made the bot for batch 4.3 (D-202; the coordina
 and M182b, the bot): a rule's move or a rolled pile-in or consolidation that can't stand is committed "not made" (core's
 read-only `commit_not_made`), never reset again and again; batch 4.3's positional answers behind `rule_answers` (normal
 shooting beside snap, an assault disembark, a token set up anywhere, a surge move to an objective, objective and feature
-choices); the attach plan attaching a Leader the army makes Support; and the chooser weighing the Pile In decision
-(`pile_in_chooser`: DEVOUT PUSH), making the fight moves in its playouts (`playout_moves`), counting units off the
-battlefield (`playout_offboard`) and bounded by a budget in unit-steps (`chooser_budget`, the PLAN's ruling 6); with
-army rules off every game plays as before; saves and replays keep format 9. M184 started batch 4.4 (Necrons) with its
-survey and design (D-210, approved by the coordinator): the 214 texts left
+choices, a Combat Doctrine by what it gives its units); the attach plan attaching a Leader the army makes Support; and
+the chooser weighing the Pile In decision (`pile_in_chooser`: DEVOUT PUSH), making the fight moves in its playouts
+(`playout_moves`), counting units off the battlefield (`playout_offboard`) and bounded by a budget in unit-steps
+(`chooser_budget`, the PLAN's ruling 6); with army rules off every game plays as before; saves and replays keep format
+9. M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the coordinator): the 214 texts left
 (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone, each engine milestone writing its
 own rows' records, the forms shared with Astra Militarum's batch built once (its M201, M203 and M204), and the
 Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
@@ -666,8 +666,11 @@ Defender's Bondsman name. M225 wrote the Chaos Knights' records that need no new
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
-milestones are in `docs/plan_archive.md`.
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M201 (batch 4.5,
+D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
+(Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
+weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1423,7 +1426,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - The bot for batch 4.3 (M182b, D-202): `core/engine/move_not_made.hpp` (`commit_not_made`, `move_not_made`: a move the
   engine ends "not made", read by `Bot::decide`, the fallback, `continue_fight_move` and the arena's revert count);
   `normal/rule_answers.hpp` (`decide_rule_shoot`, `assault_disembark`, `decide_anywhere_marker`,
-  `surge_objective_instead` / `continue_objective_surge`, `decide_rule_option`, behind `MoveWeights::rule_answers`);
+  `surge_objective_instead` / `continue_objective_surge`, `decide_rule_option`, and `normal/doctrines.hpp`'s
+  `decide_doctrines`, behind `MoveWeights::rule_answers`);
   `attach_plan.cpp`'s Support first (core's `roster_support`); in `normal/rule_chooser.hpp` the Pile In decision
   (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional

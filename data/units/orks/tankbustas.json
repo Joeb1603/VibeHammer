@@ -37,6 +37,9 @@
       "wargear": "Pulsa Rokkit",
       "model_types": [
         "Tankbusta w/ Pulsa rokkit"
+      ],
+      "carried": [
+        "Tankbusta w/ Pulsa rokkit"
       ]
     }
   ],
