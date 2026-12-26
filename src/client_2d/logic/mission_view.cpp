@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <utility>
 
 #include "card_text.hpp"
@@ -41,11 +42,16 @@ std::string tag_label(std::string name) {
 
 bool contains(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 
-// Look A part 8 (D-190): a block's moment in a few words.
-std::string trigger_words(core::ScoringTrigger t) {
+// Look A part 8 (D-190): a block's moment in a few words (in the last battle round, "or the end of your turn in the
+// fifth battle round" reads as the end of your turn, as core's block_due scores it).
+std::string trigger_words(const core::GameState& state, const core::ScoringBlock& b) {
     using T = core::ScoringTrigger;
+    const T t = b.trigger;
     if (t == T::EndOfYourTurn) return "end of your turn";
-    if (t == T::EndOfYourCommandPhase) return "end of your Command phase";
+    if (t == T::EndOfYourCommandPhase) {
+        if (b.last_round_at_end_of_your_turn && state.flow.battle_round == state.battle_rounds) return "end of your turn";
+        return "end of your Command phase";
+    }
     if (t == T::StartOfYourCommandPhase) return "start of your Command phase";
     if (t == T::EndOfATurn) return "end of each turn";
     if (t == T::EndOfOpponentsTurn || t == T::EndOfOpponentsTurnOrLastRound) return "end of their turn";
@@ -53,16 +59,60 @@ std::string trigger_words(core::ScoringTrigger t) {
     return "";
 }
 
-// Whether a block's moment of this battle round has passed for the card's player `side`, by the turn and phase now:
-// only the moments in that player's own Command phase (scored as it starts or ends) can have passed while a later
-// moment of the round is still to come.
-bool moment_passed(const core::GameState& state, core::ScoringTrigger t, core::Side side) {
-    using T = core::ScoringTrigger;
-    if (t != T::EndOfYourCommandPhase && t != T::StartOfYourCommandPhase) return false;
-    const core::Phase phase = core::phase_of(state.flow.stage);
-    if (core::turn_side(state) == side) return phase != core::Phase::None && phase != core::Phase::Command;
-    // The opponent's turn: the card's player's turn came first this round when the opponent's is the round's second.
-    return state.flow.turn_in_round == 1;
+// The scoring moments of a battle round in order, each with its turn in the round (0: the first, 1: the second).
+struct RoundMoment {
+    int turn = 0;
+    core::ScoringMoment moment = core::ScoringMoment::EndOfTurn;
+};
+constexpr std::array<RoundMoment, 7> kRoundMoments{{
+    {0, core::ScoringMoment::StartOfCommandPhase},
+    {0, core::ScoringMoment::EndOfCommandPhase},
+    {0, core::ScoringMoment::EndOfTurn},
+    {1, core::ScoringMoment::StartOfCommandPhase},
+    {1, core::ScoringMoment::EndOfCommandPhase},
+    {1, core::ScoringMoment::EndOfTurn},
+    {1, core::ScoringMoment::EndOfLastRound},
+}};
+
+// How many of kRoundMoments the engine has scored already this battle round, by the stage now: the start of the
+// Command phase is scored on entering it, its end on leaving it, the End of Turn step's scoring on entering it (or, with
+// a secondary deck, before its secondary decisions: end_of_turn_rules_done), the end of the last battle round on
+// entering the End of Battle Round step.
+std::size_t moments_scored(const core::GameState& state) {
+    const core::Stage stage = state.flow.stage;
+    if (stage == core::Stage::StartOfBattleRound) return 0;
+    if (stage == core::Stage::EndOfBattleRound) return kRoundMoments.size();
+    const std::size_t base = state.flow.turn_in_round == 0 ? 0 : 3;
+    if (stage == core::Stage::StartOfTurn) return base;
+    if (stage == core::Stage::EndOfTurn) return base + (state.flow.end_of_turn_rules_done ? 3 : 2);
+    const core::Phase phase = core::phase_of(stage);
+    if (phase == core::Phase::Command) return base + 1;
+    if (phase != core::Phase::None) return base + 2;
+    return base;
+}
+
+// Where a block of a card of `side` stands this battle round, by core's block_due at each moment: whether every moment
+// it is scored at has passed, and whether the next one is in the turn in progress.
+struct BlockTiming {
+    bool passed = false;
+    bool this_turn = false;
+};
+BlockTiming block_timing(const core::GameState& state, const core::ScoringBlock& b, core::Side side) {
+    BlockTiming t;
+    if (b.trigger == core::ScoringTrigger::EndOfBattle) return t;  // after the last battle round: never this turn
+    const std::size_t scored = moments_scored(state);
+    bool any_due = false;
+    for (std::size_t k = 0; k < kRoundMoments.size(); ++k) {
+        const RoundMoment& m = kRoundMoments[k];
+        const core::Side turn_side = m.turn == 0 ? state.first_turn : core::opponent(state.first_turn);
+        if (!core::block_due(state, b, side, m.moment, turn_side)) continue;
+        any_due = true;
+        if (k < scored) continue;
+        t.this_turn = m.turn == state.flow.turn_in_round;
+        return t;  // its next moment is still to come
+    }
+    t.passed = any_due;
+    return t;
 }
 
 std::string counted_names(const core::GameState& state, const core::ScoringCount& count,
@@ -115,27 +165,39 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, const co
     if (!c.active || state.result || round < 1 || round > state.battle_rounds) return out;
     const std::size_t r = static_cast<std::size_t>(round - 1);
     const int scored_this_round = r < c.vp_by_round.size() ? c.vp_by_round[r] : 0;
+    // The card's VP this battle round, shown once (on the first row of its first block whose moments have passed): the
+    // card's VP are kept per battle round, not per block or row.
+    bool scored_shown = false;
+    // What the card can still gain: its own cap less what it has scored (score_block's room), as each block's "up to".
+    int card_room = std::numeric_limits<int>::max();
+    if (c.cap) {
+        int total = 0;
+        for (const int vp : c.vp_by_round) total += vp;
+        card_room = std::max(0, *c.cap - total);
+    }
     for (const core::ScoringBlock& b : c.blocks) {
         const int last = b.last_round == 0 ? state.battle_rounds : b.last_round;
         if (round < b.first_round || round > last) continue;
         if (b.trigger == core::ScoringTrigger::EndOfBattle && round != state.battle_rounds) continue;
         const std::vector<core::RowOutcome> outcomes = core::evaluate_block(state, c.side, b);
-        const bool passed = moment_passed(state, b.trigger, c.side);
-        const bool this_turn = core::turn_side(state) == c.side &&
-                               b.trigger != core::ScoringTrigger::EndOfOpponentsTurn &&
-                               b.trigger != core::ScoringTrigger::EndOfOpponentsTurnOrLastRound;
+        const BlockTiming timing = block_timing(state, b, c.side);
+        const bool passed = timing.passed;
+        const bool this_turn = timing.this_turn && core::turn_side(state) == c.side;
+        int block_room = std::min(card_room, b.cap ? *b.cap : std::numeric_limits<int>::max());
         for (std::size_t i = 0; i < b.rows.size(); ++i) {
             MissionRowView v;
             v.text = row_text(b.rows[i]);
             v.brief = brief_row(v.text);
-            v.when = trigger_words(b.trigger);
-            const int now = i < outcomes.size() ? outcomes[i].vp : 0;
+            v.when = trigger_words(state, b);
+            // evaluate_block's VP are before any cap: the block's "up to" and the card's cap, as score_block applies them.
+            const int now = std::min(i < outcomes.size() ? outcomes[i].vp : 0, block_room);
             if (passed) {
-                // Its moment has passed this round: what the card gave this round (one block a moment, so the card's
-                // VP this round is the block's while no later block of the card has scored).
+                // Its moments have passed this round: what the card gave this round.
                 v.status = scored_this_round > 0 ? RowStatus::Scored : RowStatus::Later;
-                v.vp = scored_this_round > 0 && i == 0 ? scored_this_round : 0;
+                v.vp = scored_this_round > 0 && !scored_shown ? scored_this_round : 0;
+                if (v.vp > 0) scored_shown = true;
             } else {
+                block_room -= now;
                 v.vp = now;
                 v.status = now > 0 ? RowStatus::OnTrack : this_turn ? RowStatus::AtRisk : RowStatus::Later;
             }

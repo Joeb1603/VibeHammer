@@ -652,7 +652,9 @@ void App::draw_sidebar() {
         if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
             // Look A part 8 (D-190): against the bot, the human's side is "your mission".
             std::optional<core::Side> yours;
-            if (bot_sides_[0] != bot_sides_[1]) yours = bot_sides_[0] ? core::Side::B : core::Side::A;
+            if (mode_ == Mode::Play && bot_sides_[0] != bot_sides_[1]) {
+                yours = bot_sides_[0] ? core::Side::B : core::Side::A;
+            }
             draw_mission_panel(*mission, card_forecasts_now(), yours);
         }
     };
