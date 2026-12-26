@@ -17,6 +17,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/state/mission_pack.hpp"
+#include "battlefield_view.hpp"
 #include "deploy_plan.hpp"
 #include "dice_cards.hpp"
 #include "mission_view.hpp"
@@ -259,4 +260,40 @@ TEST(D181_RollOff, TheResultCardNamesTheWinner) {
     ASSERT_TRUE(it->verdict.has_value());
     EXPECT_TRUE(*it->verdict);
     EXPECT_TRUE(contains(it->result, gs.side(Side::A).name + " won")) << it->result;
+}
+
+// D-281: before battle round 1 the header says so (no "Battle round 0", nobody's turn), the roll-off's verdict names the
+// winner, the roles' answer names the armies, and the board's role labels do too.
+TEST(D281_BeforeTheBattle, TheRollOffsAreNobodysTurn) {
+    GameState gs = load_scenario(repo_root() / "tests/data/scenarios/m128_secondaries.json", repo_root());
+    std::vector<LogEntry> log{LogEntry{"start", start_game_paced(gs)}};
+    ASSERT_EQ(gs.flow.battle_round, 0);
+    const PhaseTrack t = phase_track(gs);
+    EXPECT_TRUE(t.before_battle);
+    EXPECT_FALSE(t.turn.has_value());
+    EXPECT_FALSE(contains(round_text(t), "round 0")) << round_text(t);
+    EXPECT_TRUE(contains(round_text(t), "Before the battle")) << round_text(t);
+
+    ScriptedDice dice{6, 2};
+    while (roll_pending(gs)) {
+        const auto& d = std::get<decision::RollDice>(gs.pending->kind);
+        const Side who = gs.pending->side;
+        log.push_back(LogEntry{"roll", apply_action_paced(gs, who, action::RollDice{d.roll, d.unit}, dice)});
+        if (std::holds_alternative<decision::ChooseAttacker>(gs.pending->kind)) break;
+    }
+    ASSERT_TRUE(gs.pending && std::holds_alternative<decision::ChooseAttacker>(gs.pending->kind));
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
+    const auto it = std::find_if(cards.begin(), cards.end(), [](const DiceCard& c) { return c.title == "Roll-off result"; });
+    ASSERT_NE(it, cards.end());
+    EXPECT_EQ(it->verdict_text, "Winner: " + gs.side(Side::A).name);
+
+    gs.sides[0].name = "Space Marines";
+    gs.sides[1].name = "Tyranids";
+    EXPECT_EQ(action_label(gs, GameAction{action::ChooseAttacker{Side::B}}),
+              "Attacker: Tyranids (Side B); Defender: Space Marines (Side A)");
+    apply_action(gs, Side::A, action::ChooseAttacker{Side::B}, dice);
+    const std::vector<RoleLabel> labels = role_labels(gs);
+    ASSERT_EQ(labels.size(), 2u);
+    EXPECT_EQ(labels[0].text, "Attacker: Tyranids");
+    EXPECT_EQ(labels[1].text, "Defender: Space Marines");
 }
