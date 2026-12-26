@@ -78,12 +78,15 @@ void App::draw_panel_menu() {
     ImGui::Spacing();
     ImGui::Separator();
     if (picked) {
+        // Look A part 9: a menu the pick opens keeps the board click's anchor (the mouse is over the panel now).
+        const std::optional<core::Position> anchor = menu_anchor_;
         menu_.clear();
         menu_anchor_.reset();
         cli_menu_at_anchor_ = false;
         if (picked->cancel) clear_selection();  // D-041: as before the click
         menu_unit_.reset();
         apply(board_.choose(state(), *picked));
+        if (!menu_.empty() && anchor) menu_anchor_ = anchor;
         tidy_selection();  // D-043
     }
 }

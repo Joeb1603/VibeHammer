@@ -330,9 +330,9 @@ void App::draw_target_line(const core::GameState& gs) {
             const bool menu_open = !menu_.empty() && menu_anchor_.has_value();
             const Vector2 mouse = menu_open ? camera_.to_screen(*menu_anchor_) : GetMousePosition();
             const float s = ui_scale();
-            // Look A part 9 (D-190): only over the board (not into the panels), and no words at the cursor: the bar
-            // under the board says what to do.
-            if (!menu_open && !CheckCollisionPointRec(mouse, board_area())) return;
+            // Look A part 9 (D-190): only over the board (not into the panels, nor to a menu's anchor panned off it),
+            // and no words at the cursor: the bar under the board says what to do.
+            if (!CheckCollisionPointRec(mouse, board_area())) return;
             DrawLineEx(camera_.to_screen(x / n, y / n), mouse, 2.5f * s, Color{255, 220, 80, 200});
         }
     }
