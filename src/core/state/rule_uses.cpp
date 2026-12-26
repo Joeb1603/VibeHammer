@@ -199,6 +199,7 @@ void to_json(nlohmann::json& j, const IssuedOrder& v) {
         j["counted"] = false;
     }
     if (v.command_phase) j["command_phase"] = true;
+    if (v.funded) j["funded"] = true;
 }
 
 void from_json(const nlohmann::json& j, IssuedOrder& v) {
@@ -215,6 +216,7 @@ void from_json(const nlohmann::json& j, IssuedOrder& v) {
         it->at("block").get_to(v.allowance.block);
     }
     v.command_phase = j.value("command_phase", false);
+    v.funded = j.value("funded", false);
 }
 
 }  // namespace wh40k::core

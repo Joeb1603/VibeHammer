@@ -19,6 +19,7 @@
 #include "core/model/unit.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/types/ids.hpp"
 
@@ -98,6 +99,10 @@ struct RuleResolution {
     std::optional<ModelId> order_officer;
     std::string order;
     std::optional<UnitId> order_unit;
+    // OR3: the "order_also" blocks already resolved for the Order being issued, and the units it was also issued to by
+    // them: every block that applies is resolved in turn (Codex on PR 196). Each omitted from JSON when empty.
+    std::vector<RuleBlockRef> order_also_done;
+    std::vector<UnitId> order_also_units;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

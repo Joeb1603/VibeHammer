@@ -47,7 +47,7 @@ namespace {
 const std::vector<std::string> kRecords{"d232_voice",  "d232_orders", "d232_only",       "d232_command", "d232_vox",
                                         "d232_beacon", "d232_rod",    "d232_operatives", "d232_elite",   "d232_spearhead",
                                         "d232_snap",   "d232_share",  "d232_scribes",    "d232_readers", "d232_calm",
-                                        "d232_relay",  "d232_own_holders"};
+                                        "d232_relay",  "d232_own_holders", "d232_extra",   "d232_hatch", "d232_drill"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -580,6 +580,35 @@ TEST(D232_Count, TheCommandPhasesAdditionalOrderLeavesAOncePerBattleOneForLater)
     EXPECT_TRUE(offers(b.gs, kAim, b.legion));
 }
 
+TEST(D232_Count, TwoOncePerBattleAdditionsAreEachSpentForAnOrderOfTheirOwn) {
+    // d232_extra: two once per battle additions of one (Codex on PR 196): 2 + 1 + 1 Orders, each addition spent for its
+    // own Order (IssuedOrder::funded), so the second is still there once the first is spent.
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_extra")}, {.cultists = false});
+    start_issuing(b.gs, 1);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    ASSERT_TRUE(issuing(b.gs));
+    issue(b.gs, kDuty, b.legion);
+    ASSERT_TRUE(issuing(b.gs));  // the second addition is left
+    issue(b.gs, kCover, b.legion);
+    EXPECT_FALSE(issuing(b.gs));
+    EXPECT_EQ(counted_orders(b.gs), 4);
+    const auto funded = std::count_if(b.gs.orders_issued.begin(), b.gs.orders_issued.end(),
+                                      [](const IssuedOrder& x) { return x.funded; });
+    EXPECT_EQ(funded, 2);
+    const std::uint32_t extra = record_index(b.gs, "d232_extra");
+    for (std::uint32_t e : {0u, 1u}) {
+        EXPECT_TRUE(std::any_of(b.gs.rule_uses.begin(), b.gs.rule_uses.end(), [&](const RuleUse& u) {
+            return u.record == extra && u.effect == e && u.limit == RuleLimit::OncePerBattle;
+        })) << e;
+    }
+    // Round 2: two again (both additions spent).
+    start_issuing(b.gs, 2);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    EXPECT_FALSE(issuing(b.gs));
+}
+
 TEST(D232_Stratagem, OnlyTheUnitsOfOneSharingEffectShareTheirOrders) {
     Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), army("d232_share")});
     const std::uint32_t share = record_index(b.gs, "d232_share");
@@ -671,6 +700,26 @@ TEST(D232_Also, AnOrderAlsoIssuedOncePerTurnWhenItsOrderAndUnitMatch) {
     EXPECT_TRUE(std::any_of(b.gs.rule_uses.begin(), b.gs.rule_uses.end(), [&](const RuleUse& u) {
         return u.record == calm && u.limit == RuleLimit::OncePerTurn && u.unit == std::optional<UnitId>(b.lord);
     }));
+}
+
+TEST(D232_Also, EveryOrderAlsoBlockThatAppliesIsResolvedInTurn) {
+    // d232_vox (up to 2 INFANTRY units within 3" of the Lord's own unit, its player's choice) and d232_scribes (every
+    // INFANTRY unit within 6" of the unit, the first Order of the phase) both apply to an Order to the Lord (Codex on PR
+    // 196): declining Vox's units leaves Scribes' to resolve, and its "next" block is spent only then.
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_vox"), lord_rec("d232_scribes"),
+                       army("d232_command")},
+                      {}, kNearLord);
+    start_issuing(b.gs, 1);
+    issue(b.gs, kAim, b.lord);
+    for (int i = 0; i < 4 && deciding<decision::SelectRuleTargets>(b.gs, Side::A); ++i) {
+        paced(b.gs, action::SelectRuleTargets{});  // none of a block's units the player chooses
+    }
+    EXPECT_EQ(orders_of(b.gs, b.legion), std::vector<std::string>{kAim});
+    EXPECT_EQ(orders_of(b.gs, *b.cult), std::vector<std::string>{kAim});
+    ASSERT_TRUE(issuing(b.gs));
+    const RuleResolution& res = *b.gs.flow.rule_running;
+    EXPECT_TRUE(res.order_also_done.empty());
+    EXPECT_TRUE(res.order_also_units.empty());
 }
 
 TEST(D232_Also, TheFirstOrderOfThePhaseAffectsEveryUnitNearItsUnit) {
@@ -932,6 +981,28 @@ TEST(D232_Embarked, AnEmbarkedOfficerIssuesOrdersOnlyWithAnEmbarkedRange) {
     EXPECT_TRUE(offers(relay.gs, kMove, relay.legion));
 }
 
+TEST(D232_Embarked, AnEmbarkedOfficerWithNoOrdersLeftStillIssuesAnUncountedOne) {
+    // d232_hatch: the Lord issues Orders embarked in every phase; d232_drill: one additional (uncounted) Order at the
+    // start of its Movement phase (Codex on PR 196: heard with the allowance spent).
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_hatch"), lord_rec("d232_drill")},
+                      {.cultists = true, .embarked_lord = true});
+    start_issuing(b.gs, 1);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    ASSERT_FALSE(issuing(b.gs));
+    const Unit& lord = unit_of(b.gs, b.lord);
+    EXPECT_EQ(orders_left(b.gs, lord, lord.models.front()), 0);
+    EXPECT_TRUE(can_issue_orders(b.gs, lord, lord.models.front()));
+    drive(b.gs, [](const GameState& g) { return phase_start(g, 1, Phase::Movement); });
+    const std::optional<action::UseRule> use = offered(b.gs, "d232_drill");
+    ASSERT_TRUE(use.has_value());
+    paced(b.gs, *use);
+    ASSERT_TRUE(issuing(b.gs)) << describe(b.gs, *b.gs.pending);
+    issue(b.gs, kDuty, b.legion);
+    EXPECT_FALSE(issuing(b.gs));  // up to 1
+    EXPECT_EQ(orders_of(b.gs, b.legion), std::vector<std::string>{kDuty});
+}
+
 // ==== D232_Json: the new state, round tripped ====
 
 TEST(D232_Json, TheNewStateRoundTripsAndAGameWithoutOrdersWritesNone) {
@@ -957,4 +1028,13 @@ TEST(D232_Json, TheNewStateRoundTripsAndAGameWithoutOrdersWritesNone) {
     const IssuedOrder uncounted{Side::B, b.lord, std::nullopt, 3, RuleBlockRef{}, false, false};
     EXPECT_EQ(Json(uncounted).get<IssuedOrder>(), uncounted);
     EXPECT_FALSE(Json(uncounted).contains("allowance"));
+    EXPECT_FALSE(Json(uncounted).contains("funded"));
+    const IssuedOrder funded{Side::A, b.lord, ModelId{7}, 1, RuleBlockRef{1, 0, 0}, true, true, true};
+    EXPECT_EQ(Json(funded).get<IssuedOrder>(), funded);
+    // A resolution's "order_also" progress.
+    RuleResolution res;
+    res.order_also_done = {RuleBlockRef{3, 1, 0}};
+    res.order_also_units = {b.legion};
+    EXPECT_EQ(Json(res).get<RuleResolution>(), res);
+    EXPECT_FALSE(Json(RuleResolution{}).contains("order_also_done"));
 }

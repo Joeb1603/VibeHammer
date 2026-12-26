@@ -81,14 +81,21 @@ bool embarked_on_battlefield(const GameState& state, UnitId id) {
 
 // M202 (D-232, OR3): an OFFICER embarked within a TRANSPORT on the battlefield hears its rule that issues Orders while it
 // can issue some there (an "embarked" range: VOX-RELAY's, or its TRANSPORT's Mobile Command Vehicle).
+// An uncounted step ("one additional Order") needs no Orders left, only an OFFICER that can issue Orders there.
 bool embarked_officer(const GameState& state, const RecordEffect& e, UnitId id) {
-    const bool issues = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+    bool issues = false;
+    bool uncounted = false;
+    for (const RecordStep& st : e.steps) {
         const auto* io = std::get_if<RecordIssueOrder>(&st);
-        return io != nullptr && !io->by_unit;
-    });
+        if (io == nullptr || io->by_unit) continue;
+        issues = true;
+        uncounted = uncounted || io->uncounted;
+    }
     if (!issues || !embarked_on_battlefield(state, id)) return false;
     const Unit& u = find_embarked(state, id)->unit;
-    return std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) { return orders_left(state, u, m) > 0; });
+    return std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) {
+        return uncounted ? can_issue_orders(state, u, m) : orders_left(state, u, m) > 0;
+    });
 }
 
 bool phase_matches(RecordPhase p, Stage stage) {
@@ -1198,17 +1205,25 @@ void end_issue(GameState& state, RuleResolution& res) {
     res.order_officer.reset();
     res.order.clear();
     res.order_unit.reset();
+    res.order_also_done.clear();
+    res.order_also_units.clear();
 }
 
 // OR3: the Order also issued to `units` (none: to no other unit), spending its "order_also" block's limit.
+// Each "order_also" block that applies is resolved in turn (its units and its limit), then the issue is done.
 void issue_order_also(GameState& state, Side side, RuleResolution& res, const std::vector<UnitId>& units, Events& events) {
     const std::optional<OrderAlso> also = order_also(state, res);
-    if (also && !units.empty()) {
-        if (const std::optional<OrderRef> d = find_order(*state.army_rules, side, res.order)) {
-            make_order_active(state, side, *d, units, false, record_name(state, res.rule.record), res.rule.unit,
-                              res.order_officer, events);
+    if (also) {
+        if (!units.empty()) {
+            if (const std::optional<OrderRef> d = find_order(*state.army_rules, side, res.order)) {
+                make_order_active(state, side, *d, units, false, record_name(state, res.rule.record), res.rule.unit,
+                                  res.order_officer, events);
+            }
+            if (res.rule.unit) spend_order_blocks(state, side, *res.rule.unit, {also->block}, false);
+            res.order_also_units.insert(res.order_also_units.end(), units.begin(), units.end());
         }
-        if (res.rule.unit) spend_order_blocks(state, side, *res.rule.unit, {also->block}, false);
+        res.order_also_done.push_back(also->block);
+        if (order_also(state, res)) return;  // the next block's units
     }
     end_issue(state, res);
 }

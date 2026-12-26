@@ -88,5 +88,8 @@ struct OrderCount {
 // OR2: the Orders `officer` (a model of `unit`) can still issue this battle round, counted ones (its allowances' counts
 // and "order_count"s less those it has issued); 0 for a model that can issue none.
 [[nodiscard]] int orders_left(const GameState& state, const Unit& unit, const Model& officer);
+// OR2/OR3: `officer` (a model of `unit`) can issue Orders now, counted or not: it has an allowance, and (embarked within
+// a TRANSPORT) an "embarked" range lets it issue them from there.
+[[nodiscard]] bool can_issue_orders(const GameState& state, const Unit& unit, const Model& officer);
 
 }  // namespace wh40k::core

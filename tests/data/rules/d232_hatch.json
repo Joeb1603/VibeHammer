@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0019",
+    "name": "Command Hatch",
+    "hash": "fnv1a64:d232000000000019"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_range": {
+            "embarked": true
+          }
+        }
+      ]
+    }
+  ]
+}

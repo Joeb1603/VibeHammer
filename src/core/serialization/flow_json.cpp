@@ -1507,6 +1507,8 @@ void to_json(Json& j, const RuleResolution& v) {
     if (v.order_officer) j["order_officer"] = *v.order_officer;
     if (!v.order.empty()) j["order"] = v.order;
     if (v.order_unit) j["order_unit"] = *v.order_unit;
+    if (!v.order_also_done.empty()) j["order_also_done"] = v.order_also_done;
+    if (!v.order_also_units.empty()) j["order_also_units"] = v.order_also_units;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1546,6 +1548,8 @@ void from_json(const Json& j, RuleResolution& v) {
     v.order = j.value("order", std::string{});
     v.order_unit.reset();
     if (const auto it = j.find("order_unit"); it != j.end()) v.order_unit = it->get<UnitId>();
+    v.order_also_done = j.value("order_also_done", std::vector<RuleBlockRef>{});
+    v.order_also_units = j.value("order_also_units", std::vector<UnitId>{});
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

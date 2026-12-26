@@ -115,11 +115,17 @@ int issued_against(const GameState& s, const Officer& o, const RuleBlockRef& a) 
 }
 
 // OR2/OR3: the Orders counted against the officer's first allowance `a` (its count `count`) this battle round that use
-// up its count and the "order_count"s that hold now: outside its player's Command phase, those its unlimited
-// "command_phase" order_counts covered there (the ones issued in that Command phase beyond the count and the other
-// unlimited additions, OR3's "additional Order") are not.
+// up its count and the "order_count"s that hold now: not those a once-per addition funded (spent, it no longer adds:
+// IssuedOrder::funded), and outside its player's Command phase not those its unlimited "command_phase" order_counts
+// covered there (the ones issued in that Command phase beyond the count and the other unlimited additions, OR3's
+// "additional Order").
 int issued_against_count(const GameState& s, const Officer& o, const RuleBlockRef& a, int count) {
-    const int issued = issued_against(s, o, a);
+    const int funded = static_cast<int>(std::count_if(s.orders_issued.begin(), s.orders_issued.end(), [&](const IssuedOrder& x) {
+        return x.funded && x.side == o.unit->side && x.unit == o.unit->id &&
+               x.model == std::optional<ModelId>(o.model->id) && x.round == s.flow.battle_round && x.counted &&
+               x.allowance == a;
+    }));
+    const int issued = issued_against(s, o, a) - funded;
     if (o.command_phase_counts == 0 || own_command_phase(s, o.unit->side)) return issued;
     int normal = count;  // the count and the unlimited additions that hold in every phase
     for (const OrderBlockRef& b : o.blocks) {
@@ -132,7 +138,7 @@ int issued_against_count(const GameState& s, const Officer& o, const RuleBlockRe
     int covered = 0;
     for (const IssuedOrder& x : s.orders_issued) {
         if (x.side != o.unit->side || x.unit != o.unit->id || x.model != std::optional<ModelId>(o.model->id) ||
-            x.round != s.flow.battle_round || !x.counted || !(x.allowance == a)) {
+            x.round != s.flow.battle_round || !x.counted || !(x.allowance == a) || x.funded) {
             continue;
         }
         ++n;
@@ -435,6 +441,7 @@ std::optional<OrderAlso> order_also(const GameState& state, const RuleResolution
     if (!d) return std::nullopt;
     for (const OrderBlockRef* b : blocks_of(*o, OrderBlockKind::Also)) {
         const RecordOrderAlso& a = b->block->also;
+        if (contains_id(res.order_also_done, b->ref)) continue;  // resolved for this Order already
         if (a.own_unit && first->id != own->id) continue;
         if (a.if_to && !record_unit_matches(state, *a.if_to, side, *first)) continue;
         if (!a.orders.empty() && !listed_order(a.orders, res.order)) continue;
@@ -452,7 +459,10 @@ std::optional<OrderAlso> order_also(const GameState& state, const RuleResolution
         out.block = b->ref;
         out.every = a.every;
         for (const Unit& u : state.units) {
-            if (u.id == first->id || !receives(u, side) || !to_matches(state, *d, side, u)) continue;
+            if (u.id == first->id || contains_id(res.order_also_units, u.id) || !receives(u, side) ||
+                !to_matches(state, *d, side, u)) {
+                continue;
+            }
             if (!record_unit_matches(state, keywords, side, u)) continue;
             if (a.units.within_in != 0 && !unit_within_of(*first, u, near)) continue;
             if (!a.regardless && !in_range(state, *o, u)) continue;
@@ -518,6 +528,12 @@ int orders_left(const GameState& state, const Unit& unit, const Model& officer) 
     const std::size_t count = blocks_of(*o, OrderBlockKind::Allowance).size();
     for (std::size_t i = 0; i < count; ++i) n += std::max(0, allowance_left(state, *o, i));
     return n;
+}
+
+bool can_issue_orders(const GameState& state, const Unit& unit, const Model& officer) {
+    if (!state.army_rules || !orders_in_play(*state.army_rules)) return false;
+    const std::optional<Officer> o = officer_of(state, unit.id, officer);
+    return o && !blocks_of(*o, OrderBlockKind::Allowance).empty();
 }
 
 }  // namespace wh40k::core
