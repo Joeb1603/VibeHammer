@@ -638,4 +638,71 @@ CentreMarks centre_marks(const core::GameState& state) {
     return out;
 }
 
+namespace {
+
+// The VP a row's words state: "+3 VP per ..." reads "+3 VP each", "5 VP if ..." reads "5 VP"; empty without.
+std::string stated_vp(const std::string& text) {
+    std::size_t i = text.rfind("or instead: ", 0) == 0 ? 12 : text.rfind("plus: ", 0) == 0 ? 6 : 0;
+    const bool plus = i < text.size() && text[i] == '+';
+    if (plus) ++i;
+    const std::size_t digits = i;
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+    if (i == digits || text.compare(i, 3, " VP") != 0) return "";
+    const std::string n = text.substr(digits, i - digits);
+    const bool each = text.compare(i, 8, " VP for ") == 0 || text.compare(i, 8, " VP per ") == 0;
+    return (plus ? "+" : "") + n + " VP" + (each ? " each" : "");
+}
+
+}  // namespace
+
+CommandPlan command_plan(const MissionPanelView& view, core::Side side, const std::vector<CardForecast>& forecasts) {
+    CommandPlan out;
+    const SideMissionView& mine = view.sides[core::side_index(side)];
+    const SideMissionView& theirs = view.sides[1 - core::side_index(side)];
+    std::vector<std::string> names;
+    for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
+        for (const CardVpView& c : *cards) {
+            for (const MissionRowView& r : c.rows) {
+                const bool phase_end = r.when.find("Command phase") != std::string::npos;
+                if (phase_end && r.status == RowStatus::OnTrack) {
+                    out.phase_end_vp += r.vp;
+                    if (!r.counting.empty()) names.push_back(r.counting);
+                    continue;
+                }
+                if (phase_end) continue;  // scores as this phase ends, or not at all this turn
+                PlanItem item;
+                item.text = r.brief;
+                if (r.status == RowStatus::AtRisk) {
+                    item.vp = stated_vp(r.text);
+                } else if (r.status == RowStatus::OnTrack && r.when.find("your turn") != std::string::npos) {
+                    item.keep = true;
+                    item.vp = std::to_string(r.vp) + " VP";
+                } else {
+                    continue;
+                }
+                item.note = c.name + " \u00b7 " + r.when;
+                if (!r.counting.empty()) item.note += " \u00b7 " + r.counting;
+                out.plan.push_back(std::move(item));
+            }
+        }
+    }
+    std::stable_partition(out.plan.begin(), out.plan.end(), [](const PlanItem& p) { return !p.keep; });
+    for (std::size_t n = 0; n < names.size(); ++n) out.phase_end_names += (n == 0 ? "" : ", ") + names[n];
+    for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
+        for (const CardVpView& c : *cards) {
+            if (!c.active) continue;
+            for (const CardForecast& f : forecasts) {
+                if (f.card != c.card || f.vp <= 0) continue;
+                PlanItem w;
+                w.warning = true;
+                w.text = "They score " + c.name;
+                w.vp = std::to_string(f.vp) + " VP";
+                w.note = "if the battlefield stays as it is";
+                out.plan.push_back(std::move(w));
+            }
+        }
+    }
+    return out;
+}
+
 }  // namespace wh40k::client

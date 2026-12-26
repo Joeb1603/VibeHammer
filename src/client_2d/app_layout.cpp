@@ -139,6 +139,94 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
     }
 }
 
+// Look A part 11 (D-190, the mockups' Command phase): at the start of a human player's turn, what scores as the phase
+// ends and a numbered plan for the turn from their mission (command_plan), above the Command phase's own decision.
+void App::draw_command_plan() {
+    const core::GameState& gs = state();
+    if (core::phase_of(gs.flow.stage) != core::Phase::Command || gs.result) return;
+    const core::Side side = core::turn_side(gs);
+    if (bot_sides_[core::side_index(side)]) return;
+    const std::optional<MissionPanelView> view = mission_panel_view(gs, session_ ? &session_->log() : nullptr);
+    if (!view) return;
+    const CommandPlan plan = command_plan(*view, side, card_forecasts_now());
+    const float avail = ImGui::GetContentRegionAvail().x;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    // Two tiles: CP now, and the VP as this phase ends.
+    {
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const float gap = 8.0f * ui_scale();
+        const float w = (avail - gap) / 2.0f;
+        const float h = ImGui::GetFrameHeight() * 2.4f;
+        const float pad = 10.0f * ui_scale();
+        const auto tile = [&](float x, const char* label, const std::string& big, const std::string& small, bool bone) {
+            const ImVec2 p(a.x + x, a.y);
+            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ImGui::ColorConvertFloat4ToU32(theme::kRaised));
+            dl->AddRect(p, ImVec2(p.x + w, p.y + h),
+                        ImGui::ColorConvertFloat4ToU32(bone ? theme::kBone : theme::kLine));
+            {
+                const theme::FontScope mono(theme::fonts().mono, 0.8f);
+                dl->AddText(ImVec2(p.x + pad, p.y + pad * 0.7f), ImGui::ColorConvertFloat4ToU32(theme::kTextDim), label);
+            }
+            float x2 = p.x + pad;
+            {
+                const theme::FontScope mono(theme::fonts().mono, 1.3f);
+                const ImVec2 size = ImGui::CalcTextSize(big.c_str());
+                dl->AddText(ImVec2(x2, p.y + h - size.y - pad * 0.6f),
+                            ImGui::ColorConvertFloat4ToU32(bone ? theme::kBone : theme::kText), big.c_str());
+                x2 += size.x + pad;
+            }
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
+            const ImVec2 size = ImGui::CalcTextSize(small.c_str());
+            dl->PushClipRect(p, ImVec2(p.x + w - pad * 0.5f, p.y + h), true);
+            dl->AddText(ImVec2(x2, p.y + h - size.y - pad * 0.8f), ImGui::ColorConvertFloat4ToU32(theme::kTextDim),
+                        small.c_str());
+            dl->PopClipRect();
+        };
+        tile(0.0f, "CP", std::to_string(gs.command_points[core::side_index(side)]), "now", false);
+        tile(w + gap, "AS THIS PHASE ENDS", "+" + std::to_string(plan.phase_end_vp) + " VP", plan.phase_end_names,
+             plan.phase_end_vp > 0);
+        ImGui::Dummy(ImVec2(avail, h));
+    }
+    if (plan.plan.empty()) return;
+    ImGui::Spacing();
+    theme::section("PLAN FOR THIS TURN");
+    int n = 0;
+    for (const PlanItem& item : plan.plan) {
+        ImGui::PushID(n);
+        const float s = ui_scale();
+        const float box = ImGui::GetFrameHeight() * 0.9f;
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const ImVec4 fill = item.warning ? theme::kSideB : item.keep ? theme::kRaised : theme::kBone;
+        dl->AddRectFilled(a, ImVec2(a.x + box, a.y + box), ImGui::ColorConvertFloat4ToU32(fill));
+        if (item.keep) dl->AddRect(a, ImVec2(a.x + box, a.y + box), ImGui::ColorConvertFloat4ToU32(theme::kBone));
+        const std::string mark = item.warning ? "!" : std::to_string(++n);
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            const ImVec2 size = ImGui::CalcTextSize(mark.c_str());
+            dl->AddText(ImVec2(a.x + (box - size.x) / 2.0f, a.y + (box - size.y) / 2.0f),
+                        ImGui::ColorConvertFloat4ToU32(item.keep ? theme::kBone : theme::kBg), mark.c_str());
+        }
+        ImGui::Indent(box + 10.0f * s);
+        ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x);
+        {
+            const theme::FontScope bold(theme::fonts().bold);
+            ImGui::TextUnformatted(((item.keep ? "Keep: " : "") + item.text).c_str());
+        }
+        if (!item.vp.empty()) {
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
+            ImGui::TextColored(item.warning ? theme::kSideB : theme::kBone, "%s", item.vp.c_str());
+            ImGui::SameLine();
+        }
+        ImGui::TextColored(theme::kTextDim, "%s", item.note.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::Unindent(box + 10.0f * s);
+        ImGui::Spacing();
+        ImGui::PopID();
+    }
+    ImGui::Separator();
+    ImGui::Spacing();
+}
+
 void App::draw_unit_menu() {
     // Look A part 9 (D-190): nothing floats over the board: the menu is drawn in the action panel (draw_panel_menu), and
     // a click on the board or Esc closes it as a click off the popup did.
@@ -493,6 +581,7 @@ void App::draw_action_content() {
             // Look A part 9: the choice the board's click asked for takes the panel until it is made or closed (so Space
             // never answers the decision behind it).
             if (menu_.empty()) {
+                draw_command_plan();
                 draw_decision();
             } else {
                 draw_panel_menu();
