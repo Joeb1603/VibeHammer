@@ -47,8 +47,9 @@ struct BestChoice {
                                                     const core::GameState& state, const AttackForecaster& forecaster);
 
 // Look A part 10 (D-190): the shooting panel's "AGAINST <target>" block, as the mockups draw it: the target's name, its
-// first model's T, Sv (and invulnerable save) and W, the wounds and models it has left, and the VP its side's opponent
-// would add by destroying it now (core's read-only destroy_value; 0 when nothing reads it).
+// T as the wound rolls read it (05.02, 19.02), its first model's Sv (and invulnerable save) and W, the wounds and models
+// it has left, and the VP its side's opponent would add by destroying it now (core's read-only destroy_value; 0 when
+// nothing reads it).
 struct TargetPanelView {
     std::string name;
     int toughness = 0;

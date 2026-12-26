@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include "board_interaction.hpp"
+#include "core/rules/attack_sequence.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "unit_style.hpp"
@@ -86,7 +87,8 @@ std::optional<TargetPanelView> target_panel_view(const core::GameState& state, c
     const core::Model& m = u->models.front();
     TargetPanelView v;
     v.name = unit_display_name(state, target);
-    v.toughness = core::model_toughness(state, *u, m).value;
+    // 05.02 / 19.02: the T the wound rolls use (an attached unit's bodyguard's, the highest), as the forecast reads it.
+    v.toughness = core::target_toughness(state, *u);
     const core::Modified sv = core::model_save(state, *u, m);
     if (!sv.none) v.save = sv.value;
     const core::Modified inv = core::model_invuln_save(state, *u, m);
