@@ -80,7 +80,8 @@ The shared folder takes files of up to about 500 MB, so a save is a tar split in
   a restore running meanwhile reads a kept save.
 - is not made when the saves already there and this cache would hold more than 25 GB together
   (`BUILD_CACHE_BUDGET_GB`; the project's files have a 50 GB limit that other threads' files share): it says so and
-  exits with 1, and the previous save stays.
+  exits with 1, and the previous save stays. A save in progress counts at the size it reserved first (`reserved` in
+  its folder), so two saves at once can't both pass the budget once each sees the other's folder;
 - takes each part's checksum as it is written and reads every part back, then waits for the mount (rclone) to
   upload every part before writing `complete`: rclone uploads a closed file in the background and gives it the store's
   modification time once it is uploaded (whole microseconds, so a part already uploaded when its time was noted counts too), so a part whose time never changes was not kept (15 minutes at most,
