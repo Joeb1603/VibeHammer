@@ -1311,6 +1311,12 @@
       "dispositions": [
         "reconnaissance"
       ],
+      "tags": [
+        {
+          "name": "War Dogs",
+          "max": 1
+        }
+      ],
       "rules": [
         {
           "name": "Scenting Fear",
@@ -1408,7 +1414,7 @@
         "Iconoclast Fiefdom"
       ],
       "bearer": {
-        "keyword": "Character"
+        "keyword": "Chaos Knights"
       },
       "text": "While a friendly DAMNED unit is within 6\" of this model, when that unit is selected to make a normal/advance/fall-back move that unit has +2\" M until the end of the phase."
     },
@@ -1420,7 +1426,7 @@
         "Iconoclast Fiefdom"
       ],
       "bearer": {
-        "keyword": "Character"
+        "keyword": "Chaos Knights"
       },
       "text": "While a friendly DAMNED unit is within 6\" of this model, when you target that unit with the Heroic Intervention stratagem, that use is -1 CP."
     },

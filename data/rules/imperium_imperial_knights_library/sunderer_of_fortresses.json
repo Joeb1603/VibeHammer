@@ -1,0 +1,74 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f8d0-fdf2-2e5e-3b74",
+    "name": "Sunderer of Fortresses",
+    "hash": "fnv1a64:929102541c51deeb"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "VEHICLE"
+                ],
+                "not_keywords": [
+                  "FORTIFICATION"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "VEHICLE"
+                ],
+                "not_keywords": [
+                  "FORTIFICATION"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "S",
+            "add": 2,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "FORTIFICATION"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "D",
+            "add": 2,
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "FORTIFICATION"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -38,7 +38,8 @@ bool has_case(const Json& row, const std::string& c) {
     return std::find(row.at("cases").begin(), row.at("cases").end(), c) != row.at("cases").end();
 }
 
-// The datasheets that don't load at M220 (case X7: a hull with no sourced footprint; M221 makes them load).
+// The datasheets that don't load at M220 (case X7: a hull with no sourced footprint; M221 makes them load, D-251, and
+// writes their texts' records: the rows stay as M220 read them, with no key).
 const std::vector<std::string>& unloaded_sheets() {
     static const std::vector<std::string> r{
         "imperium_imperial_knights_library/acastus_knight_asterius.json",
@@ -220,8 +221,8 @@ TEST(D250_Survey, TheRowsWithNoKeyAreTheTextsTheirCasesName) {
                 sheet_texts.insert(fnv1a64(a.at("text").get<std::string>()));
             }
         }
-        // 17.02: no base and no sourced hull footprint yet.
-        for (const Json& m : sheet.at("model_types")) EXPECT_TRUE(m.at("base").is_null()) << path;
+        // 17.02: no base in BSData; since M221 (D-251) the Acastus kit's sourced hull footprint.
+        for (const Json& m : sheet.at("model_types")) EXPECT_TRUE(m.at("base").value("hull", false)) << path;
     }
     const std::set<std::string> groups = info_group_texts();
     const std::string hekhtur = hekhtur_text_hash();

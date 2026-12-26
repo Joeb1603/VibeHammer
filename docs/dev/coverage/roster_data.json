@@ -498,7 +498,7 @@
   },
   "bearers": {
     "compared": 794,
-    "agree": 725,
+    "agree": 727,
     "differ": [
       {
         "name": "Combat Deployment",
@@ -901,19 +901,6 @@
         "only_wahapedia": []
       },
       {
-        "name": "Cruel Lashmaster",
-        "id": "06cd-7848-7124-ca3c",
-        "detachment": "Iconoclast Fiefdom",
-        "wahapedia": "CHAOS KNIGHTS model only.",
-        "ours": "CHARACTER",
-        "corrected": false,
-        "only_ours": [
-          "Cultist Firebrand",
-          "Dark Commune"
-        ],
-        "only_wahapedia": []
-      },
-      {
         "name": "Throne Mechanicum of Skulls",
         "id": "4982-b6dd-5bd6-d402",
         "detachment": "Lords of Dread",
@@ -971,19 +958,6 @@
         "detachment": "Traitoris Lance",
         "wahapedia": "CHAOS KNIGHTS model only.",
         "ours": "not WAR DOG",
-        "corrected": false,
-        "only_ours": [
-          "Cultist Firebrand",
-          "Dark Commune"
-        ],
-        "only_wahapedia": []
-      },
-      {
-        "name": "Iconoclast Idol",
-        "id": "80fb-b674-d736-1ca7",
-        "detachment": "Iconoclast Fiefdom",
-        "wahapedia": "CHAOS KNIGHTS model only.",
-        "ours": "CHARACTER",
         "corrected": false,
         "only_ours": [
           "Cultist Firebrand",
@@ -1793,7 +1767,7 @@
         "wahapedia": "C'tan Shard of the Deceiver model only."
       }
     ],
-    "corrected": 116,
+    "corrected": 118,
     "without_bearer": 0
   },
   "pairings": {
@@ -7785,6 +7759,38 @@
       },
       "sources": [
         "docs/wahapedia/Enhancements.csv: Strike Swiftly (Mont’ka, id 000008811005): \"T’AU EMPIRE model only.\""
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "06cd-7848-7124-ca3c",
+      "entry": "Cruel Lashmaster (Iconoclast Fiefdom, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": {
+        "keyword": "Character"
+      },
+      "value": {
+        "keyword": "Chaos Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Cruel Lashmaster (Aura) (Iconoclast Fiefdom, id 000009765002): \"CHAOS KNIGHTS model only.\"",
+        "BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5)"
+      ],
+      "status": "applied"
+    },
+    {
+      "id": "80fb-b674-d736-1ca7",
+      "entry": "Iconoclast Idol (Iconoclast Fiefdom, Chaos Knights)",
+      "kind": "enhancement_bearer",
+      "expect": {
+        "keyword": "Character"
+      },
+      "value": {
+        "keyword": "Chaos Knights"
+      },
+      "sources": [
+        "docs/wahapedia/Enhancements.csv: Iconoclast Idol (Aura) (Iconoclast Fiefdom, id 000009765003): \"CHAOS KNIGHTS model only.\"",
+        "BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5)"
       ],
       "status": "applied"
     }

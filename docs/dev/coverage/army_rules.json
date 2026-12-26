@@ -2,9 +2,9 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 10671,
-    "engine": 733,
-    "record": 6435,
+    "rules": 10762,
+    "engine": 732,
+    "record": 6527,
     "hand_written": 339,
     "not_applied": 2930,
     "not_in_play": 234,
@@ -6529,7 +6529,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 191,
+          "record": 195,
           "hand_written": 1,
           "not_applied": 2,
           "not_in_play": 0
@@ -6631,6 +6631,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -6661,6 +6663,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -8222,6 +8226,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -8278,34 +8383,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -10698,19 +10775,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -11098,7 +11162,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 171,
+          "record": 175,
           "hand_written": 1,
           "not_applied": 0,
           "not_in_play": 2
@@ -11171,6 +11235,8 @@
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -11201,6 +11267,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -12301,6 +12369,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -12357,34 +12526,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -14846,19 +14987,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -15235,7 +15363,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 260,
+          "record": 264,
           "hand_written": 4,
           "not_applied": 0,
           "not_in_play": 2
@@ -15385,6 +15513,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -15415,6 +15545,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -18840,6 +18972,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -18896,34 +19129,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -21183,19 +21388,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -21946,7 +22138,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 63,
+          "record": 67,
           "hand_written": 0,
           "not_applied": 63,
           "not_in_play": 0
@@ -22072,6 +22264,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -22102,6 +22296,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -23871,6 +24067,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -23927,34 +24224,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -24714,19 +24983,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -25103,7 +25359,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 63,
+          "record": 67,
           "hand_written": 0,
           "not_applied": 47,
           "not_in_play": 0
@@ -25233,6 +25489,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -25263,6 +25521,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -26901,6 +27161,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -26957,34 +27318,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -27744,19 +28077,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -28199,7 +28519,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 63,
+          "record": 67,
           "hand_written": 0,
           "not_applied": 66,
           "not_in_play": 0
@@ -28396,6 +28716,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -28426,6 +28748,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -30283,6 +30607,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -30339,34 +30764,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -31126,19 +31523,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -31537,7 +31921,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 161,
+          "record": 165,
           "hand_written": 1,
           "not_applied": 0,
           "not_in_play": 2
@@ -31926,6 +32310,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -31956,6 +32342,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -32068,6 +32456,8 @@
             "Warbringer Nemesis Titan",
             "Warhound Titan",
             "Warlord Titan",
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -32176,7 +32566,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion"
           ]
         },
         {
@@ -33997,6 +34389,62 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -34685,7 +35133,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 63,
+          "record": 67,
           "hand_written": 0,
           "not_applied": 59,
           "not_in_play": 0
@@ -34838,6 +35286,8 @@
           "reason": "D-173: not in play: needs the army faction Chaos Knights",
           "status": "not_in_play",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Atrapos",
             "Chaos Cerastus Knight Castigator",
@@ -34868,6 +35318,8 @@
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
             "Chaos Cerastus Knight Acheron",
             "Chaos Cerastus Knight Castigator",
             "Knight Abominant",
@@ -36502,6 +36954,107 @@
           ]
         },
         {
+          "hash": "fnv1a64:87fef5054affc05a",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:119e188c6b7c0f2f",
+          "key": {
+            "kind": "core_ability",
+            "name": "Super-Heavy Walker"
+          },
+          "name": "Super-Heavy Walker",
+          "reason": "core ability (24.35)",
+          "status": "engine",
+          "units": [
+            "Chaos Acastus Knight Asterius",
+            "Chaos Acastus Knight Porphyrion",
+            "Chaos Cerastus Knight Acheron",
+            "Chaos Cerastus Knight Atrapos",
+            "Chaos Cerastus Knight Castigator",
+            "Chaos Cerastus Knight Lancer",
+            "Chaos Questoris Knight Magaera",
+            "Chaos Questoris Knight Styrix",
+            "Knight Abominant",
+            "Knight Desecrator",
+            "Knight Despoiler",
+            "Knight Rampager",
+            "Knight Tyrant",
+            "Knight Ruinator",
+            "Reaver Titan",
+            "Warbringer Nemesis Titan",
+            "Warhound Titan",
+            "Warlord Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "e289-ad32-c78a-e055",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:ec00712b4ead021c",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Bastion of Firepower"
+          },
+          "name": "Bastion of Firepower",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5a8d00946e937463",
+          "key": {
+            "id": "fe77-6f85-5ddb-65bf",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 wounds remaining"
+          },
+          "name": "Damaged: 1-10 wounds remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Chaos Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:066e2db3e7e12846",
           "key": {
             "id": "ec6e-d1d6-f7c6-d008",
@@ -36558,34 +37111,6 @@
           "status": "record",
           "units": [
             "Chaos Cerastus Knight Acheron"
-          ]
-        },
-        {
-          "hash": "fnv1a64:119e188c6b7c0f2f",
-          "key": {
-            "kind": "core_ability",
-            "name": "Super-Heavy Walker"
-          },
-          "name": "Super-Heavy Walker",
-          "reason": "core ability (24.35)",
-          "status": "engine",
-          "units": [
-            "Chaos Cerastus Knight Acheron",
-            "Chaos Cerastus Knight Atrapos",
-            "Chaos Cerastus Knight Castigator",
-            "Chaos Cerastus Knight Lancer",
-            "Chaos Questoris Knight Magaera",
-            "Chaos Questoris Knight Styrix",
-            "Knight Abominant",
-            "Knight Desecrator",
-            "Knight Despoiler",
-            "Knight Rampager",
-            "Knight Tyrant",
-            "Knight Ruinator",
-            "Reaver Titan",
-            "Warbringer Nemesis Titan",
-            "Warhound Titan",
-            "Warlord Titan"
           ]
         },
         {
@@ -37340,19 +37865,6 @@
           "name": "Striding Colossus",
           "reason": "D-148: by its record",
           "status": "record",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
           "units": [
             "Warhound Titan"
           ]
@@ -40680,7 +41192,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 60,
           "not_in_play": 4
@@ -40864,6 +41376,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -40890,6 +41404,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -42674,6 +43190,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -43109,6 +43627,63 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -44300,19 +44875,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -44656,7 +45218,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 29,
           "not_in_play": 4
@@ -44892,6 +45454,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -44918,6 +45482,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -46449,6 +47015,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -46884,6 +47452,63 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -48149,19 +48774,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -48549,7 +49161,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 60,
           "not_in_play": 4
@@ -48708,6 +49320,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -48734,6 +49348,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -49706,9 +50322,7 @@
             "Belisarius Cawl",
             "Corpuscarii Electro-Priests",
             "Fulgurite Electro-Priests",
-            "Tech-Priest Dominus",
             "Tech-Priest Enginseer",
-            "Tech-Priest Manipulus",
             "Technoarcheologist",
             "Magos [Crucible]",
             "Thulia Ghuld"
@@ -50715,6 +51329,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -51150,6 +51766,63 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -52341,19 +53014,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -52796,7 +53456,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 0,
           "not_in_play": 4
@@ -52861,6 +53521,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -52887,6 +53549,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -53105,6 +53769,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -53208,7 +53874,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -53784,6 +54452,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -54985,7 +55695,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 0,
           "not_in_play": 4
@@ -55126,6 +55836,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -55152,6 +55864,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -56680,6 +57394,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -56783,7 +57499,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -57322,6 +58040,48 @@
           ]
         },
         {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6f9ec72152b026d",
           "key": {
             "id": "9ee-e289-bc6c-d943",
@@ -57735,7 +58495,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 66,
           "not_in_play": 4
@@ -57946,6 +58706,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -57972,6 +58734,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -60222,6 +60986,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -60657,6 +61423,63 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -61835,19 +62658,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -62334,7 +63144,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 212,
+          "record": 215,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -62801,6 +63611,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -62827,6 +63639,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -66807,6 +67621,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -66910,7 +67726,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -67428,6 +68246,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -68119,7 +68979,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 208,
+          "record": 211,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -68625,6 +69485,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -68651,6 +69513,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -72595,6 +73459,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -72698,7 +73564,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -73216,6 +74084,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -73907,7 +74817,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 219,
+          "record": 222,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -74386,6 +75296,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -74412,6 +75324,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -78581,6 +79495,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -78684,7 +79600,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -79202,6 +80120,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -79893,7 +80853,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 189,
+          "record": 192,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -80350,6 +81310,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -80376,6 +81338,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -83882,6 +84846,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -83985,7 +84951,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -84503,6 +85471,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -85139,7 +86149,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 41,
           "not_in_play": 4
@@ -85278,6 +86288,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -85304,6 +86316,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -86859,6 +87873,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -87294,6 +88310,63 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -88545,19 +89618,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -88956,7 +90016,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 196,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -89211,6 +90271,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -89237,6 +90299,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -91555,6 +92619,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -91658,7 +92724,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -92196,6 +93264,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -94331,7 +95441,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 102,
           "hand_written": 3,
           "not_applied": 8,
           "not_in_play": 4
@@ -94365,7 +95475,7 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 20,
+          "engine": 19,
           "record": 0,
           "hand_written": 0,
           "not_applied": 0,
@@ -94427,6 +95537,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -94453,6 +95565,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -95261,20 +96375,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "kind": "core_ability",
-            "name": "Feel No Pain 5+"
-          },
-          "name": "Feel No Pain 5+",
-          "reason": "core ability (24.12)",
-          "status": "engine",
-          "units": [
-            "Tech-Priest Manipulus",
-            "Tech-Priest Dominus"
-          ]
-        },
-        {
           "hash": "fnv1a64:e01282e59836da2a",
           "key": {
             "kind": "core_ability",
@@ -95501,6 +96601,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -95953,6 +97055,63 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise 2D6"
+          },
+          "name": "Deadly Demise 2D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
+            "Warhound Titan"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -97217,19 +98376,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise 2D6"
-          },
-          "name": "Deadly Demise 2D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Warhound Titan"
-          ]
-        },
-        {
           "hash": "fnv1a64:0055e79fe0608dbf",
           "key": {
             "id": "eafa-cd47-1c2f-61ee",
@@ -97584,7 +98730,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 194,
+          "record": 197,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -98045,6 +99191,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -98071,6 +99219,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -101707,6 +102857,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -101810,7 +102962,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -102328,6 +103482,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -102975,7 +104171,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 196,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -103436,6 +104632,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -103462,6 +104660,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -107085,6 +108285,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -107188,7 +108390,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -107706,6 +108910,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -108353,7 +109599,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 196,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -108814,6 +110060,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -108840,6 +110088,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -112460,6 +113710,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -112563,7 +113815,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -113081,6 +114335,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -113728,7 +115024,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 189,
+          "record": 192,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -114185,6 +115481,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -114211,6 +115509,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -117695,6 +118995,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -117798,7 +119100,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -118316,6 +119620,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -118919,7 +120265,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 221,
+          "record": 224,
           "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 7
@@ -119457,6 +120803,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -119483,6 +120831,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -123655,6 +125005,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -123758,7 +125110,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -124276,6 +125630,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -124967,7 +126363,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 208,
+          "record": 211,
           "hand_written": 11,
           "not_applied": 0,
           "not_in_play": 7
@@ -125451,6 +126847,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -125477,6 +126875,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -129327,6 +130727,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -129430,7 +130832,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -129948,6 +131352,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -130595,7 +132041,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 196,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 7
@@ -131056,6 +132502,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
             "Armiger Moirax"
@@ -131082,6 +132530,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -134701,6 +136151,8 @@
             "Knight Preceptor",
             "Knight Castellan",
             "Knight Valiant",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion",
             "Cerastus Knight Lancer",
             "Cerastus Knight Castigator",
             "Cerastus Knight Acheron",
@@ -134804,7 +136256,9 @@
           "reason": "core ability (24.08)",
           "status": "engine",
           "units": [
-            "Warhound Titan"
+            "Warhound Titan",
+            "Acastus Knight Asterius",
+            "Acastus Knight Porphyrion"
           ]
         },
         {
@@ -135322,6 +136776,48 @@
           "status": "record",
           "units": [
             "Knight Valiant"
+          ]
+        },
+        {
+          "hash": "fnv1a64:929102541c51deeb",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Sunderer of Fortresses"
+          },
+          "name": "Sunderer of Fortresses",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "f8d0-fdf2-2e5e-3b74",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Asterius"
+          ]
+        },
+        {
+          "hash": "fnv1a64:590823b0187547b7",
+          "key": {
+            "id": "61c9-8baf-22b4-5d84",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-10 Wounds Remaining"
+          },
+          "name": "Damaged: 1-10 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Acastus Knight Porphyrion"
           ]
         },
         {

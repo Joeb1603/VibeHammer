@@ -113,7 +113,7 @@ None.
 
 ## Enhancement bearers (25.04; M152, D-154)
 
-Every enhancement has a bearer condition: BSData's, or for 116 one corrected from Wahapedia's "X only" line (`tools/bsdata_corrections.json`, kind `enhancement_bearer`); 0 have none. Each matched enhancement's bearer against its Wahapedia line, compared by what each allows among its catalogues' datasheets with the army's faction keyword (the one most of the catalogue's own CHARACTER datasheets have; BSData's bearers leave it out), CHARACTER units without EPIC HERO (every unit for an Upgrade): 794 compared, 725 agree, 69 differ (below), 11 Wahapedia lines not read (wargear, an ability, a name that is no keyword), 2 without an "X only" line. BSData's bearers are not changed for these: a difference is often the detachment's own restriction (a chapter, a Legion) that Wahapedia states elsewhere.
+Every enhancement has a bearer condition: BSData's, or for 118 one corrected from Wahapedia's "X only" line (`tools/bsdata_corrections.json`, kind `enhancement_bearer`); 0 have none. Each matched enhancement's bearer against its Wahapedia line, compared by what each allows among its catalogues' datasheets with the army's faction keyword (the one most of the catalogue's own CHARACTER datasheets have; BSData's bearers leave it out), CHARACTER units without EPIC HERO (every unit for an Upgrade): 794 compared, 727 agree, 67 differ (below), 11 Wahapedia lines not read (wargear, an ability, a name that is no keyword), 2 without an "X only" line. BSData's bearers are not changed for these: a difference is often the detachment's own restriction (a chapter, a Legion) that Wahapedia states elsewhere.
 
 | Enhancement | Detachment | Wahapedia | Ours | Ours only | Wahapedia only |
 |---|---|---|---|---|---|
@@ -141,13 +141,11 @@ Every enhancement has a bearer condition: BSData's, or for 116 one corrected fro
 | Beguiling Grotesquerie | Spectacle of Slaughter | FLAWLESS BLADES unit only. | EMPEROR'S CHILDREN | Champion of Excess [Crucible], Chaos Land Raider, Chaos Rhino, Chaos Spawn, Chaos Terminators, Daemon Prince of Slaanesh (+12) | - |
 | Blessed Plate | Dominus Foebreakers | IMPERIAL KNIGHTS DOMINUS model only. | DOMINUS | Tech-Priest Dominus | - |
 | Archeotech Autoloaders | Dominus Foebreakers | IMPERIAL KNIGHTS DOMINUS model only. | DOMINUS | Tech-Priest Dominus | - |
-| Cruel Lashmaster | Iconoclast Fiefdom | CHAOS KNIGHTS model only. | CHARACTER | Cultist Firebrand, Dark Commune | - |
 | Throne Mechanicum of Skulls | Lords of Dread | CHAOS KNIGHTS model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
 | Aspect of the Beast | Helhunt Lance | Chaos Knights model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
 | Knight Diabolus | Infernal Lance | CHAOS KNIGHTS model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
 | Nightmare's Master | Traitoris Lance | CHAOS KNIGHTS model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
 | Tyrant's Shadow | Traitoris Lance | CHAOS KNIGHTS model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
-| Iconoclast Idol | Iconoclast Fiefdom | CHAOS KNIGHTS model only. | CHARACTER | Cultist Firebrand, Dark Commune | - |
 | Blasphemous Engine | Infernal Lance | CHAOS KNIGHTS model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
 | Hunter's Helm | Helhunt Lance | Chaos Knights model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
 | Blade of Celerity | Lords of Dread | CHAOS KNIGHTS model only. | not WAR DOG | Cultist Firebrand, Dark Commune | - |
@@ -556,3 +554,5 @@ From `tools/bsdata_corrections.json`: each overrides one BSData entry with its s
 | Solid-image Projection Unit (Kauyon, Xenos - T'au Empire) (`a4bd-c0a7-e26e-ece8`) | enhancement_bearer | null | {"keyword": "T'au Empire"} | applied | docs/wahapedia/Enhancements.csv: Solid-image Projection Unit (Kauyon, id 000008442004): "T’AU EMPIRE model only." |
 | Strategic Conqueror (Mont'ka, Xenos - T'au Empire) (`2dfa-595c-d3ff-b712`) | enhancement_bearer | null | {"keyword": "T'au Empire"} | applied | docs/wahapedia/Enhancements.csv: Strategic Conqueror (Mont’ka, id 000008811004): "T’AU EMPIRE model only." |
 | Strike Swiftly (Mont'ka, Xenos - T'au Empire) (`34f8-64e7-2649-37c1`) | enhancement_bearer | null | {"keyword": "T'au Empire"} | applied | docs/wahapedia/Enhancements.csv: Strike Swiftly (Mont’ka, id 000008811005): "T’AU EMPIRE model only." |
+| Cruel Lashmaster (Iconoclast Fiefdom, Chaos Knights) (`06cd-7848-7124-ca3c`) | enhancement_bearer | {"keyword": "Character"} | {"keyword": "Chaos Knights"} | applied | docs/wahapedia/Enhancements.csv: Cruel Lashmaster (Aura) (Iconoclast Fiefdom, id 000009765002): "CHAOS KNIGHTS model only."; BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5) |
+| Iconoclast Idol (Iconoclast Fiefdom, Chaos Knights) (`80fb-b674-d736-1ca7`) | enhancement_bearer | {"keyword": "Character"} | {"keyword": "Chaos Knights"} | applied | docs/wahapedia/Enhancements.csv: Iconoclast Idol (Aura) (Iconoclast Fiefdom, id 000009765003): "CHAOS KNIGHTS model only."; BSData's bearer (CHARACTER) lets the detachment's DAMNED characters (Cultist Firebrand, Dark Commune) take it: docs/dev/coverage/roster_data.md's bearer cross-check; M220's survey (D-250 section 5) |
