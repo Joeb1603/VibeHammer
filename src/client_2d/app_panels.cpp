@@ -131,6 +131,11 @@ void App::draw_decision() {
     }
     if (start_reserves_placement(actions)) return;  // M110 (D-112): an ingress move by hand
     if (panel_.take_cancel_request()) clear_selection();  // D-041
+    if (panel_.take_quiet_request()) {  // D-282
+        if (std::optional<QuietWindows> q = quiet_windows_for(session_->state(), session_->legal_offered())) {
+            quiet_windows_.emplace_back(std::move(*q), session_->history().size());
+        }
+    }
     // D-038: ending the Shooting phase while a unit can still shoot asks first.
     const bool ends_shooting = std::any_of(actions.begin(), actions.end(), [](const core::GameAction& a) {
         return std::holds_alternative<core::action::EndShootStep>(a);
@@ -326,8 +331,15 @@ void App::draw_reasons(float width) {
     ImGui::TextColored(ImVec4(1, 0.6f, 0.6f, 1), "Not allowed:");
     ImGui::SameLine();
     if (ImGui::SmallButton("Dismiss")) reasons_.clear();
+    // D-282: each reason wraps (BulletText doesn't), without its rule codes and with its units and models named as
+    // the board names them ("model 13" before); the rule's own words stay in a tooltip.
     ImGui::PushTextWrapPos(width - ImGui::GetStyle().WindowPadding.x);
-    for (const std::string& r : reasons_) ImGui::BulletText("%s", r.c_str());
+    for (const std::string& r : reasons_) {
+        ImGui::Bullet();
+        ImGui::SameLine();
+        ImGui::TextUnformatted(sentence(plain_text(r)).c_str());
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", r.c_str());
+    }
     ImGui::PopTextWrapPos();
     ImGui::End();
 }

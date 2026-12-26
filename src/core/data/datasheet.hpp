@@ -128,6 +128,10 @@ struct EntryAbility {
     std::string text;
     std::string wargear;
     std::vector<std::string> model_types;
+    // M181d (D-203): the model types every model of which carries the wargear (non-weapon wargear outside any choice:
+    // a vox-caster, a medi-pack, a standard), the file's "carried"; an option's non-weapon wargear is found through the
+    // list building (WargearOption::wargear).
+    std::vector<std::string> carried;
     friend bool operator==(const EntryAbility&, const EntryAbility&) = default;
 };
 

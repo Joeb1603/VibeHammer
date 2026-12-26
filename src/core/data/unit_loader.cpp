@@ -553,6 +553,7 @@ Datasheet parse_datasheet_impl(const Json& j) {
             ea.text = require_string(e, "text", where);
             if (e.contains("wargear")) ea.wargear = require_string(e, "wargear", where);
             ea.model_types = string_list(e, "model_types", where);
+            if (e.contains("carried")) ea.carried = string_list(e, "carried", where);  // M181d (D-203)
             ds.entry_abilities.push_back(std::move(ea));
         }
     }

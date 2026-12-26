@@ -40,6 +40,9 @@
       "wargear": "Serpent Shield",
       "model_types": [
         "Serpent's Scale Platform"
+      ],
+      "carried": [
+        "Serpent's Scale Platform"
       ]
     }
   ],

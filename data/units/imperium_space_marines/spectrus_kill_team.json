@@ -47,6 +47,9 @@
       "wargear": "Helix Gauntlet",
       "model_types": [
         "Kill Team Infiltrator w/ helix gauntlet"
+      ],
+      "carried": [
+        "Kill Team Infiltrator w/ helix gauntlet"
       ]
     }
   ],
