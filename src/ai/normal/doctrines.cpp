@@ -22,6 +22,7 @@
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/rule_uses.hpp"
+#include "core/state/transports.hpp"
 #include "core/state/triggered_rules.hpp"
 #include "normal/mission_values.hpp"
 #include "normal/value.hpp"
@@ -147,12 +148,23 @@ std::vector<UnitId> filter_units(const GameState& state, Side side, const core::
 }
 
 // The units a select step would offer, estimated before the rule is used (its filter, and its "within_in" measured
-// from the rule's unit; own decision, D-202: "visible" and the step's other measures are left to the engine's list).
+// from the rule's unit or its TRANSPORT; own decision, D-202: "visible" and the step's other measures are left to the
+// engine's list).
 std::vector<UnitId> select_estimate(const GameState& state, Side side, const core::RecordSelect& sel,
                                     std::optional<UnitId> owner) {
     std::vector<UnitId> out = filter_units(state, side, sel.units, owner);
-    const Unit* from = owner ? state.find_unit(*owner) : nullptr;
-    if (sel.units.within_in > 0 && from != nullptr) {
+    // Measured as the engine measures it (measured_unit): the TRANSPORT the rule's unit is embarked within for "from":
+    // "transport" (Damocles Command Vehicle), else the rule's unit; none on the battlefield, no unit is within range.
+    const Unit* from = nullptr;
+    if (sel.from == core::RecordFrom::Transport) {
+        const core::EmbarkedUnit* in = owner ? core::find_embarked(state, *owner) : nullptr;
+        from = in != nullptr ? state.find_unit(in->transport) : nullptr;
+    } else {
+        from = owner ? state.find_unit(*owner) : nullptr;
+    }
+    if (from != nullptr && core::is_destroyed(*from)) from = nullptr;
+    if (sel.units.within_in > 0 && from == nullptr) return {};
+    if (sel.units.within_in > 0) {
         const float range = core::inches_to_mm(static_cast<float>(sel.units.within_in));
         std::erase_if(out, [&](UnitId id) {
             const Unit* u = state.find_unit(id);
