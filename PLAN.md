@@ -1799,7 +1799,9 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
 4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
 5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
    KX1, and any variant of a sibling's shared form a merged sibling left out.
-6. **M225: Chaos Knights records with no new case** (high): 40 texts.
+6. **M225: Chaos Knights records with no new case** (high): 40 texts. ✅ Done: D-255; 40 records in
+   `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems no new case needs),
+   each tested as `AR_<Rule>` with `D255_Survey`; no engine change.
 7. **M226: Imperial Knights and allied records with no new case** (high): 49 texts.
 8. **M227: Chaos Knights records on the new cases** (high): 34 texts (needs M222-M224 and the siblings' M188, M191,
    M203, M204).

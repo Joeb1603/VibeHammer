@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10671,
     "engine": 733,
-    "record": 6487,
-    "hand_written": 342,
-    "not_applied": 2867,
+    "record": 6526,
+    "hand_written": 343,
+    "not_applied": 2827,
     "not_in_play": 242,
     "stale": 0,
     "not_selectable": 4878,
@@ -11112,23 +11112,23 @@
         },
         "detachment_rule": {
           "engine": 0,
-          "record": 0,
-          "hand_written": 0,
-          "not_applied": 8,
+          "record": 3,
+          "hand_written": 1,
+          "not_applied": 4,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 0,
+          "record": 16,
           "hand_written": 0,
-          "not_applied": 28,
+          "not_applied": 12,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 0,
+          "record": 20,
           "hand_written": 0,
-          "not_applied": 39,
+          "not_applied": 19,
           "not_in_play": 0
         },
         "core_ability": {
@@ -11597,8 +11597,8 @@
             "name": "Wretched Thralls"
           },
           "name": "Wretched Thralls",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:92ab59ebdb0aa692",
@@ -11608,8 +11608,8 @@
             "name": "Tyrannical Court"
           },
           "name": "Tyrannical Court",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c698cb054d12fb80",
@@ -11652,8 +11652,8 @@
             "name": "Annihilate the Unworthy"
           },
           "name": "Annihilate the Unworthy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:945c898045187b40",
@@ -11663,8 +11663,8 @@
             "name": "Scenting Fear"
           },
           "name": "Scenting Fear",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f30676c0844fa537",
@@ -11674,8 +11674,8 @@
             "name": "CONQUERORS WITHOUT MERCY"
           },
           "name": "CONQUERORS WITHOUT MERCY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d28072e61f5331d9",
@@ -11718,8 +11718,8 @@
             "name": "STORM OF DARKNESS"
           },
           "name": "STORM OF DARKNESS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1252090b1b4aa9cf",
@@ -11762,8 +11762,8 @@
             "name": "COURSING THRALLS"
           },
           "name": "COURSING THRALLS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:955cad0b127ddda4",
@@ -11784,8 +11784,8 @@
             "name": "TROPHY HUNTER"
           },
           "name": "TROPHY HUNTER",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:66b343959b17d5b8",
@@ -11795,8 +11795,8 @@
             "name": "TITANIC DUEL"
           },
           "name": "TITANIC DUEL",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:68b214ed555b5061",
@@ -11806,8 +11806,8 @@
             "name": "RUNES OF DISDAIN"
           },
           "name": "RUNES OF DISDAIN",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:339afc3c0e7ca9bb",
@@ -11883,8 +11883,8 @@
             "name": "HARRYING HOUNDS"
           },
           "name": "HARRYING HOUNDS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c0070961688d15f7",
@@ -11894,8 +11894,8 @@
             "name": "CUNNING HUNTER"
           },
           "name": "CUNNING HUNTER",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0391dfafa7df4228",
@@ -11905,8 +11905,8 @@
             "name": "HELLFORGED CONSTRUCTION"
           },
           "name": "HELLFORGED CONSTRUCTION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5bb957ff8c4ff9c5",
@@ -11949,8 +11949,8 @@
             "name": "WARP VISION"
           },
           "name": "WARP VISION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2bbeff9568d56b94",
@@ -11960,8 +11960,8 @@
             "name": "DIABOLIC BULWARK"
           },
           "name": "DIABOLIC BULWARK",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:6112b8b65ab40a1e",
@@ -11993,8 +11993,8 @@
             "name": "BEASTHIDE MANIFESTATION"
           },
           "name": "BEASTHIDE MANIFESTATION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2807e01dd3696b43",
@@ -12004,8 +12004,8 @@
             "name": "CONTEMPTUOUS VOLLEYS"
           },
           "name": "CONTEMPTUOUS VOLLEYS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:cd2a79343dc1c92b",
@@ -12015,8 +12015,8 @@
             "name": "FERAL ARROGANCE"
           },
           "name": "FERAL ARROGANCE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:177e2bacc0c37347",
@@ -12026,8 +12026,8 @@
             "name": "GOADED BEAST"
           },
           "name": "GOADED BEAST",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a34f16f761d44df5",
@@ -12037,8 +12037,8 @@
             "name": "RUNE-CURSED STRONGHOLD"
           },
           "name": "RUNE-CURSED STRONGHOLD",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5c21311e0c7d31f8",
@@ -12048,8 +12048,8 @@
             "name": "PITILESS FOCUS"
           },
           "name": "PITILESS FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d9dff1e56ea9daad",
@@ -12059,8 +12059,8 @@
             "name": "INTIMIDATING REMINDER"
           },
           "name": "INTIMIDATING REMINDER",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:548cdd907a9b6bee",
@@ -12070,8 +12070,8 @@
             "name": "STALKING FOCUS"
           },
           "name": "STALKING FOCUS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f11c65dd29b6ead5",
@@ -12081,8 +12081,8 @@
             "name": "INSENSATE BLOODTHIRST "
           },
           "name": "INSENSATE BLOODTHIRST ",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:43470bbb3785a2e9",
@@ -14932,8 +14932,8 @@
             "name": "Nightmare's Master"
           },
           "name": "Nightmare's Master",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b4443359bb80d941",
@@ -14954,8 +14954,8 @@
             "name": "Veil of Medrengard"
           },
           "name": "Veil of Medrengard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d8fb434b43e71ff9",
@@ -14976,8 +14976,8 @@
             "name": "Iconoclast Idol"
           },
           "name": "Iconoclast Idol",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:5cf2b4b7d78d5f77",
@@ -14998,8 +14998,8 @@
             "name": "Blessing of the Dark Master"
           },
           "name": "Blessing of the Dark Master",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d71be5bbdfa6b6b0",
@@ -15009,8 +15009,8 @@
             "name": "Mirror of Fates"
           },
           "name": "Mirror of Fates",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0c530d1ce974576f",
@@ -15020,8 +15020,8 @@
             "name": "Putrid Carapace"
           },
           "name": "Putrid Carapace",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f58e437a9e4ad689",
@@ -15031,8 +15031,8 @@
             "name": "Throne Mechanicum of Skulls"
           },
           "name": "Throne Mechanicum of Skulls",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:74e170d634aa1b73",
@@ -15042,8 +15042,8 @@
             "name": "Warp-borne Stalker"
           },
           "name": "Warp-borne Stalker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c2e48c6af400775b",
@@ -15053,8 +15053,8 @@
             "name": "Final Howl (Aura)"
           },
           "name": "Final Howl (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:52c3fa0e6dfcb6cd",
@@ -15064,8 +15064,8 @@
             "name": "Loping Predator"
           },
           "name": "Loping Predator",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0960ab8d7cebbb39",
@@ -15075,8 +15075,8 @@
             "name": "Panoply of the Cursed Knights"
           },
           "name": "Panoply of the Cursed Knights",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:dfaea401e8c08bb7",
@@ -15152,8 +15152,8 @@
             "name": "Hunter's Helm"
           },
           "name": "Hunter's Helm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2dfbd453ce41de1d",
@@ -15185,8 +15185,8 @@
             "name": "Hate-filled Dominion"
           },
           "name": "Hate-filled Dominion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:573017030af471c4",
@@ -15196,8 +15196,8 @@
             "name": "Pterrorshade Rookery"
           },
           "name": "Pterrorshade Rookery",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d979c277dd0171bd",
@@ -15207,8 +15207,8 @@
             "name": "Snarling Rivalry"
           },
           "name": "Snarling Rivalry",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:bb80098473a2ab5e",
@@ -15218,8 +15218,8 @@
             "name": "Soul-spoor Auspicator"
           },
           "name": "Soul-spoor Auspicator",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         }
       ]
     },
