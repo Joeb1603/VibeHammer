@@ -285,6 +285,13 @@ TEST(D231_X5, LinksShownOnlyWithAnAttachedUnitOrStaleAreNotAbilities) {
     const Datasheet psyker = sheet("imperium_astra_militarum_library/primaris_psyker.json");
     EXPECT_TRUE(std::none_of(psyker.abilities.begin(), psyker.abilities.end(),
                              [](const AbilityText& a) { return a.name.rfind("Feel No Pain", 0) == 0; }));
+    // Part 3: the Enginseer's bare Lone Operative link is its Enginseer ability's definition (24.24 only near a
+    // VEHICLE), not its own.
+    const Datasheet enginseer = sheet("imperium_astra_militarum_library/tech_priest_enginseer.json");
+    EXPECT_TRUE(std::none_of(enginseer.abilities.begin(), enginseer.abilities.end(),
+                             [](const AbilityText& a) { return a.name == "Lone Operative"; }));
+    EXPECT_TRUE(std::any_of(enginseer.abilities.begin(), enginseer.abilities.end(),
+                            [](const AbilityText& a) { return a.name == "Enginseer"; }));
 }
 
 // "Units can disembark from this TRANSPORT after it has Advanced" (the Inquisitorial Chimera, now loading in the Space
