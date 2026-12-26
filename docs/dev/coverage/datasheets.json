@@ -16242,10 +16242,7 @@
         "loads": true
       },
       "notes": [
-        "note: D-079: Tesseract Vault: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)",
-        "warning: D-079: 'Tesseract Vault/Tesseract Vault': the slots don't cover the weapon options exactly",
-        "warning: D-079: 'Tesseract Vault/Tesseract Vault': the slot defaults differ from default_weapons",
-        "note: D-079: 'Tesseract Vault/Tesseract Vault': carries 'C'tan Powers', no weapon; not listed (D-179)"
+        "note: D-079: Tesseract Vault: no copy limit in BSData; 25.03's 3 (2 at Incursion) from its keywords (D-138)"
       ]
     },
     {

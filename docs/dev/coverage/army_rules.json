@@ -4,10 +4,10 @@
   "totals": {
     "rules": 11012,
     "engine": 733,
-    "record": 6435,
-    "hand_written": 339,
-    "not_applied": 3272,
-    "not_in_play": 233,
+    "record": 6436,
+    "hand_written": 366,
+    "not_applied": 2997,
+    "not_in_play": 480,
     "stale": 0,
     "not_selectable": 4871,
     "empty_links": 68
@@ -6586,8 +6586,8 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 191,
-          "hand_written": 1,
-          "not_applied": 5,
+          "hand_written": 4,
+          "not_applied": 2,
           "not_in_play": 0
         },
         "wargear_ability": {
@@ -9069,8 +9069,8 @@
             "name": "Wreathed in Shadows (Aura, Psychic)"
           },
           "name": "Wreathed in Shadows (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -9083,8 +9083,8 @@
             "name": "Pall of Despair (Aura, Psychic)"
           },
           "name": "Pall of Despair (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -9097,8 +9097,8 @@
             "name": "Shadow Lord (Aura, Psychic)"
           },
           "name": "Shadow Lord (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -11197,8 +11197,8 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 171,
-          "hand_written": 1,
-          "not_applied": 3,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -13190,8 +13190,8 @@
             "name": "Wreathed in Shadows (Aura, Psychic)"
           },
           "name": "Wreathed in Shadows (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -13204,8 +13204,8 @@
             "name": "Pall of Despair (Aura, Psychic)"
           },
           "name": "Pall of Despair (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -13218,8 +13218,8 @@
             "name": "Shadow Lord (Aura, Psychic)"
           },
           "name": "Shadow Lord (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -15376,8 +15376,8 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 260,
-          "hand_written": 4,
-          "not_applied": 6,
+          "hand_written": 10,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -17200,8 +17200,8 @@
             "name": "Paragon of Hatred (Aura)"
           },
           "name": "Paragon of Hatred (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Abaddon the Despoiler"
           ]
@@ -17214,8 +17214,8 @@
             "name": "Mark of Chaos Ascendant (Aura)"
           },
           "name": "Mark of Chaos Ascendant (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Abaddon the Despoiler"
           ]
@@ -17228,8 +17228,8 @@
             "name": "Lord of the Traitor Legions (Aura)"
           },
           "name": "Lord of the Traitor Legions (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Abaddon the Despoiler"
           ]
@@ -19760,8 +19760,8 @@
             "name": "Wreathed in Shadows (Aura, Psychic)"
           },
           "name": "Wreathed in Shadows (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -19774,8 +19774,8 @@
             "name": "Pall of Despair (Aura, Psychic)"
           },
           "name": "Pall of Despair (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -19788,8 +19788,8 @@
             "name": "Shadow Lord (Aura, Psychic)"
           },
           "name": "Shadow Lord (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -31888,8 +31888,8 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 161,
-          "hand_written": 1,
-          "not_applied": 3,
+          "hand_written": 4,
+          "not_applied": 0,
           "not_in_play": 2
         },
         "wargear_ability": {
@@ -32620,8 +32620,8 @@
             "name": "Wreathed in Shadows (Aura, Psychic)"
           },
           "name": "Wreathed in Shadows (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -32634,8 +32634,8 @@
             "name": "Pall of Despair (Aura, Psychic)"
           },
           "name": "Pall of Despair (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -32648,8 +32648,8 @@
             "name": "Shadow Lord (Aura, Psychic)"
           },
           "name": "Shadow Lord (Aura, Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Be'lakor"
           ]
@@ -41201,8 +41201,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 73,
-          "not_in_play": 4
+          "not_applied": 60,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -43411,8 +43411,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -43453,8 +43453,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -43495,8 +43495,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -43537,8 +43537,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -43579,8 +43579,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -43621,8 +43621,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -43737,8 +43737,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -43779,8 +43779,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -43821,8 +43821,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -43863,8 +43863,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -43905,8 +43905,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -43947,8 +43947,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -44017,8 +44017,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -45360,8 +45360,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 42,
-          "not_in_play": 4
+          "not_applied": 29,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -47368,8 +47368,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -47410,8 +47410,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -47452,8 +47452,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -47494,8 +47494,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -47536,8 +47536,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -47578,8 +47578,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -47694,8 +47694,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -47736,8 +47736,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -47778,8 +47778,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -47820,8 +47820,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -47862,8 +47862,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -47904,8 +47904,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -47974,8 +47974,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -49435,8 +49435,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 73,
-          "not_in_play": 4
+          "not_applied": 60,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -51816,8 +51816,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -51858,8 +51858,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -51900,8 +51900,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -51942,8 +51942,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -51984,8 +51984,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -52026,8 +52026,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -52142,8 +52142,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -52184,8 +52184,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -52226,8 +52226,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -52268,8 +52268,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -52310,8 +52310,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -52352,8 +52352,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -52422,8 +52422,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -53864,8 +53864,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 13,
-          "not_in_play": 4
+          "not_applied": 0,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -54632,8 +54632,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -54674,8 +54674,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -54716,8 +54716,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -54758,8 +54758,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -54800,8 +54800,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -54842,8 +54842,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -54958,8 +54958,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -55000,8 +55000,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -55042,8 +55042,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -55084,8 +55084,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -55126,8 +55126,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -55168,8 +55168,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -55238,8 +55238,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -56235,8 +56235,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 13,
-          "not_in_play": 4
+          "not_applied": 0,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -58349,8 +58349,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -58391,8 +58391,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -58433,8 +58433,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -58475,8 +58475,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -58517,8 +58517,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -58559,8 +58559,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -58675,8 +58675,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -58717,8 +58717,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -58759,8 +58759,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -58801,8 +58801,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -58843,8 +58843,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -58885,8 +58885,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -58955,8 +58955,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -59167,8 +59167,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 97,
-          "not_in_play": 4
+          "not_applied": 84,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -62121,8 +62121,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -62163,8 +62163,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -62205,8 +62205,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -62247,8 +62247,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -62289,8 +62289,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -62331,8 +62331,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -62447,8 +62447,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -62489,8 +62489,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -62531,8 +62531,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -62573,8 +62573,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -62615,8 +62615,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -62657,8 +62657,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -62727,8 +62727,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -64200,8 +64200,8 @@
           "engine": 0,
           "record": 212,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -69092,8 +69092,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -69134,8 +69134,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -69176,8 +69176,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -69218,8 +69218,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -69260,8 +69260,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -69302,8 +69302,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -69400,8 +69400,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -69442,8 +69442,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -69484,8 +69484,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -69526,8 +69526,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -69568,8 +69568,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -69610,8 +69610,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -69680,8 +69680,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -70166,9 +70166,9 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 208,
-          "hand_written": 10,
-          "not_applied": 15,
-          "not_in_play": 7
+          "hand_written": 12,
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -71862,8 +71862,8 @@
             "name": "The Quickening (psychic level 1)"
           },
           "name": "The Quickening (psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Chief Librarian Mephiston"
           ]
@@ -71876,8 +71876,8 @@
             "name": "Transfixing Gaze (psychic level 2)"
           },
           "name": "Transfixing Gaze (psychic level 2)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Chief Librarian Mephiston"
           ]
@@ -75090,8 +75090,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -75132,8 +75132,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -75174,8 +75174,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -75216,8 +75216,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -75258,8 +75258,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -75300,8 +75300,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -75398,8 +75398,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -75440,8 +75440,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -75482,8 +75482,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -75524,8 +75524,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -75566,8 +75566,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -75608,8 +75608,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -75678,8 +75678,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -76164,9 +76164,9 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 219,
-          "hand_written": 10,
-          "not_applied": 18,
-          "not_in_play": 7
+          "hand_written": 15,
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -77877,8 +77877,8 @@
             "name": "Engulfing Fear (psychic level 1)"
           },
           "name": "Engulfing Fear (psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Ezekiel"
           ]
@@ -77891,8 +77891,8 @@
             "name": "Whispers of the Shadow Forest (psychic level 1)"
           },
           "name": "Whispers of the Shadow Forest (psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Ezekiel"
           ]
@@ -77961,8 +77961,8 @@
             "name": "Mist-wreathed Shadow Realms"
           },
           "name": "Mist-wreathed Shadow Realms",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Lion El'Jonson"
           ]
@@ -77975,8 +77975,8 @@
             "name": "Martial Exemplar [Aura]"
           },
           "name": "Martial Exemplar [Aura]",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Lion El'Jonson"
           ]
@@ -77989,8 +77989,8 @@
             "name": "No Hiding From the Watchers"
           },
           "name": "No Hiding From the Watchers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Lion El'Jonson"
           ]
@@ -81328,8 +81328,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -81370,8 +81370,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -81412,8 +81412,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -81454,8 +81454,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -81496,8 +81496,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -81538,8 +81538,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -81636,8 +81636,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -81678,8 +81678,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -81720,8 +81720,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -81762,8 +81762,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -81804,8 +81804,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -81846,8 +81846,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -81916,8 +81916,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -82403,8 +82403,8 @@
           "engine": 0,
           "record": 189,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -86811,8 +86811,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -86853,8 +86853,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -86895,8 +86895,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -86937,8 +86937,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -86979,8 +86979,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -87021,8 +87021,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -87119,8 +87119,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -87161,8 +87161,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -87203,8 +87203,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -87245,8 +87245,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -87287,8 +87287,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -87329,8 +87329,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -87399,8 +87399,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -87831,8 +87831,8 @@
           "engine": 0,
           "record": 99,
           "hand_written": 3,
-          "not_applied": 54,
-          "not_in_play": 4
+          "not_applied": 41,
+          "not_in_play": 17
         },
         "wargear_ability": {
           "engine": 0,
@@ -89766,8 +89766,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -89808,8 +89808,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -89850,8 +89850,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -89892,8 +89892,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -89934,8 +89934,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -89976,8 +89976,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -90092,8 +90092,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -90134,8 +90134,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -90176,8 +90176,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -90218,8 +90218,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -90260,8 +90260,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -90302,8 +90302,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -90372,8 +90372,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -91830,8 +91830,8 @@
           "engine": 0,
           "record": 193,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -94848,8 +94848,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -94890,8 +94890,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -94932,8 +94932,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -94974,8 +94974,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -95016,8 +95016,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -95058,8 +95058,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -95176,8 +95176,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -95218,8 +95218,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -95260,8 +95260,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -95302,8 +95302,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -95344,8 +95344,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -95386,8 +95386,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -95456,8 +95456,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -100822,8 +100822,8 @@
           "engine": 0,
           "record": 194,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -105364,8 +105364,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -105406,8 +105406,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -105448,8 +105448,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -105490,8 +105490,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -105532,8 +105532,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -105574,8 +105574,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -105672,8 +105672,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -105714,8 +105714,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -105756,8 +105756,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -105798,8 +105798,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -105840,8 +105840,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -105882,8 +105882,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -105952,8 +105952,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -106395,8 +106395,8 @@
           "engine": 0,
           "record": 193,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -110924,8 +110924,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -110966,8 +110966,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -111008,8 +111008,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -111050,8 +111050,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -111092,8 +111092,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -111134,8 +111134,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -111232,8 +111232,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -111274,8 +111274,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -111316,8 +111316,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -111358,8 +111358,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -111400,8 +111400,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -111442,8 +111442,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -111512,8 +111512,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -111955,8 +111955,8 @@
           "engine": 0,
           "record": 193,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -116481,8 +116481,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -116523,8 +116523,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -116565,8 +116565,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -116607,8 +116607,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -116649,8 +116649,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -116691,8 +116691,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -116789,8 +116789,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -116831,8 +116831,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -116873,8 +116873,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -116915,8 +116915,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -116957,8 +116957,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -116999,8 +116999,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -117069,8 +117069,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -117512,8 +117512,8 @@
           "engine": 0,
           "record": 189,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -121898,8 +121898,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -121940,8 +121940,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -121982,8 +121982,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -122024,8 +122024,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -122066,8 +122066,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -122108,8 +122108,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -122206,8 +122206,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -122248,8 +122248,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -122290,8 +122290,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -122332,8 +122332,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -122374,8 +122374,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -122416,8 +122416,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -122486,8 +122486,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -122884,9 +122884,9 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 221,
-          "hand_written": 11,
-          "not_applied": 16,
-          "not_in_play": 7
+          "hand_written": 14,
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -124557,8 +124557,8 @@
             "name": "Murderous Hurricane (psychic level 1)"
           },
           "name": "Murderous Hurricane (psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Njal Stormcaller"
           ]
@@ -124585,8 +124585,8 @@
             "name": "Storm Caller (psychic level 1)"
           },
           "name": "Storm Caller (psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Njal Stormcaller"
           ]
@@ -124599,8 +124599,8 @@
             "name": "Tempest's Wrath (psychic level 1)"
           },
           "name": "Tempest's Wrath (psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Njal Stormcaller"
           ]
@@ -128082,8 +128082,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -128124,8 +128124,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -128166,8 +128166,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -128208,8 +128208,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -128250,8 +128250,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -128292,8 +128292,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -128390,8 +128390,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -128432,8 +128432,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -128474,8 +128474,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -128516,8 +128516,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -128558,8 +128558,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -128600,8 +128600,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -128670,8 +128670,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -129156,9 +129156,9 @@
         "datasheet_ability": {
           "engine": 0,
           "record": 208,
-          "hand_written": 11,
-          "not_applied": 15,
-          "not_in_play": 7
+          "hand_written": 13,
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -130575,8 +130575,8 @@
             "name": "Prescience (Psychic level 2)"
           },
           "name": "Prescience (Psychic level 2)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Chief Librarian Tigurius"
           ]
@@ -130631,8 +130631,8 @@
             "name": "Telepathic Assault (Psychic level 1)"
           },
           "name": "Telepathic Assault (Psychic level 1)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Chief Librarian Tigurius"
           ]
@@ -133964,8 +133964,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -134006,8 +134006,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -134048,8 +134048,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -134090,8 +134090,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -134132,8 +134132,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -134174,8 +134174,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -134272,8 +134272,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -134314,8 +134314,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -134356,8 +134356,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -134398,8 +134398,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -134440,8 +134440,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -134482,8 +134482,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -134552,8 +134552,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -134995,8 +134995,8 @@
           "engine": 0,
           "record": 193,
           "hand_written": 10,
-          "not_applied": 13,
-          "not_in_play": 7
+          "not_applied": 0,
+          "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
@@ -139520,8 +139520,8 @@
             "name": "Paladin’s Duty (Bondsman)"
           },
           "name": "Paladin’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Paladin"
           ]
@@ -139562,8 +139562,8 @@
             "name": "Errant's Duty (Bondsman)"
           },
           "name": "Errant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Errant"
           ]
@@ -139604,8 +139604,8 @@
             "name": "Gallant's Duty (Bondsman)"
           },
           "name": "Gallant's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Gallant"
           ]
@@ -139646,8 +139646,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Warden"
           ]
@@ -139688,8 +139688,8 @@
             "name": "Crusader's Duty (Bondsman)"
           },
           "name": "Crusader's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Crusader"
           ]
@@ -139730,8 +139730,8 @@
             "name": "Mentor (Bondsman)"
           },
           "name": "Mentor (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Preceptor"
           ]
@@ -139828,8 +139828,8 @@
             "name": "Lancer’s Duty (Bondsman)"
           },
           "name": "Lancer’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Lancer"
           ]
@@ -139870,8 +139870,8 @@
             "name": "Castigator’s Duty (Bondsman)"
           },
           "name": "Castigator’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Castigator"
           ]
@@ -139912,8 +139912,8 @@
             "name": "Acheron’s Duty (Bondsman)"
           },
           "name": "Acheron’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Acheron"
           ]
@@ -139954,8 +139954,8 @@
             "name": "Atrapos’ Duty (Bondsman)"
           },
           "name": "Atrapos’ Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Cerastus Knight Atrapos"
           ]
@@ -139996,8 +139996,8 @@
             "name": "Magaera’s Duty (Bondsman)"
           },
           "name": "Magaera’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Magaera"
           ]
@@ -140038,8 +140038,8 @@
             "name": "Styrix’s Duty (Bondsman)"
           },
           "name": "Styrix’s Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Questoris Knight Styrix"
           ]
@@ -140108,8 +140108,8 @@
             "name": "Warden's Duty (Bondsman)"
           },
           "name": "Warden's Duty (Bondsman)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-173: not in play: needs the army faction Imperial Knights",
+          "status": "not_in_play",
           "units": [
             "Knight Defender"
           ]
@@ -150325,9 +150325,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 81,
+          "record": 82,
           "hand_written": 1,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 1
         },
         "wargear_ability": {
@@ -152606,8 +152606,8 @@
             "name": "Unnatural Resistance"
           },
           "name": "Unnatural Resistance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Norn Emissary"
           ]
