@@ -96,7 +96,7 @@ TEST(D210_Survey, EveryRuleNotAppliedInTheCatalogueHasARow) {
     int seen = 0;
     std::map<std::string, int> out_keys;  // by hash: the Crucible's keys, out by M184's record
     for (const Json& entry : report().at("catalogues")) {
-        if (entry.at("catalogue") != kCatalogue) continue;
+        if (entry.at("catalogue").get<std::string>() != kCatalogue) continue;
         ++seen;
         for (const Json& r : entry.at("rules")) {
             const std::string status = r.at("status").get<std::string>();
