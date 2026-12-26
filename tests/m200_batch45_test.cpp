@@ -134,16 +134,30 @@ TEST(D230_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {
         // A long-tail rule is the long tail's; the Crucible's records (X2) are M200's or, for a text M201 keys,
         // M201's, and neither needs an engine case.
         EXPECT_EQ(others.count("M210") != 0, record == "M210");
-        if (record == "M200" || record == "M201") EXPECT_TRUE(needs.empty());
-        if (has_case(r, "X2")) EXPECT_TRUE(record == "M200" || record == "M201");
+        if (record == "M200" || record == "M201") {
+            EXPECT_TRUE(needs.empty());
+        }
+        if (has_case(r, "X2")) {
+            EXPECT_TRUE(record == "M200" || record == "M201");
+        }
         // M205 writes the detachments' texts and M206 the datasheets' and army rules': none needs a new case.
-        if (record == "M205" || record == "M206") EXPECT_TRUE(r.at("cases").empty() || has_case(r, "X3"));
-        if (record == "M205") EXPECT_FALSE(r.at("detachment").is_null());
-        if (record == "M206") EXPECT_TRUE(r.at("detachment").is_null() || r.at("kind") == "enhancement");
+        if (record == "M205" || record == "M206") {
+            EXPECT_TRUE(r.at("cases").empty() || has_case(r, "X3"));
+        }
+        if (record == "M205") {
+            EXPECT_FALSE(r.at("detachment").is_null());
+        }
+        if (record == "M206") {
+            EXPECT_TRUE(r.at("detachment").is_null() || r.at("kind") == "enhancement");
+        }
         // A row without an inventory key (X7, X9, X10) was read from its file or BSData; the reader was not run on it.
-        if (r.at("source") != "inventory") EXPECT_EQ(r.at("reader"), "not_measured");
+        if (r.at("source") != "inventory") {
+            EXPECT_EQ(r.at("reader"), "not_measured");
+        }
         EXPECT_EQ(r.at("source") == "unloaded", has_case(r, "X7"));
-        if (r.at("source") == "orders_profile" || r.at("source") == "hades_profile") EXPECT_TRUE(has_case(r, "X9"));
+        if (r.at("source") == "orders_profile" || r.at("source") == "hades_profile") {
+            EXPECT_TRUE(has_case(r, "X9"));
+        }
         EXPECT_EQ(r.at("source") == "wargear", has_case(r, "X10"));
     }
     // Every case of the vocabulary is some row's.
