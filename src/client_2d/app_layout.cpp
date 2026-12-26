@@ -9,6 +9,25 @@
 
 namespace wh40k::client::app {
 
+namespace {
+
+// Look A (D-190): `text` cut to `width` in the current font with "..." at its end, never splitting a UTF-8 character;
+// `*cut` says whether it was cut (the caller puts the whole text on hover).
+std::string fit_one_line(const std::string& text, float width, bool* cut) {
+    *cut = false;
+    if (ImGui::CalcTextSize(text.c_str()).x <= width) return text;
+    *cut = true;
+    const float dots = ImGui::CalcTextSize("...").x;
+    std::size_t n = text.size();
+    while (n > 0 && ImGui::CalcTextSize(text.c_str(), text.c_str() + n).x + dots > width) {
+        --n;
+        while (n > 0 && (static_cast<unsigned char>(text[n]) & 0xC0) == 0x80) --n;  // back to the character's start
+    }
+    return text.substr(0, n) + "...";
+}
+
+}  // namespace
+
 bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     // Look A part 10 (D-190): the "AGAINST" block below the entries has the forecast's four numbers, so an entry says it
     // in short.
@@ -61,15 +80,8 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     ImGui::SetCursorPos(ImVec2(start.x, start.y + em * 0.15f));
     {
         const theme::FontScope bold(theme::fonts().bold);
-        std::string label = e.label;
-        const float room = right - start.x - side_w - em * 0.8f;
-        if (ImGui::CalcTextSize(label.c_str()).x > room) {
-            while (!label.empty() && ImGui::CalcTextSize((label + "...").c_str()).x > room) {
-                label.pop_back();
-                while (!label.empty() && (static_cast<unsigned char>(label.back()) & 0xC0) == 0x80) label.pop_back();
-            }
-            label += "...";
-        }
+        bool cut = false;
+        const std::string label = fit_one_line(e.label, right - start.x - side_w - em * 0.8f, &cut);
         ImGui::TextUnformatted(label.c_str());
     }
     if (!side.empty()) {
@@ -501,7 +513,7 @@ void App::draw_top_bar_end(float controls_x) {
             ImGui::InvisibleButton("##vp", ImVec2(x - vp_start, h));
             if (ImGui::BeginItemTooltip()) {  // D-190: the Battle section's lines, on hover
                 ImGui::PushTextWrapPos(em * 30.0f);
-                draw_mission_info(s);
+                draw_mission_info(s, true);
                 draw_points_and_terrain(s);
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
@@ -1055,7 +1067,12 @@ void App::draw_sidebar() {
             break;
         }
     }
-    const bool show_status = !status_.empty() && (GetTime() - status_since_ < 8.0 || last.empty());
+    if (!status_.empty() && GetTime() - status_since_ >= 8.0 && !last.empty()) {
+        // Its 8 seconds are over: forgotten, so the same message set again (a second save, say) shows again.
+        status_.clear();
+        status_seen_.clear();
+    }
+    const bool show_status = !status_.empty();
     const std::string line = show_status ? status_ : last;
     const float y = ImGui::GetCursorPosY() + (footer - ImGui::GetTextLineHeight()) * 0.5f;
     ImGui::SetCursorPosY(y);
@@ -1068,17 +1085,8 @@ void App::draw_sidebar() {
     const float key_w = std::round(em * 1.6f);
     const float right = ImGui::GetContentRegionMax().x - key_w - em * 0.5f;
     {
-        std::string shown = line;
-        const float width = std::max(10.0f, right - ImGui::GetCursorPosX());
         bool cut = false;
-        if (ImGui::CalcTextSize(shown.c_str()).x > width) {
-            cut = true;
-            while (!shown.empty() && ImGui::CalcTextSize((shown + "...").c_str()).x > width) {
-                shown.pop_back();
-                while (!shown.empty() && (static_cast<unsigned char>(shown.back()) & 0xC0) == 0x80) shown.pop_back();
-            }
-            shown += "...";
-        }
+        const std::string shown = fit_one_line(line, std::max(10.0f, right - ImGui::GetCursorPosX()), &cut);
         ImGui::TextColored(show_status ? theme::kAmber : theme::kText, "%s", shown.c_str());
         if (cut) ImGui::SetItemTooltip("%s", line.c_str());
     }
@@ -1310,8 +1318,18 @@ void App::draw_decision_cards(bool floating) {
         const ImVec2 at = ImGui::GetCursorPos();
         ImGui::Selectable("##card", false, ImGuiSelectableFlags_None, ImVec2(0.0f, ImGui::GetTextLineHeight()));
         const bool hovered = ImGui::IsItemHovered();
+        float cost_w = 0.0f;
+        if (!cost.empty()) {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            cost_w = ImGui::CalcTextSize(cost.c_str()).x + ImGui::GetFontSize() * 0.6f;
+        }
         ImGui::SetCursorPos(at);
-        ImGui::TextColored(theme::kBone, "%s", name.c_str());
+        {
+            // One line: the name cut short of its cost (the whole card is the hover).
+            bool cut = false;
+            const std::string shown = fit_one_line(name, ImGui::GetContentRegionMax().x - at.x - cost_w, &cut);
+            ImGui::TextColored(theme::kBone, "%s", shown.c_str());
+        }
         if (!cost.empty()) {
             const theme::FontScope mono(theme::fonts().mono, 0.9f);
             ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(cost.c_str()).x);
@@ -1400,7 +1418,23 @@ void App::draw_game_info() {
     draw_unit_list(s);
 }
 
-void App::draw_mission_info(const core::GameState& s) {
+void App::draw_mission_info(const core::GameState& s, bool in_tooltip) {
+    // `in_tooltip`: drawn inside a tooltip (the top bar's VP), where nothing can be hovered: the rules' lists are drawn
+    // whole instead of behind a "(hover)" line.
+    const auto rule_list = [in_tooltip](const char* heading, std::size_t count, const auto& draw_entries) {
+        if (in_tooltip) {
+            ImGui::TextDisabled("%s:", heading);
+            draw_entries();
+            return;
+        }
+        ImGui::TextDisabled("%s: %zu (hover)", heading, count);
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+            draw_entries();
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    };
     if (const std::optional<std::string> dep = deployment_text(s)) {  // M118 (D-120): the deployment map
         ImGui::TextWrapped("%s", dep->c_str());
         ImGui::SetItemTooltip("D-120: the deployment map's zones are drawn in each side's colour, the dashed line "
@@ -1423,30 +1457,22 @@ void App::draw_mission_info(const core::GameState& s) {
         ImGui::SetItemTooltip("%s (%s)", help.summary.c_str(), help.rule.c_str());
     }
     if (!s.secure_rules.empty()) {  // M109 (D-111): the rules that secure objectives
-        ImGui::TextDisabled("Rules that secure objectives: %zu (hover)", s.secure_rules.size());
-        if (ImGui::BeginItemTooltip()) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+        rule_list("Rules that secure objectives", s.secure_rules.size(), [&s] {
             for (const core::SecureRule& r : s.secure_rules) {
                 const HelpEntry help = secure_rule_help(r);
                 ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", help.title.c_str());
                 ImGui::TextUnformatted(help.summary.c_str());
             }
-            ImGui::PopTextWrapPos();
-            ImGui::EndTooltip();
-        }
+        });
     }
     if (!s.surge_rules.empty()) {  // M113 (D-115): the rules that allow a surge move
-        ImGui::TextDisabled("Rules that allow a surge move: %zu (hover)", s.surge_rules.size());
-        if (ImGui::BeginItemTooltip()) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+        rule_list("Rules that allow a surge move", s.surge_rules.size(), [&s] {
             for (const core::SurgeRule& r : s.surge_rules) {
                 const HelpEntry help = surge_rule_help(r);
                 ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", help.title.c_str());
                 ImGui::TextUnformatted(help.summary.c_str());
             }
-            ImGui::PopTextWrapPos();
-            ImGui::EndTooltip();
-        }
+        });
     }
 }
 
@@ -1544,7 +1570,9 @@ void App::draw_army(const core::GameState& s, core::Side side) {
             ImGui::TextColored(gone ? theme::kTextDim : theme::kText, "%s", count.c_str());
         }
         if (!word.empty()) {
-            ImGui::SameLine(right - word_col + ImGui::GetStyle().ItemSpacing.x);
+            ImGui::SameLine();  // the count's end: a long name pushes the word along, never under it
+            const float count_end = ImGui::GetCursorPosX();
+            ImGui::SameLine(std::max(count_end, right - word_col + ImGui::GetStyle().ItemSpacing.x));
             ImGui::TextColored(word_colour, "%s", word.c_str());
         }
         ImGui::PopID();
