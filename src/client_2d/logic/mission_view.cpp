@@ -299,6 +299,7 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
                                              timing.this_turn && core::turn_side(state) == c.side,
                                              raw <= 0 && chain_gives[i]});
                 if (i < outcomes.size()) v.counting = counted_names(state, b.rows[i].test.count, outcomes[i].items);
+                v.this_turn = timing.this_turn && core::turn_side(state) == c.side;
             }
             out.push_back(std::move(v));
         }
@@ -662,7 +663,20 @@ CommandPlan command_plan(const MissionPanelView& view, core::Side side, const st
     std::vector<std::string> names;
     for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
         for (const CardVpView& c : *cards) {
-            for (const MissionRowView& r : c.rows) {
+            // A row "or instead: ..." is an alternative of the rows before it (core's RowLink::Or: only the best achieved
+            // row of the group gives VP). While one row of a group is on track, the group already scores: its other rows
+            // are no more to do.
+            std::vector<bool> group_on_track(c.rows.size(), false);
+            for (std::size_t i = 0; i < c.rows.size();) {
+                std::size_t end = i + 1;
+                while (end < c.rows.size() && c.rows[end].text.rfind("or instead: ", 0) == 0) ++end;
+                bool on_track = false;
+                for (std::size_t k = i; k < end; ++k) on_track = on_track || c.rows[k].status == RowStatus::OnTrack;
+                for (std::size_t k = i; k < end; ++k) group_on_track[k] = on_track;
+                i = end;
+            }
+            for (std::size_t ri = 0; ri < c.rows.size(); ++ri) {
+                const MissionRowView& r = c.rows[ri];
                 const bool phase_end = r.when.find("Command phase") != std::string::npos;
                 if (phase_end && r.status == RowStatus::OnTrack) {
                     out.phase_end_vp += r.vp;
@@ -673,8 +687,11 @@ CommandPlan command_plan(const MissionPanelView& view, core::Side side, const st
                 PlanItem item;
                 item.text = r.brief;
                 if (r.status == RowStatus::AtRisk) {
+                    if (group_on_track[ri]) continue;
                     item.vp = stated_vp(r.text);
-                } else if (r.status == RowStatus::OnTrack && r.when.find("your turn") != std::string::npos) {
+                } else if (r.status == RowStatus::OnTrack && r.this_turn) {
+                    // Scored later this turn, whatever its words: the end of your turn, of each turn, or (the second
+                    // player in the last battle round) "end of their turn" scored at the end of the round (D-123).
                     item.keep = true;
                     item.vp = std::to_string(r.vp) + " VP";
                 } else {
