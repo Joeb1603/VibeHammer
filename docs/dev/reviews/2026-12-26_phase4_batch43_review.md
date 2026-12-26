@@ -43,8 +43,8 @@ Batch 4.3's "Done when", item by item:
 - **With army rules on, a bot-against-bot game with each of the 35 detachments runs to the end clean:** yes: the bug
   hunt's 70 games (each detachment on the house mission and on the pack, Strike Force, save / load / round-trip / undo
   checks at random points), all clean after D-272 (a stalled casualty order) and D-273 (16! allocation orders) were
-  fixed (section 2).
-- **The soak with army rules on stays clean for every faction:** section 2.
+  fixed, and this review's 35 more on the bot with PR 191's Combat Doctrines answers, all clean (section 2).
+- **The soak with army rules on stays clean for every faction:** yes, 36 of 36 on each mission (section 2).
 - **With army rules off every game plays byte for byte as before; the army-rules identity set re-recorded where play
   changes by design:** yes, by each milestone (D-202 section 6: both identity sets with M182b's keys at 0 identical to
   M181b's reference; `ar_matrix` re-recorded at the defaults). This review changes only the client's words.
@@ -65,7 +65,12 @@ merge) with this review's changes, Linux, GCC 13 `-O3` with lld (D-290), merged 
   `m183_detachment_games.md`): 70 of 70 played to the end, no rejected action, revert or fallback, every save, load,
   JSON round-trip, undo and `legal_actions` check equal. Side A a random legal Strike Force roster of the detachment's
   catalogue holding the detachment (at least 1,400 points), side B Tyranids, Chaos Space Marines or a random faction.
-  Not covered there (its notes): only the bot's default choices, one seed each.
+  Not covered there (its notes): only the bot's default choices, one seed each. On the coordinator's note those games
+  ran before PR 191 (the bot's Combat Doctrines answers), so this review played one more game per detachment on the
+  build with it: **35 of 35 finished, no rejected action, revert or fallback** (D-209 section 1; the table in section
+  4). The bot made a Combat Doctrine active in each game that has them: the devastator doctrine in 24 of the 26 first
+  battle rounds read, then mostly the assault doctrine as the armies close (7 of 12 in battle round 2), the tactical
+  doctrine twice; Strategic Acumen's extra doctrine on one unit, mostly the assault doctrine.
 - **The soak with army rules on** (`--soak 1 --army-rules 1`, both missions, on the
   build before PR 191): 36 faction rows, 36 rosters drawn, built, saved and loaded, 36 of 36 house games and 36 of 36
   mission-pack games clean (no rejected action, revert or fallback); 3 datasheet rows left out for Phase 4 (D-144);
@@ -115,10 +120,59 @@ of the decisions the chooser weighed fit in it, and the same Space Marines game 
 against 556 s without, its slowest decision 8.6 s against 17.8 s, with the same rule uses. Batch 4.2's review had found
 the slowest decisions at 30-43 s (the chooser's turn playouts in reaction windows, large armies, battle round 1).
 
-This review's runs (D-209 section 1: random rosters of each Space Marines catalogue against Tyranids at Strike Force on
-the mission pack, army rules on, two games each, three processes at once on four cores beside the soak):
+This review's runs, on the 35 detachment games (D-209 section 1: Strike Force, army rules on, the house mission and the
+pack in turn, three games at once on four cores):
 
-TIMES_TABLE
+| Decisions | Count | p50 | p95 | p99 | Slowest | Over 1 s | Over 5 s | Thinking in all |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Side A (the Space Marines) | 11,696 | 0.21 ms | 706 ms | 2.8 s | 15.5 s | 431 | 37 | 28 min |
+| Both sides | 20,029 | 0.24 ms | 583 ms | 2.5 s | 20.3 s | 619 | 47 | 42 min |
+
+The slowest decisions fall in the five-round pack games of large armies (Inner Circle Task Force 15.5 s, Gravis
+Linebreaker Force 13.8 s, Deathwatch Support 9.5 s); the slowest of all, 20.3 s, was the Tyranids' side. A whole game
+took from 1 s (an early wipe-out) to 4.5 minutes. That is within batch 4.2's review's 30-43 s for the slowest decision
+and in line with D-202 section 5's 8.6 s for one game; nothing here asks for a change, and the bot's time stays a
+Phase 5 item (ruling 6).
+
+Each game (VP and the round reached; a house game ends early on a wipe-out, a pack game plays five rounds):
+
+| Catalogue | Detachment | Mission | Opponent | Round | Winner | VP A/B | Side A p95 / max (ms) | Wall (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| black_templars | Fist of the God-Emperor | house | Tyranids | 4 | B | 16/27 | 69.4 / 194 | 6 |
+| black_templars | Marshal's Household | pack | Tyranids | 5 | A | 61/4 | 518.7 / 1904 | 47 |
+| black_templars | Vow-Sworn Crusaders | house | Astra Militarum | 2 | A | 19/3 | 124.4 / 468 | 5 |
+| blood_angels | Angelic Inheritors | pack | Tyranids | 5 | A | 72/11 | 279.2 / 1837 | 51 |
+| blood_angels | Encarmine Speartip | house | Tyranids | 5 | B | 45/80 | 1168.2 / 3325 | 165 |
+| blood_angels | Wrath of the Doomed | pack | Tyranids | 5 | A | 54/20 | 122.3 / 916 | 11 |
+| dark_angels | Darkflight Pursuit | house | Astra Militarum | 4 | A | 33/20 | 12.9 / 249 | 1 |
+| dark_angels | Inner Circle Task Force | pack | Tyranids | 5 | A | 48/29 | 1518.4 / 15540 | 267 |
+| dark_angels | Wrath of the Rock | house | Tyranids | 4 | A | 86/12 | 1395.5 / 5271 | 122 |
+| deathwatch | Black Spear Task Force | pack | Tyranids | 5 | A | 57/0 | 69.3 / 1082 | 7 |
+| imperial_fists | Ceramite Sentinels | house | Astra Militarum | 2 | A | 22/2 | 72.6 / 159 | 2 |
+| iron_hands | Medusa's Wrath | pack | Tyranids | 5 | A | 52/27 | 1050.2 / 7303 | 197 |
+| raven_guard | Shadowmark Talon | house | Tyranids | 3 | B | 10/24 | 231.0 / 2386 | 9 |
+| salamanders | Forgefather's Seekers | pack | Tyranids | 5 | A | 60/12 | 392.0 / 4522 | 66 |
+| space_marines | Assault Brethren | house | Astra Militarum | 2 | A | 27/2 | 209.2 / 1277 | 10 |
+| space_marines | Deathwatch Support | pack | Tyranids | 5 | B | 34/72 | 954.7 / 9546 | 217 |
+| space_marines | Devastator Brethren | house | Tyranids | 5 | A | 73/52 | 782.6 / 4934 | 142 |
+| space_marines | Gauntlet Task Force | pack | Tyranids | 5 | B | 46/80 | 1681.1 / 6508 | 238 |
+| space_marines | Gladius Task Force | house | Astra Militarum | 2 | A | 13/0 | 236.4 / 489 | 6 |
+| space_marines | Gravis Linebreaker Force | pack | Tyranids | 5 | A | 63/44 | 1603.1 / 13846 | 250 |
+| space_marines | Gravis Siege Force | house | Tyranids | 5 | A | 77/67 | 611.7 / 2517 | 117 |
+| space_marines | Ironclad Champions | pack | Tyranids | 5 | B | 21/77 | 343.5 / 6337 | 41 |
+| space_marines | Ironstorm Spearhead | house | Astra Militarum | 5 | A | 52/6 | 101.2 / 546 | 11 |
+| space_marines | Phobos Shadow Force | pack | Tyranids | 5 | B | 20/77 | 672.5 / 2073 | 46 |
+| space_marines | Phobos Shock Force | house | Tyranids | 5 | A | 25/8 | 26.4 / 46 | 1 |
+| space_marines | Stormlance Task Force | pack | Tyranids | 5 | B | 20/38 | 61.1 / 232 | 3 |
+| space_marines | Tactical Brethren | house | Astra Militarum | 3 | A | 50/8 | 245.4 / 1011 | 21 |
+| space_marines | Tacticus Attack Force | pack | Tyranids | 5 | A | 60/27 | 948.3 / 5052 | 172 |
+| space_marines | Tacticus Firestorm Force | house | Tyranids | 3 | A | 20/16 | 33.2 / 164 | 1 |
+| space_marines | Terminator Storm Force | pack | Tyranids | 5 | B | 37/74 | 574.2 / 3688 | 92 |
+| space_wolves | Champions of Fenris | house | Astra Militarum | 2 | A | 11/3 | 32.0 / 125 | 1 |
+| space_wolves | Saga of the Beastslayer | pack | Tyranids | 5 | B | 21/69 | 1175.6 / 6718 | 111 |
+| space_wolves | Saga of the Great Wolf | house | Tyranids | 5 | A | 63/22 | 693.5 / 4929 | 92 |
+| ultramarines | Blade of Ultramar | pack | Tyranids | 5 | B | 9/80 | 759.9 / 4219 | 29 |
+| white_scars | Spearpoint Task Force | house | Astra Militarum | 1 | A | 6/0 | 121.3 / 152 | 2 |
 
 ## 5. The cards read against their sources
 

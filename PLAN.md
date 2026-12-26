@@ -1567,8 +1567,8 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       save against Psychic Attacks read as the unit's weapons, Guilliman's "must be your Warlord" read "cannot", a
       stratagem effect's own condition and trigger, ...), each fixed once in `stratagem_picks.cpp` and tested
       (`D209_Cards`). The coverage regenerated unchanged (nothing not applied in the twelve catalogues), the 35
-      detachments' 70 games of the bug hunt cited, the soak with army rules on, the decision times on Space Marines
-      rosters at Strike Force, the reader re-measured (`--as-of m182`: Space Marines 16.8% drafted whole, 9 of 12 right:
+      detachments' 70 games of the bug hunt cited and 35 more played on PR 191's bot (all clean), the soak with army
+      rules on (36 of 36 on each mission), the decision times on those games (slowest 15.5 s for the Space Marines), the reader re-measured (`--as-of m182`: Space Marines 16.8% drafted whole, 9 of 12 right:
       no drafting tool), the client's claims since D-201 re-read. Open (the review's section 6): cosmetic card words,
       Stand Unyielding's objective selection, the last datasheets (PR 183's thread).
 
