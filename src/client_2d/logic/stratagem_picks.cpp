@@ -1377,8 +1377,110 @@ std::optional<std::string> m174b_block_words(const Json& b) {
     return std::nullopt;
 }
 
+// M204 (D-234): death, transports and rolls (SD1, DD1, FD1, EM1, AR1, RS1): the forms' new keys in words.
+std::optional<std::string> m204_block_words(const Json& b) {
+    if (b.contains("deadly_demise") && b.at("deadly_demise").contains("on")) {  // DD1
+        const Json& d = b.at("deadly_demise");
+        std::string s = d.contains("weapons")
+                            ? "each time an attack made with its " + joined(d.at("weapons"), " or ") +
+                                  " destroys an enemy model, that model's Deadly Demise"
+                            : std::string("its models' Deadly Demise");
+        s += " inflicts its mortal wounds on a " + text_of(d.at("on")) + "+ instead of a 6 (24.08)";
+        for (const Json& m : d.value("modifiers", Json::array())) {
+            s += "; add " + text_of(m.at("add")) + " to that roll for a " + unit_words(m.at("if"));
+        }
+        return s;
+    }
+    if (b.contains("shoot_on_death")) {  // SD1
+        const Json& x = b.at("shoot_on_death");
+        std::string s = "each time a model in it is destroyed by an enemy unit's attacks";
+        if (x.contains("phase")) s += " in your opponent's Shooting phase";
+        s += ", roll one D6: on a " + text_of(x.at("on")) + "+, do not remove it from play: once the attacking unit has "
+             "finished making its attacks, it can shoot";
+        if (x.contains("as")) s += " using normal shooting";
+        if (x.contains("at")) s += ", only at that attacking unit";
+        return s + ", and is then removed from play";
+    }
+    if (b.contains("set_back_up") && b.at("set_back_up").value("wounds", Json()).is_string()) {
+        return "when it is destroyed, roll one D6 at the end of the phase: on a " + text_of(b.at("set_back_up").at("on")) +
+               "+, set it back up on the battlefield as close as possible to where it was destroyed and not within "
+               "Engagement Range of any enemy units, with " + text_of(b.at("set_back_up").at("wounds")) +
+               " wounds remaining";
+    }
+    if (b.contains("transport_spaces") &&
+        (b.at("transport_spaces").contains("firing_deck") || b.at("transport_spaces").contains("as_keywords") ||
+         b.at("transport_spaces").contains("transports"))) {  // FD1
+        const Json& x = b.at("transport_spaces");
+        const int n = x.at("spaces").get<int>();
+        std::string s = "while embarked within " +
+                        (x.contains("transports") ? std::string("a ") + unit_words(x.at("transports"), "TRANSPORT")
+                                                  : std::string("a TRANSPORT")) +
+                        ", each " + unit_words(x.at("models"), "model") + " takes up the space of " + std::to_string(n) +
+                        (n == 1 ? " model" : " models");
+        if (x.contains("as_keywords")) s += ", and can embark as if it were " + joined(x.at("as_keywords"), " ") + " (18.01)";
+        if (x.contains("firing_deck")) {
+            s += ", and each of its weapons counts as " + text_of(x.at("firing_deck")) + " models' weapons for Firing Deck "
+                 "(24.14)";
+        }
+        return s;
+    }
+    if (b.contains("modify") && b.at("modify").contains("per") && b.at("modify").at("per").is_object() &&
+        b.at("modify").at("per").contains("embarked_models")) {  // FD1
+        const Json& m = b.at("modify");
+        return "add " + text_of(m.at("add")) + " to its " + text_of(m.at("value")) + " for every " +
+               text_of(m.at("per").at("embarked_models")) + " models embarked within it";
+    }
+    if (b.contains("disembark_after_advance")) {  // EM1
+        return std::string("it can disembark from a TRANSPORT after that TRANSPORT has Advanced: it counts as having made a "
+                           "Normal move this phase and cannot declare a charge this turn");
+    }
+    if (b.contains("embark") && b.at("embark").contains("within_in")) {  // EM1
+        const Json& x = b.at("embark");
+        std::string s = "if every model in it is within " + text_of(x.at("within_in")) + "\" of a friendly " +
+                        (x.contains("transports") ? unit_words(x.at("transports"), "TRANSPORT") : std::string("TRANSPORT")) +
+                        ", it can embark within it";
+        if (x.value("new_charge_targets", false)) s += "; that enemy unit then selects new targets for its charge (11.04)";
+        return s;
+    }
+    if (b.contains("secure") && b.at("secure").value("from", std::string()) == "transport") {  // EM1
+        return std::string("each objective marker you control that it (or any TRANSPORT it is embarked within) is within "
+                           "range of remains under your control until your opponent's Level of Control over it is greater "
+                           "than yours at the end of a phase (14.03)");
+    }
+    if (b.contains("destroy_model") && b.at("destroy_model").value("deadly_demise", true) == false) {  // DD1
+        return "select one " + unit_words(b.at("destroy_model").value("models", Json::object()), "model") +
+               " in it; it is destroyed, without its Deadly Demise (24.08)";
+    }
+    if (b.contains("set_up") && b.at("set_up").contains("edge_in")) {  // RS1
+        const Json& x = b.at("set_up");
+        std::string s = "when it makes an ingress move, it can be set up wholly within " + text_of(x.at("edge_in")) +
+                        "\" of a battlefield edge";
+        if (x.contains("more_than_in")) s += " and more than " + text_of(x.at("more_than_in")) + "\" from all enemy units";
+        return s + " (20.04)";
+    }
+    if (b.contains("roll") && b.at("roll").contains("max_successes")) {  // AR1
+        const Json& r = b.at("roll");
+        const Json& m = r.at("max_successes");
+        return "roll one D6 for each " + unit_words(r.at("units")) + ": on a " + text_of(r.at("on")) +
+               "+, that unit is selected (at most " +
+               (m.is_object() ? text_of(m.at("incursion")) + " in an Incursion battle, " + text_of(m.at("strike_force")) +
+                                    " in a Strike Force battle"
+                              : text_of(m)) +
+               ")";
+    }
+    if (b.contains("pool") && b.at("pool").value("per", Json()) == "target_model") {  // AR1
+        const Json& p = b.at("pool");
+        std::string s = "roll one D6 for each model in that unit: for each " + text_of(p.at("on")) +
+                        "+, it suffers " + text_of(p.value("mortal_wounds", Json(1))) + " mortal wound(s)";
+        if (p.contains("max_mortal_wounds")) s += " (to a maximum of " + text_of(p.at("max_mortal_wounds")) + ")";
+        return s;
+    }
+    return std::nullopt;
+}
+
 // M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
 std::optional<std::string> rule_block_words(const Json& b) {
+    if (std::optional<std::string> w = m204_block_words(b)) return w;  // M204 (D-234)
     if (std::optional<std::string> w = m174b_block_words(b)) return w;  // M174b (D-189)
     // M174 (D-187): psyker levels (PS1), entrenched (TR2), a psychic roll, a feature selected (TR3), kept hidden (HD1), an
     // objective's state (OB1).

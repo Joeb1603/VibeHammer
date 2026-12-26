@@ -149,7 +149,8 @@ Json one_block(const Json& block) { return Json::array({{{"who", "unit"}, {"do",
 const std::vector<std::string> kRecords{"d234_unstable",  "d234_obliteration", "d234_cascade",   "d234_final_duty",
                                         "d234_officer",   "d234_tough",        "d234_embarking", "d234_compact",
                                         "d234_rapid_strike", "d234_vanguard",  "d234_imposing",  "d234_barrage",
-                                        "d234_minefield", "d234_manoeuvrist",  "d234_bold",      "d234_demolition"};
+                                        "d234_minefield", "d234_manoeuvrist",  "d234_bold",      "d234_demolition",
+                                        "d234_spiteful"};
 
 }  // namespace
 
@@ -464,4 +465,59 @@ TEST(D234_State, NewFlowFieldsRoundTrip) {
     gs.flow.embark_clears_charge = UnitId{7};
     const GameState back = Json(gs).get<GameState>();
     EXPECT_EQ(back, gs);
+}
+
+// DD1's stratagem form (the Necrons' DISHARMONISATION CASCADE at a deadly_demise moment, the Knights' SPITEFUL DEMISE at
+// a destroyed one): its TARGET's Deadly Demises not yet rolled succeed on its N+, with its modifiers for the unit.
+TEST(D234_DeadlyDemise, AStratagemLowersItsTargetsSuccessWithAModifier) {
+    Ride r = ride({A("d234_cascade", {})});
+    const Unit before = *r.gs.find_unit(r.rhino);
+    std::vector<GameEvent> events;
+    detail::model_removed(r.gs, before, before.models.front(), events);
+    ASSERT_EQ(r.gs.flow.deadly_demises.size(), 1u);
+    const std::uint32_t ri = record_index(r.gs, "d234_cascade");
+    (void)detail::start_faction_stratagem(r.gs, Side::A, record_stratagem(ri), {r.rhino}, std::nullopt, events, std::nullopt);
+    EXPECT_EQ(r.gs.flow.deadly_demises.front().need, 3);  // 4+, and +1 for a TRANSPORT
+    EXPECT_FALSE(r.gs.flow.deadly_demises.front().automatic);
+}
+
+TEST(D234_DeadlyDemise, ADestroyedMomentsStratagemIsOfferedBeforeTheRoll) {
+    // SPITEFUL DEMISE's shape: a destroyed moment's stratagem whose TARGET is the unit just destroyed. Its window opens
+    // before that unit's Deadly Demise roll (which waits for it), and the roll then succeeds on a 4+.
+    Battle b = battle({A("d234_spiteful", {})}, {helbrute()});
+    GameState& gs = b.gs;
+    gs.flow.stage = Stage::Shoot;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = 1;  // side B's turn
+    gs.command_points = {3, 0};
+    const UnitId h = unit_with(gs, Side::A, "Helbrute").id;
+    const Unit before = *gs.find_unit(h);
+    gs.find_unit(h)->models.clear();
+    std::vector<GameEvent> events;
+    detail::model_removed(gs, before, before.models.front(), events);
+    detail::unit_destroyed(gs, h, b.gants, true, events, &before.models.front());
+    ASSERT_EQ(gs.flow.deadly_demises.size(), 1u);
+    EXPECT_TRUE(detail::offer_deadly_demise(gs, events));
+    EXPECT_TRUE(detail::deadly_demise_waits_for_rules(gs));
+    ScriptedDice dice({});
+    detail::advance(gs, dice, events);
+    ASSERT_TRUE(gs.pending.has_value());
+    EXPECT_EQ(gs.pending->side, Side::A);
+    ASSERT_TRUE(window_pending(gs));
+    const std::uint32_t ri = record_index(gs, "d234_spiteful");
+    const action::UseStratagem use{record_stratagem(ri), h, std::nullopt};
+    const ValidationResult ok = validate_action(gs, Side::A, use);
+    ASSERT_TRUE(ok.ok()) << (ok.reasons.empty() ? "" : ok.reasons.front());
+    ScriptedDice none({});
+    (void)apply_action_paced(gs, Side::A, use, none);
+    ASSERT_FALSE(gs.flow.deadly_demises.empty());
+    EXPECT_EQ(gs.flow.deadly_demises.front().need, 4);  // a Helbrute is no TRANSPORT
+    EXPECT_FALSE(gs.flow.deadly_demises.front().roll.has_value());
+    // Without the record the roll doesn't wait.
+    Battle plain = battle({}, {helbrute()});
+    const UnitId ph = unit_with(plain.gs, Side::A, "Helbrute").id;
+    const Unit pb = *plain.gs.find_unit(ph);
+    plain.gs.find_unit(ph)->models.clear();
+    detail::model_removed(plain.gs, pb, pb.models.front(), events);
+    EXPECT_FALSE(detail::offer_deadly_demise(plain.gs, events));
 }

@@ -6266,6 +6266,7 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         r.stratagem->when.on.front() != RecordTrigger::Destroyed) {
         fail(where, "D-234: a stratagem's Deadly Demise \"on\" is a deadly_demise or destroyed moment's");
     }
+    r.demise_on_destroyed = demise_on && r.stratagem && r.stratagem->when.on.front() == RecordTrigger::Destroyed;
     // M168 (D-174): a "retaliate" block and a "retaliation" effect go together, in a stratagem; that effect is steps
     // only, and only it pools "counted" dice.
     const bool retaliates = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {

@@ -2187,6 +2187,9 @@ struct RuleRecord {
     // M167 (D-173): "any_army_faction": true: a shared rule (source kind army_rule) that is each datasheet's own ability
     // (*Invulnerable Save, Huntmaster, Scuttling Walker): 22.02's army faction check doesn't apply to it.
     bool any_army_faction = false;
+    // M204 (D-234, DD1): a destroyed moment's stratagem changing its TARGETs' Deadly Demise (SPITEFUL DEMISE): the
+    // Deadly Demise rolls then wait for the rules triggered before them (offer_deadly_demise).
+    bool demise_on_destroyed = false;
     [[nodiscard]] std::optional<int> value(std::string_view name) const;
     friend bool operator==(const RuleRecord& a, const RuleRecord& b) { return a.json == b.json; }
 };

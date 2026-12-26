@@ -1611,7 +1611,9 @@ the coverage report rather than merging it.
    Crucible's newly keyed rows.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
 4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
-5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
+5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1. **Done:** the forms on test-only
+   records (`D234_*`), with the Necrons' and Knights' Deadly Demise stratagems; Concussive Wave and ANIMALISTIC RAGE left
+   to their records' milestones (D-234 sections 2 and 6).
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).

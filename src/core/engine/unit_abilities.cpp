@@ -544,10 +544,15 @@ std::optional<PendingDecision> deadly_demise_decision(const GameState& state) {
 }
 
 bool offer_deadly_demise(GameState& state, Events& events) {
-    if (!both_sides_have_models(state) || !trigger_in_play(state, RecordTrigger::DeadlyDemise)) return false;
+    if (!both_sides_have_models(state)) return false;
+    // M204 (D-234, DD1): a destroyed moment's stratagem that changes its TARGETs' Deadly Demise is offered before the D6
+    // too: the roll waits for the rules triggered before it (that moment's window among them).
+    const bool moment = trigger_in_play(state, RecordTrigger::DeadlyDemise);
+    if (!moment && !any_record(state, &RuleRecord::demise_on_destroyed)) return false;
     DeadlyDemiseInProgress& e = front_of(state);
     if (e.offered || e.roll) return false;
     e.offered = true;
+    if (!moment) return true;
     Trigger t;
     t.kind = RecordTrigger::DeadlyDemise;
     t.unit = e.unit;
