@@ -798,6 +798,9 @@ class D138_Report(unittest.TestCase):
                 "footprint to tools/hull_footprints.json)"]
         self.assertIn("no sourced footprint", fb.data_absence("... D-070: base is null ...", hull))
         self.assertIsNone(fb.data_absence("field 'AP' must be an integer", []))
+        self.assertIn("no numeric Range", fb.data_absence(
+            "datasheet 'Deathstrike' weapon 'Deathstrike Missile' profile 'Deathstrike Missile': ranged weapon needs a "
+            "numeric range_in", []))
         self.assertEqual(fb.sizeless_state(hull), "unsourced")
         self.assertEqual(fb.sizeless_state(["note: 'Rhino': base 'Hull': footprint from tools/hull_footprints.json"]),
                          "sourced")
@@ -1540,7 +1543,7 @@ class D146_Corrections(unittest.TestCase):
         # M172 (D-179): the two stale links, Lemartes' Feel No Pain and two bases; M181b (D-199): Cato Sicarius' Leader;
         # M185 (D-211): the Tomb Crawlers' model name, TRIARCH and Pantheon of Woe's bindings; M221 (D-251): Sir Hekhtur's
         # datasheet, the Magaera's faction, two bearers, a tag, the Tech-Priests' links and the Knight Defender's Bondsman
-        # name
+        # name (with M201's (D-231) Primaris Psyker, whose stale Feel No Pain link the same entry drops)
         self.assertEqual(len(shipped.items), 152)
         for c in shipped.items:
             self.assertTrue(c["sources"], c["id"])
