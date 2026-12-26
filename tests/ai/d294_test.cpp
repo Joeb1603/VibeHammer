@@ -128,6 +128,20 @@ TEST(D294_Scenarios, TheEditsChangeTheBoardAndTheHand) {
     EXPECT_EQ(hand, (std::vector<std::string>{"Assassination", "Cleanse"}));
 }
 
+// A hand is of Tactical cards: a Fixed player's cards score by other blocks.
+TEST(D294_Scenarios, AHandIsRefusedOnAPositionWithFixedSecondaries) {
+    Json position = read_json_file(scenario_dir() / "positions/meh_r2A.json");
+    position["state"]["mission"]["secondaries"]["hands"][0]["mode"] = "fixed";
+    const auto path = std::filesystem::path(::testing::TempDir()) / "d294_fixed_position.json";
+    write_text_file(path, position.dump());
+    EXPECT_THROW(edited("secondary_action", [&](Json& j) { j["position"] = path.string(); }), DataError);
+    EXPECT_NO_THROW(edited("secondary_action", [&](Json& j) {
+        j["position"] = path.string();
+        j.erase("hand");
+        j.erase("checks");
+    }));
+}
+
 // The same seed plays the same game, whatever the number of threads; another seed another one.
 TEST(D294_Suite, ARunIsAFunctionOfTheSeed) {
     const std::vector<BotScenario> scenarios{load_bot_scenario(scenario_dir() / "good_charge.json", repo_root())};
@@ -184,6 +198,10 @@ TEST(D294_Suite, ScoresAndComparisonsArePerTurn) {
     // The dice's spread: +4 and 0 are a mean of 2 with an error of 2, so nothing is known.
     EXPECT_FALSE(worth_taking(compare_suites({{run_of(0, 0), run_of(0, 0)}}, {{run_of(4, 0), run_of(0, 0)}})));
     EXPECT_FALSE(worth_taking(compare_suites({{run_of(0, 0)}}, {{run_of(9, 0)}})));  // one seed
+    // Two scenarios lucky on the same seeds know no more than one: gains of 0, 0, 4, 4 in both.
+    const std::vector<ScenarioRun> none(4, run_of(0, 0));
+    const std::vector<ScenarioRun> lucky{run_of(0, 0), run_of(0, 0), run_of(4, 0), run_of(4, 0)};
+    EXPECT_NEAR(compare_suites({none, none}, {lucky, lucky}).vp_error, 1.1547, 1e-4);
     // VP bought with more VP conceded.
     EXPECT_FALSE(worth_taking(compare_suites({{run_of(0, 0), run_of(0, 0)}}, {{run_of(2, 3), run_of(2, 3)}})));
 }

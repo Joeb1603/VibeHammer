@@ -162,6 +162,9 @@ void restate_board(GameState& state) {
 void set_hand(GameState& state, Side side, const std::vector<std::string>& names, const std::string& where) {
     if (!core::has_secondaries(state)) throw DataError(where + ": the position has no secondary missions");
     core::SecondaryHand& hand = state.mission->secondaries->hands[core::side_index(side)];
+    if (hand.mode == core::SecondaryMode::Fixed) {
+        throw DataError(where + ": a hand is of Tactical missions, and the position's are Fixed");
+    }
     hand.mode = core::SecondaryMode::Tactical;
     for (const std::size_t ci : core::active_secondaries(state, side)) state.mission->cards[ci].active = false;
     for (const std::string& name : names) {
@@ -560,40 +563,38 @@ ScenarioScore score_of(const SuiteRuns& runs) {
 }
 
 SuiteChange compare_suites(const SuiteRuns& before, const SuiteRuns& after) {
-    SuiteChange out;
-    int scenarios = 0;
-    double vp_var = 0.0;
-    double conceded_var = 0.0;
+    std::vector<std::size_t> played;  // the scenarios both have
+    std::size_t seeds = std::numeric_limits<std::size_t>::max();
     for (std::size_t i = 0; i < before.size() && i < after.size(); ++i) {
         const std::size_t n = std::min(before[i].size(), after[i].size());
         if (n == 0) continue;
-        ++scenarios;
-        std::vector<double> vp;
-        std::vector<double> conceded;
-        for (std::size_t k = 0; k < n; ++k) {
+        played.push_back(i);
+        seeds = std::min(seeds, n);
+    }
+    SuiteChange out;
+    if (played.empty()) return out;
+    // Seed by seed, the mean over the scenarios: they share their seeds, so their dice's luck is not independent.
+    std::vector<double> vp(seeds, 0.0);
+    std::vector<double> conceded(seeds, 0.0);
+    const auto count = static_cast<double>(played.size());
+    for (const std::size_t i : played) {
+        for (std::size_t k = 0; k < seeds; ++k) {
             const ScenarioRun& b = before[i][k];
             const ScenarioRun& a = after[i][k];
-            vp.push_back(static_cast<double>(a.vp) / a.turns - static_cast<double>(b.vp) / b.turns);
-            conceded.push_back(static_cast<double>(a.conceded) / a.turns - static_cast<double>(b.conceded) / b.turns);
+            vp[k] += (static_cast<double>(a.vp) / a.turns - static_cast<double>(b.vp) / b.turns) / count;
+            conceded[k] +=
+                (static_cast<double>(a.conceded) / a.turns - static_cast<double>(b.conceded) / b.turns) / count;
         }
-        const auto add = [n](const std::vector<double>& d, double& mean, double& var) {
-            double m = 0.0;
-            for (const double x : d) m += x / static_cast<double>(n);
-            double ss = 0.0;
-            for (const double x : d) ss += (x - m) * (x - m);
-            mean += m;
-            var += n > 1 ? ss / static_cast<double>(n - 1) / static_cast<double>(n)
-                         : std::numeric_limits<double>::infinity();  // one seed says nothing about the dice
-        };
-        add(vp, out.vp, vp_var);
-        add(conceded, out.conceded, conceded_var);
     }
-    if (scenarios > 0) {
-        out.vp /= scenarios;
-        out.conceded /= scenarios;
-        out.vp_error = std::sqrt(vp_var) / scenarios;
-        out.conceded_error = std::sqrt(conceded_var) / scenarios;
-    }
+    const auto measure = [n = static_cast<double>(seeds)](const std::vector<double>& d, double& mean, double& error) {
+        for (const double x : d) mean += x / n;
+        double ss = 0.0;
+        for (const double x : d) ss += (x - mean) * (x - mean);
+        // One seed says nothing about the dice.
+        error = d.size() > 1 ? std::sqrt(ss / (n - 1.0) / n) : std::numeric_limits<double>::infinity();
+    };
+    measure(vp, out.vp, out.vp_error);
+    measure(conceded, out.conceded, out.conceded_error);
     return out;
 }
 

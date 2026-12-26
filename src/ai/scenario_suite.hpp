@@ -118,8 +118,8 @@ struct ScenarioScore {
 [[nodiscard]] ScenarioScore score_of(const SuiteRuns& runs);
 
 // Two suites' runs of the same scenarios and seeds compared pair by pair: the mean gain of `after` in VP a turn, and in
-// VP conceded a turn, with the standard error of each over the pairs. The scenarios are fixed, so only the dice vary:
-// the error is that of the scenarios' mean over dice.
+// VP conceded a turn, with the standard error of each. The scenarios are fixed and share their seeds, so the error is
+// that of the scenarios' mean from seed to seed (infinite with one seed).
 struct SuiteChange {
     double vp = 0.0;
     double vp_error = 0.0;
