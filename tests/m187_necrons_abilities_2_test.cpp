@@ -255,12 +255,14 @@ TEST(AR_HarbingerOfDespair, AnEnemyUnitWithinItsRangePassesWithoutTheMinusOneAnd
     drive(pass.gs, [](const GameState& g) { return roll_pending(g); }, 10);
     roll(pass.gs, {4, 5});
     EXPECT_FALSE(pass.gs.find_unit(pass.gants)->battle_shocked);
-    // More than 18" away: no unit to select (the engine offers the rule, its selection empty, D-199), so no test.
+    // More than 18" away: no unit to select, so the rule is not offered (D-213 reading 1) and no test is taken.
     Despair far = despair(19.0f);
-    drive(far.gs, [&far](const GameState& g) { return rule_offer(g, Side::A, far.record, 0).has_value(); });
-    paced(far.gs, *rule_offer(far.gs, Side::A, far.record, 0));
-    EXPECT_FALSE(deciding<decision::SelectRuleTargets>(far.gs, Side::A)) << describe(far.gs, *far.gs.pending);
-    EXPECT_FALSE(roll_pending(far.gs) && std::get<decision::RollDice>(far.gs.pending->kind).roll == RollKind::RuleTest);
+    bool offered = false;
+    drive(far.gs, [&far, &offered](const GameState& g) {
+        offered = offered || rule_offer(g, Side::A, far.record, 0).has_value();
+        return offered || deciding<decision::Shoot>(g, Side::A);
+    });
+    EXPECT_FALSE(offered);
     EXPECT_FALSE(far.gs.find_unit(far.gants)->battle_shocked);
 }
 

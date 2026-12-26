@@ -11,7 +11,17 @@
       "when": {
         "on": "start_of_phase",
         "phase": "movement",
-        "player": "self"
+        "player": "self",
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 18,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
       },
       "who": "selected",
       "decision": "optional",

@@ -171,6 +171,21 @@ TEST(AR_LordOfTheStorm, A2To5IsD3MortalWoundsAndA1Nothing) {
     }
 }
 
+TEST(AR_LordOfTheStorm, NotOfferedWithNoEnemyUnitWithin12) {
+    GameState gs = battle({necron("Imotekh the Stormlord", 20)}, {termagants(20)});
+    row_at(unit_with(gs, Side::A, "Imotekh the Stormlord"), 20, 10);
+    row_at(unit_with(gs, Side::B, "Termagants"), 20, 34, +1);
+    ASSERT_GT(gap_in(gs, unit_with(gs, Side::A, "Imotekh the Stormlord").id, unit_with(gs, Side::B, "Termagants").id), 12.0f);
+    const std::uint32_t record = record_index(gs, "Lord of the Storm");
+    start_game_paced(gs);
+    bool offered = false;
+    drive(gs, [&](const GameState& g) {
+        offered = offered || rule_offer(g, Side::A, record, 0).has_value();
+        return offered || phase_of(g.flow.stage) == Phase::Movement;
+    });
+    EXPECT_FALSE(offered);  // its once per battle not spent on nothing (D-213 reading 1)
+}
+
 TEST(AR_LordOfTheStorm, OncePerBattle) {
     Storm s = storm();
     paced(s.gs, *rule_offer(s.gs, Side::A, s.record, 0));
@@ -401,7 +416,7 @@ TEST(AR_EngrammaticLogic, AtTheStartOfAnyPhaseEvenTheOpponents) {
     EXPECT_GE(stages.size(), 10u);  // both players' five phases
 }
 
-TEST(AR_EngrammaticLogic, NotForAUnitMoreThan12AwayOrAnEnemyUnit) {
+TEST(AR_EngrammaticLogic, NotOfferedForAUnitMoreThan12AwayOrAnEnemyUnit) {
     Logic l = logic(14.0f);
     Unit& gants = unit_with(l.gs, Side::B, "Termagants");
     row_at(gants, 10, 20, +1);
@@ -409,14 +424,32 @@ TEST(AR_EngrammaticLogic, NotForAUnitMoreThan12AwayOrAnEnemyUnit) {
     const UnitId gants_id = gants.id;
     ASSERT_LT(gap_in(l.gs, l.warden, gants_id), 12.0f);
     start_game_paced(l.gs);
-    const std::uint32_t record = l.record;
-    drive(l.gs, [record](const GameState& g) { return rule_offer(g, Side::A, record, 0).has_value(); });
-    // Used with no unit to select (the Warriors 14" away, the Termagants an enemy unit): nothing is selected and both
-    // stay Battle-shocked.
-    paced(l.gs, *rule_offer(l.gs, Side::A, l.record, 0));
-    EXPECT_FALSE(deciding<decision::SelectRuleTargets>(l.gs, Side::A));
-    EXPECT_TRUE(l.gs.find_unit(l.warriors)->battle_shocked);
+    // No unit to select (the Warriors 14" away, the Termagants an enemy unit): never offered, so its once per battle is
+    // not spent on nothing (D-213 reading 1); both stay Battle-shocked.
+    bool offered = false;
+    for (int i = 0; i < 3000 && l.gs.pending && l.gs.flow.battle_round < 2; ++i) {
+        l.gs.find_unit(l.warriors)->battle_shocked = true;
+        offered = offered || rule_offer(l.gs, Side::A, l.record, 0).has_value();
+        apply_action_paced(l.gs, decider(l.gs), neutral(l.gs));
+    }
+    EXPECT_EQ(l.gs.flow.battle_round, 2);
+    EXPECT_FALSE(offered);
     EXPECT_TRUE(l.gs.find_unit(gants_id)->battle_shocked);
+}
+
+TEST(AR_EngrammaticLogic, OfferedForTheWardensOwnBattleShockedUnit) {
+    GameState gs = battle({necron("Necron Warriors", 20), leading("Royal Warden", 0)});
+    Unit& u = unit_with(gs, Side::A, "Warrior w/ gauss flayer");
+    ASSERT_EQ(u.attached.size(), 1u);
+    u.battle_shocked = true;
+    const UnitId id = u.id;
+    const std::uint32_t record = record_index(gs, "Engrammatic Logic");
+    start_game_paced(gs);
+    drive(gs, [record](const GameState& g) { return rule_offer(g, Side::A, record, 0).has_value(); });
+    paced(gs, *rule_offer(gs, Side::A, record, 0));
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(gs, Side::A)) << describe(gs, *gs.pending);
+    paced(gs, action::SelectRuleTargets{{id}});
+    EXPECT_FALSE(gs.find_unit(id)->battle_shocked);
 }
 
 // ==== United In Destruction and Crimson Harvest (Skorpekh Lord) ====

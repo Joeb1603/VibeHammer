@@ -17,7 +17,17 @@
           "charge",
           "fight"
         ],
-        "player": "self"
+        "player": "self",
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 18,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
       },
       "who": "this_model",
       "decision": "optional",

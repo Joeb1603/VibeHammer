@@ -16,7 +16,28 @@
           "shooting",
           "charge",
           "fight"
-        ]
+        ],
+        "if": {
+          "unit": {
+            "any_of": [
+              {
+                "battle_shocked": true
+              },
+              {
+                "near": {
+                  "within_in": 12,
+                  "units": {
+                    "side": "friendly",
+                    "keywords": [
+                      "NECRONS"
+                    ],
+                    "battle_shocked": true
+                  }
+                }
+              }
+            ]
+          }
+        }
       },
       "who": "this_model",
       "decision": "optional",

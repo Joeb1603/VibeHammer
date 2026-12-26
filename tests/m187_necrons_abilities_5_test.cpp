@@ -305,6 +305,7 @@ TEST(AR_TectonicReverberations, MeasuredFromTheGeomancerNotTheUnitItSupports) {
         return rule_offer(g, Side::A, rec, 0).has_value() ||
                (phase_of(g.flow.stage) == Phase::Movement && deciding<decision::MoveUnits>(g, Side::A));
     });
+    // The unit within 18" (the Macrocytes 10" away) is offered the rule, but the Geomancer selects no unit.
     if (const auto use = rule_offer(gs, Side::A, rec, 0)) {
         paced(gs, *use);
         if (deciding<decision::SelectRuleTargets>(gs, Side::A)) {
@@ -314,6 +315,21 @@ TEST(AR_TectonicReverberations, MeasuredFromTheGeomancerNotTheUnitItSupports) {
     }
     const Unit& g = *gs.find_unit(gants);
     EXPECT_NEAR(mm_to_inches(model_move(gs, g, g.models.front()).value_mm), 6.0f, 0.01f);
+}
+
+TEST(AR_TectonicReverberations, NotOfferedWithNoEnemyUnitWithin18) {
+    GameState gs = battle({necron("Geomancer", 20)}, {termagants(20)});
+    line_at(unit_with(gs, Side::A, "Geomancer"), 20, 6);
+    line_at(unit_with(gs, Side::B, "Termagants"), 20, 38);
+    ASSERT_GT(gap_in(gs, unit_with(gs, Side::A, "Geomancer").id, unit_with(gs, Side::B, "Termagants").id), 18.0f);
+    const std::uint32_t rec = record_index(gs, "Tectonic Reverberations");
+    start_game_paced(gs);
+    bool offered = false;
+    drive(gs, [&](const GameState& g) {
+        offered = offered || rule_offer(g, Side::A, rec, 0).has_value();
+        return offered || (phase_of(g.flow.stage) == Phase::Movement && deciding<decision::MoveUnits>(g, Side::A));
+    });
+    EXPECT_FALSE(offered);  // no unit to select: not offered (D-213 reading 1)
 }
 
 // ==== Obelisk Node Control ====
