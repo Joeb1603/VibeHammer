@@ -100,9 +100,18 @@ std::vector<UnitId> retarget_options(const GameState& state, const AttackFlow& f
                unit.phase_flags.cannot_target.end();
     };
     if (f.context.type == AttackType::Fighting) {
+        // M203 (D-233, ST3; Codex on PR 204): a new target an "only_target" block allows for this profile (ENGINE OF
+        // WRATH's attacks stay on their unit once it is destroyed).
+        const WeaponProfile* profile =
+            records_in_play(state) && sel.weapon_index < model->weapons.size() &&
+                    sel.profile_index < model->weapons[sel.weapon_index].profiles.size()
+                ? &model->weapons[sel.weapon_index].profiles[sel.profile_index]
+                : nullptr;
         for (const UnitId id : enemy_units_engaged_with_model(state, unit, *model, model->position)) {
             const Unit* t = state.find_unit(id);
-            if (t != nullptr && !is_destroyed(*t) && !forbidden(id)) out.push_back(id);
+            if (t == nullptr || is_destroyed(*t) || forbidden(id)) continue;
+            if (profile != nullptr && melee_only_target_reason(state, unit, *model, *profile, id)) continue;
+            out.push_back(id);
         }
         return out;
     }

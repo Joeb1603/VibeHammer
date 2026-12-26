@@ -703,4 +703,9 @@ std::vector<WeaponSelection> make_melee_selections(const GameState& state,
     return out;
 }
 
+std::optional<std::string> melee_only_target_reason(const GameState& state, const Unit& unit, const Model& model,
+                                                    const WeaponProfile& profile, UnitId target) {
+    return melee_only_target_problem(state, unit, model, profile, target);
+}
+
 }  // namespace wh40k::core

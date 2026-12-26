@@ -26,6 +26,7 @@
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
 #include "core/data/record_attachments.hpp"
+#include "core/engine/attack_flow.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/rules/attacks.hpp"
@@ -913,6 +914,40 @@ TEST(D233_Stratagems, OnlyTargetWhileEligibleIsReadPerMeleeProfile) {
     const std::vector<std::string> problems = melee_problems(b.gs, legion, std::span(&champion, 1));
     EXPECT_TRUE(std::any_of(problems.begin(), problems.end(),
                             [](const std::string& p) { return p.starts_with("D-233"); }));
+}
+
+// Codex on PR 204: once the selected unit is destroyed, the remaining attacks get no new target the block forbids
+// (04.03.03, D-093): the Carnifex the Aspiring Champion is also engaged with is no option under the strict form.
+TEST(D233_Stratagems, OnlyTargetHoldsForTheNewTargetsOfAttacksWhoseUnitIsGone) {
+    for (const bool with : {false, true}) {
+        SCOPED_TRACE(with);
+        Battle b = battle({A("d233_engine_of_wrath", {})}, 1.0f, {}, {carnifex()});
+        Unit& l = *b.gs.find_unit(b.legion);
+        Unit& c = unit_with(b.gs, Side::B, "Carnifex");
+        const Model& champion = l.models[0];
+        const float reach = std::max(c.models[0].base.diameter_mm, c.models[0].base.length_mm) / 2.0f +
+                            champion.base.diameter_mm / 2.0f + in(0.5f);
+        c.models[0].position = Position{champion.position.x, champion.position.y - reach, 0.0f};
+        if (with) in_force(b.gs, "d233_engine_of_wrath", b.legion, {b.gants}, "wrath");
+        AttackFlow f;
+        f.attacker = b.legion;
+        f.context.type = AttackType::Fighting;
+        WeaponSelection s;
+        s.attacker = champion.id;
+        s.weapon_index = weapon_index(champion, "Close combat weapon");
+        s.target = b.gants;
+        f.selections = {s};
+        AttackBatch batch;
+        batch.target = b.gants;
+        batch.selections = {0};
+        f.batches = {batch};
+        f.batch_done = {false};
+        b.gs.flow.attack = f;
+        b.gs.find_unit(b.gants)->models.clear();  // destroyed by an earlier batch
+        const std::vector<RetargetChoice> choices = retarget_choices(b.gs);
+        ASSERT_EQ(choices.size(), 1u);
+        EXPECT_EQ(choices[0].options, with ? std::vector<UnitId>{} : std::vector<UnitId>{c.id});
+    }
 }
 
 // ==== MD1: OC instead of 0 ====
