@@ -15,7 +15,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|---|
-| 11012 | 733 | 6488 | 369 | 2939 | 483 | 0 | 4871 | 68 |
+| 11012 | 733 | 6488 | 369 | 2933 | 489 | 0 | 4871 | 68 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -36,13 +36,13 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/chaos_thousand_sons.json` | 3 / 8 | 63 / 132 | 0 / 2 | 0 / 9 | 0 / 30 | 0 / 45 | 17 / 17 |
 | `data/catalogues/chaos_titanicus_traitoris.json` | 4 / 4 | 165 / 165 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
 | `data/catalogues/chaos_world_eaters.json` | 3 / 6 | 63 / 125 | 0 / 0 | 0 / 8 | 0 / 26 | 0 / 39 | 16 / 16 |
-| `data/catalogues/genestealer_cults.json` | 6 / 13 | 23 / 101 | 1 / 4 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
+| `data/catalogues/genestealer_cults.json` | 6 / 13 | 23 / 98 | 1 / 4 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
 | `data/catalogues/imperium_adepta_sororitas.json` | 9 / 13 | 102 / 162 | 10 / 12 | 0 / 9 | 0 / 25 | 0 / 36 | 21 / 21 |
 | `data/catalogues/imperium_adeptus_custodes.json` | 9 / 18 | 102 / 131 | 10 / 13 | 0 / 13 | 0 / 29 | 0 / 41 | 27 / 27 |
 | `data/catalogues/imperium_adeptus_mechanicus.json` | 9 / 12 | 110 / 162 | 10 / 10 | 0 / 11 | 0 / 34 | 0 / 51 | 21 / 22 |
 | `data/catalogues/imperium_adeptus_titanicus.json` | 9 / 9 | 102 / 102 | 10 / 10 | 0 / 0 | 0 / 0 | 0 / 0 | 19 / 19 |
 | `data/catalogues/imperium_agents_of_the_imperium.json` | 9 / 9 | 102 / 102 | 10 / 10 | 0 / 5 | 0 / 16 | 0 / 30 | 19 / 19 |
-| `data/catalogues/imperium_astra_militarum.json` | 9 / 15 | 102 / 186 | 10 / 14 | 1 / 16 | 0 / 38 | 0 / 57 | 21 / 22 |
+| `data/catalogues/imperium_astra_militarum.json` | 9 / 15 | 102 / 183 | 10 / 14 | 1 / 16 | 0 / 38 | 0 / 57 | 21 / 22 |
 | `data/catalogues/imperium_black_templars.json` | 24 / 24 | 222 / 222 | 10 / 10 | 19 / 19 | 41 / 41 | 64 / 64 | 25 / 25 |
 | `data/catalogues/imperium_blood_angels.json` | 26 / 26 | 220 / 220 | 10 / 10 | 19 / 19 | 41 / 41 | 64 / 64 | 25 / 25 |
 | `data/catalogues/imperium_dark_angels.json` | 24 / 24 | 234 / 234 | 13 / 13 | 19 / 19 | 41 / 41 | 64 / 64 | 28 / 28 |
