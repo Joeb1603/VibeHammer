@@ -15,8 +15,18 @@ set -euo pipefail
 shared="${BUILD_CACHE_DIR:-/mnt/project-files/build_cache}"
 # The shared folder takes files of up to about 500 MB, so the archive is split into parts in a folder of its own, and
 # the file "latest" names the folder of the last complete save.
-part_size=400M
-max_size="${BUILD_CACHE_MAX_SIZE:-12G}"
+part_size="${BUILD_CACHE_PART_SIZE:-400M}"
+# ccache's maximum: a full Release build's cache is about 4.5 GB (D-290); a larger cache only keeps other branches'
+# objects, and a save is as large as the cache (ccache's files are compressed already). 13 GB saves came from 12G.
+max_size="${BUILD_CACHE_MAX_SIZE:-6G}"
+# The most the shared folder's saves may hold together, in GB: a save that would take them over it is not made (the
+# project's files have a 50 GB limit, and other threads' files share it).
+budget_gb="${BUILD_CACHE_BUDGET_GB:-25}"
+# A folder without "complete" whose newest file is older than this, in minutes, is a save that died: a save in
+# progress writes a part every few seconds, and touches its folder before reading its parts back.
+abandoned_minutes=30
+# The complete saves kept: the newest (the one "restore" reads) and the one before (a restore may still be reading it).
+keep_complete=2
 
 ensure_ccache() {
     if ! command -v ccache >/dev/null 2>&1; then
@@ -35,6 +45,27 @@ complete_saves() {
         [[ -f "$marker" ]] && basename "$(dirname "$marker")"
     done | sort -r
     return 0
+}
+
+# Size in whole MB (rounded up) of a file or folder.
+size_mb() { du -sm "$1" | cut -f1; }
+
+# Deletes the older complete saves (all but the newest $keep_complete and the one "latest" names) and the saves that
+# died ($abandoned_minutes without a write and no "complete"). There is no lock (the shared folder is a network mount):
+# a save in progress keeps writing and so is never taken for a dead one, and a running restore reads a kept save.
+prune() {
+    local keep old
+    keep=" $(cat "$shared/latest" 2>/dev/null) $(complete_saves | head -n "$keep_complete" | tr '\n' ' ') "
+    for old in "$shared"/save-*; do
+        [[ -d "$old" ]] || continue
+        [[ "$keep" == *" $(basename "$old") "* ]] && continue
+        if [[ -f "$old/complete" ]]; then
+            rm -rf "$old"
+        elif [[ -z "$(find "$old" -mmin "-$abandoned_minutes" -print -quit)" ]]; then
+            echo "build_cache: deleting $(basename "$old"), a save that stopped before it was complete"
+            rm -rf "$old"
+        fi
+    done
 }
 
 case "${1:-}" in
@@ -67,30 +98,41 @@ case "${1:-}" in
         ccache --max-size "$max_size" >/dev/null
         ccache --cleanup >/dev/null   # trim to max_size before packing
         mkdir -p "$shared"
+        prune
+        # The budget: what the shared folder holds now and this cache must fit in it, or nothing is written (a write
+        # that doesn't fit in a full store can look written and not be kept).
+        need_mb=$(( $(size_mb "$dir") + $(size_mb "$shared") ))
+        if (( need_mb > budget_gb * 1024 )); then
+            echo "build_cache: not saved: the saves would hold $((need_mb / 1024)) GB, over the ${budget_gb} GB budget" \
+                 "(BUILD_CACHE_BUDGET_GB); the previous save stays" >&2
+            exit 1
+        fi
         start=$SECONDS
         name="save-$(date -u +%Y%m%dT%H%M%SZ)-$$"
         mkdir "$shared/$name"
+        sums="$(mktemp)"
+        # Whatever stops this save before it is complete (a write refused, a part that doesn't read back), its folder goes.
+        trap 'rm -f "$sums"; [[ -f "$shared/$name/complete" ]] || rm -rf "$shared/${name:?}"' EXIT
         # A new folder, named in "latest" only once it is whole (its file "complete"): a restore running meanwhile reads
-        # the previous save, which this save keeps.
-        tar -cf - -C "$dir" --exclude='./tmp' --exclude='*.lock' . | split -b "$part_size" -d -a 3 - "$shared/$name/ccache.tar."
+        # the previous save, which this save keeps. Each part's checksum is taken from the stream as it is written.
+        tar -cf - -C "$dir" --exclude='./tmp' --exclude='*.lock' . |
+            SUMS="$sums" split -b "$part_size" -d -a 3 \
+                --filter='tee "$FILE" | sha256sum | sed "s|-\$|$(basename "$FILE")|" >> "$SUMS"' \
+                - "$shared/$name/ccache.tar."
+        # Read every part back before marking the save complete: a part the store didn't keep whole fails here.
+        touch "$shared/$name"
+        if ! (cd "$shared/$name" && sha256sum --quiet -c "$sums") ||
+           [[ "$(ls "$shared/$name" | wc -l)" -ne "$(wc -l < "$sums")" ]]; then
+            echo "build_cache: not saved: the parts written to $shared/$name did not read back whole" >&2
+            exit 1
+        fi
         touch "$shared/$name/complete"
         # Published through a temporary file of its own, so two saves at once never move each other's.
         echo "$name" > "$shared/latest.$name"
         mv -f "$shared/latest.$name" "$shared/latest"
-        # Cleanup without a lock (the shared folder is a network mount): the three newest complete saves stay, so another
-        # container's save that finished meanwhile, and the one a running restore may be reading, are kept; so does the
-        # one "latest" names now. A folder without "complete" is a save in progress: it stays unless it is over six hours
-        # old (its save died).
-        keep=" $(cat "$shared/latest" 2>/dev/null) "
-        keep+="$(complete_saves | head -n 3 | tr '\n' ' ')"
-        for old in "$shared"/save-*; do
-            [[ -d "$old" ]] || continue
-            [[ "$keep" == *" $(basename "$old") "* ]] && continue
-            if [[ -f "$old/complete" ]] || [[ -n "$(find "$old" -maxdepth 0 -mmin +360)" ]]; then
-                rm -rf "$old"
-            fi
-        done
-        echo "build_cache: saved $(du -sh "$shared/$name" | cut -f1) to $shared/$name in $((SECONDS - start)) s"
+        prune
+        echo "build_cache: saved $(du -sh "$shared/$name" | cut -f1) to $shared/$name in $((SECONDS - start)) s" \
+             "(the saves hold $(du -sh "$shared" | cut -f1))"
         ;;
     stats)
         ccache --show-stats
