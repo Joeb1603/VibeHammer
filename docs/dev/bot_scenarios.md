@@ -7,7 +7,7 @@ neither punishes a mistake both make; here the opponent never changes, whatever 
 
 ```bash
 cmake --build build/rel --target wh40k_bot_scenarios
-build/rel/src/ai/wh40k_bot_scenarios                       # every scenario, 4 dice seeds each: about 3 minutes on 4 cores
+build/rel/src/ai/wh40k_bot_scenarios                       # every scenario, 4 dice seeds each: about 4 minutes on 4 cores
 build/rel/src/ai/wh40k_bot_scenarios --only centre_open,good_charge --seeds 8
 ```
 
