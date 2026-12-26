@@ -753,7 +753,7 @@ private:
     // The deployment map, VP, secured objectives and the rules that secure objectives or allow a surge move.
     void draw_mission_info(const core::GameState& s, bool in_tooltip = false);
 
-    void draw_points_and_terrain(const core::GameState& s);
+    void draw_points_and_terrain(const core::GameState& s, bool in_tooltip = false);
 
     // The units on the battlefield, not set up yet, in strategic reserves and embarked.
     void draw_unit_list(const core::GameState& s);

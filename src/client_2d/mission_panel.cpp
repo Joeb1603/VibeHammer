@@ -294,8 +294,10 @@ void mission_tooltip(const MissionPanelView& view, const SideMissionView* side) 
     ImGui::EndTooltip();
 }
 
-// The section heading: "01  YOUR MISSION" on the left, a tally on the right.
+// The section heading: "01  YOUR MISSION" on the left, a tally on the right; one group, so the caller's hover
+// (mission_tooltip) covers the whole line, not only its last item.
 void heading_line(const char* number, const std::string& title, const std::string& tally) {
+    ImGui::BeginGroup();
     const float y = ImGui::GetCursorPosY();
     {
         const theme::FontScope mono(theme::fonts().mono, 0.85f);
@@ -315,6 +317,7 @@ void heading_line(const char* number, const std::string& title, const std::strin
                                    y));
         ImGui::TextColored(theme::kTextDim, "%s", tally.c_str());
     }
+    ImGui::EndGroup();
 }
 
 }  // namespace

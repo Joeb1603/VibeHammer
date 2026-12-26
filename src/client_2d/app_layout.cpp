@@ -524,7 +524,7 @@ void App::draw_top_bar_end(float controls_x) {
             if (ImGui::BeginItemTooltip()) {  // D-190: the Battle section's lines, on hover
                 ImGui::PushTextWrapPos(em * 30.0f);
                 draw_mission_info(s, true);
-                draw_points_and_terrain(s);
+                draw_points_and_terrain(s, true);
                 ImGui::PopTextWrapPos();
                 ImGui::EndTooltip();
             }
@@ -678,8 +678,13 @@ void App::draw_selected_unit() {
     if (const std::string word = unit_activity_word(state(), u->id); !word.empty()) line += " \u00b7 " + word;
     ImGui::TextDisabled("%s", line.c_str());
     if (u->battle_shocked) ImGui::TextColored(theme::kBad, "Battle-shocked");
-    if (const std::optional<UnitStatus> status = unit_status(state(), u->id); status && status->engaged()) {
-        ImGui::TextColored(theme::kAmber, "%s", unit_status_text(state(), *status).c_str());
+    if (const std::optional<UnitStatus> status = unit_status(state(), u->id)) {
+        // In combat amber; otherwise how far the nearest enemy is, dim.
+        if (status->engaged()) {
+            ImGui::TextColored(theme::kAmber, "%s", unit_status_text(state(), *status).c_str());
+        } else {
+            ImGui::TextDisabled("%s", unit_status_text(state(), *status).c_str());
+        }
     }
     // M182a (D-201): its Combat Doctrines and psyker level, by name (what each does is on its datasheet).
     if (const std::vector<std::string> tags = unit_rule_tags(state(), *u); !tags.empty()) {
@@ -1445,26 +1450,35 @@ void App::draw_mission_info(const core::GameState& s, bool in_tooltip) {
             ImGui::EndTooltip();
         }
     };
+    // A line's explanation: its hover in the sidebar; in a tooltip (where nothing can be hovered) a dim line under it.
+    const auto explain = [in_tooltip](const std::string& text) {
+        if (in_tooltip) {
+            ImGui::TextDisabled("%s", text.c_str());
+        } else {
+            ImGui::SetItemTooltip("%s", text.c_str());
+        }
+    };
     if (const std::optional<std::string> dep = deployment_text(s)) {  // M118 (D-120): the deployment map
         ImGui::TextWrapped("%s", dep->c_str());
-        ImGui::SetItemTooltip("D-120: the deployment map's zones are drawn in each side's colour, the dashed line "
-                              "splits the battlefield into the two territories, and each objective shows its kind "
-                              "(H home, ringed in its owner's colour; C central; E expansion).");
+        explain("D-120: the deployment map's zones are drawn in each side's colour, the dashed line splits the "
+                "battlefield into the two territories, and each objective shows its kind (H home, ringed in its "
+                "owner's colour; C central; E expansion).");
     }
     if (const std::optional<std::string> vp = victory_points_text(s)) {  // D-084 (M86): VP so far
         ImGui::TextWrapped("%s", vp->c_str());
-        ImGui::SetItemTooltip("D-084: in your own Command phase from battle round %d, you score each objective "
-                              "you control (the area's VP for your side, shown on the board as A/B). After "
-                              "battle round %d you also get %d VP per full %d points destroyed (the kills shown "
-                              "are what the points destroyed give now). Unless a side is wiped out, the most VP "
-                              "wins; equal VP is decided on points destroyed.",
-                              s.mission->first_scoring_round, s.battle_rounds, s.mission->kill_vp,
-                              s.mission->kill_points);
+        char help[512];
+        std::snprintf(help, sizeof help,
+                      "D-084: in your own Command phase from battle round %d, you score each objective you control "
+                      "(the area's VP for your side, shown on the board as A/B). After battle round %d you also get "
+                      "%d VP per full %d points destroyed (the kills shown are what the points destroyed give now). "
+                      "Unless a side is wiped out, the most VP wins; equal VP is decided on points destroyed.",
+                      s.mission->first_scoring_round, s.battle_rounds, s.mission->kill_vp, s.mission->kill_points);
+        explain(help);
     }
     if (const std::optional<std::string> secured = secured_objectives_text(s)) {  // M109 (D-111): 14.03
         ImGui::TextWrapped("%s", secured->c_str());
         const HelpEntry help = secured_objective_help();
-        ImGui::SetItemTooltip("%s (%s)", help.summary.c_str(), help.rule.c_str());
+        explain(help.summary + " (" + help.rule + ")");
     }
     if (!s.secure_rules.empty()) {  // M109 (D-111): the rules that secure objectives
         rule_list("Rules that secure objectives", s.secure_rules.size(), [&s] {
@@ -1486,13 +1500,20 @@ void App::draw_mission_info(const core::GameState& s, bool in_tooltip) {
     }
 }
 
-void App::draw_points_and_terrain(const core::GameState& s) {
+void App::draw_points_and_terrain(const core::GameState& s, bool in_tooltip) {
     if (const std::optional<std::string> points = points_destroyed_text(s)) {  // D-076 (M67): the running totals
         ImGui::TextUnformatted(points->c_str());
-        ImGui::SetItemTooltip("D-076: unless a side is wiped out, the side that has destroyed more points wins "
-                              "after battle round %d; equal points is a draw. A destroyed unit counts its full "
-                              "points, a damaged one its points x wounds lost / starting wounds.",
-                              s.battle_rounds);
+        char help[320];
+        std::snprintf(help, sizeof help,
+                      "D-076: unless a side is wiped out, the side that has destroyed more points wins after battle "
+                      "round %d; equal points is a draw. A destroyed unit counts its full points, a damaged one its "
+                      "points x wounds lost / starting wounds.",
+                      s.battle_rounds);
+        if (in_tooltip) {  // nothing in a tooltip can be hovered: the explanation a dim line under it
+            ImGui::TextDisabled("%s", help);
+        } else {
+            ImGui::SetItemTooltip("%s", help);
+        }
         ImGui::Spacing();
     }
     // M88 (D-087): the terrain areas are described on the board's hover (look A, D-190: the list here was dropped by
