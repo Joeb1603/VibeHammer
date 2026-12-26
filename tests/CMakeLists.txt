@@ -143,7 +143,9 @@ add_executable(wh40k_tests
     m200_batch45_test.cpp
     m201_profile_types_test.cpp
     m220_batch46_test.cpp
-    m225_records_test.cpp)
+    m225_records_test.cpp
+    m181d_records_test.cpp
+    m181d_wargear_records_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)

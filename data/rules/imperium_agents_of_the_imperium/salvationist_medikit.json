@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "4e74-3710-7a66-9d6c",
+    "entry": "Salvationist Medikit",
+    "name": "Salvationist Medikit",
+    "hash": "fnv1a64:44e27903db700719"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

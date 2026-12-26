@@ -55,6 +55,9 @@
       "wargear": "Chaos icon",
       "model_types": [
         "Iconarch"
+      ],
+      "carried": [
+        "Iconarch"
       ]
     }
   ],

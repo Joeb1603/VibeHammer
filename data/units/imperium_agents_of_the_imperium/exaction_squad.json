@@ -43,6 +43,9 @@
       "wargear": "Arbites medi-kit",
       "model_types": [
         "Exaction Vigilant w/ medi-kit"
+      ],
+      "carried": [
+        "Exaction Vigilant w/ medi-kit"
       ]
     },
     {
@@ -51,6 +54,9 @@
       "wargear": "Arbites medi-kit",
       "model_types": [
         "Exaction Vigilant w/ medi-kit"
+      ],
+      "carried": [
+        "Exaction Vigilant w/ medi-kit"
       ]
     },
     {
@@ -58,6 +64,9 @@
       "text": "Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability.",
       "wargear": "Soulguilt scanner",
       "model_types": [
+        "Exaction Vigilant w/ soulguilt scanner"
+      ],
+      "carried": [
         "Exaction Vigilant w/ soulguilt scanner"
       ]
     }

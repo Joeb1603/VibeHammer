@@ -895,11 +895,14 @@ def fallback_unit_profile(idx: Index, model: dict, unit: dict | None, siblings: 
     return None
 
 
-def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool) -> None:
+def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool,
+                         carried: bool = False) -> None:
     """M136 (D-138): the abilities a model type's own entry or one of its wargear entries carries (BSData's Abilities
     profiles and rule links on them, not the unit's): written in "entry_abilities" for display, never typed or applied
     (a datasheet ability's effect is Phase 4's; a core ability per model or per wargear needs more than the unit's
-    list). One record per ability and wargear, listing the model types it is on."""
+    list). One record per ability and wargear, listing the model types it is on. M181d (D-203): `carried`, a non-weapon
+    wargear entry every model of the type has (required, outside any choice): the record's "carried" lists those model
+    types, so the rules inventory can key its ability (a vox-caster, a medi-pack, a standard)."""
     found = [p for p in entry.get("profiles", []) if p.get("typeName") == "Abilities"]
     weapon = any(weapon_shaped(p).get("typeName") in WEAPON_TYPES for p in entry.get("profiles", []) +
                  [idx.deref(l) for l in entry.get("infoLinks", []) if l.get("type") == "profile"])
@@ -915,11 +918,14 @@ def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wa
         rec = {"name": p.get("name", ""), "text": text}
         if wargear:
             rec["wargear"] = entry.get("name", "")
-        old = next((r for r in out if {k: v for k, v in r.items() if k != "model_types"} == rec), None)
+        old = next((r for r in out if {k: v for k, v in r.items() if k not in ("model_types", "carried")} == rec), None)
         if old is None:
-            out.append({**rec, "model_types": [model_name]})
+            old = {**rec, "model_types": [model_name]}
+            out.append(old)
         elif model_name not in old["model_types"]:
             old["model_types"].append(model_name)
+        if wargear and carried and not weapon and model_name not in old.get("carried", []):
+            old.setdefault("carried", []).append(model_name)
 
 
 def weapon_key(weapons: dict, name: str, data: dict, model_name: str) -> str:
@@ -946,9 +952,9 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
     info = parse_unit_profile(unit_prof) if unit_prof else {"stats": None, "base": None}
     default, options = [], []
 
-    def record(e: dict, selected: bool) -> None:
+    def record(e: dict, selected: bool, fixed: bool = False) -> None:
         if entry_abilities is not None:
-            note_entry_abilities(idx, e, model["name"], entry_abilities, wargear=True)
+            note_entry_abilities(idx, e, model["name"], entry_abilities, wargear=True, carried=fixed)
         w = weapon_from_entry(idx, e, ancestry, ctx)
         if w:
             key = weapon_key(weapons, w[0], w[1], model["name"])
@@ -964,7 +970,25 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
     # D-070: wargear is read at any depth. A node is in the default loadout when its parent is and
     # it is a min-1 entry, or it is the default entry of a required (min-1) group. Groups without a
     # min are plain containers.
-    def visit(node: dict, selected: bool) -> None:
+    # M181d (D-203): `fixed`, every model of the type has the node: required all the way down, outside any group that
+    # holds a choice (an unconditioned min 1 / max 1 entry is not a choice; a modifier on its bounds makes it one)
+    def all_modifiers(node: dict) -> list[dict]:
+        out = list(node.get("modifiers", []))
+        groups = list(node.get("modifierGroups", []))
+        while groups:
+            g = groups.pop()
+            out += g.get("modifiers", [])
+            groups += g.get("modifierGroups", [])
+        return out
+
+    def required(e: dict) -> bool:
+        # deref keeps the link's constraints but not its modifiers: read the link's (and every modifier group's) too
+        link = idx.by_id.get(e["_link_id"], {}) if e.get("_link_id") else {}
+        ids = {c.get("id") for c in e.get("constraints", [])}
+        return (constraint(e, "min") or 0) >= 1 and constraint(e, "max") == constraint(e, "min") and \
+            not any(m.get("field") in ids for m in all_modifiers(e) + all_modifiers(link))
+
+    def visit(node: dict, selected: bool, fixed: bool = False) -> None:
         for k in kids(idx, node):
             if k.get("type") == "model":
                 continue
@@ -985,10 +1009,11 @@ def collect_model(idx: Index, model: dict, weapons: dict, unit_ancestry: set[str
                     visit(k, selected)
             else:
                 sel = selected and (constraint(k, "min") or 0) >= 1
-                record(k, sel)
-                visit(k, sel)
+                fix = fixed and sel and required(k)
+                record(k, sel, fix)
+                visit(k, sel, fix)
 
-    visit(model, True)
+    visit(model, True, True)
     single = model.get("type") == "model" and model.get("_unit_is_model")
     if entry_abilities is not None and not single:
         note_entry_abilities(idx, model, model["name"], entry_abilities, wargear=False)

@@ -63,6 +63,9 @@
       "wargear": "Regimental standard",
       "model_types": [
         "Tempestus Scion w/ Regimental Standard"
+      ],
+      "carried": [
+        "Tempestus Scion w/ Regimental Standard"
       ]
     },
     {
@@ -71,6 +74,9 @@
       "wargear": "Master vox",
       "model_types": [
         "Tempestus Scion w/ Master Vox"
+      ],
+      "carried": [
+        "Tempestus Scion w/ Master Vox"
       ]
     },
     {
@@ -78,6 +84,9 @@
       "text": "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed Tempestus Scions models to this unit.",
       "wargear": "Medi-pack",
       "model_types": [
+        "Tempestus Scion w/ Medi-pack"
+      ],
+      "carried": [
         "Tempestus Scion w/ Medi-pack"
       ]
     },
