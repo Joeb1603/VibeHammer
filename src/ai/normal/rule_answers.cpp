@@ -110,7 +110,10 @@ std::optional<PolicyResult> decide_rule_shoot(const GameState& state, core::Side
     if (!snap || !normal) return std::nullopt;  // one shooting type (or none): the defaults' answer
     // D-189 (ST2): "snap shooting, or ... normal shooting": 15.09's snap shooting hits only on unmodified 6s, so the
     // normal shooting's attacks, every weapon at the rule's one target (ShotPlan keeps a RuleShoot's target, D-176).
-    const core::action::Shoot a = client::ShotPlan(state, d->unit, core::ShootingType::Normal).expand();
+    // every_weapon_at, not expand(): expand() fires only the plan's default weapon on a uniform loadout (one gun of a
+    // many-gunned vehicle), where the snap shooting it replaces fires every weapon (fallback.hpp, D-175).
+    const core::action::Shoot a =
+        client::ShotPlan(state, d->unit, core::ShootingType::Normal).every_weapon_at(d->target);
     if (a.shots.empty() || !core::validate_action(state, side, a).ok()) return std::nullopt;
     return single(a, client::unit_display_name(state, d->unit) + " shoots by " + core::record_name(state, d->record) +
                          ": normal shooting rather than snap shooting (15.09; D-189, D-202)");
