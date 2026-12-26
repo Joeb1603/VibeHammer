@@ -1796,7 +1796,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         if (!b.contains("models")) fail(at, "D-189: \"transport_spaces\" names its \"models\" (a model filter)");
         x.models = unit_filter(b.at("models"), at + " models", false, true);
         if (x.models.reads_state() || x.models.friendly) fail(at, "D-189: a transport's models are of keywords and types");
-        if (!b.contains("spaces")) fail(at, "D-189: \"transport_spaces\" has its \"spaces\" (0-3)");
+        if (!b.contains("spaces")) fail(at, "D-189: \"transport_spaces\" has its \"spaces\" (0-12)");
         x.spaces = integer(b.at("spaces"), "spaces", at);
         if (x.spaces < 0 || x.spaces > 12) fail(at, "D-189: a model takes up the space of 0-12 models (M204, D-234)");
         // M204 (D-234, FD1): Firing Deck's count, embarking as if of other keywords, and the TRANSPORTs it applies in.
