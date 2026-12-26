@@ -209,6 +209,7 @@ void App::draw_top_bar_end(float controls_x) {
     if (ImGui::Button("Menu")) ImGui::OpenPopup("##menu");
     ImGui::SetItemTooltip("Main menu, new game, the seed, save and load, replays.");
     if (ImGui::BeginPopup("##menu")) {
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();  // D-281: Esc closes the Menu
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
         draw_toolbar();
         ImGui::Separator();
@@ -227,6 +228,9 @@ void App::draw_menu_popups() {
     if (ImGui::Begin("Settings##settings", &settings_open_,
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings |
                          ImGuiWindowFlags_NoCollapse)) {
+        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+            settings_open_ = false;  // D-281: Esc closes Settings while it has the focus
+        }
         ImGui::PushTextWrapPos(em * 25.0f);
         if (has_view()) {
             theme::section("RINGS ON THE BOARD");

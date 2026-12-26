@@ -274,26 +274,30 @@ void draw_centre(const core::GameState& state, const BoardCamera& cam, float ui_
 // D-084 (M86): the objective areas, filled with their controller's colour (neutral grey while neither player controls
 // one), outlined, with their name and VP just above the area (where the models standing in it don't hide it). Drawn
 // under the grid, the bases and their labels.
-void draw_objectives(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+// D-281: drawn twice, the areas under the terrain features and then (`labels`) the kind's letter and the name over them:
+// the ruins' walls were drawn across the names ("West expans on").
+void draw_objectives(const core::GameState& state, const BoardCamera& cam, float ui_scale, bool labels) {
     for (const ObjectiveMark& m : objective_marks(state)) {
         const Vector2 c = cam.to_screen(m.centre);
         const float r = cam.to_px(m.radius_mm);
         const Color tint = m.controller ? side_color(*m.controller) : Color{200, 200, 205, 255};
         const float thick = (m.secured ? 4.0f : 2.0f) * ui_scale;
         float below_centre = 0.0f;  // Look A (D-190): the label goes inside the area, under its marker
-        if (m.shape) {
+        if (!labels && m.shape) {
             // M129 (D-131): a terrain objective: its polygon.
             fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
             draw_world_loop(cam, m.shape->vertices, thick, ColorAlpha(tint, 0.9f));
-        } else {
+        } else if (!labels) {
             DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.32f : 0.14f));
             DrawRing(c, std::max(0.0f, r - thick), r, 0.0f, 360.0f, 96, ColorAlpha(tint, 0.9f));
         }
         if (m.marker_radius_mm > 0.0f) {  // M93 (D-094): the 40 mm marker itself, inside its 3" range
             const float mr = cam.to_px(m.marker_radius_mm);
             below_centre = std::max(below_centre, mr);
-            DrawCircleV(c, mr, ColorAlpha(tint, 0.85f));
-            DrawRing(c, std::max(0.0f, mr - 1.5f * ui_scale), mr, 0.0f, 360.0f, 48, BLACK);
+            if (!labels) {
+                DrawCircleV(c, mr, ColorAlpha(tint, 0.85f));
+                DrawRing(c, std::max(0.0f, mr - 1.5f * ui_scale), mr, 0.0f, 360.0f, 48, BLACK);
+            }
         }
         if (m.kind != core::ObjectiveKind::Unspecified) {
             // M118 (D-120): the objective's kind as a letter in its middle (H home, C central, E expansion); a home
@@ -304,15 +308,17 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
             const float ir = cam.to_px(m.marker_radius_mm > 0.0f ? m.marker_radius_mm : 20.0f);
             below_centre = std::max(below_centre, ir);
             if (m.home_of) {
-                DrawRing(c, ir + 1.0f * ui_scale, ir + 4.0f * ui_scale, 0.0f, 360.0f, 48, side_color(*m.home_of));
+                if (!labels) {
+                    DrawRing(c, ir + 1.0f * ui_scale, ir + 4.0f * ui_scale, 0.0f, 360.0f, 48, side_color(*m.home_of));
+                }
                 below_centre = std::max(below_centre, ir + 4.0f * ui_scale);
             }
             const int ls = 10 * std::max(1, static_cast<int>(std::lround(1.4f * ui_scale)));
             const int lw = board_text_width(letter, ls);
-            board_text(letter, static_cast<int>(std::lround(c.x)) - lw / 2, static_cast<int>(std::lround(c.y)) - ls / 2,
+            if (labels) board_text(letter, static_cast<int>(std::lround(c.x)) - lw / 2, static_cast<int>(std::lround(c.y)) - ls / 2,
                      ls, BLACK);
         }
-        if (m.consolidating) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
+        if (m.consolidating && !labels) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
             if (m.shape) {
                 draw_world_loop(cam, m.shape->vertices, thick + 3.0f * ui_scale, Color{240, 200, 60, 230});
             } else {
@@ -322,6 +328,7 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         // Look A (D-190): the name inside the objective's own area, under its marker, so two areas close together never
         // carry each other's names (Joe's playtest: South centre's name was drawn over North centre). The text shrinks
         // to the area's width, and is left out when the area is too small on screen to hold it.
+        if (!labels) continue;
         int size = static_cast<int>(std::lround(15.0f * ui_scale));
         const float room = 2.0f * r * 0.9f;
         while (size > 9 && static_cast<float>(board_text_width(m.label.c_str(), size)) > room) --size;
@@ -542,8 +549,10 @@ void draw_role_labels(const core::GameState& state, const BoardCamera& cam, floa
         if (l.edge == core::BattlefieldEdge::West) tx = static_cast<int>(std::lround(c.x));
         if (l.edge == core::BattlefieldEdge::East) tx = static_cast<int>(std::lround(c.x)) - w;
         const int ty = static_cast<int>(std::lround(c.y)) - size / 2;
-        board_text(l.text.c_str(), tx + 1, ty + 1, size, BLACK);
-        board_text(l.text.c_str(), tx, ty, size, l.decided ? side_color(l.side) : Color{225, 225, 215, 255});
+        // D-281: on a plate, as the objectives' labels, so a side's colour reads over its own zone's fill.
+        DrawRectangle(tx - 4, ty - 2, w + 8, size + 4, ColorAlpha(BLACK, 0.6f));
+        const Color ink = l.decided ? ColorBrightness(side_color(l.side), 0.45f) : Color{225, 225, 215, 255};
+        board_text(l.text.c_str(), tx, ty, size, ink);
     }
 }
 
@@ -568,10 +577,11 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
         }
     }
     draw_terrain_areas(state, cam, ui_scale);  // M88 (D-087)
-    draw_objectives(state, cam, ui_scale);     // D-084 (M86)
+    draw_objectives(state, cam, ui_scale, false);  // D-084 (M86)
     draw_grid(state.battlefield, cam);
     draw_centre(state, cam, ui_scale);            // D-181 (item 20)
     draw_terrain_features(state, cam, ui_scale);  // M88: over the grid, under the bases
+    draw_objectives(state, cam, ui_scale, true);  // D-281: the names over the walls
     draw_rule_markers(state, cam, ui_scale);      // M168b (D-175): under the bases
     DrawRectangleLinesEx(cam.to_screen(board), 2.0f, kEdge);
     if (state.deployment_map) {

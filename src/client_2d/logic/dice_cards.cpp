@@ -870,7 +870,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                             const std::string w = state.side(*e.winner).name;
                             card.result = w + (roles ? " won and chooses who is the Attacker." : " won and takes the first turn.");
                             card.verdict = true;
-                            card.verdict_text = w + " wins";
+                            card.verdict_text = "Winner: " + w;  // D-281 ("Space Marines wins" before)
                         } else {
                             card.result = "A tie: both roll again.";
                             card.verdict = false;
