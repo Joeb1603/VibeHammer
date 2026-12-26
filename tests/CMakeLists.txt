@@ -156,7 +156,8 @@ add_executable(wh40k_tests
     m186_necrons_a_test.cpp
     m186_necrons_b_test.cpp
     m186_necrons_c_test.cpp
-    m186_necrons_d_test.cpp)
+    m186_necrons_d_test.cpp
+    m188_necrons_reanimation_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)

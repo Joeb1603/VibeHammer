@@ -86,24 +86,6 @@ void destroy(Unit& u, int n) {
     }
 }
 
-// The unit (side A's, of the model type `type`) wherever it is: on the battlefield or in Strategic Reserves.
-const Unit& anywhere(const GameState& gs, const std::string& type) {
-    for (const Unit& r : gs.reserves) {
-        for (const Model& m : r.models) {
-            if (m.type_name == type) return r;
-        }
-        for (const Model& m : r.destroyed_models) {
-            if (m.type_name == type) return r;
-        }
-    }
-    for (const Unit& u : gs.units) {
-        for (const Model& m : u.models) {
-            if (u.side == Side::A && m.type_name == type) return u;
-        }
-    }
-    throw std::logic_error("no unit of " + type);
-}
-
 // ---- paced play ----
 
 // Plays neutral answers until `stop` holds, returning the events.
@@ -167,11 +149,6 @@ Stratagem stratagem_named(const GameState& gs, const std::string& name) {
     }
     throw std::logic_error("no stratagem " + name);
 }
-StratagemMoment moment(WindowTiming timing) {
-    StratagemMoment m;
-    m.timing = timing;
-    return m;
-}
 // The UseStratagem of `name` on `unit` that side A's pending decision offers, if any.
 std::optional<action::UseStratagem> offer(const GameState& gs, const std::string& name, UnitId unit) {
     if (!gs.pending || gs.pending->side != Side::A) return std::nullopt;
@@ -181,36 +158,6 @@ std::optional<action::UseStratagem> offer(const GameState& gs, const std::string
         if (u != nullptr && u->stratagem == s && u->unit == unit) return *u;
     }
     return std::nullopt;
-}
-std::string use_problem(const GameState& gs, const std::string& name, const StratagemMoment& m, UnitId target) {
-    return faction_stratagem_problem(gs, Side::A, stratagem_named(gs, name), m, {target}, std::nullopt).value_or("");
-}
-// Uses `name` on `target` and runs its steps, each roll with the next of `faces` (each ChooseRuleOption answered with
-// `option`); the events.
-std::vector<GameEvent> use(GameState& gs, const std::string& name, UnitId target, std::vector<int> faces,
-                           std::uint32_t option = 0) {
-    detail::Events events;
-    EXPECT_TRUE(detail::start_faction_stratagem(gs, Side::A, stratagem_named(gs, name), {target}, std::nullopt, events));
-    ScriptedDice dice{std::move(faces)};
-    for (int guard = 0; guard < 60 && detail::triggered_rules_pending(gs); ++guard) {
-        if (const std::optional<PendingDecision> d = detail::triggered_rule_decision(gs)) {
-            if (const auto* roll = std::get_if<decision::RollDice>(&d->kind)) {
-                detail::make_rule_roll(gs, roll->roll, dice, events);
-            } else if (std::holds_alternative<decision::ChooseRuleOption>(d->kind)) {
-                gs.pending = *d;
-                const auto e = apply_action_paced(gs, Side::A, action::ChooseRuleOption{option});
-                events.insert(events.end(), e.begin(), e.end());
-            } else {
-                ADD_FAILURE() << describe(gs, *d);
-                break;
-            }
-            continue;
-        }
-        detail::triggered_rule_progress(gs, events);
-    }
-    EXPECT_FALSE(detail::triggered_rules_pending(gs));
-    EXPECT_EQ(dice.remaining(), 0u);
-    return events;
 }
 
 }  // namespace
@@ -781,4 +728,206 @@ TEST(AR_SynergisticEmpowerment, NotAModelMoreThan12InchesAway) {
     EXPECT_FALSE(deciding<decision::ChooseRuleOption>(gs, Side::A));
     const Unit& t = unit_with(gs, Side::A, "Technomancer");
     EXPECT_TRUE(model_has_keyword(t, t.models.front(), "CRYPTEK"));
+}
+
+// ==== D-214's forms: what the reader takes and refuses ====
+
+namespace {
+
+// `file`'s record with `edit` made to its JSON, as the reader takes or refuses it.
+template <typename Edit>
+std::string refused_edit(const std::string& file, Edit edit) {
+    Json j = record_json(file);
+    edit(j);
+    return record_refusal(j);
+}
+
+}  // namespace
+
+TEST(D214_Activation, ADefinitionIsAMandatoryTriggeredEffectOfItsUnitMadeOfSteps) {  // RP1
+    EXPECT_EQ(refused_edit("reanimation_protocols", [](Json&) {}), "accepted");
+    EXPECT_PRED2(has, refused_edit("reanimation_protocols", [](Json& j) { j["effects"][0]["who"] = "this_model"; }),
+                    "D-214: an activation's definition is a mandatory triggered effect of its unit");
+    EXPECT_PRED2(has, refused_edit("reanimation_protocols", [](Json& j) { j["effects"][0]["decision"] = "optional"; }),
+                    "'decision'");
+    EXPECT_PRED2(has, refused_edit("reanimation_protocols",
+                                 [](Json& j) { j["effects"][0]["do"].push_back({{"activate", "Reanimation Protocols"}}); }),
+                    "an activation's definition activates nothing");
+    EXPECT_PRED2(has, refused_edit("reanimation_protocols", [](Json& j) { j["effects"][0]["activation"] = ""; }),
+                    "'activation' must be a non-empty string");
+}
+
+TEST(D214_Activation, AnActivateStepNamesItsActivationAndAddsOnlyWithAnAdd) {  // RP1, RP3
+    const RuleRecord crypts = parsed("reanimation_crypts");
+    const auto& act = std::get<RecordActivate>(crypts.effects[0].steps.at(1));
+    EXPECT_EQ(act.name, "Reanimation Protocols");
+    EXPECT_EQ(act.units, RecordUnits::Selected);
+    const RuleRecord syphon = parsed("potentiality_syphon");
+    const auto& add = std::get<RecordActivate>(syphon.effects[0].steps.at(0));
+    EXPECT_EQ(add.add, 1);
+    ASSERT_TRUE(add.add_if.has_value());
+    EXPECT_PRED2(has, refused_edit("potentiality_syphon", [](Json& j) { j["effects"][0]["do"][0]["activate"].erase("add"); }),
+                    "D-214: \"add_if\" goes with \"add\"");
+    EXPECT_PRED2(has, refused_edit("potentiality_syphon",
+                                 [](Json& j) { j["effects"][0]["do"][0]["activate"]["add_if"]["side"] = "friendly"; }),
+                    "D-214: \"add_if\" is the activating unit's own");
+    EXPECT_PRED2(has, refused_edit("endless_servitude", [](Json& j) { j["effects"][0]["do"][0]["activate"] = ""; }),
+                    "D-214: an activation is named");
+}
+
+TEST(D214_OnActivation, ChangesAnActivationsHealByDiceANumberOrAReRoll) {  // RP2
+    EXPECT_EQ(to_string(std::get<RecordOnActivation>(parsed("nanoscarab_reanimation_beam").effects[0].blocks[0]).heal), "D3");
+    EXPECT_EQ(std::get<RecordOnActivation>(parsed("recursive_reanimation").effects[0].blocks[0]).add, 1);
+    EXPECT_TRUE(std::get<RecordOnActivation>(parsed("their_number_is_legion").effects[0].blocks[0]).reroll);
+    EXPECT_PRED2(has, refused_edit("recursive_reanimation", [](Json& j) { j["effects"][0]["do"][0]["on_activation"]["reroll"] = true; }),
+                    "D-214: \"on_activation\" changes its heal by one of");
+    EXPECT_PRED2(has, refused_edit("recursive_reanimation", [](Json& j) { j["effects"][0]["do"][0]["on_activation"]["add"] = 0; }),
+                    "D-214: \"on_activation\" changes its heal by one of");
+    EXPECT_PRED2(has, refused_edit("recursive_reanimation",
+                                 [](Json& j) { j["effects"][0]["do"].push_back(j["effects"][0]["do"][0]); }),
+                    "\"on_activation\" is a passive effect's one block");
+    // An optional change adds wounds (Nanoscarab Projector's); its once-per limit is counted for its side.
+    EXPECT_PRED2(has, refused_edit("nanoscarab_projector",
+                                 [](Json& j) { j["effects"][0]["do"][0]["on_activation"] = {{"name", "Reanimation Protocols"}, {"heal", "D3"}}; }),
+                    "an optional change to an activation adds wounds");
+    const RuleRecord projector_record = parsed("nanoscarab_projector");
+    const RecordEffect& projector = projector_record.effects[0];
+    EXPECT_TRUE(projector.optional);
+    EXPECT_EQ(projector.limit, RuleLimit::OncePerBattleRound);
+}
+
+TEST(D214_HealInflicted, AHealOfTheMortalWoundsInflictedFollowsAStepThatInflictsThem) {  // HL1
+    const RuleRecord matter = parsed("matter_absorption");
+    EXPECT_TRUE(std::get<RecordHeal>(matter.effects[0].steps.at(2)).from_mortal_wounds);
+    EXPECT_PRED2(has, refused_edit("matter_absorption", [](Json& j) { j["effects"][0]["do"].erase(1); }),
+                    "D-214: a heal of the mortal wounds inflicted follows a step that inflicts them");
+    EXPECT_PRED2(has, refused_edit("matter_absorption", [](Json& j) { j["effects"][0]["do"][2]["heal"]["return_models"] = true; }),
+                    "D-214: a heal of the mortal wounds inflicted regains wounds of the rule's own unit or model");
+}
+
+TEST(D214_SelectModel, AFriendlyModelOfKeywordsWithinRangeTheEffectsOneSelection) {  // SM1
+    const RuleRecord tech = parsed("technomancer");
+    const auto& sm = std::get<RecordSelectModel>(tech.effects[0].steps.at(0));
+    EXPECT_EQ(sm.within_in, 6);
+    EXPECT_TRUE(sm.lost_wounds);
+    EXPECT_TRUE(sm.once_each);
+    EXPECT_PRED2(has, refused_edit("technomancer",
+                                 [](Json& j) { j["effects"][0]["do"][0]["select_model"]["units"]["side"] = "enemy"; }),
+                    "D-214: a model selected is a friendly model of keywords");
+    EXPECT_PRED2(has, refused_edit("technomancer", [](Json& j) { j["effects"][0]["do"][0]["select_model"].erase("units"); }),
+                    "D-214: a model selected is of \"units\"");
+    EXPECT_PRED2(has, refused_edit("technomancer",
+                                 [](Json& j) { j["effects"][0]["do"][0]["select_model"]["lost_wounds"] = false; }),
+                    "D-214: 'lost_wounds' is true or omitted");
+    EXPECT_PRED2(has, refused_edit("technomancer",
+                                 [](Json& j) {
+                                     Json select = Json::object();
+                                     select["select"] = {{"units", {{"side", "enemy"}, {"within_in", 6}}}, {"count", 1}};
+                                     j["effects"][0]["do"].insert(j["effects"][0]["do"].begin(), select);
+                                 }),
+                    "D-214");
+    // A stratagem's keyword for the one model its one select_model step selects (Synergistic Empowerment), still not
+    // for a unit selected.
+    EXPECT_EQ(refused_edit("synergistic_empowerment", [](Json&) {}), "accepted");
+    EXPECT_PRED2(has, refused_edit("synergistic_empowerment",
+                                 [](Json& j) {
+                                     j["effects"][0]["do"][0] = {{"select", {{"units", {{"side", "friendly"}, {"within_in", 12}}}, {"count", 1}}}};
+                                 }),
+                    "a stratagem's keyword is its target unit's");
+}
+
+TEST(D214_Activation, AUnitWithoutTheDefinitionDoesNotActivate) {  // RP1 (own decision)
+    GameState gs = army({immortals()});
+    const Unit& im = unit_with(gs, Side::A, "Immortal");
+    const std::optional<ActivationRef> rp = unit_activation(gs, im, "Reanimation Protocols");
+    ASSERT_TRUE(rp.has_value());
+    EXPECT_EQ(rp->record, record_index(gs, "Reanimation Protocols"));
+    EXPECT_FALSE(unit_activation(gs, unit_with(gs, Side::B, "Termagants"), "Reanimation Protocols").has_value());
+    EXPECT_FALSE(unit_activation(gs, im, "Some Other Protocols").has_value());
+}
+
+TEST(D214_OnActivation, OnlyTheUnitsOwnSidesChangesHold) {  // RP2 (own decision)
+    GameState gs = army({immortals(), reanimator()}, "Awakened Dynasty", {}, 0, {termagants(), reanimator(45.0f)});
+    row_at(unit_with(gs, Side::A, "Immortal"), 10, 10);
+    row_at(unit_with(gs, Side::A, "Canoptek Reanimator"), 18, 10);
+    row_at(unit_with(gs, Side::B, "Canoptek Reanimator"), 10, 13, +1);
+    const ActivationChanges c = activation_changes(gs, unit_with(gs, Side::A, "Immortal"), "Reanimation Protocols");
+    EXPECT_EQ(to_string(c.heal), "D3");  // side A's Reanimator only (side B's is no Necrons army: no record for it either)
+    EXPECT_EQ(c.records, std::vector<std::uint32_t>{record_index(gs, "Nanoscarab Reanimation Beam (Aura)")});
+}
+
+TEST(D214_State, EveryNewFieldRoundTrips) {
+    GameState gs = army({immortals()});
+    ActiveRuleEffect entry;
+    entry.record = record_index(gs, "Reanimation Protocols");
+    entry.selected_models = {ModelId{3}};
+    gs.rule_effects.push_back(entry);
+    RuleResolution running;
+    running.rule.activation_add = 1;
+    running.selected_models = {ModelId{4}};
+    running.inflicted = 3;
+    running.activation_asked = {2};
+    running.activation_added = 1;
+    gs.flow.rule_running = running;
+    const Json j = gs;
+    EXPECT_EQ(j.get<GameState>(), gs);
+    EXPECT_EQ(j.at("flow").at("rule_running").at("inflicted"), 3);
+}
+
+// ==== The survey's rows "M188" (D-210) ====
+
+namespace {
+
+struct Row {
+    std::string name;
+    std::string hash;
+};
+
+const std::vector<Row>& m188_rows() {
+    static const std::vector<Row> rows = [] {
+        std::vector<Row> out;
+        const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch44_survey.json");
+        for (const Json& r : survey.at("rows")) {
+            if (r.at("record") == "M188") out.push_back({r.at("name").get<std::string>(), r.at("hash").get<std::string>()});
+        }
+        return out;
+    }();
+    return rows;
+}
+
+const std::vector<std::string> kFiles{"reanimation_protocols",  "reanimation_crypts",  "endless_servitude",
+                                      "synergistic_empowerment", "potentiality_syphon", "technomancer",
+                                      "their_number_is_legion",  "nanoscarab_reanimation_beam", "matter_absorption",
+                                      "recursive_reanimation",   "nanoscarab_projector"};
+
+}  // namespace
+
+TEST(D214_Survey, EveryM188RowIsAppliedByItsRecord) {
+    ASSERT_EQ(m188_rows().size(), 11u);  // D-210's ten and M181d's Nanoscarab Projector (D-203)
+    static const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
+    for (const Row& row : m188_rows()) {
+        SCOPED_TRACE(row.name);
+        std::vector<std::string> statuses;
+        for (const Json& entry : report.at("catalogues")) {
+            if (entry.at("catalogue").get<std::string>() != "data/catalogues/necrons.json") continue;
+            for (const Json& r : entry.at("rules")) {
+                if (r.at("hash") == row.hash && spaced(r.at("key").value("name", std::string())) == spaced(row.name)) {
+                    statuses.push_back(r.at("status").get<std::string>());
+                }
+            }
+        }
+        ASSERT_EQ(statuses.size(), 1u);
+        EXPECT_EQ(statuses.front(), "record");
+    }
+}
+
+TEST(D214_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
+    std::set<std::string> hashes;
+    for (const Row& r : m188_rows()) hashes.insert(r.hash);
+    for (const std::string& file : kFiles) {
+        SCOPED_TRACE(file);
+        const Json j = record_json(file);
+        EXPECT_EQ(Json(parse_rule_record(j, file)), j);
+        EXPECT_EQ(hashes.count(j.at("source").at("hash").get<std::string>()), 1u);
+    }
 }

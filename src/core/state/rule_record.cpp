@@ -4427,7 +4427,6 @@ void read_effect_parts(RecordEffect& e, const Json& j, const std::string& where)
         // M188 (D-214, RP1): the named activation's definition: a triggered effect of steps, mandatory, of its unit.
         only_keys(j, {"activation", "when", "who", "do"}, where);
         e.activation = text(j, "activation", where);
-        if (e.activation.empty()) fail(where, "D-214: an activation is named");
     }
     if (j.contains("retaliation")) {  // M168 (D-174)
         const Json& ret = j.at("retaliation");
@@ -5436,11 +5435,11 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     check_m174_blocks(e, stratagem, where);
     check_m174b_blocks(e, stratagem, where);  // M174b (D-189)
     check_effect_steps(e, where);
-    check_activations(e, stratagem, where);  // M188 (D-214)
     check_fight_move(e, where);  // M181 (D-198, F1)
     check_conditional_grants(e, stratagem, where);
     check_aura_conditions(e, where);
     read_effect_use(e, j, stratagem, where);
+    check_activations(e, stratagem, where);  // M188 (D-214): with its use read
     if (check_cost_change_effect(e, where)) return e;
     for (const RecordTrigger t : {RecordTrigger::ShootStep, RecordTrigger::TargetsSelected, RecordTrigger::StratagemTargets,
                                   RecordTrigger::ConsolidateStep, RecordTrigger::PileInStep}) {
