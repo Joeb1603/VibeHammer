@@ -408,15 +408,20 @@ TEST(D154_Corrections, EveryBearerlessEnhancementIsCorrectedFromItsXOnlyLine) {
     const auto root = repo_root();
     const Json table = Json::parse(std::ifstream(root / "tools/bsdata_corrections.json"));
     std::map<std::string, Json> bearers;  // by BSData id
+    std::size_t replaced = 0;
     for (const Json& c : table.at("corrections")) {
         if (c.at("kind") != "enhancement_bearer") continue;
-        EXPECT_TRUE(c.at("expect").is_null()) << c.at("entry");  // BSData has none
+        if (!c.at("expect").is_null()) {  // D-251: a wrong bearer corrected, not a missing one (D251_Corrections)
+            ++replaced;
+            continue;
+        }
         ASSERT_EQ(c.at("sources").size(), 1u);
         EXPECT_EQ(c.at("sources")[0].get<std::string>().rfind("docs/wahapedia/Enhancements.csv: ", 0), 0u);
         EXPECT_NE(c.at("sources")[0].get<std::string>().find(" only.\""), std::string::npos) << c.at("entry");
         bearers.emplace(c.at("id").get<std::string>(), c.at("value"));
     }
     EXPECT_EQ(bearers.size(), 116u);
+    EXPECT_EQ(replaced, 2u);  // M221 (D-251): Cruel Lashmaster and Iconoclast Idol
     std::size_t seen = 0;
     std::size_t without = 0;
     for (const Faction& f : factions().all) {
@@ -441,7 +446,7 @@ TEST(D154_Corrections, EveryBearerlessEnhancementIsCorrectedFromItsXOnlyLine) {
     for (const Json& c : report.at("corrections")) {
         if (c.at("kind") == "enhancement_bearer") applied += c.at("status") == "applied" ? 1 : 0;
     }
-    EXPECT_EQ(applied, 116u);
+    EXPECT_EQ(applied, 116u + replaced);
 }
 
 TEST(D154_Corrections, TheFourCloseNamesAreCorrected) {
