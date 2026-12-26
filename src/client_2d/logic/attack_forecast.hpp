@@ -46,4 +46,21 @@ struct BestChoice {
 [[nodiscard]] std::optional<BestChoice> best_choice(const std::vector<core::GameAction>& choices, core::UnitId target,
                                                     const core::GameState& state, const AttackForecaster& forecaster);
 
+// Look A part 10 (D-190): the shooting panel's "AGAINST <target>" block, as the mockups draw it: the target's name, its
+// first model's T, Sv (and invulnerable save) and W, the wounds and models it has left, and the VP its side's opponent
+// would add by destroying it now (core's read-only destroy_value; 0 when nothing reads it).
+struct TargetPanelView {
+    std::string name;
+    int toughness = 0;
+    int save = 0;                     // 0: none
+    std::optional<int> invulnerable;
+    int wounds = 0;                   // W
+    int wounds_left = 0;              // in the whole unit
+    int models = 0;
+    int vp_if_destroyed = 0;
+    friend bool operator==(const TargetPanelView&, const TargetPanelView&) = default;
+};
+[[nodiscard]] std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
+                                                               std::optional<core::UnitId> attacker);
+
 }  // namespace wh40k::client

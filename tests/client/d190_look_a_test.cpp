@@ -14,6 +14,7 @@
 #include "core/state/queries.hpp"
 #include "core/engine/replay.hpp"
 #include "core/rules/scoring_forecast.hpp"
+#include "attack_forecast.hpp"
 #include "mission_view.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
@@ -491,4 +492,25 @@ TEST(D190_MissionRows, OpenRowsShareTheSourceAllowanceAcrossCards) {
         }
     }
     EXPECT_GT(capped_frames, 0u);
+}
+
+// D-190 part 10: the "AGAINST" block reads the target's own characteristics and core's destroy_value.
+TEST(D190_TargetPanel, ReadsTheTargetAndWhatDestroyingItIsWorth) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    const GameState& gs = t.frame(t.size() / 2).state;
+    std::size_t checked = 0;
+    for (const Unit& u : gs.units) {
+        if (u.models.empty()) continue;
+        const std::optional<TargetPanelView> v = target_panel_view(gs, u.id, std::nullopt);
+        ASSERT_TRUE(v.has_value());
+        EXPECT_EQ(v->models, static_cast<int>(u.models.size()));
+        EXPECT_GT(v->toughness, 0);
+        EXPECT_GT(v->wounds, 0);
+        EXPECT_GE(v->wounds_left, v->models);
+        EXPECT_EQ(v->vp_if_destroyed, destroy_value(gs, opponent(u.side), u.id, std::nullopt));
+        ++checked;
+    }
+    EXPECT_GT(checked, 0u);
+    EXPECT_FALSE(target_panel_view(gs, UnitId{999999}, std::nullopt).has_value());
 }

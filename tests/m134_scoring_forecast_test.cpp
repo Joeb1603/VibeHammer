@@ -169,3 +169,30 @@ TEST(D136_Forecast, TheHouseMissionIsEachObjectivesVp) {
     EXPECT_EQ(forecast_vp(gs, Side::B, scorings_after_turn(gs, Side::A, 1)), 0);
     EXPECT_EQ(forecast_vp(gs, Side::B, scorings_after_turn(gs, Side::A, 2)), b_total);
 }
+
+// D-190 (look A part 10): what destroying a unit now would add to a side's VP after the turn, for the shooting panel's
+// "+N VP if it dies": Meatgrinder's 3 VP for each enemy unit destroyed this turn; nothing for one's own unit, nothing
+// without a card that reads it, and the state unchanged.
+TEST(D190_DestroyValue, MeatgrinderIsWorthThreeVpAUnit) {
+    GameState gs = dominance();
+    if (!gs.mission->state) gs.mission->state = MissionState{};
+    attach_primary_card(gs, load_primary_card(repo_root() / "data/missions/primaries/purge_the_foe/meatgrinder.json",
+                                              Side::A));
+    // The fixture's units are set up by hand (D-081): on the battlefield for this test.
+    for (Unit& u : gs.undeployed) gs.units.push_back(std::move(u));
+    gs.undeployed.clear();
+    std::optional<UnitId> mine;
+    std::optional<UnitId> theirs;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::A && !mine) mine = u.id;
+        if (u.side == Side::B && !theirs) theirs = u.id;
+    }
+    ASSERT_TRUE(mine && theirs);
+    const GameState before = gs;
+    EXPECT_EQ(destroy_value(gs, Side::A, *theirs, mine), 3);
+    EXPECT_EQ(destroy_value(gs, Side::A, *mine, theirs), 0);
+    EXPECT_EQ(gs, before);
+    GameState no_card = gs;
+    no_card.mission->cards.pop_back();
+    EXPECT_EQ(destroy_value(no_card, Side::A, *theirs, mine), 0);
+}

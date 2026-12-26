@@ -3,6 +3,9 @@
 #include <cstdio>
 
 #include "board_interaction.hpp"
+#include "core/rules/characteristics.hpp"
+#include "core/rules/scoring_forecast.hpp"
+#include "unit_style.hpp"
 
 namespace wh40k::client {
 
@@ -74,6 +77,25 @@ void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& sta
         if (!best || better(*e.forecast, *menu[*best].forecast)) best = i;
     }
     if (best && forecasts > 1) menu[*best].best = true;
+}
+
+std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
+                                                 std::optional<core::UnitId> attacker) {
+    const core::Unit* u = state.find_unit(target);
+    if (u == nullptr || u->models.empty()) return std::nullopt;
+    const core::Model& m = u->models.front();
+    TargetPanelView v;
+    v.name = unit_display_name(state, target);
+    v.toughness = core::model_toughness(state, *u, m).value;
+    const core::Modified sv = core::model_save(state, *u, m);
+    if (!sv.none) v.save = sv.value;
+    const core::Modified inv = core::model_invuln_save(state, *u, m);
+    if (!inv.none && inv.value > 0) v.invulnerable = inv.value;
+    v.wounds = core::wounds_characteristic(*u, m);
+    v.models = static_cast<int>(u->models.size());
+    for (const core::Model& each : u->models) v.wounds_left += each.wounds_remaining;
+    v.vp_if_destroyed = core::destroy_value(state, core::opponent(u->side), target, attacker);
+    return v;
 }
 
 }  // namespace wh40k::client
