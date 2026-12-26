@@ -18,7 +18,8 @@
           "select": {
             "units": {
               "side": "friendly",
-              "selected": "omnissiahs_blessing"
+              "selected": "omnissiahs_blessing",
+              "own": true
             },
             "count": "all"
           }

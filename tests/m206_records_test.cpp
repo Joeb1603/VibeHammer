@@ -398,7 +398,7 @@ TEST(D236_Survey, AirborneInsertionMovedToM208) {
         if (row.at("name").get<std::string>() != "Airborne Insertion") continue;
         found = true;
         EXPECT_EQ(row.at("record").get<std::string>(), "M208");
-        EXPECT_EQ(row.at("engine").get<std::string>(), "M204");
+        EXPECT_EQ(row.at("engine"), Json::array({"M204"}));
         EXPECT_EQ(row.at("cases"), Json::array({"EM1"}));
     }
     EXPECT_TRUE(found);
@@ -619,6 +619,11 @@ TEST(AR_VengeanceForTheOmnissiah, AFriendlyVehicleModelDestroyedWithinTwelveInch
 // Engine Speaker: each time the bearer uses Omnissiah's Blessing, the selected VEHICLE has +3" M until the start of the
 // next Command phase.
 TEST(AR_EngineSpeaker, OmnissiahsBlessingsVehicleMovesThreeInchesFurther) {
+    // "the selected VEHICLE model": the bearer's own Omnissiah's Blessing selection ("own"), not another Enginseer's.
+    const RuleRecord r = parse_rule_record(record_json("engine_speaker"), "engine_speaker");
+    const auto& sel = std::get<RecordSelect>(r.effects.at(0).steps.at(0));
+    EXPECT_TRUE(sel.units.own);
+    EXPECT_EQ(sel.units.selected, "omnissiahs_blessing");
     Json enginseer = am("tech_priest_enginseer", 20.0f);
     enginseer["enhancement"] = Json{{"name", "Engine Speaker"}, {"model", "Tech-Priest Enginseer"}};
     enginseer["detachment"] = "Steel Hammer";
