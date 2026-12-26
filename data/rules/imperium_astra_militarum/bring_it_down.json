@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dfcb-7854-1d6d-cd02",
+    "name": "Bring it Down!",
+    "hash": "fnv1a64:bab5f020b77084db"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "reroll": {
+            "roll": "wound",
+            "dice": "ones",
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

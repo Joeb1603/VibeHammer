@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a2aa-7688-dcb1-4132",
+    "name": "Shock Troops",
+    "hash": "fnv1a64:33ac35757984ec29"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

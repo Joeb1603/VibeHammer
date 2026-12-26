@@ -1,0 +1,18 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Assault",
+    "hash": "fnv1a64:6fc54886a9a892f4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "core_definition"
+        }
+      ]
+    }
+  ]
+}

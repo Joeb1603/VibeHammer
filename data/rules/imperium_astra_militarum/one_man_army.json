@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4d50-e535-616a-259c",
+    "name": "One-man Army",
+    "hash": "fnv1a64:6050271f9c79935d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "opponent",
+        "units": {
+          "side": "enemy"
+        },
+        "if": {
+          "targets": {
+            "side": "friendly",
+            "keywords": [
+              "REGIMENT"
+            ],
+            "within_in": 3
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "shoot": "trigger"
+        }
+      ]
+    }
+  ]
+}

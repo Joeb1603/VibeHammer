@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3e90-9359-2aaa-205e",
+    "name": "Grenadiers",
+    "hash": "fnv1a64:fd63fe5f751a4baf"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "cp": {
+            "free": true,
+            "stratagems": [
+              "Explosives"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

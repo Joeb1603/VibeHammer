@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d624-2be1-87a3-41ca",
+    "name": "Icon of Discipline",
+    "hash": "fnv1a64:227fe20885d0a3ad"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ],
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

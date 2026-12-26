@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a9d-55c1-3d24-fa25",
+    "name": "Supreme Commander",
+    "hash": "fnv1a64:16be574849ad4fa3"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "hand_written": "warlord_listed"
+        }
+      ]
+    }
+  ]
+}

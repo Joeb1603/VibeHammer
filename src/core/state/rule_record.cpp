@@ -2139,9 +2139,12 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
         // and test_taken; a destroyed rule's may name its own selection ("own": "this model's victim", W4).
         // M181 (D-198, F2): and a targeted rule's friendly units ("When an enemy unit targets a friendly ... VEHICLE unit
         // within 6\" of this unit": Adept of the Omnissiah).
+        // M206 (D-236): and a model_destroyed rule's friendly units, to where the model was ("if a friendly ... VEHICLE
+        // model is destroyed within 12\" of this model": Vengeance for the Omnissiah).
         const bool measured = has_trigger(o, RecordTrigger::StratagemTargets) || has_trigger(o, RecordTrigger::EndsMove) ||
                               (!stratagem && (has_trigger(o, RecordTrigger::Destroyed) || either ||
-                                              o.on == std::vector<RecordTrigger>{RecordTrigger::Targeted}));
+                                              o.on == std::vector<RecordTrigger>{RecordTrigger::Targeted} ||
+                                              o.on == std::vector<RecordTrigger>{RecordTrigger::ModelDestroyed}));
         o.units = owned_filter(w.at("units"), where + " units", measured,
                                !stratagem && has_trigger(o, RecordTrigger::Destroyed));
         const bool end_of_phase = o.on == std::vector<RecordTrigger>{RecordTrigger::EndOfPhase};
@@ -3809,8 +3812,10 @@ void check_triggered(RecordEffect& e, const std::string& where) {
             // M181 (D-198, F2): or the unit's until the attacking unit has attacked ("that VEHICLE unit has the Feel No
             // Pain 5+ ability until that enemy unit has resolved its attacks": Adept of the Omnissiah), written and
             // removed with the entry as a selected unit's.
-            const bool for_attacks = e.who == RecordWho::Unit && e.lifetime == RuleLifetime::Attacks;
-            if (g->core_ability && e.who != RecordWho::Selected && !for_attacks &&
+            // M206 (D-236): or the unit's for any lifetime of its entry but the battle ("This unit has Deep Strike until
+            // the start of your next Shooting phase": Covert Stealth Team), written and removed with the entry as those.
+            const bool for_entry = e.who == RecordWho::Unit && e.lifetime != RuleLifetime::Battle;
+            if (g->core_ability && e.who != RecordWho::Selected && !for_entry &&
                 (e.lifetime != RuleLifetime::Battle || e.who != RecordWho::Models)) {
                 fail(where, "D-150 (own decision): a triggered core ability is the bearer's for the battle (written into "
                             "the model)");

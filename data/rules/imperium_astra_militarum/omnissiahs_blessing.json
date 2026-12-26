@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f556-a33d-dc90-d6fc",
+    "name": "Omnissiah’s Blessing",
+    "hash": "fnv1a64:972ba85b0e43b779"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM",
+                "VEHICLE"
+              ],
+              "within_in": 3
+            },
+            "count": 1,
+            "once_each": true,
+            "as": "omnissiahs_blessing"
+          }
+        },
+        {
+          "heal": {
+            "dice": "D3",
+            "units": "selected"
+          }
+        },
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    }
+  ]
+}

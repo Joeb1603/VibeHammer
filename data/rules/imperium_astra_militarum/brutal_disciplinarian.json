@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "50b8-1f13-9807-0069",
+    "name": "Brutal Disciplinarian",
+    "hash": "fnv1a64:5b998c24edd5c3c9"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM",
+                "INFANTRY"
+              ],
+              "battle_shocked": true,
+              "within_in": 24,
+              "models": {
+                "at_least": 2
+              },
+              "visible": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "destroy_model": {
+            "models": {},
+            "units": "selected"
+          }
+        },
+        {
+          "end_battle_shock": "selected"
+        }
+      ]
+    }
+  ]
+}

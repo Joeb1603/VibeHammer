@@ -91,7 +91,7 @@
   "EM1": {
    "milestone": "M204",
    "kind": "transport",
-   "what": "transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3\" of a TRANSPORT of a filter (18.02's distance; D-189's step takes \"wholly within N\"\" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT)"
+   "what": "transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3\" of a TRANSPORT of a filter (18.02's distance; D-189's step takes \"wholly within N\"\" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT); a disembark of one or more units embarked within the rule's TRANSPORT (Airborne Insertion, at the end of the opponent's Movement phase: D-189's step disembarks the rule's own unit; M206, D-236)"
   },
   "RS1": {
    "milestone": "M204",
@@ -262,9 +262,13 @@
    "hash": "fnv1a64:4599065b7d8df01e",
    "keys": 1,
    "reader": "in_part",
-   "cases": [],
-   "engine": [],
-   "record": "M206"
+   "cases": [
+    "EM1"
+   ],
+   "engine": [
+    "M204"
+   ],
+   "record": "M208"
   },
   {
    "n": 8,

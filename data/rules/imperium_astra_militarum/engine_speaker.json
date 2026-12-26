@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "76ae-9c80-259a-7516",
+    "hash": "fnv1a64:70e5fc8683f620bd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Omnissiah’s Blessing"
+      },
+      "who": "selected",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "selected": "omnissiahs_blessing"
+            },
+            "count": "all"
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

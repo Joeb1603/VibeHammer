@@ -1,0 +1,67 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f556-a33d-dc90-d6fc",
+    "name": "Vengeance for the Omnissiah",
+    "hash": "fnv1a64:9d065be886a2d6ae"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "model_destroyed",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ASTRA MILITARUM",
+            "VEHICLE"
+          ],
+          "within_in": 12
+        }
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "set": 6,
+            "attacks": {
+              "weapons": [
+                "Enginseer Axe"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "destroyed",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ASTRA MILITARUM",
+            "VEHICLE"
+          ],
+          "within_in": 12
+        }
+      },
+      "who": "unit",
+      "for": "battle",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "set": 6,
+            "attacks": {
+              "weapons": [
+                "Enginseer Axe"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

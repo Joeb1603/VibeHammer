@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4424-a6ec-6d9e-a936",
+    "name": "Daring Recon",
+    "hash": "fnv1a64:fc6345b896506e3d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 18,
+              "visible": true
+            },
+            "count": 1,
+            "as": "daring_recon"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "ASTRA MILITARUM"
+                ]
+              },
+              "target": {
+                "selected": "daring_recon"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

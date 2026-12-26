@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Ogryn Bodyguard",
+    "hash": "fnv1a64:287f046a391a2ec9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "models": {
+        "keywords": [
+          "OFFICER"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "models": {
+        "types": [
+          "Cadian Commander",
+          "Catachan Commander",
+          "Ibram Gaunt",
+          "Lord Commissar",
+          "Tempestor Prime"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 4+"
+          }
+        }
+      ]
+    }
+  ]
+}

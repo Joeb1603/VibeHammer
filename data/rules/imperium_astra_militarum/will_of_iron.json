@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3962-1fa9-7088-aedd",
+    "name": "Will of Iron",
+    "hash": "fnv1a64:b83fce031dae1f72"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2,
+            "wounds": 3
+          }
+        }
+      ]
+    }
+  ]
+}

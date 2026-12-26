@@ -1645,8 +1645,15 @@ the coverage report rather than merging it.
      stratagems; the Siege Regiment's Stealth the inert `"core_definition"`, BSData's rule shared with two other
      catalogues), no new form; own decisions in D-235 section 2.
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
+   - Acceptance: one record per row (`AR_<Rule>` each, `D236_Survey`: every M206 row's key reads as a record), the
+     coverage report regenerated; the full `ctest`.
+   - Results: 51 records in `data/rules/imperium_astra_militarum/` for 50 texts (3 army rules with Signal Flares'
+     Designation Force copy, 46 datasheet abilities, the Engine Speaker); two forms (a triggered core ability of the
+     unit for its entry's lifetime, Covert Stealth Team; a model_destroyed rule of friendly units measured to where the
+     model was, Vengeance for the Omnissiah); Airborne Insertion moved to M208 with EM1 (D-236 section 3); own
+     decisions in D-236 section 4.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
-9. **M208: the records of M203's and M204's cases** (high). 32 rows.
+9. **M208: the records of M203's and M204's cases** (high). 33 rows (Airborne Insertion from M206, D-236).
 10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
 11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.

@@ -15,7 +15,7 @@ BSData commit: `0f9035541630ae6d83869bab34b63d909767d081`.
 
 | Rules | By the engine | By records | Hand-written | Not applied | Not in play | Stale | Entry abilities not selectable | Empty rule links |
 |---|---|---|---|---|---|---|---|---|
-| 11477 | 733 | 7040 | 404 | 2792 | 508 | 0 | 4426 | 68 |
+| 11477 | 733 | 7105 | 409 | 2722 | 508 | 0 | 4426 | 68 |
 
 Entry abilities not selectable: abilities on wargear entries list building can't select (marks, armour,
 upgrades, Crusade boons; D-147 6.3), counted and not listed. Empty rule links: links without text.
@@ -36,13 +36,13 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/chaos_thousand_sons.json` | 3 / 8 | 63 / 132 | 0 / 2 | 0 / 9 | 0 / 30 | 0 / 45 | 17 / 17 |
 | `data/catalogues/chaos_titanicus_traitoris.json` | 4 / 4 | 165 / 165 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 18 / 18 |
 | `data/catalogues/chaos_world_eaters.json` | 3 / 6 | 63 / 125 | 0 / 2 | 0 / 8 | 0 / 26 | 0 / 39 | 16 / 16 |
-| `data/catalogues/genestealer_cults.json` | 6 / 13 | 23 / 98 | 1 / 24 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
+| `data/catalogues/genestealer_cults.json` | 8 / 13 | 39 / 98 | 1 / 24 | 2 / 13 | 0 / 30 | 0 / 45 | 15 / 16 |
 | `data/catalogues/imperium_adepta_sororitas.json` | 9 / 13 | 102 / 162 | 22 / 32 | 0 / 9 | 0 / 25 | 0 / 36 | 21 / 21 |
 | `data/catalogues/imperium_adeptus_custodes.json` | 9 / 18 | 102 / 131 | 22 / 26 | 0 / 13 | 0 / 29 | 0 / 41 | 27 / 27 |
 | `data/catalogues/imperium_adeptus_mechanicus.json` | 9 / 12 | 110 / 162 | 26 / 30 | 1 / 11 | 0 / 34 | 0 / 51 | 21 / 22 |
 | `data/catalogues/imperium_adeptus_titanicus.json` | 9 / 9 | 102 / 102 | 22 / 22 | 0 / 0 | 0 / 0 | 0 / 0 | 19 / 19 |
 | `data/catalogues/imperium_agents_of_the_imperium.json` | 9 / 9 | 102 / 102 | 22 / 22 | 0 / 5 | 0 / 16 | 0 / 30 | 19 / 19 |
-| `data/catalogues/imperium_astra_militarum.json` | 9 / 15 | 102 / 183 | 22 / 47 | 6 / 16 | 19 / 38 | 36 / 57 | 21 / 22 |
+| `data/catalogues/imperium_astra_militarum.json` | 12 / 15 | 148 / 183 | 22 / 47 | 7 / 16 | 20 / 38 | 36 / 57 | 21 / 22 |
 | `data/catalogues/imperium_black_templars.json` | 24 / 24 | 222 / 222 | 29 / 29 | 19 / 19 | 41 / 41 | 64 / 64 | 25 / 25 |
 | `data/catalogues/imperium_blood_angels.json` | 26 / 26 | 220 / 220 | 29 / 29 | 19 / 19 | 41 / 41 | 64 / 64 | 25 / 25 |
 | `data/catalogues/imperium_dark_angels.json` | 24 / 24 | 234 / 234 | 32 / 32 | 19 / 19 | 41 / 41 | 64 / 64 | 28 / 28 |
@@ -60,5 +60,5 @@ Applied / rules, by kind (the rules not in play counted in neither).
 | `data/catalogues/leagues_of_votann.json` | 0 / 3 | 0 / 35 | 0 / 12 | 0 / 10 | 0 / 34 | 0 / 51 | 9 / 9 |
 | `data/catalogues/necrons.json` | 4 / 5 | 53 / 85 | 3 / 4 | 7 / 12 | 26 / 38 | 32 / 63 | 16 / 16 |
 | `data/catalogues/orks.json` | 0 / 12 | 0 / 83 | 0 / 2 | 0 / 17 | 0 / 38 | 0 / 40 | 16 / 16 |
-| `data/catalogues/tau_empire.json` | 2 / 12 | 0 / 72 | 0 / 2 | 3 / 13 | 0 / 23 | 0 / 31 | 14 / 14 |
+| `data/catalogues/tau_empire.json` | 3 / 12 | 0 / 72 | 0 / 2 | 3 / 13 | 0 / 23 | 0 / 31 | 14 / 14 |
 | `data/catalogues/tyranids.json` | 10 / 10 | 83 / 83 | 1 / 1 | 17 / 17 | 34 / 34 | 51 / 51 | 13 / 13 |

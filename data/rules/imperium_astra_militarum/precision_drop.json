@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "aa9f-f137-1638-0369",
+    "name": "Precision Drop",
+    "hash": "fnv1a64:712bf68da14a1458"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "set_up": {
+            "deep_strike": true,
+            "more_than_in": 6,
+            "your_movement_phase": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "set_up",
+        "phase": "movement",
+        "player": "self",
+        "how": [
+          "deep_strike"
+        ],
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 9,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "for": "turn",
+      "do": [
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}

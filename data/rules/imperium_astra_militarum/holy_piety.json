@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ba72-7b05-33c9-a1c0",
+    "name": "Holy Piety",
+    "hash": "fnv1a64:c1af5c364698dbf2"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "battle_shocked": false
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

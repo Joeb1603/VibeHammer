@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "91a9-15e-b5f0-700f",
+    "name": "Covering Fire",
+    "hash": "fnv1a64:ed17a08425ff025e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "overwatch": {
+            "hits_on": 5
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "near": {
+          "within_in": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "PLATOON"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "overwatch": {
+            "hits_on": 4
+          }
+        }
+      ]
+    }
+  ]
+}

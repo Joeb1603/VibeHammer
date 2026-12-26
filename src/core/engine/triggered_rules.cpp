@@ -1498,8 +1498,28 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const bool friend_targeted = t.kind == RecordTrigger::Targeted && holder != nullptr &&
                                                  u->side == a.side && o.units &&
                                                  o.units->friendly == std::optional<bool>(true);
-                    if (!enemy_fights && !enemy_shot && !friend_used && !killed_self && !friend_targeted) continue;
+                    // M206 (D-236): "if a friendly ... VEHICLE model is destroyed within 12\" of this model" (Vengeance
+                    // for the Omnissiah): the rule's unit hears another friendly unit lose a model (not its last: that
+                    // is `destroyed`), measured to where the model was (05.04.06), about that unit.
+                    const bool friend_lost_model = t.kind == RecordTrigger::ModelDestroyed && holder != nullptr &&
+                                                   u->side == a.side && o.units &&
+                                                   o.units->friendly == std::optional<bool>(true);
+                    if (!enemy_fights && !enemy_shot && !friend_used && !killed_self && !friend_targeted &&
+                        !friend_lost_model) {
+                        continue;
+                    }
                     r.about = u->id;
+                    if (friend_lost_model) {
+                        if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
+                        if (measures(*o.units) &&
+                            (!t.victim || !measured_from(state, *o.units, *holder, a.models, *u, &*t.victim))) {
+                            continue;
+                        }
+                        r.unit = holder->id;
+                        if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
+                        rest(std::move(r));
+                        continue;
+                    }
                     if (killed_self) {
                         if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
                         const auto victim = std::find_if(t.destroyed.begin(), t.destroyed.end(), [&](const AttackVictim& v) {

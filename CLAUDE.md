@@ -676,7 +676,11 @@ Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resis
 M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
 `data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
 as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the
-coordinator's ruling); saves and replays keep format 9. The finished milestones are in `docs/plan_archive.md`.
+coordinator's ruling); saves and replays keep format 9. M206 wrote the Astra Militarum army rules' and datasheet abilities' records (D-236): 51 records in
+`data/rules/imperium_astra_militarum/` for 50 texts (the Engine Speaker too), each tested as `AR_<Rule>`, with two
+forms: a triggered core ability of the rule's unit for its entry's lifetime (Covert Stealth Team's Deep Strike) and a
+`model_destroyed` rule of friendly units measured to where the model was (Vengeance for the Omnissiah); Airborne
+Insertion moved to M208 (EM1). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1438,6 +1442,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
   decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
+- M206's forms (D-236): a triggered core ability granted to `"who": "unit"` for any lifetime of its entry but the
+  battle (`check_triggered` in `core/state/rule_record.cpp`; written and removed with the entry), and a `model_destroyed`
+  WHEN's friendly `"units"` (`on_of`; `triggered_rules`' `friend_lost_model`, measured from the rule's models to the
+  destroyed model where it was). A model's OFFICER keyword BSData puts on the model entry isn't read yet: a record reads
+  OFFICER as the keyword or the COMMAND SQUAD model types (D-236 section 4).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
