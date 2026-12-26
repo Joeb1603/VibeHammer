@@ -816,11 +816,16 @@ TEST(AR_MurderMaker, AWulfenModelWithin6OfMurderfangFightsOnDeathOnA4) {
 // ==== Black Templars ====
 
 TEST(AR_AquilonOptics, OneHitWoundAndDamageRollAgainstMonstersAndVehiclesReRolled) {
-    const RecordEffect e = parsed("black_templars/aquilon_optics").effects.front();
-    EXPECT_TRUE(e.optional);
-    EXPECT_EQ(block<RecordReroll>(e, 0).roll, RecordRoll::Hit);
-    EXPECT_EQ(block<RecordReroll>(e, 2).roll, RecordRoll::Damage);
-    EXPECT_EQ(block<RecordReroll>(e, 0).dice, RecordDice::One);
+    // D-270: three optional effects, each once per phase (as D-195's Aqullon Optics).
+    const RuleRecord r = parsed("black_templars/aquilon_optics");
+    ASSERT_EQ(r.effects.size(), 3u);
+    for (const RecordEffect& e : r.effects) {
+        EXPECT_TRUE(e.optional);
+        EXPECT_EQ(e.limit, RuleLimit::OncePerPhase);
+        EXPECT_EQ(block<RecordReroll>(e, 0).dice, RecordDice::One);
+    }
+    EXPECT_EQ(block<RecordReroll>(r.effects[0], 0).roll, RecordRoll::Hit);
+    EXPECT_EQ(block<RecordReroll>(r.effects[2], 0).roll, RecordRoll::Damage);
 }
 
 TEST(AR_ArmourOfFaith, AttacksAllocatedToTheChampionHaveMinusOneDamage) {
@@ -1282,6 +1287,11 @@ TEST(AR_ColdAndCalculating, LethalOrSustainedHitsAndBothWithTheTacticalDoctrine)
     ASSERT_EQ(r.effects.size(), 2u);
     EXPECT_EQ(step<RecordChoose>(r.effects[0], 0).options, 2u);
     EXPECT_EQ(r.effects[1].blocks.size(), 2u);
+    // D-270: "In your Shooting phase or the Fight phase": either player's Fight phase.
+    for (const RecordEffect& e : r.effects) {
+        EXPECT_EQ(e.trigger->player, RecordPlayer::Any);
+        EXPECT_EQ(e.trigger->phase_players, (std::vector<RecordPlayer>{RecordPlayer::Self, RecordPlayer::Any}));
+    }
 }
 
 TEST(AR_HealingVehicles, MasterOfTheForgeAndGiftOfTheIronWolf) {
@@ -1332,6 +1342,7 @@ TEST(AR_LordOfThePyroclasts, EngagedEnemyUnitsHaveMinusOneOC) {
     const RecordEffect e = parsed("salamanders/lord_of_the_pyroclasts").effects.front();
     EXPECT_EQ(e.aura.range_in, 2);
     EXPECT_EQ(e.aura.units.friendly, std::optional<bool>(false));
+    EXPECT_TRUE(e.aura.from_unit);  // D-270: "engaged with this unit": Adrax leads
 }
 
 TEST(AR_SeekerOfTheUnfound, TenOCFiveLdAndFeelNoPainWhileOnItsObjective) {
@@ -1467,7 +1478,10 @@ TEST(AR_ViolentFury, TwinLinkedWithTwoMeleeWeapons) {
 
 TEST(AR_WarHowl, BloodClawsAndTheHeadtakerGiveTheirBonuses) {
     const RuleRecord r = parsed("space_wolves/war_howl");
-    EXPECT_EQ(r.effects[0].while_unit->has_models, std::vector<std::string>{"Blood Claw"});
+    // D-270: "attached to a Blood Claws unit / Wolf Guard Headtakers unit": the bodyguard's datasheet name (app 02.01.01),
+    // which holds while any of its models is left, whatever their model types.
+    EXPECT_EQ(r.effects[0].while_unit->keywords, std::vector<std::string>{"Blood Claws"});
+    EXPECT_EQ(r.effects[1].while_unit->keywords, std::vector<std::string>{"Wolf Guard Headtakers"});
 }
 
 TEST(AR_WindWalker, AssaultAndAnAdvanceRollSetToSix) {

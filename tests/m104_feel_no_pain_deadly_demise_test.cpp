@@ -437,6 +437,21 @@ TEST(R24_08_DeadlyDemise, NothingMoreIsResolvedOnceASideHasNoModels) {
     EXPECT_EQ(gs.result->winner, Side::B);
 }
 
+TEST(R24_08_DeadlyDemise, InAMissionPackGameItIsStillResolvedOnceASideHasNoModels) {
+    // D-271: a mission-pack battle goes on to its fifth battle round with no models left (D-128), so the last
+    // Intercessor's deadly demise is rolled, not dropped as the game ending would drop it (D-007).
+    GameState gs = gants_shoot({"Deadly Demise 1"}, DiceExpr::fixed(2));
+    gs.mission.emplace();
+    gs.mission->pack.emplace();
+    gs.units[kMarines].models.resize(1);
+    ScriptedDice dice{4, 4, 1};
+    apply_action(gs, Side::B, fleshborers(gs, 1), dice);
+    const auto events = apply_action_paced(gs, Side::A, in_unit_order(gs));
+    EXPECT_TRUE(events_of<event::DeadlyDemiseNotResolved>(events).empty());
+    EXPECT_FALSE(gs.result.has_value());
+    EXPECT_TRUE(roll_pending_of(gs, RollKind::DeadlyDemise));
+}
+
 TEST(R24_08_DeadlyDemise, FeelNoPainIsRolledForItsMortalWounds) {
     GameState gs = gants_shoot({"Deadly Demise 1", "Feel No Pain 5+"}, DiceExpr::fixed(2));
     ScriptedDice dice{4, 4, 1};
