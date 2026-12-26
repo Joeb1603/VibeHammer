@@ -144,7 +144,8 @@ add_executable(wh40k_tests
     m187_necrons_abilities_2_test.cpp
     m187_necrons_abilities_3_test.cpp
     m187_necrons_abilities_4_test.cpp
-    m187_necrons_abilities_5_test.cpp)
+    m187_necrons_abilities_5_test.cpp
+    m220_batch46_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)
