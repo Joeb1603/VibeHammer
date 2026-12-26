@@ -273,6 +273,7 @@ TEST(D281_BeforeTheBattle, TheRollOffsAreNobodysTurn) {
     EXPECT_FALSE(t.turn.has_value());
     EXPECT_FALSE(contains(round_text(t), "round 0")) << round_text(t);
     EXPECT_TRUE(contains(round_text(t), "Before the battle")) << round_text(t);
+    EXPECT_FALSE(contains(t.step, " Of ")) << t.step;
 
     ScriptedDice dice{6, 2};
     while (roll_pending(gs)) {
@@ -296,4 +297,8 @@ TEST(D281_BeforeTheBattle, TheRollOffsAreNobodysTurn) {
     ASSERT_EQ(labels.size(), 2u);
     EXPECT_EQ(labels[0].text, "Attacker: Tyranids");
     EXPECT_EQ(labels[1].text, "Defender: Space Marines");
+
+    GameState start = gs;
+    start.flow.stage = Stage::StartOfBattleRound;
+    EXPECT_TRUE(contains(phase_track(start).step, "Start of Battle Round")) << phase_track(start).step;
 }

@@ -264,6 +264,7 @@ public:
     // D-096: a human's roll with a window before it (Insane Bravery) waits on the roll's face-down card (the dice
     // pop-ups on). Cheap: no card is built.
     bool window_prompt_up() const;
+    const std::optional<core::WindowInfo>& window_now() const;  // D-282: core::window_info, once per step
 
     // D-096: that roll's card.
     std::optional<DiceCard> window_prompt_card() const;
@@ -943,6 +944,10 @@ private:
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for
     ImGuiStyle base_style_;
     std::vector<Circle> ring_circles_;  // this frame's rings, for the board tooltip
+    // D-282: the step auras_ and decision_cards_ are for (a game), and whether the held state was shown then.
+    std::optional<std::tuple<std::size_t, std::uint64_t, bool>> auras_key_;
+    std::optional<std::tuple<std::size_t, std::uint64_t, bool>> decision_cards_key_;
+    std::vector<DecisionCard> decision_cards_;
     std::vector<AuraView> auras_;       // M153 (D-155): this frame's auras, for the board's marks and tooltip
     bool stratagems_open_ = false;      // M153 (D-155): --open-stratagems
     core::Side stratagems_side_ = core::Side::A;
@@ -973,6 +978,8 @@ private:
     bool menu_requested_ = false;  // "Main menu" was clicked; the start screen opens next frame
     bool quit_ = false;            // the start screen's Quit
     std::vector<std::size_t> cli_dice_picks_;  // --pick-dice (M61), applied once
+    mutable std::optional<std::pair<std::size_t, std::uint64_t>> window_now_key_;  // D-282: the step window_now_ is for
+    mutable std::optional<core::WindowInfo> window_now_;
     std::optional<std::pair<std::size_t, std::uint64_t>> window_card_key_;  // D-096: the step window_card_ is for
     std::optional<DiceCard> window_card_;  // D-096: the window's pop-up card
     std::vector<unsigned> cli_model_picks_;    // --pick-models (M62), applied once
@@ -986,6 +993,8 @@ private:
     std::optional<DeployDrag> deploy_drag_;     // a drag of it in progress
     std::optional<DeployCheck> deploy_check_;   // core's verdict on the placement last shown
     std::optional<core::action::DeployUnit> resume_deploy_;  // a set-up Undo took back, to place again
+    std::optional<QuietWindows> quiet_windows_;  // D-282: "Not again this phase" (cleared by a new game)
+    std::size_t quiet_windows_step_ = 0;         // D-282: the step it was asked at (an Undo before it clears it)
     std::array<bool, 2> auto_deploy_{};         // "Auto-place the rest", per side (cleared by Undo and a new game)
     // D-074 part 3: the shaded area's spans, kept while what they show is unchanged (shapes are found by bisection).
     struct ReachCache {

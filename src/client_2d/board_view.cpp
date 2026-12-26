@@ -203,7 +203,9 @@ void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, fl
             k = it->second++;
         }
         const Vector2 c = cam.to_screen(m.at);
-        const float y = c.y + line * (1.0f + static_cast<float>(k));
+        // D-282: above the subject's centre, stacking upwards: an objective's name is drawn below its centre, and a
+        // marker drawn there covered it ("Cen[marker] 0 / 0").
+        const float y = c.y - line * (1.0f + static_cast<float>(k));
         const Color owner = m.owner ? side_color(*m.owner) : Color{200, 200, 205, 255};
         if (m.marker) {
             const float r = 7.0f * ui_scale;

@@ -920,6 +920,10 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
         return "D-079: " + side_label(core::opponent(side)) + " plays " + faction_of(loaded.faction)->name +
                "; a custom battle needs two different factions";
     }
+    // D-282: a roster is built for one battle size (25.03), so loading one sets the builder's (both lists), as an
+    // import does; a format-1 list takes the builder's (M116, D-118). Before D-282 a Strike Force roster loaded into an
+    // Incursion builder came out over its points limit.
+    if (loaded.roster) set_battle_size(loaded.battle_size);
     armies_[i] = std::move(loaded);
     armies_[i].battle_size = battle_size_;  // M116 (D-118): the builder's battle size, both lists
     edited_[i] = false;

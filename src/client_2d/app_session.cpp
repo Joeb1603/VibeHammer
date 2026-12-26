@@ -98,6 +98,7 @@ void App::start_session(GameSession session) {
     reasons_.clear();
     drag_.reset();
     reset_deployment_editor();  // M76: the placement and "Auto-place the rest" belong to the old game
+    quiet_windows_.reset();     // D-282: the old game's windows
     open_sheets_.clear();  // D-034
     notice_open_ = false;  // M145 (D-147): opened again by a new game only
     fit_pending_ = true;
@@ -158,9 +159,20 @@ bool App::human_window_waiting() const {
            !session_->declines_window() && !bot_sides_[core::side_index(session_->pending()->side)];
 }
 
+const std::optional<core::WindowInfo>& App::window_now() const {
+    // D-282: core's window_info walks every unit a stratagem could target (Fire Overwatch: each one's snap shots, about
+    // 0.1 s in a Debug build), and the board asks whether a window waits many times a frame: once per step.
+    const std::pair<std::size_t, std::uint64_t> key{session_->history().size(), generation_};
+    if (window_now_key_ != key) {
+        window_now_key_ = key;
+        window_now_ = core::window_info(session_->state());
+    }
+    return window_now_;
+}
+
 bool App::window_prompt_up() const {
     if (!settings_.show_dice || !human_window_waiting() || dice_.active()) return false;
-    const std::optional<core::WindowInfo> w = core::window_info(session_->state());
+    const std::optional<core::WindowInfo>& w = window_now();
     return w && w->timing == core::WindowTiming::BeforeRoll;
 }
 
