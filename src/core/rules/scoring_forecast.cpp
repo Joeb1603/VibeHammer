@@ -159,6 +159,9 @@ std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t 
     if (!state.mission || card >= state.mission->cards.size()) return out;
     const ScoringCard& c = state.mission->cards[card];
     if (block >= c.blocks.size() || row >= c.blocks[block].rows.size()) return out;
+    // A row already achieved (its VP capped, or a lower row of an `or` chain) needs no objective's control.
+    const std::vector<RowOutcome> now = evaluate_block(state, c.side, c.blocks[block]);
+    if (row < now.size() && now[row].achieved) return out;
     GameState scratch = state;
     std::vector<ObjectiveArea>& objectives = scratch.mission->objectives;
     const ScoringBlock& b = scratch.mission->cards[card].blocks[block];
