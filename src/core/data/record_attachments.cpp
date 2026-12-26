@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "core/data/army_rules.hpp"
 #include "core/data/load_error.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
@@ -57,6 +58,23 @@ std::vector<ModelId> bearers(GameState& state, const BuiltPart& p, const Invento
             bears = entry != p.entry_abilities.end() && listed(entry->model_types, m.type_name);
         } else {
             bears = std::any_of(m.weapons.begin(), m.weapons.end(), [&r](const Weapon& w) { return w.name == r.key.entry; });
+            // M181d (D-203): non-weapon wargear, carried by every model of its model type or given by an option the
+            // model's weapons fit
+            // (every entry of the key: a file can list one per model type)
+            if (!bears) {
+                bears = std::any_of(p.entry_abilities.begin(), p.entry_abilities.end(), [&r, &m](const EntryAbility& e) {
+                    return e.name == r.key.name && e.wargear == r.key.entry && listed(e.carried, m.type_name);
+                });
+            }
+            if (!bears) {
+                const auto mw = std::find_if(p.wargear.begin(), p.wargear.end(),
+                                             [&m](const ModelWargear& w) { return w.model_type == m.type_name; });
+                if (mw != p.wargear.end()) {
+                    std::vector<std::string> names;
+                    for (const Weapon& w : m.weapons) names.push_back(w.name);
+                    bears = loadout_gives_wargear(*mw, names, r.key.entry);
+                }
+            }
         }
         if (bears) out.push_back(m.id);
     }
@@ -482,7 +500,8 @@ void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::ve
         scratch.units.push_back(std::move(u));
         ArmyRulesState sr = rules;
         sr.attachments.clear();
-        attach_records(scratch, sr, {BuiltPart{UnitId{0}, side, ds.name, ds.faction_keywords, ids, ds.entry_abilities, path}});
+        attach_records(scratch, sr, {BuiltPart{UnitId{0}, side, ds.name, ds.faction_keywords, ids, ds.entry_abilities, path,
+                                               ds.list_building ? ds.list_building->wargear : std::vector<ModelWargear>{}}});
         UnitTemplate t{side, path, scratch.units.front(), {}};
         for (const RecordAttachment& a : sr.attachments) {
             if (a.unit == UnitId{0}) t.attachments.push_back(a);
