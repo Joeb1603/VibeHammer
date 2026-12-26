@@ -17,6 +17,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/stratagem_effects.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core::detail {
@@ -73,7 +74,9 @@ std::optional<PendingDecision> effect_decision(const GameState& state) {
         }
         return std::nullopt;
     }
-    if (e.unit_mortal_wounds > 0 && !is_destroyed(u) && side_has_models(state, opponent(u.side))) {
+    // D-271: in a mission-pack game the battle goes on with no enemy model left (D-128), so the 1s are resolved.
+    if (e.unit_mortal_wounds > 0 && !is_destroyed(u) &&
+        (is_mission_pack(state) || side_has_models(state, opponent(u.side)))) {
         // 15.06's 1s, after the enemy's mortal wounds, only while the enemy still has models (D-099 section 6).
         return PendingDecision{u.side, decision::OrderCasualties{u.id}};
     }

@@ -387,6 +387,9 @@ TEST(AR_EyeOfOblivion, TheSelectedEnemyUnitHasPlus6InchesDetectionRange) {
     x.until = RuleLifetime::UntilHasShot;
     gs.rule_effects.push_back(x);
     EXPECT_NEAR(TerrainView(gs).detection_range_mm(w.models.front(), t, t.models.front()) - base, in(6.0f), 0.01f);
+    // D-270: "an enemy unit within 24\" of this unit": the bearer's whole unit.
+    const RuleRecord r = parse_rule_record(record_json("eye_of_oblivion"), "eye_of_oblivion");
+    EXPECT_EQ(std::get<RecordSelect>(r.effects.front().steps.at(0)).from, RecordFrom::Unit);
 }
 
 TEST(AR_PactOfDestruction, DarkPactsLeadershipRollsCanBeReRolled) {

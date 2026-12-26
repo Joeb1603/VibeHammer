@@ -45,6 +45,9 @@
       "wargear": "Vox-caster",
       "model_types": [
         "Recon Trooper w/ Vox-caster"
+      ],
+      "carried": [
+        "Recon Trooper w/ Vox-caster"
       ]
     },
     {
@@ -52,6 +55,9 @@
       "text": "At the start of the battle, you can set up one Vox‑relay Beacon token for this unit anywhere on the battlefield that is not in your opponent’s deployment zone. While a friendly **^^Astra Militarum Regiment^^** unit is within 6\" of that token, **^^Officer^^** units from your army can issue orders to that **^^Regiment^^** unit as if the **^^Officer^^** unit was within 6\" of it. At the end of every phase, If an enemy unit is within 1\" of a Vox‑relay Beacon token you set up, that token is removed from the battlefield.",
       "wargear": "Vox-relay beacon",
       "model_types": [
+        "Recon Trooper w/ Vox-caster"
+      ],
+      "carried": [
         "Recon Trooper w/ Vox-caster"
       ]
     }

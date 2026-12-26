@@ -389,6 +389,9 @@ TEST(AR_FloatingDeath, BothWordingsOneRecord) {
 TEST(AR_ImperativeDominance, AnImperativeForOneUnitInsteadOfTheArmys) {
     const RuleRecord r = tyr_rule("imperative_dominance");
     EXPECT_EQ(r.effects.front().overrides, "Synaptic Imperitives");
+    // D-270: each imperative holds "while this unit is within Synapse Range of your army".
+    ASSERT_TRUE(r.effects.front().while_unit.has_value());
+    EXPECT_EQ(r.effects.front().while_unit->in_aura, "Synapse");
     EXPECT_EQ(step<RecordChoose>(r.effects.front(), 0).options, 3u);
 }
 
@@ -440,6 +443,8 @@ TEST(AR_SurpriseAssault, TunnelMarkersAndReRollsOf1) {
     const RuleRecord r = tyr_rule("surprise_assault_detachment");
     EXPECT_EQ(block<RecordReroll>(r.effects.at(0)).dice, RecordDice::Ones);
     EXPECT_EQ(step<RecordPlaceMarker>(r.effects.at(1), 0).diameter_mm, 40.0f);
+    // D-270: the Raveners' BURROWERS too, as Retreat Below (D-171).
+    EXPECT_EQ(r.effects.at(1).trigger->units->any_keywords, (std::vector<std::string>{"BURROWER", "BURROWERS"}));
     EXPECT_EQ(block<RecordSetUpPermission>(r.effects.at(2)).marker, "Tunnel Marker");
     EXPECT_EQ(block<RecordMarkerRemoval>(r.effects.at(3)).within_in, 3);
 }

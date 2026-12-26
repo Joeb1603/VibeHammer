@@ -40,6 +40,9 @@
       "wargear": "Endurant shield",
       "model_types": [
         "Navis Armsman w/ heavy shotgun"
+      ],
+      "carried": [
+        "Navis Armsman w/ heavy shotgun"
       ]
     }
   ],

@@ -40,6 +40,9 @@
       "wargear": "Ancient's Banner",
       "model_types": [
         "Paladin with Ancient's Banner"
+      ],
+      "carried": [
+        "Paladin with Ancient's Banner"
       ]
     },
     {
@@ -47,6 +50,9 @@
       "text": "In your Command phase, if the bearer is not destroyed, you can return 1 destroyed model (excluding ^^**Characters^^**) to the bearer’s unit.",
       "wargear": "Apothecary's narthecium",
       "model_types": [
+        "Paladin with Narthecium"
+      ],
+      "carried": [
         "Paladin with Narthecium"
       ]
     }
