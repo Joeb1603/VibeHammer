@@ -305,6 +305,64 @@ void rewrite_unit_grants(GameState& state, UnitId unit, const std::vector<std::u
     }
 }
 
+namespace {
+
+// M203 (D-233, GR1): a passive effect's "grant": {"rule": name} attaches the named rule's record to the units the effect
+// holds for (its "while" of keywords, read now): the army's every unit for a detachment rule's (who "unit"), the
+// attachment's unit otherwise (its source models with who "models": an enhancement's bearer; every model with "unit").
+// A rule a granted rule grants is not followed (own decision: one step).
+void grant_rules(GameState& state, ArmyRulesState& rules) {
+    const std::size_t n = rules.attachments.size();
+    for (std::size_t ai = 0; ai < n; ++ai) {
+        const RecordAttachment a = rules.attachments[ai];
+        const RuleRecord& rec = rules.records[a.record];
+        if (rec.stratagem) continue;
+        for (const RecordEffect& e : rec.effects) {
+            for (const RecordBlock& b : e.blocks) {
+                const auto* g = std::get_if<RecordGrant>(&b);
+                if (g == nullptr || g->rule.empty()) continue;
+                const std::optional<std::size_t> gi = granted_rule_index(rules.records, g->rule);
+                if (!gi) {
+                    throw DataError("scenario: D-233: '" + rec.key.name + "' grants '" + g->rule +
+                                    "', whose record the game doesn't carry");
+                }
+                const auto add = [&](const Unit& u, std::vector<ModelId> models) {
+                    if (e.while_unit && !record_unit_matches(state, *e.while_unit, a.side, u)) return;
+                    if (models.empty()) {
+                        for (const Model& m : u.models) models.push_back(m.id);
+                    }
+                    RecordAttachment x{static_cast<std::uint32_t>(*gi), a.side, u.id, std::move(models)};
+                    if (std::find(rules.attachments.begin(), rules.attachments.end(), x) == rules.attachments.end()) {
+                        rules.attachments.push_back(std::move(x));
+                    }
+                };
+                if (!a.unit) {
+                    if (e.who != RecordWho::Unit) continue;
+                    for_each_unit(state, [&](Unit& u) {
+                        if (u.side == a.side) add(u, {});
+                    });
+                    continue;
+                }
+                const Unit* u = unit_by_id(state, *a.unit);
+                if (u != nullptr && (e.who == RecordWho::Unit || e.who == RecordWho::Models)) {
+                    add(*u, e.who == RecordWho::Models ? a.models : std::vector<ModelId>{});
+                }
+            }
+        }
+    }
+}
+
+}  // namespace
+
+std::optional<std::size_t> granted_rule_index(const std::vector<RuleRecord>& records, const std::string& name) {
+    for (const RuleKind kind : {RuleKind::ArmyRule, RuleKind::DatasheetAbility}) {
+        for (std::size_t i = 0; i < records.size(); ++i) {
+            if (records[i].key.kind == kind && records[i].key.name == name && !records[i].stratagem) return i;
+        }
+    }
+    return std::nullopt;
+}
+
 void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<BuiltPart>& parts) {
     if (!rules.attachments.empty()) throw DataError("scenario: D-148: \"attachments\" are computed by the game");
     for (const Side side : {Side::A, Side::B}) {
@@ -388,7 +446,8 @@ void attach_records(GameState& state, ArmyRulesState& rules, const std::vector<B
             }
         }
     }
-    lose_rules(state, rules);  // M161 (D-167, G6)
+    grant_rules(state, rules);  // M203 (D-233, GR1)
+    lose_rules(state, rules);   // M161 (D-167, G6)
     for (const RecordAttachment& a : rules.attachments) add_wounds(state, rules, a);  // M161 (D-167, G5)
     for (const RecordAttachment& a : rules.attachments) add_weapons(state, rules, a);  // M174b (D-189, WA4)
     for (const RecordAttachment& a : rules.attachments) write_grants(state, rules, a);

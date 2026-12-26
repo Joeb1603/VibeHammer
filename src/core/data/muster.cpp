@@ -826,6 +826,14 @@ std::vector<ArmyProblem> selection_problems(const ArmyList& list, std::span<cons
                 }
                 for (const ArmyModelGroup& g : list.units[i].models) taken += g.count;
             }
+            // M203 (D-233, MU1): "any": no cap; "exactly": N units, neither fewer nor more.
+            if (s.exactly > 0 && taken != s.exactly) {
+                out.push_back({std::nullopt, "25.04 (D-233): " + m->rule + " selects exactly " + std::to_string(s.exactly) +
+                                                 (s.models ? " models" : " units") + " of its kind, not " +
+                                                 std::to_string(taken)});
+                continue;
+            }
+            if (s.any) continue;
             const int cap = list.battle_size == BattleSize::StrikeForce ? s.up_to_strike_force : s.up_to_incursion;
             if (taken > cap) {
                 out.push_back({std::nullopt, "25.04 (D-174): " + m->rule + " selects up to " + std::to_string(cap) +

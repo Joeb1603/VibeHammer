@@ -5631,9 +5631,14 @@ std::optional<RecordStep> m203_step(const std::string& kind, const Json& b, cons
             other = true;
             units.erase("other");
         }
+        // AT3: "count": "all": every unit so hit, without a decision ("that unit must take a Battle-shock test").
+        const bool all = !abilities.empty() && rest.contains("count") && rest.at("count") == "all";
+        if (all) rest.erase("count");
         RecordStep st = step_of(kind, rest, at);
         auto& x = std::get<RecordSelect>(st);
         if (!abilities.empty() && !x.hit) fail(at, "D-233: \"abilities\" goes with \"hit\"");
+        if (all && (x.once_each || x.up_to)) fail(at, "D-233: \"count\": \"all\" goes without \"once_each\" or \"up_to\"");
+        if (all) x.all = true;
         if (other && (x.hit || x.targets || x.destroyer || x.in_reserves)) {
             fail(at, "D-233: \"other\" is a selection of the rule's side's units by a filter");
         }

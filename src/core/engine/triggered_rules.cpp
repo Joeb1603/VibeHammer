@@ -650,6 +650,7 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
 
 std::vector<UnitId> select_candidates(const GameState& state, const RuleResolution& res, const RecordSelect& sel) {
     std::vector<UnitId> out = select_candidates_of(state, res, sel);
+    if (sel.other && res.rule.unit) std::erase(out, *res.rule.unit);  // M203 (D-233, CN5): "other" units
     if (sel.once_each) {
         // M164 (D-170): not a unit an entry of this rule in force (its side's) selected. M168 (D-174): or of any rule of
         // its side under the same selection name ("named"), and up to the times a "selected_up_to" block gives it

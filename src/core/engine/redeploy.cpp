@@ -41,6 +41,7 @@ std::vector<UnitId> redeploy_candidates(const GameState& state, const RuleResolu
     std::vector<UnitId> out;
     for (const Unit& u : state.units) {
         if (u.side != res.rule.side || is_destroyed(u)) continue;
+        if (rd.other && res.rule.unit == u.id) continue;  // M203 (D-233, CN5): "other" units
         if (std::find(res.redeployed.begin(), res.redeployed.end(), u.id) != res.redeployed.end()) continue;
         if (!record_unit_matches(state, rd.units, res.rule.side, u) || carries_units(state, u.id)) continue;
         out.push_back(u.id);

@@ -7,6 +7,7 @@
 
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
+#include "core/data/record_attachments.hpp"
 #include "core/data/rule_records.hpp"
 #include "core/data/unit_files.hpp"
 #include "core/serialization/json.hpp"
@@ -403,6 +404,21 @@ void add_army_rules(Json& scenario, const ArmyList& a, const ArmyList& b, const 
             const RuleRecord* rec = records->find(r.key);
             if (rec != nullptr && std::find(state.records.begin(), state.records.end(), *rec) == state.records.end()) {
                 state.records.push_back(*rec);
+            }
+            // M203 (D-233, GR1): a rule granted by another rule brings the granted rule's record (attach_records
+            // attaches it to the units the grant holds for).
+            if (rec != nullptr) {
+                for (const RecordEffect& e : rec->effects) {
+                    for (const RecordBlock& blk : e.blocks) {
+                        const auto* g = std::get_if<RecordGrant>(&blk);
+                        if (g == nullptr || g->rule.empty()) continue;
+                        const std::optional<std::size_t> gi = granted_rule_index(records->records, g->rule);
+                        if (gi && std::find(state.records.begin(), state.records.end(), records->records[*gi]) ==
+                                      state.records.end()) {
+                            state.records.push_back(records->records[*gi]);
+                        }
+                    }
+                }
             }
             // M166 (D-172): a wargear copy of an army rule brings the army rule's record (attach_records attaches it).
             std::string hand;

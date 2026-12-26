@@ -173,7 +173,10 @@ std::optional<core::GameAction> preferred(const core::GameState& state, const st
             const auto* t = std::get_if<action::Shoot>(&l);
             if (u == nullptr || t == nullptr || t->unit != d->unit) continue;
             std::vector<ShotDeclaration> options = shot_options(state, *u, t->type);
-            std::erase_if(options, [d](const ShotDeclaration& o) { return o.target != d->target; });
+            // M203 (D-233, ST3): a rule's shooting at any target names its own unit (no restriction).
+            if (d->target != d->unit) {
+                std::erase_if(options, [d](const ShotDeclaration& o) { return o.target != d->target; });
+            }
             for (const bool every : {true, false}) {
                 action::Shoot s{d->unit, t->type, {}};
                 for (const ShotDeclaration& o : options) {

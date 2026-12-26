@@ -8,7 +8,9 @@
 // its model; a detachment rule to the army. A grant of a core ability or a keyword is written into the models then
 // (Model::granted), with its source models (19.04).
 
+#include <cstddef>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -49,6 +51,10 @@ void rewrite_unit_grants(GameState& state, UnitId unit, const std::vector<std::u
 // "start_in_reserves" block holds starts in Strategic Reserves. Writes nothing when no record needs any of it.
 void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::vector<BuiltPart>& parts,
                           const std::function<Datasheet(const std::string&)>& resolve);
+
+// M203 (D-233, GR1): the record a "grant": {"rule": name} block attaches: the army rule of that name, else the first
+// datasheet ability (in `records`' order; own decision), else none.
+[[nodiscard]] std::optional<std::size_t> granted_rule_index(const std::vector<RuleRecord>& records, const std::string& name);
 
 // M168b (D-175): the units a "start_in_reserves" block with "uncounted" holds (Aerial Seeding): they, with the units
 // embarked within them, count toward no limit on Strategic Reserves (20.01's 50%).

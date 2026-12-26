@@ -778,9 +778,10 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                "where it goes, or take the engine's spot.";
     }
     if (const auto* d = std::get_if<core::decision::RuleShoot>(&state.pending->kind)) {
+        // M203 (D-233, ST3): a rule's shooting at any target names its own unit.
+        const std::string at = d->target == d->unit ? "at any eligible target" : "every attack at " + unit_name(state, d->target);
         return core::record_name(state, d->record) + ": " + unit_name(state, d->unit) +
-               " can shoot as if it were its Shooting phase, every attack at " + unit_name(state, d->target) +
-               "; or not shoot.";
+               " can shoot as if it were its Shooting phase, " + at + "; or not shoot.";
     }
     if (state.flow.stage == core::Stage::Redeploy &&
         std::holds_alternative<core::decision::DeployUnits>(state.pending->kind)) {
@@ -925,8 +926,9 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
                unit_display_name(state, d->unit) + rule;
     }
     if (const auto* d = std::get_if<core::decision::RuleShoot>(&pending.kind)) {
-        return side + "shoot with " + unit_display_name(state, d->unit) + " at " + unit_display_name(state, d->target) +
-               " (" + core::record_name(state, d->record) + "), or not" + rule;
+        const std::string at = d->target == d->unit ? "" : " at " + unit_display_name(state, d->target);  // M203 (D-233)
+        return side + "shoot with " + unit_display_name(state, d->unit) + at + " (" + core::record_name(state, d->record) +
+               "), or not" + rule;
     }
     // D-185: discarding gains CP, so the headline says so ("for 1CP" read like a price).
     if (const auto* r = std::get_if<core::decision::ResolveSecondary>(&pending.kind);
