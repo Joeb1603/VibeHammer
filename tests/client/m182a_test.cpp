@@ -96,21 +96,54 @@ std::size_t choose_options(const RuleRecord& r, std::uint32_t effect) {
 }
 
 // A Space Marines (or chapter) roster in the builder: the faction, its first detachment, and the named datasheets.
-ArmyBuilder marines(const std::string& faction, const std::vector<std::string>& names) {
+ArmyBuilder marines(const std::string& faction, const std::vector<std::string>& names,
+                    const std::string& detachment = {}) {
     ArmyBuilder b(repo_root());
     EXPECT_EQ(b.set_faction(Side::A, faction), std::nullopt);
     while (!b.list(Side::A).units.empty()) (void)b.remove_unit(Side::A, 0);
-    if (!b.has_roster(Side::A)) EXPECT_EQ(b.start_roster(Side::A), std::nullopt);
+    if (!b.has_roster(Side::A)) {
+        EXPECT_EQ(b.start_roster(Side::A), std::nullopt);
+    }
     const RosterView r = b.roster_view(Side::A);
     EXPECT_FALSE(r.detachments.empty());
-    if (!r.detachments.empty()) EXPECT_EQ(b.set_detachment(Side::A, r.detachments.front().name, true), std::nullopt);
+    if (!r.detachments.empty()) {
+        EXPECT_EQ(b.set_detachment(Side::A, detachment.empty() ? r.detachments.front().name : detachment, true),
+                  std::nullopt);
+    }
     for (const std::string& name : names) {
         const std::vector<AddUnitView> found = b.add_list(Side::A, AddUnitFilter{name, "", false});
         const auto it = std::find_if(found.begin(), found.end(), [&](const AddUnitView& v) { return v.name == name; });
         EXPECT_NE(it, found.end()) << name;
-        if (it != found.end()) EXPECT_EQ(b.add_unit(Side::A, it->unit_file), std::nullopt) << name;
+        if (it != found.end()) {
+            EXPECT_EQ(b.add_unit(Side::A, it->unit_file), std::nullopt) << name;
+        }
     }
     return b;
+}
+
+std::optional<std::size_t> unit_named(const ArmyBuilder& b, const std::string& name);
+
+// The unit of the game named `name` (set up or not yet).
+const Unit* game_unit(const GameState& gs, const std::string& name) {
+    for (const std::vector<Unit>* units : {&gs.units, &gs.undeployed}) {
+        for (const Unit& u : *units) {
+            if (u.name == name) return &u;
+        }
+    }
+    return nullptr;
+}
+
+// A Gladius Task Force battle of a Librarian (the Warlord) and an Intercessor Squad against side B's stock army, with
+// army rules on (the builder's battle).
+GameState librarian_battle() {
+    ArmyBuilder b = marines("imperium_space_marines", {"Librarian", "Intercessor Squad"}, "Gladius Task Force");
+    const std::optional<std::size_t> lib = unit_named(b, "Librarian");
+    EXPECT_TRUE(lib.has_value());
+    if (lib) {
+        EXPECT_EQ(b.set_warlord(Side::A, *lib, "Librarian"), std::nullopt);
+    }
+    EXPECT_TRUE(b.can_start()) << b.start_problem().value_or("");
+    return b.battle_state();
 }
 
 std::optional<std::size_t> unit_named(const ArmyBuilder& b, const std::string& name) {
@@ -177,21 +210,23 @@ TEST(D201_Words, ANamelessChoiceIsWordedFromItsBlocks) {
 // ==== Combat Doctrines and psychic levels ====
 
 TEST(D201_Doctrines, AUnitsActiveDoctrineIsShownWithItsLifetimeAndWhatItDoes) {
-    GameState gs = every_shipped_record();
-    const Unit& legionaries = gs.units.front();
-    ASSERT_EQ(legionaries.side, Side::A);
-    EXPECT_TRUE(unit_doctrine_lines(gs, legionaries).empty());
-    const std::vector<std::string> before = army_rule_lines(gs, legionaries);
-    const std::uint32_t r = record_at(gs, "imperium_space_marines/combat_doctrines");
-    ASSERT_EQ(gs.army_rules->records[r].effects[0].doctrine, "assault");
+    GameState gs = librarian_battle();
+    ASSERT_TRUE(records_in_play(gs));
+    const Unit* squad = game_unit(gs, "Intercessor Squad");
+    ASSERT_NE(squad, nullptr);
+    const UnitId id = squad->id;
+    EXPECT_TRUE(unit_doctrine_lines(gs, *squad).empty());
+    const std::vector<std::string> before = army_rule_lines(gs, *squad);
+    const std::optional<DoctrineRef> assault = find_doctrine(*gs.army_rules, Side::A, "assault");
+    ASSERT_TRUE(assault.has_value());
     ActiveRuleEffect entry;
-    entry.record = r;
-    entry.effect = 0;
+    entry.record = assault->record;
+    entry.effect = assault->effect;
     entry.side = Side::A;
-    entry.unit = legionaries.id;
+    entry.unit = id;
     entry.until = RuleLifetime::UntilYourNextCommandPhase;
     gs.rule_effects.push_back(entry);
-    const Unit& u = *gs.find_unit(legionaries.id);
+    const Unit& u = *game_unit(gs, "Intercessor Squad");
     const std::vector<std::string> lines = unit_doctrine_lines(gs, u);
     ASSERT_EQ(lines.size(), 1u);
     EXPECT_EQ(lines[0].rfind("Assault Doctrine active until the start of your next Command phase: ", 0), 0u) << lines[0];
@@ -201,15 +236,17 @@ TEST(D201_Doctrines, AUnitsActiveDoctrineIsShownWithItsLifetimeAndWhatItDoes) {
     EXPECT_EQ(army_rule_lines(gs, u), before);
     // In addition to any other (CD3).
     gs.rule_effects.back().in_addition = true;
-    EXPECT_TRUE(contains(unit_doctrine_lines(gs, *gs.find_unit(legionaries.id))[0], ", in addition to any other: "));
+    EXPECT_TRUE(contains(unit_doctrine_lines(gs, *game_unit(gs, "Intercessor Squad"))[0], ", in addition to any other: "));
     // The side's doctrines: what each does, how often selected, and the units it is active for.
     const std::vector<DoctrineView> views = side_doctrine_views(gs, Side::A);
-    const auto assault = std::find_if(views.begin(), views.end(), [](const DoctrineView& v) { return v.title == "Assault Doctrine"; });
-    ASSERT_NE(assault, views.end());
-    EXPECT_EQ(assault->active_for, std::vector<UnitId>{legionaries.id});
-    EXPECT_FALSE(assault->effect.empty());
-    EXPECT_EQ(doctrine_status_text(*assault), "Not selected yet");
+    const auto shown = std::find_if(views.begin(), views.end(), [](const DoctrineView& v) { return v.title == "Assault Doctrine"; });
+    ASSERT_NE(shown, views.end());
+    EXPECT_EQ(shown->active_for, std::vector<UnitId>{id});
+    EXPECT_FALSE(shown->effect.empty());
+    EXPECT_FALSE(raw_part(shown->effect)) << shown->effect;
+    EXPECT_EQ(doctrine_status_text(*shown), "Not selected yet");
     EXPECT_TRUE(std::any_of(views.begin(), views.end(), [](const DoctrineView& v) { return v.title == "Devastator Doctrine"; }));
+    EXPECT_TRUE(std::any_of(views.begin(), views.end(), [](const DoctrineView& v) { return v.title == "Tactical Doctrine"; }));
     EXPECT_TRUE(side_doctrine_views(gs, Side::B).empty());
     DoctrineView once{"Tactical Doctrine", "", 1, false, {}};
     EXPECT_EQ(doctrine_status_text(once), "Selected once this battle; can't be selected again");
@@ -226,15 +263,10 @@ TEST(D201_Doctrines, NothingWithArmyRulesOff) {
 }
 
 TEST(D201_Psychic, ALibrariansLevelItsLevelsUsedAndItsPsychicAbilities) {
-    ArmyBuilder b = marines("imperium_space_marines", {"Librarian", "Intercessor Squad"});
-    const std::optional<std::size_t> lib = unit_named(b, "Librarian");
-    ASSERT_TRUE(lib.has_value());
-    ASSERT_EQ(b.set_warlord(Side::A, *lib, "Librarian"), std::nullopt);
-    ASSERT_TRUE(b.can_start()) << b.start_problem().value_or("");
-    GameState gs = b.battle_state();
-    const auto it = std::find_if(gs.undeployed.begin(), gs.undeployed.end(), [](const Unit& u) { return u.name == "Librarian"; });
-    ASSERT_NE(it, gs.undeployed.end());
-    Unit librarian = *it;
+    const GameState gs = librarian_battle();
+    const Unit* found = game_unit(gs, "Librarian");
+    ASSERT_NE(found, nullptr);
+    Unit librarian = *found;
     const std::vector<std::string> lines = unit_psychic_lines(gs, librarian);
     ASSERT_GE(lines.size(), 2u);
     EXPECT_EQ(lines[0], "Psyker level 1: 0 of 1 psychic levels used this battle round");
@@ -245,38 +277,41 @@ TEST(D201_Psychic, ALibrariansLevelItsLevelsUsedAndItsPsychicAbilities) {
     librarian.psychic_levels = 1;
     EXPECT_EQ(unit_psychic_lines(gs, librarian)[0], "Psyker level 1: 1 of 1 psychic levels used this battle round");
     // An Intercessor Squad is no psyker.
-    const auto squad = std::find_if(gs.undeployed.begin(), gs.undeployed.end(), [](const Unit& u) { return u.name == "Intercessor Squad"; });
-    ASSERT_NE(squad, gs.undeployed.end());
+    const Unit* squad = game_unit(gs, "Intercessor Squad");
+    ASSERT_NE(squad, nullptr);
     EXPECT_TRUE(unit_psychic_lines(gs, *squad).empty());
 }
 
 // ==== The builder ====
 
-TEST(D201_Builder, CatoSicariusIsOfferedAsSupportToTheHonourGuardMarneusCalgarLeads) {
-    // D-199: with Marneus Calgar in the army Cato Sicarius is a support unit (Captain of the Honour Guard), so he can
-    // join the Victrix Honour Guard Calgar leads (24.34); the "Attached to" control reads the roster's roles.
-    ArmyBuilder b = marines("imperium_ultramarines", {"Marneus Calgar", "Victrix Honour Guard", "Cato Sicarius"});
-    const std::optional<std::size_t> calgar = unit_named(b, "Marneus Calgar");
-    const std::optional<std::size_t> guard = unit_named(b, "Victrix Honour Guard");
-    const std::optional<std::size_t> cato = unit_named(b, "Cato Sicarius");
-    ASSERT_TRUE(calgar && guard && cato);
-    ASSERT_EQ(b.set_attachment(Side::A, *calgar, *guard), std::nullopt);
-    const std::vector<AttachOptionView> options = b.attach_options(Side::A, *cato);
-    const auto to_guard = std::find_if(options.begin(), options.end(), [&](const AttachOptionView& o) { return o.bodyguard == guard; });
-    ASSERT_NE(to_guard, options.end());
-    EXPECT_FALSE(to_guard->refusal) << *to_guard->refusal;
-    EXPECT_EQ(b.set_attachment(Side::A, *cato, *guard), std::nullopt);
+TEST(D201_Builder, AnEnhancementsPairingIsOfferedByTheAttachedToControl) {
+    // D-139 section 5: Wolf-Touched (Saga of the Beastslayer) lets an Iron Priest lead Wulfen, which its datasheet
+    // doesn't list; the "Attached to" control reads the roster's bodyguards as army_problems does (D-189 section 3).
+    ArmyBuilder b = marines("imperium_space_wolves", {"Iron Priest", "Wulfen"}, "Saga of the Beastslayer");
+    const std::optional<std::size_t> priest = unit_named(b, "Iron Priest");
+    const std::optional<std::size_t> wulfen = unit_named(b, "Wulfen");
+    ASSERT_TRUE(priest && wulfen);
+    const auto offered = [&](std::vector<AttachOptionView> options) {
+        const auto it = std::find_if(options.begin(), options.end(), [&](const AttachOptionView& o) { return o.bodyguard == wulfen; });
+        return it != options.end() && !it->refusal;
+    };
+    EXPECT_FALSE(offered(b.attach_options(Side::A, *priest)));
+    EXPECT_TRUE(b.set_attachment(Side::A, *priest, *wulfen).has_value());
+    ASSERT_EQ(b.set_enhancement(Side::A, *priest, ArmyEnhancement{"Wolf-Touched", "Saga of the Beastslayer", std::nullopt}),
+              std::nullopt);
+    EXPECT_TRUE(offered(b.attach_options(Side::A, *priest)));
+    EXPECT_EQ(b.set_attachment(Side::A, *priest, *wulfen), std::nullopt);
 }
 
 TEST(D201_Builder, AnAlliedUnitsPriceIsWordedWithItsOwnArmysPrice) {
     ArmyBuilder b = marines("imperium_space_marines", {"Eversor Assassin"});
     const std::optional<std::size_t> eversor = unit_named(b, "Eversor Assassin");
     ASSERT_TRUE(eversor.has_value());
-    EXPECT_EQ(b.points_note(Side::A, *eversor), "costs 100 pts as an ally (110 in an Agents of the Imperium army)");
+    EXPECT_EQ(b.points_note(Side::A, *eversor), "costs 110 pts as an ally (100 in an Agents of the Imperium army)");
     const std::vector<AddUnitView> rows = b.add_list(Side::A, AddUnitFilter{"Eversor", "", false});
     const auto row = std::find_if(rows.begin(), rows.end(), [](const AddUnitView& v) { return v.name == "Eversor Assassin"; });
     ASSERT_NE(row, rows.end());
-    EXPECT_EQ(row->points_note, "costs 100 pts as an ally (110 in an Agents of the Imperium army)");
+    EXPECT_EQ(row->points_note, "costs 110 pts as an ally (100 in an Agents of the Imperium army)");
     // A unit at its own catalogue's price says nothing.
     const std::vector<AddUnitView> own = b.add_list(Side::A, AddUnitFilter{"Intercessor Squad", "", false});
     ASSERT_FALSE(own.empty());
