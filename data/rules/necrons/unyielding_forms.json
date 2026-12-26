@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009750003",
+    "hash": "fnv1a64:a2ea59c602765707"
+  },
+  "cp": 2,
+  "when": {
+    "on": "targets_selected",
+    "phase": [
+      {
+        "phase": "shooting",
+        "player": "opponent"
+      },
+      "fight"
+    ],
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NECRONS"
+      ],
+      "any_keywords": [
+        "VEHICLE",
+        "MOUNTED"
+      ],
+      "not_keywords": [
+        "TITANIC"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "subtract": 1,
+            "attacks": {
+              "against": true,
+              "s_greater_than_t": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

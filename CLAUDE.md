@@ -670,7 +670,11 @@ Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledg
 D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
 (Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
 weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
-Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance). The finished milestones are in `docs/plan_archive.md`.
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance).
+M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
+`data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
+as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the
+coordinator's ruling); saves and replays keep format 9. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

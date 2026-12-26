@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008555005",
+    "hash": "fnv1a64:025a15e2491b060a"
+  },
+  "cp": 1,
+  "when": {
+    "on": "reinforcements_step",
+    "player": "self",
+    "from_round": 2
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NECRONS"
+      ],
+      "not_keywords": [
+        "MONSTER"
+      ]
+    },
+    "in_reserves": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "place_unit": {
+            "subject": true,
+            "more_than_in": 6
+          }
+        }
+      ]
+    },
+    {
+      "for": "turn",
+      "do": [
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}
