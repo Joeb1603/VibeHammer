@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <limits>
+#include <tuple>
 #include <utility>
 #include <variant>
 
@@ -169,7 +170,8 @@ std::optional<double> run_playout(Simulator& sim, const GameState& origin, core:
     const int turn = origin.flow.turn_in_round;
     const std::size_t cap = policy.turn ? kTurnPlayoutSteps : kPlayoutSteps;
     std::optional<core::UnitId> surged;  // M169 (D-176): the auto move is made once per surge move
-    std::vector<std::pair<core::UnitId, core::MoveType>> fought;  // M182b (D-202): ... and once per fight move
+    // M182b (D-202): ... and once per fight move (a unit's 12.06 additional pile-in is a move of its own)
+    std::vector<std::tuple<core::UnitId, core::MoveType, bool>> fought;
     for (std::size_t n = 0; n < cap; ++n, ++steps) {
         const GameState& s = sim.state();
         if (!s.pending || s.result) break;
@@ -196,7 +198,9 @@ std::optional<double> run_playout(Simulator& sim, const GameState& origin, core:
             // M182b (D-202): a pile-in or consolidation by D-050's auto move, as the bot's continue_fight_move makes it
             // (a rolled distance too, D-198); the commit (or, where it can't stand, the reset or the "not made" commit)
             // is then the fallback's. Once per move: a reverted move is not tried again.
-            const std::pair<core::UnitId, core::MoveType> key{s.flow.move->unit, s.flow.move->type};
+            const bool overrun = s.flow.move->type == core::MoveType::PileIn && s.flow.fight &&
+                                 s.flow.fight->unit == s.flow.move->unit && s.flow.fight->overrun_pile_in_pending;
+            const std::tuple<core::UnitId, core::MoveType, bool> key{s.flow.move->unit, s.flow.move->type, overrun};
             if (std::find(fought.begin(), fought.end(), key) == fought.end()) {
                 fought.push_back(key);
                 const core::Side mover = s.pending->side;
