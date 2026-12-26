@@ -166,8 +166,10 @@ std::optional<core::GameAction> quiet_window_decline(const core::GameState& stat
 std::optional<core::GameAction> next_auto_action(const core::GameState& state,
                                                  const std::vector<core::GameAction>& legal,
                                                  AutoSettings settings) {
-    if (settings.quiet && state.pending && !settings.bot_controlled[core::side_index(state.pending->side)]) {
-        if (auto decline = quiet_window_decline(state, legal, *settings.quiet)) return decline;  // D-282
+    if (!settings.quiet.empty() && state.pending && !settings.bot_controlled[core::side_index(state.pending->side)]) {
+        for (const QuietWindows& quiet : settings.quiet) {
+            if (auto decline = quiet_window_decline(state, legal, quiet)) return decline;  // D-282
+        }
     }
     if (settings.skip_empty_steps) {
         if (auto skip = lone_skip(legal)) return skip;

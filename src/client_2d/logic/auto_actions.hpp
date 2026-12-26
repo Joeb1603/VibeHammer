@@ -59,8 +59,9 @@ struct AutoSettings {
     // D-082 part 2 (M76): the sides that asked to auto-place the rest of their army, indexed by side_index (client
     // state; never a bot's side: a bot sets its own units up, D-081).
     std::array<bool, 2> auto_deploy{};
-    // D-282: the windows the player asked not to be offered again this phase (never a bot's side).
-    std::optional<QuietWindows> quiet;
+    // D-282: the windows the players asked not to be offered again this phase (never a bot's side): each "Not again
+    // this phase" adds one, so a second click (another moment, or the other player's) keeps the first.
+    std::vector<QuietWindows> quiet;
 };
 
 // End shooting / charging / pile-ins / consolidations, pass in the fight sequence, skip an overrun pile-in.

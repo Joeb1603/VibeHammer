@@ -132,8 +132,9 @@ void App::draw_decision() {
     if (start_reserves_placement(actions)) return;  // M110 (D-112): an ingress move by hand
     if (panel_.take_cancel_request()) clear_selection();  // D-041
     if (panel_.take_quiet_request()) {  // D-282
-        quiet_windows_ = quiet_windows_for(session_->state(), session_->legal_offered());
-        quiet_windows_step_ = session_->history().size();
+        if (std::optional<QuietWindows> q = quiet_windows_for(session_->state(), session_->legal_offered())) {
+            quiet_windows_.emplace_back(std::move(*q), session_->history().size());
+        }
     }
     // D-038: ending the Shooting phase while a unit can still shoot asks first.
     const bool ends_shooting = std::any_of(actions.begin(), actions.end(), [](const core::GameAction& a) {

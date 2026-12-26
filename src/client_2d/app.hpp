@@ -20,6 +20,7 @@
 #include <variant>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 #include "action_text.hpp"
 #include "army_rules_view.hpp"
@@ -993,8 +994,9 @@ private:
     std::optional<DeployDrag> deploy_drag_;     // a drag of it in progress
     std::optional<DeployCheck> deploy_check_;   // core's verdict on the placement last shown
     std::optional<core::action::DeployUnit> resume_deploy_;  // a set-up Undo took back, to place again
-    std::optional<QuietWindows> quiet_windows_;  // D-282: "Not again this phase" (cleared by a new game)
-    std::size_t quiet_windows_step_ = 0;         // D-282: the step it was asked at (an Undo before it clears it)
+    // D-282: each "Not again this phase", with the step it was asked at (an Undo before it takes it back; cleared by a
+    // new game).
+    std::vector<std::pair<QuietWindows, std::size_t>> quiet_windows_;
     std::array<bool, 2> auto_deploy_{};         // "Auto-place the rest", per side (cleared by Undo and a new game)
     // D-074 part 3: the shaded area's spans, kept while what they show is unchanged (shapes are found by bisection).
     struct ReachCache {
