@@ -163,7 +163,7 @@ struct GameState {
     [[nodiscard]] const Unit* find_unit(UnitId id) const;
     [[nodiscard]] Unit* find_unit(UnitId id);
 
-    friend bool operator==(const GameState&, const GameState&);
+    bool operator==(const GameState&) const;  // a member: MSVC defaults no friend out of class (C2610)
 };
 
 }  // namespace wh40k::core
