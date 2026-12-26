@@ -1,0 +1,59 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "aea6-b6a1-a924-d31",
+    "name": "Harbinger of Despair",
+    "hash": "fnv1a64:be6c65e3b345b818"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "self",
+        "if": {
+          "unit": {
+            "near": {
+              "within_in": 18,
+              "units": {
+                "side": "enemy"
+              }
+            }
+          }
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 18
+            },
+            "count": 1
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected",
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

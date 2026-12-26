@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ef7a-c413-c779-2d18",
+    "name": "Systematic Vigour",
+    "hash": "fnv1a64:1352aa18bcae259c"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "fight_on_death": {
+            "on": 2,
+            "melee": true
+          }
+        }
+      ]
+    }
+  ]
+}

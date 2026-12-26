@@ -4,9 +4,9 @@
   "totals": {
     "rules": 11477,
     "engine": 733,
-    "record": 6860,
-    "hand_written": 398,
-    "not_applied": 2978,
+    "record": 6914,
+    "hand_written": 399,
+    "not_applied": 2923,
     "not_in_play": 508,
     "stale": 0,
     "not_selectable": 4426,
@@ -149481,16 +149481,16 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 53,
           "hand_written": 0,
-          "not_applied": 85,
+          "not_applied": 32,
           "not_in_play": 1
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 1,
-          "hand_written": 0,
-          "not_applied": 3,
+          "record": 2,
+          "hand_written": 1,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -150504,8 +150504,8 @@
             "name": "Grand Strategist"
           },
           "name": "Grand Strategist",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imotekh the Stormlord"
           ]
@@ -150518,8 +150518,8 @@
             "name": "Lord of the Storm"
           },
           "name": "Lord of the Storm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imotekh the Stormlord"
           ]
@@ -150532,8 +150532,8 @@
             "name": "Master Chronomancer"
           },
           "name": "Master Chronomancer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Orikan the Diviner"
           ]
@@ -150578,8 +150578,8 @@
             "name": "Illuminor"
           },
           "name": "Illuminor",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Illuminor Szeras"
           ]
@@ -150592,8 +150592,8 @@
             "name": "Mechanical Augmentation (Aura)"
           },
           "name": "Mechanical Augmentation (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Illuminor Szeras"
           ]
@@ -150634,8 +150634,8 @@
             "name": "Ancient Collector"
           },
           "name": "Ancient Collector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Trazyn the Infinite"
           ]
@@ -150662,8 +150662,8 @@
             "name": "Adaptive Strategy"
           },
           "name": "Adaptive Strategy",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Royal Warden"
           ]
@@ -150676,8 +150676,8 @@
             "name": "Engrammatic Logic"
           },
           "name": "Engrammatic Logic",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Royal Warden"
           ]
@@ -150690,8 +150690,8 @@
             "name": "United In Destruction"
           },
           "name": "United In Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skorpekh Lord"
           ]
@@ -150704,8 +150704,8 @@
             "name": "Crimson Harvest"
           },
           "name": "Crimson Harvest",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skorpekh Lord"
           ]
@@ -150718,8 +150718,8 @@
             "name": "Destroyer Cult"
           },
           "name": "Destroyer Cult",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lokhust Lord"
           ]
@@ -150732,8 +150732,8 @@
             "name": "Driven by Hatred"
           },
           "name": "Driven by Hatred",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lokhust Lord"
           ]
@@ -150746,8 +150746,8 @@
             "name": "Carrier Wave (Aura)"
           },
           "name": "Carrier Wave (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catacomb Command Barge"
           ]
@@ -150760,8 +150760,8 @@
             "name": "Advanced Quantum Shielding"
           },
           "name": "Advanced Quantum Shielding",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catacomb Command Barge"
           ]
@@ -150789,8 +150789,8 @@
             "name": "Implacable Resilience"
           },
           "name": "Implacable Resilience",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Overlord"
           ]
@@ -150803,8 +150803,8 @@
             "name": "Rites of Reanimation"
           },
           "name": "Rites of Reanimation",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Technomancer"
           ]
@@ -150831,8 +150831,8 @@
             "name": "Nightmare Shroud (Aura)"
           },
           "name": "Nightmare Shroud (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Psychomancer"
           ]
@@ -150845,8 +150845,8 @@
             "name": "Harbinger of Despair"
           },
           "name": "Harbinger of Despair",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Psychomancer"
           ]
@@ -150859,8 +150859,8 @@
             "name": "Timesplinter Mantle"
           },
           "name": "Timesplinter Mantle",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chronomancer"
           ]
@@ -150873,8 +150873,8 @@
             "name": "Chronometron"
           },
           "name": "Chronometron",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Chronomancer"
           ]
@@ -150902,8 +150902,8 @@
             "name": "Harbinger of Destruction"
           },
           "name": "Harbinger of Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Plasmancer"
           ]
@@ -150944,8 +150944,8 @@
             "name": "Implacable Eradication"
           },
           "name": "Implacable Eradication",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Immortals"
           ]
@@ -150972,8 +150972,8 @@
             "name": "Inescapable Death"
           },
           "name": "Inescapable Death",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Hexmark Destroyer"
           ]
@@ -151038,8 +151038,8 @@
             "name": "Guardian Protocols"
           },
           "name": "Guardian Protocols",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lychguard"
           ]
@@ -151066,8 +151066,8 @@
             "name": "Flesh Hunger"
           },
           "name": "Flesh Hunger",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Flayed Ones"
           ]
@@ -151107,8 +151107,8 @@
             "name": "Systematic Vigour"
           },
           "name": "Systematic Vigour",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cryptothralls"
           ]
@@ -151135,8 +151135,8 @@
             "name": "Whirling Onslaught"
           },
           "name": "Whirling Onslaught",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Skorpekh Destroyers"
           ]
@@ -151149,8 +151149,8 @@
             "name": "Grand Illusion"
           },
           "name": "Grand Illusion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "C'tan Shard of the Deceiver"
           ]
@@ -151197,8 +151197,8 @@
             "name": "Drain Life"
           },
           "name": "Drain Life",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "C'tan Shard of the Nightbringer"
           ]
@@ -151253,8 +151253,8 @@
             "name": "Canoptek Swarm"
           },
           "name": "Canoptek Swarm",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Spyders"
           ]
@@ -151309,8 +151309,8 @@
             "name": "Evasion Engrams"
           },
           "name": "Evasion Engrams",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tomb Blades"
           ]
@@ -151336,8 +151336,8 @@
             "name": "Relentless Combatants"
           },
           "name": "Relentless Combatants",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Triarch Praetorians"
           ]
@@ -151364,8 +151364,8 @@
             "name": "Malevolent Arcing"
           },
           "name": "Malevolent Arcing",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Annihilation Barge"
           ]
@@ -151378,8 +151378,8 @@
             "name": "Damaged: 1-5 wounds remaining"
           },
           "name": "Damaged: 1-5 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Doomsday Ark"
           ]
@@ -151392,8 +151392,8 @@
             "name": "Overwhelming Obliteration"
           },
           "name": "Overwhelming Obliteration",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Doomsday Ark"
           ]
@@ -151437,8 +151437,8 @@
             "name": "Optimised for Slaughter"
           },
           "name": "Optimised for Slaughter",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lokhust Heavy Destroyers"
           ]
@@ -151451,8 +151451,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Doomstalker"
           ]
@@ -151465,8 +151465,8 @@
             "name": "Sentinel Construct"
           },
           "name": "Sentinel Construct",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Doomstalker"
           ]
@@ -151507,8 +151507,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Night Scythe"
           ]
@@ -151521,8 +151521,8 @@
             "name": "Quantum Invader"
           },
           "name": "Quantum Invader",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Night Scythe"
           ]
@@ -151562,8 +151562,8 @@
             "name": "Damaged: 1-4 wounds remaining"
           },
           "name": "Damaged: 1-4 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Doom Scythe"
           ]
@@ -151576,8 +151576,8 @@
             "name": "Damaged: 1-8 wounds remaining"
           },
           "name": "Damaged: 1-8 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Obelisk"
           ]
@@ -151645,8 +151645,8 @@
             "name": "Damaged: 1-7 wounds remaining"
           },
           "name": "Damaged: 1-7 wounds remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Monolith"
           ]
@@ -151687,8 +151687,8 @@
             "name": "Voice of the Triarch"
           },
           "name": "Voice of the Triarch",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Silent King"
           ]
@@ -151701,8 +151701,8 @@
             "name": "The Silent King (Aura)"
           },
           "name": "The Silent King (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Silent King"
           ]
@@ -151757,8 +151757,8 @@
             "name": "Deadly Demise"
           },
           "name": "Deadly Demise",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "The Silent King"
           ]
@@ -151771,8 +151771,8 @@
             "name": "Triarchal Menhirs"
           },
           "name": "Triarchal Menhirs",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "The Silent King"
           ]
@@ -151785,8 +151785,8 @@
             "name": "Translocation Shroud"
           },
           "name": "Translocation Shroud",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Overlord with Translocation Shroud"
           ]
@@ -151799,8 +151799,8 @@
             "name": "Harassment Swarm (Aura)"
           },
           "name": "Harassment Swarm (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Canoptek Macrocytes"
           ]
@@ -151884,8 +151884,8 @@
             "name": "Tectonic Reverberations"
           },
           "name": "Tectonic Reverberations",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Geomancer"
           ]
@@ -151898,8 +151898,8 @@
             "name": "Obelisk Node Control"
           },
           "name": "Obelisk Node Control",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Geomancer"
           ]
@@ -151912,8 +151912,8 @@
             "name": "Vanguard Protocols"
           },
           "name": "Vanguard Protocols",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Geomancer"
           ]
@@ -151926,8 +151926,8 @@
             "name": "Protective Disciples"
           },
           "name": "Protective Disciples",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nekrosor Ammentar"
           ]
@@ -151940,8 +151940,8 @@
             "name": "Infectious Murder‑madness (Aura)"
           },
           "name": "Infectious Murder‑madness (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nekrosor Ammentar"
           ]
@@ -151954,8 +151954,8 @@
             "name": "Prophet of Destruction"
           },
           "name": "Prophet of Destruction",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nekrosor Ammentar"
           ]

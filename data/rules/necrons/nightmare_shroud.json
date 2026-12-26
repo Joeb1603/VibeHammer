@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "aea6-b6a1-a924-d31",
+    "name": "Nightmare Shroud (Aura)",
+    "hash": "fnv1a64:7b2d3eb82ee79ccd"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "enemy",
+            "strength": "below_starting"
+          }
+        }
+      },
+      "do": [
+        {
+          "battle_shock_step": {
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -653,7 +653,9 @@ own rows' records, the forms shared with Astra Militarum's batch built once (its
 Crucible's Implacable Resistance out. M183 reviewed batch 4.3 (D-209, `docs/dev/reviews/2026-12-26_phase4_batch43_review.md`): every batch 4.3 card
 read against its source text, the records right and about twenty of the cards' phrases that misread a record's
 condition fixed in `stratagem_picks.cpp` (`D209_Cards`), the coverage regenerated unchanged, the reader re-measured
-(`--as-of m182`; still no drafting tool). M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
+(`--as-of m182`; still no drafting tool). M187 (D-213) wrote the Necrons datasheet and wargear
+abilities with no new form: 53 records in `data/rules/necrons/` from D-210's drafts, each tested in play
+(`tests/support/m187_fixtures.hpp` builds the Necrons battles); five rows wait for an engine form or M185's data. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
 with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
 hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
 (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the

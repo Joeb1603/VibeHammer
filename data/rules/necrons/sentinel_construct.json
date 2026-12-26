@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ff8f-2e43-8af1-3470",
+    "name": "Sentinel Construct",
+    "hash": "fnv1a64:479baf7f660f4489"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "overwatch": {
+            "hits_on": 5
+          }
+        }
+      ]
+    }
+  ]
+}
