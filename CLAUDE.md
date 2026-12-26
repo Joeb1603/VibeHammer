@@ -642,7 +642,11 @@ reading the roster's roles and bodyguards, and M183's check of the client's play
 applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
 coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
 each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. The finished milestones are in `docs/plan_archive.md`.
+M203 and M204), and the Crucible's Implacable Resistance out. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
+of the Imperial Knights and Chaos Knights catalogues by case and record milestone
+(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
