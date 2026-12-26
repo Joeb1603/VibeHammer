@@ -4,6 +4,7 @@
 #include "app.hpp"
 #include "board_font.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 
@@ -46,7 +47,9 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     const float right = ImGui::GetContentRegionMax().x;
     const ImVec2 start = ImGui::GetCursorPos();
     const float line = ImGui::GetTextLineHeight();
-    const float height = line * (e.detail.empty() ? 1.0f : 1.95f) + em * 0.35f;
+    const std::string& title = e.short_label.empty() ? e.label : e.short_label;
+    const float lines = (e.detail.empty() ? 1.0f : 1.95f) + (e.with.empty() ? 0.0f : 0.95f);
+    const float height = line * lines + em * 0.35f;
     const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(0.0f, height));
     const bool over = ImGui::IsItemHovered();
     if (hovered != nullptr) *hovered = over;
@@ -81,7 +84,7 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     {
         const theme::FontScope bold(theme::fonts().bold);
         bool cut = false;
-        const std::string label = fit_one_line(e.label, right - start.x - side_w - em * 0.8f, &cut);
+        const std::string label = fit_one_line(title, right - start.x - side_w - em * 0.8f, &cut);
         ImGui::TextUnformatted(label.c_str());
     }
     if (!side.empty()) {
@@ -93,6 +96,14 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
         const theme::FontScope mono(theme::fonts().mono, 0.85f);
         ImGui::SetCursorPos(ImVec2(start.x, start.y + line * 1.05f + em * 0.15f));
         ImGui::TextColored(theme::kTextDim, "%s", e.detail.c_str());
+    }
+    if (!e.with.empty()) {
+        // Where the unit's other weapons go, one dim line (the whole of it on hover).
+        const theme::FontScope small(theme::fonts().text, 0.85f);
+        ImGui::SetCursorPos(ImVec2(start.x, start.y + line * (e.detail.empty() ? 1.05f : 2.0f) + em * 0.15f));
+        bool cut = false;
+        const std::string with = fit_one_line("With it: " + e.with, right - start.x, &cut);
+        ImGui::TextColored(theme::kTextDim, "%s", with.c_str());
     }
     ImGui::SetCursorPos(end);
     ImGui::Dummy(ImVec2(0.0f, 0.0f));
@@ -126,7 +137,7 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
     // Four tiles in a row, the damage in rust.
     const float avail = ImGui::GetContentRegionAvail().x;
     const float tile_w = avail / 4.0f;
-    const float tile_h = ImGui::GetFrameHeight() * 2.6f;
+    const float tile_h = ImGui::GetFrameHeight() * 3.1f;
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     const std::array<std::pair<double, const char*>, 4> tiles{{{f.hits, "hits"}, {f.wounds, "wounds"},
@@ -139,7 +150,7 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
         char number[16];
         std::snprintf(number, sizeof(number), "%.1f", tiles[i].first);
         {
-            const theme::FontScope mono(theme::fonts().mono, 1.35f);
+            const theme::FontScope mono(theme::fonts().mono, 1.75f);
             const ImVec2 size = ImGui::CalcTextSize(number);
             dl->AddText(ImVec2(a.x + (tile_w - size.x) / 2.0f, a.y + tile_h * 0.14f),
                         ImGui::ColorConvertFloat4ToU32(i == 3 ? theme::kSideB : theme::kText), number);
@@ -282,6 +293,7 @@ void App::draw_unit_menu() {
 
 void App::close_unit_menu() {
     menu_.clear();
+    menu_focus_.reset();
     menu_anchor_.reset();
     cli_menu_at_anchor_ = false;
     menu_unit_.reset();
@@ -289,13 +301,20 @@ void App::close_unit_menu() {
 }
 
 void App::draw_panel_menu() {
-    if (menu_.empty()) return;
+    if (menu_.empty()) {
+        menu_focus_.reset();
+        return;
+    }
     theme::section("CHOOSE");
     std::optional<MenuEntry> picked;
     // Look A part 10 (D-190): the "AGAINST" block reads the entry under the mouse, else the best one, else the first
     // with a forecast.
     std::optional<std::size_t> focus;
+    // Look A (D-190, layout pass 2): with a weapon choice in the list, "Custom..." and "Cancel" are the footer's
+    // buttons beside the amber Fire (draw_menu_footer), as the mockups draw them.
+    const bool footer = menu_footer_shown();
     for (std::size_t i = 0; i < menu_.size(); ++i) {
+        if (footer && (menu_[i].custom || menu_[i].cancel)) continue;
         ImGui::PushID(static_cast<int>(i));
         if (menu_[i].custom || menu_[i].cancel) ImGui::Separator();
         bool hovered = false;
@@ -312,18 +331,22 @@ void App::draw_panel_menu() {
     for (std::size_t i = 0; i < menu_.size() && !focus; ++i) {
         if (menu_[i].forecast) focus = i;
     }
+    menu_focus_ = focus;
     draw_target_block(focus);
     ImGui::Spacing();
     ImGui::Separator();
-    if (picked) {
-        menu_.clear();
-        menu_anchor_.reset();
-        cli_menu_at_anchor_ = false;
-        if (picked->cancel) clear_selection();  // D-041: as before the click
-        menu_unit_.reset();
-        apply(board_.choose(state(), *picked));
-        tidy_selection();  // D-043
-    }
+    if (picked) choose_menu_entry(*picked);
+}
+
+void App::choose_menu_entry(MenuEntry picked) {
+    menu_.clear();
+    menu_focus_.reset();
+    menu_anchor_.reset();
+    cli_menu_at_anchor_ = false;
+    if (picked.cancel) clear_selection();  // D-041: as before the click
+    menu_unit_.reset();
+    apply(board_.choose(state(), picked));
+    tidy_selection();  // D-043
 }
 
 void App::draw_ui() {
@@ -599,7 +622,10 @@ void App::draw_action_window(float w, float h) {
                            ImGui::GetColorU32(to_imvec(side_color(*acting))));
     }
     const float em = ImGui::GetFontSize();
-    const float foot = DecisionPanel::pinned_last_frame() ? std::round(ImGui::GetFrameHeight() * 1.6f + em * 1.2f) : 0.0f;
+    const bool menu_foot = menu_footer_shown();
+    const float foot = menu_foot || DecisionPanel::pinned_last_frame()
+                           ? std::round(ImGui::GetFrameHeight() * 1.6f + em * 1.2f)
+                           : 0.0f;
     ImGui::BeginChild("##actioncontent", ImVec2(0.0f, -foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
@@ -610,9 +636,68 @@ void App::draw_action_window(float w, float h) {
     ImGui::EndChild();
     if (foot > 0.0f) {
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() - foot + em * 0.5f);
-        DecisionPanel::draw_pinned_main();
+        if (menu_foot) {
+            draw_menu_footer();
+        } else {
+            DecisionPanel::draw_pinned_main();
+        }
     }
     ImGui::End();
+}
+
+bool App::menu_footer_shown() const {
+    return std::any_of(menu_.begin(), menu_.end(), [](const MenuEntry& e) { return e.forecast.has_value(); });
+}
+
+bool App::menu_is_melee() const {
+    return std::any_of(menu_.begin(), menu_.end(),
+                       [](const MenuEntry& e) { return std::holds_alternative<core::action::Fight>(e.action); });
+}
+
+void App::draw_menu_footer() {
+    // Look A (D-190, layout pass 2): the mockups' foot of the shooting panel: "Split fire..." (the per-model editor,
+    // D-031) and the amber "Fire" for the choice in focus (under the mouse, else the best), Space too; "Cancel" small
+    // beside them (Esc too). A melee weapon choice (D-032) reads "Fight" and "Split attacks...".
+    const float em = ImGui::GetFontSize();
+    const float gap = em * 0.5f;
+    const float height = std::round(ImGui::GetFrameHeight() * 1.6f);
+    const float width = ImGui::GetContentRegionAvail().x;
+    const bool melee = menu_is_melee();
+    std::optional<std::size_t> custom;
+    std::optional<std::size_t> cancel;
+    for (std::size_t i = 0; i < menu_.size(); ++i) {
+        if (menu_[i].custom) custom = i;
+        if (menu_[i].cancel) cancel = i;
+    }
+    std::optional<MenuEntry> picked;
+    const float cancel_w = cancel ? std::round(width * 0.22f) : 0.0f;
+    const float split_w = custom ? std::round(width * 0.33f) : 0.0f;
+    const float fire_w = width - cancel_w - split_w - gap * ((cancel ? 1.0f : 0.0f) + (custom ? 1.0f : 0.0f));
+    if (cancel) {
+        if (theme::quiet_button("Cancel", ImVec2(cancel_w, height))) picked = menu_[*cancel];
+        ImGui::SameLine(0.0f, gap);
+    }
+    if (custom) {
+        if (theme::quiet_button(melee ? "Split attacks..." : "Split fire...", ImVec2(split_w, height))) {
+            picked = menu_[*custom];
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Choose each model's weapon and target.");
+        ImGui::SameLine(0.0f, gap);
+    }
+    const bool can_fire = menu_focus_ && *menu_focus_ < menu_.size();
+    ImGui::BeginDisabled(!can_fire);
+    const bool pressed = theme::main_button(melee ? "Fight" : "Fire", "Space", ImVec2(fire_w, height));
+    ImGui::EndDisabled();
+    if (can_fire && ImGui::IsItemHovered()) {
+        const MenuEntry& e = menu_[*menu_focus_];
+        ImGui::SetTooltip("%s", (e.short_label.empty() ? e.label : e.short_label).c_str());
+    }
+    // D-185 (item 9): Space is the panel's, unless a card, notice or question answers it (as DecisionPanel::set_keys).
+    const bool keys = !waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !leaving_ &&
+                      !ImGui::GetIO().WantTextInput;
+    const bool key = can_fire && keys && ImGui::IsKeyPressed(ImGuiKey_Space, false);
+    if (!picked && can_fire && (pressed || key)) picked = menu_[*menu_focus_];
+    if (picked) choose_menu_entry(std::move(*picked));
 }
 
 void App::draw_selected_unit() {
@@ -627,7 +712,7 @@ void App::draw_selected_unit() {
     const float em = ImGui::GetFontSize();
     theme::section("SELECTED");
     {
-        const theme::FontScope font(theme::fonts().heading, 1.45f);
+        const theme::FontScope font(theme::fonts().heading, 1.85f);
         unit_swatch(u->id);
         ImGui::TextColored(theme::kText, "%s", unit_display_name(state(), u->id).c_str());
     }
@@ -806,11 +891,15 @@ void App::unit_swatch(core::UnitId id) {
     const float em = ImGui::GetTextLineHeight();
     const ImVec2 p = ImGui::GetCursorScreenPos();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p, ImVec2(p.x + em, p.y + em), ImGui::GetColorU32(to_imvec(unit_color(state(), id))), 0.0f);
-    const ImVec2 t = ImGui::CalcTextSize(style->label.c_str());
-    const ImVec2 at(p.x + (em - t.x) * 0.5f, p.y + (em - t.y) * 0.5f);
-    dl->AddText(ImVec2(at.x + 1.0f, at.y + 1.0f), IM_COL32(0, 0, 0, 255), style->label.c_str());
-    dl->AddText(at, IM_COL32(255, 255, 255, 255), style->label.c_str());
+    // Look A (D-190, layout pass 2): a round badge in the unit's colour with its number, as the mockups' lists draw it.
+    dl->AddCircleFilled(ImVec2(p.x + em * 0.5f, p.y + em * 0.5f), em * 0.5f,
+                        ImGui::GetColorU32(to_imvec(unit_color(state(), id))), 24);
+    const float scale = style->label.size() > 1 ? 0.72f : 0.85f;
+    ImFont* font = ImGui::GetFont();
+    const float size = ImGui::GetFontSize() * scale;
+    const ImVec2 t = font->CalcTextSizeA(size, FLT_MAX, 0.0f, style->label.c_str());
+    dl->AddText(font, size, ImVec2(p.x + (em - t.x) * 0.5f, p.y + (em - t.y) * 0.5f), IM_COL32(255, 255, 255, 255),
+                style->label.c_str());
     ImGui::Dummy(ImVec2(em, em));
     ImGui::SameLine();
 }
@@ -960,7 +1049,9 @@ void App::draw_next_bar() {
     } else if (bot_deciding()) {
         what = "The bot is deciding for " + side_name(state().pending->side) + ".";
     } else if (!menu_.empty()) {
-        what = "Pick one in the panel on the right, or press Esc to close it.";
+        what = !menu_footer_shown() ? "Pick one in the panel on the right, or press Esc to close it."
+               : menu_is_melee()    ? "Press Fight for the weapon in focus, Split attacks to choose per model, or click another target."
+                                    : "Press Fire for the weapon in focus, Split fire to choose per model, or click another target.";
     } else if (!DecisionPanel::last_headline().empty()) {
         what = DecisionPanel::last_headline();
     } else if (state().pending) {

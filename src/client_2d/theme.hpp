@@ -51,6 +51,12 @@ void heading(const char* text, float scale = 1.25f, const ImVec4& colour = kText
 // A small upper-case label in the dim colour, as the panels' section titles.
 void section(const char* text);
 
+// Look A (D-190): the amber main action, its label centred in the heading font with its key in a dark chip on the
+// right ("Fire  Space"); a label too wide is cut with "..." and whole on hover. True when pressed.
+bool main_button(const std::string& label, const char* key, const ImVec2& size);
+// A quiet button beside it: outlined, the panel's colour.
+bool quiet_button(const char* label, const ImVec2& size);
+
 // Upper case (ASCII), for the small labels.
 [[nodiscard]] std::string upper(std::string text);
 

@@ -671,7 +671,7 @@ void fill_map_zones(const core::GameState& state, const BoardCamera& cam, std::o
     for (const ZoneView& z : zone_views(state)) {
         // D-185: neutral until the roll-off decides whose zone it is.
         const Color base = z.decided ? side_color(z.side) : Color{200, 200, 190, 255};
-        const Color colour = ColorAlpha(base, highlighted_zone == z.side ? 0.26f : 0.09f);
+        const Color colour = ColorAlpha(base, highlighted_zone == z.side ? 0.26f : 0.05f);
         for (const std::vector<core::Position>& piece : z.fill) {
             std::vector<Vector2> fan;
             fan.reserve(piece.size() + 1);
@@ -757,7 +757,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             const core::Rect zone = core::zone_rect(state.battlefield, state.side(side).deployment_zone.value());
             // M76: the zone a side is setting a unit up in, more strongly (D-082 part 2).
             DrawRectangleRec(cam.to_screen(zone),
-                             ColorAlpha(side_color(side), highlighted_zone == side ? 0.26f : 0.09f));
+                             ColorAlpha(side_color(side), highlighted_zone == side ? 0.26f : 0.05f));
         }
     }
     draw_terrain_areas(state, cam, ui_scale);  // M88 (D-087)

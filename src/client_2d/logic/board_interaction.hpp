@@ -38,6 +38,11 @@ struct MenuEntry {
     std::optional<core::UnitId> target{};
     std::optional<AttackForecast> forecast{};
     bool best = false;
+    // Look A (D-190, layout pass 2): a weapon choice in the mockups' words, "Plasma gun - standard \u00d71" (the weapon and
+    // the models firing it at the target), and where the unit's other weapons go, "+3 Havoc lascannon at the same unit";
+    // `label` keeps the whole sentence (the tooltip, the tests). Empty for other entries.
+    std::string short_label{};
+    std::string with{};
 };
 
 // D-160: each weapon entry's expected outcome at its target from `forecaster` (nothing without one), and `best` on the
