@@ -65,6 +65,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.no_other_battle_shock_tests) j["no_other_battle_shock_tests"] = true;  // D-165: omitted when false
     if (!v.rules_used.empty()) j["rules_used"] = v.rules_used;        // D-168: omitted when empty
     if (!v.rules_passed.empty()) j["rules_passed"] = v.rules_passed;  // D-168: omitted when empty
+    if (!v.stratagems.empty()) j["stratagems"] = v.stratagems;        // D-233: omitted when empty
     if (v.destroyed_unit) j["destroyed_unit"] = true;                 // D-170: omitted when false
     if (!v.cannot_target.empty()) j["cannot_target"] = v.cannot_target;  // D-175: omitted when empty
     if (v.destroyed_model) j["destroyed_model"] = true;                  // D-187: omitted when false
@@ -96,6 +97,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     v.no_other_battle_shock_tests = j.value("no_other_battle_shock_tests", false);  // D-165
     if (const auto it = j.find("rules_used"); it != j.end()) it->get_to(v.rules_used);        // D-168
     if (const auto it = j.find("rules_passed"); it != j.end()) it->get_to(v.rules_passed);  // D-168
+    if (const auto it = j.find("stratagems"); it != j.end()) it->get_to(v.stratagems);      // D-233
     v.destroyed_unit = j.value("destroyed_unit", false);  // D-170
     v.cannot_target = j.value("cannot_target", std::vector<UnitId>{});  // D-175
     v.destroyed_model = j.value("destroyed_model", false);  // D-187
@@ -897,6 +899,9 @@ void to_json(Json& j, const RuleShooting& v) {
     if (v.snap) j["snap"] = true;                // D-189: each omitted when false
     if (v.normal) j["normal"] = true;
     if (v.normal_only) j["normal_only"] = true;
+    if (v.any_target) j["any_target"] = true;               // D-233: omitted when false / empty
+    if (!v.models.empty()) j["models"] = v.models;
+    if (!v.weapons.empty()) j["weapons"] = v.weapons;
 }
 void from_json(const Json& j, RuleShooting& v) {
     j.at("record").get_to(v.record);
@@ -905,6 +910,9 @@ void from_json(const Json& j, RuleShooting& v) {
     v.snap = j.value("snap", false);  // D-189
     v.normal = j.value("normal", false);
     v.normal_only = j.value("normal_only", false);
+    v.any_target = j.value("any_target", false);  // D-233
+    if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);
+    if (const auto it = j.find("weapons"); it != j.end()) it->get_to(v.weapons);
 }
 // M151 (D-153): app 05.04.05.
 void to_json(Json& j, const FightOnDeathEntry& v) {

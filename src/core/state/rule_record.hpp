@@ -151,6 +151,9 @@ enum class RecordEvent : std::uint8_t {
     RemainedStationary,
     DestroyedModel,
     EligibleToFight,  // M177 (D-193, F1)
+    // M203 (D-233, CN4): "was charged this turn": an enemy unit that selected it as a charge target ended a Charge move
+    // this turn (UnitTurnFlags::was_charged; Jungle Fighters).
+    WasCharged,
 };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
 [[nodiscard]] std::string_view to_string(RecordEvent e);
@@ -245,6 +248,24 @@ struct RecordUnitFilter {
     // 18.02 without its 3": Duty is Never Done).
     std::vector<RecordUnitFilter> carrying;
     int embark_within_in = 0;
+    // M203 (D-233, CN4): "wholly_within_in": N: wholly within N" of the unit (or models) the filter is measured from, as
+    // "within_in" is (D-009: every part of every model within N" of one of those models; Smoke Grenades' TRANSPORT
+    // models, Necrons' Invasion Beams); "disembarked_from": "this": the unit disembarked this turn from the unit the
+    // filter is measured from, a TRANSPORT (UnitTurnFlags::disembarked_from; Transport Support); "models":
+    // {"wounds_at_least": N}: one or more of its models has a W characteristic of N or more (its datasheet's: a keyword
+    // grant's exclusion, read with the keywords: Armoured Infantry); near's "wholly_within_in" and edge's
+    // "wholly_within_in" (every model wholly within N" of the near units' models, of one or more battlefield edges);
+    // "warlord": {"keywords": [...]}: its side's WARLORD model has every one of them (Fire Zone Purge);
+    // "stratagems_this_phase": [core stratagems]: the unit was targeted with one of them this phase
+    // (UnitPhaseFlags::stratagems; Counterstrategist's Fire Overwatch), "not_stratagems_this_phase": with none of them.
+    int wholly_within_in = 0;
+    bool disembarked_from = false;
+    int models_wounds_at_least = 0;
+    bool near_wholly = false;
+    int edge_wholly_in = 0;
+    std::vector<std::string> warlord;
+    std::vector<std::string> stratagems_this_phase;
+    std::vector<std::string> not_stratagems_this_phase;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -253,7 +274,9 @@ struct RecordUnitFilter {
                !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty() ||
                !near_marker.empty() || moved_over || attached.has_value() || !doctrine.empty() ||
                !army_includes.empty() || terrain_area.has_value() || hidden.has_value() || entrenched.has_value() ||
-               !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0;
+               !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0 ||
+               edge_wholly_in != 0 || !warlord.empty() || !stratagems_this_phase.empty() ||
+               !not_stratagems_this_phase.empty();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -275,7 +298,8 @@ struct RecordUnitFilter {
         return true;
     };
     return !f.reads_own_state() && all_static(f.any_of) && all_static(f.none_of) && all_static(f.all_of) &&
-           f.selected.empty() && f.within_in == 0 && !f.visible && !f.own && !f.engaged;
+           f.selected.empty() && f.within_in == 0 && !f.visible && !f.own && !f.engaged && f.wholly_within_in == 0 &&
+           !f.disembarked_from;
 }
 
 // The attacks a block is about: "type" ("ranged" or "melee"), "against" (true: the attacks that target the effect's
@@ -326,6 +350,19 @@ struct RecordAttackFilter {
     // M174b (D-189, WA2): "not_weapons": the weapons of none of these names (read as "weapons"): "Other melee weapons"
     // beside the named ones (Full-throttle Assault).
     std::vector<std::string> not_weapons;
+    // M203 (D-233, AT3): "half_range": true: the target is within half the weapon's range (24.25 [MELTA], 24.30 [RAPID
+    // FIRE]: WeaponSelection::target_within_half_range, a "half_range" block's too; FURIOUS FUSILLADE, PROTOCOL OF THE
+    // CONQUERING TYRANT); "cover": true/false: the target has the benefit of cover against the attack (13.08,
+    // WeaponSelection::benefit_of_cover; Urban Warfare); "damage": {"at_most": N} or {"equal": N}: the attack's D
+    // characteristic, fixed (a random D never matches; Fleshmetal Fusion). Read when the attack's batch is gathered.
+    bool half_range = false;
+    std::optional<bool> cover;
+    int damage_at_most = 0;
+    int damage_equal = 0;
+    // M203 (D-233, AT4): "against": "closest": the attacks of enemy models whose closest eligible target is the effect's
+    // unit (D-010: no other enemy unit visible to the attacking model is closer), whatever they target (COURAGEOUS
+    // DIVERSION, read literally: D-230 section 6). With it `against` is true.
+    bool against_closest = false;
     friend bool operator==(const RecordAttackFilter&, const RecordAttackFilter&) = default;
 };
 
@@ -355,6 +392,10 @@ struct RecordModify {
     int per_max = 0;
     bool charge_against = false;
     bool alone_negative = false;
+    // M203 (D-233, MD1): "instead_of": "battle_shock": a modify of OC that applies while the unit is battle-shocked instead
+    // of 01.07's OC '-' (the pipeline's `instead_of`, D-147: Death Mask of Ollanius' "subtract 1 ... instead of changing it
+    // to 0").
+    bool instead_of_battle_shock = false;
     friend bool operator==(const RecordModify&, const RecordModify&) = default;
 };
 
@@ -369,6 +410,10 @@ struct RecordGrant {
     std::optional<AbilityText> core_ability;
     std::string keyword;
     RecordAttackFilter attacks;
+    // M203 (D-233, GR1): "rule": a rule's name: the record of that rule (an army rule's or a datasheet ability's, as the
+    // game carries it) is attached to the units the effect holds for when the game is built (Designated Targets' Signal
+    // Flares, Battalion Commander's Voice of Command): a static effect only.
+    std::string rule;
     friend bool operator==(const RecordGrant&, const RecordGrant&) = default;
 };
 
@@ -838,9 +883,15 @@ struct RecordTally {
 // `weapons` at enemy units within Engagement Range of their unit (10.06's close-quarters shooting: even a [BLAST] one)
 // provided no other friendly unit is within Engagement Range of that enemy unit; with `no_hit_penalty` their ranged
 // attacks suffer no -1 to hit for their unit being engaged (10.06's MONSTER/VEHICLE models): Siege Shield.
+// M203 (D-233, AT4): "weapons": "all": every ranged weapon (Ceaseless Cannonade); "abilities": the weapons with one of
+// these abilities of their own (POINT-BLANK BARRAGE's [BLAST] weapons); "no_hit_penalty": {"except": [abilities]}: the
+// attacks with a weapon of one of them keep 10.06's penalty (Ceaseless Cannonade's [INDIRECT FIRE] weapons).
 struct RecordCloseQuarters {
     std::vector<std::string> weapons;
     bool no_hit_penalty = false;
+    bool every_ranged = false;
+    std::vector<WeaponAbility> abilities;
+    std::vector<WeaponAbility> penalty_kept;
     friend bool operator==(const RecordCloseQuarters&, const RecordCloseQuarters&) = default;
 };
 // "use_datasheet": {"datasheet": its file (data/units/...), "unless_types": [model types]}: while the unit contains no
@@ -1000,6 +1051,47 @@ struct RecordExplosives {
     friend bool operator==(const RecordExplosives&, const RecordExplosives&) = default;
 };
 
+// ---- M203 (D-233): conditions, attacks and stratagems ----
+
+// CV1: "screen": the effect's models screen others: a ranged attack's target model of `models` (a model filter, its
+// side the record's; absent: every model) that is not fully visible to the attacking model (`per_model` false: to the
+// attacking model, for its whole unit, 15.10's reading) or to every model in the attacking unit (`per_model` true: as
+// the attack is allocated to it, D-198's reading) because of the effect's models has the benefit of cover against it
+// (`cover`), and an invulnerable save of `invuln`+ (0: none); with `self`, the effect's own unit is its target's too
+// ("either your unit, or a unit that is not fully visible ... because of one or more models in your unit": SUMP-SMOG
+// SCREEN). 15.10 Smokescreen's and D-198's Selfless Protector's query, generalised (STALWART PROTECTOR, Rolling
+// Fortress, Reinforced Cover).
+struct RecordScreen {
+    std::optional<RecordUnitFilter> models;
+    bool per_model = false;
+    bool self = false;
+    bool cover = true;
+    int invuln = 0;
+    friend bool operator==(const RecordScreen&, const RecordScreen&) = default;
+};
+// AT3: "half_range": {"attacks": filter}: the attacks of the filter count their target as within half range (24.25,
+// 24.30 and the "half_range" filter part: "that target is always considered to be within half range of that weapon",
+// Close-range Titan Killer).
+struct RecordHalfRange {
+    RecordAttackFilter attacks;
+    friend bool operator==(const RecordHalfRange&, const RecordHalfRange&) = default;
+};
+// ST3: "only_target": {"selected": name, "if_eligible": bool, "type": "ranged"/"melee"}: the effect's unit's models can
+// only target the units of that selection of its side with those attacks ("each time a model in your unit fights, it can
+// only target that enemy unit": ENGINE OF WRATH); with `if_eligible`, only while one of them is an eligible target
+// ("if that enemy unit is an eligible target, you can only select that enemy unit": MERCILESS FUSILLADE).
+struct RecordOnlyTarget {
+    std::string selected;
+    bool if_eligible = false;
+    std::optional<WeaponKind> type;
+    friend bool operator==(const RecordOnlyTarget&, const RecordOnlyTarget&) = default;
+};
+// ST3: "shocked_target": true: its player can target the effect's unit with stratagems while it is battle-shocked (01.07's
+// bar waived: Grim Determination).
+struct RecordShockedTarget {
+    friend bool operator==(const RecordShockedTarget&, const RecordShockedTarget&) = default;
+};
+
 using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
@@ -1011,7 +1103,8 @@ using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritica
                                  RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine,
                                  RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
-                                 RecordNoStratagems, RecordExplosives>;
+                                 RecordNoStratagems, RecordExplosives,
+                                 RecordScreen, RecordHalfRange, RecordOnlyTarget, RecordShockedTarget>;  // M203
 
 WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
 
@@ -1192,6 +1285,13 @@ struct RecordOn {
     // destroyed within N" of the rule's unit where it was destroyed ("if those attacks destroyed a friendly DARK ANGELS
     // unit within 6\" of this unit": Storm of Vengeance).
     int destroyed_within_in = 0;
+    // M203 (D-233, CN5): "if": {"on_battlefield": "itself"}: the rule's unit itself is on the battlefield (not embarked:
+    // Guerrilla Honours' "if the bearer is on the battlefield"); ends_any_move's "units" and "moves" (the moving unit's
+    // filter and its move types: Tripwires' Normal, Advance, Charge or Fall Back moves in any phase) and "from": "unit"
+    // (the units' "within_in" measured from every model of the rule's unit, an attached one whole, 19.01: "within 8" of
+    // the bearer's unit").
+    bool on_battlefield_itself = false;
+    bool from_unit = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -1298,6 +1398,11 @@ struct RecordSelect {
     // TRANSPORT. If every model in that unit is within 3\" of this TRANSPORT").
     bool charge_targets = false;
     bool embark = false;
+    // M203 (D-233): AT3: with "hit", the units hit by attacks made with weapons with one of these abilities of their own
+    // ("one or more of those attacks made with an Indirect Fire weapon scored a hit": Remorseless Barrage); CN5: "other":
+    // true: never the rule's own unit ("one other IMPERIAL KNIGHTS model": the Knights' KC1).
+    std::vector<WeaponAbility> abilities;
+    bool other = false;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -1436,6 +1541,8 @@ struct RecordRedeploy {
     int up_to = 1;
     std::optional<DiceExpr> up_to_dice{};
     bool reserves = false;
+    // M203 (D-233, CN5): "other": true: never the rule's own unit ("select up to three other ... units": Guerrilla Honours).
+    bool other = false;
     friend bool operator==(const RecordRedeploy&, const RecordRedeploy&) = default;
 };
 // M159 (D-165, K1): "pool": a number of D6 ("dice": N; or one per model of the rule's unit, per such model within
@@ -1599,9 +1706,17 @@ struct RecordAddModels {
 // shooting, or if your unit is at half-strength or below, normal shooting": Power of the Machine Spirit), or normal
 // shooting only (Burning Vengeance). "shoot": "trigger" (D-175) allows any but snap shooting.
 enum class RecordShootAs : std::uint8_t { Any, Snap, Normal };
+// M203 (D-233, ST3): "at": "selected" (the unit the effect's select step selected: "it can only target that enemy unit",
+// the destroyer a select step took: Fiery Vengeance, PROTOCOL OF THE VENGEFUL STARS) or "any" (no target restriction:
+// Servo-sentry); absent: the trigger's unit (D-175). "models": a model filter and "weapons": names: only those models
+// shoot, with those weapons ("the Tempestor Aquilon can shoot with its sentry weapon").
+enum class RecordShootAt : std::uint8_t { Trigger, Selected, Any };
 struct RecordShootStep {
     RecordShootAs as = RecordShootAs::Any;
     std::optional<RecordUnitFilter> normal_if;
+    RecordShootAt at = RecordShootAt::Trigger;
+    std::optional<RecordUnitFilter> models;
+    std::vector<std::string> weapons;
     friend bool operator==(const RecordShootStep&, const RecordShootStep&) = default;
 };
 // M174b (D-189, TP1): "embark": {"wholly_within_in": N}: the rule's unit embarks within a friendly TRANSPORT it is
@@ -1864,6 +1979,10 @@ struct RecordEffect {
     // stratagem is used but heard as a rule of its side while the objective state its units filter names is in force
     // ("While an objective is snared, when an enemy unit ends a move within range of that objective").
     bool reaction = false;
+    // M203 (D-233, ST3): a stratagem's "steps": "once": with several TARGET units, the effect's steps are made once (for
+    // the first target) and its blocks hold for every target ("Select one enemy unit ... each time your selected REGIMENT
+    // and SQUADRON units make an attack that targets that enemy unit": FIELDS OF FIRE; MERCILESS FUSILLADE).
+    bool steps_once = false;
 };
 
 // M150 (D-152): the effect ends in a Normal move (its last step).
@@ -1958,6 +2077,22 @@ struct RecordTarget {
     // That enemy unit": Death Begets Vengeance), with "units" of the enemy's side: the stratagem targets an enemy unit
     // (15.01's one stratagem per unit per phase counts it; 01.07's battle-shock is its own player's).
     bool destroyer = false;
+    // M203 (D-233, ST3): "also": the TARGET's further parts, each further units of its own filter beside the first (the
+    // main part, `units`): exactly N, up to N or at least N of them (one or more: 1), within N" of and visible to the main
+    // part's unit ("within_in", "visible": its models seeing it), or within Engagement Range of an enemy unit the main
+    // part's unit is too ("engaged_with_same"); the TARGET's other conditions are every target's (own decision). Each
+    // is a target of the use (15.01: UseStratagem::also, after the main part's).
+    struct Also {
+        RecordUnitFilter units;
+        int exactly = 0;
+        int up_to = 0;
+        int at_least = 0;
+        int within_in = 0;
+        bool visible = false;
+        bool engaged_with_same = false;
+        friend bool operator==(const Also&, const Also&) = default;
+    };
+    std::vector<Also> also;
     friend bool operator==(const RecordTarget&, const RecordTarget&) = default;
 };
 // M149 (D-151): a stratagem record's own parts: its CP cost, its WHEN (a trigger with its phases, player and unit
@@ -2015,6 +2150,11 @@ struct RecordMusterSelect {
     // selection (both the leader's and its bodyguard's: "While the selected unit is leading a unit, models in that unit
     // have the Infiltrators ability"); the selected unit alone gains nothing.
     bool leads = false;
+    // M203 (D-233, MU1): "up_to": "any": one or more units with no cap ("you can select one or more ASTRA MILITARUM
+    // TITANIC units": the Steel Hammer's Keywords); "exactly": N: N units exactly, at each battle size ("select 3 WAR DOG
+    // units": the Knights' KM1).
+    bool any = false;
+    int exactly = 0;
     friend bool operator==(const RecordMusterSelect&, const RecordMusterSelect&) = default;
 };
 // M173 (D-180, AS2): "allies": units of `units` can be included in the army ("You can include Deathwatch units in your
@@ -2114,6 +2254,12 @@ struct RuleRecord {
     bool keeps_hidden = false;
     bool reads_controlled = false;
     bool reads_hidden = false;
+    // M203 (D-233, CN4): whether a filter of the record reads "this_turn": ["was_charged"], "disembarked_from" or
+    // "stratagems_this_phase" (the engine then records UnitTurnFlags::was_charged and disembarked_from and
+    // UnitPhaseFlags::stratagems).
+    bool reads_was_charged = false;
+    bool reads_disembarked_from = false;
+    bool reads_stratagems = false;
     // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the
     // engine then reads the doctrines: record_effects' for_each_effect).
     bool doctrines = false;

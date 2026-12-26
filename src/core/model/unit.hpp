@@ -106,6 +106,12 @@ struct UnitTurnFlags {
     // move"). Recorded only with a record in play that reads it (RuleRecord::reads_events). JSON "made_normal_move",
     // omitted when false.
     bool made_normal_move = false;
+    // M203 (D-233, CN4): an enemy unit that selected this unit as a charge target ended a Charge move this turn ("was
+    // charged this turn"), and the TRANSPORT the unit disembarked from this turn (18.04; "a friendly model that disembarked
+    // from this TRANSPORT this turn"). Recorded only with a record in play that reads them (RuleRecord::reads_was_charged,
+    // reads_disembarked_from). JSON "was_charged" / "disembarked_from", omitted when false / absent.
+    bool was_charged = false;
+    std::optional<UnitId> disembarked_from;
     friend bool operator==(const UnitTurnFlags&, const UnitTurnFlags&) = default;
 };
 
@@ -165,6 +171,10 @@ struct UnitPhaseFlags {
     // cleared on leaving each End of Phase step. JSON omitted when empty.
     std::vector<std::string> rules_used;
     std::vector<std::string> rules_passed;
+    // M203 (D-233, CN4): the stratagems that targeted the unit this phase, by their JSON names (stratagem_key: "targeted
+    // with the Fire Overwatch Stratagem this phase"). Recorded only with a record in play that reads them
+    // (RuleRecord::reads_stratagems); cleared on leaving each End of Phase step. JSON omitted when empty.
+    std::vector<std::string> stratagems;
     // M164 (D-170): the unit's attacks destroyed one or more enemy units this phase (a record's "this_phase":
     // ["destroyed_unit"]: Warp Strike, Soul Eater). Recorded only with a record in play that reads it; cleared on leaving
     // each End of Phase step. JSON omitted when false.

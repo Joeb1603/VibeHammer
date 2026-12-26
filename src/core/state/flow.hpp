@@ -470,6 +470,11 @@ struct RuleShooting {
     bool snap = false;
     bool normal = false;
     bool normal_only = false;
+    // M203 (D-233, ST3): any target (`target` not read: Servo-sentry), and only these models, with these weapons (by name
+    // or stem; empty: any). JSON "any_target", "models", "weapons", omitted when false / empty.
+    bool any_target = false;
+    std::vector<ModelId> models;
+    std::vector<std::string> weapons;
     friend bool operator==(const RuleShooting&, const RuleShooting&) = default;
 };
 
