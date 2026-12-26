@@ -635,8 +635,11 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
-in `docs/plan_archive.md`.
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M220 surveyed batch 4.6,
+the Knights (D-250): 186 texts of the Imperial Knights and Chaos Knights catalogues by case and record milestone
+(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
