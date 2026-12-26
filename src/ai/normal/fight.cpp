@@ -9,6 +9,7 @@
 
 #include "auto_fight_move.hpp"
 #include "core/engine/engine.hpp"
+#include "core/engine/move_not_made.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/fight.hpp"
@@ -678,6 +679,11 @@ std::optional<PolicyResult> continue_fight_move(const core::GameState& state, co
     }
     if (core::move_end_problems(state).empty() && !state.flow.move->paths.empty()) {
         return single(core::action::CommitUnitMove{}, reason + ": commit the move so far");
+    }
+    if (core::commit_not_made(state)) {
+        // M182b (D-202): a move of a rolled distance (D-198) with no plan that stands is not made (a reset would only
+        // offer it again with the same distance).
+        return single(core::action::CommitUnitMove{}, reason + ": no move of the rolled distance stands; not made (D-198)");
     }
     return single(core::action::ResetUnitMove{}, reason + ": the move would not stand, reset it");
 }
