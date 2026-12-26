@@ -36,10 +36,10 @@ namespace wh40k::ai::normal {
 inline constexpr double kDoctrineMinShare = 0.10;   // a counted doctrine use's least gain (unit shares, own decision)
 inline constexpr double kDoctrineAnyShare = 0.005;  // an uncounted one's (anything above noise)
 
-// The bot's answer to a Combat Doctrine's decision: a window's use of a rule whose effect has a doctrine step (the best
-// use worth making; nullopt: none, so the window's other answers are the policy's), the doctrine step's ChooseRuleOption
-// and the SelectRuleTargets of a selection the effect's doctrine step makes doctrines active for; nullopt for any other
-// decision.
+// The bot's answer to a Combat Doctrine's decision: a window's use of a rule whose effect has a doctrine step and no
+// other step but its selection, and is no psychic ability (whose roll's cost the chooser weighs): the best use worth
+// making (nullopt: none, so the window's other answers are the policy's); the doctrine step's ChooseRuleOption; and the
+// SelectRuleTargets of a selection the effect's doctrine step makes doctrines active for. Nullopt for any other decision.
 [[nodiscard]] std::optional<PolicyResult> decide_doctrines(const core::GameState& state, core::Side side,
                                                            const std::vector<core::GameAction>& legal,
                                                            const MoveWeights& weights);
