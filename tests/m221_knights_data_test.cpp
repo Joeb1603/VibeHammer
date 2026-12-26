@@ -1,6 +1,6 @@
 // M221 (D-251): batch 4.6's data. The four Acastus Knights load on the Acastus kit's sourced hull footprint, and their
-// texts the finished batches' catalogues now list have records (the Damaged records extended, Sunderer of Fortresses
-// and Bastion of Firepower); Sir Hekhtur has a datasheet of his own, written though no catalogue offers it (the
+// texts the finished batches' catalogues now list have records (Damaged, Sunderer of Fortresses and Bastion of
+// Firepower); Sir Hekhtur has a datasheet of his own, written though no catalogue offers it (the
 // correction kind add_datasheet); and the corrections of D-250 section 5: the Chaos Questoris Knight Magaera's faction
 // keyword, Cruel Lashmaster's and Iconoclast Idol's bearers, Hunting Warpack's WAR DOGS tag and the Tech-Priest
 // Manipulus' and Dominus' Feel No Pain 5+ (Lords of the Forge's, not theirs).
@@ -194,16 +194,16 @@ TEST(AR_DamagedKnights, TheAcastusKnightsLoseFiveOCAtOneToTenWoundsRemaining) {
     const int full = model_objective_control(gs, knight, knight.models.front()).value;
     knight.models.front().wounds_remaining = 10;
     EXPECT_EQ(full - model_objective_control(gs, knight, knight.models.front()).value, 5);
-    for (const char* f : {"imperium_imperial_knights_library/damaged_1_10_wounds_remaining_imperial_knights",
-                          "chaos_chaos_space_marines/damaged_1_10_wounds_remaining_chaos_knights"}) {
+    // Records of their own, so the Knights' earlier records (and the games and replays built from them) stay as they were.
+    for (const char* f : {"imperium_imperial_knights_library/damaged_1_10_wounds_remaining_acastus_knights",
+                          "chaos_chaos_knights_library/damaged_1_10_wounds_remaining_acastus_knights"}) {
         SCOPED_TRACE(f);
-        const Json ids = record(f).at("source").at("datasheets");
-        int acastus = 0;   // the two Acastus Knights of its library (BSData's ids)
-        for (const char* id : {"f8d0-fdf2-2e5e-3b74", "61c9-8baf-22b4-5d84", "e289-ad32-c78a-e055", "fe77-6f85-5ddb-65bf"}) {
-            acastus += static_cast<int>(std::count(ids.begin(), ids.end(), id));
-        }
-        EXPECT_EQ(acastus, 2);
+        EXPECT_EQ(record(f).at("source").at("datasheets").size(), 2u);
     }
+    EXPECT_EQ(record("imperium_imperial_knights_library/damaged_1_10_wounds_remaining_acastus_knights").at("effects"),
+              record("imperium_imperial_knights_library/damaged_1_10_wounds_remaining_imperial_knights").at("effects"));
+    EXPECT_EQ(record("chaos_chaos_knights_library/damaged_1_10_wounds_remaining_acastus_knights").at("effects"),
+              record("chaos_chaos_space_marines/damaged_1_10_wounds_remaining_chaos_knights").at("effects"));
 }
 
 // ==== D-251 section 2: Sir Hekhtur ====

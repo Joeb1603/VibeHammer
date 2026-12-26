@@ -1734,7 +1734,7 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
    datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
    5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2). ✅ Done: D-251. The Acastus kit's
    210 x 115 mm oval (a forum lead, for the user's spot-check): all four load, and the texts they bring into the
-   finished batches' catalogues have records (the Damaged records extended, Sunderer of Fortresses, Bastion of
+   finished batches' catalogues have records (Damaged, Sunderer of Fortresses, Bastion of
    Firepower: M229's, brought forward); Sir Hekhtur's datasheet by the new correction kind `add_datasheet` (no
    catalogue offers him); the Magaera's faction keyword, Cruel Lashmaster's and Iconoclast Idol's bearers, Hunting
    Warpack's WAR DOGS tag, the Tech-Priest Manipulus' and Dominus' Feel No Pain dropped (Lords of the Forge's) and the
