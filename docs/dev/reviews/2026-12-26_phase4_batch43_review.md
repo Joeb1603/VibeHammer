@@ -130,7 +130,15 @@ pack in turn, three games at once on four cores):
 
 The slowest decisions fall in the five-round pack games of large armies (Inner Circle Task Force 15.5 s, Gravis
 Linebreaker Force 13.8 s, Deathwatch Support 9.5 s); the slowest of all, 20.3 s, was the Tyranids' side. A whole game
-took from 1 s (an early wipe-out) to 4.5 minutes. That is within batch 4.2's review's 30-43 s for the slowest decision
+took from 1 s (an early wipe-out) to 4.5 minutes. The slowest game was played again with each decision's line (the Dark Angels' Inner
+Circle Task Force against Tyranids on the pack; on `main` at 9951553, beside the full `ctest`, so its times run about a
+third higher): the slowest decisions are the chooser's playouts in reaction windows it then declines (D-156, D-202):
+"No Smokescreen" in battle round 1 (19.9 s), "No stratagem" after another unit's roll, and three windows in a row of the
+Land Raider's Power of the Machine Spirit (9-13 s each), then the Tyranids' Fire Overwatch with Will of the Hive Mind's
+cost change (18.9 s). The 26 declined windows over 1 s took 130 s of the game's 340 s of thinking. A tighter
+`chooser_budget` would cut every window, the ones the chooser takes too; the review recommends a fix instead (section
+6): skip the playouts of a window whose answers the policy already prices at no gain, or share the decline's playouts
+across the windows of one moment. That is within batch 4.2's review's 30-43 s for the slowest decision
 and in line with D-202 section 5's 8.6 s for one game; nothing here asks for a change, and the bot's time stays a
 Phase 5 item (ruling 6).
 
@@ -203,6 +211,9 @@ Listed by this review, none blocking:
    `roster_bodyguards`.
 5. **The footprints awaiting the user's spot-check:** M172's eight hulls (D-179) with the earlier ones (D-138, D-146,
    D-170, D-172).
+6. **The chooser's time in declined windows** (section 4): in the slowest game the playouts of windows the chooser then
+   declined took 38% of the bot's thinking. Recommended fix for Phase 5's bot work (ruling 6), not a tighter budget:
+   skip a window whose answers the policy prices at no gain, or share one decline baseline across a moment's windows.
 
 ## 7. The sentence-form reader, re-measured
 
