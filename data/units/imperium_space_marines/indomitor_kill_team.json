@@ -36,7 +36,7 @@
   "model_types": [
     {
       "name": "Kill Team Heavy Intercessor w/ melta rifle",
-      "min": 3,
+      "min": 2,
       "max": 3,
       "stats": {
         "M": 5,
@@ -120,7 +120,7 @@
     },
     {
       "name": "Kill Team Heavy Intercessor w/ power fists & flamestorm gauntlets",
-      "min": 3,
+      "min": 0,
       "max": 3,
       "stats": {
         "M": 5,
@@ -146,7 +146,7 @@
     },
     {
       "name": "Kill Team Heavy Intercessor",
-      "min": 4,
+      "min": 2,
       "max": 4,
       "stats": {
         "M": 5,
@@ -417,5 +417,105 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 280
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kill Team Heavy Intercessor w/ melta rifle",
+        "fixed": [
+          "Bolt pistol",
+          "Ceramite Fists",
+          "Melta rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Heavy Intercessor w/ multi-melta",
+        "fixed": [
+          "Multi-melta",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Heavy Intercessor w/ power fists & auto boltstorm gauntlets",
+        "fixed": [
+          "Auto boltstorm gauntlets",
+          "Twin power fists",
+          "Fragstorm grenade launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Heavy Intercessor w/ power fists & flamestorm gauntlets",
+        "fixed": [
+          "Flamestorm gauntlets",
+          "Twin power fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Heavy Intercessor",
+        "fixed": [
+          "Deathwatch heavy bolt rifle",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kill Team Heavy Intercessor w/ heavy bolter",
+        "fixed": [
+          "Deathwatch heavy bolter",
+          "Bolt pistol",
+          "Ceramite Fists"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Kill Team Heavy Intercessor w/ melta rifle",
+          "Kill Team Heavy Intercessor w/ multi-melta"
+        ],
+        "max": 3
+      },
+      {
+        "model_types": [
+          "Kill Team Heavy Intercessor w/ power fists & flamestorm gauntlets",
+          "Kill Team Heavy Intercessor w/ power fists & auto boltstorm gauntlets"
+        ],
+        "max": 3
+      },
+      {
+        "model_types": [
+          "Kill Team Heavy Intercessor",
+          "Kill Team Heavy Intercessor w/ heavy bolter"
+        ],
+        "max": 4
+      }
+    ]
   }
 }

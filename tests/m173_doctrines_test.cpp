@@ -847,7 +847,8 @@ TEST(D180_Muster, AlliesCantBeTheWarlordAndTakeOnlyTheirDetachmentsEnhancements)
 TEST(D180_Muster, RandomRostersRespectTheRestriction) {
     const Faction f = csm_with({{kFocusOfHatred, kNoHavocs}});
     int restricted = 0;
-    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+    // M221 (D-251): until three lists have the detachment (the Acastus Knights' loading changed the draws of 1-40).
+    for (std::uint64_t seed = 1; seed <= 200 && restricted < 3; ++seed) {
         SCOPED_TRACE(seed);
         const ArmyList list = random_roster_army(f, army_resolver(), seed, BattleSize::StrikeForce);
         EXPECT_TRUE(army_problems(list, f, army_resolver()).empty());

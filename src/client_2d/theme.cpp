@@ -46,7 +46,7 @@ void apply_style(ImGuiStyle& style) {
     c[ImGuiCol_WindowBg] = kPanel;
     c[ImGuiCol_ChildBg] = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
     c[ImGuiCol_PopupBg] = kRaised;
-    c[ImGuiCol_Border] = kLine;
+    c[ImGuiCol_Border] = ImVec4(0.290f, 0.294f, 0.318f, 1.0f);  // look A part 7: frames and buttons edged visibly
     c[ImGuiCol_BorderShadow] = ImVec4(0.0f, 0.0f, 0.0f, 0.0f);
     c[ImGuiCol_FrameBg] = kRaised;
     c[ImGuiCol_FrameBgHovered] = kHover;
@@ -62,8 +62,10 @@ void apply_style(ImGuiStyle& style) {
     c[ImGuiCol_CheckMark] = kAmber;
     c[ImGuiCol_SliderGrab] = kAmber;
     c[ImGuiCol_SliderGrabActive] = kAmber;
-    c[ImGuiCol_Button] = kRaised;
-    c[ImGuiCol_ButtonHovered] = kHover;
+    // Look A part 7 (D-190): a button stands out from both sides' tinted action panel (Joe's playtest: "decline
+    // button blends into background"): lighter than the panel, with a light edge (kButtonEdge, drawn as its border).
+    c[ImGuiCol_Button] = ImVec4(0.180f, 0.184f, 0.204f, 1.0f);
+    c[ImGuiCol_ButtonHovered] = ImVec4(0.250f, 0.255f, 0.282f, 1.0f);
     c[ImGuiCol_ButtonActive] = kAmberDark;
     c[ImGuiCol_Header] = kRaised;
     c[ImGuiCol_HeaderHovered] = kHover;

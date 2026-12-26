@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "91de-20e5-0ada-41c1",
+    "hash": "fnv1a64:5fd85f403af4440c"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 2,
+            "attacks": {
+              "ability": "Pistol"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

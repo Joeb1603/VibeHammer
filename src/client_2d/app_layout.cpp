@@ -94,7 +94,9 @@ void App::draw_ui() {
     draw_sidebar();
     ImGui::End();
     if (has_view()) {
+        DecisionPanel::clear_headline();
         draw_action_window(w, h);
+        draw_next_bar();
         if (!reasons_.empty()) draw_reasons(board_area().width);
     }
     draw_menu_popups();
@@ -534,17 +536,100 @@ void App::draw_step_line() {
     // The step and whose input the game waits for, at the top of the action panel (the phase bar's second row before).
     const PhaseTrack t = phase_track(state());
     if (t.result) return;
-    ImGui::TextDisabled("Step");
-    ImGui::SameLine();
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(plain_text(t.step).c_str());  // D-181: no rule code
-    ImGui::PopTextWrapPos();
-    if (t.waiting_for) {
+    // Look A part 7 (D-190): the step is in the bar under the board in a game; a replay keeps it here.
+    if (mode_ != Mode::Play) {
+        ImGui::TextDisabled("Step");
+        ImGui::SameLine();
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(plain_text(t.step).c_str());  // D-181: no rule code
+        ImGui::PopTextWrapPos();
+    }
+    // In a game the decision's heading names the side; the line stays for a replay and while the panel shows no decision.
+    if (t.waiting_for && (mode_ != Mode::Play || bot_deciding() || waiting_for_dice())) {
         const theme::FontScope font(theme::fonts().heading, 1.05f);
         ImGui::TextColored(to_imvec(side_color(*t.waiting_for)), "WAITING FOR %s",
                            theme::upper(side_name(*t.waiting_for)).c_str());
     }
-    ImGui::Separator();
+    if (mode_ != Mode::Play || (t.waiting_for && (bot_deciding() || waiting_for_dice()))) ImGui::Separator();
+}
+
+float App::next_bar_height() const {
+    if (!has_view() || mode_ != Mode::Play) return 0.0f;
+    return std::round(ImGui::GetFrameHeight() * 2.0f);
+}
+
+void App::draw_next_bar() {
+    // Look A part 7 (D-190): under the board, one line: the step in amber capitals, what to do now, and on the right the
+    // keys (the mockups' "SHOOT  Havocs: 4 lascannons at Tyrannofex. Press Fire...   Space fire  Esc back  L log").
+    const float h = next_bar_height();
+    if (h <= 0.0f) return;
+    const Rectangle board = board_area();
+    ImGui::SetNextWindowPos(ImVec2(board.x, board.y + board.height));
+    ImGui::SetNextWindowSize(ImVec2(board.width, h));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, theme::kPanel);
+    ImGui::Begin("##nextbar", nullptr, kFixed | ImGuiWindowFlags_NoScrollbar);
+    ImGui::PopStyleColor();
+    const PhaseTrack t = phase_track(state());
+    std::string step = t.result ? std::string("GAME OVER") : theme::upper(plain_text(t.step));
+    std::string what;
+    if (t.result) {
+        what = plain_text(state().result->reason);
+    } else if (shown_card() == ShownCard::Bots) {
+        what = "Dice: the bot's roll, on the dice card.";  // not the human's to answer
+    } else if (dice_.current() || roll_prompt_card() || window_prompt_card()) {
+        what = "Dice: press Roll on the dice card, or answer it.";
+    } else if (bot_deciding()) {
+        what = "The bot is deciding for " + side_name(state().pending->side) + ".";
+    } else if (!DecisionPanel::last_headline().empty()) {
+        what = DecisionPanel::last_headline();
+    } else if (state().pending) {
+        what = plain_text(decision_headline(state(), *state().pending));
+    }
+    ImGui::SetCursorPosY((h - ImGui::GetFrameHeight()) * 0.5f);
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.05f);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextColored(theme::kAmber, "%s", step.c_str());
+    }
+    // The keys on the right; the sentence takes what is left and is cut with "..." (its full text on the hover).
+    const char* keys[][2] = {{"Space", "main action"}, {"Esc", "back"}, {"L", "log"}};
+    float keys_w = 0.0f;
+    const ImGuiStyle& style = ImGui::GetStyle();
+    for (const auto& k : keys) {
+        keys_w += ImGui::CalcTextSize(k[0]).x + style.FramePadding.x * 2.0f + style.ItemSpacing.x * 0.5f +
+                  ImGui::CalcTextSize(k[1]).x + style.ItemSpacing.x * 2.0f;
+    }
+    ImGui::SameLine(0.0f, ImGui::GetFontSize());
+    const float room = ImGui::GetWindowWidth() - ImGui::GetCursorPosX() - keys_w - style.WindowPadding.x;
+    std::string shown = what;
+    if (room > 0.0f && ImGui::CalcTextSize(shown.c_str()).x > room) {
+        // Cut whole UTF-8 code points (the names' accents, "·"), never half of one.
+        const auto pop_code_point = [](std::string& s) {
+            while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0u) == 0x80u) s.pop_back();
+            if (!s.empty()) s.pop_back();
+        };
+        while (!shown.empty() && ImGui::CalcTextSize((shown + "...").c_str()).x > room) pop_code_point(shown);
+        shown += "...";
+    }
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted(room > 0.0f ? shown.c_str() : "");
+    if (shown != what) ImGui::SetItemTooltip("%s", what.c_str());
+    ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowWidth() - keys_w - style.WindowPadding.x));
+    for (const auto& k : keys) {
+        ImGui::PushStyleColor(ImGuiCol_Button, theme::kRaised);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, theme::kRaised);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kRaised);
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
+            ImGui::SmallButton(k[0]);
+        }
+        ImGui::PopStyleColor(3);
+        ImGui::SameLine(0.0f, style.ItemSpacing.x * 0.5f);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextDisabled("%s", k[1]);
+        ImGui::SameLine(0.0f, style.ItemSpacing.x * 2.0f);
+    }
+    ImGui::End();
 }
 
 void App::draw_log_window() {
@@ -561,11 +646,19 @@ void App::draw_sidebar() {
     const float frame = ImGui::GetFrameHeightWithSpacing();
     draw_bot_pause();
     // M133 (D-135): the Mission panel, first in a mission-pack game (its cards are the game's VP), else after Battle.
-    const std::optional<MissionPanelView> mission = mission_panel_view(state());
+    // The log only with the session's own state: a state held for the dice is behind the log, whose later events (a new
+    // battle round's VP) would be read as the held round's.
+    const std::optional<MissionPanelView> mission = mission_panel_view(
+        state(), mode_ == Mode::Play && session_ && !showing_held_state() ? &session_->log() : nullptr);
     const bool pack = core::is_mission_pack(state());
     const auto draw_mission = [this, &mission] {
         if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
-            draw_mission_panel(*mission, card_forecasts_now());
+            // Look A part 8 (D-190): against the bot, the human's side is "your mission".
+            std::optional<core::Side> yours;
+            if (mode_ == Mode::Play && bot_sides_[0] != bot_sides_[1]) {
+                yours = bot_sides_[0] ? core::Side::B : core::Side::A;
+            }
+            draw_mission_panel(*mission, card_forecasts_now(), yours);
         }
     };
     if (pack) draw_mission();

@@ -7,6 +7,7 @@
 // model, D-109) and none of `excluded_keywords`; a model with a keyword of `costs` takes up the space of that many
 // models (of several, the highest), any other 1. One-model TRANSPORTs only (checked at load).
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,12 +20,24 @@ struct TransportCost {
     friend bool operator==(const TransportCost&, const TransportCost&) = default;
 };
 
+// M185 (D-211): a second pool beside the capacity: "and 1 NECRONS INFANTRY CHARACTER model" (the Ghost Ark): a model
+// not eligible for the capacity's own keywords that has every keyword of `keywords` takes one of its spaces.
+struct TransportPool {
+    int capacity = 0;
+    std::vector<std::string> keywords;
+    friend bool operator==(const TransportPool&, const TransportPool&) = default;
+};
+
 struct TransportCapacity {
     int capacity = 0;
     std::vector<std::string> keywords;           // every one required (e.g. "Infantry")
     std::vector<std::string> excluded_keywords;  // any one excludes (e.g. "Terminator")
     std::vector<TransportCost> costs;
     std::string text;  // the datasheet's wording, shown
+    // M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit" (the Night Scythe): `capacity` counts units, each
+    // taking one space whatever its models (no `costs`, no `also`). JSON "units": true, omitted otherwise.
+    bool units = false;
+    std::optional<TransportPool> also;  // M185 (D-211): JSON "also": {"capacity", "keywords"}, omitted when absent
     friend bool operator==(const TransportCapacity&, const TransportCapacity&) = default;
 };
 

@@ -6,14 +6,33 @@
 // choosing, neither player's choice is shown.
 
 #include <array>
+#include <cstdint>
 #include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "core/state/game_state.hpp"
+#include "session.hpp"
 
 namespace wh40k::client {
+
+// Look A part 8 (D-190, the mockups' "YOUR MISSION"): one way a card scores in this battle round, and how it stands.
+enum class RowStatus : std::uint8_t {
+    Scored,   // its block was scored already this battle round and gave VP
+    OnTrack,  // were it scored now it would give VP
+    AtRisk,   // it scores in this turn (the card's player's) and would give nothing now
+    Later,    // it scores later (the opponent's turn, a later moment) and would give nothing now
+};
+struct MissionRowView {
+    std::string text;      // "+3 VP per objective (controlled by you, central)" (card_text's row_text)
+    std::string brief;     // the same without its VP: "You control at least one central objective", "Each objective ..."
+    std::string when;      // "end of your turn", "end of your Command phase", ...
+    int vp = 0;            // what it gives were it scored now (Scored: what it gave)
+    RowStatus status = RowStatus::Later;
+    std::string counting;  // what it counts now: "West, Centre" (objectives) or units' names; empty for other sets
+    friend bool operator==(const MissionRowView&, const MissionRowView&) = default;
+};
 
 // One mission card a player holds, with the VP it has scored in each battle round so far.
 struct CardVpView {
@@ -26,6 +45,9 @@ struct CardVpView {
     std::vector<int> vp_by_round;  // one per battle round of the battle (0 where it scored nothing)
     int total = 0;
     std::vector<std::string> lines;  // what it scores, in words (card_text.hpp)
+    // Look A part 8 (D-190): an active card's ways to score in this battle round (its blocks due this round), each with
+    // its status; empty for a card no longer active, before the first battle round and after the battle.
+    std::vector<MissionRowView> rows;
     friend bool operator==(const CardVpView&, const CardVpView&) = default;
 };
 
@@ -48,6 +70,8 @@ struct SideMissionView {
     int secondary_vp = 0;                 // the secondary cards' VP
     int other_vp = 0;                     // objectives and kills outside the cards (D-084's house mission)
     int total_vp = 0;
+    // Look A part 8 (D-190): the VP every card of this side (achieved and discarded ones too) scored this battle round.
+    int scored_this_round = 0;
     friend bool operator==(const SideMissionView&, const SideMissionView&) = default;
 };
 
@@ -63,7 +87,10 @@ struct MissionPanelView {
 // The panel, or nullopt when the mission has no cards and is not a mission-pack game (the house mission's VP line in the
 // Game panel is enough then; D-084's block becomes a card per side, M121, so a game with cards that are only the house
 // cards is shown too).
-[[nodiscard]] std::optional<MissionPanelView> mission_panel_view(const core::GameState& state);
+// `log`: the session's log, read for what each row gave this battle round (without it, or when it doesn't reach back to
+// the round's start, a card's VP this round are shown once).
+[[nodiscard]] std::optional<MissionPanelView> mission_panel_view(const core::GameState& state,
+                                                                 const std::vector<LogEntry>* log = nullptr);
 
 // Look A (D-190): what each active card would score were the turn in progress to end with the battlefield as it is now
 // (core's read-only forecast, D-136: the scorings after this turn, scorings_after_turn), so the Mission panel can say
