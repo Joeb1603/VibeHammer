@@ -474,7 +474,10 @@ void remove_all_fighting_dead(GameState& state, Events& events) {
 }
 
 bool deadly_demise_in_progress(const GameState& state) {
-    return !state.flow.deadly_demises.empty() && !state.flow.attack;  // app 05.04.04: after the attacks
+    if (state.flow.deadly_demises.empty() || state.flow.attack) return false;  // app 05.04.04: after the attacks
+    // D-272: not while it waits for the rules its moment triggered (M168, D-174: they resolve first): a rule's own
+    // decisions (its mortal wounds' casualty order) are then answered by the rule, not by the deadly demise.
+    return !deadly_demise_waits_for_rules(state);
 }
 
 std::optional<PendingDecision> deadly_demise_decision(const GameState& state) {
