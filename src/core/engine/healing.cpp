@@ -375,7 +375,11 @@ void choose_heal_option(GameState& state, std::uint32_t option, Events& events) 
         res.activation_asked.push_back(o->record);
         if (option == 0) return;
         const RecordEffect& e = state.army_rules->records.at(o->record).effects.at(o->effect);
-        state.rule_uses.push_back(RuleUse{o->record, o->effect, res.rule.side, std::nullopt, e.limit});
+        // Counted only against a once-per limit (01.03.01): a use without one is never spent (no RuleUse, which
+        // end_rule_uses would never clear and pending_activation_option would read as spent for the battle).
+        if (e.limit != RuleLimit::None) {
+            state.rule_uses.push_back(RuleUse{o->record, o->effect, res.rule.side, std::nullopt, e.limit});
+        }
         res.activation_added += o->add;
         events.push_back(event::RuleUsed{record_name(state, o->record), res.rule.side, res.rule.unit});
         return;

@@ -18,10 +18,11 @@ using wh40k::test::row_at;
 // ---- battles ----
 
 // Side A the Necrons units `a` (a roster of `detachment` holding them, army rules on), with `enhancement` on the first
-// model of unit `bearer` when given; side B the Tyranids' units `b`. `heard`: the test-only d214_heard (a rule_used rule
-// of Reanimation Protocols: 1CP) on the datasheets named.
+// model of unit `bearer` when given; side B the Tyranids' units `b`. `heard`: the test-only `record` (by default
+// d214_heard, a rule_used rule of Reanimation Protocols: 1CP) on the datasheets named.
 GameState army(std::vector<Json> a, const std::string& detachment = "Awakened Dynasty", const std::string& enhancement = {},
-               std::size_t bearer = 0, const std::vector<Json>& b = {termagants()}, const std::vector<std::string>& heard = {}) {
+               std::size_t bearer = 0, const std::vector<Json>& b = {termagants()}, const std::vector<std::string>& heard = {},
+               const std::string& record = "d214_heard") {
     Json scenario = small_battle(a, b);
     scenario["points_limit"] = 2000;
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
@@ -32,7 +33,7 @@ GameState army(std::vector<Json> a, const std::string& detachment = "Awakened Dy
         scenario["sides"]["A"]["units"][bearer]["enhancement"] = Json{{"name", enhancement}, {"model", type}};
     }
     add_army_rules(scenario, list, tyranids_strike_force(), factions().all, factions().resolve);
-    if (!heard.empty()) wh40k::test::add_test_record(scenario, Side::A, "d214_heard", heard);
+    if (!heard.empty()) wh40k::test::add_test_record(scenario, Side::A, record, heard);
     return build(scenario);
 }
 
@@ -809,6 +810,34 @@ TEST(D214_Activation, AnActivationIsARuleUseOtherRulesHear) {  // RP1: "each tim
     ASSERT_EQ(used.size(), 1u);
     EXPECT_EQ(used[0].unit, std::optional<UnitId>(iid));
     EXPECT_EQ(gs.command_points[0], cp);
+}
+
+TEST(D214_OnActivation, AnOptionalChangeWithoutALimitIsAskedAtEveryActivation) {  // RP2, 01.03.01
+    // The test-only d214_unlimited (an optional +1 with no once-per limit) on two Immortals units: using it at the first
+    // activation leaves it for the second (a use counts only against a limit).
+    GameState gs = army({immortals(30.0f), immortals(10.0f)}, "Awakened Dynasty", {}, 0, {termagants()}, {"Immortals"},
+                        "d214_unlimited");
+    std::vector<UnitId> ids;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A) {
+            destroy(u, 3);
+            ids.push_back(u.id);
+        }
+    }
+    ASSERT_EQ(ids.size(), 2u);
+    start_game_paced(gs);
+    for (const UnitId id : ids) {
+        SCOPED_TRACE(id.v);
+        play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+        ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << describe(gs, *gs.pending);
+        EXPECT_EQ(choice(gs).unit, std::optional<UnitId>(id));
+        paced(gs, action::ChooseRuleOption{1});
+        ASSERT_TRUE(rule_roll(gs));
+        EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+        roll(gs, {1});
+        EXPECT_EQ(return_all(gs), 2);
+    }
+    EXPECT_TRUE(gs.rule_uses.empty());
 }
 
 TEST(D214_OnActivation, ChangesAnActivationsHealByDiceANumberOrAReRoll) {  // RP2
