@@ -514,3 +514,42 @@ TEST(D190_TargetPanel, ReadsTheTargetAndWhatDestroyingItIsWorth) {
     EXPECT_GT(checked, 0u);
     EXPECT_FALSE(target_panel_view(gs, UnitId{999999}, std::nullopt).has_value());
 }
+
+// D-190 part 11: the Command phase's plan reads the panel's rows: what scores as the phase ends (on track), the rows to
+// do this turn (at risk, with the VP their words state) and to keep (on track at the end of the turn), and the opponent's
+// cards that would score.
+TEST(D190_CommandPlan, ThePlanIsTheRowsOfThisTurn) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t items = 0;
+    for (std::size_t f = 0; f < t.size(); f += 10) {
+        const GameState& gs = t.frame(f).state;
+        if (phase_of(gs.flow.stage) != Phase::Command || gs.result) continue;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        const Side side = turn_side(gs);
+        const std::vector<CardForecast> forecasts = card_forecasts(gs);
+        const CommandPlan plan = command_plan(*view, side, forecasts);
+        int phase_end = 0;
+        for (const std::vector<CardVpView>* cards : {&view->sides[side_index(side)].primaries,
+                                                     &view->sides[side_index(side)].secondaries}) {
+            for (const CardVpView& c : *cards) {
+                for (const MissionRowView& r : c.rows) {
+                    if (r.status == RowStatus::OnTrack && r.when.find("Command phase") != std::string::npos) {
+                        phase_end += r.vp;
+                    }
+                }
+            }
+        }
+        EXPECT_EQ(plan.phase_end_vp, phase_end) << "frame " << f;
+        bool keeping = false;
+        for (const PlanItem& item : plan.plan) {
+            ++items;
+            EXPECT_FALSE(item.text.empty());
+            if (item.keep) keeping = true;
+            if (!item.keep && !item.warning) EXPECT_FALSE(keeping) << "the rows to do come before the rows to keep";
+            if (item.warning) EXPECT_NE(item.text.find("They score"), std::string::npos);
+        }
+    }
+    EXPECT_GT(items, 0u);
+}
