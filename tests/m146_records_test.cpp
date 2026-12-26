@@ -124,9 +124,10 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // (the chapters' detachments, part 1); M177 (D-193): 66 more (the chapters' detachments, part 2); M178 (D-195): 115
     // more (the Space Marines' shared abilities); M179 (D-196): 145 more (the chapters' datasheet abilities); M180
     // (D-197): 81 more (the Space Marines' allied units); M181 (D-198): 12 more (the long tail, part 1); M181b (D-199): 13
-    // more (the long tail, part 2, and four keys M178 left); M184 (D-210): 1 more (the Necrons' Crucible, not in play)
-    ASSERT_EQ(records.records.size(), 1251u);
-    ASSERT_EQ(records.files.size(), 1251u);
+    // more (the long tail, part 2, and four keys M178 left); M184 (D-210): 1 more (the Necrons' Crucible, not in play);
+    // M185 (D-211): 6 more (the Necrons rows of the datasheets' data)
+    ASSERT_EQ(records.records.size(), 1257u);
+    ASSERT_EQ(records.files.size(), 1257u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);
