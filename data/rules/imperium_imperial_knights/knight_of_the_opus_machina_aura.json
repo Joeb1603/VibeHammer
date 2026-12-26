@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "19ae-50d7-bfa6-1e5b",
+    "hash": "fnv1a64:12e22dc248c4d63b"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ADEPTUS MECHANICUS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "WS",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "5183-4b40-363a-3ac2",
+    "hash": "fnv1a64:ba63f952e1540bfd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "cp": {
+            "stratagem_cost": -1,
+            "stratagems": [
+              "FireOverwatch",
+              "HeroicIntervention"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

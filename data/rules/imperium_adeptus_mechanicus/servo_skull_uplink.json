@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b897-e4c6-fcb6-6538",
+    "name": "Servo-skull Uplink",
+    "hash": "fnv1a64:a05e30d11ca520fd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ]
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "SKITARII"
+              ],
+              "battle_shocked": true,
+              "within_in": 6
+            },
+            "count": 1
+          }
+        },
+        {
+          "end_battle_shock": "selected"
+        }
+      ]
+    }
+  ]
+}

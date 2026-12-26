@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010498005",
+    "hash": "fnv1a64:82217692f1d7ffec"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS"
+      ]
+    },
+    "count": {
+      "up_to": 2
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}
