@@ -82,17 +82,17 @@ Json termagants(float x = 10.0f) {
 }
 
 // Side A the stock Chaos Space Marines with a Chaos Acastus Knight (the catalogue offers the Chaos Knights library),
-// side B the stock Tyranids with a Rhino (VEHICLE) and a Noctilith Crown (FORTIFICATION) as targets.
+// side B the stock Tyranids with a Chaos Predator Destructor (VEHICLE) and a Noctilith Crown (FORTIFICATION) as targets.
 GameState battle(const std::string& knight) {
     Json scenario = small_battle({sheet_unit(knight, 30)},
-                                 {termagants(), sheet_unit("imperium_space_marines/rhino.json", 30),
+                                 {termagants(), sheet_unit("chaos_chaos_space_marines/chaos_predator_destructor.json", 30),
                                   sheet_unit("chaos_chaos_space_marines/noctilith_crown.json", 48)});
     scenario["points_limit"] = 2000;
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
     ArmyList a = csm_strike_force();
     ArmyUnit u;
     u.unit_file = "data/units/" + knight;
-    const Json& t = read_json_file(repo_root() / "data/units" / knight).at("model_types").front();
+    const Json t = read_json_file(repo_root() / "data/units" / knight).at("model_types").front();
     u.models.push_back(
         ArmyModelGroup{t.at("name").get<std::string>(), 1, t.at("default_weapons").get<std::vector<std::string>>()});
     a.units.push_back(u);
@@ -159,10 +159,10 @@ TEST(AR_SundererOfFortresses, PlusOneSAndDAgainstVehiclesPlusTwoAgainstFortifica
         return attack_profile(gs, m, weapon, unit_with(gs, Side::B, target), kShooting);
     };
     const AttackProfile gants = at("Termagants");
-    const AttackProfile rhino = at("Rhino");
+    const AttackProfile vehicle = at("Chaos Predator Destructor");
     const AttackProfile crown = at("Noctilith Crown");
-    EXPECT_EQ(rhino.strength - gants.strength, 1);
-    EXPECT_EQ(rhino.damage.modifier - gants.damage.modifier, 1);
+    EXPECT_EQ(vehicle.strength - gants.strength, 1);
+    EXPECT_EQ(vehicle.damage.modifier - gants.damage.modifier, 1);
     // A FORTIFICATION: +2 instead (own decision, D-251: whether or not it is a VEHICLE).
     EXPECT_EQ(crown.strength - gants.strength, 2);
     EXPECT_EQ(crown.damage.modifier - gants.damage.modifier, 2);
