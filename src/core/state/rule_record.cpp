@@ -925,7 +925,8 @@ RecordModify modify_block(const Json& j, const std::string& where) {
         if (!j.contains("per") || !j.contains("add")) fail(where, "D-187: A's \"per\" adds N per unit (with \"max\")");
         m.per.push_back(unit_filter(j.at("per"), where + " per", true));
         const RecordUnitFilter& per = m.per.front();
-        if (!per.friendly || per.within_in == 0 || per.visible || !per.selected.empty()) {
+        if (!per.friendly || per.within_in == 0 || per.visible || !per.selected.empty() || per.wholly_within_in != 0 ||
+            per.disembarked_from) {  // D-233 (Codex on PR 204): "within_in" alone
             fail(where, "D-187: A's \"per\" counts units of a side within N\" of the attacking model");
         }
         if (j.contains("max")) m.per_max = positive(j, "max", where);
@@ -2448,6 +2449,10 @@ RecordFrom from_of(const Json& b, const std::string& at) {
 // M159 (D-165): a filter measured from a unit needs a measure ("from" goes with one).
 void check_from(RecordFrom from, RecordUnits units, const RecordUnitFilter& f, const std::string& at) {
     if (from == RecordFrom::Rule) return;
+    // M203 (D-233; Codex on PR 204): a destroyed unit's last model is measured with "within_in" alone.
+    if (from == RecordFrom::Victim && (f.wholly_within_in != 0 || f.disembarked_from)) {
+        fail(at, "D-233: \"from\": \"victim\" measures \"within_in\" (not \"wholly_within_in\" or \"disembarked_from\")");
+    }
     if (units != RecordUnits::Filter || (f.within_in == 0 && !f.visible && !f.engaged && f.wholly_within_in == 0)) {
         fail(at, from == RecordFrom::Trigger
                      ? "D-165: \"from\": \"trigger\" measures a filter's \"within_in\", \"visible\" or \"engaged\""
@@ -3213,6 +3218,10 @@ RecordStep shoot_step(const Json& b, const std::string& at) {
     if (b.contains("normal_if")) {
         if (x.as != RecordShootAs::Snap) fail(at, "D-189: \"normal_if\" widens a Snap shooting");
         x.normal_if = unit_filter(b.at("normal_if"), at + " normal_if", true);
+        if (x.normal_if->wholly_within_in != 0 || x.normal_if->disembarked_from) {
+            fail(at, "D-233 (Codex on PR 204): \"normal_if\" reads the shooting unit (no \"wholly_within_in\" or "
+                     "\"disembarked_from\")");
+        }
     }
     return x;
 }
@@ -5393,6 +5402,9 @@ std::optional<RecordUnitFilter> m203_filter(const Json& j, const std::string& wh
         rest.erase("wholly_within_in");
     }
     if (rest.contains("disembarked_from")) {
+        // Codex on PR 204: read only where the filter is measured from a unit (an aura's own, of no range, is m203_aura's).
+        if (!relative) fail(where, "D-233: \"disembarked_from\" is measured from the rule's unit (a selection's subject, a "
+                                   "trigger's or a TARGET's; an aura's of no range)");
         if (rest.at("disembarked_from") != "this") {
             fail(where, "D-233: \"disembarked_from\" is \"this\" (the TRANSPORT the filter is measured from)");
         }
@@ -5544,7 +5556,13 @@ std::optional<RecordBlock> m203_block(const std::string& kind, const Json& b, co
     }
     if (kind == "screen") {
         // CV1: 15.10's and D-198's query, generalised.
-        only_keys(b, {"models", "per_model", "self", "cover", "invuln"}, at);
+        if (b.is_object() && (b.contains("invuln") || b.contains("cover"))) {
+            // Codex on PR 204: a screen's invulnerable save would be judged per attacking model as the targets are
+            // selected; no text of batches 4.4-4.6 reads one, so the block gives the benefit of cover alone.
+            fail(at, "D-233: a screen gives the benefit of cover (no \"invuln\" or \"cover\": Selfless Protector's "
+                     "invulnerable save stays hand-written, D-198)");
+        }
+        only_keys(b, {"models", "per_model", "self"}, at);
         RecordScreen x;
         if (b.contains("models")) {
             x.models = unit_filter(b.at("models"), at + " models", false, true);
@@ -5552,17 +5570,11 @@ std::optional<RecordBlock> m203_block(const std::string& kind, const Json& b, co
                 fail(at, "D-233: a screen's \"models\" are of model keywords and types");
             }
         }
-        for (const char* key : {"per_model", "self", "cover"}) {
+        for (const char* key : {"per_model", "self"}) {
             if (!b.contains(key)) continue;
             if (!b.at(key).is_boolean()) fail(at, std::string("D-233: \"") + key + "\" is true or false");
-            (std::string_view(key) == "per_model" ? x.per_model : std::string_view(key) == "self" ? x.self : x.cover) =
-                b.at(key).get<bool>();
+            (std::string_view(key) == "per_model" ? x.per_model : x.self) = b.at(key).get<bool>();
         }
-        if (b.contains("invuln")) {
-            x.invuln = integer(b.at("invuln"), "invuln", at);
-            if (x.invuln < 2 || x.invuln > 6) fail(at, "D-233: an invulnerable save is 2+ to 6+");
-        }
-        if (!x.cover && x.invuln == 0) fail(at, "D-233: a screen gives the benefit of cover, an invulnerable save or both");
         if (x.self && x.per_model) fail(at, "D-233 (own decision): \"self\" is 15.10's reading (no \"per_model\")");
         return RecordBlock{std::move(x)};
     }

@@ -69,19 +69,8 @@ inline constexpr float kEpicChallengeReachInches = 5.0f;
 // 15.10's reading (the target is the effect's unit itself with "self", or one or more of its models of `models` is not
 // fully visible to `attacker` because of the effect's models); with "per_model", Selfless Protector's (D-198: every
 // model of `target` is one of `models` not fully visible to one or more models of `attacking` because of the effect's
-// models, or meets 13.08's own conditions, `meets_cover`, and one at least is screened). Only blocks with "cover".
+// models, or meets 13.08's own conditions, `meets_cover`, and one at least is screened).
 [[nodiscard]] bool record_screen_cover(const GameState& state, const Unit& attacking, const Model& attacker,
                                        const Unit& target, const std::function<bool(const Model&)>& meets_cover);
-// M203 (D-233, CV1): the best invulnerable save a "screen" block with "invuln" gives `model` (of `target`) against a
-// ranged attack of `attacking`, with its record; nullopt: none. Screened as above: by 15.10's reading, one or more of
-// the target's `models` not fully visible to the attacking model `attacker` (any of `attacking`'s when not known; Codex
-// on PR 204); with "per_model", `model` itself one of them, not fully visible to one or more attacking models.
-struct ScreenInvuln {
-    std::uint32_t record = 0;
-    int invuln = 0;
-};
-[[nodiscard]] std::optional<ScreenInvuln> record_screen_invuln(const GameState& state, const Unit& attacking,
-                                                               const Unit& target, const Model& model,
-                                                               std::optional<ModelId> attacker = std::nullopt);
 
 }  // namespace wh40k::core

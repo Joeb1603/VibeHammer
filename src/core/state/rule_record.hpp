@@ -1056,17 +1056,15 @@ struct RecordExplosives {
 // CV1: "screen": the effect's models screen others: a ranged attack's target model of `models` (a model filter, its
 // side the record's; absent: every model) that is not fully visible to the attacking model (`per_model` false: to the
 // attacking model, for its whole unit, 15.10's reading) or to every model in the attacking unit (`per_model` true: as
-// the attack is allocated to it, D-198's reading) because of the effect's models has the benefit of cover against it
-// (`cover`), and an invulnerable save of `invuln`+ (0: none); with `self`, the effect's own unit is its target's too
-// ("either your unit, or a unit that is not fully visible ... because of one or more models in your unit": SUMP-SMOG
-// SCREEN). 15.10 Smokescreen's and D-198's Selfless Protector's query, generalised (STALWART PROTECTOR, Rolling
-// Fortress, Reinforced Cover).
+// the attack is allocated to it, D-198's reading) because of the effect's models has the benefit of cover against it;
+// with `self`, the effect's own unit is its target's too ("either your unit, or a unit that is not fully visible ...
+// because of one or more models in your unit": SUMP-SMOG SCREEN). 15.10 Smokescreen's and D-198's Selfless Protector's
+// cover query, generalised (STALWART PROTECTOR, Rolling Fortress, Reinforced Cover). An invulnerable save from a screen
+// is no form (Codex on PR 204: no text of batches 4.4-4.6 reads one; Selfless Protector's stays hand-written).
 struct RecordScreen {
     std::optional<RecordUnitFilter> models;
     bool per_model = false;
     bool self = false;
-    bool cover = true;
-    int invuln = 0;
     friend bool operator==(const RecordScreen&, const RecordScreen&) = default;
 };
 // AT3: "half_range": {"attacks": filter}: the attacks of the filter count their target as within half range (24.25,

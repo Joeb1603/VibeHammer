@@ -1504,9 +1504,7 @@ std::optional<std::string> m203_block_words(const Json& b) {
     if (b.contains("screen")) {  // CV1
         const Json& x = b.at("screen");
         const std::string models = x.contains("models") ? unit_words(x.at("models"), "models") : std::string("models");
-        std::string gives;
-        if (x.value("cover", true)) gives = "the benefit of cover";
-        if (x.contains("invuln")) gives += (gives.empty() ? "" : " and ") + std::string("a ") + text_of(x.at("invuln")) + "+ invulnerable save";
+        const std::string gives = "the benefit of cover";
         if (x.value("self", false)) return "it has " + gives + " against ranged attacks (as 15.10)";
         return x.value("per_model", false)
                    ? "each time a ranged attack targets another friendly unit whose " + models + " are each not fully "

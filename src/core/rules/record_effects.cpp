@@ -820,6 +820,7 @@ bool target_free(const RecordAttackFilter& f) {
 bool attacker_matches(const GameState& s, const RecordAttackFilter& f, const WeaponProfile& profile, Side owner,
                       const Unit& attacker, const Model& model) {
     if (f.type && *f.type != profile.kind) return false;
+    if (!m203_attack_holds(f, profile, nullptr)) return false;  // M203 (D-233, AT3; Codex on PR 204): a fixed D
     if (!weapon_of(f, profile)) return false;  // M161 (D-167)
     if (f.fell_back && !attacker.turn_flags.fell_back) return false;
     if (f.psychic && !psychic_weapon(profile)) return false;
@@ -1759,15 +1760,6 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
             m.op = ModifierOp::Set;
             m.amount = DiceExpr::fixed(4);
             out.modifiers.push_back(sourced(m, *ri));
-        }
-        // M203 (D-233, CV1): a screen's invulnerable save, as Selfless Protector's.
-        const std::optional<ModelId> attacking_model =
-            against.attacker_model ? std::optional<ModelId>(ModelId{*against.attacker_model}) : std::nullopt;
-        if (const std::optional<ScreenInvuln> x = record_screen_invuln(state, *attacker, unit, model, attacking_model)) {
-            Modifier m;
-            m.op = ModifierOp::Set;
-            m.amount = DiceExpr::fixed(x->invuln);
-            out.modifiers.push_back(sourced(m, x->record));
         }
     }
     return out;

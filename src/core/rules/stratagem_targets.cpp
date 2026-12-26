@@ -195,7 +195,6 @@ bool record_screen_cover(const GameState& state, const Unit& attacking, const Mo
         if (screens.empty()) continue;
         const Blockers b(d);
         for (const auto& [ri, sc] : screens) {
-            if (!sc.cover) continue;
             if (d.id == target.id) {
                 if (sc.self) return true;  // "an attack targets either your unit"
                 continue;
@@ -221,42 +220,6 @@ bool record_screen_cover(const GameState& state, const Unit& attacking, const Mo
         }
     }
     return false;
-}
-
-std::optional<ScreenInvuln> record_screen_invuln(const GameState& state, const Unit& attacking, const Unit& target,
-                                                 const Model& model, std::optional<ModelId> attacker) {
-    std::optional<ScreenInvuln> best;
-    if (!records_in_play(state)) return best;
-    // The attacking models judged: the one making the attack where it is known (15.10's reading), otherwise each.
-    const auto judged = [&attacker](const Model& a) { return !attacker || a.id == *attacker; };
-    for (const Unit& d : state.units) {
-        if (d.side != target.side || is_destroyed(d)) continue;
-        const auto screens = record_screens(state, d);
-        if (screens.empty()) continue;
-        const Blockers b(d);
-        for (const auto& [ri, sc] : screens) {
-            if (sc.invuln == 0) continue;
-            bool screened = false;
-            if (d.id == target.id) {
-                screened = sc.self && screen_model(sc, target, model);
-            } else if (sc.per_model) {
-                // D-198's reading, judged for the model the attack is allocated to.
-                screened = screen_model(sc, target, model) &&
-                           std::any_of(attacking.models.begin(), attacking.models.end(), [&](const Model& a) {
-                               return !fully_visible_past(posed_of(a), posed_of(model), b.of);
-                           });
-            } else {
-                // 15.10's reading: one or more of the target's models not fully visible to the attacking model.
-                screened = std::any_of(attacking.models.begin(), attacking.models.end(), [&](const Model& a) {
-                    return judged(a) && std::any_of(target.models.begin(), target.models.end(), [&](const Model& m) {
-                               return screen_model(sc, target, m) && !fully_visible_past(posed_of(a), posed_of(m), b.of);
-                           });
-                });
-            }
-            if (screened && (!best || sc.invuln < best->invuln)) best = ScreenInvuln{ri, sc.invuln};
-        }
-    }
-    return best;
 }
 
 }  // namespace wh40k::core

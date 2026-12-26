@@ -1,5 +1,5 @@
 // M203 (D-233): conditions, attacks and stratagems (D-230's CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1 and MU1): models
-// that screen others (the benefit of cover or an invulnerable save against a ranged attack, 15.10's and D-198's query
+// that screen others (the benefit of cover against a ranged attack, 15.10's and D-198's query
 // generalised), a unit's state (charged this turn, disembarked from this TRANSPORT, a model of W N or more, wholly within
 // N" of friendly units or of a battlefield edge, the WARLORD's keywords, the core stratagems that targeted it this
 // phase), an ends_any_move trigger of enemy units by move type measured from the whole unit, a deployed trigger of the
@@ -35,6 +35,7 @@
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/rules/stratagem_targets.hpp"
+#include "core/rules/weapon_abilities.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/flow.hpp"
 #include "core/state/game_state.hpp"
@@ -56,7 +57,7 @@ using Json = nlohmann::json;
 namespace {
 
 const std::vector<std::string> kRecords{
-    "d233_screen",          "d233_screen_invuln", "d233_screen_self",  "d233_charged",       "d233_transport_support",
+    "d233_screen",          "d233_screen_each",   "d233_screen_self",  "d233_charged",       "d233_transport_support",
     "d233_heavy_bodies",    "d233_edges",         "d233_warlord",      "d233_counterstrategist", "d233_wholly",
     "d233_tripwires",       "d233_fusillade",     "d233_titan_killer", "d233_urban_warfare", "d233_fleshmetal",
     "d233_diversion",       "d233_cannonade",     "d233_barrage",      "d233_coordinated",   "d233_grim",
@@ -64,7 +65,7 @@ const std::vector<std::string> kRecords{
     "d233_death_mask",      "d233_flares",        "d233_designated",   "d233_steel_hammer",  "d233_war_dogs",
     "d233_guerrilla",       "d233_others",        "d233_plain",        "d233_conquering",
     "d233_wrath_eligible",  "d233_one_damage",    "d233_transport_champion", "d233_hazard_hits",
-    "d233_screen_invuln_one"};
+    "d233_hazard_grant",    "d233_stalk_wholly"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -260,10 +261,9 @@ TEST(D233_Records, EveryTestRecordReadsAndRoundTrips) {
         const RuleRecord r = test_record(name);
         EXPECT_EQ(Json(r), r.json);
     }
-    const RecordScreen invuln = std::get<RecordScreen>(test_record("d233_screen_invuln").effects[0].blocks.at(0));
-    EXPECT_TRUE(invuln.per_model);
-    EXPECT_FALSE(invuln.cover);
-    EXPECT_EQ(invuln.invuln, 5);
+    const RecordScreen each = std::get<RecordScreen>(test_record("d233_screen_each").effects[0].blocks.at(0));
+    EXPECT_TRUE(each.per_model);
+    EXPECT_TRUE(each.models.has_value());
     EXPECT_TRUE(std::get<RecordScreen>(test_record("d233_screen_self").effects[0].blocks.at(0)).self);
     EXPECT_TRUE(test_record("d233_charged").reads_was_charged);
     EXPECT_TRUE(test_record("d233_transport_support").reads_disembarked_from);
@@ -328,8 +328,8 @@ TEST(D233_Records, MalformedFormsAreRefusedWithTheirReason) {
     };
     const std::vector<std::pair<Json, std::string>> cases{
         // CV1.
-        {passive(j(R"({"screen": {"cover": false}})")), "an invulnerable save or both"},
-        {passive(j(R"({"screen": {"invuln": 7}})")), "2+ to 6+"},
+        {passive(j(R"({"screen": {"cover": false}})")), "gives the benefit of cover"},
+        {passive(j(R"({"screen": {"invuln": 5}})")), "Selfless Protector's invulnerable save stays hand-written"},
         {passive(j(R"({"screen": {"self": true, "per_model": true}})")), "15.10's reading"},
         // CN4, CN5.
         {triggered(j(R"({"on": "ends_any_move", "moves": ["normal"], "units": {"side": "friendly"}})")),
@@ -337,6 +337,18 @@ TEST(D233_Records, MalformedFormsAreRefusedWithTheirReason) {
         {triggered(j(R"({"on": "set_up", "from": "unit"})")), "\"from\": \"unit\" measures an ends_any_move"},
         {triggered(j(R"({"on": "start_of_turn", "player": "self", "if": {"on_battlefield": "itself"}})")),
          "a deployed trigger's"},
+        // Codex on PR 204, round 4: the measured parts only where a filter is measured from a unit.
+        {ability_json(Json::array({{{"who", "unit"}, {"while", j(R"({"disembarked_from": "this"})")}, {"do", oc_plus}}})),
+         "is measured from the rule's unit"},
+        {passive(j(R"({"modify": {"value": "A", "add": 1, "per": {"side": "enemy", "within_in": 6, "disembarked_from": "this"}}})")),
+         "counts units of a side within N"},
+        {stratagem(j(R"({"on": "has_shot", "phase": "shooting", "player": "opponent", "units": {"side": "enemy"}})"),
+                   j(R"({"units": {"side": "friendly"}, "hit": true})"),
+                   j(R"([{"do": [{"shoot": {"at": "trigger", "as": "snap", "normal_if": {"disembarked_from": "this"}}}]}])")),
+         "\"normal_if\" reads the shooting unit"},
+        {ability_json(j(R"([{"when": {"on": "destroys_unit"}, "who": "this_model", "do": [{"test": {"kind": "battle_shock",
+            "units": {"side": "enemy", "wholly_within_in": 3}, "from": "victim"}}]}])")),
+         "\"from\": \"victim\" measures \"within_in\""},
         // AT3, AT4.
         {passive(j(R"({"half_range": {"attacks": {"against": true}}})")), "its unit's own"},
         {passive(j(R"({"close_quarters": {"weapons": "all", "abilities": ["Blast"]}})")), "or those of some abilities"},
@@ -402,42 +414,15 @@ TEST(D233_Screen, NoCoverWhenTheScreenIsNotInTheWay) {
     EXPECT_FALSE(cover_of(b.gs, shooter, "Fleshborer", b.legion));
 }
 
-TEST(D233_Screen, AnInvulnerableSaveForTheModelsOfAKindScreenedFromTheAttackingUnit) {
-    Battle b = battle({A("d233_screen_invuln", {"Helbrute"})}, 12.0f, {helbrute()});
+// D-198's reading ("per_model"): every model of the target is one of the screen's models not fully visible to one or
+// more attacking models, or meets 13.08's own conditions (none here: no terrain).
+TEST(D233_Screen, PerModelEveryModelMustBeScreenedForTheBenefitOfCover) {
+    Battle b = battle({A("d233_screen_each", {"Helbrute"})}, 12.0f, {helbrute()});
     screen_between(b);
-    const Unit& h = unit_with(b.gs, Side::A, "Helbrute");
-    const Unit& l = *b.gs.find_unit(b.legion);
-    const Unit& t = *b.gs.find_unit(b.gants);
-    const std::optional<ScreenInvuln> got = record_screen_invuln(b.gs, t, l, l.models[0]);
-    ASSERT_TRUE(got.has_value());
-    EXPECT_EQ(got->invuln, 5);
-    // Through the state's InSv against that unit's attacks (05.03's groups read it).
-    SaveAgainst against;
-    against.kind = WeaponKind::Ranged;
-    against.attacker_unit = t.id.v;
-    EXPECT_EQ(model_invuln_save(b.gs, l, l.models[0], against).value, 5);
-    // No cover from this screen ("cover": false), and a model not of its kind (the Helbrute isn't INFANTRY) gets none.
-    EXPECT_FALSE(cover_of(b.gs, t.models[0], "Fleshborer", b.legion));
-    EXPECT_FALSE(record_screen_invuln(b.gs, t, h, h.models[0]).has_value());
-}
-
-// Codex on PR 204: by 15.10's reading (no "per_model") the screen's invulnerable save is judged from the model making
-// the attack: one or more of the target's models not fully visible to it gives the whole unit the save.
-TEST(D233_Screen, TheDefaultReadingsInvulnerableSaveIsJudgedFromTheAttackingModel) {
-    Battle b = battle({A("d233_screen_invuln_one", {"Helbrute"})}, 12.0f, {helbrute()});
-    screen_between(b);
-    const Unit& l = *b.gs.find_unit(b.legion);
-    const Unit& t = *b.gs.find_unit(b.gants);
-    const Model& behind = t.models[0];  // the Helbrute between it and the first Legionary
-    const Model& clear = t.models.back();
-    SaveAgainst against;
-    against.kind = WeaponKind::Ranged;
-    against.attacker_unit = t.id.v;
-    against.attacker_model = behind.id.v;
-    EXPECT_EQ(model_invuln_save(b.gs, l, l.models.back(), against).value, 5);  // the whole unit
-    against.attacker_model = clear.id.v;
-    EXPECT_FALSE(record_screen_invuln(b.gs, t, l, l.models.back(), clear.id).has_value());
-    EXPECT_EQ(model_invuln_save(b.gs, l, l.models.back(), against).value, model_invuln_save(l, l.models.back()).value);
+    const Model& shooter = b.gs.find_unit(b.gants)->models[0];
+    EXPECT_FALSE(cover_of(b.gs, shooter, "Fleshborer", b.legion));  // the other Legionaries are in the clear
+    b.gs.find_unit(b.legion)->models.resize(1);                     // the screened Legionary alone
+    EXPECT_TRUE(cover_of(b.gs, shooter, "Fleshborer", b.legion));
 }
 
 TEST(D233_Screen, SelfCoversTheScreeningUnitItself) {
@@ -661,6 +646,23 @@ TEST(D233_Attacks, AnAttackOfMoreAttacksOnlyWithAFixedDamageOf1) {
     EXPECT_EQ(batch_of(b.gs, after.models[1], "Boltgun", t).attack_dice, before[0] + 1);  // D1
     EXPECT_EQ(batch_of(b.gs, after.models[2], "Boltgun", t).attack_dice, before[1]);      // D2
     EXPECT_EQ(batch_of(b.gs, after.models[3], "Boltgun", t).attack_dice, before[2]);      // D3: a random D
+}
+
+// Codex on PR 204: a weapon ability granted to the attacks of a fixed D ("an attack with a Damage characteristic of 1")
+// is read before any target, by the weapon abilities' query too (hazard rolls, Assault after advancing): not for D2 or
+// a random D.
+TEST(D233_Attacks, AWeaponAbilityGrantedToAttacksOfAFixedDamageOnly) {
+    Battle b = battle({A("d233_hazard_grant")});
+    Unit& l = *b.gs.find_unit(b.legion);
+    l.models[2].weapons[weapon_index(l.models[2], "Boltgun")].profiles[0].damage = DiceExpr::fixed(2);
+    l.models[3].weapons[weapon_index(l.models[3], "Boltgun")].profiles[0].damage = DiceExpr{1, 3, 0};
+    const auto hazardous = [&](std::size_t i) {
+        const Model& m = l.models[i];
+        return weapon_abilities(b.gs, l, m, m.weapons[weapon_index(m, "Boltgun")].profiles[0]).has<ability::Hazardous>();
+    };
+    EXPECT_TRUE(hazardous(1));   // D1
+    EXPECT_FALSE(hazardous(2));  // D2
+    EXPECT_FALSE(hazardous(3));  // D3: a random D
 }
 
 // Codex on PR 204: the units hit by weapons of an ability are read from the profiles as their attacks hit, so a hit by a

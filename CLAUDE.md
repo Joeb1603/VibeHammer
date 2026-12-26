@@ -662,7 +662,7 @@ built once. M225 wrote the Chaos Knights' records that need no new form (D-255):
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
 Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M203 (batch 4.5,
-D-233) added conditions, attacks and stratagems to the record format: cover and an InSv from named models (a screen),
+D-233) added conditions, attacks and stratagems to the record format: cover from named models (a screen),
 a unit that was charged, disembarked from this TRANSPORT, with a model of W N+, wholly within N" of an edge or of
 units, by its WARLORD's keywords or the stratagems that targeted it this phase; ends_any_move by move type measured
 from the whole unit; attacks within half range (always, by a block), with or without cover, of a fixed D, or of a
@@ -1434,9 +1434,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
   decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
 - M203's forms (D-233): the parsers `m203_*` at the end of `core/state/rule_record.cpp` (each takes its keys off a
-  copy and hands the rest on: the older key lists stay as they were), `RecordScreen` (`record_screen_cover` /
-  `record_screen_invuln` in `core/rules/stratagem_targets.hpp`, read in `make_weapon_selections` and the InSv's
-  state form), `RecordHalfRange`, `RecordOnlyTarget` (`record_only_targets`, `only_target_problem`),
+  copy and hands the rest on: the older key lists stay as they were), `RecordScreen` (`record_screen_cover` in
+  `core/rules/stratagem_targets.hpp`, read in `make_weapon_selections`; cover only), `RecordHalfRange`, `RecordOnlyTarget` (`record_only_targets`, `only_target_problem`),
   `RecordShockedTarget`, `RecordCloseQuarters`' `every_ranged` / `abilities` / `penalty_kept`, `RecordGrant::rule`
   (`granted_rule_index`, `grant_rules` in `core/data/record_attachments.cpp`), `RecordTarget::also`,
   `RecordEffect::steps_once` (`share_once`), `RecordShootStep`'s `at` / `models` / `weapons` (`rule_shooting_allows`,
