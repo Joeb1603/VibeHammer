@@ -1,7 +1,8 @@
 // M187 (D-213): Necrons datasheet abilities, part 5: Triarchal Menhirs (the Silent King's wargear), Translocation
-// Shroud (Overlord with Translocation Shroud), Harassment Swarm (Canoptek Macrocytes), Weapon Sentinels (Canoptek Tomb
-// Crawlers), Tectonic Reverberations, Obelisk Node Control and Vanguard Protocols (Geomancer), Protective Disciples,
-// Infectious Murder-madness and Prophet of Destruction (Nekrosor Ammentar).
+// Shroud (Overlord with Translocation Shroud), Harassment Swarm (Canoptek Macrocytes), Tectonic Reverberations, Obelisk
+// Node Control and Vanguard Protocols (Geomancer), Protective Disciples, Infectious Murder-madness and Prophet of
+// Destruction (Nekrosor Ammentar). Weapon Sentinels (Canoptek Tomb Crawlers) waits: BSData lists the Tomb Crawler's model
+// type twice, each 1-1, so no unit of the datasheet loads (02.06) until the data is fixed.
 
 #include "support/m187_fixtures.hpp"
 
@@ -108,7 +109,8 @@ TEST(AR_TriarchalMenhirs, TheRemainingMenhirsAreDestroyedWithSzarekh) {
     GameState gs = king_shot("Szarekh");
     const UnitId king = unit_with(gs, Side::A, "Szarekh").id;
     ASSERT_EQ(models_of_type(*gs.find_unit(king), "Triarchal Menhir"), 2u);
-    resolve(gs, 6, 6, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B); });
+    // The Silent King is the side's only unit: the battle ends with it (no decision follows).
+    resolve(gs, 6, 6, [](const GameState& g) { return !g.pending || deciding<decision::Shoot>(g, Side::B); });
     // Szarekh fell to the one attack; both Menhirs, unhurt, were destroyed with it: no model of the unit is left.
     EXPECT_TRUE(gone(gs, king));
 }
@@ -219,10 +221,14 @@ TEST(AR_TranslocationShroud, ItsModelsMoveThroughEnemyModelsInAnOrderedRetreat) 
 
 // ==== Harassment Swarm (Aura) ====
 
+// The hit roll modifier of the first model of `attacker`'s attack at `target`: its first ranged weapon's, or (with none,
+// the Carnifex's loadout) its first melee weapon's.
 int hit_modifier_at(const GameState& gs, UnitId attacker, UnitId target) {
     const Unit& a = *gs.find_unit(attacker);
-    return attack_profile(gs, a.models.front(), weapon_named(a.models.front(), WeaponKind::Ranged), *gs.find_unit(target),
-                          kShooting)
+    const Model& m = a.models.front();
+    const bool ranged = std::any_of(m.weapons.begin(), m.weapons.end(), [](const Weapon& w) { return w.kind == WeaponKind::Ranged; });
+    return attack_profile(gs, m, weapon_named(m, ranged ? WeaponKind::Ranged : WeaponKind::Melee), *gs.find_unit(target),
+                          ranged ? kShooting : kFighting)
         .hit_modifier;
 }
 
@@ -256,29 +262,6 @@ TEST(AR_HarassmentSwarm, MeasuredFromTheWholeUnitTheGeomancerLeads) {
     EXPECT_EQ(hit_modifier_at(gs, gants, unit), -1);
     model_of(*gs.find_unit(unit), "Geomancer").position = pos(30, 15);
     EXPECT_EQ(hit_modifier_at(gs, gants, unit), 0);
-}
-
-// ==== Weapon Sentinels ====
-
-TEST(AR_WeaponSentinels, ModifiersToBSHitAndWoundIgnoredForRangedAttacksAtAUnitWithin12) {
-    GameState gs = battle({necron("Canoptek Tomb Crawlers", 20)}, {termagants(20)});
-    Unit& c = unit_with(gs, Side::A, "Tomb Crawler w/ twin gauss reaper");
-    const UnitId crawlers = c.id;
-    const UnitId gants = unit_with(gs, Side::B, "Termagants").id;
-    line_at(c, 20, 20);
-    const auto skill = [&](const GameState& g) {
-        const Unit& u = *g.find_unit(crawlers);
-        const auto cover = [](WeaponSelection& s) { s.benefit_of_cover = true; };  // 13.08: BS worsened by 1
-        return attack_profile(g, u.models.front(), "Twin gauss reaper", *g.find_unit(gants), kShooting, cover).skill;
-    };
-    line_at(*gs.find_unit(gants), 20, 28);  // 8" away
-    EXPECT_EQ(skill(gs), std::optional<int>(4));
-    line_at(*gs.find_unit(gants), 20, 35);  // 15" away: the modifier stands
-    EXPECT_EQ(skill(gs), std::optional<int>(5));
-    const RecordIgnoreModifiers x = std::get<RecordIgnoreModifiers>(parsed("weapon_sentinels").effects.front().blocks.at(0));
-    EXPECT_EQ(x.values, (std::vector<ModifiedValue>{ModifiedValue::Skill, ModifiedValue::HitRoll, ModifiedValue::WoundRoll}));
-    EXPECT_EQ(x.attacks.type, std::optional<WeaponKind>(WeaponKind::Ranged));
-    EXPECT_EQ(x.attacks.target_within_in, 12);
 }
 
 // ==== Tectonic Reverberations ====
@@ -375,6 +358,8 @@ TEST(AR_ObeliskNodeControl, ReadOnTheGeomancersModelInTheUnitItSupports) {
 TEST(AR_ObeliskNodeControl, AnIngressMoveWithin12IsRefused) {
     Json reserve = termagants(40);
     reserve["reserves"] = true;
+    reserve["points"] = 100;  // 20.01 (D-112): the 50% limit counts it
+    reserve.erase("formation");
     GameState gs = battle({necron("Geomancer", 20)}, {termagants(20), reserve});
     Unit& g = unit_with(gs, Side::A, "Geomancer");
     line_at(g, 30, 34);
@@ -392,7 +377,10 @@ TEST(AR_ObeliskNodeControl, AnIngressMoveWithin12IsRefused) {
         const Unit* u = find_in_reserves(gs, arriving);
         action::DeployUnit a{arriving, {}};
         for (std::size_t i = 0; i < u->models.size(); ++i) {
-            a.models.push_back(ModelPlacement{u->models[i].id, pos(x0 + 1.5f * static_cast<float>(i), 42.5f), 0.0f});
+            // Two ranks of five along the north edge, 1.5" apart (03.03 coherency).
+            a.models.push_back(ModelPlacement{u->models[i].id,
+                                              pos(x0 + 1.5f * static_cast<float>(i % 5), 42.5f - 1.5f * static_cast<float>(i / 5)),
+                                              0.0f});
         }
         return a;
     };
