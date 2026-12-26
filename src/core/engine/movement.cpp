@@ -855,17 +855,6 @@ bool fight_move_unmade(const MoveInProgress& mv) {
 
 }  // namespace
 
-bool commit_not_made(const GameState& state) {
-    if (!state.flow.move) return false;
-    const MoveInProgress& mv = *state.flow.move;
-    if (!rule_move_unmade(mv) && !fight_move_unmade(mv)) return false;
-    return !move_end_problems(state).empty();
-}
-
-bool move_not_made(const event::UnitMoveReverted& e) {
-    return !e.reasons.empty() && (e.reasons.back() == kRuleMoveNotMade || e.reasons.back() == kFightMoveNotMade);
-}
-
 ValidationResult validate_details(const GameState&, Side, const action::CommitUnitMove&) {
     return ValidationResult::success();  // always possible; failing end conditions revert the move (03.01)
 }
@@ -1647,6 +1636,17 @@ std::vector<std::string> move_end_problems(const GameState& state) {
         out.push_back("D-189: " + detail::unit_label(u.id) + " must end its move within range of an objective (14.02)");
     }
     return out;
+}
+
+bool commit_not_made(const GameState& state) {
+    if (!state.flow.move) return false;
+    const MoveInProgress& mv = *state.flow.move;
+    if (!detail::rule_move_unmade(mv) && !detail::fight_move_unmade(mv)) return false;
+    return !move_end_problems(state).empty();
+}
+
+bool move_not_made(const event::UnitMoveReverted& e) {
+    return !e.reasons.empty() && (e.reasons.back() == kRuleMoveNotMade || e.reasons.back() == kFightMoveNotMade);
 }
 
 }  // namespace wh40k::core
