@@ -58,9 +58,40 @@ enum class AttackRoll { Hit, Wound, Save, Damage, All };
 // ---- The datasheet window ----
 
 // "Army rules in effect now" for `unit`: each record effect that holds for it or one of its models (its name and what
-// it does), each characteristic a record changes ("Hive Tyrant: T 10 -> 11 (Some Rule)"), each ability or keyword a
+// it does; a Combat Doctrine's definition is unit_doctrine_lines' instead, M182a), each characteristic a record changes ("Hive Tyrant: T 10 -> 11 (Some Rule)"), each ability or keyword a
 // record grants ("Feel No Pain 5+ (Guardian Organism)"). Empty with army rules off.
 [[nodiscard]] std::vector<std::string> army_rule_lines(const core::GameState& state, const core::Unit& unit);
+
+// ---- Combat Doctrines and psychic levels (M182a, D-201) ----
+
+// A doctrine's name as the cards print it: "assault" -> "Assault Doctrine".
+[[nodiscard]] std::string doctrine_title(const std::string& name);
+// The unit's Combat Doctrines active now (D-180), each with how long and what it does: "Assault Doctrine active until the
+// start of your next Command phase: ..." ("in addition to any other" where it is); empty with none.
+[[nodiscard]] std::vector<std::string> unit_doctrine_lines(const core::GameState& state, const core::Unit& unit);
+// The unit's psyker level (D-187, PS1) and psychic abilities: "Psyker level 2: 1 of 2 psychic levels used this battle
+// round" (the levels counted only where a psychic limit holds), "Psychic abilities: Veil of Time (level 1), ..."; empty
+// for a unit that is no psyker and has none.
+[[nodiscard]] std::vector<std::string> unit_psychic_lines(const core::GameState& state, const core::Unit& unit);
+// Both, doctrines first (the datasheet window's and the selected unit's lines).
+[[nodiscard]] std::vector<std::string> unit_rule_state_lines(const core::GameState& state, const core::Unit& unit);
+// Short tags for a unit's row in the army list: "Assault Doctrine", "psyker 1/2"; empty with none.
+[[nodiscard]] std::vector<std::string> unit_rule_tags(const core::GameState& state, const core::Unit& unit);
+
+// A side's Combat Doctrines (D-180): each with what it does, how often the side has selected it this battle, whether it
+// can select it again (each once per battle, plus the extra selections its rules allow) and the units it is active for.
+struct DoctrineView {
+    std::string title;    // "Assault Doctrine"
+    std::string effect;   // its definition's words
+    int selections = 0;   // this battle
+    bool selectable = false;
+    std::vector<core::UnitId> active_for;
+    friend bool operator==(const DoctrineView&, const DoctrineView&) = default;
+};
+// Empty with army rules off or when the side's records define none.
+[[nodiscard]] std::vector<DoctrineView> side_doctrine_views(const core::GameState& state, core::Side side);
+// "Selected once this battle; can't be selected again", "Not selected yet", ...
+[[nodiscard]] std::string doctrine_status_text(const DoctrineView& view);
 
 // ---- Rule markers (M168b, D-175) ----
 

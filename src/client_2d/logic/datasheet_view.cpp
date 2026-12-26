@@ -193,6 +193,40 @@ namespace {
 
 // M145 (D-147): an ability's label. A typed core ability is applied by the engine (an unreadable one is refused at load,
 // D-106); every other ability is its rules inventory entry's (the unit's side, by the datasheet that has it).
+// M182a (D-201, M183's check): an army rule's record in this game names the keyword (a string of its structure, any
+// case, other than its source, name or text): a keyword the core rules don't read is still used here then.
+bool names_keyword(const nlohmann::json& j, std::string_view keyword) {
+    if (j.is_string()) {
+        const std::string& s = j.get_ref<const std::string&>();
+        return s.size() == keyword.size() && std::equal(s.begin(), s.end(), keyword.begin(), [](char a, char b) {
+                   return std::toupper(static_cast<unsigned char>(a)) == std::toupper(static_cast<unsigned char>(b));
+               });
+    }
+    if (j.is_array()) {
+        return std::any_of(j.begin(), j.end(), [&](const nlohmann::json& e) { return names_keyword(e, keyword); });
+    }
+    if (j.is_object()) {
+        for (auto it = j.begin(); it != j.end(); ++it) {
+            if (it.key() == "source" || it.key() == "name" || it.key() == "text") continue;
+            if (names_keyword(it.value(), keyword)) return true;
+        }
+    }
+    return false;
+}
+
+HelpEntry keyword_help_in_game(const std::string& keyword, bool faction, const core::ArmyRulesState* army_rules) {
+    HelpEntry h = keyword_help(keyword, faction);
+    if (h.in_this_game || army_rules == nullptr) return h;
+    const bool named = std::any_of(army_rules->records.begin(), army_rules->records.end(),
+                                   [&](const core::RuleRecord& r) { return names_keyword(r.json, keyword); });
+    if (named) {
+        h.summary = "A keyword other rules (datasheets, Stratagems, detachments) can refer to: the army rules in this "
+                    "game do.";
+        h.in_this_game = true;
+    }
+    return h;
+}
+
 void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std::string& datasheet, core::Side side,
                    const core::ArmyRulesState* army_rules) {
     if (a.ability && !std::holds_alternative<core::unit_ability::Unknown>(*a.ability)) {
@@ -321,8 +355,10 @@ DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState*
     }
     v.keywords = join(keywords, ", ");
     v.faction_keywords = join(faction_keywords, ", ");
-    for (const std::string& k : keywords) v.keyword_help.push_back(keyword_help(k));
-    for (const std::string& k : faction_keywords) v.faction_keyword_help.push_back(keyword_help(k, true));
+    for (const std::string& k : keywords) v.keyword_help.push_back(keyword_help_in_game(k, false, army_rules));
+    for (const std::string& k : faction_keywords) {
+        v.faction_keyword_help.push_back(keyword_help_in_game(k, true, army_rules));
+    }
     return v;
 }
 
