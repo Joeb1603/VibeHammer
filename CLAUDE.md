@@ -639,7 +639,10 @@ panel reading the open window's moment; and four keys M178 left (copies of share
 batch 4.3 (D-201): a choice's options in words (option sets, "up to N"), an allied unit's price and a split's division
 in the builder, Combat Doctrines and psychic levels in the datasheet window and the sidebar, the "Attached to" control
 reading the roster's roles and bodyguards, and M183's check of the client's player-facing text against what the engine
-applies (D-201 section 5). The finished milestones are in `docs/plan_archive.md`.
+applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
+coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
+each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
+M203 and M204), and the Crucible's Implacable Resistance out. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

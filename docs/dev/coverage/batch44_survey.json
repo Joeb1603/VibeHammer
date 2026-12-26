@@ -1,0 +1,3531 @@
+{
+  "kind": "vibehammer-batch44-survey",
+  "note": "M184 (D-210): every rule text not applied in the Necrons catalogue at M184 (data/catalogues/necrons.json: 201 texts, 203 keys; no allied unit's rule is open), the abilities of the 3 datasheets that don't load yet (case X7: M185 makes them load), the four Necrodermal Bindings BSData lacks (Wahapedia's enhancements, case X4: M185 adds them) and the three Triarch Abilities BSData's fetch skips (case PF1: Astra Militarum's M201 reads them), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`: ours, or Astra Militarum's M201, M203 and M204 by the coordinator's ruling) and the milestone that writes its record (`record`; an engine milestone writes its own rows' records, D-210 ruling 1; M184: the Crucible's record). `hash` is the text's hash in docs/dev/coverage/army_rules.json (case X7: of its text in data/units/; the bindings: of Wahapedia's description field in docs/wahapedia/Enhancements.csv, `wahapedia` its id; the Triarch Abilities: of BSData's text in data/bsdata/catalogues/Necrons.json), `keys` how many source keys share it (0: none yet), `reader` the sentence-form reader's verdict (D-157, `--as-of m169`; \"not_measured\": not run). Structure only: no rule text. D210_Survey checks that every rule not applied in the catalogue has a row.",
+  "catalogues": [
+    "data/catalogues/necrons.json"
+  ],
+  "cases": {
+    "RP1": {
+      "milestone": "M188",
+      "kind": "activation",
+      "what": "Reanimation Protocols as a named activation: the army rule's heal of D3 wounds run at the end of the Command phase for each unit with it, and by an 'activate' step of other rules (stratagems, abilities, auras) for the subject unit; the activation a trigger other rules hear ('each time this unit's Reanimation Protocols activate')"
+    },
+    "RP2": {
+      "milestone": "M188",
+      "kind": "activation",
+      "what": "an activation's heal changed by another rule: an additional D3 (an aura), N more wounds on a condition (a CRYPTEK unit, a CHARACTER leading), +1 to its roll, a re-roll of its dice"
+    },
+    "RP3": {
+      "milestone": "M188",
+      "kind": "activation",
+      "what": "an activation for each unit in Strategic Reserves, and for a unit a step selected"
+    },
+    "HL1": {
+      "milestone": "M188",
+      "kind": "heal",
+      "what": "a heal of the rule's own model by the mortal wounds the step before inflicted ('regains up to that many lost wounds')"
+    },
+    "SM1": {
+      "milestone": "M188",
+      "kind": "selection",
+      "what": "one model selected (not a unit), within N\" of some models of the rule's unit, each model once per turn across the side's uses: healed by up to D3, or given a keyword for the phase"
+    },
+    "CN6": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "an AP improvement not cumulative with any other modifier that improves AP, whatever its source"
+    },
+    "CN7": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "a charge target within Engagement Range of one or more friendly units (a Charge roll modifier's filter)"
+    },
+    "CN8": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "an objective marker the opponent controls (14.02), beside today's controlled / not_controlled / none"
+    },
+    "CN10": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "a filter branch with a range measured from the rule's model (none_of: Lone Operative units not part of an Attached unit and not within 12\")"
+    },
+    "CN11": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "a named model's wounds remaining read for its whole unit; A multiplied or halved (a named weapon's, a model's weapons')"
+    },
+    "CN12": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "the rule's own unit among the charge targets of a charging enemy unit (a selects_charge_targets ability)"
+    },
+    "CN13": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "an effect held while its bearer is on the battlefield or in Strategic Reserves; a trigger's units measured from the bearer's whole unit"
+    },
+    "CH2": {
+      "milestone": "M189",
+      "kind": "choice",
+      "what": "another rule's choice or selection changed: an extra selection each time, options added for the bearer's unit, a count raised by N"
+    },
+    "MS1": {
+      "milestone": "M189",
+      "kind": "misc",
+      "what": "the opponent loses N CP if they have any; [RAPID FIRE X] granted to a unit's ranged weapons"
+    },
+    "UN1": {
+      "milestone": "M190",
+      "kind": "unravelling",
+      "what": "an optional rule at the start of each phase made for each unit of a filter (each NECRONS MONSTER unit can suffer 3 mortal wounds to widen its aura to 9\" for the phase)"
+    },
+    "UN2": {
+      "milestone": "M190",
+      "kind": "unravelling",
+      "what": "a unit's state as it stood at the start of the phase (unravelling: within an enemy Distortion Fields aura at the start of the phase)"
+    },
+    "UN3": {
+      "milestone": "M190",
+      "kind": "unravelling",
+      "what": "a fight-on-death roll modifier read on the attacking unit (+1 if the attacking unit is unravelling)"
+    },
+    "UN4": {
+      "milestone": "M190",
+      "kind": "unravelling",
+      "what": "a forced Desperate Escape limited to the WHEN's unit and that one Fall Back move"
+    },
+    "LT17": {
+      "milestone": "M190",
+      "kind": "muster",
+      "what": "Pantheon of Woe's Necrodermal Bindings: the relevant binding compulsory for each NECRONS MONSTER unit, its points added (the four enhancements from Wahapedia, case X4; M185 adds them to the catalogue)"
+    },
+    "AU1": {
+      "milestone": "M190",
+      "kind": "aura",
+      "what": "another rule's aura range raised by a triggered effect for the battle, cumulative to a maximum"
+    },
+    "PM1": {
+      "milestone": "M190",
+      "kind": "area",
+      "what": "the Power Matrix: the army's deployment zone, plus No Man's Land and the opponent's deployment zone for a phase while, at its start, the army controls at least half the objective markers there; 'wholly within your Power Matrix' as a filter part (a while, a TARGET, a trigger's units)"
+    },
+    "EG1": {
+      "milestone": "M190",
+      "kind": "set-up",
+      "what": "Eternity Gate: a friendly unit on the battlefield or in Strategic Reserves (not embarked) selected, placed into Strategic Reserves, then set up by an ingress move wholly within N\" of the rule's unit and unengaged instead of more than 8\" away, the opponent's zone allowed; no charge move that turn"
+    },
+    "EG2": {
+      "milestone": "M190",
+      "kind": "set-up",
+      "what": "'set up this turn by a named rule' as a condition (a TARGET, a while), and that rule's charge bar lifted"
+    },
+    "EG3": {
+      "milestone": "M190",
+      "kind": "set-up",
+      "what": "a unit set back up wholly within N\" of a model a stratagem selected, unengaged"
+    },
+    "ST4": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "a WHEN of two moments: an enemy unit has shot (the opponent's Shooting phase) or has fought; a TARGET that lost models to those attacks after either"
+    },
+    "ST5": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "a TARGET that is a model of a keyword the attacking unit's attacks just destroyed, usable though destroyed, whether or not its unit survives"
+    },
+    "ST6": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "a stratagem's effect held by the WHEN's enemy unit (a weapon ability for the phase), or army-wide against it for the battle"
+    },
+    "ST7": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "the restrictions 'once per turn' and 'once per battle round'"
+    },
+    "ST8": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "a TARGET within N\" of the WHEN's unit on targets_selected and destroys_unit WHENs"
+    },
+    "ST9": {
+      "milestone": "M191",
+      "kind": "trigger",
+      "what": "'the first time this turn': a WHEN that fires once per turn, and a mandatory triggered effect limited to once per turn"
+    },
+    "ST10": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "a second TARGET part (one friendly model of a keyword) kept under a name for the effect"
+    },
+    "ST11": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "an objective marker chosen within N\" of the TARGET model and kept as the army's, read by other friendly units' attacks"
+    },
+    "ST12": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "a WHEN 'the opponent's WARLORD is destroyed' (any cause, any phase), and an effect on every enemy unit for the battle (units in Strategic Reserves included)"
+    },
+    "ST14": {
+      "milestone": "M191",
+      "kind": "stratagem",
+      "what": "an eligible block held by a selected unit (eligible to shoot after Falling Back)"
+    },
+    "CN9": {
+      "milestone": "M191",
+      "kind": "condition",
+      "what": "attacks that made a unit Below Half-strength (beside 'destroyed'), as a trigger's condition and a WHEN; an army-wide effect for the turn made by one unit's trigger"
+    },
+    "SL1": {
+      "milestone": "M192",
+      "kind": "selection",
+      "what": "selections: the units the attacks wounded, units wholly within N\" of the rule's unit, an enemy unit engaged with the model a step destroyed, and a triggered rule heard for a selected enemy unit with a lifetime of its own"
+    },
+    "MV6": {
+      "milestone": "M192",
+      "kind": "move",
+      "what": "a Normal move of up to M ending as close as possible to the WHEN's unit, made if possible (not a condition of the TARGET)"
+    },
+    "MV7": {
+      "milestone": "M192",
+      "kind": "move",
+      "what": "an Advance move with no maximum distance (no Advance roll), ending more than N\" from every enemy unit"
+    },
+    "MV8": {
+      "milestone": "M192",
+      "kind": "move",
+      "what": "into Strategic Reserves with an arrival forced in the next Movement phase, battle round 1 included, with a set-up permission and a core ability for a lifetime (on M181b's forced arrival)"
+    },
+    "MV9": {
+      "milestone": "M192",
+      "kind": "move",
+      "what": "a surge move after any enemy unit's shooting (snap shooting and a rule's shooting too), toward the closest enemy unit excluding AIRCRAFT"
+    },
+    "MV10": {
+      "milestone": "M192",
+      "kind": "move",
+      "what": "a rule's charge at one or more of several selected enemy units, with the Charge bonus"
+    },
+    "MV11": {
+      "milestone": "M192",
+      "kind": "transport",
+      "what": "a rule's embark of a selected unit into the rule's own TRANSPORT"
+    },
+    "RL1": {
+      "milestone": "M192",
+      "kind": "roll",
+      "what": "Advance and Charge rolls halved"
+    },
+    "RL3": {
+      "milestone": "M192",
+      "kind": "roll",
+      "what": "a Critical Hit on an unmodified 5+ for attacks against a unit by any attacker of the side; a roll modifier read on a selected unit"
+    },
+    "CH1": {
+      "milestone": "M192",
+      "kind": "choice",
+      "what": "a choice the opponent makes, its options with lifetimes of their own; a datasheet ability heard when its model targets a unit with a named weapon (targets_selected)"
+    },
+    "LT13": {
+      "milestone": "M193",
+      "kind": "long tail",
+      "what": "a unit joining a CRYPTEK-led bodyguard unit at Declare Battle Formations (its models part of the bodyguard, Starting Strength raised; one CRYPTOTHRALLS or TOMB CRAWLERS unit per unit): muster checks, the builder, random rosters, the importer (Astra Militarum's Loyal Protector is its sibling: whoever builds first, the other reuses)"
+    },
+    "LT14": {
+      "milestone": "M193",
+      "kind": "long tail",
+      "what": "a destroyed CHARACTER model set up at the end of the phase as a unit of its own (Starting Strength 1, half its wounds), once per model per battle"
+    },
+    "LT15": {
+      "milestone": "M193",
+      "kind": "long tail",
+      "what": "a model swapped into the place of another friendly CHARACTER model (that model destroyed, its rules ignored), the swapped model leading its unit"
+    },
+    "LT16": {
+      "milestone": "M193",
+      "kind": "long tail",
+      "what": "a FORTIFICATION set up without coherency (each model wholly within 12\" of another), each model then a unit of its own"
+    },
+    "CH3": {
+      "milestone": "M194",
+      "kind": "choice",
+      "what": "a group of weapons selected when the model is selected to shoot (up to N different C'tan Powers weapons, the rest unusable that phase; one while damaged)"
+    },
+    "AU2": {
+      "milestone": "M194",
+      "kind": "aura",
+      "what": "an aura granting a core ability (Feel No Pain 6+ to friendly NECRONS INFANTRY units in range)"
+    },
+    "AT3": {
+      "milestone": "M203",
+      "kind": "shared",
+      "what": "the target within half range (Astra Militarum's AT3, built by M203)"
+    },
+    "ST3": {
+      "milestone": "M203",
+      "kind": "shared",
+      "what": "a rule's shooting at a unit other than the trigger's: here the enemy unit that destroyed the WHEN's unit (a variant of Astra Militarum's ST3, built by M203)"
+    },
+    "DD1": {
+      "milestone": "M204",
+      "kind": "shared",
+      "what": "Deadly Demise on a 3+ instead of a 6, as a stratagem's effect on the destroyed model for the phase (Astra Militarum's DD1, built by M204)"
+    },
+    "PF1": {
+      "milestone": "M201",
+      "kind": "shared",
+      "what": "the fetch tool reading BSData profile types it skips: \"C'tan Powers\" as ranged weapons of a named group, \"Triarch Abilities\" as abilities (Astra Militarum's PF1, built by M201)"
+    },
+    "X2": {
+      "milestone": "M184",
+      "kind": "out",
+      "what": "Crucible content: a \"not_in_play\": {\"crucible\": true} record (D-178), written by M184"
+    },
+    "X3": {
+      "milestone": "faction",
+      "kind": "already played",
+      "what": "already played: a core rule's definition BSData attaches as an ability (an inert core_definition record), or an aura a detachment rule carries whole (Distortion Fields, BSData hides it outside Pantheon of Woe: an inert detachment_listed record)"
+    },
+    "X4": {
+      "milestone": "faction",
+      "kind": "source",
+      "what": "Wahapedia's text where BSData's leaves it out: Voice of the Triarch's three abilities; the four Necrodermal Bindings (enhancements BSData lacks)"
+    },
+    "X7": {
+      "milestone": "M185",
+      "kind": "load",
+      "what": "the datasheet doesn't load yet (a hull without a footprint): read from its file, its hash the text's, the reader not run; M185 makes it load"
+    },
+    "X11": {
+      "milestone": "M185",
+      "kind": "data",
+      "what": "'This model cannot be given Enhancements': BSData's missing Enhancements link read by the fetch tool as a muster fact"
+    },
+    "X12": {
+      "milestone": "M185",
+      "kind": "data",
+      "what": "transport capacities the fetch tool can't read: a capacity in units (Night Scythe), and alternatives (Ghost Ark)"
+    },
+    "CN14": {
+      "milestone": "M189",
+      "kind": "condition",
+      "what": "within N\" of friendly models of a keyword measured to those models, not to their whole unit (a CRYPTEK model leading another unit counts from itself alone); the twin of the Knights' KC1, which measures from a keyword's model alone"
+    },
+    "MV12": {
+      "milestone": "M192",
+      "kind": "move",
+      "what": "a rule heard each time its unit ends a Normal move of any phase (a rule's out-of-phase Normal move too, which fires no ends_move: app 07.02.01): ends_any_move with a move type, the enemy units the move passed over selectable"
+    },
+    "LT18": {
+      "milestone": "M193",
+      "kind": "long tail",
+      "what": "a rule's shooting as if it were your Shooting phase in the Reinforcements step of the opponent's Movement phase, once per turn, only at the enemy unit just set up from Reserves within N\" of and visible to the rule's unit, if it is an eligible target (RuleShoot and the attacks refuse any phase but the Shooting phase)"
+    },
+    "X13": {
+      "milestone": "M185",
+      "kind": "data",
+      "what": "a datasheet whose unit can't be built: BSData lists one model type twice, each 1-1, so the unit's two models fail 02.06's count (Canoptek Tomb Crawlers); a fetch-tool or corrections fix"
+    }
+  },
+  "rows": [
+    {
+      "n": 1,
+      "faction": "necrons",
+      "kind": "army_rule",
+      "detachment": null,
+      "name": "Reanimation Protocols",
+      "hash": "fnv1a64:20efc39cdddf0516",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 2,
+      "faction": "necrons",
+      "kind": "army_rule",
+      "detachment": null,
+      "name": "My Will Be Done",
+      "hash": "fnv1a64:53c6f4845da5f110",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 3,
+      "faction": "necrons",
+      "kind": "army_rule",
+      "detachment": null,
+      "name": "Necrodermis",
+      "hash": "fnv1a64:e64a72a7557789d9",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 4,
+      "faction": "necrons",
+      "kind": "army_rule",
+      "detachment": null,
+      "name": "Enslaved Star God",
+      "hash": "fnv1a64:45a84a5b7fa63458",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 5,
+      "faction": "necrons",
+      "kind": "army_rule",
+      "detachment": null,
+      "name": "Distortion Fields (Aura)",
+      "hash": "fnv1a64:5b0663833680e807",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "X3"
+      ],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 6,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Awakened Dynasty",
+      "name": "Command Protocols",
+      "hash": "fnv1a64:d48f3381b289d5d4",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 7,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Annihilation Legion",
+      "name": "Annihilation Protocol",
+      "hash": "fnv1a64:f8d9decba85ee9aa",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 8,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Canoptek Court",
+      "name": "Power Matrix",
+      "hash": "fnv1a64:4dad28f1fa31af2a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "PM1"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 9,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Obeisance Phalanx",
+      "name": "Worthy Foes",
+      "hash": "fnv1a64:a127caa2ead97e05",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 10,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Hypercrypt Legion",
+      "name": "Hyperphasing",
+      "hash": "fnv1a64:61f81d6d7f6e9cf8",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH2"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 11,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Starshatter Arsenal",
+      "name": "Relentless Onslaught",
+      "hash": "fnv1a64:a2b68a46fa656808",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 12,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Cryptek Conclave",
+      "name": "Technosorcerous Augmentations",
+      "hash": "fnv1a64:2a2f5ce046181df8",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH2"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 13,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Cursed Legion",
+      "name": "Cold Fervour",
+      "hash": "fnv1a64:56654379b2692fb7",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN9",
+        "ST9"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 14,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Pantheon of Woe",
+      "name": "Cosmic Distortion",
+      "hash": "fnv1a64:e8c79cc2a025802a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "UN1",
+        "LT17"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 15,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Hand of the Dynasty",
+      "name": "Hypermotility Protocols",
+      "hash": "fnv1a64:ad51696a264363e2",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 16,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "Skyshroud Spearhead",
+      "name": "Transdimensional Deployment",
+      "hash": "fnv1a64:5dd97e4e48bb9872",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 17,
+      "faction": "necrons",
+      "kind": "detachment_rule",
+      "detachment": "The Phaeron's Armoury",
+      "name": "Empowered Engines",
+      "hash": "fnv1a64:ea1fa98a53d880d4",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 18,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Awakened Dynasty",
+      "name": "PROTOCOL OF THE CONQUERING TYRANT",
+      "hash": "fnv1a64:de165ffc044e3c17",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "AT3"
+      ],
+      "engine": [
+        "M203"
+      ],
+      "record": "M194"
+    },
+    {
+      "n": 19,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Awakened Dynasty",
+      "name": "PROTOCOL OF THE HUNGRY VOID",
+      "hash": "fnv1a64:ef15216af0e245cd",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN6"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 20,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Awakened Dynasty",
+      "name": "PROTOCOL OF THE ETERNAL REVENANT",
+      "hash": "fnv1a64:bd602bcd0f1f53b5",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST5",
+        "LT14"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M193"
+    },
+    {
+      "n": 21,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Awakened Dynasty",
+      "name": "PROTOCOL OF THE VENGEFUL STARS",
+      "hash": "fnv1a64:9f7bb2334430e78b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST3"
+      ],
+      "engine": [
+        "M203"
+      ],
+      "record": "M194"
+    },
+    {
+      "n": 22,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Awakened Dynasty",
+      "name": "PROTOCOL OF THE SUDDEN STORM",
+      "hash": "fnv1a64:be240f86bfa1a543",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 23,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Awakened Dynasty",
+      "name": "PROTOCOL OF THE UNDYING LEGIONS",
+      "hash": "fnv1a64:86bb3c4854b42f19",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "RP2",
+        "ST4"
+      ],
+      "engine": [
+        "M188",
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 24,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Annihilation Legion",
+      "name": "MASKS OF DEATH",
+      "hash": "fnv1a64:5983a29b394f2c15",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 25,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Annihilation Legion",
+      "name": "INSANITY’S IRE",
+      "hash": "fnv1a64:f9c203f0bd6f09a4",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 26,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Annihilation Legion",
+      "name": "BLOOD-FUELLED CRUELTY",
+      "hash": "fnv1a64:6ddfab60cf24f9c5",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [
+        "MV6"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 27,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Annihilation Legion",
+      "name": "PITILESS HUNTERS",
+      "hash": "fnv1a64:8e344cb1058c1ffb",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 28,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Annihilation Legion",
+      "name": "MURDEROUS REANIMATION",
+      "hash": "fnv1a64:b42cb7e23ba9d428",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "CN9"
+      ],
+      "engine": [
+        "M188",
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 29,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Annihilation Legion",
+      "name": "THE SPOOR OF FRAILTY",
+      "hash": "fnv1a64:63378079fd27f1de",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 30,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Canoptek Court",
+      "name": "CURSE OF THE CRYPTEK",
+      "hash": "fnv1a64:a19f0ef9298fa362",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST4",
+        "ST5",
+        "ST6"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 31,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Canoptek Court",
+      "name": "CYNOSURE OF ERADICATION",
+      "hash": "fnv1a64:5294fe3ed4cadcda",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "PM1"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 32,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Canoptek Court",
+      "name": "SOLAR PULSE",
+      "hash": "fnv1a64:3bf70c9bf05a5491",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST11"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 33,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Canoptek Court",
+      "name": "SUBOPTIMAL FACADE",
+      "hash": "fnv1a64:18b33f86fb14c9fc",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "PM1"
+      ],
+      "engine": [
+        "M188",
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 34,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Canoptek Court",
+      "name": "COUNTERTEMPORAL SHIFT",
+      "hash": "fnv1a64:a5d801f50a24a2aa",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 35,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Canoptek Court",
+      "name": "REACTIVE SUBROUTINES",
+      "hash": "fnv1a64:9e27ae42893e4fc9",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 36,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Obeisance Phalanx",
+      "name": "NANOASSEMBLY PROTOCOLS",
+      "hash": "fnv1a64:c809081d1583ce12",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 37,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Obeisance Phalanx",
+      "name": "SUFFER NO RIVAL",
+      "hash": "fnv1a64:fbb67eefc76d87f4",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 38,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Obeisance Phalanx",
+      "name": "ENSLAVED ARTIFICE",
+      "hash": "fnv1a64:4f527ed950c1b197",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 39,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Obeisance Phalanx",
+      "name": "SENTINELS OF ETERNITY",
+      "hash": "fnv1a64:4341fa39ff049e59",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 40,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Obeisance Phalanx",
+      "name": "YOUR TIME IS NIGH",
+      "hash": "fnv1a64:46386da7ce736919",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST12"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 41,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Obeisance Phalanx",
+      "name": "TERRITORIAL OBSESSION",
+      "hash": "fnv1a64:32bbff591eb04eeb",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 42,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hypercrypt Legion",
+      "name": "HYPERPHASIC RECALL",
+      "hash": "fnv1a64:88c1e9bca31b58f5",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST4",
+        "ST10",
+        "EG3"
+      ],
+      "engine": [
+        "M190",
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 43,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hypercrypt Legion",
+      "name": "REANIMATION CRYPTS",
+      "hash": "fnv1a64:2b70019f07d43531",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "RP3"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 44,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hypercrypt Legion",
+      "name": "COSMIC PRECISION",
+      "hash": "fnv1a64:025a15e2491b060a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 45,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hypercrypt Legion",
+      "name": "DIMENSIONAL CORRIDOR",
+      "hash": "fnv1a64:6e052ee1d830c301",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "EG2"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 46,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hypercrypt Legion",
+      "name": "ENTROPIC DAMPING",
+      "hash": "fnv1a64:3583cfd4f92692a3",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST6",
+        "ST8"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 47,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hypercrypt Legion",
+      "name": "QUANTUM DEFLECTION",
+      "hash": "fnv1a64:2e751f378cd41df1",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 48,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Starshatter Arsenal",
+      "name": "UNYIELDING FORMS",
+      "hash": "fnv1a64:a2ea59c602765707",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 49,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Starshatter Arsenal",
+      "name": "MERCILESS RECLAMATION",
+      "hash": "fnv1a64:7c50967dcd0012fe",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 50,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Starshatter Arsenal",
+      "name": "DIMENSIONAL TUNNEL",
+      "hash": "fnv1a64:9682209b7b3da0ea",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 51,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Starshatter Arsenal",
+      "name": "CHRONOSHIFT",
+      "hash": "fnv1a64:3a41c624c94dce5c",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 52,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Starshatter Arsenal",
+      "name": "REACTIVE REPOSITION",
+      "hash": "fnv1a64:ca6789fc614d07fa",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 53,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Starshatter Arsenal",
+      "name": "ENDLESS SERVITUDE",
+      "hash": "fnv1a64:c0135658ce8eaae8",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 54,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cryptek Conclave",
+      "name": "MOLECULAR TARGETING",
+      "hash": "fnv1a64:ad4647c71d337594",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 55,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cryptek Conclave",
+      "name": "UNTAPPED POWER",
+      "hash": "fnv1a64:0586f5104e026761",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH2"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 56,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cryptek Conclave",
+      "name": "SYNERGISTIC EMPOWERMENT",
+      "hash": "fnv1a64:b093122ab953436a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "SM1"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 57,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cryptek Conclave",
+      "name": "POTENTIALITY SYPHON",
+      "hash": "fnv1a64:dacefff6f7039f52",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "RP2"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 58,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cryptek Conclave",
+      "name": "MICROSCARAB SWARM",
+      "hash": "fnv1a64:8168e15fda093a08",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 59,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cryptek Conclave",
+      "name": "ANIMUS CURSE",
+      "hash": "fnv1a64:12ef96f3b083fc21",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST4",
+        "ST5",
+        "ST6"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 60,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cursed Legion",
+      "name": "SPREADING MADNESS",
+      "hash": "fnv1a64:18a4800657a2209e",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN7"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 61,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cursed Legion",
+      "name": "METHODICAL MURDER",
+      "hash": "fnv1a64:a423cc570a2e69d6",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 62,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cursed Legion",
+      "name": "IMAGE OF DEATH",
+      "hash": "fnv1a64:e6b4f6113fa0b340",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 63,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cursed Legion",
+      "name": "UNNATURAL AGGRESSION",
+      "hash": "fnv1a64:862d48c8e3b8bf31",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MV10"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 64,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cursed Legion",
+      "name": "DRIVEN TO BUTCHERY",
+      "hash": "fnv1a64:fe1a074bbeefe235",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST7"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 65,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Cursed Legion",
+      "name": "MORTIS PROTOCOLS",
+      "hash": "fnv1a64:bc3d34fd3acac521",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "ST8",
+        "ST9"
+      ],
+      "engine": [
+        "M188",
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 66,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Pantheon of Woe",
+      "name": "CHRONODISTORTION",
+      "hash": "fnv1a64:4c2862023bb42451",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "UN3"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 67,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Pantheon of Woe",
+      "name": "ENTROPHASIC AURA TARGETING",
+      "hash": "fnv1a64:24186e50daeb110f",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "UN2"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 68,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Pantheon of Woe",
+      "name": "MASS TRANSMOGRIFICATION",
+      "hash": "fnv1a64:4fff4e4bbf7c917f",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "UN2",
+        "ST7",
+        "ST8"
+      ],
+      "engine": [
+        "M188",
+        "M190",
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 69,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Pantheon of Woe",
+      "name": "DISHARMONISATION CASCADE",
+      "hash": "fnv1a64:f3ba26f839e1c69b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "DD1"
+      ],
+      "engine": [
+        "M204"
+      ],
+      "record": "M194"
+    },
+    {
+      "n": 70,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Pantheon of Woe",
+      "name": "MOLECULAR EROSION",
+      "hash": "fnv1a64:8ba82bdc9f77c35e",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "UN2",
+        "ST7"
+      ],
+      "engine": [
+        "M190",
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 71,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Pantheon of Woe",
+      "name": "PHASE MELDING",
+      "hash": "fnv1a64:6e289b91d70d85ca",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "UN4"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 72,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hand of the Dynasty",
+      "name": "DOMINANCE PROTOCOLS",
+      "hash": "fnv1a64:d0639b2476bcab82",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 73,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hand of the Dynasty",
+      "name": "WILL OF THE CONQUEROR",
+      "hash": "fnv1a64:c4a36d959b5a424d",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 74,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Hand of the Dynasty",
+      "name": "NANOSATURATION",
+      "hash": "fnv1a64:b9d85c98304640f0",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 75,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Skyshroud Spearhead",
+      "name": "EVASIVE PROTOCOLS",
+      "hash": "fnv1a64:72e7da51afc98b4b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 76,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Skyshroud Spearhead",
+      "name": "SWIFT AS DEATH",
+      "hash": "fnv1a64:b8db6cd2b928367a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 77,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "Skyshroud Spearhead",
+      "name": "OMNILOCKED STRAFING",
+      "hash": "fnv1a64:d1991b0cd7572dcc",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 78,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "The Phaeron's Armoury",
+      "name": "PARTICLE PULSE",
+      "hash": "fnv1a64:9bca30d80de79a17",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 79,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "The Phaeron's Armoury",
+      "name": "COSMIC STORM",
+      "hash": "fnv1a64:40e484682d7d0db3",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 80,
+      "faction": "necrons",
+      "kind": "stratagem",
+      "detachment": "The Phaeron's Armoury",
+      "name": "SUBSURFACE QUANTUMWEAVE",
+      "hash": "fnv1a64:63a27d5a330a40c3",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 81,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Grand Strategist",
+      "hash": "fnv1a64:db82e20e670ff9e7",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 82,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Lord of the Storm",
+      "hash": "fnv1a64:877cb52502ef88a5",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 83,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Master Chronomancer",
+      "hash": "fnv1a64:cb827ba508d304b4",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 84,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "The Stars Are Right",
+      "hash": "fnv1a64:2f03f9d59d817048",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN11"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 85,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Illuminor",
+      "hash": "fnv1a64:a0953ed560e4b375",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 86,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Mechanical Augmentation (Aura)",
+      "hash": "fnv1a64:fb7eb14faf98436d",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 87,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Atomic Energy Manipulator",
+      "hash": "fnv1a64:a018c3c09eaeffeb",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "AU1"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 88,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Ancient Collector",
+      "hash": "fnv1a64:96eeae45cbefeac8",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 89,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Surrogate Hosts",
+      "hash": "fnv1a64:697e7c6dc9511457",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "LT15"
+      ],
+      "engine": [],
+      "record": "M193"
+    },
+    {
+      "n": 90,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Adaptive Strategy",
+      "hash": "fnv1a64:400d1b63688377fb",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 91,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Engrammatic Logic",
+      "hash": "fnv1a64:04c5eac91bf41730",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 92,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "United In Destruction",
+      "hash": "fnv1a64:429e45183a77a730",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 93,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Crimson Harvest",
+      "hash": "fnv1a64:a3f58c2077df395e",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 94,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Destroyer Cult",
+      "hash": "fnv1a64:789d42eaa0e36e6a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 95,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Driven by Hatred",
+      "hash": "fnv1a64:f2d97c3f2827fef2",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 96,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Carrier Wave (Aura)",
+      "hash": "fnv1a64:f58c64e49b9b8e7b",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 97,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Advanced Quantum Shielding",
+      "hash": "fnv1a64:184ddd7f58b5dcb4",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 98,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Implacable Resilience",
+      "hash": "fnv1a64:59d22723b1ca4ac9",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 99,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Rites of Reanimation",
+      "hash": "fnv1a64:dc9f04b72a6a7a56",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 100,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Technomancer",
+      "hash": "fnv1a64:c3981828d3042b44",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "SM1"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 101,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Nightmare Shroud (Aura)",
+      "hash": "fnv1a64:7b2d3eb82ee79ccd",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 102,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Harbinger of Despair",
+      "hash": "fnv1a64:be6c65e3b345b818",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 103,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Timesplinter Mantle",
+      "hash": "fnv1a64:49bfd1d1d8d97b8d",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 104,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Chronometron",
+      "hash": "fnv1a64:1053baa188666e65",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 105,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Harbinger of Destruction",
+      "hash": "fnv1a64:031d0d6a55eb87ba",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 106,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Living Lightning",
+      "hash": "fnv1a64:26efdd6d3b81b15e",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN10"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 107,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Their Number is Legion",
+      "hash": "fnv1a64:8ae279df5382bba5",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "RP2"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 108,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Implacable Eradication",
+      "hash": "fnv1a64:5ce5ee2c2449ea8e",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 109,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Nanoscarab Reanimation Beam (Aura)",
+      "hash": "fnv1a64:585e5684626a69a3",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "RP2"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 110,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Inescapable Death",
+      "hash": "fnv1a64:7cf36799f6a7ec11",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 111,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Multi-threat Eliminator",
+      "hash": "fnv1a64:95f52a7974887ba2",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 112,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Guardian Protocols",
+      "hash": "fnv1a64:63bbf998d7bd4f75",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 113,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Hyperspace Hunters",
+      "hash": "fnv1a64:3d62e0633324a5d6",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "LT18"
+      ],
+      "engine": [],
+      "record": "M193"
+    },
+    {
+      "n": 114,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Flesh Hunger",
+      "hash": "fnv1a64:513640e67d61709a",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 115,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Bound Creation",
+      "hash": "fnv1a64:268c77c16386c81b",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [
+        "LT13"
+      ],
+      "engine": [],
+      "record": "M193"
+    },
+    {
+      "n": 116,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Systematic Vigour",
+      "hash": "fnv1a64:1352aa18bcae259c",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 117,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Cryptek Retinue",
+      "hash": "fnv1a64:3f3e4bb36eff6912",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "LT13"
+      ],
+      "engine": [],
+      "record": "M193"
+    },
+    {
+      "n": 118,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Whirling Onslaught",
+      "hash": "fnv1a64:4c2c6be9787d33d0",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 119,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Grand Illusion",
+      "hash": "fnv1a64:c50d3213b088539f",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 120,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Drain Life",
+      "hash": "fnv1a64:3abe48d9d44aaf57",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 121,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Matter Absorption",
+      "hash": "fnv1a64:5373f2222c459c08",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "HL1"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 122,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Transdimensional Displacement",
+      "hash": "fnv1a64:5aedbbfae47fdafc",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MV7"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 123,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "C'tan Shard",
+      "hash": "fnv1a64:3950d550699ad94e",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [
+        "X11"
+      ],
+      "engine": [],
+      "record": "M185"
+    },
+    {
+      "n": 124,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Canoptek Swarm",
+      "hash": "fnv1a64:ffbe8d7fabbc915e",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 125,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Self-destruction",
+      "hash": "fnv1a64:2af7eafb75d83207",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "SL1",
+        "RL3"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 126,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Chittering Swarm",
+      "hash": "fnv1a64:b7981e14ee8b98e9",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN14"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 127,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Tunnelling Horrors",
+      "hash": "fnv1a64:b429acc07411cfb5",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MV8"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 128,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Evasion Engrams",
+      "hash": "fnv1a64:8a67df232a95dbbe",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 129,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Relentless Combatants",
+      "hash": "fnv1a64:31590b306cc60c9b",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 130,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Wraith Form",
+      "hash": "fnv1a64:78668d56ae3abc73",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MV12"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 131,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Malevolent Arcing",
+      "hash": "fnv1a64:a6b55643522d7107",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 132,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-5 wounds remaining",
+      "hash": "fnv1a64:b469fc815f268ebf",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 133,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Overwhelming Obliteration",
+      "hash": "fnv1a64:51cd810117f942ab",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 134,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Hard-wired for Destruction",
+      "hash": "fnv1a64:fbba8f468000cfe2",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN8"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 135,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Optimised for Slaughter",
+      "hash": "fnv1a64:18f5a8f0f2b1eb82",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 136,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-4 wounds remaining",
+      "hash": "fnv1a64:9b45631f0f37422a",
+      "keys": 3,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 137,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Sentinel Construct",
+      "hash": "fnv1a64:479baf7f660f4489",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 138,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Repair Barge",
+      "hash": "fnv1a64:dc79292d50388a11",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RP1",
+        "SL1"
+      ],
+      "engine": [
+        "M188",
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 139,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Invasion Beams",
+      "hash": "fnv1a64:b1f802fd5d01c26e",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "SL1",
+        "MV11",
+        "X12"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 140,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Quantum Invader",
+      "hash": "fnv1a64:c54d6c99cff9aad6",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 141,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Atavistic Instigation",
+      "hash": "fnv1a64:dfe3e01c4ac1c5a9",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH1",
+        "RL3"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 142,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-8 wounds remaining",
+      "hash": "fnv1a64:d399a076432563f6",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 143,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Gravitic Pulse",
+      "hash": "fnv1a64:6c35404434f8c749",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "RL1",
+        "SL1"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 144,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-8 wounds remaining",
+      "hash": "fnv1a64:fd30f551bd84e8bb",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH2",
+        "CH3"
+      ],
+      "engine": [
+        "M189",
+        "M194"
+      ],
+      "record": "M194"
+    },
+    {
+      "n": 145,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Powers of the C’tan",
+      "hash": "fnv1a64:b3a1f1488eb26a95",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH3",
+        "PF1"
+      ],
+      "engine": [
+        "M194",
+        "M201"
+      ],
+      "record": "M194"
+    },
+    {
+      "n": 146,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-7 wounds remaining",
+      "hash": "fnv1a64:3006f95e441c3d3d",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 147,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Eternity Gate",
+      "hash": "fnv1a64:d1b7b9be74e62660",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "EG1",
+        "EG2"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 148,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-6 wounds remaining",
+      "hash": "fnv1a64:f7c1aec05814e367",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN11"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 149,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Voice of the Triarch",
+      "hash": "fnv1a64:38f11028981c17d3",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "X4"
+      ],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 150,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "The Silent King (Aura)",
+      "hash": "fnv1a64:1e9bd79a1cad9f98",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 151,
+      "faction": "necrons",
+      "kind": "wargear_ability",
+      "detachment": null,
+      "name": "Deadly Demise",
+      "hash": "fnv1a64:a24eebcdac4a6d90",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "X3"
+      ],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 152,
+      "faction": "necrons",
+      "kind": "wargear_ability",
+      "detachment": null,
+      "name": "Triarchal Menhirs",
+      "hash": "fnv1a64:d414ff5575cd1f5d",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 153,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Translocation Shroud",
+      "hash": "fnv1a64:cd77a036c20cb4f4",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 154,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Harassment Swarm (Aura)",
+      "hash": "fnv1a64:2526f13b97921c75",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 155,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Weapon Sentinels",
+      "hash": "fnv1a64:e6f03cafcc3a7f83",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "X13"
+      ],
+      "engine": [],
+      "record": "M185"
+    },
+    {
+      "n": 156,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Canoptek Retinue",
+      "hash": "fnv1a64:9830532a350df89b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "LT13"
+      ],
+      "engine": [],
+      "record": "M193"
+    },
+    {
+      "n": 157,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Tectonic Reverberations",
+      "hash": "fnv1a64:2630db68eb301844",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 158,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Obelisk Node Control",
+      "hash": "fnv1a64:581d71fc4f2a2e8b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 159,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Vanguard Protocols",
+      "hash": "fnv1a64:1c9b4e18a4929f43",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 160,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Protective Disciples",
+      "hash": "fnv1a64:5c4809e0b010a0ae",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 161,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Infectious Murder‑madness (Aura)",
+      "hash": "fnv1a64:793eef7e55fe28c6",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 162,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Prophet of Destruction",
+      "hash": "fnv1a64:ed510254a81b1d39",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M187"
+    },
+    {
+      "n": 163,
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Implacable Resistance",
+      "hash": "fnv1a64:c70421d91a6fb271",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [
+        "X2"
+      ],
+      "engine": [],
+      "record": "M184"
+    },
+    {
+      "n": 164,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Awakened Dynasty",
+      "name": "Enaegic Dermal Bond",
+      "hash": "fnv1a64:f73a6872bdcd837c",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 165,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Awakened Dynasty",
+      "name": "Nether-realm Casket",
+      "hash": "fnv1a64:dfbdab400cf37cc0",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 166,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Awakened Dynasty",
+      "name": "Phasal Subjugator",
+      "hash": "fnv1a64:1a78033fa4193c0b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 167,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Awakened Dynasty",
+      "name": "Veil of Darkness",
+      "hash": "fnv1a64:b82128fa3039b412",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MV8"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 168,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Annihilation Legion",
+      "name": "Eldritch Nightmare",
+      "hash": "fnv1a64:bb3bebf8cf6a9b3f",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 169,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Annihilation Legion",
+      "name": "Eternal Madness",
+      "hash": "fnv1a64:11e57aa21dbcad89",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 170,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Annihilation Legion",
+      "name": "Ingrained Superiority",
+      "hash": "fnv1a64:ed45782a583e885a",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 171,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Annihilation Legion",
+      "name": "Soulless Reaper",
+      "hash": "fnv1a64:27041b0422ebb519",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN13"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 172,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Canoptek Court",
+      "name": "Autodivinator",
+      "hash": "fnv1a64:386b945a70df9917",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 173,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Canoptek Court",
+      "name": "Dimensional Sanctum",
+      "hash": "fnv1a64:22e4ae1e15bce723",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 174,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Canoptek Court",
+      "name": "Hyperphasic Fulcrum",
+      "hash": "fnv1a64:7d3c6927d3dd6fca",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "PM1"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": 175,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Canoptek Court",
+      "name": "Metalodermal Tesla Weave",
+      "hash": "fnv1a64:621a1806bc4bde78",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CN12"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 176,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Obeisance Phalanx",
+      "name": "Eternal Conqueror",
+      "hash": "fnv1a64:8b98d3bfd087999e",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 177,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Obeisance Phalanx",
+      "name": "Honourable Combatant",
+      "hash": "fnv1a64:63c4daac3ac6901b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MS1"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 178,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Obeisance Phalanx",
+      "name": "Unflinching Will",
+      "hash": "fnv1a64:c6d043f57eecae44",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 179,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Obeisance Phalanx",
+      "name": "Warrior Noble",
+      "hash": "fnv1a64:8db45b88002009ce",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 180,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Hypercrypt Legion",
+      "name": "Arisen Tyrant",
+      "hash": "fnv1a64:4ab9d2f5406e8c12",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 181,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Hypercrypt Legion",
+      "name": "Dimensional Overseer",
+      "hash": "fnv1a64:4a042199150d3f03",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH2",
+        "CN13"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 182,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Hypercrypt Legion",
+      "name": "Hyperspatial Transfer Node",
+      "hash": "fnv1a64:2d2d11e6efca0ee7",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 183,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Hypercrypt Legion",
+      "name": "Osteoclave Fulcrum",
+      "hash": "fnv1a64:79c3fe7a7e21960e",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 184,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Starshatter Arsenal",
+      "name": "Chrono-impedance Fields",
+      "hash": "fnv1a64:a4cc04c7ca1c2ff3",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 185,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Starshatter Arsenal",
+      "name": "Demanding Leader",
+      "hash": "fnv1a64:58857a3cc5870fc2",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "ST14"
+      ],
+      "engine": [
+        "M191"
+      ],
+      "record": "M191"
+    },
+    {
+      "n": 186,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Starshatter Arsenal",
+      "name": "Dread Majesty",
+      "hash": "fnv1a64:2f22eb47eeda1942",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 187,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Starshatter Arsenal",
+      "name": "Miniaturised Nebuloscope",
+      "hash": "fnv1a64:2ac85ba754134445",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 188,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cryptek Conclave",
+      "name": "Atomic Disintegrators",
+      "hash": "fnv1a64:e9f81bfcee1b27af",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "CH2"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 189,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cryptek Conclave",
+      "name": "Gauntlet of Compression",
+      "hash": "fnv1a64:5a923bcf0c0b5160",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 190,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cryptek Conclave",
+      "name": "Gravitic Bolas",
+      "hash": "fnv1a64:e9f80b0ea497cf25",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 191,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cryptek Conclave",
+      "name": "Quantum Abacus",
+      "hash": "fnv1a64:a4ed0413311875c1",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 192,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cursed Legion",
+      "name": "Cursed Circlet",
+      "hash": "fnv1a64:7a6758907598c056",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MV9"
+      ],
+      "engine": [
+        "M192"
+      ],
+      "record": "M192"
+    },
+    {
+      "n": 193,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cursed Legion",
+      "name": "Destroyer Ankh",
+      "hash": "fnv1a64:150805a63652f86b",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 194,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cursed Legion",
+      "name": "Mark of the Nekrosor",
+      "hash": "fnv1a64:ab65d9b0a8fa297c",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 195,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Cursed Legion",
+      "name": "Murdermind",
+      "hash": "fnv1a64:a5dff7e952c47233",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 196,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Hand of the Dynasty",
+      "name": "Enlivened Sentinels",
+      "hash": "fnv1a64:ed1317070881481b",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 197,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Hand of the Dynasty",
+      "name": "Tools of Dominion",
+      "hash": "fnv1a64:fec7bcf8069dc8f9",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "MS1"
+      ],
+      "engine": [
+        "M189"
+      ],
+      "record": "M189"
+    },
+    {
+      "n": 198,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Skyshroud Spearhead",
+      "name": "Deepening Madness",
+      "hash": "fnv1a64:309832767c5c47ea",
+      "keys": 1,
+      "reader": "whole",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 199,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Skyshroud Spearhead",
+      "name": "Recursive Reanimation",
+      "hash": "fnv1a64:279edd41e9311adc",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [
+        "RP1",
+        "RP2"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
+    },
+    {
+      "n": 200,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "The Phaeron's Armoury",
+      "name": "Mortality Shroud (Aura)",
+      "hash": "fnv1a64:07daf5a9802c35f8",
+      "keys": 1,
+      "reader": "not_at_all",
+      "cases": [],
+      "engine": [],
+      "record": "M186"
+    },
+    {
+      "n": 201,
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "The Phaeron's Armoury",
+      "name": "Prelocational Optimiser",
+      "hash": "fnv1a64:eac00abb41473518",
+      "keys": 1,
+      "reader": "in_part",
+      "cases": [
+        "EG2"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190"
+    },
+    {
+      "n": "X7a-1",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Reanimation Nodes (Aura)",
+      "hash": "fnv1a64:e9c27a2decd3b3b6",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "X7",
+        "AU2"
+      ],
+      "engine": [
+        "M194"
+      ],
+      "record": "M194",
+      "datasheet": "Convergence of Dominion"
+    },
+    {
+      "n": "X7a-2",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Ancient Cover",
+      "hash": "fnv1a64:ecb8112845ee9b2e",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "X7"
+      ],
+      "engine": [],
+      "record": "M185",
+      "datasheet": "Convergence of Dominion"
+    },
+    {
+      "n": "X7a-3",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Deployment",
+      "hash": "fnv1a64:bba2de28a70fd6aa",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "X7",
+        "LT16"
+      ],
+      "engine": [],
+      "record": "M193",
+      "datasheet": "Convergence of Dominion"
+    },
+    {
+      "n": "X7b-1",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Terrifying Monstrosity",
+      "hash": "fnv1a64:f5f3f290cc69aa5a",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "X7"
+      ],
+      "engine": [],
+      "record": "M185",
+      "datasheet": "Seraptek Heavy Construct"
+    },
+    {
+      "n": "X7b-2",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Damaged: 1-9 wounds remaining",
+      "hash": "fnv1a64:fb0162f4554f27b1",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "X7"
+      ],
+      "engine": [],
+      "record": "M185",
+      "datasheet": "Seraptek Heavy Construct"
+    },
+    {
+      "n": "X7c-1",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Targeting Relay",
+      "hash": "fnv1a64:7533537d77609806",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "X7"
+      ],
+      "engine": [],
+      "record": "M185",
+      "datasheet": "Triarch Stalker"
+    },
+    {
+      "n": "W1",
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Pantheon of Woe",
+      "name": "Singularity Matrix",
+      "hash": "fnv1a64:4e3bbb8889e76c6a",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "X4",
+        "LT17"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190",
+      "wahapedia": "000010672002",
+      "points": 45
+    },
+    {
+      "n": "W2",
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Pantheon of Woe",
+      "name": "Quantum Goad",
+      "hash": "fnv1a64:e9941969011affac",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "X4",
+        "LT17"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190",
+      "wahapedia": "000010672003",
+      "points": 45
+    },
+    {
+      "n": "W3",
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Pantheon of Woe",
+      "name": "Animus Damper",
+      "hash": "fnv1a64:0e22adb1f9322263",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "X4",
+        "LT17"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190",
+      "wahapedia": "000010672004",
+      "points": 35
+    },
+    {
+      "n": "W4",
+      "faction": "necrons",
+      "kind": "enhancement",
+      "detachment": "Pantheon of Woe",
+      "name": "Reletavistic Tether",
+      "hash": "fnv1a64:55bac497136e15de",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "X4",
+        "LT17"
+      ],
+      "engine": [
+        "M190"
+      ],
+      "record": "M190",
+      "wahapedia": "000010672005",
+      "points": 40
+    },
+    {
+      "n": "T1",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Phaeron of the Stars (Aura)",
+      "hash": "fnv1a64:bd419218e8b659b3",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "PF1"
+      ],
+      "engine": [
+        "M201"
+      ],
+      "record": "M194",
+      "datasheet": "The Silent King"
+    },
+    {
+      "n": "T2",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Phaeron of the Blades (Aura)",
+      "hash": "fnv1a64:f39d3534046b5870",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "PF1"
+      ],
+      "engine": [
+        "M201"
+      ],
+      "record": "M194",
+      "datasheet": "The Silent King"
+    },
+    {
+      "n": "T3",
+      "faction": "necrons",
+      "kind": "datasheet_ability",
+      "detachment": null,
+      "name": "Relentless March (Aura)",
+      "hash": "fnv1a64:20a107b5740a6e29",
+      "keys": 0,
+      "reader": "not_measured",
+      "cases": [
+        "PF1"
+      ],
+      "engine": [
+        "M201"
+      ],
+      "record": "M194",
+      "datasheet": "The Silent King"
+    }
+  ]
+}
