@@ -127,4 +127,39 @@ std::optional<PolicyResult> decide_card_items(const core::GameState& state, core
     return PolicyResult{*best, what + buf, {}};
 }
 
+std::optional<PolicyResult> decide_secondary_discard(const core::GameState& state, core::Side side,
+                                                    const std::vector<core::GameAction>& legal) {
+    if (!state.pending || !state.mission || !state.mission->secondaries) return std::nullopt;
+    const auto* d = std::get_if<core::decision::ResolveSecondary>(&state.pending->kind);
+    if (d == nullptr || d->step != core::SecondaryStep::Discard) return std::nullopt;
+    if (state.mission->secondaries->hands[core::side_index(side)].discard_cp_gained) return std::nullopt;
+    // Each horizon on its own: a card that scores only after the next turn still adds VP there even when another card
+    // scores more after this one (the better of the two would hide it).
+    // The side's own next turn too: a card scored at the end of its player's turn (the turn's Achieve step is already
+    // past) is due again only there.
+    const ForecastPoints points = forecast_points(state);
+    const std::vector<core::ScoringPoint> own_next = core::scorings_after_turn(state, side, state.flow.battle_round + 1);
+    const int now_all = core::forecast_vp(state, side, points.now);
+    const int next_all = core::forecast_vp(state, side, points.next);
+    const int own_all = core::forecast_vp(state, side, own_next);
+    for (std::size_t i = 0; i < state.mission->cards.size(); ++i) {
+        const core::ScoringCard& card = state.mission->cards[i];
+        if (!card.active || card.side != side || card.kind != core::CardKind::Secondary) continue;
+        const core::action::ResolveSecondary answer{core::SecondaryStep::Discard, card.name};
+        if (std::find(legal.begin(), legal.end(), core::GameAction{answer}) == legal.end()) continue;
+        core::GameState without = state;
+        without.mission->cards[i].active = false;
+        if (core::forecast_vp(without, side, points.now) < now_all ||
+            core::forecast_vp(without, side, points.next) < next_all ||
+            core::forecast_vp(without, side, own_next) < own_all) {
+            continue;  // it scores: kept
+        }
+        return PolicyResult{answer,
+                            "Discard " + card.name +
+                                " for 1CP: it scores nothing now, next turn or at our next turn's end, the oldest such (D-293)",
+                            {}};
+    }
+    return std::nullopt;
+}
+
 }  // namespace wh40k::ai::normal

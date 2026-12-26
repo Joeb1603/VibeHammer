@@ -51,4 +51,18 @@ struct ScoringPoint {
 [[nodiscard]] std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t card, std::size_t block,
                                                          std::size_t row);
 
+// D-293 (the playtest of 2026-12-26): per unit of `side`'s opponent on the battlefield (GameState::units order, a unit
+// with models), what destroying it is worth at `points`: the VP `side`'s cards gain less the VP the opponent's cards
+// gain, were it destroyed now by `by` (nullopt: by no unit) with every model, as the engine records it in the mission
+// state's turn history (its starting objectives and areas, its starting strength, each model's CHARACTER keyword and W;
+// `by`'s objectives within range). Nothing else changes: its models stay where they are (control is the objective
+// values'). All 0 without a mission that keeps its state (Mission::state).
+struct KillValue {
+    UnitId unit;
+    int vp = 0;
+    friend bool operator==(const KillValue&, const KillValue&) = default;
+};
+[[nodiscard]] std::vector<KillValue> kill_values(const GameState& state, Side side, std::span<const ScoringPoint> points,
+                                                 std::optional<UnitId> by = std::nullopt);
+
 }  // namespace wh40k::core

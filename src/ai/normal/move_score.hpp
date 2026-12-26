@@ -83,6 +83,7 @@
 #include "core/rules/shooting_types.hpp"
 #include "core/state/game_state.hpp"
 #include "normal/army_plan.hpp"
+#include "normal/mission_actions.hpp"
 #include "normal/mission_values.hpp"
 #include "normal/objectives.hpp"
 #include "normal/value.hpp"
@@ -338,6 +339,23 @@ struct MoveWeights {
     // scores at least that much better; and above 0 the move's candidates also take two ranks wherever they took a
     // line abreast (beside a partner, on an objective area beyond the move, in and behind terrain). At 0 as before.
     double ranks = 0.05;
+    // D-293 (the playtest of 2026-12-26), 0 or 1: at the End of Turn step's discard (D-129) the bot discards, for the
+    // step's 1CP, the active secondary card held longest of those that score nothing now or next turn
+    // (normal/card_picks.hpp); at 0 it discards none, as before. Off: it measured weaker (a card the forecast reads as
+    // dead, the bot's units not yet where it scores, is lost for 1CP; D-293 section 7).
+    double discard_cards = 0.0;
+    // D-293, 0 or more: in a mission-pack game read from its cards, the VP the cards score for destroying an enemy unit
+    // (core::kill_values: No Prisoners, Overwhelming Force, Bring It Down, a primary's kills, ...) count in the shooting
+    // aim and the charges, x the chance the attack wipes it out, at the VP rate x kill_cards; at 0 as before.
+    double kill_cards = 1.0;
+    // D-293, 0 to 1: the charge decisions (declaring, the charge move, and the charge prospect the move score adds) count
+    // our unit's own losses x (1 - charge_aggression x aggression), as the move score's line counts them since M156;
+    // at 0 every loss counts whole there, as before.
+    double charge_aggression = 1.0;
+    // D-293, 0 or more: in a mission-pack game read from its cards, the bot performs the mission's actions
+    // (normal/mission_actions.hpp): at the Shoot step an action worth more, at the VP rate x mission_actions, than its
+    // unit's shooting and charge, and in the move score the best action open from where the unit ends; at 0 none.
+    double mission_actions = 1.0;
 };
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
@@ -364,6 +382,7 @@ struct MoveScore {
     double cohesion = 0.0;
     double objective = 0.0;  // M87 (D-086): the objective terms (the enemy scoring denied, ours held), under a mission
     double cards = 0.0;      // D-182 (card_positions): the cards' VP for where the unit ends, in shares
+    double actions = 0.0;    // D-293 (mission_actions): the action open there, less the shooting and charge it costs
     double shape = 0.0;      // D-194 (ranks): - ranks x line_share, a unit of five models or more not engaged
     double total = 0.0;
     // What the reason says.
@@ -597,6 +616,9 @@ public:
     // where a unit stands).
     [[nodiscard]] CardPositions* card_positions() noexcept { return card_positions_ ? &*card_positions_ : nullptr; }
     [[nodiscard]] double card_rate() const noexcept { return card_rate_; }
+    // D-293 (mission_actions): the actions open to the unit where it ends, and their VP rate in shares (null: off).
+    [[nodiscard]] ActionPositions* action_positions() noexcept { return action_positions_ ? &*action_positions_ : nullptr; }
+    [[nodiscard]] double action_rate() const noexcept { return action_rate_; }
     // M89 (D-090): the terrain terms are on (cover_on), so the candidates add cover and hidden spots and detours.
     [[nodiscard]] bool cover_spots() const noexcept { return sight_ != nullptr; }
     // M91 (D-092, hold_fire): our unit ending at `positions` could hide in the enemy's turn if it held fire (13.09: it
@@ -767,6 +789,8 @@ private:
     std::optional<ObjectiveOutlook> objectives_;
     bool area_spots_ = false;
     std::optional<CardPositions> card_positions_;  // D-182
+    std::optional<ActionPositions> action_positions_;  // D-293
+    double action_rate_ = 0.0;
     double card_rate_ = 0.0;
 };
 

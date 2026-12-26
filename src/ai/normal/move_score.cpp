@@ -299,6 +299,13 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         s.cards = ctx.card_rate() * c->vp(plan.positions, survive);
         s.total += s.cards;
     }
+    // D-293 (mission_actions): the action the unit could start from there, in place of its shooting and charge.
+    if (ActionPositions* a = ctx.action_positions();
+        a != nullptr && (plan.type == core::MoveType::Normal || plan.type == core::MoveType::RemainStationary)) {
+        const double instead = std::max(0.0, s.shoot_now) + std::max(0.0, s.charge);
+        s.actions = std::max(0.0, ctx.action_rate() * a->vp(plan.positions) - instead);
+        s.total += s.actions;
+    }
     return s;
 }
 
@@ -528,6 +535,10 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
                 card_rate_ = vp_share(origin) * weights_.card_positions;
                 if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-188: late_cards
             }
+        }
+        if (on && mission_actions_on(origin, weights_) && core::turn_side(origin) == us_.side) {
+            action_rate_ = vp_share(origin) * weights_.mission_actions;
+            if (action_rate_ > 0.0) action_positions_.emplace(origin, us_);
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;
         if (focus != nullptr) {
@@ -1733,10 +1744,12 @@ MoveScore refine_move_score(MoveScoreContext& ctx, const PlannedEnd& plan, const
         const bool dd = ctx.weights().deadly_demise > 0.0;  // M104 (D-106)
         if (shoot.other) {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.other->models_destroyed,
-                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd);
+                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd,
+                                       kill_cards_weight(ctx.weights()), charge_loss_weight(ctx.weights()));
         } else {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.models_destroyed, std::nullopt,
-                                       nullptr, nullptr, crush, dd);
+                                       nullptr, nullptr, crush, dd, kill_cards_weight(ctx.weights()),
+                                       charge_loss_weight(ctx.weights()));
         }
     }
     MoveScore s = score_impl(ctx, plan, shoot, prospect ? &*prospect : nullptr);

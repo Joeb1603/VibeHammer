@@ -1792,6 +1792,22 @@ turn.
 or slower (D-186's standard), and fewer units in a line (D-194 section 5); the older bot-game pins played with
 `wh40k::test::without_d194`; the full `ctest` green.
 
+### The fourth playtest: secondary cards and charges (D-293)
+
+From the user's playtest of 2026-12-26 ("in general the bots just dont seem to be scoring much vp", "was a boring game",
+"needs to be a balance of fun and not shit") and their yes the same evening to the coordinator's three fixes: play the
+secondary cards properly, value objectives over the whole game, get melee units charging more. The coordinator's
+thread, bot, arena and tests only.
+
+**Scope.** Three `MoveWeights` keys: `discard_cards` (a Tactical card that scores nothing now or next turn is discarded
+for the End of Turn step's 1CP; off, it measured weaker), `kill_cards` (what the cards score for destroying an enemy unit, core's read-only
+`kill_values`, counts in the shooting aim and the charges) and `charge_aggression` (the charge decisions weigh our own
+losses x (1 - aggression), as the move score has since M156). The second fix is read, not changed (D-293 section 4).
+
+**Done when:** the user's game replayed with the keys at 0 and at their defaults and the differences read; the arena
+guard over the matrix paired by seed against the current bot on each side, and the user's matchup, not clearly weaker
+or slower (D-186's standard); `wh40k::test::without_d293` for older pins; the full `ctest` green.
+
 ### M226: the Imperial Knights' texts with no new form (D-256)
 
 Batch 4.6 (D-250, the coordinator's approval of 2026-12-26): the survey's 49 rows "M226" (the draft's 50 but Magos

@@ -11,6 +11,7 @@
 #include "core/engine/engine.hpp"
 #include "core/state/transports.hpp"
 #include "fallback.hpp"
+#include "normal/action_picks.hpp"
 #include "normal/card_picks.hpp"
 #include "normal/charge.hpp"
 #include "normal/defaults.hpp"
@@ -70,7 +71,12 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         if (const auto pick = normal::best_effect_pair(gs, weights.army_rule_odds)) return single(pick->action, pick->why);
         return std::nullopt;  // the fallback's first legal pair
     }
+    if (std::holds_alternative<decision::RemoveOperationMarker>(kind) && normal::mission_actions_on(gs, weights)) {
+        if (auto r = normal::decide_remove_marker(gs, side, legal)) return r;  // D-293
+    }
     if (std::holds_alternative<decision::Shoot>(kind)) {
+        // D-293 (mission_actions): the mission's actions first (16.01: a unit that has shot can't start one).
+        if (auto r = normal::decide_mission_action(cache, gs, side, legal, seed, weights)) return r;
         // M97 (D-099): 15.05 Explosives first (its unit can still shoot afterwards, and can't use it once it has shot).
         if (weights.explosives > 0.0) {
             if (const auto pick = normal::best_explosives(gs, legal, weights.army_rule_odds); pick && pick->value >= normal::kExplosivesMinShare) {
@@ -84,7 +90,7 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         if (normal::cover_on(gs, weights)) terrain = normal::ShootTerrain{std::make_shared<analysis::TerrainSight>(gs), weights};
         std::vector<UnitId> held;
         if (const auto c = normal::choose_shooting(cache, gs, legal, fire, terrain ? &*terrain : nullptr, &held,
-                                                           weights.deadly_demise)) {
+                                                           weights.deadly_demise, normal::kill_cards_weight(weights))) {
             return single(action::Shoot{c->unit, c->type, c->shots}, normal::describe_shooting(gs, *c));
         }
         if (!held.empty()) {
@@ -226,6 +232,10 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         return normal::decide_pre_battle(cache, gs, side, legal, seed, weights);
     }
     // D-182: a mission card's selection by the scoring forecast of each answer.
+    // D-293 (discard_cards): the End of Turn step's discard, for its 1CP.
+    if (std::holds_alternative<decision::ResolveSecondary>(kind) && weights.discard_cards > 0.0) {
+        if (auto r = normal::decide_secondary_discard(gs, side, legal)) return r;
+    }
     if (std::holds_alternative<decision::SelectCardItems>(kind) && weights.card_picks > 0.0) {
         return normal::decide_card_items(gs, side, legal, seed, cache.records());
     }
