@@ -82,7 +82,7 @@ std::vector<M201Record> m201_records() {
                           "crusaders_duty_bondsman", "errants_duty_bondsman", "gallants_duty_bondsman",
                           "lancers_duty_bondsman", "magaeras_duty_bondsman", "mentor_bondsman", "paladins_duty_bondsman",
                           "styrixs_duty_bondsman", "wardens_duty_bondsman_knight_defender",
-                          "wardens_duty_bondsman_knight_warden"}) {
+                          "wardens_duty_bondsman_knight_warden", "bondsman"}) {
         out.push_back({std::string("imperium_imperial_knights_library/") + f, "not_in_play"});
     }
     out.push_back({"tyranids/unnatural_resistance", "record"});
@@ -197,6 +197,18 @@ TEST(AR_BondsmanAbilities, NotInPlayOutsideAnImperialKnightsArmy) {
         SCOPED_TRACE(r.file);
         EXPECT_EQ(parse_rule_record(record_json(r.file), r.file).not_in_play, "Imperial Knights");
     }
+}
+
+// The shared Bondsman rule, which BSData links only from inside each Bondsman ability's info group, is read with it
+// (a catalogue's shared rule; the game system's rules beside it in a group are not).
+TEST(D231_InfoGroups, AKnightWithABondsmanAbilityHasTheBondsmanRule) {
+    const Json sheet = read_json_file(repo_root() / "data/units/imperium_imperial_knights_library/knight_paladin.json");
+    int bondsman = 0;
+    for (const Json& a : sheet.at("abilities")) {
+        if (a.at("name") == "Bondsman") ++bondsman;
+        EXPECT_NE(a.at("name"), "Lethal Hits");
+    }
+    EXPECT_EQ(bondsman, 1);
 }
 
 // "This model has the Feel No Pain 4+ ability against mortal wounds." (the Norn Emissary)

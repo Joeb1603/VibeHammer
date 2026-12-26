@@ -53,6 +53,11 @@
       "name": "Invulnerable Save (5+*)",
       "text": "This model has a 5+ invulnerable save against ranged attacks.",
       "core": true
+    },
+    {
+      "name": "Bondsman",
+      "text": "Some **^^Imperial Knights^^** models have a Bondsman ability, tagged with the word ‘Bondsman’. In your Command phase, one or more models from your army with a Bondsman ability can use that ability. For each one that does, select one friendly **^^Armiger^^** model within 12\" of that model (you cannot select an **^^Armiger^^** model that is already being affected by a Bondsman ability). Until the start of your next Command phase, that **^^Armiger^^** model is affected by that Bondsman ability.",
+      "core": true
     }
   ],
   "composition": {
