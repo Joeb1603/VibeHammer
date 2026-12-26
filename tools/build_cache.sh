@@ -122,7 +122,7 @@ case "${1:-}" in
         tar -cf - -C "$dir" --exclude='./tmp' --exclude='*.lock' . |
             SUMS="$sums" WRITTEN="$written" split -b "$part_size" -d -a 3 \
                 --filter='tee "$FILE" | sha256sum | sed "s|-\$|$(basename "$FILE")|" >> "$SUMS";
-                          stat -c "%n %y" "$FILE" >> "$WRITTEN"' \
+                          printf "%s\t%s\n" "$(basename "$FILE")" "$(stat -c %y "$FILE")" >> "$WRITTEN"' \
                 - "$shared/$name/ccache.tar."
         # Read every part back before marking the save complete: a part the store didn't keep whole fails here.
         touch "$shared/$name"
@@ -138,8 +138,10 @@ case "${1:-}" in
         deadline=$((SECONDS + upload_wait))
         while [[ "$(findmnt -n -o FSTYPE --target "$shared" 2>/dev/null)" == fuse.rclone ]]; do
             pending=0
-            while read -r part when; do
-                [[ "$(stat -c %y "$part" 2>/dev/null)" == "$when" ]] && pending=$((pending + 1))
+            # A part's name and time are tab-separated; a part that can't be read counts as not uploaded.
+            while IFS=$'\t' read -r part when; do
+                now="$(stat -c %y "$shared/$name/$part" 2>/dev/null)" || now=""
+                [[ -z "$now" || "$now" == "$when" ]] && pending=$((pending + 1))
             done < "$written"
             (( pending == 0 )) && break
             if (( SECONDS > deadline )); then
