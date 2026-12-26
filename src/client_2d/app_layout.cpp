@@ -13,14 +13,23 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
         help_tooltip_for_last_item(e.help);
         return clicked;
     }
-    const float spacing = ImGui::GetTextLineHeightWithSpacing();
-    const std::size_t lines = 1 + (e.detail.empty() ? 0 : 1) + (forecast.empty() ? 0 : 1) + e.effects.size();
-    float width = ImGui::CalcTextSize(e.label.c_str()).x;
-    width = std::max(width, ImGui::CalcTextSize(e.detail.c_str()).x);
-    width = std::max(width, ImGui::CalcTextSize(forecast.c_str()).x);
-    for (const EffectLine& l : e.effects) width = std::max(width, ImGui::CalcTextSize(("+ " + plain_text(l.text)).c_str()).x);
+    // Look A part 9 (D-190): in the action panel the lines wrap at its width, and the entry is as tall as they are.
+    const float avail = ImGui::GetContentRegionAvail().x;
+    const float gap = ImGui::GetStyle().ItemSpacing.y;
+    float width = 0.0f;
+    float text_height = 0.0f;
+    const auto add = [&](const std::string& text) {
+        const ImVec2 size = ImGui::CalcTextSize(text.c_str(), nullptr, false, avail);
+        width = std::max(width, size.x);
+        text_height += size.y + gap;
+    };
+    add(e.label);
+    if (!e.detail.empty()) add(e.detail);
+    if (!forecast.empty()) add(forecast);
+    for (const EffectLine& l : e.effects) add("+ " + plain_text(l.text));
+    width = std::min(std::max(width, avail), avail);
     const ImVec2 start = ImGui::GetCursorPos();
-    const float height = spacing * static_cast<float>(lines) - ImGui::GetStyle().ItemSpacing.y;
+    const float height = text_height - gap;
     const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(width, height));
     if (hovered != nullptr) *hovered = ImGui::IsItemHovered();
     help_tooltip_for_last_item(e.help);
@@ -39,26 +48,24 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
 }
 
 void App::draw_unit_menu() {
-    if (cli_menu_frames_ > 0 && --cli_menu_frames_ == 0 && !menu_.empty()) open_menu_ = true;  // --click-units
-    if (open_menu_) {
-        ImGui::OpenPopup("##unit_menu");
-        open_menu_ = false;
-    }
-    if (cli_menu_at_anchor_ && menu_anchor_) {  // --click-units (M63): at the unit, as a click there would
-        const Vector2 at = camera_.to_screen(*menu_anchor_);
-        ImGui::SetNextWindowPos(ImVec2(at.x, at.y));
-    }
+    // Look A part 9 (D-190): nothing floats over the board: the menu is drawn in the action panel (draw_panel_menu), and
+    // a click on the board or Esc closes it as a click off the popup did.
+    if (cli_menu_frames_ > 0) --cli_menu_frames_;  // --click-units: the menu opens with the click, as before
+    open_menu_ = false;
     menu_hovered_.reset();
-    if (!ImGui::BeginPopup("##unit_menu")) {
-        if (!menu_.empty() && cli_menu_frames_ == 0) {
-            menu_.clear();  // closed by a click off it, or Esc
-            menu_anchor_.reset();
-            cli_menu_at_anchor_ = false;
-            menu_unit_.reset();
-            tidy_selection();  // D-043
-        }
-        return;
-    }
+}
+
+void App::close_unit_menu() {
+    menu_.clear();
+    menu_anchor_.reset();
+    cli_menu_at_anchor_ = false;
+    menu_unit_.reset();
+    tidy_selection();  // D-043
+}
+
+void App::draw_panel_menu() {
+    if (menu_.empty()) return;
+    theme::section("CHOOSE");
     std::optional<MenuEntry> picked;
     for (std::size_t i = 0; i < menu_.size(); ++i) {
         ImGui::PushID(static_cast<int>(i));
@@ -68,7 +75,8 @@ void App::draw_unit_menu() {
         if (hovered) menu_hovered_ = i;
         ImGui::PopID();
     }
-    ImGui::EndPopup();
+    ImGui::Spacing();
+    ImGui::Separator();
     if (picked) {
         menu_.clear();
         menu_anchor_.reset();
@@ -377,7 +385,13 @@ void App::draw_action_content() {
         } else if (bot_deciding()) {
             draw_bot_thinking();  // D-054
         } else {
-            draw_decision();
+            // Look A part 9: the choice the board's click asked for takes the panel until it is made or closed (so Space
+            // never answers the decision behind it).
+            if (menu_.empty()) {
+                draw_decision();
+            } else {
+                draw_panel_menu();
+            }
         }
     } else {
         draw_replay_controls();
@@ -580,6 +594,8 @@ void App::draw_next_bar() {
         what = "Dice: press Roll on the dice card, or answer it.";
     } else if (bot_deciding()) {
         what = "The bot is deciding for " + side_name(state().pending->side) + ".";
+    } else if (!menu_.empty()) {
+        what = "Pick one in the panel on the right, or press Esc to close it.";
     } else if (!DecisionPanel::last_headline().empty()) {
         what = DecisionPanel::last_headline();
     } else if (state().pending) {

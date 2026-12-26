@@ -660,6 +660,9 @@ private:
 
     // D-029: the menu a board click offers (move types, weapons, fight types).
     void draw_unit_menu();
+    // Look A part 9 (D-190): the unit menu (a target's weapons, a unit's choices) in the action panel, not over the board.
+    void draw_panel_menu();
+    void close_unit_menu();
 
     void draw_ui();
 
