@@ -17,8 +17,8 @@ namespace wh40k::ai {
 
 namespace {
 
-// The bodyguards unit `i` can lead (19.01: its datasheet's list) that are attached to no unit themselves, the most points
-// first (ties: list order).
+// The bodyguards unit `i` can lead (19.01: its datasheet's list) that are attached to no unit themselves, the most
+// points first (ties: list order).
 std::vector<std::size_t> bodyguard_candidates(const core::ArmyList& list,
                                               const std::vector<std::optional<core::Datasheet>>& sheets,
                                               const std::vector<int>& points, std::size_t i) {
@@ -60,10 +60,9 @@ std::optional<core::ArmyList> attach_pending(const core::ArmyList& list, const s
                                              const std::vector<int>& points, std::size_t transport, int& trials) {
     if (k == pending.size()) {
         if (--trials < 0) return std::nullopt;
-        if (core::army_problems(list, faction, resolve).empty() && core::transport_problems(list, resolve).size() <= transport) {
-            return list;
-        }
-        return std::nullopt;
+        const bool ok = core::army_problems(list, faction, resolve).empty() &&
+                        core::transport_problems(list, resolve).size() <= transport;
+        return ok ? std::optional<core::ArmyList>(list) : std::nullopt;
     }
     for (const std::size_t b : bodyguard_candidates(list, sheets, points, pending[k])) {
         if (trials < 0) break;
@@ -100,9 +99,9 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
     core::ArmyList out = list;
     if (!legal) {
         // M182b (D-202): a Leader the army makes Support (D-199's LS2: Cato Sicarius while the army includes Marneus
-        // Calgar) left free makes the list illegal (25.04: a support unit is attached), and the plan attaches it first,
-        // as Support (the role is the army's, read by army_problems), to the bodyguard with the most points it can lead,
-        // the list then legal; its other leaders follow as for a legal list. Any other illegal list is kept as given.
+        // Calgar) left free makes the list illegal (25.04: a support unit is attached), and the plan attaches it
+        // first, as Support (the role is the army's, read by army_problems), to the bodyguard with the most points it
+        // can lead, the list then legal; its other leaders follow as for a legal list. Any other illegal list is kept.
         const std::vector<std::size_t> pending = free_made_support(list, faction, sheets);
         if (pending.empty()) return list;
         int trials = kMaxPendingTrials;

@@ -1,9 +1,10 @@
-// M182b (D-202): the bot's attach plan (attach_leaders, D-109, D-144) with a Leader the army makes Support (D-199's LS2,
-// Captain of the Honour Guard: Cato Sicarius is Support while the army includes Marneus Calgar). 25.04 "Each support
-// unit in your roster must be attached to a bodyguard unit", so a list with Cato and Calgar both free is illegal only
-// for Cato's 25.04: the plan attaches such a unit first (to the bodyguard with the most points it can lead, the list
-// then legal) and its other leaders as before; roles are core's (roster_role_sheets), never a datasheet's name. Without
-// Calgar, Cato is an ordinary Leader (19.01, 24.22). Every list without such a rule is planned as before.
+// M182b (D-202): the bot's attach plan (attach_leaders, D-109, D-144) with a Leader the army makes Support (D-199's
+// LS2, Captain of the Honour Guard: Cato Sicarius is Support while the army includes Marneus Calgar). 25.04 "Each
+// support unit in your roster must be attached to a bodyguard unit", so a list with Cato and Calgar both free is
+// illegal only for Cato's 25.04: the plan attaches such a unit first (to the bodyguard with the most points it can
+// lead, the list then legal) and its other leaders as before; roles are core's (roster_role_sheets), never a
+// datasheet's name. Without Calgar, Cato is an ordinary Leader (19.01, 24.22). Every list without such a rule is
+// planned as before.
 //
 // The data gives Cato one bodyguard, Victrix Honour Guard, which has no list-building data (D-200), so no roster can
 // attach him: the tests that plan his attachment widen his datasheet's bodyguards with Intercessor Squad (a stand-in
@@ -98,7 +99,8 @@ std::vector<std::optional<AttachedRole>> roles(const ArmyList& l, const Datashee
     std::vector<const Datasheet*> ptrs;
     for (const Datasheet& s : sheets) ptrs.push_back(&s);
     std::vector<std::optional<AttachedRole>> out;
-    for (const Datasheet& s : roster_role_sheets(*ultramarines().loaded.data, ultramarines().loaded.records.get(), l, ptrs)) {
+    const Faction& f = ultramarines();
+    for (const Datasheet& s : roster_role_sheets(*f.loaded.data, f.loaded.records.get(), l, ptrs)) {
         out.push_back(leader_role(s));
     }
     return out;
@@ -181,8 +183,8 @@ TEST(M182b_AttachPlan, WithoutCalgarCatoIsAnOrdinaryLeader) {
 
 TEST(M182b_AttachPlan, TheDataGivesCatoNoBodyguardARosterCanTake) {
     // The data as it is: Cato leads only Victrix Honour Guard, which no roster can take (no list-building data, D-200).
-    // Without Calgar he stays a free Leader (legal); with Calgar the list is illegal (25.04) and kept as given, as every
-    // illegal list (D-109).
+    // Without Calgar he stays a free Leader (legal); with Calgar the list is illegal (25.04) and kept as given, as
+    // every illegal list (D-109).
     const DatasheetResolver& resolve = data_resolver();
     const Datasheet cato = resolve(path_of("Cato Sicarius"));
     EXPECT_EQ(cato.bodyguards, std::vector<std::string>{"Victrix Honour Guard"});
@@ -208,7 +210,8 @@ TEST(M182b_AttachPlan, ACalgarListIllegalForOtherReasonsIsKept) {
 
 TEST(M182b_AttachPlan, RandomUltramarinesRostersStayLegal) {
     // D-144: random rosters attach every support unit or leave it out, a Leader the army makes Support too (D-199); the
-    // plan keeps each legal. With the data as it is Cato is drawn only as a free Leader (no bodyguard of his can be taken).
+    // plan keeps each legal. With the data as it is Cato is drawn only as a free Leader (no bodyguard of his can be
+    // taken).
     const DatasheetResolver& resolve = data_resolver();
     for (std::uint64_t seed = 1; seed <= 12; ++seed) {
         const ArmyList l = random_roster_army(ultramarines(), resolve, seed, BattleSize::StrikeForce);
