@@ -266,9 +266,32 @@ std::optional<ArmyUnit> random_unit_once(const Datasheet& ds, const std::string&
         }
         return !unit_limit_problem(lb, models, n);
     };
+    // M185 (D-211): a type with an "identical" slot keeps its first model's option there (only such data draws more).
+    const auto same_as_first = [&](std::size_t t, std::size_t l) {
+        const auto first = std::find_if(picks.begin(), picks.end(), [t](const auto& p) { return p.first == t; });
+        if (first == picks.end()) return true;
+        const ModelWargear& w = *types[t].wargear;
+        for (std::size_t s = 0; s < w.slots.size(); ++s) {
+            if (w.slots[s].identical && types[t].loadouts[l].options[s] != types[t].loadouts[first->second].options[s]) {
+                return false;
+            }
+        }
+        return true;
+    };
     const auto try_add = [&](std::size_t t) {
         if (types[t].loadouts.empty() || counts[t] >= types[t].sheet->max) return false;
-        picks.emplace_back(t, rng.below(types[t].loadouts.size()));
+        const bool identical = std::any_of(types[t].wargear->slots.begin(), types[t].wargear->slots.end(),
+                                           [](const WargearSlot& s) { return s.identical; });
+        if (identical) {
+            std::vector<std::size_t> fitting;
+            for (std::size_t l = 0; l < types[t].loadouts.size(); ++l) {
+                if (same_as_first(t, l)) fitting.push_back(l);
+            }
+            if (fitting.empty()) return false;
+            picks.emplace_back(t, fitting[rng.below(fitting.size())]);
+        } else {
+            picks.emplace_back(t, rng.below(types[t].loadouts.size()));
+        }
         if (!limits_ok()) {
             picks.pop_back();
             return false;
@@ -854,6 +877,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         }
     }
     std::vector<int> used(n, 0);
+    std::vector<int> used_also(n, 0);  // M185 (D-211): the second pool's
     std::vector<bool> carries(n, false);
     const std::vector<std::vector<std::size_t>> formed = formed_units(list);
     for (std::size_t i = 0; i < n; ++i) {
@@ -890,12 +914,17 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             continue;
         }
         const TransportCapacity& cap = *ts.transport;
+        // M185 (D-211): a capacity's keyword, the datasheet's name too (app 02.01.01: "10 NECRON WARRIOR models").
+        const auto cap_keyword = [](const Datasheet& d, const std::string& k) {
+            return has_sheet_keyword(d, k) || iequals(d.name, k);
+        };
         // The unit and its leader / support parts, each model by its own datasheet's keywords (D-109).
         std::vector<std::size_t> parts{i};
         for (const std::vector<std::size_t>& f : formed) {
             if (f.front() == i) parts = f;
         }
         int spaces = 0;
+        int also_spaces = 0;  // M185 (D-211)
         bool eligible = true;
         const Catalogue* data = faction != nullptr ? faction->loaded.data.get() : nullptr;
         const RuleRecords* records = faction != nullptr ? faction->loaded.records.get() : nullptr;
@@ -909,25 +938,33 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
                 break;
             }
             const bool keywords_ok = std::all_of(cap.keywords.begin(), cap.keywords.end(),
-                                                 [&](const std::string& k) { return has_sheet_keyword(ps, k); }) &&
+                                                 [&](const std::string& k) { return cap_keyword(ps, k); }) &&
                                      std::none_of(cap.excluded_keywords.begin(), cap.excluded_keywords.end(),
-                                                  [&](const std::string& k) { return has_sheet_keyword(ps, k); });
+                                                  [&](const std::string& k) { return cap_keyword(ps, k); });
             if (p == i) bodyguard_eligible = keywords_ok;
             // M180 (D-197; D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that
             // its Bodyguard unit can embark within" (Authority of the Inquisition), as the engine's
             // embark_problem: a leader part with the record is eligible where its bodyguard is.
             const bool as_bodyguard = p != i && bodyguard_eligible && data != nullptr &&
                                       roster_embarks_as_bodyguard(*data, records, list.units[p], ps);
+            // M185 (D-211): a part not eligible for the capacity's keywords that has every keyword of its second pool
+            // ("and 1 NECRONS INFANTRY CHARACTER model": the Ghost Ark) takes one of that pool's spaces per model.
+            if (cap.also && !keywords_ok && !as_bodyguard &&
+                std::all_of(cap.also->keywords.begin(), cap.also->keywords.end(),
+                            [&](const std::string& k) { return cap_keyword(ps, k); })) {
+                for (const ArmyModelGroup& g : list.units[p].models) also_spaces += g.count;
+                continue;
+            }
             static const std::vector<std::string> kNone;
             for (const std::string& k : as_bodyguard ? kNone : cap.keywords) {
-                if (!has_sheet_keyword(ps, k)) {
+                if (!cap_keyword(ps, k)) {
                     out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
                                       "' (it is not " + k + ")"});
                     eligible = false;
                 }
             }
             for (const std::string& k : as_bodyguard ? kNone : cap.excluded_keywords) {
-                if (has_sheet_keyword(ps, k)) {
+                if (cap_keyword(ps, k)) {
                     out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
                                       "' (it can't transport " + k + " models)"});
                     eligible = false;
@@ -948,6 +985,18 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         }
         if (!eligible) continue;
         carries[t] = true;
+        if (cap.units) spaces = 1;  // M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit"
+        if (cap.also && used_also[t] + also_spaces > cap.also->capacity) {
+            out.push_back({i, "18.01 (D-211): it has " + std::to_string(also_spaces) + " model(s) for '" + ts.name +
+                              "''s capacity of " + std::to_string(cap.also->capacity) + " such model(s), with " +
+                              std::to_string(std::max(0, cap.also->capacity - used_also[t])) + " left"});
+            continue;
+        }
+        if (cap.units && used[t] + spaces > cap.capacity) {
+            out.push_back({i, "18.01: '" + ts.name + "' has a transport capacity of " + std::to_string(cap.capacity) +
+                              " unit(s), and " + std::to_string(used[t]) + " already embarked"});
+            continue;
+        }
         if (used[t] + spaces > cap.capacity) {
             out.push_back({i, "18.01: it takes up the space of " + std::to_string(spaces) + " models, and '" + ts.name +
                               "' has " + std::to_string(std::max(0, cap.capacity - used[t])) +
@@ -955,6 +1004,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             continue;
         }
         used[t] += spaces;
+        used_also[t] += also_spaces;
     }
     for (std::size_t t = 0; t < n; ++t) {
         if (sheets[t] && has_sheet_keyword(*sheets[t], "Dedicated Transport") && !carries[t]) {
@@ -1137,6 +1187,20 @@ std::vector<std::string> unit_problems(const Datasheet& ds, const ArmyUnit& unit
                       std::to_string(ds.max_models));
     }
     if (auto p = unit_limit_problem(lb, counted, total)) out.push_back(*p);
+    // M185 (D-211): a slot "identical": every model of the type takes the same option ("must be equipped identically").
+    for (const ModelWargear& w : lb.wargear) {
+        for (std::size_t s = 0; s < w.slots.size(); ++s) {
+            if (!w.slots[s].identical) continue;
+            std::set<std::size_t> taken;
+            for (std::size_t i = 0; i < unit.models.size(); ++i) {
+                if (unit.models[i].type == w.model_type && fits[i].fits()) taken.insert(fits[i].options[s]);
+            }
+            if (taken.size() > 1) {
+                out.push_back("D-211: every '" + w.model_type + "' model takes the same option of slot '" +
+                              w.slots[s].name + "' (its models must be equipped identically)");
+            }
+        }
+    }
     return out;
 }
 
@@ -1283,6 +1347,9 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         for (ArmyProblem& p : split_problems(list, *catalogue, faction.loaded.records.get(), own)) {  // M181b (D-199)
             out.push_back(std::move(p));
             clean_units = false;
+        }
+        for (ArmyProblem& p : no_enhancement_problems(list, *catalogue, faction.loaded.records.get(), own)) {  // D-211
+            out.push_back(std::move(p));
         }
         // M173 (D-180, AS1, AS2): the units the army can't include, and the allies' limits (each unit's points as
         // D-076 counts them: its copies earlier in the list and its enhancement).

@@ -440,10 +440,10 @@ void check_embarked_capacity(const GameState& state) {
         const EmbarkedUnit& e = state.embarked[i];
         const Unit* t = find_unit_anywhere(state, e.transport);
         if (t == nullptr) continue;
-        int used = 0;
+        TransportLoad used;
         for (std::size_t k = 0; k < i; ++k) {
             if (state.embarked[k].transport == e.transport && t->transport) {
-                used += unit_spaces(*t->transport, state.embarked[k].unit, &state);
+                used += unit_load(*t->transport, state.embarked[k].unit, &state);
             }
         }
         if (auto problem = capacity_problem(*t, e.unit, used, &state)) {
@@ -1541,9 +1541,9 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 }
             }
             if (t == nullptr) fail(where + ": 18.01 (D-113): unit " + std::to_string(transport.v) + " is not a TRANSPORT");
-            int used = 0;
+            TransportLoad used;
             for (const EmbarkedUnit& e : gs.embarked) {
-                if (e.transport == transport && t->transport) used += unit_spaces(*t->transport, e.unit);
+                if (e.transport == transport && t->transport) used += unit_load(*t->transport, e.unit);
             }
             // M174b (D-189, TP2): with army rules, checked once the records are attached (check_embarked_capacity),
             // since a record can change a model's space or eligibility.

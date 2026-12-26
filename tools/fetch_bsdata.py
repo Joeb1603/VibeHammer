@@ -1383,6 +1383,22 @@ _CAPACITY = re.compile(r"^This (?:model|fortification) has a transport capacity 
                        r"(?: \(excluding (.+?)\))?$", re.IGNORECASE)
 _CANNOT = re.compile(r"^(?:It|This model) cannot transport (.+?)$", re.IGNORECASE)
 _EACH = re.compile(r"^Each (.+?) takes? (?:up )?the space of (\d+) models?$", re.IGNORECASE)
+# M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit" (the Night Scythe) and "of 10 NECRON WARRIOR models and
+# 1 NECRONS INFANTRY CHARACTER model" (the Ghost Ark), each the paragraph's one sentence.
+_CAPACITY_UNITS = re.compile(r"^This model has a transport capacity of (\d+) (.+?) units?\.?$", re.IGNORECASE)
+_CAPACITY_AND = re.compile(r"^This model has a transport capacity of (\d+) (.+?) models and (\d+) (.+?) models?\.?$",
+                           re.IGNORECASE)
+
+
+def capacity_keywords(phrase: str, known: dict[str, str]) -> list[str] | None:
+    """M185 (D-211): a capacity's phrase as keywords (split_keywords), or one datasheet name in the singular
+    ("NECRON WARRIOR" for Necron Warriors: app 02.01.01's name as a keyword)."""
+    kws = split_keywords(phrase, known)
+    if kws is None:
+        plural = split_keywords(phrase + "s", known)
+        if plural is not None and len(plural) == 1:
+            return plural
+    return kws
 
 
 def parse_transport(text: str, known: dict[str, str]) -> tuple[dict | None, str]:
@@ -1393,6 +1409,22 @@ def parse_transport(text: str, known: dict[str, str]) -> tuple[dict | None, str]
         return None, "no capacity in its first paragraph (a passenger's rule)"
     if any("transport capacity" in p.lower() for p in paras[1:]):
         return None, "a second capacity"
+    one = paras[0].strip()
+    if len(paras) == 1 and (m := _CAPACITY_UNITS.match(one)):  # M185 (D-211)
+        kws = split_keywords(m.group(2), known)
+        if kws is None:
+            return None, f"a keyword not known in '{m.group(2)}'"
+        if not 1 <= int(m.group(1)) <= 100:
+            return None, "no capacity of 1 to 100 units"
+        return {"capacity": int(m.group(1)), "keywords": kws, "units": True, "text": shown}, ""
+    if len(paras) == 1 and (m := _CAPACITY_AND.match(one)):  # M185 (D-211)
+        main, also = capacity_keywords(m.group(2), known), capacity_keywords(m.group(4), known)
+        if main is None or also is None:
+            return None, f"a keyword not known in '{m.group(2)}' or '{m.group(4)}'"
+        if not 1 <= int(m.group(1)) <= 100 or not 1 <= int(m.group(3)) <= 100:
+            return None, "no capacity of 1 to 100 models"
+        return {"capacity": int(m.group(1)), "keywords": main,
+                "also": {"capacity": int(m.group(3)), "keywords": also}, "text": shown}, ""
     block: dict = {"capacity": 0, "keywords": [], "excluded_keywords": [], "costs": []}
     sentences = [x.strip() for x in re.split(r"(?<=[a-z0-9)])\.(?:\s+|$)", paras[0], flags=re.IGNORECASE) if x.strip()]
     for sentence in sentences:

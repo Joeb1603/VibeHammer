@@ -2360,5 +2360,126 @@ class D200_ListBuilding(unittest.TestCase):
         self.assertNotIn("D-200", err)
 
 
+# ---- D-211 (M185): the Necrons datasheets' forms ----
+
+class D211_ListBuilding(unittest.TestCase):
+    """M185 (D-211): the forms read in the fourth pass, for a datasheet the first three passes can't read."""
+
+    squad = staticmethod(D170_ListBuilding.squad)
+
+    @staticmethod
+    def crusade_holder() -> dict:
+        """A datasheet holding a "Crusade" group with a relic, as every datasheet links Crusade's Battle Scars."""
+        return {"id": "holder", "name": "Holder", "type": "unit", "selectionEntryGroups": [
+            {"id": "crusade-g", "name": "Crusade", "selectionEntries": [{"id": "relic", "name": "Relic", "type": "upgrade"}]}]}
+
+    def test_an_upgrade_shown_only_with_a_crusade_entry_is_skipped(self):
+        hide = {"field": "hidden", "type": "set", "value": True, "conditions": [
+            {"childId": "relic", "field": "selections", "scope": "roster", "type": "equalTo", "value": 0}]}
+        upg = {"id": "tach", "name": "Tachyon upgrade", "type": "upgrade", "modifiers": [hide],
+               "constraints": [{"type": "max", "field": "selections", "scope": "parent", "value": 1}]}
+        out, err = convert(hero(weapon_entry("w1", "Sword"), upg), self.crusade_holder())
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("Tachyon", json.dumps(out["list_building"]))
+        self.assertIn("shown only with a Crusade entry; skipped (D-211)", err)
+
+    def test_a_crusade_count_is_evaluated_with_none_taken(self):
+        idx = fb.Index([{"sharedSelectionEntries": [self.crusade_holder()]}])
+        none = {"field": "hidden", "type": "set", "value": True, "conditions": [
+            {"childId": "relic", "field": "selections", "scope": "roster", "type": "atLeast", "value": 1}]}
+        self.assertIs(fb.crusade_count_hides(none, idx), False)
+        other = {"field": "hidden", "type": "set", "value": True, "conditions": [
+            {"childId": "anything", "field": "selections", "scope": "roster", "type": "atLeast", "value": 1}]}
+        self.assertIsNone(fb.crusade_count_hides(other, idx))
+
+    def test_equipped_identically_marks_the_slot_of_both_options(self):
+        g = slot_group("wg", "Weapons", weapon_entry("ga", "Gauss blaster", lo=0),
+                       weapon_entry("tc", "Tesla carbine", lo=0), default="ga")
+        same = {"field": "error", "type": "add", "value": "All models must be equipped identically", "conditionGroups": [
+            {"type": "and", "conditions": [
+                {"childId": "ga", "field": "selections", "scope": "u", "type": "atLeast", "value": 1},
+                {"childId": "tc", "field": "selections", "scope": "u", "type": "atLeast", "value": 1}]}]}
+        s = self.squad({"selectionEntries": [], "selectionEntryGroups": [g]})
+        s["modifiers"] = s["modifiers"] + [same]
+        out, err = convert(s)
+        self.assertIn("list_building", out, err)
+        marine = out["list_building"]["wargear"][1]
+        self.assertEqual((marine["model_type"], marine["slots"][0]["name"], marine["slots"][0].get("identical")),
+                         ("Marine", "Weapons", True))
+        self.assertIn("every model takes the same option of slot 'Weapons' (D-211)", err)
+
+    def test_points_stepped_by_model_count_are_brackets(self):
+        s = self.squad()
+        s["modifiers"] = [{"field": PTS, "type": "increment", "value": v, "conditions": [
+            {"childId": "model", "field": "selections", "scope": "u", "type": "atLeast", "value": n}]}
+            for n, v in ((7, 50), (9, 65))]
+        out, err = convert(s)
+        self.assertIn("list_building", out, err)
+        self.assertEqual(out["list_building"]["points"], [{"min_models": 5, "points": 100},
+                                                          {"min_models": 7, "points": 150},
+                                                          {"min_models": 9, "points": 215}])
+        self.assertIn("points stepped by model count", err)
+
+    def test_a_form_of_the_fourth_pass_leaves_an_earlier_read_unchanged(self):
+        out, err = convert(hero(weapon_entry("w1", "Sword")))
+        self.assertIn("list_building", out, err)
+        self.assertNotIn("D-211", err)
+
+
+class D211_Transport(unittest.TestCase):
+    def setUp(self):
+        self.known = fb.known_keywords(KEYWORDS)
+
+    def test_a_capacity_of_units(self):
+        block, why = fb.parse_transport("This model has a transport capacity of 1 ^^**Heretic Astartes Infantry**^^ "
+                                        "unit.", self.known)
+        self.assertEqual(why, "")
+        self.assertEqual((block["capacity"], block["keywords"], block["units"]), (1, ["Heretic Astartes", "Infantry"], True))
+
+    def test_a_second_pool_of_models(self):
+        block, why = fb.parse_transport("This model has a transport capacity of 10 ^^**Infantry**^^ models and 1 "
+                                        "^^**Heretic Astartes Infantry**^^ model.", self.known)
+        self.assertEqual(why, "")
+        self.assertEqual((block["capacity"], block["keywords"], block["also"]),
+                         (10, ["Infantry"], {"capacity": 1, "keywords": ["Heretic Astartes", "Infantry"]}))
+
+    def test_a_datasheet_name_in_the_singular(self):
+        known = {**self.known, "necron warriors": "Necron Warriors"}
+        self.assertEqual(fb.capacity_keywords("NECRON WARRIOR", known), ["Necron Warriors"])
+        self.assertIsNone(fb.capacity_keywords("UNHEARD OF", known))
+
+
+class D211_Corrections(unittest.TestCase):
+    def test_a_model_name(self):
+        nodes = {"f": {"sharedSelectionEntries": [unit("u", "Crawlers", selectionEntries=[
+            {"id": "m1", "name": "Crawler w/ gun", "type": "model"},
+            {"id": "m2", "name": "Crawler w/ gun", "type": "model"}])]}}
+        c = fb.Corrections({"corrections": [correction("model_name", "m2", "Crawler w/ gun", "Crawler w/ gun or isolator")]})
+        with contextlib.redirect_stderr(io.StringIO()):
+            fb.apply_tree_corrections(nodes, c)
+        names = [m["name"] for m in nodes["f"]["sharedSelectionEntries"][0]["selectionEntries"]]
+        self.assertEqual(names, ["Crawler w/ gun", "Crawler w/ gun or isolator"])
+        self.assertEqual(c.status["m2"]["status"], "applied")
+
+    def test_enhancements_added_from_wahapedia(self):
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t)
+            (folder / "Enhancements.csv").write_text(
+                "faction_id|name|id|cost|detachment|detachment_id|upgrade|legend|description|support_leader|\n"
+                "NEC|Binding|000000001|45|Woe|000000009|false|Lore.|Shard model only. Text.||\n", encoding="utf-8")
+            c = fb.Corrections({"corrections": [correction("add_enhancements", "det-woe", [], [
+                {"wahapedia": "000000001", "bearer": {"datasheet": "Shard"}}])]})
+            with contextlib.redirect_stderr(io.StringIO()):
+                got = fb.added_enhancements(c, [{"id": "det-woe", "name": "Woe"}], [], folder)
+        self.assertEqual(got, [{"name": "Binding", "id": "wahapedia:000000001", "points": 45, "detachments": ["Woe"],
+                                "bearer": {"datasheet": "Shard"}, "text": "Shard model only. Text."}])
+
+    def test_the_new_kinds_are_checked(self):
+        for bad in (correction("model_name", "x", "A", ""),
+                    correction("add_enhancements", "x", [], [{"name": "no wahapedia id"}])):
+            with self.assertRaises(ValueError):
+                fb.Corrections({"corrections": [bad]})
+
+
 if __name__ == "__main__":
     sys.exit(0 if unittest.main(exit=False, verbosity=1).result.wasSuccessful() else 1)

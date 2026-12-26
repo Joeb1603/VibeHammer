@@ -2073,6 +2073,9 @@ struct RecordMuster {
     // its bodyguard units the same ("If your army includes a Marneus Calgar unit, replace this unit's Leader ability with
     // the Support ability": Captain of the Honour Guard).
     std::optional<RecordUnitFilter> support_with;
+    // M185 (D-211, X11): a datasheet ability's "no_enhancements": true: its units can't be given Enhancements ("This
+    // model cannot be given Enhancements": C'tan Shard, the Transcendent C'tan).
+    bool no_enhancements = false;
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 

@@ -133,6 +133,14 @@ struct MusterPart {
 // then the Support ability (Captain of the Honour Guard). False for a format-1 list or without records.
 [[nodiscard]] bool roster_support(const Catalogue& c, const RuleRecords* records, const ArmyList& list, std::size_t i,
                                   const Datasheet& sheet, std::span<const Datasheet* const> sheets);
+// M185 (D-211, X11): whether a unit of datasheet `sheet` at `unit_file` has a datasheet ability's "no_enhancements" part
+// (its units can't be given Enhancements: the Transcendent C'tan); false without records.
+[[nodiscard]] bool unit_no_enhancements(const Catalogue& c, const RuleRecords* records, const std::string& unit_file,
+                                        const Datasheet& sheet);
+// The list's problems with it, rule-cited "25.04 (D-211): ": a unit with "no_enhancements" given one.
+[[nodiscard]] std::vector<ArmyProblem> no_enhancement_problems(const ArmyList& list, const Catalogue& c,
+                                                               const RuleRecords* records,
+                                                               std::span<const Datasheet* const> sheets);
 // The list's datasheets with roster_support's swap made (as_support), each a copy; `sheets[i]` nullptr stays an empty
 // datasheet.
 [[nodiscard]] std::vector<Datasheet> roster_role_sheets(const Catalogue& c, const RuleRecords* records,

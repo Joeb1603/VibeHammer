@@ -5661,9 +5661,13 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
             fail(where, "D-199: \"support_with\" names keywords or datasheet names");
         }
     }
+    if (j.contains("no_enhancements")) {  // M185 (D-211, X11)
+        if (j.at("no_enhancements") != true) fail(where, "D-211: \"no_enhancements\" is true or omitted");
+        out.no_enhancements = true;
+    }
     if (!j.contains("keywords") && !j.contains("warlord") && !j.contains("select") && !j.contains("cannot_include") &&
         !j.contains("allies") && !j.contains("bodyguard") && !j.contains("at_most") && !j.contains("split") &&
-        !j.contains("support_with")) {
+        !j.contains("support_with") && !j.contains("no_enhancements")) {
         fail(where, "D-174: \"name\" goes with a muster part (\"keywords\", \"warlord\" or \"select\"; D-180: "
                     "\"cannot_include\" or \"allies\"; D-189: \"bodyguard\"; D-196: \"at_most\")");
     }
@@ -5979,11 +5983,12 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         if (r.key.kind == RuleKind::DatasheetAbility) {
             // M173 (D-180, AS4): a datasheet ability's selection in the Declare Battle Formations step ("you can select
             // one friendly ... unit. That unit has Scouts 6\"").
-            only_keys(m, {"select", "name", "bodyguard", "at_most", "split", "support_with"}, at);
+            only_keys(m, {"select", "name", "bodyguard", "at_most", "split", "support_with", "no_enhancements"}, at);
             if (!m.contains("select") && !m.contains("bodyguard") && !m.contains("at_most") && !m.contains("split") &&
-                !m.contains("support_with")) {
+                !m.contains("support_with") && !m.contains("no_enhancements")) {
                 fail(at, "D-180: a datasheet ability's \"muster\" is a selection (\"select\"; D-189: or \"bodyguard\"; "
-                         "D-196: or \"at_most\"; D-199: or \"split\" or \"support_with\")");
+                         "D-196: or \"at_most\"; D-199: or \"split\" or \"support_with\"; D-211: or "
+                         "\"no_enhancements\")");
             }
         } else if (r.key.kind == RuleKind::ArmyRule) {
             // M181b (D-199, LS1): a core army rule a datasheet lists (Let Loose the Wolves) splits its unit.
@@ -5998,22 +6003,24 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet ability's "
                      "selection; D-199: or an army rule's split)");
         }
-        if (r.key.kind == RuleKind::DetachmentRule && (m.contains("split") || m.contains("support_with"))) {
-            fail(at, "D-199: \"split\" and \"support_with\" are a datasheet's (its ability or the army rule it lists)");
+        if (r.key.kind == RuleKind::DetachmentRule &&
+            (m.contains("split") || m.contains("support_with") || m.contains("no_enhancements"))) {
+            fail(at, "D-199: \"split\" and \"support_with\" are a datasheet's (its ability or the army rule it lists; "
+                     "D-211: \"no_enhancements\" too)");
         }
         only_keys(m, {"marks", "keywords", "warlord", "select", "name", "cannot_include", "allies", "bodyguard", "at_most",
-                      "split", "support_with"},
+                      "split", "support_with", "no_enhancements"},
                   at);
         if (!m.contains("marks") && !m.contains("keywords") && !m.contains("warlord") && !m.contains("select") &&
             !m.contains("cannot_include") && !m.contains("allies") && !m.contains("bodyguard") && !m.contains("at_most") &&
-            !m.contains("split") && !m.contains("support_with")) {
+            !m.contains("split") && !m.contains("support_with") && !m.contains("no_enhancements")) {
             fail(at, "D-168: \"muster\" names its part (\"marks\", \"keywords\", \"warlord\" or \"select\"; D-180: "
                      "\"cannot_include\" or \"allies\")");
         }
         if (m.contains("marks")) r.marks = marks_of(m, at);  // M162 (D-168)
         if (m.contains("keywords") || m.contains("warlord") || m.contains("select") || m.contains("name") ||
             m.contains("cannot_include") || m.contains("allies") || m.contains("bodyguard") || m.contains("at_most") ||
-            m.contains("split") || m.contains("support_with")) {
+            m.contains("split") || m.contains("support_with") || m.contains("no_enhancements")) {
             r.muster = muster_parts_of(m, at);  // M168 (D-174)
         }
     }
