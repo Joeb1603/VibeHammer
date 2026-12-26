@@ -81,7 +81,8 @@ void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& sta
 }
 
 std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
-                                                 std::optional<core::UnitId> attacker) {
+                                                 std::optional<core::UnitId> attacker,
+                                                 std::optional<core::WeaponKind> kind) {
     const core::Unit* u = state.find_unit(target);
     if (u == nullptr || u->models.empty()) return std::nullopt;
     const core::Model& m = u->models.front();
@@ -89,9 +90,9 @@ std::optional<TargetPanelView> target_panel_view(const core::GameState& state, c
     v.name = unit_display_name(state, target);
     // 05.02 / 19.02: the T the wound rolls use (an attached unit's bodyguard's, the highest), as the forecast reads it.
     v.toughness = core::target_toughness(state, *u);
-    const core::Modified sv = core::model_save(state, *u, m);
+    const core::Modified sv = kind ? core::model_save(state, *u, m, *kind) : core::model_save(state, *u, m);
     if (!sv.none) v.save = sv.value;
-    const core::Modified inv = core::model_invuln_save(state, *u, m);
+    const core::Modified inv = kind ? core::model_invuln_save(state, *u, m, *kind) : core::model_invuln_save(state, *u, m);
     if (!inv.none && inv.value > 0) v.invulnerable = inv.value;
     v.wounds = core::wounds_characteristic(*u, m);
     v.models = static_cast<int>(u->models.size());
