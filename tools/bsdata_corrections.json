@@ -2152,6 +2152,21 @@
       "sources": [
         "docs/wahapedia/Datasheets_models.csv: datasheet 000004248 (Kaius Konorius), base_size \"40mm\""
       ]
+    },
+    {
+      "id": "9bf4-280f-bbe2-6fbb",
+      "entry": "Primaris Psyker: the bare Feel No Pain link (Imperium - Astra Militarum - Library)",
+      "kind": "drop_links",
+      "expect": "Feel No Pain",
+      "value": null,
+      "in": [
+        "4ad0-e988-a513-9530"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000000889 (Primaris Psyker) has the core ability 000008346 (Leader), Malign Wardings and Psychic Barrier; no Feel No Pain of its own",
+        "BSData's Malign Wardings (the same datasheet): \"While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks\": the link is that ability's definition, not the model's own (survey row 75, case X5, D-230); the datasheet ability's record applies it",
+        "M201 (D-231): without an X the link is an unreadable core ability, which refuses the datasheet when a game is built (D-144)"
+      ]
     }
   ]
 }
