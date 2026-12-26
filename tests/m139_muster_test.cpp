@@ -372,7 +372,7 @@ TEST(R25_03_SelectBattleSize, BSDatasForceLimitsCrossCheckTheComputedOnes) {
     // Incursion modifier, the Armigers' and the Purgation Squad's 3 (25.03's 2 holds) read since M181c gave them list
     // building. M181d (D-203): the Emperor's Champion (one, its own restriction) and the Victrix Honour Guard (one
     // copy: its Chapter Champion and Chapter Ancient are one each in the army) read since M181d gave them list building.
-    // M201 (D-231): the Purifier Squad's 3 without an Incursion modifier (25.03's 2 holds), read since M201's fifth pass
+    // M201 (D-231): the Purifier Squad's 3 without an Incursion modifier (25.03's 2 holds), read since M201's sixth pass
     // gave it list building.
     EXPECT_EQ(lower, (std::set<std::string>{"Chaplain Grimaldus", "Death Jester", "Emperor's Champion", "Patriarch",
                                             "Shadowseer", "Troupe Master", "Victrix Honour Guard"}));
