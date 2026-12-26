@@ -215,8 +215,18 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     // The units, with the add-unit list under them.
     ImGui::SeparatorText("Units");
     const float frame = ImGui::GetFrameHeightWithSpacing();
-    const float problems_h = em * 7.5f;
-    const float units_h = std::max(frame * 3.0f, ImGui::GetContentRegionAvail().y - problems_h - frame * 4.4f);
+    // The problems get the room they need (about two lines each, at most 7.5 em), the units the rest: a 768-pixel window
+    // showed four units over an empty problems box.
+    const float problems_h =
+        std::clamp(em * (1.5f + 2.2f * static_cast<float>(problems.size())), frame * 2.0f,
+                   std::max(frame * 2.0f, em * 7.5f));
+    // Under the units: the Add unit button, the Problems title, the problems, three rows (report, coverage, files) and
+    // the import's and the unverified lines when shown (the smaller problems box no longer has room for them).
+    const std::vector<BuilderProblem> unverified = b.unverified(side);  // M144 (D-146)
+    const float report_rows = (b.import_report(side) ? 1.0f : 0.0f) +    // M141 (D-143): the import's line
+                              (unverified.empty() ? 0.0f : 1.0f);         // M144 (D-146): the unverified line
+    const float units_h =
+        std::max(frame * 3.0f, ImGui::GetContentRegionAvail().y - problems_h - frame * (5.2f + report_rows));
     ImGui::BeginChild("##units", ImVec2(0.0f, units_h), ImGuiChildFlags_Borders);
     constexpr ImGuiTableFlags kUnits = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
     std::optional<std::pair<int, std::size_t>> action;  // (0 edit, 1 copy, 2 remove, unit)
@@ -273,10 +283,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
 
     // Problems (rule-cited; the plain words first).
     ImGui::SeparatorText(problems.empty() ? "Problems: none" : "Problems");
-    // Under it: the coverage line (M140) and the Load / Save / Reset row.
-    const std::vector<BuilderProblem> unverified = b.unverified(side);  // M144 (D-146)
-    const float report_rows = (b.import_report(side) ? 1.0f : 0.0f) +    // M141 (D-143): the import's line
-                              (unverified.empty() ? 0.0f : 1.0f);         // M144 (D-146): the unverified line
+    // Under it: the coverage line (M140) and the Load / Save / Reset row (report_rows: the lines counted above).
     ImGui::BeginChild("##problems", ImVec2(0.0f, std::max(frame * 2.0f, ImGui::GetContentRegionAvail().y -
                                                                             frame * (3.0f + report_rows))));
     ImGui::PushTextWrapPos(0.0f);
@@ -1090,7 +1097,9 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
     if (!ImGui::BeginPopup("##add_popup")) return;
     if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
     ImGui::SetNextItemWidth(em * 12.0f);
-    ImGui::InputTextWithHint("##search", "Search name or keyword", search_[si].data(), search_[si].size());
+    // Typing replaces the last search (its text selected as the popup opens).
+    ImGui::InputTextWithHint("##search", "Search name or keyword", search_[si].data(), search_[si].size(),
+                             ImGuiInputTextFlags_AutoSelectAll);
     ImGui::SameLine();
     ImGui::SetNextItemWidth(em * 9.0f);
     if (ImGui::BeginCombo("##kw", filter_keyword_[si].empty() ? "Any type" : filter_keyword_[si].c_str())) {
@@ -1107,7 +1116,13 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
     const auto addable = std::count_if(all.begin(), all.end(), [](const AddUnitView& v) { return !v.refusal; });
     ImGui::TextDisabled("%d of %d can be added; greyed ones say why", static_cast<int>(addable),
                         static_cast<int>(all.size()));
-    ImGui::BeginChild("##add_list", ImVec2(0.0f, em * 26.0f), ImGuiChildFlags_Borders);
+    // The list fits between the window's top and the button the popup opens above (a 768-pixel window would push
+    // the search box off the screen with a fixed height).
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float header = ImGui::GetFrameHeightWithSpacing() + ImGui::GetTextLineHeightWithSpacing() +
+                         style.WindowPadding.y * 2.0f + style.ItemSpacing.y + em;
+    const float list_height = std::clamp(button.y - header, em * 8.0f, em * 26.0f);
+    ImGui::BeginChild("##add_list", ImVec2(0.0f, list_height), ImGuiChildFlags_Borders);
     constexpr ImGuiTableFlags kAdd = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
     if (ImGui::BeginTable("##add_table", 3, kAdd)) {
         ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthStretch);

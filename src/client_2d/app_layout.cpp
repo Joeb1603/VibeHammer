@@ -1071,7 +1071,7 @@ void App::draw_files() {
     ImGui::InputText("##save", save_path_, sizeof(save_path_));
     ImGui::SameLine();
     ImGui::BeginDisabled(!playing);
-    if (ImGui::Button("Save")) save_game();
+    if (ImGui::Button("Save##file")) save_game();  // the toolbar above has its own Save
     ImGui::EndDisabled();
     ImGui::SameLine();
     if (ImGui::Button("Load")) load_game();

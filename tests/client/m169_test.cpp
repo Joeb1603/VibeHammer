@@ -219,3 +219,16 @@ TEST(M169_Save, AGameSavedAtARulesSetUpLoads) {
     EXPECT_EQ(loaded.state(), session.state());
     ASSERT_TRUE(loaded.state().pending && std::holds_alternative<decision::SetUpByRule>(loaded.state().pending->kind));
 }
+
+// The playtest of 2026-12-26 (D-280): the headline of a rule's set-up, marker and shooting names the rule and the units,
+// never "record N" or "unit N".
+TEST(D280_Headlines, RuleDecisionsAreNamed) {
+    for (const GameState& gs : {long_tail::guns_blazing_decision(), long_tail::seed_spore_mines_set_up(),
+                                long_tail::tunnel_marker_decision()}) {
+        ASSERT_TRUE(gs.pending.has_value());
+        const std::string headline = decision_headline(gs, *gs.pending);
+        SCOPED_TRACE(headline);
+        EXPECT_EQ(headline.find("record "), std::string::npos);
+        EXPECT_FALSE(std::regex_search(headline, std::regex("unit [0-9]")));
+    }
+}
