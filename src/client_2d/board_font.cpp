@@ -1,6 +1,8 @@
 #include "board_font.hpp"
 
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <optional>
 
 namespace wh40k::client {
@@ -22,7 +24,13 @@ bool load_board_font(const std::filesystem::path& data_root) {
     const std::filesystem::path file = data_root / "data" / "fonts" / "Barlow-SemiBold.ttf";
     std::error_code ec;
     if (!std::filesystem::exists(file, ec)) return false;
-    Font font = LoadFontEx(file.string().c_str(), kAtlasSize, nullptr, 0);
+    // Printable ASCII, then the middle dot and the multiplication sign the board's plates use ("WEST \u00B7 HELD", "NE
+    // \u00D7").
+    std::array<int, 97> codepoints{};
+    for (int i = 0; i < 95; ++i) codepoints[static_cast<std::size_t>(i)] = 32 + i;
+    codepoints[95] = 0xB7;
+    codepoints[96] = 0xD7;
+    Font font = LoadFontEx(file.string().c_str(), kAtlasSize, codepoints.data(), static_cast<int>(codepoints.size()));
     if (font.texture.id == 0 || font.glyphCount == 0) return false;
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
     g_board_font = font;
