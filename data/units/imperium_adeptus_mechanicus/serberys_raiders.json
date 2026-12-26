@@ -44,6 +44,9 @@
       "wargear": "Enhanced data-tether",
       "model_types": [
         "Serberys Raider w/ data-tether"
+      ],
+      "carried": [
+        "Serberys Raider w/ data-tether"
       ]
     }
   ],

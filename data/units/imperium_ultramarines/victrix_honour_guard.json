@@ -38,6 +38,9 @@
       "wargear": "Banner of Macragge",
       "model_types": [
         "Chapter Ancient"
+      ],
+      "carried": [
+        "Chapter Ancient"
       ]
     }
   ],

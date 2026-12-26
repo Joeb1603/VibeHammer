@@ -187,26 +187,27 @@ TEST(D210_Survey, TheTotalsOfTheDecision) {
         keys += r.at("keys").get<int>();
         for (const Json& m : r.at("engine")) ++by_engine[m.get<std::string>()];
     }
-    EXPECT_EQ(survey().at("rows").size(), 214u);
-    EXPECT_EQ(keys, 209);
+    // M181d (D-203) added row 202, Nanoscarab Projector (an ability on non-weapon wargear).
+    EXPECT_EQ(survey().at("rows").size(), 215u);
+    EXPECT_EQ(keys, 210);
     EXPECT_EQ(by_kind, (std::map<std::string, int>{{"army_rule", 5},
                                                    {"datasheet_ability", 90},
                                                    {"detachment_rule", 12},
                                                    {"enhancement", 42},
                                                    {"stratagem", 63},
-                                                   {"wargear_ability", 2}}));
+                                                   {"wargear_ability", 3}}));
     EXPECT_EQ(by_record, (std::map<std::string, int>{{"M184", 1},
                                                      {"M185", 6},
                                                      {"M186", 69},
                                                      {"M187", 54},
-                                                     {"M188", 10},
+                                                     {"M188", 11},
                                                      {"M189", 16},
                                                      {"M190", 16},
                                                      {"M191", 14},
                                                      {"M192", 12},
                                                      {"M193", 7},
                                                      {"M194", 9}}));
-    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M188", 16},
+    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M188", 17},
                                                      {"M189", 17},
                                                      {"M190", 19},
                                                      {"M191", 15},

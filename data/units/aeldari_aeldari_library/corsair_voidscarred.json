@@ -41,6 +41,9 @@
       "wargear": "Channeler stones",
       "model_types": [
         "Soul Weaver"
+      ],
+      "carried": [
+        "Soul Weaver"
       ]
     },
     {
@@ -48,6 +51,9 @@
       "text": "Ranged weapons equipped by models in the bearer’s unit have the **[IGNORES COVER]** ability.",
       "wargear": "Faolchú",
       "model_types": [
+        "Voidscarred with Faolchú"
+      ],
+      "carried": [
         "Voidscarred with Faolchú"
       ]
     },

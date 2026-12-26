@@ -29,6 +29,8 @@ struct BuiltPart {
     std::vector<ModelId> models;
     std::vector<EntryAbility> entry_abilities;
     std::string unit_file;  // M168b (D-175): its datasheet file (a model a rule adds is of a model type there)
+    // M181d (D-203): its datasheet's wargear (list building), for an option's non-weapon wargear's bearers
+    std::vector<ModelWargear> wargear;
 };
 
 // Fills `rules.attachments` and the models' grants. Throws DataError when a Record rule's record is missing or stale.

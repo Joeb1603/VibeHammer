@@ -428,8 +428,9 @@ TEST(D196_Survey, EveryM179RowWithAKeyIsAppliedByItsRecord) {
         ++applied;
     }
     EXPECT_EQ(rows, 139);
-    EXPECT_EQ(applied, 138);
-    EXPECT_EQ(waiting, std::set<std::string>{"Storm Shield"});
+    // M181d (D-203): the Storm Shield is keyed (carried wargear's ability) and applied by its record.
+    EXPECT_EQ(applied, 139);
+    EXPECT_TRUE(waiting.empty());
 }
 
 TEST(D196_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
