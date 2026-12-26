@@ -642,7 +642,15 @@ reading the roster's roles and bodyguards, and M183's check of the client's play
 applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
 coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
 each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. The finished milestones are in `docs/plan_archive.md`.
+M203 and M204), and the Crucible's Implacable Resistance out. M185 made the Necrons datasheets' data (D-211): the Triarch
+Stalker's footprint (the Seraptek Heavy Construct and the Convergence of Dominion stay data absences), the fetch tool's
+fourth list-building pass (run only where the third fails: Crusade-only upgrades skipped, points stepped by model
+count, `WargearSlot::identical` for models equipped identically, a nested group of models; 21 datasheets), two
+transport forms (`TransportCapacity::units`, a capacity of units; `also`, a second pool counted on its own through
+`TransportLoad`; a capacity's keyword may be a datasheet's name, app 02.01.01), the Transcendent C'tan's enhancement bar
+as a datasheet ability's muster part (`"no_enhancements"`, `unit_no_enhancements`), the corrections `model_name` and
+`add_enhancements` (Pantheon of Woe's four bindings from Wahapedia), TRIARCH on the Triarch Praetorians, and the six
+records of its rows. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

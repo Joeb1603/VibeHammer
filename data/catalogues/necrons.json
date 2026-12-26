@@ -1704,6 +1704,54 @@
       ]
     },
     {
+      "name": "Animus Damper",
+      "id": "wahapedia:000010672004",
+      "points": 35,
+      "detachments": [
+        "Pantheon of Woe"
+      ],
+      "bearer": {
+        "datasheet": "C'tan Shard of the Void Dragon"
+      },
+      "text": "C’tan Shard of the Void Dragon model only. Once per turn, at the start of your opponent’s Shooting phase, select one enemy <span class=\"kwb\">VEHICLE</span> unit visible to the bearer. That unit must take a Leadership test. Until the end of the phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll and, if that Leadership test was failed, subtract 1 from the Wound roll as well."
+    },
+    {
+      "name": "Quantum Goad",
+      "id": "wahapedia:000010672003",
+      "points": 45,
+      "detachments": [
+        "Pantheon of Woe"
+      ],
+      "bearer": {
+        "datasheet": "C'tan Shard of the Nightbringer"
+      },
+      "text": "C’tan Shard of the Nightbringer model only. This model is eligible to declare a charge in a turn in which it Advanced."
+    },
+    {
+      "name": "Reletavistic Tether",
+      "id": "wahapedia:000010672005",
+      "points": 40,
+      "detachments": [
+        "Pantheon of Woe"
+      ],
+      "bearer": {
+        "datasheet": "Transcendent C'tan"
+      },
+      "text": "Transcendent C’tan model only. In your turn, when this unit makes an ingress/advance move using its Transdimensional Displacement ability, this unit can end that move more than 6\" horizontally from all enemy units (instead of more than 8\"). When this unit ends that move within 8\" of an enemy unit, this unit is not eligible to declare a charge until the end of the turn."
+    },
+    {
+      "name": "Singularity Matrix",
+      "id": "wahapedia:000010672002",
+      "points": 45,
+      "detachments": [
+        "Pantheon of Woe"
+      ],
+      "bearer": {
+        "datasheet": "C'tan Shard of the Deceiver"
+      },
+      "text": "C’tan Shard of the Deceiver model only. This model has the following ability:<br><br><b>Lord of Deceit (Aura):</b> Once per turn, when your opponent targets a unit from their army within 12\" of this model with a stratagem, you can use this ability. If you do increase the CP cost of that use of that stratagem by 1CP."
+    },
+    {
       "name": "Enlivened Sentinels",
       "id": "3f7d-0bb3-4dac-e7f0",
       "points": 20,

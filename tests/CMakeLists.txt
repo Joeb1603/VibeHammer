@@ -138,7 +138,8 @@ add_executable(wh40k_tests
     m181_records_test.cpp
     m181b_records_test.cpp
     m181c_datasheets_test.cpp
-    m184_batch44_test.cpp)
+    m184_batch44_test.cpp
+    m185_necrons_data_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)

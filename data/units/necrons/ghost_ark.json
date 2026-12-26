@@ -38,7 +38,21 @@
       "core": true
     }
   ],
-  "transport_text": "This model has a transport capacity of 10 NECRON WARRIOR models and 1 NECRONS INFANTRY CHARACTER model.",
+  "transport": {
+    "capacity": 10,
+    "keywords": [
+      "Necron Warriors"
+    ],
+    "also": {
+      "capacity": 1,
+      "keywords": [
+        "Necrons",
+        "Infantry",
+        "Character"
+      ]
+    },
+    "text": "This model has a transport capacity of 10 NECRON WARRIOR models and 1 NECRONS INFANTRY CHARACTER model."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

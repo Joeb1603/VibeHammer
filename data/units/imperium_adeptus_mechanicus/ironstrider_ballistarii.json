@@ -149,5 +149,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 80
+      },
+      {
+        "min_models": 2,
+        "points": 160
+      },
+      {
+        "min_models": 3,
+        "points": 250
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ironstrider Ballistarius (Twin cognis autocannon)",
+        "fixed": [
+          "Twin cognis autocannon",
+          "Ironstrider feet"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ironstrider Ballistarius (Twin cognis lascannon)",
+        "fixed": [
+          "Ironstrider feet"
+        ],
+        "slots": [
+          {
+            "name": "Twin cognis lascannon",
+            "default": "Twin cognis lascannon",
+            "options": [
+              {
+                "name": "Twin cognis lascannon",
+                "weapons": [
+                  "Twin cognis lascannon"
+                ],
+                "points": 10
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }
