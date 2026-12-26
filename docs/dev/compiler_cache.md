@@ -53,7 +53,9 @@ separate entries.
 The cache held 1.2 GB (ccache compresses) for those files; the objects themselves are about 13 GB, one test file's up
 to 600 MB, because the engine's templates come with full debug info. That is why GNU ld runs out of memory linking the
 Debug test programs here and lld (which maps its inputs instead) doesn't. A full Debug build's cache is expected to be
-a few GB; `tools/build_cache.sh` sets ccache's maximum to 12 GB (`BUILD_CACHE_MAX_SIZE`).
+a few GB, a full Release build's about 4.5 GB (D-290); `tools/build_cache.sh` sets ccache's maximum to 6 GB
+(`BUILD_CACHE_MAX_SIZE`). A save is as large as the cache (ccache's files are compressed already): at the old 12 GB
+maximum a container that had built several branches saved 13 GB (D-292).
 
 ## Fresh containers: `tools/build_cache.sh`
 
@@ -69,13 +71,21 @@ tools/build_cache.sh stats     # hits, misses and size
 ```
 
 The shared folder takes files of up to about 500 MB, so a save is a tar split into 400 MB parts in a folder of its own
-(`save-<time>-<pid>/`, with a file `complete` once it is whole), and `latest` names the last one published. There is
-no lock (the shared folder is a network mount), so a save keeps the three newest complete saves and the one `latest`
-names, and deletes only older complete ones: a restore running meanwhile, or another container's save that finished
-at the same moment, keeps its folder. A folder without `complete` is a save in progress and is deleted only once it
-is over six hours old. Should `latest` ever name a folder that is gone, `restore` reads the newest complete save.
-Three saves of a full Debug build are about 10 GB in the project files. A saved cache from a container
-with a different compiler simply misses.
+(`save-<time>-<pid>/`, with a file `complete` once it is whole), and `latest` names the last one published. A save
+(D-292):
+
+- first deletes the complete saves but the two newest and the one `latest` names, and the saves that died: a folder
+  without `complete` in which nothing was written for 30 minutes (a save in progress writes a part every few seconds,
+  so another thread's save is never taken for a dead one). There is no lock (the shared folder is a network mount);
+  a restore running meanwhile reads a kept save.
+- is not made when the saves already there and this cache would hold more than 25 GB together
+  (`BUILD_CACHE_BUDGET_GB`; the project's files have a 50 GB limit that other threads' files share): it says so and
+  exits with 1, and the previous save stays.
+- takes each part's checksum as it is written and reads every part back before writing `complete`: a store that is
+  full can accept a write and not keep it, and such a save would look whole. A save that fails is deleted.
+
+Should `latest` ever name a folder that is gone, `restore` reads the newest complete save. A saved cache from a
+container with a different compiler simply misses.
 
 Configure only after `restore` (or after installing ccache): CMake looks for ccache when it configures, so a build
 folder configured without it keeps compiling without it until it is reconfigured.
