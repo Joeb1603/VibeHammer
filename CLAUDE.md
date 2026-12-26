@@ -639,30 +639,6 @@ panel reading the open window's moment; and four keys M178 left (copies of share
 batch 4.3 (D-201): a choice's options in words (option sets, "up to N"), an allied unit's price and a split's division
 in the builder, Combat Doctrines and psychic levels in the datasheet window and the sidebar, the "Attached to" control
 reading the roster's roles and bodyguards, and M183's check of the client's player-facing text against what the engine
-<<<<<<< HEAD
-applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
-coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
-each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside
-batch 4.4 and the Knights) with its survey and design (D-230, approved by the coordinator): the 260 texts left (the
-inventory's, the 31 unloaded hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record
-milestone (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202),
-and the Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
-of the Imperial Knights and Chaos Knights catalogues by case and record milestone
-(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
-Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6, D-256) wrote the
-Imperial Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/`
-(Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge);
-no engine change. M185 made the Necrons datasheets' data (D-211): the Triarch
-Stalker's footprint (the Seraptek Heavy Construct and the Convergence of Dominion stay data absences), the fetch tool's
-fourth list-building pass (run only where the third fails: Crusade-only upgrades skipped, points stepped by model
-count, `WargearSlot::identical` for models equipped identically, a nested group of models; 21 datasheets), two
-transport forms (`TransportCapacity::units`, a capacity of units; `also`, a second pool counted on its own through
-`TransportLoad`; a capacity's keyword may be a datasheet's name, app 02.01.01), the Transcendent C'tan's enhancement bar
-as a datasheet ability's muster part (`"no_enhancements"`, `unit_no_enhancements`), the corrections `model_name` and
-`add_enhancements` (Pantheon of Woe's four bindings from Wahapedia), TRIARCH on the Triarch Praetorians, and the six
-records of its rows. The finished milestones are in `docs/plan_archive.md`.
-=======
 applies (D-201 section 5). M182b made the bot for batch 4.3 (D-202; the coordinator split M182 into M182a, the client,
 and M182b, the bot): a rule's move or a rolled pile-in or consolidation that can't stand is committed "not made" (core's
 read-only `commit_not_made`), never reset again and again; batch 4.3's positional answers behind `rule_answers` (normal
@@ -683,9 +659,15 @@ Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_surv
 (Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
 built once. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
-milestones are in `docs/plan_archive.md`.
->>>>>>> origin/main
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M185 made the Necrons datasheets' data (D-211): the Triarch
+Stalker's footprint (the Seraptek Heavy Construct and the Convergence of Dominion stay data absences), the fetch tool's
+fourth list-building pass (run only where the third fails: Crusade-only upgrades skipped, points stepped by model
+count, `WargearSlot::identical` for models equipped identically, a nested group of models; 21 datasheets), two
+transport forms (`TransportCapacity::units`, a capacity of units; `also`, a second pool counted on its own through
+`TransportLoad`; a capacity's keyword may be a datasheet's name, app 02.01.01), the Transcendent C'tan's enhancement bar
+as a datasheet ability's muster part (`"no_enhancements"`, `unit_no_enhancements`), the corrections `model_name` and
+`add_enhancements` (Pantheon of Woe's four bindings from Wahapedia), TRIARCH on the Triarch Praetorians, and the six
+records of its rows. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
