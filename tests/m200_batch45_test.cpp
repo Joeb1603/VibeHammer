@@ -154,7 +154,14 @@ TEST(D230_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {
         if (r.at("source") != "inventory") {
             EXPECT_EQ(r.at("reader"), "not_measured");
         }
-        EXPECT_EQ(r.at("source") == "unloaded", has_case(r, "X7"));
+        // X7 marks every text of a datasheet that doesn't load: its own abilities (source "unloaded") and an Orders
+        // line BSData gives it (an X9 row: the Leman Russ and Rogal Dorn Commanders').
+        if (r.at("source") == "unloaded") {
+            EXPECT_TRUE(has_case(r, "X7"));
+        }
+        if (has_case(r, "X7")) {
+            EXPECT_TRUE(r.at("source") == "unloaded" || has_case(r, "X9"));
+        }
         if (r.at("source") == "orders_profile" || r.at("source") == "hades_profile") {
             EXPECT_TRUE(has_case(r, "X9"));
         }
@@ -218,11 +225,11 @@ TEST(D230_Survey, TheRowsOfTheDatasheetsThatDontLoadAreTheirFilesTexts) {
     }
     int rows = 0;
     for (const Json& r : survey().at("rows")) {
-        if (!has_case(r, "X7")) continue;
+        if (r.at("source") != "unloaded") continue;  // an X7 Orders line is BSData's text (X9), not the file's
         ++rows;
         EXPECT_EQ(texts.count(r.at("hash").get<std::string>()), 1u) << r.at("name");
     }
-    EXPECT_EQ(rows, 41);
+    EXPECT_EQ(rows, 40);
 }
 
 // ==== D-230 section 6: the Crucible's records ====

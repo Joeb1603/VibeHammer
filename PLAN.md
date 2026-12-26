@@ -1593,9 +1593,9 @@ the coverage report rather than merging it.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
 7. **M206: the datasheets' and army rules' records** (high, D-236). The 51 texts with no new case.
-8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201).
+8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
 9. **M208: the records of M203's and M204's cases** (high). 32 rows.
-10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows.
+10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
 11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.
 12. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
