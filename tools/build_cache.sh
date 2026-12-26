@@ -50,7 +50,7 @@ complete_saves() {
 }
 
 # Size in whole MB (rounded up) of a file or folder.
-size_mb() { du -sm "$1" | cut -f1; }
+size_mb() { du -smD "$1" | cut -f1; }  # -D: a symlinked folder is measured whole
 
 # Deletes the older complete saves (all but the newest $keep_complete and the one "latest" names) and the saves that
 # died ($abandoned_minutes without a write and no "complete"). There is no lock (the shared folder is a network mount):
@@ -141,7 +141,11 @@ case "${1:-}" in
             # A part's name and time are tab-separated; a part that can't be read counts as not uploaded.
             while IFS=$'\t' read -r part when; do
                 now="$(stat -c %y "$shared/$name/$part" 2>/dev/null)" || now=""
-                [[ -z "$now" || "$now" == "$when" ]] && pending=$((pending + 1))
+                # Uploaded: the time changed, or it already had the store's precision (whole microseconds) when it was
+                # noted, an upload that finished before the note (a local time ends in 000 ns one time in a thousand).
+                if [[ -z "$now" ]] || [[ "$now" == "$when" && ! "$when" =~ \.[0-9]{6}000\  ]]; then
+                    pending=$((pending + 1))
+                fi
             done < "$written"
             (( pending == 0 )) && break
             if (( SECONDS > deadline )); then
