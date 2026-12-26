@@ -65,19 +65,41 @@ std::vector<UnitId> melee_targets_of(const GameState& state, const Unit& unit, c
         const Unit* e = state.find_unit(id);
         return (e != nullptr && aircraft_melee_problem(unit, model, *e).has_value()) || rule_forbids_target(unit, id);
     });
-    // M203 (D-233, ST3): "each time a model in your unit fights, it can only target that enemy unit" (ENGINE OF WRATH;
-    // with "if_eligible", only while one of them is among its targets).
+    // M203 (D-233, ST3): "each time a model in your unit fights, it can only target that enemy unit" (ENGINE OF WRATH).
+    // With "if_eligible" whether one of them is an eligible target depends on the weapon (Hunter, app 04.01.03), so
+    // that form is read per profile (melee_only_target_problem; Codex on PR 204).
     if (records_in_play(state)) {
-        if (const std::optional<OnlyTargets> only = record_only_targets(state, unit, WeaponKind::Melee)) {
-            const auto listed = [&only](UnitId id) {
-                return std::find(only->units.begin(), only->units.end(), id) != only->units.end();
-            };
-            if (!only->if_eligible || std::any_of(out.begin(), out.end(), listed)) {
-                std::erase_if(out, [&listed](UnitId id) { return !listed(id); });
-            }
+        if (const std::optional<OnlyTargets> only = record_only_targets(state, unit, WeaponKind::Melee);
+            only && !only->if_eligible) {
+            std::erase_if(out, [&only](UnitId id) {
+                return std::find(only->units.begin(), only->units.end(), id) == only->units.end();
+            });
         }
     }
     return out;
+}
+
+// M203 (D-233, ST3): an "only_target" block of melee attacks for `model` making attacks with `profile` at `target`:
+// only the units it lists; with "if_eligible", only while one of them is an eligible target for that profile (engaged
+// with the model, and not refused by its Hunter restriction).
+std::optional<std::string> melee_only_target_problem(const GameState& state, const Unit& unit, const Model& model,
+                                                     const WeaponProfile& profile, UnitId target) {
+    if (!records_in_play(state)) return std::nullopt;
+    const std::optional<OnlyTargets> only = record_only_targets(state, unit, WeaponKind::Melee);
+    const auto listed = [&only](UnitId id) {
+        return std::find(only->units.begin(), only->units.end(), id) != only->units.end();
+    };
+    if (!only || listed(target)) return std::nullopt;
+    if (only->if_eligible) {
+        const std::vector<UnitId> targets = melee_targets_of(state, unit, model);
+        const bool eligible = std::any_of(targets.begin(), targets.end(), [&](UnitId id) {
+            const Unit* t = state.find_unit(id);
+            return listed(id) && t != nullptr && !hunter_problem(profile, *t);
+        });
+        if (!eligible) return std::nullopt;
+    }
+    return "D-233: " + model_label(model.id) + " can only target the units its rule selected (not " +
+           unit_label(target) + ")";
 }
 
 
@@ -184,12 +206,8 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         if (rule_forbids_target(unit, t.unit)) {  // M168b (D-175, Codex review): Formless Horror
             return "D-175: " + unit_label(unit.id) + " cannot target " + unit_label(t.unit) + " this phase (a rule)";
         }
-        // M203 (D-233, ST3): "it can only target that enemy unit" (an only_target block; melee_targets_of reads it).
-        if (records_in_play(state) && record_only_targets(state, unit, WeaponKind::Melee) &&
-            !contains(melee_targets_of(state, unit, *model), t.unit)) {
-            return "D-233: " + model_label(d.model) + " can only target the units its rule selected (not " +
-                   unit_label(t.unit) + ")";
-        }
+        // M203 (D-233, ST3): "it can only target that enemy unit" (an only_target block).
+        if (auto p = melee_only_target_problem(state, unit, *model, profile, t.unit)) return p;
         if (const Unit* target = state.find_unit(t.unit)) {
             if (auto p = aircraft_melee_problem(unit, *model, *target)) return p;  // M114 (D-116): 23.04
             if (auto p = hunter_problem(profile, *target)) return p;               // app 04.01.03 (M136, D-138)
@@ -587,6 +605,7 @@ std::vector<MeleeDeclaration> melee_options(const GameState& state, const Unit& 
                 for (const UnitId target : engaged) {
                     const Unit* t = state.find_unit(target);
                     if (t != nullptr && hunter_problem(profile, *t)) continue;  // app 04.01.03 (M136, D-138)
+                    if (melee_only_target_problem(state, unit, m, profile, target)) continue;  // M203 (D-233, ST3)
                     out.push_back(MeleeDeclaration{m.id, w, p, {MeleeTarget{target, a}}});
                 }
             }

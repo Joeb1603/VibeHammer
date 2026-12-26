@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,6 +30,7 @@
 #include "core/engine/internal.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/fight.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/shooting.hpp"
@@ -59,7 +61,8 @@ const std::vector<std::string> kRecords{
     "d233_diversion",       "d233_cannonade",     "d233_barrage",      "d233_coordinated",   "d233_grim",
     "d233_engine_of_wrath", "d233_fusillade_only", "d233_servo_sentry", "d233_fiery",        "d233_fields",
     "d233_death_mask",      "d233_flares",        "d233_designated",   "d233_steel_hammer",  "d233_war_dogs",
-    "d233_guerrilla",       "d233_others",        "d233_plain",        "d233_conquering"};
+    "d233_guerrilla",       "d233_others",        "d233_plain",        "d233_conquering",
+    "d233_wrath_eligible",  "d233_one_damage"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -72,6 +75,11 @@ Json termagants(float x = 20.0f) {
 }
 Json helbrute(float x = 45.0f) {
     return unit_json("chaos_chaos_space_marines/helbrute.json", {{"Helbrute", 1, {"Helbrute fist", "Multi-melta"}}}, x);
+}
+Json carnifex(float x = 40.0f) {
+    return unit_json("tyranids/carnifexes.json",
+                     {{"Carnifex", 1, {"Chitinous claws and teeth", "Carnifex scything talons", "Carnifex extra scything talons"}}},
+                     x);
 }
 
 struct Rec {
@@ -492,6 +500,38 @@ TEST(D233_Conditions, WhollyWithinNOfANearUnit) {
     EXPECT_EQ(oc(b.gs, b.legion), base + 1);
 }
 
+// Codex on PR 204: each model wholly within range of a model of one or more of the units, not the same one for all.
+TEST(D233_Conditions, WhollyWithinNOfSeveralNearUnitsTogether) {
+    Battle b = battle({A("d233_wholly", {"Helbrute"})}, 12.0f, {helbrute(), helbrute(55.0f)});
+    std::vector<Unit*> h;
+    for (Unit& u : b.gs.units) {
+        if (u.side == Side::A && u.models.front().type_name == "Helbrute") h.push_back(&u);
+    }
+    ASSERT_EQ(h.size(), 2u);
+    Unit& l = *b.gs.find_unit(b.legion);
+    const int base = model_objective_control(l, l.models[0]).value;
+    // Three Legionaries round the first Helbrute and two round the second, 10" east, each base 0.75" from its base.
+    const float d = h[0]->models[0].base.diameter_mm / 2.0f + l.models[0].base.diameter_mm / 2.0f + in(0.75f);
+    const Position c1 = l.models[2].position;
+    const Position c2{c1.x + in(10.0f), c1.y, 0.0f};
+    h[0]->models[0].position = c1;
+    const std::vector<Position> ring{{c1.x - d, c1.y, 0.0f}, {c1.x, c1.y + d, 0.0f}, {c1.x, c1.y - d, 0.0f},
+                                     {c2.x + d, c2.y, 0.0f}, {c2.x, c2.y + d, 0.0f}};
+    ASSERT_EQ(l.models.size(), ring.size());
+    for (std::size_t i = 0; i < ring.size(); ++i) l.models[i].position = ring[i];
+    // The second Helbrute elsewhere: two Legionaries are wholly within 3" of neither.
+    h[1]->models[0].position = Position{c2.x, c2.y - in(8.0f), 0.0f};
+    EXPECT_EQ(oc(b.gs, b.legion), base);
+    // The second Helbrute between its two: neither Helbrute alone has every Legionary wholly within 3", both together do.
+    h[1]->models[0].position = c2;
+    for (const Unit* v : h) {
+        EXPECT_FALSE(std::all_of(l.models.begin(), l.models.end(), [&](const Model& m) {
+            return wholly_within_of(pose_of(m), pose_of(v->models[0]), in(3.0f));
+        }));
+    }
+    EXPECT_EQ(oc(b.gs, b.legion), base + 1);
+}
+
 TEST(D233_Conditions, TheTurnAndPhaseFlagsRoundTripAndAreOmittedWhenUnset) {
     Battle b = battle({});
     Unit& l = *b.gs.find_unit(b.legion);
@@ -558,6 +598,23 @@ TEST(D233_Attacks, AnAttackOfMoreAttacksWithinHalfRange) {
         in_force(b.gs, "d233_fusillade", b.legion);
         EXPECT_EQ(batch_of(b.gs, b.gs.find_unit(b.legion)->models[1], "Boltgun", t).attack_dice, before + (gap < 12.0f ? 1 : 0));
     }
+}
+
+// Codex on PR 204: an A modifier's attack filter is read whole, its fixed D too.
+TEST(D233_Attacks, AnAttackOfMoreAttacksOnlyWithAFixedDamageOf1) {
+    Battle b = battle({A("d233_one_damage", {})});
+    b.gs = at(b.gs, Stage::Shoot, Side::A);
+    Unit& l = *b.gs.find_unit(b.legion);
+    l.models[2].weapons[weapon_index(l.models[2], "Boltgun")].profiles[0].damage = DiceExpr::fixed(2);
+    l.models[3].weapons[weapon_index(l.models[3], "Boltgun")].profiles[0].damage = DiceExpr{1, 3, 0};
+    const Unit& t = *b.gs.find_unit(b.gants);
+    std::vector<int> before;
+    for (std::size_t i = 1; i <= 3; ++i) before.push_back(batch_of(b.gs, l.models[i], "Boltgun", t).attack_dice);
+    in_force(b.gs, "d233_one_damage", b.legion);
+    const Unit& after = *b.gs.find_unit(b.legion);
+    EXPECT_EQ(batch_of(b.gs, after.models[1], "Boltgun", t).attack_dice, before[0] + 1);  // D1
+    EXPECT_EQ(batch_of(b.gs, after.models[2], "Boltgun", t).attack_dice, before[1]);      // D2
+    EXPECT_EQ(batch_of(b.gs, after.models[3], "Boltgun", t).attack_dice, before[2]);      // D3: a random D
 }
 
 // The Necrons' variant (forms_necrons.md): a stratagem's re-roll of the attacks within half range.
@@ -733,6 +790,37 @@ TEST(D233_Stratagems, OnlyTargetInTheFightPhase) {
     ASSERT_TRUE(only.has_value());
     EXPECT_EQ(only->units, std::vector<UnitId>{b.gants});
     EXPECT_FALSE(record_only_targets(b.gs, *b.gs.find_unit(b.legion), WeaponKind::Ranged).has_value());
+}
+
+// Codex on PR 204: with "if_eligible", whether the selected unit is an eligible target is read per melee profile: a
+// Hunter profile that can't target it (app 04.01.03) targets the model's other engaged units.
+TEST(D233_Stratagems, OnlyTargetWhileEligibleIsReadPerMeleeProfile) {
+    Battle b = battle({A("d233_wrath_eligible", {})}, 1.0f, {}, {carnifex()});
+    Unit& l = *b.gs.find_unit(b.legion);
+    Unit& c = unit_with(b.gs, Side::B, "Carnifex");
+    Model& hunter = l.models[1];
+    const float reach = std::max(c.models[0].base.diameter_mm, c.models[0].base.length_mm) / 2.0f +
+                        hunter.base.diameter_mm / 2.0f + in(0.5f);
+    c.models[0].position = Position{hunter.position.x, hunter.position.y - reach, 0.0f};
+    hunter.weapons[weapon_index(hunter, "Close combat weapon")].profiles[0].hunter = {"MONSTER"};
+    in_force(b.gs, "d233_wrath_eligible", b.legion, {b.gants}, "wrath");
+    const auto targets_of = [&](const Model& m) {
+        std::vector<UnitId> out;
+        for (const MeleeDeclaration& d : melee_options(b.gs, *b.gs.find_unit(b.legion))) {
+            if (d.model == m.id) out.push_back(d.targets.at(0).unit);
+        }
+        return out;
+    };
+    const Unit& legion = *b.gs.find_unit(b.legion);
+    // The Aspiring Champion is engaged with both and can only target the Termagants.
+    EXPECT_EQ(targets_of(legion.models[0]), std::vector<UnitId>{b.gants});
+    // The Hunter profile can't target the Termagants, so the block lets it target the Carnifex.
+    EXPECT_EQ(targets_of(legion.models[1]), std::vector<UnitId>{c.id});
+    const MeleeDeclaration champion{legion.models[0].id, weapon_index(legion.models[0], "Close combat weapon"), 0,
+                                    {MeleeTarget{c.id, 1}}};
+    const std::vector<std::string> problems = melee_problems(b.gs, legion, std::span(&champion, 1));
+    EXPECT_TRUE(std::any_of(problems.begin(), problems.end(),
+                            [](const std::string& p) { return p.starts_with("D-233"); }));
 }
 
 // ==== MD1: OC instead of 0 ====

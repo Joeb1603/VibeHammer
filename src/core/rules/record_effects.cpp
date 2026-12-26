@@ -293,11 +293,13 @@ bool base_wholly_within_of(const RegionRef& zone, const Model& m, float mm) {
 }
 
 // M203 (D-233, CN4): "while the bearer's unit is wholly within 3\" of one or more friendly TRANSPORT models" (D-009:
-// every model of the unit wholly within that distance of one of them).
-bool near_wholly(const Unit& unit, const Unit& near, float range) {
+// every model of the unit wholly within that distance of one of them, of any of `near`).
+bool near_wholly(const Unit& unit, const std::vector<const Unit*>& near, float range) {
     return !unit.models.empty() && std::all_of(unit.models.begin(), unit.models.end(), [&](const Model& m) {
-        return std::any_of(near.models.begin(), near.models.end(),
-                           [&](const Model& n) { return wholly_within_of(pose_of(m), pose_of(n), range); });
+        return std::any_of(near.begin(), near.end(), [&](const Unit* v) {
+            return std::any_of(v->models.begin(), v->models.end(),
+                               [&](const Model& n) { return wholly_within_of(pose_of(m), pose_of(n), range); });
+        });
     });
 }
 
@@ -305,18 +307,33 @@ bool near_holds(const GameState& s, const RecordUnitFilter& f, Side side, const 
                 const std::vector<ModelId>& own) {
     const float range = inches_to_mm(static_cast<float>(f.near_in));
     const std::vector<UnitId> engaged = f.near_engaged ? engaged_enemy_units(s, unit) : std::vector<UnitId>{};
-    const bool near = std::any_of(s.units.begin(), s.units.end(), [&](const Unit& v) {
+    // M174 (D-187, CN3): "with a T greater than or equal to this unit's T" (19.02: each unit's T), read last, for the
+    // units near it only (Codex on PR 141).
+    const auto tough_enough = [&](const Unit& v) {
+        return !f.near_toughness_at_least || target_toughness(s, v) >= target_toughness(s, unit);
+    };
+    const auto candidate = [&](const Unit& v) {
         if (v.id == unit.id || is_destroyed(v) || !state_holds_and_matches(s, f.near.front(), side, v)) return false;
         // 03.04: engaged, measured from the rule's own models too (D-164 section 3).
-        if (f.near_engaged && std::find(engaged.begin(), engaged.end(), v.id) == engaged.end()) return false;
+        return !f.near_engaged || std::find(engaged.begin(), engaged.end(), v.id) != engaged.end();
+    };
+    if (f.near_wholly) {
+        // M203 (D-233, CN4; Codex on PR 204): every model wholly within range of a model of one or more of those units,
+        // not necessarily the same one for every model.
+        std::vector<const Unit*> near_units;
+        for (const Unit& v : s.units) {
+            if (candidate(v) && tough_enough(v)) near_units.push_back(&v);
+        }
+        return near_wholly(unit, near_units, range) != f.near_none;
+    }
+    const bool near = std::any_of(s.units.begin(), s.units.end(), [&](const Unit& v) {
+        if (!candidate(v)) return false;
         const float reach = f.near_engaged ? kEngagementRangeMm : range;
-        const bool close = f.near_wholly ? near_wholly(unit, v, range) : any_measured_model(unit, own, [&](const Model& m) {
+        const bool close = any_measured_model(unit, own, [&](const Model& m) {
             const std::optional<float> d = model_distance_to_unit(pose_of(m), v);
             return d && within(*d, reach);
         });
-        // M174 (D-187, CN3): "with a T greater than or equal to this unit's T" (19.02: each unit's T), read last, for
-        // the units near it only (Codex on PR 141).
-        return close && (!f.near_toughness_at_least || target_toughness(s, v) >= target_toughness(s, unit));
+        return close && tough_enough(v);
     });
     return near != f.near_none;
 }
@@ -1962,9 +1979,9 @@ std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit
         if (m->attacks.fell_back && !unit.turn_flags.fell_back) return;  // M158 (D-164): "if this unit Fell Back"
         if (m->attacks.psychic && !psychic_weapon(profile)) return;      // M158 (D-164): the [PSYCHIC] weapons' A (22.03)
         if (!weapon_of(m->attacks, profile)) return;                      // M161 (D-167): a weapon by name
-        // M203 (D-233, AT3): "within half range", "the target has the benefit of cover": the selection's facts.
-        if (m->attacks.half_range && (facts == nullptr || !facts->half_range)) return;
-        if (m->attacks.cover && (facts == nullptr || facts->cover != *m->attacks.cover)) return;
+        // M203 (D-233, AT3): "within half range", "the target has the benefit of cover" (the selection's facts) and the
+        // attack's fixed D (Codex on PR 204: every part of the filter, as attack_matches reads it).
+        if (!m203_attack_holds(m->attacks, profile, facts)) return;
         if (!m->per.empty()) {
             // M174 (D-187, CN3): N for each unit of the filter within its distance of the attacking model (Pious
             // Fervour: "+1 A for each enemy unit within 6\" of this model"), at most `per_max`.
