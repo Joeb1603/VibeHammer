@@ -2,15 +2,15 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 11477,
-    "engine": 733,
-    "record": 6981,
-    "hand_written": 401,
-    "not_applied": 2854,
+    "rules": 11589,
+    "engine": 739,
+    "record": 7003,
+    "hand_written": 402,
+    "not_applied": 2937,
     "not_in_play": 508,
     "stale": 0,
     "not_selectable": 4426,
-    "empty_links": 68
+    "empty_links": 82
   },
   "catalogues": [
     {
@@ -38635,22 +38635,22 @@
         "army_rule": {
           "engine": 0,
           "record": 5,
-          "hand_written": 1,
+          "hand_written": 2,
           "not_applied": 7,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 22,
+          "record": 23,
           "hand_written": 1,
-          "not_applied": 75,
+          "not_applied": 121,
           "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 23,
+          "not_applied": 20,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -38675,15 +38675,15 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 15,
+          "engine": 19,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         }
       },
       "not_selectable": 105,
-      "empty_links": 0,
+      "empty_links": 7,
       "rules": [
         {
           "hash": "fnv1a64:eaeb9191915652b7",
@@ -38730,6 +38730,7 @@
           "units": [
             "Cadian Castellan",
             "Cadian Command Squad",
+            "Leman Russ Commander",
             "Krieg Command Squad",
             "Catachan Command Squad",
             "Augmented Bone 'Ead [Crucible]",
@@ -38794,6 +38795,19 @@
             "Scout Sentinels",
             "Krieg Combat Engineers",
             "Cadian Recon Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8cc8f3fd1817689d",
+          "key": {
+            "kind": "army_rule",
+            "name": "Devastating Wounds"
+          },
+          "name": "Devastating Wounds",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
+          "units": [
+            "Shadowsword"
           ]
         },
         {
@@ -40421,6 +40435,195 @@
           ]
         },
         {
+          "hash": "fnv1a64:0103a643f8ba2677",
+          "key": {
+            "id": "a6a1-1612-f982-31",
+            "kind": "datasheet_ability",
+            "name": "Rolling Fortress"
+          },
+          "name": "Rolling Fortress",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Baneblade"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "a6a1-1612-f982-31",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Baneblade"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6+2"
+          },
+          "name": "Deadly Demise D6+2",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Baneblade",
+            "Banehammer",
+            "Banesword",
+            "Doomhammer",
+            "Hellhammer",
+            "Shadowsword",
+            "Stormlord",
+            "Stormsword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c014fb46aff273f0",
+          "key": {
+            "id": "d10-48db-3241-ec72",
+            "kind": "datasheet_ability",
+            "name": "Tremor Quake"
+          },
+          "name": "Tremor Quake",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banehammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:61dd4612bc9a3067",
+          "key": {
+            "id": "d10-48db-3241-ec72",
+            "kind": "datasheet_ability",
+            "name": "Banehammer"
+          },
+          "name": "Banehammer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banehammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8762a720ed544525",
+          "key": {
+            "kind": "core_ability",
+            "name": "Firing Deck 6"
+          },
+          "name": "Firing Deck 6",
+          "reason": "core ability (24.14)",
+          "status": "engine",
+          "units": [
+            "Banehammer",
+            "Doomhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "d10-48db-3241-ec72",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banehammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:3e0bc0f65d220183",
+          "key": {
+            "id": "30f5-d90a-9811-d763",
+            "kind": "datasheet_ability",
+            "name": "Armour Obliteration"
+          },
+          "name": "Armour Obliteration",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banesword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "30f5-d90a-9811-d763",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banesword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8ef344f561896b42",
+          "key": {
+            "id": "bf53-4ab3-ff75-9aa0",
+            "kind": "datasheet_ability",
+            "name": "Earthshaker Rounds"
+          },
+          "name": "Earthshaker Rounds",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Basilisk"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "bf53-4ab3-ff75-9aa0",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Basilisk"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D3"
+          },
+          "name": "Deadly Demise D3",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Basilisk",
+            "Chimera",
+            "Hydra",
+            "Leman Russ Battle Tank",
+            "Leman Russ Eradicator",
+            "Leman Russ Demolisher",
+            "Leman Russ Exterminator",
+            "Leman Russ Vanquisher",
+            "Leman Russ Punisher",
+            "Manticore",
+            "Leman Russ Commander",
+            "Taurox",
+            "Taurox Prime",
+            "Wyvern",
+            "Leman Russ Executioner",
+            "Tyrannocyte",
+            "Winged Hive Tyrant"
+          ]
+        },
+        {
           "hash": "fnv1a64:ab4217141f50bf26",
           "key": {
             "id": "2b49-4d03-aaf5-3532",
@@ -40491,20 +40694,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "4d28-f2a7-67c1-eb2e",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Cadian Command Squad"
-          ]
-        },
-        {
           "hash": "fnv1a64:cf9f30690770cb5a",
           "key": {
             "entry": "Master vox",
@@ -40549,6 +40738,33 @@
           ]
         },
         {
+          "hash": "fnv1a64:6edd85ab9b4aa8e6",
+          "key": {
+            "id": "cf23-58db-8ba4-9ec8",
+            "kind": "datasheet_ability",
+            "name": "Mobile Command Vehicle"
+          },
+          "name": "Mobile Command Vehicle",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chimera"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8762a720ed544525",
+          "key": {
+            "kind": "core_ability",
+            "name": "Firing Deck 2"
+          },
+          "name": "Firing Deck 2",
+          "reason": "core ability (24.14)",
+          "status": "engine",
+          "units": [
+            "Chimera"
+          ]
+        },
+        {
           "hash": "fnv1a64:e234d5ec50389fc9",
           "key": {
             "id": "ade0-fa44-d4cf-4fc8",
@@ -40560,6 +40776,34 @@
           "status": "not_applied",
           "units": [
             "Death Korps of Krieg"
+          ]
+        },
+        {
+          "hash": "fnv1a64:6a863d72209e599c",
+          "key": {
+            "id": "8342-57dd-69d3-e698",
+            "kind": "datasheet_ability",
+            "name": "Close-range Titan Killer"
+          },
+          "name": "Close-range Titan Killer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Doomhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "8342-57dd-69d3-e698",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Doomhammer"
           ]
         },
         {
@@ -40588,6 +40832,104 @@
           "status": "not_applied",
           "units": [
             "Cadian Heavy Weapons Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:dae8fe86665d3744",
+          "key": {
+            "id": "8277-6399-5d74-760d",
+            "kind": "datasheet_ability",
+            "name": "Close-quarters Warfare"
+          },
+          "name": "Close-quarters Warfare",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "8277-6399-5d74-760d",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:45645c1944349c56",
+          "key": {
+            "id": "c28b-c3af-38b2-8865",
+            "kind": "datasheet_ability",
+            "name": "Flush Them Out"
+          },
+          "name": "Flush Them Out",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhound"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "c28b-c3af-38b2-8865",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhound"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Hellhound",
+            "Valkyrie"
+          ]
+        },
+        {
+          "hash": "fnv1a64:0dcf05269c21ed0f",
+          "key": {
+            "id": "4967-19b6-1e2a-a300",
+            "kind": "datasheet_ability",
+            "name": "Flak Battery"
+          },
+          "name": "Flak Battery",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hydra"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "4967-19b6-1e2a-a300",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hydra"
           ]
         },
         {
@@ -40635,6 +40977,202 @@
           ]
         },
         {
+          "hash": "fnv1a64:96c31ce33624301d",
+          "key": {
+            "id": "c581-3ab5-49a0-9ec0",
+            "kind": "datasheet_ability",
+            "name": "Armoured Spearhead"
+          },
+          "name": "Armoured Spearhead",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Battle Tank"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "c581-3ab5-49a0-9ec0",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Battle Tank"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2203202a3a31cd10",
+          "key": {
+            "id": "286e-8e39-b807-5981",
+            "kind": "datasheet_ability",
+            "name": "Urban Warfare"
+          },
+          "name": "Urban Warfare",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Eradicator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "286e-8e39-b807-5981",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Eradicator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:72ec013634adab53",
+          "key": {
+            "id": "cbcc-e0ad-4b9-2c76",
+            "kind": "datasheet_ability",
+            "name": "Line-breaker"
+          },
+          "name": "Line-breaker",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Demolisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "cbcc-e0ad-4b9-2c76",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Demolisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:39dca610f4e2e6ef",
+          "key": {
+            "id": "d8c8-ea02-21bf-de0b",
+            "kind": "datasheet_ability",
+            "name": "Withering Hail"
+          },
+          "name": "Withering Hail",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Exterminator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "d8c8-ea02-21bf-de0b",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Exterminator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5294cc83cb02840c",
+          "key": {
+            "id": "ddf2-228b-edd9-7e83",
+            "kind": "datasheet_ability",
+            "name": "Tank-killer"
+          },
+          "name": "Tank-killer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Vanquisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "ddf2-228b-edd9-7e83",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Vanquisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:83d8ce19670d1f38",
+          "key": {
+            "id": "e529-5853-d7e2-17ad",
+            "kind": "datasheet_ability",
+            "name": "Mow Down the Enemy"
+          },
+          "name": "Mow Down the Enemy",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Leman Russ Punisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "e529-5853-d7e2-17ad",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Punisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:4206c824ea2a5cae",
+          "key": {
+            "id": "41be-48c9-5476-f47a",
+            "kind": "datasheet_ability",
+            "name": "Furious Barrage"
+          },
+          "name": "Furious Barrage",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Manticore"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "41be-48c9-5476-f47a",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Manticore"
+          ]
+        },
+        {
           "hash": "fnv1a64:59074262dfd6fd93",
           "key": {
             "id": "4ad0-e988-a513-9530",
@@ -40663,19 +41201,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "kind": "core_ability",
-            "name": "Feel No Pain"
-          },
-          "name": "Feel No Pain",
-          "reason": "24.02 (D-105): an unreadable core ability",
-          "status": "not_applied",
-          "units": [
-            "Primaris Psyker"
-          ]
-        },
-        {
           "hash": "fnv1a64:fc6345b896506e3d",
           "key": {
             "id": "4424-a6ec-6d9e-a936",
@@ -40687,6 +41212,173 @@
           "status": "not_applied",
           "units": [
             "Scout Sentinels"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c1cfa6b52ce59e9f",
+          "key": {
+            "id": "1b48-2f2-8e9c-1308",
+            "kind": "datasheet_ability",
+            "name": "Titan-killer"
+          },
+          "name": "Titan-killer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Shadowsword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "1b48-2f2-8e9c-1308",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Shadowsword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f8dd90e256564553",
+          "key": {
+            "id": "892b-678c-72e6-ee58",
+            "kind": "datasheet_ability",
+            "name": "Mount Up!"
+          },
+          "name": "Mount Up!",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormlord"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8762a720ed544525",
+          "key": {
+            "kind": "core_ability",
+            "name": "Firing Deck 12"
+          },
+          "name": "Firing Deck 12",
+          "reason": "core ability (24.14)",
+          "status": "engine",
+          "units": [
+            "Stormlord"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "892b-678c-72e6-ee58",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormlord"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bdfd39b090431c12",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Orders"
+          },
+          "name": "Orders",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:4a4ce02a06ea7d43",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Death Befitting An Officer"
+          },
+          "name": "Death Befitting An Officer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a882fcbb2f01868",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Vox-net"
+          },
+          "name": "Vox-net",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:3b0a9c6024fb2bc6",
+          "key": {
+            "id": "11e5-d4ab-d140-ac38",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Taurox"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f29c7805f3b93e26",
+          "key": {
+            "id": "4b67-f814-358e-f776",
+            "kind": "datasheet_ability",
+            "name": "Transport Support"
+          },
+          "name": "Transport Support",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Taurox Prime"
+          ]
+        },
+        {
+          "hash": "fnv1a64:391aed5986ae88a9",
+          "key": {
+            "id": "d11b-c49d-41bf-1f36",
+            "kind": "datasheet_ability",
+            "name": "Suppression Bombardment"
+          },
+          "name": "Suppression Bombardment",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Wyvern"
           ]
         },
         {
@@ -40704,6 +41396,34 @@
           ]
         },
         {
+          "hash": "fnv1a64:bad4d18176179f9f",
+          "key": {
+            "id": "c8fc-b9fa-d126-a296",
+            "kind": "datasheet_ability",
+            "name": "Gung-ho Executioners"
+          },
+          "name": "Gung-ho Executioners",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Executioner"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "c8fc-b9fa-d126-a296",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Executioner"
+          ]
+        },
+        {
           "hash": "fnv1a64:864be256418d5849",
           "key": {
             "id": "fe5a-764e-37ed-7cef",
@@ -40715,6 +41435,34 @@
           "status": "not_applied",
           "units": [
             "Catachan Jungle Fighters"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a0ab19f503705760",
+          "key": {
+            "id": "67bc-a760-7ed5-9952",
+            "kind": "datasheet_ability",
+            "name": "Concussive Wave"
+          },
+          "name": "Concussive Wave",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormsword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "67bc-a760-7ed5-9952",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormsword"
           ]
         },
         {
@@ -40943,20 +41691,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D3"
-          },
-          "name": "Deadly Demise D3",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Tyrannocyte",
-            "Winged Hive Tyrant"
-          ]
-        },
-        {
           "hash": "fnv1a64:f71c00e9e4c8efe7",
           "key": {
             "id": "56db-d7c-b349-677f",
@@ -41062,20 +41796,6 @@
             "name": "Grim Determination"
           },
           "name": "Grim Determination",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Krieg Command Squad"
-          ]
-        },
-        {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "fbcd-274b-0196-b4f6",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
@@ -41224,20 +41944,6 @@
             "name": "Medi-pack"
           },
           "name": "Medi-pack",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Catachan Command Squad"
-          ]
-        },
-        {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "7d22-9fb6-a7e0-c21b",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
@@ -41638,19 +42344,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
-          },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Valkyrie"
-          ]
-        },
-        {
           "hash": "fnv1a64:b0b620333d9f1fa3",
           "key": {
             "id": "ca5f-020c-44b1-586b",
@@ -41994,7 +42687,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 100,
           "hand_written": 3,
           "not_applied": 60,
           "not_in_play": 17
@@ -42151,6 +42844,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Martial Agent [Crucible]",
             "Deathwatch Agent [Crucible]",
@@ -43586,6 +44280,7 @@
           "status": "engine",
           "units": [
             "Sororitas Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -43604,6 +44299,7 @@
             "Armiger Helverin",
             "Armiger Moirax",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -45603,6 +46299,20 @@
           ]
         },
         {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
+          ]
+        },
+        {
           "hash": "fnv1a64:aeced938debfbfdd",
           "key": {
             "id": "cbbd-8e0a-fd90-fa0d",
@@ -46478,7 +47188,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 100,
           "hand_written": 3,
           "not_applied": 29,
           "not_in_play": 17
@@ -46852,6 +47562,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -47629,6 +48340,7 @@
             "Armiger Helverin",
             "Armiger Moirax",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -47643,6 +48355,7 @@
           "status": "engine",
           "units": [
             "Anathema Psykana Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -49853,6 +50566,20 @@
           ]
         },
         {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
+          ]
+        },
+        {
           "hash": "fnv1a64:aeced938debfbfdd",
           "key": {
             "id": "cbbd-8e0a-fd90-fa0d",
@@ -50773,7 +51500,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 108,
           "hand_written": 3,
           "not_applied": 52,
           "not_in_play": 17
@@ -51057,6 +51784,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -51823,6 +52551,7 @@
             "Armiger Helverin",
             "Armiger Moirax",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -54553,17 +55282,17 @@
           ]
         },
         {
-          "hash": "fnv1a64:aeced938debfbfdd",
+          "hash": "fnv1a64:23b74bbdaa050b1a",
           "key": {
-            "id": "cbbd-8e0a-fd90-fa0d",
+            "id": "ede2-ae50-5f5b-cced",
             "kind": "datasheet_ability",
-            "name": "Self-repair"
+            "name": "Rapid Deployment"
           },
-          "name": "Self-repair",
+          "name": "Rapid Deployment",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
-            "Imperial Rhino"
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -54575,6 +55304,21 @@
           "name": "Firing Deck 2",
           "reason": "core ability (24.14)",
           "status": "engine",
+          "units": [
+            "Inquisitorial Chimera",
+            "Imperial Rhino"
+          ]
+        },
+        {
+          "hash": "fnv1a64:aeced938debfbfdd",
+          "key": {
+            "id": "cbbd-8e0a-fd90-fa0d",
+            "kind": "datasheet_ability",
+            "name": "Self-repair"
+          },
+          "name": "Self-repair",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imperial Rhino"
           ]
@@ -55527,7 +56271,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 100,
           "hand_written": 3,
           "not_applied": 0,
           "not_in_play": 17
@@ -55730,6 +56474,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -56255,6 +57000,7 @@
             "Armiger Helverin",
             "Armiger Moirax",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -57684,17 +58430,17 @@
           ]
         },
         {
-          "hash": "fnv1a64:aeced938debfbfdd",
+          "hash": "fnv1a64:23b74bbdaa050b1a",
           "key": {
-            "id": "cbbd-8e0a-fd90-fa0d",
+            "id": "ede2-ae50-5f5b-cced",
             "kind": "datasheet_ability",
-            "name": "Self-repair"
+            "name": "Rapid Deployment"
           },
-          "name": "Self-repair",
+          "name": "Rapid Deployment",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
-            "Imperial Rhino"
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -57706,6 +58452,21 @@
           "name": "Firing Deck 2",
           "reason": "core ability (24.14)",
           "status": "engine",
+          "units": [
+            "Inquisitorial Chimera",
+            "Imperial Rhino"
+          ]
+        },
+        {
+          "hash": "fnv1a64:aeced938debfbfdd",
+          "key": {
+            "id": "cbbd-8e0a-fd90-fa0d",
+            "kind": "datasheet_ability",
+            "name": "Self-repair"
+          },
+          "name": "Self-repair",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imperial Rhino"
           ]
@@ -58103,7 +58864,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 100,
           "hand_written": 3,
           "not_applied": 0,
           "not_in_play": 17
@@ -58171,6 +58932,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -58914,6 +59676,7 @@
           "status": "engine",
           "units": [
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -59496,17 +60259,17 @@
           ]
         },
         {
-          "hash": "fnv1a64:aeced938debfbfdd",
+          "hash": "fnv1a64:23b74bbdaa050b1a",
           "key": {
-            "id": "cbbd-8e0a-fd90-fa0d",
+            "id": "ede2-ae50-5f5b-cced",
             "kind": "datasheet_ability",
-            "name": "Self-repair"
+            "name": "Rapid Deployment"
           },
-          "name": "Self-repair",
+          "name": "Rapid Deployment",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
-            "Imperial Rhino"
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -59518,6 +60281,21 @@
           "name": "Firing Deck 2",
           "reason": "core ability (24.14)",
           "status": "engine",
+          "units": [
+            "Inquisitorial Chimera",
+            "Imperial Rhino"
+          ]
+        },
+        {
+          "hash": "fnv1a64:aeced938debfbfdd",
+          "key": {
+            "id": "cbbd-8e0a-fd90-fa0d",
+            "kind": "datasheet_ability",
+            "name": "Self-repair"
+          },
+          "name": "Self-repair",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imperial Rhino"
           ]
@@ -61240,16 +62018,16 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 101,
           "hand_written": 3,
-          "not_applied": 81,
+          "not_applied": 127,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
           "record": 17,
           "hand_written": 5,
-          "not_applied": 25,
+          "not_applied": 21,
           "not_in_play": 1
         },
         "detachment_rule": {
@@ -61274,15 +62052,15 @@
           "not_in_play": 0
         },
         "core_ability": {
-          "engine": 21,
+          "engine": 23,
           "record": 0,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         }
       },
       "not_selectable": 85,
-      "empty_links": 0,
+      "empty_links": 7,
       "rules": [
         {
           "hash": "fnv1a64:63d110180709cbad",
@@ -61300,6 +62078,7 @@
             "Gaunt’s Ghosts",
             "Lord Solar Leontus",
             "Militarum Tempestus Command Squad",
+            "Leman Russ Commander",
             "Ursula Creed",
             "Lord Marshal Dreir",
             "Krieg Command Squad",
@@ -61398,6 +62177,7 @@
           "reason": "D-153: by its record and a hand-written rule",
           "status": "hand_written",
           "units": [
+            "Shadowsword",
             "Lord Marshal Dreir",
             "Knight Warden"
           ]
@@ -61563,6 +62343,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -62462,6 +63243,206 @@
           ]
         },
         {
+          "hash": "fnv1a64:0103a643f8ba2677",
+          "key": {
+            "id": "a6a1-1612-f982-31",
+            "kind": "datasheet_ability",
+            "name": "Rolling Fortress"
+          },
+          "name": "Rolling Fortress",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Baneblade"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "a6a1-1612-f982-31",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Baneblade"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6+2"
+          },
+          "name": "Deadly Demise D6+2",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Baneblade",
+            "Banehammer",
+            "Banesword",
+            "Doomhammer",
+            "Hellhammer",
+            "Shadowsword",
+            "Stormlord",
+            "Stormsword",
+            "Knight Castellan",
+            "Knight Valiant",
+            "Cerastus Knight Lancer",
+            "Cerastus Knight Castigator",
+            "Cerastus Knight Acheron",
+            "Cerastus Knight Atrapos"
+          ]
+        },
+        {
+          "hash": "fnv1a64:c014fb46aff273f0",
+          "key": {
+            "id": "d10-48db-3241-ec72",
+            "kind": "datasheet_ability",
+            "name": "Tremor Quake"
+          },
+          "name": "Tremor Quake",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banehammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:61dd4612bc9a3067",
+          "key": {
+            "id": "d10-48db-3241-ec72",
+            "kind": "datasheet_ability",
+            "name": "Banehammer"
+          },
+          "name": "Banehammer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banehammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8762a720ed544525",
+          "key": {
+            "kind": "core_ability",
+            "name": "Firing Deck 6"
+          },
+          "name": "Firing Deck 6",
+          "reason": "core ability (24.14)",
+          "status": "engine",
+          "units": [
+            "Banehammer",
+            "Doomhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "d10-48db-3241-ec72",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banehammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:3e0bc0f65d220183",
+          "key": {
+            "id": "30f5-d90a-9811-d763",
+            "kind": "datasheet_ability",
+            "name": "Armour Obliteration"
+          },
+          "name": "Armour Obliteration",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banesword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "30f5-d90a-9811-d763",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Banesword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8ef344f561896b42",
+          "key": {
+            "id": "bf53-4ab3-ff75-9aa0",
+            "kind": "datasheet_ability",
+            "name": "Earthshaker Rounds"
+          },
+          "name": "Earthshaker Rounds",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Basilisk"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "bf53-4ab3-ff75-9aa0",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Basilisk"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D3"
+          },
+          "name": "Deadly Demise D3",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Basilisk",
+            "Chimera",
+            "Hydra",
+            "Leman Russ Battle Tank",
+            "Leman Russ Eradicator",
+            "Leman Russ Demolisher",
+            "Leman Russ Exterminator",
+            "Leman Russ Vanquisher",
+            "Leman Russ Punisher",
+            "Manticore",
+            "Leman Russ Commander",
+            "Taurox",
+            "Taurox Prime",
+            "Wyvern",
+            "Leman Russ Executioner",
+            "Commissar Graves",
+            "Armiger Warglaive",
+            "Armiger Helverin",
+            "Armiger Moirax",
+            "Eversor Assassin",
+            "Inquisitorial Chimera",
+            "Imperial Rhino"
+          ]
+        },
+        {
           "hash": "fnv1a64:e2f1f6934d7823f7",
           "key": {
             "id": "37ad-63e5-1786-87cf",
@@ -62603,20 +63584,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "4d28-f2a7-67c1-eb2e",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Cadian Command Squad"
-          ]
-        },
-        {
           "hash": "fnv1a64:cf9f30690770cb5a",
           "key": {
             "entry": "Master vox",
@@ -62658,6 +63625,35 @@
           "status": "not_applied",
           "units": [
             "Cadian Shock Troops"
+          ]
+        },
+        {
+          "hash": "fnv1a64:6edd85ab9b4aa8e6",
+          "key": {
+            "id": "cf23-58db-8ba4-9ec8",
+            "kind": "datasheet_ability",
+            "name": "Mobile Command Vehicle"
+          },
+          "name": "Mobile Command Vehicle",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Chimera"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8762a720ed544525",
+          "key": {
+            "kind": "core_ability",
+            "name": "Firing Deck 2"
+          },
+          "name": "Firing Deck 2",
+          "reason": "core ability (24.14)",
+          "status": "engine",
+          "units": [
+            "Chimera",
+            "Inquisitorial Chimera",
+            "Imperial Rhino"
           ]
         },
         {
@@ -62714,6 +63710,34 @@
           "status": "not_applied",
           "units": [
             "Death Korps of Krieg"
+          ]
+        },
+        {
+          "hash": "fnv1a64:6a863d72209e599c",
+          "key": {
+            "id": "8342-57dd-69d3-e698",
+            "kind": "datasheet_ability",
+            "name": "Close-range Titan Killer"
+          },
+          "name": "Close-range Titan Killer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Doomhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "8342-57dd-69d3-e698",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Doomhammer"
           ]
         },
         {
@@ -62859,6 +63883,116 @@
           ]
         },
         {
+          "hash": "fnv1a64:dae8fe86665d3744",
+          "key": {
+            "id": "8277-6399-5d74-760d",
+            "kind": "datasheet_ability",
+            "name": "Close-quarters Warfare"
+          },
+          "name": "Close-quarters Warfare",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "8277-6399-5d74-760d",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhammer"
+          ]
+        },
+        {
+          "hash": "fnv1a64:45645c1944349c56",
+          "key": {
+            "id": "c28b-c3af-38b2-8865",
+            "kind": "datasheet_ability",
+            "name": "Flush Them Out"
+          },
+          "name": "Flush Them Out",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhound"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "c28b-c3af-38b2-8865",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hellhound"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Hellhound",
+            "Valkyrie",
+            "Avenger Strike Fighter",
+            "Knight Destrier",
+            "Knight Paladin",
+            "Knight Errant",
+            "Knight Gallant",
+            "Knight Warden",
+            "Knight Crusader",
+            "Knight Preceptor",
+            "Questoris Knight Magaera",
+            "Questoris Knight Styrix",
+            "Knight Defender",
+            "Corvus Blackstar"
+          ]
+        },
+        {
+          "hash": "fnv1a64:0dcf05269c21ed0f",
+          "key": {
+            "id": "4967-19b6-1e2a-a300",
+            "kind": "datasheet_ability",
+            "name": "Flak Battery"
+          },
+          "name": "Flak Battery",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hydra"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "4967-19b6-1e2a-a300",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Hydra"
+          ]
+        },
+        {
           "hash": "fnv1a64:b6bd120a03d71649",
           "key": {
             "id": "abe4-ca71-d5a7-3883",
@@ -62922,6 +64056,174 @@
           ]
         },
         {
+          "hash": "fnv1a64:96c31ce33624301d",
+          "key": {
+            "id": "c581-3ab5-49a0-9ec0",
+            "kind": "datasheet_ability",
+            "name": "Armoured Spearhead"
+          },
+          "name": "Armoured Spearhead",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Battle Tank"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "c581-3ab5-49a0-9ec0",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Battle Tank"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2203202a3a31cd10",
+          "key": {
+            "id": "286e-8e39-b807-5981",
+            "kind": "datasheet_ability",
+            "name": "Urban Warfare"
+          },
+          "name": "Urban Warfare",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Eradicator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "286e-8e39-b807-5981",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Eradicator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:72ec013634adab53",
+          "key": {
+            "id": "cbcc-e0ad-4b9-2c76",
+            "kind": "datasheet_ability",
+            "name": "Line-breaker"
+          },
+          "name": "Line-breaker",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Demolisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "cbcc-e0ad-4b9-2c76",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Demolisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:39dca610f4e2e6ef",
+          "key": {
+            "id": "d8c8-ea02-21bf-de0b",
+            "kind": "datasheet_ability",
+            "name": "Withering Hail"
+          },
+          "name": "Withering Hail",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Exterminator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "d8c8-ea02-21bf-de0b",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Exterminator"
+          ]
+        },
+        {
+          "hash": "fnv1a64:5294cc83cb02840c",
+          "key": {
+            "id": "ddf2-228b-edd9-7e83",
+            "kind": "datasheet_ability",
+            "name": "Tank-killer"
+          },
+          "name": "Tank-killer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Vanquisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "ddf2-228b-edd9-7e83",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Vanquisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:83d8ce19670d1f38",
+          "key": {
+            "id": "e529-5853-d7e2-17ad",
+            "kind": "datasheet_ability",
+            "name": "Mow Down the Enemy"
+          },
+          "name": "Mow Down the Enemy",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Leman Russ Punisher"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "e529-5853-d7e2-17ad",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Punisher"
+          ]
+        },
+        {
           "hash": "fnv1a64:439560570840384d",
           "key": {
             "id": "a9d-55c1-3d24-fa25",
@@ -62975,6 +64277,34 @@
           "status": "not_applied",
           "units": [
             "Lord Solar Leontus"
+          ]
+        },
+        {
+          "hash": "fnv1a64:4206c824ea2a5cae",
+          "key": {
+            "id": "41be-48c9-5476-f47a",
+            "kind": "datasheet_ability",
+            "name": "Furious Barrage"
+          },
+          "name": "Furious Barrage",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Manticore"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "41be-48c9-5476-f47a",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Manticore"
           ]
         },
         {
@@ -63077,20 +64407,6 @@
             "name": "Command Rod"
           },
           "name": "Command Rod",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Militarum Tempestus Command Squad"
-          ]
-        },
-        {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "497-36ad-8ecb-f7c7",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
@@ -63210,19 +64526,6 @@
           ]
         },
         {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "kind": "core_ability",
-            "name": "Feel No Pain"
-          },
-          "name": "Feel No Pain",
-          "reason": "24.02 (D-105): an unreadable core ability",
-          "status": "not_applied",
-          "units": [
-            "Primaris Psyker"
-          ]
-        },
-        {
           "hash": "fnv1a64:9d065be886a2d6ae",
           "key": {
             "id": "f556-a33d-dc90-d6fc",
@@ -63294,6 +64597,34 @@
           ]
         },
         {
+          "hash": "fnv1a64:c1cfa6b52ce59e9f",
+          "key": {
+            "id": "1b48-2f2-8e9c-1308",
+            "kind": "datasheet_ability",
+            "name": "Titan-killer"
+          },
+          "name": "Titan-killer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Shadowsword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "1b48-2f2-8e9c-1308",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Shadowsword"
+          ]
+        },
+        {
           "hash": "fnv1a64:7a4944898314c3b1",
           "key": {
             "id": "4d50-e535-616a-259c",
@@ -63319,6 +64650,131 @@
           "status": "not_applied",
           "units": [
             "Sly Marbo"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f8dd90e256564553",
+          "key": {
+            "id": "892b-678c-72e6-ee58",
+            "kind": "datasheet_ability",
+            "name": "Mount Up!"
+          },
+          "name": "Mount Up!",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormlord"
+          ]
+        },
+        {
+          "hash": "fnv1a64:8762a720ed544525",
+          "key": {
+            "kind": "core_ability",
+            "name": "Firing Deck 12"
+          },
+          "name": "Firing Deck 12",
+          "reason": "core ability (24.14)",
+          "status": "engine",
+          "units": [
+            "Stormlord"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "892b-678c-72e6-ee58",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormlord"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bdfd39b090431c12",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Orders"
+          },
+          "name": "Orders",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:4a4ce02a06ea7d43",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Death Befitting An Officer"
+          },
+          "name": "Death Befitting An Officer",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a882fcbb2f01868",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Vox-net"
+          },
+          "name": "Vox-net",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "5430-18e-d7b0-1d54",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Commander"
+          ]
+        },
+        {
+          "hash": "fnv1a64:3b0a9c6024fb2bc6",
+          "key": {
+            "id": "11e5-d4ab-d140-ac38",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Taurox"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f29c7805f3b93e26",
+          "key": {
+            "id": "4b67-f814-358e-f776",
+            "kind": "datasheet_ability",
+            "name": "Transport Support"
+          },
+          "name": "Transport Support",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Taurox Prime"
           ]
         },
         {
@@ -63435,28 +64891,17 @@
           ]
         },
         {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "hash": "fnv1a64:391aed5986ae88a9",
           "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
+            "id": "d11b-c49d-41bf-1f36",
+            "kind": "datasheet_ability",
+            "name": "Suppression Bombardment"
           },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
+          "name": "Suppression Bombardment",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
-            "Valkyrie",
-            "Avenger Strike Fighter",
-            "Knight Destrier",
-            "Knight Paladin",
-            "Knight Errant",
-            "Knight Gallant",
-            "Knight Warden",
-            "Knight Crusader",
-            "Knight Preceptor",
-            "Questoris Knight Magaera",
-            "Questoris Knight Styrix",
-            "Knight Defender",
-            "Corvus Blackstar"
+            "Wyvern"
           ]
         },
         {
@@ -63471,6 +64916,34 @@
           "status": "not_applied",
           "units": [
             "Catachan Jungle Fighters"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a0ab19f503705760",
+          "key": {
+            "id": "67bc-a760-7ed5-9952",
+            "kind": "datasheet_ability",
+            "name": "Concussive Wave"
+          },
+          "name": "Concussive Wave",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormsword"
+          ]
+        },
+        {
+          "hash": "fnv1a64:d399a076432563f6",
+          "key": {
+            "id": "67bc-a760-7ed5-9952",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-8 Wounds Remaining"
+          },
+          "name": "Damaged: 1-8 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Stormsword"
           ]
         },
         {
@@ -63513,6 +64986,34 @@
           "status": "not_applied",
           "units": [
             "Avenger Strike Fighter"
+          ]
+        },
+        {
+          "hash": "fnv1a64:bad4d18176179f9f",
+          "key": {
+            "id": "c8fc-b9fa-d126-a296",
+            "kind": "datasheet_ability",
+            "name": "Gung-ho Executioners"
+          },
+          "name": "Gung-ho Executioners",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Executioner"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "c8fc-b9fa-d126-a296",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Leman Russ Executioner"
           ]
         },
         {
@@ -63621,20 +65122,6 @@
             "name": "Grim Determination"
           },
           "name": "Grim Determination",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Krieg Command Squad"
-          ]
-        },
-        {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "fbcd-274b-0196-b4f6",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
@@ -63783,20 +65270,6 @@
             "name": "Medi-pack"
           },
           "name": "Medi-pack",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
-          "units": [
-            "Catachan Command Squad"
-          ]
-        },
-        {
-          "hash": "fnv1a64:90487032fd6930be",
-          "key": {
-            "id": "7d22-9fb6-a7e0-c21b",
-            "kind": "wargear_ability",
-            "name": "Feel No Pain 4+"
-          },
-          "name": "Feel No Pain 4+",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
@@ -64040,24 +65513,6 @@
           "status": "not_applied",
           "units": [
             "Commissar Graves"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D3"
-          },
-          "name": "Deadly Demise D3",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Commissar Graves",
-            "Armiger Warglaive",
-            "Armiger Helverin",
-            "Armiger Moirax",
-            "Eversor Assassin",
-            "Imperial Rhino"
           ]
         },
         {
@@ -64778,24 +66233,6 @@
           "status": "record",
           "units": [
             "Knight Castellan"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6+2"
-          },
-          "name": "Deadly Demise D6+2",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Knight Castellan",
-            "Knight Valiant",
-            "Cerastus Knight Lancer",
-            "Cerastus Knight Castigator",
-            "Cerastus Knight Acheron",
-            "Cerastus Knight Atrapos"
           ]
         },
         {
@@ -65788,6 +67225,20 @@
           ]
         },
         {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
+          ]
+        },
+        {
           "hash": "fnv1a64:aeced938debfbfdd",
           "key": {
             "id": "cbbd-8e0a-fd90-fa0d",
@@ -65797,19 +67248,6 @@
           "name": "Self-repair",
           "reason": "D-148: by its record",
           "status": "record",
-          "units": [
-            "Imperial Rhino"
-          ]
-        },
-        {
-          "hash": "fnv1a64:8762a720ed544525",
-          "key": {
-            "kind": "core_ability",
-            "name": "Firing Deck 2"
-          },
-          "name": "Firing Deck 2",
-          "reason": "core ability (24.14)",
-          "status": "engine",
           "units": [
             "Imperial Rhino"
           ]
@@ -66793,7 +68231,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 212,
+          "record": 213,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -67187,6 +68625,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -68542,6 +69981,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -69737,6 +71177,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -71142,6 +72583,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -73070,7 +74525,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 208,
+          "record": 209,
           "hand_written": 12,
           "not_applied": 0,
           "not_in_play": 20
@@ -73503,6 +74958,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -74757,6 +76213,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -76058,6 +77515,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -77450,6 +78908,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -79378,7 +80850,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 219,
+          "record": 220,
           "hand_written": 15,
           "not_applied": 0,
           "not_in_play": 20
@@ -79784,6 +81256,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -81389,6 +82862,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -82593,6 +84067,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -83998,6 +85473,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -85926,7 +87415,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 189,
+          "record": 190,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -86310,6 +87799,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -87417,6 +88907,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -88386,6 +89877,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -89791,6 +91283,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -91664,7 +93170,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 99,
+          "record": 100,
           "hand_written": 3,
           "not_applied": 41,
           "not_in_play": 17
@@ -91941,6 +93447,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -92913,6 +94420,7 @@
             "Armiger Helverin",
             "Armiger Moirax",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -93094,6 +94602,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -95011,6 +96520,20 @@
           ]
         },
         {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
+          ]
+        },
+        {
           "hash": "fnv1a64:aeced938debfbfdd",
           "key": {
             "id": "cbbd-8e0a-fd90-fa0d",
@@ -95928,7 +97451,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 194,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -96110,6 +97633,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -97629,6 +99153,7 @@
           "status": "engine",
           "units": [
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -98211,17 +99736,17 @@
           ]
         },
         {
-          "hash": "fnv1a64:aeced938debfbfdd",
+          "hash": "fnv1a64:23b74bbdaa050b1a",
           "key": {
-            "id": "cbbd-8e0a-fd90-fa0d",
+            "id": "ede2-ae50-5f5b-cced",
             "kind": "datasheet_ability",
-            "name": "Self-repair"
+            "name": "Rapid Deployment"
           },
-          "name": "Self-repair",
+          "name": "Rapid Deployment",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
-            "Imperial Rhino"
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -98234,8 +99759,23 @@
           "reason": "core ability (24.14)",
           "status": "engine",
           "units": [
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Rhino"
+          ]
+        },
+        {
+          "hash": "fnv1a64:aeced938debfbfdd",
+          "key": {
+            "id": "cbbd-8e0a-fd90-fa0d",
+            "kind": "datasheet_ability",
+            "name": "Self-repair"
+          },
+          "name": "Self-repair",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Imperial Rhino"
           ]
         },
         {
@@ -101795,7 +103335,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 107,
+          "record": 108,
           "hand_written": 3,
           "not_applied": 13,
           "not_in_play": 4
@@ -102029,6 +103569,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -103217,6 +104758,7 @@
             "Armiger Helverin",
             "Armiger Moirax",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -104596,17 +106138,17 @@
           ]
         },
         {
-          "hash": "fnv1a64:aeced938debfbfdd",
+          "hash": "fnv1a64:23b74bbdaa050b1a",
           "key": {
-            "id": "cbbd-8e0a-fd90-fa0d",
+            "id": "ede2-ae50-5f5b-cced",
             "kind": "datasheet_ability",
-            "name": "Self-repair"
+            "name": "Rapid Deployment"
           },
-          "name": "Self-repair",
+          "name": "Rapid Deployment",
           "reason": "D-148: by its record",
           "status": "record",
           "units": [
-            "Imperial Rhino"
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -104618,6 +106160,21 @@
           "name": "Firing Deck 2",
           "reason": "core ability (24.14)",
           "status": "engine",
+          "units": [
+            "Inquisitorial Chimera",
+            "Imperial Rhino"
+          ]
+        },
+        {
+          "hash": "fnv1a64:aeced938debfbfdd",
+          "key": {
+            "id": "cbbd-8e0a-fd90-fa0d",
+            "kind": "datasheet_ability",
+            "name": "Self-repair"
+          },
+          "name": "Self-repair",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Imperial Rhino"
           ]
@@ -105495,7 +107052,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 194,
+          "record": 195,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -105883,6 +107440,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -107171,6 +108729,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -108089,6 +109648,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -109494,6 +111054,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -111378,7 +112952,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 194,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -111766,6 +113340,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -113066,6 +114641,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -113959,6 +115535,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -115364,6 +116941,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -117248,7 +118839,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 194,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -117636,6 +119227,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -118908,6 +120500,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -119839,6 +121432,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -121231,6 +122825,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -123115,7 +124723,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 189,
+          "record": 190,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -123499,6 +125107,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -124584,6 +126193,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -125553,6 +127163,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -126958,6 +128569,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -128798,7 +130423,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 221,
+          "record": 222,
           "hand_written": 14,
           "not_applied": 0,
           "not_in_play": 20
@@ -129263,6 +130888,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -131267,6 +132893,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -132150,6 +133777,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -133542,6 +135170,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -135470,7 +137112,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 208,
+          "record": 209,
           "hand_written": 13,
           "not_applied": 0,
           "not_in_play": 20
@@ -135881,6 +137523,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -137426,6 +139069,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -138344,6 +139988,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -139749,6 +141394,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
@@ -141633,7 +143292,7 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 193,
+          "record": 194,
           "hand_written": 10,
           "not_applied": 0,
           "not_in_play": 20
@@ -142021,6 +143680,7 @@
             "Inquisitor",
             "Navigator",
             "Grey Knights Terminator Squad",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Sanctifiers",
             "Martial Agent [Crucible]",
@@ -143279,6 +144939,7 @@
             "Storm Speeder Thunderstrike",
             "Venerable Battle-Brother [Crucible]",
             "Eversor Assassin",
+            "Inquisitorial Chimera",
             "Imperial Rhino",
             "Armiger Warglaive",
             "Armiger Helverin",
@@ -144210,6 +145871,7 @@
           "status": "engine",
           "units": [
             "Rhino",
+            "Inquisitorial Chimera",
             "Imperial Rhino"
           ]
         },
@@ -145615,6 +147277,20 @@
           "status": "record",
           "units": [
             "Grey Knights Terminator Squad"
+          ]
+        },
+        {
+          "hash": "fnv1a64:23b74bbdaa050b1a",
+          "key": {
+            "id": "ede2-ae50-5f5b-cced",
+            "kind": "datasheet_ability",
+            "name": "Rapid Deployment"
+          },
+          "name": "Rapid Deployment",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Inquisitorial Chimera"
           ]
         },
         {
