@@ -47,14 +47,29 @@ std::string upper_ascii(std::string text) {
 // playtest of 2026-12-26: labels over each other and under units).
 class LabelSpace {
 public:
+    LabelSpace() = default;
+    // Codex's review: a label never leaves the board's visible area (under the top bar, behind a column) when another
+    // place for it is inside.
+    explicit LabelSpace(std::optional<Rectangle> visible) : visible_(visible) {}
+    [[nodiscard]] bool inside(const Rectangle& r) const {
+        return !visible_ || (r.x >= visible_->x && r.y >= visible_->y && r.x + r.width <= visible_->x + visible_->width &&
+                             r.y + r.height <= visible_->y + visible_->height);
+    }
     [[nodiscard]] bool free(const Rectangle& r) const {
-        return std::none_of(taken_.begin(), taken_.end(), [&r](const Rectangle& t) { return CheckCollisionRecs(r, t); });
+        return inside(r) &&
+               std::none_of(taken_.begin(), taken_.end(), [&r](const Rectangle& t) { return CheckCollisionRecs(r, t); });
     }
     void take(const Rectangle& r) { taken_.push_back(r); }
-    // The first of `options` that is clear (or the first), taken.
+    // The first of `options` that is clear, taken; else the first inside the visible area (else the first).
     Rectangle place(const std::vector<Rectangle>& options) {
         for (const Rectangle& r : options) {
             if (free(r)) {
+                take(r);
+                return r;
+            }
+        }
+        for (const Rectangle& r : options) {
+            if (inside(r)) {
                 take(r);
                 return r;
             }
@@ -64,6 +79,7 @@ public:
     }
 
 private:
+    std::optional<Rectangle> visible_;
     std::vector<Rectangle> taken_;
 };
 
@@ -725,12 +741,13 @@ void draw_role_labels(const core::GameState& state, const BoardCamera& cam, floa
 
 }  // namespace
 
-void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale);  // below (D-190)
+void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale,
+                    LabelSpace& space);  // below (D-190)
 
 void draw_board(const core::GameState& state, const BoardCamera& cam,
                 const std::function<bool(core::UnitId)>& dimmed, std::optional<core::UnitId> emphasised,
                 float ui_scale, const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed,
-                std::optional<core::Side> highlighted_zone) {
+                std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible) {
     const core::Rect board{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     DrawRectangleRec(cam.to_screen(board), kBoardFill);
     if (state.deployment_map) {
@@ -767,11 +784,10 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             draw_model(model, tint, cam, model_grey, emphasised == unit.id && !model_grey ? 2.0f * ui_scale : 0.0f);
         }
     }
-    draw_busy_unit(state, cam, ui_scale);  // Look A (D-190)
-
-    // Every label over every base (Joe's playtest of 2026-12-26), each clear of the ones before it: the objectives' and
-    // the roles' first, then the units' tags, which move round them.
-    LabelSpace space;
+    // Every label over every base (Joe's playtest of 2026-12-26), each clear of the ones before it: the busy unit's
+    // ("Shooting"), the objectives' and the roles' first, then the units' tags, which move round them.
+    LabelSpace space(visible);
+    draw_busy_unit(state, cam, ui_scale, space);  // Look A (D-190)
     draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
     if (state.deployment_map) draw_role_labels(state, cam, ui_scale, space);
     // The "in combat" tags stand at fixed places under their units, so they are taken before any unit's tag is placed.
@@ -789,7 +805,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
 
 // Look A (D-190): the unit the game is busy with (either side's: Joe's ask, to see which unit the enemy selected), each
 // base ringed in amber and "Moving", "Charging", "Shooting" ... above the unit.
-void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale, LabelSpace& space) {
     const std::optional<BusyUnit> busy = busy_unit(state);
     if (!busy) return;
     const core::Unit* unit = state.find_unit(busy->unit);
@@ -815,6 +831,8 @@ void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float 
     const int pad = static_cast<int>(std::lround(4.0f * ui_scale));
     const int tx = static_cast<int>(std::lround(x)) - w / 2;
     const int ty = static_cast<int>(std::lround(top - ring * 2.0f)) - size - pad;
+    space.take(Rectangle{static_cast<float>(tx - pad), static_cast<float>(ty - pad / 2), static_cast<float>(w + 2 * pad),
+                         static_cast<float>(size + pad)});
     DrawRectangle(tx - pad, ty - pad / 2, w + 2 * pad, size + pad, amber);
     board_text(busy->doing.c_str(), tx, ty, size, Color{17, 18, 20, 255});
 }
