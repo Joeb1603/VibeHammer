@@ -1,6 +1,8 @@
 #include "theme.hpp"
 
+#include <algorithm>
 #include <cctype>
+#include <string>
 #include <system_error>
 
 namespace wh40k::client::app::theme {
@@ -130,6 +132,63 @@ void heading(const char* text, float scale, const ImVec4& colour) {
 void section(const char* text) {
     const FontScope font(fonts().heading, 0.95f);
     ImGui::TextColored(kTextDim, "%s", text);
+}
+
+bool main_button(const std::string& label, const char* key, const ImVec2& size) {
+    ImGui::PushStyleColor(ImGuiCol_Button, kAmber);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.949f, 0.737f, 0.373f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, kAmberDark);
+    ImGui::PushStyleColor(ImGuiCol_Text, kBg);
+    ImGui::PushStyleColor(ImGuiCol_Border, kAmber);
+    const FontScope font(fonts().heading, 1.2f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const bool pressed = ImGui::Button(("##main" + label).c_str(), size);
+    ImGui::PopStyleColor(5);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImU32 ink = ImGui::GetColorU32(ImGui::GetItemFlags() & ImGuiItemFlags_Disabled ? kAmberDark : kBg);
+    ImVec2 key_size(0.0f, 0.0f);
+    if (key != nullptr) {
+        const FontScope mono(fonts().mono, 0.75f);
+        key_size = ImGui::CalcTextSize(key);
+    }
+    const float pad = ImGui::GetFontSize() * 0.35f;
+    std::string shown = label;
+    const float room = size.x - pad * 4.0f - key_size.x;
+    if (ImGui::CalcTextSize(shown.c_str()).x > room) {
+        const float dots = ImGui::CalcTextSize("...").x;
+        std::size_t n = shown.size();
+        while (n > 0 && ImGui::CalcTextSize(shown.c_str(), shown.c_str() + n).x + dots > room) {
+            --n;
+            while (n > 0 && (static_cast<unsigned char>(shown[n]) & 0xC0) == 0x80) --n;
+        }
+        shown = shown.substr(0, n) + "...";
+        ImGui::SetItemTooltip("%s", label.c_str());
+    }
+    const ImVec2 text = ImGui::CalcTextSize(shown.c_str());
+    const float total = text.x + (key != nullptr ? pad * 3.0f + key_size.x : 0.0f);
+    const float x = at.x + std::max(pad, (size.x - total) * 0.5f);
+    dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ink, shown.c_str());
+    if (key != nullptr) {
+        const ImVec2 k0(x + text.x + pad * 1.5f, at.y + (size.y - key_size.y) * 0.5f - pad * 0.3f);
+        const ImVec2 k1(k0.x + key_size.x + pad, k0.y + key_size.y + pad * 0.6f);
+        dl->AddRect(k0, k1, ink, 0.0f, ImDrawFlags_None, 1.2f);
+        const FontScope mono(fonts().mono, 0.75f);
+        dl->AddText(ImVec2(k0.x + pad * 0.5f, k0.y + pad * 0.3f), ink, key);
+    }
+    return pressed;
+}
+
+bool quiet_button(const char* label, const ImVec2& size) {
+    ImGui::PushStyleColor(ImGuiCol_Button, kPanel);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, kHover);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, kRaised);
+    ImGui::PushStyleColor(ImGuiCol_Border, kTextDim);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+    const FontScope font(fonts().heading, 1.1f);
+    const bool pressed = ImGui::Button(label, size);
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(4);
+    return pressed;
 }
 
 }  // namespace wh40k::client::app::theme
