@@ -1679,6 +1679,8 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
                 m->attacks.damage_equal != 0) {
                 return;  // M161 (D-167, G3); D-187; D-233
             }
+            // M203 (D-233, MD1): "instead of changing it to 0": only while the unit is Battle-shocked.
+            if (m->instead_of_battle_shock && !unit.battle_shocked) return;
             out.modifiers.push_back(sourced(m->modifier, ri));
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
             if (std::find(ig->values.begin(), ig->values.end(), value) != ig->values.end()) out.ignore.detrimental = true;

@@ -307,14 +307,37 @@ ActiveRuleEffect* entry_of(GameState& state, const TriggeredRule& r) {
     return nullptr;
 }
 
+void write_core_grants(GameState& state, const TriggeredRule& r, const RecordEffect& e, const std::vector<UnitId>& selected,
+                       std::optional<std::uint32_t> option);
+
 // M203 (D-233, ST3): a stratagem's "steps": "once": the selection or choice its first target's steps made is kept by the
-// entries of its other targets too (begun as it was used, each still without one; one use per phase, 15.01).
+// entries of its other targets too (begun as it was used, each still without one; one use per phase, 15.01), and the
+// core abilities that choice or selection grants are written for them too (as for the first target).
 void share_once(GameState& state, const TriggeredRule& r, const ActiveRuleEffect& made) {
-    if (!effect_of(state, r).steps_once) return;
+    const RecordEffect& e = effect_of(state, r);
+    if (!e.steps_once) return;
+    struct Shared {
+        TriggeredRule rule;
+        std::vector<UnitId> selected;
+        std::optional<std::uint32_t> option;
+    };
+    std::vector<Shared> grants;
     for (ActiveRuleEffect& x : state.rule_effects) {
         if (&x == &made || x.record != r.record || x.effect != r.effect || x.side != r.side) continue;
-        if (x.selected.empty()) x.selected = made.selected;
-        if (!x.option) x.option = made.option;
+        const bool selection = x.selected.empty() && !made.selected.empty();
+        const bool option = !x.option && made.option;
+        if (selection) x.selected = made.selected;
+        if (option) x.option = made.option;
+        if ((selection || option) && x.unit) {
+            TriggeredRule other = r;
+            other.unit = x.unit;
+            other.models = x.models;
+            grants.push_back(Shared{std::move(other), x.selected, x.option});
+        }
+    }
+    for (const Shared& g : grants) {
+        write_core_grants(state, g.rule, e, g.selected, std::nullopt);
+        if (g.option) write_core_grants(state, g.rule, e, g.selected, g.option);
     }
 }
 
@@ -2355,7 +2378,9 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
                            record_unit_matches(state, *shoot->normal_if, res.rule.side, *state.find_unit(*res.rule.unit));
             }
             r.normal_only = shoot->as == RecordShootAs::Normal;
-            state.flow.rule_shooter = r;
+            // M203 (D-233, ST3): a "models" filter none of the unit's models meets: no model can shoot (an empty
+            // RuleShooting::models would read as every model).
+            if (!shoot->models || !r.models.empty()) state.flow.rule_shooter = r;
         }
         next_step(res);
         return true;

@@ -184,6 +184,12 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         if (rule_forbids_target(unit, t.unit)) {  // M168b (D-175, Codex review): Formless Horror
             return "D-175: " + unit_label(unit.id) + " cannot target " + unit_label(t.unit) + " this phase (a rule)";
         }
+        // M203 (D-233, ST3): "it can only target that enemy unit" (an only_target block; melee_targets_of reads it).
+        if (records_in_play(state) && record_only_targets(state, unit, WeaponKind::Melee) &&
+            !contains(melee_targets_of(state, unit, *model), t.unit)) {
+            return "D-233: " + model_label(d.model) + " can only target the units its rule selected (not " +
+                   unit_label(t.unit) + ")";
+        }
         if (const Unit* target = state.find_unit(t.unit)) {
             if (auto p = aircraft_melee_problem(unit, *model, *target)) return p;  // M114 (D-116): 23.04
             if (auto p = hunter_problem(profile, *target)) return p;               // app 04.01.03 (M136, D-138)

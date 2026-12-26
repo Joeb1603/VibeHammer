@@ -610,7 +610,8 @@ void add_also_sets(const GameState& state, Side side, const RuleRecord& r, Strat
     if (out.size() >= kAlsoSets) return;
     const std::vector<RecordTarget::Also>& parts = r.stratagem->target.also;
     if (part == parts.size()) {
-        out.push_back(set);
+        // Only a set the greedy reading accepts (a unit of two parts' filters can fall to the earlier part).
+        if (!also_targets_problem(state, side, r, s, moment, set)) out.push_back(set);
         return;
     }
     const RecordTarget::Also& p = parts[part];

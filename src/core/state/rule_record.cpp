@@ -3502,6 +3502,10 @@ RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where)
     if (a.range_in < 1) fail(where, "D-148: an aura's range is at least 1\"");
     if (!j.contains("units")) fail(where, "D-148: an aura names the units it affects (22.01)");
     a.units = unit_filter(j.at("units"), where + " units");
+    // M203 (D-233, CN4): "disembarked_from" is read only by an aura of no range (source_reaches), never beside a range.
+    if (a.units.disembarked_from) {
+        fail(where, "D-233: an aura's units \"disembarked_from\" go with no \"range\" (its units wherever they are)");
+    }
     return a;
 }
 
@@ -5712,11 +5716,15 @@ std::optional<RecordAura> m203_aura(const Json& j, const RuleRecord& r, const st
     // CN4: the units that disembarked from the aura's TRANSPORT this turn, wherever they are (no range: Transport
     // Support).
     if (!j.is_object() || j.contains("range") || !sub_key(j, "units", "disembarked_from")) return std::nullopt;
+    if (j.at("units").at("disembarked_from") != "this") {
+        fail(where, "D-233: \"disembarked_from\" is \"this\" (the TRANSPORT the filter is measured from)");
+    }
     Json rest = j;
     rest["range"] = 1;
+    rest.at("units").erase("disembarked_from");  // aura_of refuses it beside a range
     RecordAura a = aura_of(rest, r, where);
     a.range_in = 0;
-    if (!a.units.disembarked_from) fail(where, "D-148: an aura has a range");
+    a.units.disembarked_from = true;
     return a;
 }
 

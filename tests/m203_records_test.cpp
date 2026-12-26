@@ -743,6 +743,7 @@ TEST(D233_Battleshock, ABattleShockedUnitsOCIsModifiedInsteadOfZero) {
         Battle b = battle(with ? std::vector<Rec>{A("d233_death_mask")} : std::vector<Rec>{});
         Unit& l = *b.gs.find_unit(b.legion);
         const int base = model_objective_control(l, l.models[0]).value;
+        EXPECT_EQ(oc(b.gs, b.legion), base);  // not battle-shocked: the "instead of" modifier doesn't apply
         l.battle_shocked = true;
         EXPECT_EQ(oc(b.gs, b.legion), with ? base - 1 : 0);
     }

@@ -753,6 +753,20 @@ static std::string selected_profile_name(const GameState& state, UnitId attacker
     return {};
 }
 
+// M203 (D-233, AT3): the selected profile's own abilities, read as its name is (none for a model no longer in its unit:
+// require_model would throw once the attacking model is destroyed, by its own rule or a hazard roll).
+static std::vector<WeaponAbility> selected_profile_abilities(const GameState& state, UnitId attacker,
+                                                             const WeaponSelection& sel) {
+    const Unit* u = find_unit_anywhere(state, attacker);
+    if (u == nullptr) return {};
+    for (const Model& m : u->models) {
+        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
+        const Weapon& w = m.weapons[sel.weapon_index];
+        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].abilities;
+    }
+    return {};
+}
+
 void finish_attacks(GameState& state, Events& events) {
     // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
     // rules), offered once the attacks' own rules (emergency disembarks, deadly demises) are resolved.
@@ -792,7 +806,7 @@ void finish_attacks(GameState& state, Events& events) {
             for (const std::size_t si : f.batches[b].selections) {
                 t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
                 t.hit_profiles.push_back(selected_profile_name(state, f.attacker, f.selections[si]));  // M167 (D-173)
-                t.hit_abilities.push_back(selected_profile(state, f.selections[si]).abilities);     // M203 (D-233)
+                t.hit_abilities.push_back(selected_profile_abilities(state, f.attacker, f.selections[si]));  // D-233
             }
         }
         shot = std::move(t);
