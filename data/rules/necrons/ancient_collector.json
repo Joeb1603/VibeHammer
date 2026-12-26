@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c1e6-b88a-2003-174d",
+    "name": "Ancient Collector",
+    "hash": "fnv1a64:96eeae45cbefeac8"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self",
+        "if": {
+          "unit": {
+            "led": true
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

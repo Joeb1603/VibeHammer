@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1d4b-a179-ae99-3283",
+    "name": "Infectious Murder\u2011madness (Aura)",
+    "hash": "fnv1a64:793eef7e55fe28c6"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ],
+            "not_keywords": [
+              "MONSTER",
+              "TITANIC"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "DESTROYER CULT"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "closest": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

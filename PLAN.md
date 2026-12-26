@@ -1575,6 +1575,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     builder's labels and tooltips, the add-unit rows, the pre-game notice, the datasheet window and the Stratagems
     panel) says what the engine applies, each claim read against the rules inventory and the records in play, every
     stale one fixed or listed in the review.
+    - **Done: D-209**, the review `docs/dev/reviews/2026-12-26_phase4_batch43_review.md`. Batch 4.4 not proposed (M184
+      planned and running, the coordinator's note of 2026-12-26). The 636 records of the fourteen catalogues read card
+      by card against their source texts: the records right, about twenty generic phrases of the card words dropping or
+      inverting a condition the record holds (an objective range of "none" read "within range", a nested "none of", a
+      save against Psychic Attacks read as the unit's weapons, Guilliman's "must be your Warlord" read "cannot", a
+      stratagem effect's own condition and trigger, ...), each fixed once in `stratagem_picks.cpp` and tested
+      (`D209_Cards`). The coverage regenerated unchanged (nothing not applied in the twelve catalogues), the 35
+      detachments' 70 games of the bug hunt cited and 35 more played on PR 191's bot (all clean), the soak with army
+      rules on (36 of 36 on each mission), the decision times on those games (slowest 15.5 s for the Space Marines), the reader re-measured (`--as-of m182`: Space Marines 16.8% drafted whole, 9 of 12 right:
+      no drafting tool), the client's claims since D-201 re-read. Open (the review's section 6): cosmetic card words,
+      Stand Unyielding's objective selection, the last datasheets (PR 183's thread).
 
 The milestone count is an estimate: M171's survey may move texts between milestones, as M157 did. M171's survey
 (D-178) split M174 into M174 and M174b and gave the rows their record milestones; texts per record milestone: M175
@@ -1666,7 +1677,8 @@ writes its own rows' records** (D-210 section 3).
    - Results: 201 texts (203 keys), 6 texts of the 3 datasheets that don't load (X7), the 4 Necrodermal Bindings
      (Wahapedia's) and The Silent King's 3 Triarch Abilities (BSData's skipped profiles): 214 rows, 209 keys; 133 need
      no new case; records by milestone M184 1, M185 5, M186 69, M187 58, M188 10, M189 15, M190 16, M191 14, M192 11,
-     M193 6, M194 9; after M187 handed back four rows (D-210 own decision 8): M185 6, M187 54, M189 16, M192 12, M193 7.
+     M193 6, M194 9; after M187 handed back four rows (D-210 own decision 8): M185 6, M187 53, M189 16, M192 12, M193 8 (a fifth,
+     Multi-threat Eliminator, at M187's review: LT19).
 2. **M185: the datasheets** (high, D-211). Footprints for the Convergence of Dominion, Seraptek Heavy Construct and
    Triarch Stalker (or data absences), list building for the 17 non-Crucible datasheets without it, the Crypteks'
    Support and the Overlord's Leader conditions, the Night Scythe's and Ghost Ark's capacities, the Transcendent C'tan's
@@ -1674,7 +1686,8 @@ writes its own rows' records** (D-210 section 3).
    correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13).
 3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (all twelve detachments), and
    `load_rule_records` rejecting trailing content (the coordinator's ruling 5).
-4. **M187: the datasheets' texts with no new case** (high, D-213): 54 rows (four handed back, D-210 own decision 8).
+4. **M187: the datasheets' texts with no new case** (high, D-213): 53 rows (five handed back, D-210 own decision 8); done: 53 records (55
+   keys), each tested in play (`tests/m187_necrons_abilities_{1..5}_test.cpp`, `D213_Survey`), no engine change.
 5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows.
 6. **M189: conditions, choices and costs** (xhigh, D-215): CN6-CN8, CN10-CN14, CH2, MS1 and their 16 rows.
 7. **M190: Pantheon of Woe, the Power Matrix and the Eternity Gate** (xhigh, D-216): UN1-UN4, AU1, PM1, EG1-EG3, LT17
@@ -1682,7 +1695,7 @@ writes its own rows' records** (D-210 section 3).
 8. **M191: stratagems and triggers** (xhigh, D-217): ST4-ST12, ST14, CN9 and their 14 rows (five rows need M188 or M190).
 9. **M192: selections, moves and rolls** (xhigh, D-218): SL1, MV6-MV12, RL1, RL3, CH1 and their 12 rows.
 10. **M193: the long tail** (xhigh, D-219): LT13-LT16 (LT13 with Astra Militarum's Loyal Protector, whichever comes
-    first), LT18 and their 7 rows.
+    first), LT18, LT19 and their 8 rows.
 11. **M194: the C'tan Powers and the rows on Astra Militarum's forms** (high, D-220): CH3, AU2 and 9 rows (the 3 Triarch
     Abilities among them), once M201, M203 and M204 are in.
 12. **M195: the client and the bot** (xhigh, D-221), D-176's pattern.

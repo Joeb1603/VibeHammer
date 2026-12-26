@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "77d-d442-a3-422c",
+    "name": "Evasion Engrams",
+    "hash": "fnv1a64:8a67df232a95dbbe"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "turn",
+      "do": [
+        {
+          "move": {
+            "type": "normal",
+            "up_to": 6
+          }
+        },
+        {
+          "ineligible": {
+            "charge": true
+          }
+        }
+      ]
+    }
+  ]
+}
