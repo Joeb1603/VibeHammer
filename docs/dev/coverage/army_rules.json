@@ -4,9 +4,9 @@
   "totals": {
     "rules": 10671,
     "engine": 733,
-    "record": 6490,
+    "record": 6489,
     "hand_written": 340,
-    "not_applied": 2874,
+    "not_applied": 2875,
     "not_in_play": 234,
     "stale": 0,
     "not_selectable": 4878,
@@ -137816,9 +137816,9 @@
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 54,
+          "record": 53,
           "hand_written": 0,
-          "not_applied": 28,
+          "not_applied": 29,
           "not_in_play": 1
         },
         "wargear_ability": {
@@ -139321,8 +139321,8 @@
             "name": "Multi-threat Eliminator"
           },
           "name": "Multi-threat Eliminator",
-          "reason": "D-148: by its record",
-          "status": "record",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Hexmark Destroyer"
           ]

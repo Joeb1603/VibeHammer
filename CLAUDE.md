@@ -643,8 +643,8 @@ applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and 
 coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
 each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
 M203 and M204), and the Crucible's Implacable Resistance out. M187 (D-213) wrote the Necrons datasheet and wargear
-abilities with no new form: 54 records in `data/rules/necrons/` from D-210's drafts, each tested in play
-(`tests/support/m187_fixtures.hpp` builds the Necrons battles); four rows wait for an engine form or M185's data. M220
+abilities with no new form: 53 records in `data/rules/necrons/` from D-210's drafts, each tested in play
+(`tests/support/m187_fixtures.hpp` builds the Necrons battles); five rows wait for an engine form or M185's data. M220
 surveyed batch 4.6, the Knights (D-250): 186 texts
 of the Imperial Knights and Chaos Knights catalogues by case and record milestone
 (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,

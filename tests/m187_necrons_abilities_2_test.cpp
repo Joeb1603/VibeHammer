@@ -1,6 +1,6 @@
 // M187 (D-213): Necrons datasheet abilities, part 2: Carrier Wave (Aura), Advanced Quantum Shielding, Implacable
 // Resilience, Rites of Reanimation, Nightmare Shroud (Aura), Harbinger of Despair, Timesplinter Mantle, Chronometron,
-// Harbinger of Destruction, Implacable Eradication, Inescapable Death and Multi-threat Eliminator.
+// Harbinger of Destruction, Implacable Eradication and Inescapable Death.
 
 #include "support/m187_fixtures.hpp"
 
@@ -473,87 +473,4 @@ TEST(AR_InescapableDeath, OncePerTurnForTheArmyAndNotForAnotherUnit) {
     o.gs.rule_uses.push_back(RuleUse{o.record, 0, Side::A, std::nullopt, RuleLimit::OncePerTurn});
     EXPECT_FALSE(free_overwatch(o.gs, o.hex, o.record).has_value());
     EXPECT_FALSE(stratagem_offers(o.gs, Side::A, Stratagem::FireOverwatch, o.hex).empty());  // at its 1CP still
-}
-
-// ==== Multi-threat Eliminator: the Hexmark Destroyer ====
-
-namespace {
-
-// The Immortals at (20", 20"), the Hexmark Destroyer `gap` inches north of them, the Termagants at (18", 31"); Side B
-// first: its Shoot decision in battle round 1.
-struct Eliminator {
-    GameState gs;
-    UnitId imm;
-    UnitId hex;
-    UnitId gants;
-    std::uint32_t record = 0;
-};
-Eliminator eliminator(float gap) {
-    Eliminator e{battle_first({necron("Immortals", 20), necron("Hexmark Destroyer", 40)}, {termagants()}, Side::B),
-                 UnitId{0}, UnitId{0}, UnitId{0}, 0};
-    Unit& imm = unit_with(e.gs, Side::A, "Immortal");
-    Unit& hex = unit_with(e.gs, Side::A, "Hexmark Destroyer");
-    Unit& g = unit_with(e.gs, Side::B, "Termagants");
-    row_at(imm, 20, 20);
-    row_at(hex, 20, 20.0f + mm_to_inches(imm.models.front().base.diameter_mm / 2.0f + hex.models.front().base.diameter_mm / 2.0f) + gap);
-    row_at(g, 18, 31, +1);
-    e.imm = imm.id;
-    e.hex = hex.id;
-    e.gants = g.id;
-    e.record = record_index(e.gs, "Multi-threat Eliminator");
-    start_game_paced(e.gs);
-    drive(e.gs, [](const GameState& g2) { return deciding<decision::Shoot>(g2, Side::B); });
-    return e;
-}
-
-}  // namespace
-
-TEST(AR_MultiThreatEliminator, TheHexmarkShootsTheEnemyUnitThatShotAtANecronsUnitWithin3Inches) {
-    Eliminator e = eliminator(1.0f);
-    paced(e.gs, shots(e.gs, e.gants, "Fleshborer", e.imm));
-    drive(e.gs, [&e](const GameState& g) { return rule_offer(g, Side::A, e.record, 0).has_value(); });
-    paced(e.gs, *rule_offer(e.gs, Side::A, e.record, 0));
-    drive(e.gs, [](const GameState& g) { return deciding<decision::RuleShoot>(g, Side::A); }, 40);
-    // The rule's "can": declining is listed first; only that enemy unit can be targeted.
-    EXPECT_TRUE(std::holds_alternative<action::DeclineRuleShooting>(legal_actions(e.gs, Side::A).front()));
-    const std::size_t before = e.gs.find_unit(e.gants)->models.size();
-    paced(e.gs, shots(e.gs, e.hex, "Enmitic disintegrator pistols", e.gants));
-    drive(e.gs, [](const GameState& g) {
-        return roll_pending(g) && std::get<decision::RollDice>(g.pending->kind).roll == RollKind::Hit;
-    }, 40);
-    roll(e.gs, {6, 6, 6, 6, 6, 6});
-    drive(e.gs, [](const GameState& g) {
-        return roll_pending(g) && std::get<decision::RollDice>(g.pending->kind).roll == RollKind::Wound;
-    }, 40);
-    roll(e.gs, {6, 6, 6, 6, 6, 6});
-    drive(e.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::B) || phase_of(g.flow.stage) != Phase::Shooting; });
-    EXPECT_LT(e.gs.find_unit(e.gants)->models.size(), before);
-    EXPECT_FALSE(e.gs.rule_uses.empty());  // once per turn
-}
-
-TEST(AR_MultiThreatEliminator, NotOfferedForANecronsUnitMoreThan3InchesAway) {
-    Eliminator e = eliminator(4.0f);
-    paced(e.gs, shots(e.gs, e.gants, "Fleshborer", e.imm));
-    bool offered = false;
-    drive(e.gs, [&e, &offered](const GameState& g) {
-        offered = offered || rule_offer(g, Side::A, e.record, 0).has_value();
-        return offered || deciding<decision::Shoot>(g, Side::B) || phase_of(g.flow.stage) != Phase::Shooting;
-    });
-    EXPECT_FALSE(offered);
-}
-
-TEST(AR_MultiThreatEliminator, OncePerTurnForTheArmy) {
-    const RuleRecord r = parsed("multi_threat_eliminator");
-    ASSERT_EQ(r.effects.size(), 1u);
-    EXPECT_EQ(r.effects[0].limit, RuleLimit::OncePerTurn);
-    EXPECT_TRUE(r.effects[0].limit_army);
-    Eliminator e = eliminator(1.0f);
-    e.gs.rule_uses.push_back(RuleUse{e.record, 0, Side::A, std::nullopt, RuleLimit::OncePerTurn});
-    paced(e.gs, shots(e.gs, e.gants, "Fleshborer", e.imm));
-    bool offered = false;
-    drive(e.gs, [&e, &offered](const GameState& g) {
-        offered = offered || rule_offer(g, Side::A, e.record, 0).has_value();
-        return offered || deciding<decision::Shoot>(g, Side::B) || phase_of(g.flow.stage) != Phase::Shooting;
-    });
-    EXPECT_FALSE(offered);
 }

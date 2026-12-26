@@ -1,7 +1,7 @@
-// M187 (D-213): the Necrons datasheet and wargear abilities with no new engine form (D-210's rows "M187"): 54 records
-// in data/rules/necrons/ (56 keys), each tested as AR_<Rule> in tests/m187_necrons_abilities_{1..5}_test.cpp. Four
+// M187 (D-213): the Necrons datasheet and wargear abilities with no new engine form (D-210's rows "M187"): 53 records
+// in data/rules/necrons/ (55 keys), each tested as AR_<Rule> in tests/m187_necrons_abilities_{1..5}_test.cpp. Five
 // rows the survey's drafts held went to later milestones (D-213 section 3): Hyperspace Hunters (M193), Chittering Swarm
-// (M189), Wraith Form (M192) and Weapon Sentinels (M185).
+// (M189), Wraith Form (M192), Weapon Sentinels (M185) and Multi-threat Eliminator (M193).
 
 #include "support/m187_fixtures.hpp"
 
@@ -62,7 +62,7 @@ std::vector<std::string> report_statuses(const Row& row) {
 }  // namespace
 
 TEST(D213_Survey, EveryM187RowIsAppliedByItsRecord) {
-    ASSERT_EQ(m187_rows().size(), 54u);
+    ASSERT_EQ(m187_rows().size(), 53u);
     int keys = 0;
     for (const Row& row : m187_rows()) {
         SCOPED_TRACE(row.name);
@@ -77,12 +77,12 @@ TEST(D213_Survey, EveryM187RowIsAppliedByItsRecord) {
             }
         }
     }
-    EXPECT_EQ(keys, 56);
+    EXPECT_EQ(keys, 55);
 }
 
 TEST(D213_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
     const std::vector<std::string> files = m187_files();
-    EXPECT_EQ(files.size(), 54u);
+    EXPECT_EQ(files.size(), 53u);
     for (const std::string& file : files) {
         SCOPED_TRACE(file);
         const Json j = record_json(file);
