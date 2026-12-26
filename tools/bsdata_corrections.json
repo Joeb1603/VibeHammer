@@ -2252,6 +2252,17 @@
       ]
     },
     {
+      "id": "de60-7982-8376-9db9",
+      "entry": "Knight Defender: its Bondsman ability's name (an infoGroup profile; Imperium - Imperial Knights - Library)",
+      "kind": "rule_name",
+      "expect": "Warden's Duty (Bondsman)",
+      "value": "Defender's Duty (Bondsman)",
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000004149 (Knight Defender): \"Defender’s Duty (Bondsman)\", with this profile's text (\"... subtract 1 from the Damage characteristic of that attack.\")",
+        "BSData's Knight Warden has its own \"Warden's Duty (Bondsman)\" with the Warden's text (61b5-1d00-e20d-2e1d): the Defender's profile copied its name; D-231 section 4 and D-250 section 5 leave the name to batch 4.6"
+      ]
+    },
+    {
       "id": "59fe-687e-4a74-ad8a",
       "entry": "Captain on Bike: Base (Imperium - Space Marines)",
       "kind": "unit_characteristic",
