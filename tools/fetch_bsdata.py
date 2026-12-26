@@ -1730,7 +1730,8 @@ class LNode:
     def weapon(self) -> bool:
         cands = list(self.raw.get("profiles", []))
         cands += [self.idx.deref(l) for l in self.raw.get("infoLinks", []) if l.get("type") == "profile"]
-        return any(p.get("typeName") in WEAPON_TYPES for p in cands)
+        # M201 (D-231): a profile type shaped like a weapon (the C'tan Powers) is a weapon, as in weapon_from_entry.
+        return any(weapon_shaped(p).get("typeName") in WEAPON_TYPES for p in cands)
 
 
 def find_model_lnodes(idx: Index, raw: dict, out: list[LNode]) -> None:
@@ -1874,7 +1875,7 @@ class ListReader:
                 if any(c.get("typeId") == PTS and float(c.get("value", 0)) != 0 for c in o.get("costs", [])) or \
                         any(m.get("field") == PTS for m in o.get("modifiers", [])):
                     pts.append(o.get("name"))
-                if o.get("typeName") in WEAPON_TYPES:
+                if "typeName" in o and weapon_shaped(o).get("typeName") in WEAPON_TYPES:  # M201 (D-231)
                     weapons.append(o.get("name"))
                 for k, v in o.items():
                     if k == "targetId" and isinstance(v, str) and v in self.idx.by_id:
