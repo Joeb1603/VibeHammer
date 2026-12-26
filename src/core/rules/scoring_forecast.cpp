@@ -153,4 +153,24 @@ int destroy_value(const GameState& state, Side side, UnitId target, std::optiona
     return std::max(0, forecast_vp(scratch, side, points) - forecast_vp(state, side, points));
 }
 
+std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t card, std::size_t block,
+                                            std::size_t row) {
+    std::vector<std::size_t> out;
+    if (!state.mission || card >= state.mission->cards.size()) return out;
+    const ScoringCard& c = state.mission->cards[card];
+    if (block >= c.blocks.size() || row >= c.blocks[block].rows.size()) return out;
+    GameState scratch = state;
+    std::vector<ObjectiveArea>& objectives = scratch.mission->objectives;
+    const ScoringBlock& b = scratch.mission->cards[card].blocks[block];
+    for (std::size_t i = 0; i < objectives.size(); ++i) {
+        if (objectives[i].controller == c.side) continue;
+        const std::optional<Side> kept = objectives[i].controller;
+        objectives[i].controller = c.side;
+        const std::vector<RowOutcome> rows = evaluate_block(scratch, c.side, b);
+        if (row < rows.size() && rows[row].achieved) out.push_back(i);
+        objectives[i].controller = kept;
+    }
+    return out;
+}
+
 }  // namespace wh40k::core
