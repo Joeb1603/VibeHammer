@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "d1ea-5117-d482-5e9b",
+    "hash": "fnv1a64:0c6dee3c2b76be80"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ],
+              "within_in": 8
+            },
+            "count": 1,
+            "from": "unit"
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

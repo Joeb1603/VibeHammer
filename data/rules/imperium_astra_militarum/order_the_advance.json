@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010792002",
+    "hash": "fnv1a64:fe40e882e0e507cd"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "movement",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "OFFICER"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM"
+              ],
+              "within_in": 6
+            },
+            "count": "all"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "advance",
+            "dice": "one",
+            "decision": "optional"
+          }
+        }
+      ]
+    }
+  ]
+}

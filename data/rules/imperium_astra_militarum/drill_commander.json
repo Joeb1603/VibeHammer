@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "272b-eecc-fd09-6723",
+    "hash": "fnv1a64:2f7b533bc075b605"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "remained_stationary"
+        ]
+      },
+      "do": [
+        {
+          "critical": {
+            "roll": "hit",
+            "on": 5,
+            "successful": true,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

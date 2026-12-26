@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008381003",
+    "hash": "fnv1a64:a5ecb1e1f9ff5132"
+  },
+  "cp": 2,
+  "once_per_battle": true,
+  "when": {
+    "on": "destroyed",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "INFANTRY",
+        "REGIMENT"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "INFANTRY",
+        "REGIMENT"
+      ]
+    },
+    "the_trigger_unit": true,
+    "just_destroyed": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "place_unit": {
+            "copy": "trigger",
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}
