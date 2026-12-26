@@ -395,6 +395,8 @@ TEST(D232_Records, MalformedOrderFormsAreRefusedWithTheirReason) {
          "D-232: \"next\" is a limit of its own"},
         {Json::array({{{"when", command}, {"who", "unit"}, {"do", {{{"issue_order", {{"in_addition", true}}}}}}}}),
          "D-232 (own decision): \"in_addition\" goes with \"by\": \"unit\""},
+        {Json::array({{{"when", command}, {"who", "unit"}, {"do", {{{"issue_order", {{"uncounted", true}}}}}}}}),
+         "D-232 (own decision): \"uncounted\" goes with \"up_to\": N"},
         {Json::array({{{"when", command}, {"who", "army"}, {"do", {{{"issue_order", Json::object()}}}}}}),
          "D-232: Orders are issued by the rule's own unit (its OFFICER models)"},
         {Json::array({{{"while", {{"order", 3}}}, {"do", {move}}}}), "D-232: \"order\" names an Order, or is true (any Order)"},
@@ -838,6 +840,12 @@ TEST(D232_Stratagem, UnitsShareTheirOrdersForThePhase) {
     EXPECT_EQ(orders_of(b.gs, *b.cult), std::vector<std::string>{kMove});
     EXPECT_EQ(oc(b.gs, *b.cult), base + 1);
     EXPECT_FLOAT_EQ(move_in(b.gs, *b.cult), 6.0f);  // DAMNED: no benefit
+    {
+        // OR1: a Battle-shocked unit is affected by no Order, a shared one included.
+        GameState shocked = b.gs;
+        shocked.find_unit(*b.cult)->battle_shocked = true;
+        EXPECT_TRUE(orders_of(shocked, *b.cult).empty());
+    }
     // For the phase.
     drive(b.gs, [](const GameState& g) { return phase_of(g.flow.stage) == Phase::Shooting; });
     EXPECT_TRUE(orders_of(b.gs, *b.cult).empty());

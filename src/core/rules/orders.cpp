@@ -189,9 +189,18 @@ bool to_matches(const GameState& s, const OrderRef& d, Side side, const Unit& u)
 
 // OR1: a definition in a record attached to a unit (an enhancement's: Target Weak Spot) is issued only by that
 // attachment's models; an army's (a detachment rule's) by every OFFICER of its side.
+// side_orders keeps one definition per name, so another record of the side that defines the same Order (a copy of a
+// shared rule on another datasheet) lets its own attachment's models issue it too.
+bool defines_order(const ArmyRulesState& ar, std::uint32_t record, const OrderRef& d) {
+    if (record == d.record) return true;
+    if (record >= ar.records.size() || ar.records[record].stratagem) return false;
+    const std::vector<RecordEffect>& fx = ar.records[record].effects;
+    return std::any_of(fx.begin(), fx.end(), [&](const RecordEffect& e) { return !e.order.empty() && same_order(e.order, d.name); });
+}
+
 bool issuable_by(const ArmyRulesState& ar, const OrderRef& d, Side side, UnitId unit, ModelId model) {
     return std::any_of(ar.attachments.begin(), ar.attachments.end(), [&](const RecordAttachment& a) {
-        return a.record == d.record && a.side == side &&
+        return a.side == side && defines_order(ar, a.record, d) &&
                (!a.unit || (*a.unit == unit && (a.models.empty() || contains_id(a.models, model))));
     });
 }
@@ -285,7 +294,8 @@ std::vector<std::string> unit_orders(const GameState& state, const Unit& unit) {
     for (const ActiveRuleEffect& x : state.rule_effects) {
         if (is_order_entry(ar, x) && x.unit == std::optional<UnitId>(unit.id) && x.side == unit.side) add(x);
     }
-    if (shares_orders(state, unit.id)) {
+    // OR1: a Battle-shocked unit is affected by no Order another unit shares with it (as for_each_plain_effect).
+    if (!unit.battle_shocked && shares_orders(state, unit.id)) {
         for (const ActiveRuleEffect& x : state.rule_effects) {
             if (is_order_entry(ar, x) && x.unit && *x.unit != unit.id && x.side == unit.side &&
                 shares_orders(state, *x.unit)) {

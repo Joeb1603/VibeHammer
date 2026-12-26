@@ -3550,6 +3550,8 @@ RecordStep issue_order_step(const Json& b, const std::string& at) {
         x.by_unit = true;
     }
     if (x.in_addition && !x.by_unit) fail(at, "D-232 (own decision): \"in_addition\" goes with \"by\": \"unit\"");
+    // An uncounted step is stopped by no allowance, so its "up_to" is what ends it ("can issue one additional Order").
+    if (x.uncounted && x.up_to == 0) fail(at, "D-232 (own decision): \"uncounted\" goes with \"up_to\": N");
     if (x.by_unit && (x.to_trigger || x.uncounted || x.up_to > 1)) {
         fail(at, "D-232: a unit's own Order (\"by\": \"unit\") is one, to itself, with no allowance");
     }

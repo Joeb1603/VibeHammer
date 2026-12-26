@@ -1136,7 +1136,9 @@ void for_each_plain_effect(const GameState& s, const ArmyRulesState& ar, const U
     }
     // M202 (D-232, OR4): COORDINATED ACTION's "Orders affecting one of your units affect the other": the Orders of a unit
     // that shares its Orders with this one hold for it too (each once; none it is affected by itself).
-    if (!shares_orders(s, unit.id)) return;
+    // OR1: an Order ceases to affect a unit that becomes Battle-shocked; a shared one was not issued to it, so Grim
+    // Determination's "Orders issued to this unit" does not keep it.
+    if (unit.battle_shocked || !shares_orders(s, unit.id)) return;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> seen;
     for (const ActiveRuleEffect& x : s.rule_effects) {
         if (is_order_entry(ar, x) && x.unit == std::optional<UnitId>(unit.id)) seen.emplace_back(x.record, x.effect);
