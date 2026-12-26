@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011017002",
+    "hash": "fnv1a64:f11c65dd29b6ead5"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "fight",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "WAR DOG"
+      ]
+    },
+    "targeted": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 5+"
+          }
+        }
+      ]
+    }
+  ]
+}

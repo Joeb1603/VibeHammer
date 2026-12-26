@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "36df-7a0b-e5b7-5f29",
+    "hash": "fnv1a64:3c405c1928dc265e"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "limit_listed"
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "DAMNED"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "leadership",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

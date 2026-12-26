@@ -391,6 +391,11 @@ TEST(M133_MissionPicks, ACardRuleSelectionIsAChecklistWithinItsBounds) {
     ASSERT_GT(p.items().size(), 5u);
     EXPECT_EQ(p.picked_count(), 5u);  // the first five, to start
     EXPECT_TRUE(contains(p.hint(), "terrain areas")) << p.hint();
+    // D-282: each area as the board labels it.
+    for (const MissionPicks::Item& item : p.items()) {
+        EXPECT_FALSE(contains(item.label, "terrain area")) << item.label;
+        EXPECT_EQ(item.label, gs.terrain[item.id].name);
+    }
     EXPECT_EQ(MissionPicks::problem(gs, p.selection()), std::nullopt);
     // A sixth pick drops the earliest: still five, still valid.
     p.toggle_item(5);

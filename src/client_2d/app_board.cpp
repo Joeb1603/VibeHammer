@@ -5,6 +5,8 @@
 #include "unit_status.hpp"
 
 #include <limits>
+#include <string>
+#include <vector>
 #include "board_font.hpp"
 
 namespace wh40k::client::app {
@@ -173,9 +175,24 @@ void App::draw_attack_lines() {
     }
     // The banner, centred at the top of the board, with a colour key when there are several weapons.
     const Rectangle area = board_area();
-    const int size = static_cast<int>(kRulerText * 1.05f * s);
     const float pad = 6.0f * s;
-    const float title_w = static_cast<float>(board_text_width(view->banner.c_str(), size));
+    const float room = area.width - 2.0f * pad - 8.0f * s;
+    // D-282: a banner wider than the board goes on two lines (after "X shooting at Y:"), then shrinks to fit,
+    // so it never runs under the side panel.
+    std::vector<std::string> lines{view->banner};
+    int size = static_cast<int>(kRulerText * 1.05f * s);
+    const auto widest = [&](int at) {
+        float most = 0.0f;
+        for (const std::string& line : lines) most = std::max(most, static_cast<float>(board_text_width(line.c_str(), at)));
+        return most;
+    };
+    if (widest(size) > room) {
+        const std::size_t colon = view->banner.rfind(": ");
+        if (colon != std::string::npos) lines = {view->banner.substr(0, colon + 1), view->banner.substr(colon + 2)};
+    }
+    while (size > 8 && widest(size) > room) --size;
+    const float line_h = static_cast<float>(size) + 4.0f * s;
+    const float title_w = widest(size);
     float key_w = 0.0f;
     if (view->weapons.size() > 1) {
         for (const AttackWeapon& w : view->weapons) {
@@ -183,19 +200,21 @@ void App::draw_attack_lines() {
         }
     }
     const float w = std::max(title_w, key_w);
-    const float rows = view->weapons.size() > 1 ? 2.0f : 1.0f;
+    const float rows = static_cast<float>(lines.size()) + (view->weapons.size() > 1 ? 1.0f : 0.0f);
     const float x = area.x + std::max(4.0f * s, (area.width - w) * 0.5f);
     const float y = area.y + 8.0f * s;
     const Rgb side = side_rgb(view->side);
-    DrawRectangleRec(Rectangle{x - pad, y - pad, w + 2.0f * pad, rows * (static_cast<float>(size) + 4.0f * s) + 2.0f * pad - 4.0f * s},
-                     Color{15, 15, 20, 215});
-    DrawRectangleLinesEx(Rectangle{x - pad, y - pad, w + 2.0f * pad,
-                                   rows * (static_cast<float>(size) + 4.0f * s) + 2.0f * pad - 4.0f * s},
-                         2.0f * s, Color{side.r, side.g, side.b, 255});
-    board_text(view->banner.c_str(), static_cast<int>(x + (w - title_w) * 0.5f), static_cast<int>(y), size, RAYWHITE);
+    const Rectangle plate{x - pad, y - pad, w + 2.0f * pad, rows * line_h + 2.0f * pad - 4.0f * s};
+    DrawRectangleRec(plate, Color{15, 15, 20, 215});
+    DrawRectangleLinesEx(plate, 2.0f * s, Color{side.r, side.g, side.b, 255});
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const float lw = static_cast<float>(board_text_width(lines[i].c_str(), size));
+        board_text(lines[i].c_str(), static_cast<int>(x + (w - lw) * 0.5f),
+                   static_cast<int>(y + static_cast<float>(i) * line_h), size, RAYWHITE);
+    }
     if (view->weapons.size() > 1) {
         float kx = x + (w - key_w) * 0.5f;
-        const float ky = y + static_cast<float>(size) + 4.0f * s;
+        const float ky = y + static_cast<float>(lines.size()) * line_h;
         for (const AttackWeapon& wp : view->weapons) {
             DrawRectangleRec(Rectangle{kx, ky + 2.0f * s, static_cast<float>(size) - 4.0f * s, static_cast<float>(size) - 4.0f * s},
                              Color{wp.colour.r, wp.colour.g, wp.colour.b, 255});

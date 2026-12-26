@@ -104,7 +104,19 @@ void App::frame() {
     }
     ring_circles_ = ring_circles(state(), rings, drag_overrides(), drag_facings());
     // M153 (D-155): the army rules' auras (22.01), drawn with the other rings; the units in them are marked.
-    auras_ = overlays_.auras ? aura_views(state()) : std::vector<AuraView>{};
+    // D-282: once per step in a game (core's auras_in_play reads every record of every unit); every frame in a replay.
+    if (!overlays_.auras) {
+        auras_.clear();
+        auras_key_.reset();
+    } else if (mode_ != Mode::Play || !session_) {
+        auras_ = aura_views(state());
+        auras_key_.reset();
+    } else if (const std::tuple<std::size_t, std::uint64_t, bool> key{session_->history().size(), generation_,
+                                                                       showing_held_state()};
+               auras_key_ != key) {
+        auras_ = aura_views(state());
+        auras_key_ = key;
+    }
     for (const Circle& c : aura_circles(state(), auras_)) ring_circles_.push_back(c);
     // Rings stop at the battlefield edge (no model can be beyond it).
     const Rectangle field = camera_.to_screen(core::Rect{0.0f, 0.0f, state().battlefield.width_mm,
