@@ -642,7 +642,14 @@ reading the roster's roles and bodyguards, and M183's check of the client's play
 applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
 coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
 each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
-M203 and M204), and the Crucible's Implacable Resistance out. The finished milestones are in `docs/plan_archive.md`.
+M203 and M204), and the Crucible's Implacable Resistance out. M202 added Astra Militarum's Orders (D-232, beside D-180's
+doctrines, not doctrines): an Order is a record effect `{"order": name, "do": [blocks]}` that holds for a unit while the
+Order affects it, an OFFICER's `"order_allowance"` the Orders it can issue each battle round and to which units, the step
+`"issue_order"` its player's choice of an OFFICER, an Order and a unit ("issue no more Orders" last), and blocks that
+widen the count, range, units and Orders, issue an Order to other units too, and set a unit's Orders at once, how long
+they last and which come with them; no shipped record uses them until M207 (tests on `tests/data/rules/d232_*.json`), so
+every game plays as before; the bot issues the Order that fits what each unit is about to do (`orders`, on); saves and
+replays keep format 9. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1395,6 +1402,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `SelectionOptionView::how` and `ArmyBuilder::leading_sheets` (each leader in its roster role with the roster's
   bodyguards, as `army_problems` reads it), `deployment_order_text` (`rules_help.hpp`). A player-facing claim about
   what the engine applies is read against the engine when written (D-201 section 5), never left to go stale.
+- M202's forms (D-232): an Order's definition (`RecordEffect::order`, `order_to`), the blocks `RecordOrders`
+  (`OrderBlockKind`: allowance, count, range, eligible, also with `RecordOrderAlso`, at once, lasting, with, share) and
+  the step `RecordIssueOrder` (`core/state/rule_record.hpp`; `check_order_parts`), `RuleRecord::orders`, the WHEN's
+  `"holders"` and the filter parts `"order"` / `"order_any"`; the queries in `core/rules/orders.hpp` (`side_orders`,
+  `find_order`, `unit_orders`, `affected_by_order`, `order_issues`, `order_also`, `order_count`, `orders_left`,
+  `orders_in_play`), the engine's in `engine/orders.cpp` (`make_order_active`, `record_issued_order`, the battle-shock
+  end) and the step in `triggered_rules.cpp` (one `ChooseRuleOption` per Order, then `SelectRuleTargets::or_none` for
+  the other units); `GameState::orders_issued` counts each battle round's Orders (written only when set); the bot's
+  `ai/normal/orders.hpp`. An Order is data, never an Order's name in code; an Order is not a doctrine.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
