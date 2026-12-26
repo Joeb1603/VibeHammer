@@ -652,8 +652,10 @@ and design (D-210, approved by the coordinator): the 214 texts left (`docs/dev/c
 Militarum's batch built once (its M201, M203 and M204), and the Crucible's Implacable Resistance out. M220 surveyed
 batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos Knights catalogues by case and record
 milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the
-defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. The finished
-milestones are in `docs/plan_archive.md`.
+defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M226 (batch 4.6,
+D-256) wrote the Imperial Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and
+`data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos
+Questoris waits for M228's Sacristan Pledge); no engine change. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria

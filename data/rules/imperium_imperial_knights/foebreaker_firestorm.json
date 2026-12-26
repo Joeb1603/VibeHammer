@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000011005003",
+    "hash": "fnv1a64:be6f618601ea7bf4"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS",
+        "DOMINUS"
+      ],
+      "near": {
+        "engaged": true,
+        "units": {
+          "side": "enemy"
+        }
+      }
+    },
+    "not_selected_to_shoot": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "remove": {
+            "weapon_ability": "Blast",
+            "attacks": {
+              "type": "ranged",
+              "ability": "Blast"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "ability": "Blast"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1706,6 +1706,23 @@ turn.
 or slower (D-186's standard), and fewer units in a line (D-194 section 5); the older bot-game pins played with
 `wh40k::test::without_d194`; the full `ctest` green.
 
+### M226: the Imperial Knights' texts with no new form (D-256)
+
+Batch 4.6 (D-250, the coordinator's approval of 2026-12-26): the survey's 49 rows "M226" (the draft's 50 but Magos
+Questoris, which the survey moved to M228), records only (no engine change), alongside M220-M225.
+
+**Scope.** The records of the Valourstrike Lance, Questor Forgepact, Gate Warden Lance, Questoris Companions,
+Spearhead-at-Arms, Freeblade Company, Dominus Foebreakers and Throne-bonded Outriders texts that today's forms express
+(detachment rules, enhancements, stratagems) and the allied Adeptus Mechanicus datasheets' abilities, in
+`data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/`; a row that turns out to need a new
+form or another row's record is left for its milestone and said so.
+
+**Done when:** each record tested as `AR_<Rule>` (`tests/m226_records_test.cpp`), `D256_Survey` green (every row applied
+or not in play in the regenerated coverage report), the full `ctest` green.
+
+**Results:** 49 records (D-256): 47 applied, Doctrina Imperatives and Baffling Data Screed not in play (22.02); Magos
+Questoris left for M228 (it reads Sacristan Pledge's use, an M228 row).
+
 ---
 
 ### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)

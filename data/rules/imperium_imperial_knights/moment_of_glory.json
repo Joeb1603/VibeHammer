@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010503004",
+    "hash": "fnv1a64:56ae38c6f2d163a6"
+  },
+  "cp": 1,
+  "when": {
+    "on": "consolidate_step",
+    "phase": "fight",
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "IMPERIAL KNIGHTS",
+        "TITANIC"
+      ]
+    },
+    "about_to_consolidate": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "consolidation": {
+            "add": 3,
+            "end_engaged": true
+          }
+        }
+      ]
+    }
+  ]
+}
