@@ -215,8 +215,12 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     // The units, with the add-unit list under them.
     ImGui::SeparatorText("Units");
     const float frame = ImGui::GetFrameHeightWithSpacing();
-    const float problems_h = em * 7.5f;
-    const float units_h = std::max(frame * 3.0f, ImGui::GetContentRegionAvail().y - problems_h - frame * 4.4f);
+    // The problems get the room they need (about two lines each, at most 7.5 em), the units the rest: a 768-pixel window
+    // showed four units over an empty problems box.
+    const float problems_h =
+        std::clamp(em * (1.5f + 2.2f * static_cast<float>(problems.size())), frame * 2.0f, std::max(frame * 2.0f, em * 7.5f));
+    // Under the units: the Add unit button, the Problems title, the problems and three rows (report, coverage, files).
+    const float units_h = std::max(frame * 3.0f, ImGui::GetContentRegionAvail().y - problems_h - frame * 5.2f);
     ImGui::BeginChild("##units", ImVec2(0.0f, units_h), ImGuiChildFlags_Borders);
     constexpr ImGuiTableFlags kUnits = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
     std::optional<std::pair<int, std::size_t>> action;  // (0 edit, 1 copy, 2 remove, unit)

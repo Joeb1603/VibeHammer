@@ -640,3 +640,24 @@ TEST(M140_Roster, ADetachmentChangeSetsADispositionTheDetachmentsGiveAndSaysSo) 
     EXPECT_FALSE(any_problem(b, Side::A, "D-168")) << problems_text(b, Side::A);
     EXPECT_FALSE(any_problem(b, Side::A, "force disposition")) << problems_text(b, Side::A);
 }
+
+// D-280 (the playtest of 2026-12-26): a roster with no Warlord takes the first CHARACTER added as its Warlord, and a
+// chosen one is kept.
+TEST(D280_Builder, FirstCharacterBecomesTheWarlord) {
+    ArmyBuilder b(repo_root());
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_space_marines"), std::nullopt);
+    ASSERT_EQ(b.start_roster(Side::A), std::nullopt);
+    const std::vector<AddUnitView> squads = b.add_list(Side::A, AddUnitFilter{"Intercessor Squad", "", false});
+    const AddUnitView* squad = find_add(squads, "Intercessor Squad");
+    ASSERT_TRUE(squad);
+    ASSERT_EQ(b.add_unit(Side::A, squad->unit_file), std::nullopt);
+    EXPECT_FALSE(b.list(Side::A).roster->warlord);  // not a CHARACTER
+    const std::vector<AddUnitView> captains = b.add_list(Side::A, AddUnitFilter{"Captain", "", false});
+    const AddUnitView* captain = find_add(captains, "Captain in Terminator Armour");
+    ASSERT_TRUE(captain);
+    ASSERT_EQ(b.add_unit(Side::A, captain->unit_file), std::nullopt);
+    ASSERT_TRUE(b.list(Side::A).roster->warlord);
+    EXPECT_EQ(b.list(Side::A).roster->warlord->unit, 1u);
+    ASSERT_EQ(b.add_unit(Side::A, captain->unit_file), std::nullopt);
+    EXPECT_EQ(b.list(Side::A).roster->warlord->unit, 1u);  // the first stays
+}
