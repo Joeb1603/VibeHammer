@@ -38,6 +38,12 @@ namespace theme = app::theme;
 
 // Look A part 7 (D-190): the last headline drawn, for the bar under the board (`DecisionPanel::last_headline`).
 std::string g_last_headline;
+// Look A (D-190, the layout pass): the amber main action is drawn pinned at the action panel's foot, after the panel's
+// content: the decision names it (`g_pin_label`, this frame) and learns of a click on it the next frame
+// (`g_pin_clicked`, the label that was clicked), so a click only ever presses the button that carried that label.
+std::string g_pin_label;
+std::string g_pin_clicked;
+bool g_pin_had = false;
 
 const ImVec4 kHighlight{1.0f, 0.85f, 0.3f, 1.0f};
 const ImVec4 kWarning{1.0f, 0.75f, 0.3f, 1.0f};
@@ -203,6 +209,12 @@ void headline(const core::GameState& gs, core::Side side, const std::string& tex
 // answers (`keyed`) is the amber main action with its key on it ("Fire   [Space]"); another (ending the phase while a
 // plan is open) is a plain full-width button, so only one button ever looks like the main action.
 bool primary_button(const std::string& label, bool keyed) {
+    if (keyed && g_pin_label.empty()) {
+        g_pin_label = label;
+        const bool pressed = g_pin_clicked == label;
+        g_pin_clicked.clear();
+        return pressed;
+    }
     if (keyed) {
         ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.949f, 0.737f, 0.373f, 1.0f));
@@ -274,7 +286,51 @@ void move_status(const core::GameState& gs) {
 
 const std::string& DecisionPanel::last_headline() { return g_last_headline; }
 
-void DecisionPanel::clear_headline() { g_last_headline.clear(); }
+void DecisionPanel::clear_headline() {
+    g_last_headline.clear();
+    g_pin_had = !g_pin_label.empty();
+    g_pin_label.clear();
+}
+
+bool DecisionPanel::pinned_last_frame() { return g_pin_had; }
+
+void DecisionPanel::draw_pinned_main() {
+    // Look A (D-190): the main action at the panel's foot, amber with its key ("Fire  Space"), full width.
+    if (g_pin_label.empty()) {
+        g_pin_clicked.clear();
+        return;
+    }
+    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.949f, 0.737f, 0.373f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
+    ImGui::PushStyleColor(ImGuiCol_Border, theme::kAmber);
+    const theme::FontScope font(theme::fonts().heading, 1.2f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const ImVec2 size(ImGui::GetContentRegionAvail().x, std::round(ImGui::GetFrameHeight() * 1.6f));
+    if (ImGui::Button(("##pinned" + g_pin_label).c_str(), size)) g_pin_clicked = g_pin_label;
+    ImGui::PopStyleColor(5);
+    // The label centred, then the key in a dark chip on its right.
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const char* key = "Space";
+    ImVec2 key_size;
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.75f);
+        key_size = ImGui::CalcTextSize(key);
+    }
+    const float pad = ImGui::GetFontSize() * 0.35f;
+    const ImVec2 text = ImGui::CalcTextSize(g_pin_label.c_str());
+    const float total = text.x + pad * 3.0f + key_size.x;
+    const float x = at.x + std::max(pad, (size.x - total) * 0.5f);
+    dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ImGui::GetColorU32(theme::kBg), g_pin_label.c_str());
+    const ImVec2 k0(x + text.x + pad * 1.5f, at.y + (size.y - key_size.y) * 0.5f - pad * 0.3f);
+    const ImVec2 k1(k0.x + key_size.x + pad, k0.y + key_size.y + pad * 0.6f);
+    dl->AddRect(k0, k1, ImGui::GetColorU32(theme::kBg), 0.0f, ImDrawFlags_None, 1.2f);
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.75f);
+        dl->AddText(ImVec2(k0.x + pad * 0.5f, k0.y + pad * 0.3f), ImGui::GetColorU32(theme::kBg), key);
+    }
+}
 
 void DecisionPanel::sync(const GameSession& session) {
     if (synced_step_ == session.history().size()) return;
@@ -727,14 +783,34 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         // D-181 (item 14): Commit move greyed while the move can't end where it is, here as in the sidebar.
         const bool moving = gs.pending && std::holds_alternative<core::decision::MoveModels>(gs.pending->kind);
         const std::vector<std::string> commit_problems = moving ? core::move_end_problems(gs) : std::vector<std::string>{};
+        std::string group;  // look A (D-190, the layout pass): a faction stratagem's name over its targets' buttons
         for (std::size_t i = 0; i < steps.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
             const bool default_order = std::holds_alternative<core::action::OrderCasualties>(steps[i]);
             const bool commit_blocked =
                 !commit_problems.empty() && std::holds_alternative<core::action::CommitUnitMove>(steps[i]);
+            std::string label = default_order ? board.default_order_label() : action_label(gs, steps[i]);
+            if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
+                use != nullptr && !core::is_core_stratagem(use->stratagem)) {
+                // "LET THE GALAXY BURN (1CP): Havocs 3": the stratagem once as a heading, each target its own button.
+                if (const std::size_t colon = label.find("): "); colon != std::string::npos) {
+                    const std::string head = label.substr(0, colon + 1);
+                    if (head != group) {
+                        group = head;
+                        row.restart();
+                        ImGui::Spacing();
+                        ImGui::TextColored(theme::kBone, "%s", head.c_str());
+                    }
+                    label = label.substr(colon + 3);
+                }
+            } else if (!group.empty()) {
+                group.clear();
+                row.restart();
+                ImGui::Spacing();
+            }
             // D-058 (M47): "Use default order", or "Default order for the rest" after picks (it keeps them).
             ImGui::BeginDisabled(commit_blocked);
-            if (row.button(default_order ? board.default_order_label() : action_label(gs, steps[i]))) chosen = steps[i];
+            if (row.button(label)) chosen = steps[i];
             ImGui::EndDisabled();
             if (commit_blocked) commit_blocked_tooltip(commit_problems);
             if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
