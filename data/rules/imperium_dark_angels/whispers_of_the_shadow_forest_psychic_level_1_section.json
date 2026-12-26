@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "38c9-66a1-fe60-46af",
+    "name": "Whispers of the Shadow Forest (psychic level 1)",
+    "hash": "fnv1a64:2855558d8e035477"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

@@ -1835,6 +1835,10 @@ std::string block_words(const Json& b) {
             return "its limits on the army's units, and its DEDICATED TRANSPORTs starting with a unit embarked (checked "
                    "when the army is mustered, 18.01)";
         }
+        if (name == "section_listed") {  // M201 (D-231): one of the abilities of a section its datasheet's rule applies
+            return "one of the abilities listed in its datasheet's section, applied by the ability that names that "
+                   "section";
+        }
         if (name == "army_rule_copy") {  // M166 (D-172): a wargear ability that is the army rule of its name
             return "its unit has the army rule of the same name (applied with that rule)";
         }

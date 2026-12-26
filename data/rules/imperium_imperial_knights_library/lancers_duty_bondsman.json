@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9ee-e289-bc6c-d943",
+    "name": "Lancer’s Duty (Bondsman)",
+    "hash": "fnv1a64:4e1c7c74a020e265"
+  },
+  "not_in_play": {
+    "army_faction": "Imperial Knights"
+  }
+}

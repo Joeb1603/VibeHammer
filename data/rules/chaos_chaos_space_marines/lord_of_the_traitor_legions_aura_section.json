@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "76b4-a2c4-208e-ceb9",
+    "name": "Lord of the Traitor Legions (Aura)",
+    "hash": "fnv1a64:cef38076581f3881"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}
