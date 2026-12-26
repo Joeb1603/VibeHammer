@@ -108,7 +108,9 @@ std::vector<UnitId> retarget_options(const GameState& state, const AttackFlow& f
     }
     // M168b (D-175, Codex review): a rule's shooting targets only its enemy unit (Guns Blazing), so it gets no other.
     std::optional<UnitId> only;
-    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker) only = state.flow.rule_shooter->target;
+    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker && !state.flow.rule_shooter->any_target) {
+        only = state.flow.rule_shooter->target;  // M204 (D-234, SD1): a shoot on death at any target is not restricted
+    }
     for (const Unit& t : state.units) {
         if (t.side == unit.side || is_destroyed(t)) continue;
         if (only && t.id != *only) continue;
@@ -737,17 +739,6 @@ static bool psychic_profile(const AttackProfile& profile) {
                        [](const WeaponAbility& a) { return std::holds_alternative<ability::Psychic>(a); });
 }
 
-// M167 (D-173): the name of the profile a selection made its attacks with (empty if its model is gone).
-static std::string selected_profile_name(const GameState& state, UnitId attacker, const WeaponSelection& sel) {
-    const Unit* u = find_unit_anywhere(state, attacker);
-    if (u == nullptr) return {};
-    for (const Model& m : u->models) {
-        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
-        const Weapon& w = m.weapons[sel.weapon_index];
-        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].name;
-    }
-    return {};
-}
 
 void finish_attacks(GameState& state, Events& events) {
     // M113 (D-115): 21.01 "when an enemy unit has shot": the surge moves those attacks triggered (none without surge
@@ -875,6 +866,18 @@ std::vector<ModelId> model_ids(const Unit& unit) {
 }
 
 }  // namespace
+
+// M167 (D-173): the name of the profile a selection made its attacks with (empty if its model is gone).
+std::string selected_profile_name(const GameState& state, UnitId attacker, const WeaponSelection& sel) {
+    const Unit* u = find_unit_anywhere(state, attacker);
+    if (u == nullptr) return {};
+    for (const Model& m : u->models) {
+        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
+        const Weapon& w = m.weapons[sel.weapon_index];
+        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].name;
+    }
+    return {};
+}
 
 std::optional<PendingDecision> attack_decision(const GameState& state) {
     const AttackFlow& f = flow_of(state);

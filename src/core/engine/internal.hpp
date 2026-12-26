@@ -472,6 +472,10 @@ void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Ev
 // next, and removed once the unit's attacks are resolved, its fight ends or the phase ends.
 [[nodiscard]] bool queue_fight_on_death(GameState& state, const Unit& before, const Model& model);
 void model_removed(GameState& state, const Unit& before, const Model& model, Events& events);
+// M204 (D-234, SD1): a shoot on death queued for `model` (true when queued; read by queue_fight_on_death first).
+[[nodiscard]] bool queue_shoot_on_death(GameState& state, const Unit& before, const Model& model);
+// M167 (D-173): the name of the profile a selection made its attacks with (empty if its model is gone).
+[[nodiscard]] std::string selected_profile_name(const GameState& state, UnitId attacker, const WeaponSelection& sel);
 [[nodiscard]] bool fight_on_death_in_progress(const GameState& state);
 [[nodiscard]] std::optional<PendingDecision> fight_on_death_decision(const GameState& state);
 void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info);

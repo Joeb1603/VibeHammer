@@ -231,6 +231,8 @@ void on_leave_stage(GameState& state, Events& events) {
         if (stage == Stage::EndOfFightPhase) {
             for (Unit& u : state.units) u.phase_flags.fights_first = false;  // D-097: 15.12's "until the end of the phase"
             remove_all_fighting_dead(state, events);  // M151 (D-153): app 05.04.05 "or until the end of the phase"
+        } else if (!state.flow.fighting_dead.empty()) {
+            remove_all_fighting_dead(state, events);  // M204 (D-234, SD1): a shoot on death's model that never shot
         }
         // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: "until the end of the phase" (set only with actions).
         // M112 (D-114): 15.03 Epic Challenge's and 15.10 Smokescreen's "until the end of the phase" too.

@@ -879,7 +879,7 @@ void queue_set_back_up(GameState& state, const Unit& before, const Model& model)
             if (std::find(state.rule_uses.begin(), state.rule_uses.end(), use) != state.rule_uses.end()) continue;
             state.rule_uses.push_back(use);
         }
-        state.flow.set_back_ups.push_back(SetBackUpEntry{r.record, before.id, model, r.on, r.wounds});
+        state.flow.set_back_ups.push_back(SetBackUpEntry{r.record, before.id, model, r.on, r.wounds, r.wounds_dice});
         return;
     }
 }
@@ -908,6 +908,11 @@ void make_set_back_up_roll(GameState& state, DiceSource& dice, Events& events) {
         Model m = e.model;
         // "with its full wounds remaining" (M176, D-192, F4: or "with N wounds remaining", never more than its W).
         m.wounds_remaining = e.wounds != 0 ? std::min(e.wounds, m.characteristics.wounds) : m.characteristics.wounds;
+        if (e.wounds_dice) {
+            // M204 (D-234, own decision): "with D3 wounds remaining" is rolled with the D6, once it succeeds (one
+            // decision of its player's, D-095), never more than its W.
+            m.wounds_remaining = std::min(std::max(1, roll_characteristic(dice, *e.wounds_dice).value), m.characteristics.wounds);
+        }
         if (const std::optional<Position> at = nearest_spot(state, e.unit, m, e.model.position, true)) {
             m.position = *at;
             u->models.push_back(m);
@@ -978,6 +983,11 @@ std::optional<std::string> rule_shot_problem(const GameState& state, const actio
         return "D-189: " + name + "'s unit shoots using normal shooting";
     }
     for (const ShotDeclaration& s : a.shots) {
+        // M204 (D-234, SD1): a shoot on death: only its destroyed models shoot, at the destroyer or any target.
+        if (r != nullptr && !r->models.empty() && std::find(r->models.begin(), r->models.end(), s.model) == r->models.end()) {
+            return "D-234: only the models " + name + " kept in play shoot (not model " + std::to_string(s.model.v) + ")";
+        }
+        if (r != nullptr && r->any_target) continue;
         if (s.target != d.target) {
             return "D-175: " + name + "'s unit must target only " + unit_label(d.target) + " (not " + unit_label(s.target) + ")";
         }
@@ -991,8 +1001,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::De
     return ValidationResult::success();
 }
 
-void apply_details(GameState& state, Side, const action::DeclineRuleShooting&, DiceSource&, Events&) {
+void apply_details(GameState& state, Side, const action::DeclineRuleShooting& a, DiceSource&, Events& events) {
+    const bool kept = state.flow.rule_shooter && !state.flow.rule_shooter->models.empty();
     state.flow.rule_shooter.reset();
+    if (kept) remove_fighting_dead(state, a.unit, events);  // M204 (D-234, SD1): the models kept in play are removed
 }
 
 // ---- a rule's charge (Merciless Pursuit) ----

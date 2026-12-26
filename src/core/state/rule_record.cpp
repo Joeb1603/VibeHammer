@@ -898,6 +898,16 @@ RecordModify modify_block(const Json& j, const std::string& where) {
             if (j.contains("per")) fail(where, "D-169 (own decision): \"against\" has no \"per\"");
             m.charge_against = true;
         }
+    } else if (m.value == ModifiedValue::ObjectiveControl && j.contains("per")) {
+        // M204 (D-234, FD1): "+1 to its OC for every 3 models embarked within it" (Rapid Strike Vehicle).
+        const Json& per = j.at("per");
+        if (!per.is_object() || per.size() != 1 || !per.contains("embarked_models") || !j.contains("add")) {
+            fail(where, "D-234: OC's \"per\" is {\"embarked_models\": N}, adding N per that many models embarked");
+        }
+        m.per_embarked = positive(per, "embarked_models", where);
+        if (j.contains("max") || j.contains("charge_target") || j.contains("against")) {
+            fail(where, "D-234: OC's \"per\" has no \"max\", \"charge_target\" or \"against\"");
+        }
     } else if (m.value == ModifiedValue::Attacks && (j.contains("per") || j.contains("max"))) {
         // M174 (D-187, CN3): "+1 A for each enemy unit within 6\" of this model (to a maximum of +3 A)": N for each unit
         // of the filter (its side) within its distance of the attacking model, at most `per_max` in all.
@@ -1176,7 +1186,7 @@ RecordEligible eligible_block(const Json& b, const std::string& at) {
 // R2: a set-up permission (20.03, 20.04, 24.09).
 RecordSetUpPermission set_up_block(const Json& b, const std::string& at) {
     only_keys(b, {"deep_strike", "from_round", "round_plus", "more_than_in", "your_movement_phase", "marker",
-                  "repositioned", "must"},
+                  "repositioned", "must", "edge_in"},
               at);
     RecordSetUpPermission x;
     if (b.contains("marker")) {
@@ -1209,12 +1219,21 @@ RecordSetUpPermission set_up_block(const Json& b, const std::string& at) {
         x.round_plus = integer(b.at("round_plus"), "round_plus", at);
         if (x.round_plus != 1) fail(at, "D-166: \"round_plus\" is 1 (\"one higher than it actually is\")");
     }
+    if (b.contains("edge_in")) {
+        // M204 (D-234, RS1): an ingress move wholly within N" of a battlefield edge (IMPOSING ARRIVAL's 8"), and, with
+        // "more_than_in", more than that from every enemy unit instead of 20.04's 8".
+        x.edge_in = positive(b, "edge_in", at);
+        if (x.edge_in <= 6 || x.deep_strike) fail(at, "D-234: \"edge_in\" is more than 20.04's 6\" (no \"deep_strike\")");
+    }
     if (b.contains("more_than_in")) {
         x.more_than_in = positive(b, "more_than_in", at);
-        if (!x.deep_strike) fail(at, "D-166: \"more_than_in\" is Deep Strike's distance (with \"deep_strike\": true)");
+        if (!x.deep_strike && x.edge_in == 0) {
+            fail(at, "D-166: \"more_than_in\" is Deep Strike's distance (with \"deep_strike\": true; M204, D-234: or "
+                     "an ingress move's with \"edge_in\")");
+        }
         if (x.more_than_in >= 8) fail(at, "D-166: \"more_than_in\" is less than 24.09's 8\"");
     }
-    if (x.from_round == 0 && x.round_plus == 0 && x.more_than_in == 0) {
+    if (x.from_round == 0 && x.round_plus == 0 && x.more_than_in == 0 && x.edge_in == 0) {
         fail(at, "D-166: a set-up permission has \"from_round\", \"round_plus\" or \"more_than_in\"");
     }
     // M181b (D-199, F2): a repositioned unit's arrival in its next Movement phase (including in its first turn), and its
@@ -1463,6 +1482,27 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
     if (kind == "reroll") return reroll_block(b, at);  // M147 (D-149)
     if (kind == "consolidation") return consolidation_block(b, at);  // M150 (D-152)
     if (kind == "eligible") return eligible_block(b, at);            // M150 (D-152)
+    if (kind == "shoot_on_death") {
+        // M204 (D-234, SD1): Final Duty, Death Befitting An Officer: read as RecordFightOnDeath's shoot form.
+        only_keys(b, {"on", "at", "as", "phase"}, at);
+        RecordFightOnDeath f;
+        f.shoot = true;
+        f.on = integer(b.at("on"), "on", at);
+        if (f.on < 2 || f.on > 6) fail(at, "D-234: a shoot on death's D6 success is 2-6");
+        if (b.contains("at")) {
+            if (b.at("at") != "destroyer") fail(at, "D-234: a shoot on death's \"at\" is \"destroyer\" or omitted");
+            f.at_destroyer = true;
+        }
+        if (b.contains("as")) {
+            if (b.at("as") != "normal") fail(at, "D-234: a shoot on death's \"as\" is \"normal\" or omitted");
+            f.normal_only = true;
+        }
+        if (b.contains("phase")) {
+            if (b.at("phase") != "shooting") fail(at, "D-234: a shoot on death's \"phase\" is \"shooting\" or omitted");
+            f.shooting_phase = true;
+        }
+        return f;
+    }
     if (kind == "fight_on_death") {
         // M151 (D-153): D-147 block 13 (app 05.04.05). M159 (D-165, T13): "roll": false, "melee" and "modifiers".
         only_keys(b, {"on", "roll", "melee", "modifiers", "with_unit"}, at);
@@ -1618,8 +1658,30 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         return x;
     }
     if (kind == "deadly_demise") {  // M168 (D-174): Detonator, Corrosive Viscera
-        if (b != Json{{"automatic", true}}) fail(at, "D-174: \"deadly_demise\" is {\"automatic\": true}");
-        return RecordDeadlyDemise{};
+        if (b == Json{{"automatic", true}}) return RecordDeadlyDemise{true, 0, {}, {}};
+        // M204 (D-234, DD1): "on a N+ instead of a 6" (Unstable Payload, Armour Obliteration's "weapons"), with modifiers.
+        only_keys(b, {"on", "modifiers", "weapons"}, at);
+        if (!b.contains("on")) fail(at, "D-174: \"deadly_demise\" is {\"automatic\": true} (M204, D-234: or its \"on\")");
+        RecordDeadlyDemise x;
+        x.on = integer(b.at("on"), "on", at);
+        if (x.on < 2 || x.on > 5) fail(at, "D-234: a Deadly Demise's success instead of a 6 is 2-5");
+        if (b.contains("weapons")) x.weapons = keywords(b, "weapons", at);
+        if (b.contains("modifiers")) {
+            const Json& ms = b.at("modifiers");
+            if (!ms.is_array() || ms.empty()) fail(at, "D-234: \"modifiers\" is a non-empty list");
+            for (const Json& m : ms) {
+                only_keys(m, {"add", "if"}, at + " modifier");
+                RecordFightOnDeathModifier md;
+                md.add = positive(m, "add", at);
+                if (!m.contains("if")) fail(at, "D-234: a Deadly Demise's modifier is for a unit of a filter (\"if\")");
+                md.unit_if = unit_filter(m.at("if"), at + " if");
+                if (md.unit_if.friendly || md.unit_if.reads_state()) {
+                    fail(at, "D-234: a Deadly Demise's modifier is of the unit's keywords (\"+1 if it is an ARMIGER\")");
+                }
+                x.modifiers.push_back(std::move(md));
+            }
+        }
+        return x;
     }
     if (kind == "tally") {  // M168 (D-174): Tally of Pestilence
         only_keys(b, {"destroyed_by"}, at);
@@ -1658,7 +1720,13 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         RecordSetBackUp x;
         x.on = positive(b, "on", at);
         if (x.on < 2 || x.on > 6) fail(at, "D-175: \"on\" is a D6's 2-6");
-        if (b.contains("wounds")) x.wounds = positive(b, "wounds", at);  // M176 (D-192, F4): "with N wounds remaining"
+        if (b.contains("wounds") && b.at("wounds").is_string()) {
+            // M204 (D-234): "with D3 wounds remaining" (Tough to Kill).
+            x.wounds_dice = parse_dice_expr(text(b, "wounds", at));
+            if (x.wounds_dice->num_dice < 1) fail(at, "D-234: \"wounds\" is N or a random number (\"D3\")");
+        } else if (b.contains("wounds")) {
+            x.wounds = positive(b, "wounds", at);  // M176 (D-192, F4): "with N wounds remaining"
+        }
         return x;
     }
     if (kind == "surge_options") {  // Synaptic Goading
@@ -1700,6 +1768,13 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         x.within = true;
         return x;
     }
+    if (kind == "disembark_after_advance") {
+        // M204 (D-234, EM1): Vanguard Honours: "can disembark from a TRANSPORT after it has Advanced".
+        if (b != true) fail(at, "D-234: \"disembark_after_advance\" is true");
+        RecordDisembark x;
+        x.after_advance = true;
+        return x;
+    }
     if (kind == "disembark_mode") {  // TP1: the TRANSPORT's Assault (18.06) or Shock (18.07) Disembark
         only_keys(b, {"mode", "after"}, at);
         RecordDisembark x;
@@ -1716,14 +1791,24 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         return RecordNoEmbark{};
     }
     if (kind == "transport_spaces") {  // TP2
-        only_keys(b, {"models", "spaces"}, at);
+        only_keys(b, {"models", "spaces", "firing_deck", "as_keywords", "transports"}, at);
         RecordTransportSpaces x;
         if (!b.contains("models")) fail(at, "D-189: \"transport_spaces\" names its \"models\" (a model filter)");
         x.models = unit_filter(b.at("models"), at + " models", false, true);
         if (x.models.reads_state() || x.models.friendly) fail(at, "D-189: a transport's models are of keywords and types");
         if (!b.contains("spaces")) fail(at, "D-189: \"transport_spaces\" has its \"spaces\" (0-3)");
         x.spaces = integer(b.at("spaces"), "spaces", at);
-        if (x.spaces < 0 || x.spaces > 3) fail(at, "D-189: a model takes up the space of 0-3 models");
+        if (x.spaces < 0 || x.spaces > 12) fail(at, "D-189: a model takes up the space of 0-12 models (M204, D-234)");
+        // M204 (D-234, FD1): Firing Deck's count, embarking as if of other keywords, and the TRANSPORTs it applies in.
+        if (b.contains("firing_deck")) {
+            x.firing_deck = integer(b.at("firing_deck"), "firing_deck", at);
+            if (x.firing_deck < 2 || x.firing_deck > 3) fail(at, "D-234: a weapon counts as 2-3 models' for Firing Deck");
+        }
+        if (b.contains("as_keywords")) x.as_keywords = keywords(b, "as_keywords", at);
+        if (b.contains("transports")) {
+            x.transports = unit_filter(b.at("transports"), at + " transports");
+            if (x.transports->reads_state() || x.transports->friendly) fail(at, "D-234: a TRANSPORT's filter is of keywords");
+        }
         return x;
     }
     if (kind == "embark_as_bodyguard") {  // TP2
@@ -2881,10 +2966,22 @@ RecordStep roll_options_step(const Json& b, const std::string& at) {
 }
 
 RecordStep roll_step(const Json& b, const std::string& at) {
-    only_keys(b, {"on", "do", "modifiers", "units", "from"}, at);
+    only_keys(b, {"on", "do", "modifiers", "units", "from", "max_successes"}, at);
     RecordStep step{std::in_place_type<RecordRollStep>};  // built in place, as the table's form above
     RecordRollStep& x = std::get<RecordRollStep>(step);
     x.on = integer(b.at("on"), "on", at);
+    if (b.contains("max_successes")) {
+        // M204 (D-234, AR1): at most N successes, or N by battle size (Creeping Barrage's units shaken).
+        const Json& m = b.at("max_successes");
+        if (m.is_object()) {
+            only_keys(m, {"incursion", "strike_force"}, at + " max_successes");
+            x.max_successes = positive(m, "incursion", at);
+            x.max_successes_strike_force = positive(m, "strike_force", at);
+        } else {
+            x.max_successes = positive(b, "max_successes", at);
+        }
+        if (!b.contains("units")) fail(at, "D-234: \"max_successes\" is a roll for each unit's (\"units\")");
+    }
     if (b.contains("units")) {
         // M159 (D-165, K2): one D6 for each unit of a filter (or the trigger's, or the selected units').
         x.units = units_of(b.at("units"), x.filter, at + " units");
@@ -2953,6 +3050,8 @@ RecordStep pool_step(const Json& b, const std::string& at) {
             x.per = RecordPoolPer::WoundRemaining;
         } else if (per == "counted") {
             x.per = RecordPoolPer::Counted;  // M168 (D-174): a retaliation's dice
+        } else if (per == "target_model") {
+            x.per = RecordPoolPer::TargetModel;  // M204 (D-234, AR1): "one D6 for each model in that enemy unit"
         } else {
             fail(at, "D-165: \"per\" is \"model\", \"model_engaged\" or \"wound_remaining\", not " + per.dump());
         }
@@ -2994,8 +3093,13 @@ RecordStep tally_cp_step(const Json& b, const std::string& at) {
 
 // M168 (D-174)
 RecordStep destroy_model_step(const Json& b, const std::string& at) {
-    only_keys(b, {"models", "up_to", "on", "mortal_wounds", "units", "silent"}, at);
+    only_keys(b, {"models", "up_to", "on", "mortal_wounds", "units", "silent", "deadly_demise"}, at);
     RecordDestroyModel x;
+    if (b.contains("deadly_demise")) {
+        // M204 (D-234, DD1): "instead of using this model's Deadly Demise ability" (Demolition Charges).
+        if (b.at("deadly_demise") != false) fail(at, "D-234: a destroy_model's \"deadly_demise\" is false or omitted");
+        x.no_deadly_demise = true;
+    }
     if (b.contains("units")) {
         // M168b (D-175): a model of the selected unit (Falsehood's).
         if (b.at("units") != "selected") fail(at, "D-175: a destroy_model's \"units\" is \"selected\"");
@@ -3196,8 +3300,27 @@ RecordStep shoot_step(const Json& b, const std::string& at) {
 
 // M174b (D-189, TP1): "that unit can embark within a friendly TRANSPORT wholly within 6\"" (Fall Back and Embark).
 RecordStep embark_step(const Json& b, const std::string& at) {
-    only_keys(b, {"wholly_within_in", "selected", "new_charge_targets"}, at);
+    only_keys(b, {"wholly_within_in", "selected", "new_charge_targets", "within_in", "transports"}, at);
     RecordEmbarkStep x;
+    if (b.contains("transports")) {
+        // M204 (D-234, EM1): "an ASTRA MILITARUM TRANSPORT from your army" (the TRANSPORTs' keywords).
+        x.transports = unit_filter(b.at("transports"), at + " transports");
+        if (x.transports->reads_state() || x.transports->friendly) fail(at, "D-234: a TRANSPORT's filter is of keywords");
+    }
+    if (b.contains("within_in")) {
+        // M204 (D-234, EM1): 18.02's form: every model within N" of the TRANSPORT (Master Manoeuvrist, HASTY
+        // EXTRACTION, MOVE OUT), the subject embarking; with "new_charge_targets" its charging enemy selects again.
+        if (b.contains("selected") || b.contains("wholly_within_in")) {
+            fail(at, "D-234: \"within_in\" is the subject's embark (no \"selected\" or \"wholly_within_in\")");
+        }
+        x.within_in = positive(b, "within_in", at);
+        x.wholly_within_in = 0;
+        if (b.contains("new_charge_targets")) {
+            if (b.at("new_charge_targets") != true) fail(at, "D-234: \"new_charge_targets\" is true or omitted");
+            x.new_charge_targets = true;
+        }
+        return x;
+    }
     if (b.contains("selected")) {
         // M181b (D-199, F1): the selected unit embarks within the rule's own unit (Combat Embarkation).
         if (b.at("selected") != true || b.contains("wholly_within_in")) {
@@ -3263,8 +3386,13 @@ RecordStep surge_move_step(const Json& b, const std::string& at) {
 // M161 (D-167, O1)
 RecordStep secure_step(const Json& b, const std::string& at) {
     // M174 (D-187, OB1): or one objective its player selects, meeting the conditions given.
-    only_keys(b, {"select", "no_units", "controlled"}, at);
+    only_keys(b, {"select", "no_units", "controlled", "from"}, at);
     RecordSecure x;
+    if (b.contains("from")) {
+        // M204 (D-234, EM1): "that unit (or any TRANSPORT it is embarked within)" (Bold Leadership).
+        if (b.at("from") != "transport") fail(at, "D-234: a secure step's \"from\" is \"transport\" or omitted");
+        x.from_transport = true;
+    }
     if (b.contains("select")) {
         if (b.at("select") != true) fail(at, "D-187: \"select\" is true or omitted");
         x.select = true;
@@ -6109,9 +6237,23 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     }
     // M168 (D-174): the automatic Deadly Demise is a deadly_demise moment's stratagem's, and that moment's effect.
     const bool automatic = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
-        return std::any_of(e.blocks.begin(), e.blocks.end(),
-                           [](const RecordBlock& b) { return std::holds_alternative<RecordDeadlyDemise>(b); });
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            return d != nullptr && d->automatic;
+        });
     });
+    // M204 (D-234, DD1): a Deadly Demise's "on" is a passive block's, or a deadly_demise or destroyed moment's
+    // stratagem's.
+    const bool demise_on = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            return d != nullptr && !d->automatic;
+        });
+    });
+    if (demise_on && r.stratagem && r.stratagem->when.on.front() != RecordTrigger::DeadlyDemise &&
+        r.stratagem->when.on.front() != RecordTrigger::Destroyed) {
+        fail(where, "D-234: a stratagem's Deadly Demise \"on\" is a deadly_demise or destroyed moment's");
+    }
     // M168 (D-174): a "retaliate" block and a "retaliation" effect go together, in a stratagem; that effect is steps
     // only, and only it pools "counted" dice.
     const bool retaliates = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {

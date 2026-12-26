@@ -966,6 +966,14 @@ void destroy_model_progress(GameState& state, RuleResolution& res, const RecordD
         u->models.erase(it);
         ++destroyed;
         model_destroyed(state, before, res.doomed[k], events);
+        if (d.no_deadly_demise) {
+            // M204 (D-234, DD1): "instead of using this model's Deadly Demise ability" (Demolition Charges): its own
+            // steps roll instead.
+            const ModelId gone = res.doomed[k];
+            std::erase_if(state.flow.deadly_demises, [&](const DeadlyDemiseInProgress& x) {
+                return x.unit == before.id && x.model.id == gone && !x.roll;
+            });
+        }
         const Unit* now = state.find_unit(before.id);
         if (now != nullptr && is_destroyed(*now)) {
             unit_destroyed(state, before.id, std::nullopt, true, events, find_model(before, res.doomed[k]));
@@ -3080,11 +3088,30 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
     const RuleRecord& rec = state.army_rules->records.at(ri);
     // M168 (D-174): the Deadly Demise whose moment it is is resolved without its D6 (Detonator, Corrosive Viscera).
     const bool automatic = std::any_of(rec.effects.begin(), rec.effects.end(), [](const RecordEffect& e) {
-        return std::any_of(e.blocks.begin(), e.blocks.end(),
-                           [](const RecordBlock& b) { return std::holds_alternative<RecordDeadlyDemise>(b); });
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            return d != nullptr && d->automatic;
+        });
     });
     if (automatic && !state.flow.deadly_demises.empty() && !state.flow.deadly_demises.front().roll) {
         state.flow.deadly_demises.front().automatic = true;
+    }
+    // M204 (D-234, DD1): "on a N+ instead" for its TARGET's Deadly Demises not yet rolled (DISHARMONISATION CASCADE at
+    // its deadly_demise moment; SPITEFUL DEMISE at a destroyed one), with the block's modifiers for the unit.
+    for (const RecordEffect& e : rec.effects) {
+        for (const RecordBlock& b : e.blocks) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            if (d == nullptr || d->automatic) continue;
+            for (DeadlyDemiseInProgress& dd : state.flow.deadly_demises) {
+                if (dd.roll || std::find(targets.begin(), targets.end(), dd.unit) == targets.end()) continue;
+                const Unit* u = find_unit_anywhere(state, dd.unit);
+                int add = 0;
+                for (const RecordFightOnDeathModifier& m : d->modifiers) {
+                    if (u != nullptr && record_unit_matches(state, m.unit_if, side, *u)) add += m.add;
+                }
+                dd.need = std::min(dd.need, std::max(2, d->on - add));
+            }
+        }
     }
     std::vector<QueuedRule> q;
     for (const UnitId t : targets) {

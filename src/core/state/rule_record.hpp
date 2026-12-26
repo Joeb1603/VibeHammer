@@ -353,6 +353,9 @@ struct RecordModify {
     // negative modifiers (own decision: the most negative one of them applies).
     std::vector<RecordUnitFilter> per;  // one filter
     int per_max = 0;
+    // M204 (D-234, FD1): "per": {"embarked_models": N}: the modifier is made once for each N models embarked within the
+    // effect's TRANSPORT (rounding down): "+1 to its OC for every 3 models embarked" (Rapid Strike Vehicle).
+    int per_embarked = 0;
     bool charge_against = false;
     bool alone_negative = false;
     friend bool operator==(const RecordModify&, const RecordModify&) = default;
@@ -525,6 +528,15 @@ struct RecordFightOnDeath {
     // remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes
     // first), that model is removed from the battlefield" (A Worthy Death, Duty in Death).
     bool with_unit = false;
+    // M204 (D-234, SD1): "shoot_on_death": {"on": N, "at": "destroyer", "as": "normal", "phase": "shooting"}: the same
+    // block read as shooting on death: a model destroyed by an enemy unit's attacks (in its opponent's Shooting phase
+    // only with "phase") is not removed from play on an N+; once the attacking unit has finished making its attacks it
+    // can shoot (its unit's RuleShoot, those models only), then it is removed (its Deadly Demise then: Death Befitting An
+    // Officer, Final Duty). Never read as a fight on death.
+    bool shoot = false;
+    bool at_destroyer = false;
+    bool normal_only = false;
+    bool shooting_phase = false;
     friend bool operator==(const RecordFightOnDeath&, const RecordFightOnDeath&) = default;
 };
 
@@ -572,6 +584,11 @@ struct RecordSetUpPermission {
     // Escape's "must make an ingress move"; it stays only when no legal set-up is found).
     bool repositioned = false;
     bool must = false;
+    // M204 (D-234, RS1): "edge_in": N: an ingress move sets the unit up wholly within N" of a battlefield edge instead of
+    // 20.04's 6" ("wholly within 8\" of the battlefield edge": IMPOSING ARRIVAL), with "more_than_in" (if set) more than
+    // that from every enemy unit instead of 8"; 20.04's other clauses (not in the opponent's deployment zone before the
+    // third battle round) still hold.
+    int edge_in = 0;
     friend bool operator==(const RecordSetUpPermission&, const RecordSetUpPermission&) = default;
 };
 
@@ -737,7 +754,17 @@ struct RecordSelectedUpTo {
 
 // M168 (D-174): "deadly_demise": {"automatic": true}: a stratagem's effect at a deadly_demise WHEN: no D6 is rolled for
 // that model's Deadly Demise; its mortal wounds are inflicted as on a 6 (24.08; a random number still rolled).
+// M204 (D-234, DD1): "deadly_demise": {"on": N, "modifiers": [{"add": N, "if": filter}], "weapons": [names]}: a Deadly
+// Demise succeeds on an N+ instead of a 6 (24.08's D6, its modifiers for the destroyed model's unit folded in: a +1 to the
+// roll is a success one lower): a passive block on the model's own records (Unstable Payload: "on a 4+ instead"), or,
+// with "weapons", on the attacker's: an enemy model destroyed by an attack made with a weapon of those names (Armour
+// Obliteration: "on a 3+ instead"), or a stratagem's effect at a deadly_demise or a destroyed moment for its TARGET's
+// queued Deadly Demises (DISHARMONISATION CASCADE, SPITEFUL DEMISE; NOBLE SACRIFICE's "+1 if ARMIGER"). The lowest holds.
 struct RecordDeadlyDemise {
+    bool automatic = false;
+    int on = 0;  // 0: "automatic" (M168)
+    std::vector<RecordFightOnDeathModifier> modifiers;
+    std::vector<std::string> weapons;
     friend bool operator==(const RecordDeadlyDemise&, const RecordDeadlyDemise&) = default;
 };
 
@@ -858,6 +885,9 @@ struct RecordUseDatasheet {
 // Delightful Agonies).
 struct RecordSetBackUp {
     int on = 2;
+    // M204 (D-234): "wounds": "D3": set back up with a random number of wounds remaining (Tough to Kill: "with D3 wounds
+    // remaining"; its player's RollDice{SetBackUpWounds} once the D6 succeeds; at most its W). Unset: `wounds`.
+    std::optional<DiceExpr> wounds_dice;
     // M176 (D-192, F4): "wounds": N: set back up with N wounds remaining ("with 3 wounds remaining": Ordained Sacrifice;
     // at most its W), instead of its full wounds. 0 (omitted): full.
     int wounds = 0;
@@ -943,6 +973,10 @@ struct RecordDisembark {
     std::optional<DisembarkMode> mode;  // Assault or Shock
     MoveType after = MoveType::Normal;
     bool within = false;
+    // M204 (D-234, EM1): "after_advance": true, on the embarked unit's own records: it can disembark after its TRANSPORT
+    // has Advanced this phase (18.04's eligibility waived for it), as a Rapid disembark (not eligible to declare a charge
+    // this turn), and it counts as having made a Normal move this phase (Vanguard Honours).
+    bool after_advance = false;
     friend bool operator==(const RecordDisembark&, const RecordDisembark&) = default;
 };
 // TP2: "no_embark": true on a TRANSPORT: units cannot embark within it (Deployment Complete: it is set up on the
@@ -956,6 +990,14 @@ struct RecordNoEmbark {
 struct RecordTransportSpaces {
     RecordUnitFilter models;
     int spaces = 1;
+    // M204 (D-234, FD1): "firing_deck": N: each weapon of such a model counts as N models' weapons for a TRANSPORT's
+    // Firing Deck X (24.14: the models selected count N each against X; Embarking's "2 models' weapons");
+    // "as_keywords": [keywords]: the model can embark as if it had those keywords, for 18.01's capacity (Compact: "as if
+    // it were an INFANTRY model"); "transports": filter: only within a TRANSPORT of that filter (Compact's "ASTRA
+    // MILITARUM TRANSPORT"; Embarking's "a TRANSPORT"). "spaces" 0-12 since M204 (Compact: 7).
+    int firing_deck = 1;
+    std::vector<std::string> as_keywords;
+    std::optional<RecordUnitFilter> transports;
     friend bool operator==(const RecordTransportSpaces&, const RecordTransportSpaces&) = default;
 };
 // TP2: "embark_as_bodyguard": true: while the effect's model leads a unit (19.01), it can embark within any TRANSPORT its
@@ -1373,6 +1415,11 @@ struct RecordRollStep {
     // (a datasheet's name is one, app 02.01.01: "If FABIUS BILE is your WARLORD ... you can re-roll one or both").
     int option_dice = 0;
     std::vector<std::string> reroll_if_warlord;
+    // M204 (D-234, AR1): "max_successes": N or {"incursion": N, "strike_force": M}: in a roll for each unit, at most that
+    // many successes count (the units rolled for in unit order; later ones fail): "a maximum number of enemy units can
+    // become shaken ... Incursion 2, Strike Force 3" (Creeping Barrage). 0: no maximum.
+    int max_successes = 0;
+    int max_successes_strike_force = 0;
     friend bool operator==(const RecordRollStep&, const RecordRollStep&) = default;
 };
 // M149 (D-151): "heal": the subject unit heals `amount` wounds (app 02.02.04: each wound to a model that has lost
@@ -1443,7 +1490,9 @@ struct RecordRedeploy {
 // success inflicting `mortal_wounds` on the units (the selected units, the trigger's or the subject), at most
 // `max_dice` dice and `max_mortal_wounds` in all ("to a maximum of six D6", "to a maximum of 6 mortal wounds").
 // M168 (D-174): Counted: "per": "counted": a retaliation's dice (RecordRetaliate, the triggered rule's count).
-enum class RecordPoolPer : std::uint8_t { Fixed, Model, ModelEngaged, WoundRemaining, Counted };
+// M204 (D-234, AR1): TargetModel: "per": "target_model": one D6 for each model of the unit suffering them ("roll one D6
+// for each model in that enemy unit": MINEFIELD).
+enum class RecordPoolPer : std::uint8_t { Fixed, Model, ModelEngaged, WoundRemaining, Counted, TargetModel };
 struct RecordPool {
     int dice = 0;
     RecordPoolPer per = RecordPoolPer::Fixed;
@@ -1477,6 +1526,9 @@ struct RecordSecure {
     bool select = false;
     std::optional<RecordUnitFilter> no_units;
     bool controlled_previous_phase = false;
+    // M204 (D-234, EM1): "from": "transport": the rule's unit is measured from the TRANSPORT it is embarked within when it
+    // is embarked ("if ... that unit (or any TRANSPORT it is embarked within) is within range of it": Bold Leadership).
+    bool from_transport = false;
     friend bool operator==(const RecordSecure&, const RecordSecure&) = default;
 };
 // M168 (D-174): "surge_move": the subject unit (a stratagem's TARGET) can make a surge move of up to `distance` (21.01,
@@ -1501,6 +1553,9 @@ struct RecordDestroyModel {
     int up_to = 1;
     int on = 0;
     int mortal_wounds = 0;
+    // M204 (D-234, DD1): "deadly_demise": false: the model destroyed suffers no Deadly Demise ("instead of using this
+    // model's Deadly Demise ability": Demolition Charges; its own steps roll instead).
+    bool no_deadly_demise = false;
     friend bool operator==(const RecordDestroyModel&, const RecordDestroyModel&) = default;
 };
 // M168 (D-174): "tally_cp": {"at_least": N, "cp": M}: if its record's tally (a "tally" entry of its side) is N or more,
@@ -1615,6 +1670,12 @@ struct RecordEmbarkStep {
     int wholly_within_in = 6;
     bool selected = false;
     bool new_charge_targets = false;
+    // M204 (D-234, EM1): "within_in": N: every model of the unit within N" of the TRANSPORT (18.02's form: "every model
+    // ... is within 3\" of an ASTRA MILITARUM TRANSPORT"), instead of wholly within; "transports": a filter of the
+    // TRANSPORTs it can embark within (its keywords). The subject's embark (no "selected") can make new charge targets
+    // too (HASTY EXTRACTION: a charge target that embarks).
+    int within_in = 0;
+    std::optional<RecordUnitFilter> transports;
     friend bool operator==(const RecordEmbarkStep&, const RecordEmbarkStep&) = default;
 };
 // M174b (D-189, TP1): "disembark": true: the rule's unit, embarked within a TRANSPORT on the battlefield, can make a

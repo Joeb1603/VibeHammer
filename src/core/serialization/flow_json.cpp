@@ -884,6 +884,7 @@ void from_json(const Json& j, PendingFeelNoPain& v) {
 void to_json(Json& j, const SetBackUpEntry& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"model", v.model}, {"on", v.on}};
     if (v.wounds != 0) j["wounds"] = v.wounds;  // M176 (D-192, F4)
+    if (v.wounds_dice) j["wounds_dice"] = *v.wounds_dice;  // M204 (D-234)
 }
 void from_json(const Json& j, SetBackUpEntry& v) {
     j.at("record").get_to(v.record);
@@ -891,12 +892,16 @@ void from_json(const Json& j, SetBackUpEntry& v) {
     j.at("model").get_to(v.model);
     j.at("on").get_to(v.on);
     v.wounds = j.value("wounds", 0);
+    v.wounds_dice.reset();
+    if (const auto it = j.find("wounds_dice"); it != j.end()) v.wounds_dice = it->get<DiceExpr>();  // M204 (D-234)
 }
 void to_json(Json& j, const RuleShooting& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"target", v.target}};
     if (v.snap) j["snap"] = true;                // D-189: each omitted when false
     if (v.normal) j["normal"] = true;
     if (v.normal_only) j["normal_only"] = true;
+    if (!v.models.empty()) j["models"] = v.models;  // M204 (D-234, SD1): omitted when empty / false
+    if (v.any_target) j["any_target"] = true;
 }
 void from_json(const Json& j, RuleShooting& v) {
     j.at("record").get_to(v.record);
@@ -905,12 +910,22 @@ void from_json(const Json& j, RuleShooting& v) {
     v.snap = j.value("snap", false);  // D-189
     v.normal = j.value("normal", false);
     v.normal_only = j.value("normal_only", false);
+    v.models.clear();
+    if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);  // M204 (D-234, SD1)
+    v.any_target = j.value("any_target", false);
 }
 // M151 (D-153): app 05.04.05.
 void to_json(Json& j, const FightOnDeathEntry& v) {
     j = Json{{"unit", v.unit}, {"model", v.model}, {"on", v.on}};
     if (v.roll) j["roll"] = *v.roll;
     if (v.with_unit) j["with_unit"] = true;  // D-191: omitted when false
+    if (v.shoot) {  // M204 (D-234, SD1): omitted when false
+        j["shoot"] = true;
+        j["record"] = v.record;
+        j["destroyer"] = v.destroyer;
+        if (v.at_destroyer) j["at_destroyer"] = true;
+        if (v.normal_only) j["normal_only"] = true;
+    }
 }
 void from_json(const Json& j, FightOnDeathEntry& v) {
     j.at("unit").get_to(v.unit);
@@ -919,6 +934,11 @@ void from_json(const Json& j, FightOnDeathEntry& v) {
     v.roll.reset();
     if (const auto it = j.find("roll"); it != j.end() && !it->is_null()) v.roll = it->get<int>();
     v.with_unit = j.value("with_unit", false);  // D-191
+    v.shoot = j.value("shoot", false);  // M204 (D-234, SD1)
+    v.record = v.shoot ? j.at("record").get<std::uint32_t>() : 0;
+    v.destroyer = v.shoot ? j.at("destroyer").get<UnitId>() : UnitId{};
+    v.at_destroyer = j.value("at_destroyer", false);
+    v.normal_only = j.value("normal_only", false);
 }
 
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {
@@ -930,6 +950,7 @@ void to_json(Json& j, const DeadlyDemiseInProgress& v) {
     if (v.next != 0) j["next"] = v.next;
     if (v.offered) j["offered"] = true;      // M168 (D-174)
     if (v.automatic) j["automatic"] = true;  // M168 (D-174)
+    if (v.need != 6) j["need"] = v.need;     // M204 (D-234, DD1)
 }
 void from_json(const Json& j, DeadlyDemiseInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -945,6 +966,8 @@ void from_json(const Json& j, DeadlyDemiseInProgress& v) {
     v.next = j.value("next", std::size_t{0});
     v.offered = j.value("offered", false);
     v.automatic = j.value("automatic", false);
+    v.need = j.value("need", 6);  // M204 (D-234, DD1)
+    if (v.need < 1 || v.need > 6) throw DataError("state JSON: D-234: a deadly demise's success is 1-6: " + j.dump());
     if (!v.mortal_wounds.empty() && v.mortal_wounds.size() != v.units.size()) {
         throw DataError("state JSON: D-106: one deadly demise mortal wound count per unit: " + j.dump());
     }

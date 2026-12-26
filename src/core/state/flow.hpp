@@ -440,6 +440,8 @@ struct DeadlyDemiseInProgress {
     // automatic (no D6: as on a 6). JSON "offered" / "automatic", omitted when false.
     bool offered = false;
     bool automatic = false;
+    // M204 (D-234, DD1): the D6's success (24.08's 6, or a rule's "on a N+ instead"). JSON "need", omitted when 6.
+    int need = 6;
     friend bool operator==(const DeadlyDemiseInProgress&, const DeadlyDemiseInProgress&) = default;
 };
 
@@ -456,6 +458,8 @@ struct SetBackUpEntry {
     Model model;  // as it was when destroyed
     int on = 2;
     int wounds = 0;  // M176 (D-192, F4): "with N wounds remaining" (0: its full wounds); JSON omitted when 0
+    // M204 (D-234): "with D3 wounds remaining": rolled once the D6 succeeds (Tough to Kill). JSON omitted when unset.
+    std::optional<DiceExpr> wounds_dice{};
     friend bool operator==(const SetBackUpEntry&, const SetBackUpEntry&) = default;
 };
 
@@ -470,6 +474,11 @@ struct RuleShooting {
     bool snap = false;
     bool normal = false;
     bool normal_only = false;
+    // M204 (D-234, SD1): a shoot on death's: only these models shoot (the destroyed models back in their unit; empty:
+    // every model), and, with `any_target`, at any target (`target` is then the destroyer, unread). JSON omitted when
+    // empty / false.
+    std::vector<ModelId> models{};
+    bool any_target = false;
     friend bool operator==(const RuleShooting&, const RuleShooting&) = default;
 };
 
@@ -481,6 +490,14 @@ struct FightOnDeathEntry {
     // M175 (D-191, F2): the model stays with its unit, which is not made to fight next: it is removed once its unit has
     // fought or at the end of the phase (RecordFightOnDeath::with_unit).
     bool with_unit = false;
+    // M204 (D-234, SD1): a shoot on death (Final Duty, Death Befitting An Officer): the model stays to shoot, once the
+    // attacking unit (`destroyer`) has finished making its attacks, with `record`'s RuleShoot (only at the destroyer with
+    // `at_destroyer`; normal shooting only with `normal_only`), then it is removed. JSON omitted when false.
+    bool shoot = false;
+    std::uint32_t record = 0;
+    UnitId destroyer{};
+    bool at_destroyer = false;
+    bool normal_only = false;
     friend bool operator==(const FightOnDeathEntry&, const FightOnDeathEntry&) = default;
 };
 

@@ -2800,7 +2800,7 @@ std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& 
     std::optional<RecordFightOnDeathInForce> out;
     for_each_owned_block(state, *ar, unit, model, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
         const auto* f = std::get_if<RecordFightOnDeath>(&b);
-        if (f == nullptr || (f->melee && !by_melee)) return;
+        if (f == nullptr || f->shoot || (f->melee && !by_melee)) return;  // M204 (D-234): a shoot on death is not
         int on = 0;  // M159 (D-165, T13): no roll
         if (f->roll) {
             int modifier = 0;
@@ -2813,6 +2813,53 @@ std::optional<RecordFightOnDeathInForce> record_fight_on_death(const GameState& 
         if (better) out = RecordFightOnDeathInForce{on, ri, f->with_unit};
     });
     return out;
+}
+
+// ---- M204 (D-234): shooting on death and Deadly Demise's success ----
+
+std::optional<RecordShootOnDeathInForce> record_shoot_on_death(const GameState& state, const Unit& unit,
+                                                               const Model& model) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    std::optional<RecordShootOnDeathInForce> out;
+    for_each_owned_block(state, *ar, unit, &model, [&](std::uint32_t ri, Side owner, const RecordBlock& b) {
+        const auto* f = std::get_if<RecordFightOnDeath>(&b);
+        if (f == nullptr || !f->shoot || owner != unit.side) return;
+        if (!out || f->on < out->on) out = RecordShootOnDeathInForce{f->on, ri, f->at_destroyer, f->normal_only, f->shooting_phase};
+    });
+    return out;
+}
+
+int record_deadly_demise_need(const GameState& state, const Unit& unit, const Model& model,
+                              std::optional<UnitId> attacker, std::string_view weapon) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return 6;
+    int need = 6;
+    const auto fold = [&](const RecordDeadlyDemise& d, Side owner) {
+        int add = 0;
+        for (const RecordFightOnDeathModifier& m : d.modifiers) {
+            if (unit_matches(state, m.unit_if, owner, unit)) add += m.add;
+        }
+        need = std::min(need, std::max(2, d.on - add));
+    };
+    // Its own (Unstable Payload): a passive block of the destroyed model's records, with no "weapons".
+    for_each_owned_block(state, *ar, unit, &model, [&](std::uint32_t, Side owner, const RecordBlock& b) {
+        const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+        if (d != nullptr && !d->automatic && d->on != 0 && d->weapons.empty() && owner == unit.side) fold(*d, owner);
+    });
+    // The attacker's (Armour Obliteration): an enemy model destroyed by an attack made with a weapon of those names.
+    const Unit* a = attacker ? state.find_unit(*attacker) : nullptr;
+    if (a == nullptr || a->side == unit.side || weapon.empty()) return need;
+    WeaponProfile named;
+    named.name = std::string(weapon);
+    for_each_owned_block(state, *ar, *a, nullptr, [&](std::uint32_t, Side owner, const RecordBlock& b) {
+        const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+        if (d == nullptr || d->automatic || d->weapons.empty() || owner != a->side) return;
+        RecordAttackFilter f;
+        f.weapons = d->weapons;
+        if (weapon_of(f, named)) fold(*d, owner);
+    });
+    return need;
 }
 
 // ---- M160 (D-166): reserves, set-up and moves ----
@@ -3057,7 +3104,7 @@ std::vector<SetBackUpRule> record_set_back_ups(const GameState& state, const Uni
                         if (owner != unit.side) return;
                         for (const RecordBlock& b : e.blocks) {
                             if (const auto* x = std::get_if<RecordSetBackUp>(&b)) {
-                                out.push_back(SetBackUpRule{ri, ei, x->on, e.limit, x->wounds});
+                                out.push_back(SetBackUpRule{ri, ei, x->on, e.limit, x->wounds, x->wounds_dice});
                             }
                         }
                     });
