@@ -18,9 +18,10 @@ using wh40k::test::row_at;
 // ---- battles ----
 
 // Side A the Necrons units `a` (a roster of `detachment` holding them, army rules on), with `enhancement` on the first
-// model of unit `bearer` when given; side B the Tyranids' units `b`.
+// model of unit `bearer` when given; side B the Tyranids' units `b`. `heard`: the test-only d214_heard (a rule_used rule
+// of Reanimation Protocols: 1CP) on the datasheets named.
 GameState army(std::vector<Json> a, const std::string& detachment = "Awakened Dynasty", const std::string& enhancement = {},
-               std::size_t bearer = 0, const std::vector<Json>& b = {termagants()}) {
+               std::size_t bearer = 0, const std::vector<Json>& b = {termagants()}, const std::vector<std::string>& heard = {}) {
     Json scenario = small_battle(a, b);
     scenario["points_limit"] = 2000;
     scenario["sides"]["A"]["deployment_zone"]["depth_in"] = 20;
@@ -31,6 +32,7 @@ GameState army(std::vector<Json> a, const std::string& detachment = "Awakened Dy
         scenario["sides"]["A"]["units"][bearer]["enhancement"] = Json{{"name", enhancement}, {"model", type}};
     }
     add_army_rules(scenario, list, tyranids_strike_force(), factions().all, factions().resolve);
+    if (!heard.empty()) wh40k::test::add_test_record(scenario, Side::A, "d214_heard", heard);
     return build(scenario);
 }
 
@@ -773,6 +775,40 @@ TEST(D214_Activation, AnActivateStepNamesItsActivationAndAddsOnlyWithAnAdd) {  /
                     "D-214: \"add_if\" is the activating unit's own");
     EXPECT_PRED2(has, refused_edit("endless_servitude", [](Json& j) { j["effects"][0]["do"][0]["activate"] = ""; }),
                     "D-214: an activation is named");
+}
+
+TEST(D214_Activation, AnActivationIsARuleUseOtherRulesHear) {  // RP1: "each time this unit's Reanimation Protocols activate"
+    GameState gs = army({immortals(), as_warlord(overlord(), "Overlord"), in_reserves(skorpekhs())}, "Hypercrypt Legion", {}, 0,
+                        {termagants()}, {"Immortals", "Skorpekh Destroyers"});
+    destroy(unit_with(gs, Side::A, "Immortal"), 2);
+    const UnitId iid = unit_with(gs, Side::A, "Immortal").id;
+    const UnitId sid = gs.reserves.front().id;
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return window_at(g, WindowTiming::CommandAbilities, Side::A); });
+    // By a stratagem, the unit in Reserves activates (nothing to heal: no roll); its own rule doesn't hear it there (own
+    // decision, D-214: a unit off the battlefield hears no trigger, D-150). Then the army rule's activations at the end of
+    // the phase start: the Immortals' (to heal) waits for its roll.
+    const int cp = gs.command_points[0];
+    auto events = paced(gs, *offer(gs, "REANIMATION CRYPTS", unit_with(gs, Side::A, "Overlord").id));
+    std::vector<event::RuleUsed> used = events_of<event::RuleUsed>(events);
+    ASSERT_GE(used.size(), 1u);
+    EXPECT_EQ(used[0].rule, "Reanimation Protocols");
+    EXPECT_EQ(used[0].unit, std::optional<UnitId>(sid));
+    for (const event::RuleUsed& u : used) EXPECT_NE(u.rule, "d214_heard");
+    EXPECT_EQ(gs.command_points[0], cp - 1);
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->unit, iid);
+    roll(gs, {6});
+    events.clear();
+    return_all(gs, &events);
+    auto more = play_until(gs, [](const GameState& g) { return in_phase(g, Phase::Movement, Side::A); });
+    events.insert(events.end(), more.begin(), more.end());
+    // Heard just after the Immortals' activation is resolved (its rule's 1CP); the Overlord's, then, by no rule.
+    used = events_of<event::RuleUsed>(events);
+    std::erase_if(used, [](const event::RuleUsed& u) { return u.rule != "d214_heard"; });
+    ASSERT_EQ(used.size(), 1u);
+    EXPECT_EQ(used[0].unit, std::optional<UnitId>(iid));
+    EXPECT_EQ(gs.command_points[0], cp);
 }
 
 TEST(D214_OnActivation, ChangesAnActivationsHealByDiceANumberOrAReRoll) {  // RP2
