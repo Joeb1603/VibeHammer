@@ -349,7 +349,9 @@ TEST(R25_04_Enhancements, EveryBearerConditionIsReadable) {
     for (const Catalogue& c : catalogues()) {
         for (const Enhancement& e : c.enhancements) with_bearer += e.bearer ? 1 : 0;
     }
-    EXPECT_EQ(with_bearer, 1169u);  // M152 (D-154): every one, 116 corrected from Wahapedia's "X only" line
+    // M152 (D-154): every one, 116 corrected from Wahapedia's "X only" line; M185 (D-211): Pantheon of Woe's four
+    // Necrodermal Bindings added from Wahapedia, each with its datasheet bearers
+    EXPECT_EQ(with_bearer, 1173u);
 }
 
 // ==== 19.01: the pairings a selection adds (D-139 section 5) ====
