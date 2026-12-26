@@ -1,0 +1,443 @@
+#include "core/rules/orders.hpp"
+
+#include <algorithm>
+#include <cctype>
+
+#include "core/geometry/distance.hpp"
+#include "core/geometry/oval.hpp"
+#include "core/geometry/units.hpp"
+#include "core/model/keywords.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/state/flow.hpp"
+#include "core/state/queries.hpp"
+#include "core/state/transports.hpp"
+
+namespace wh40k::core {
+
+namespace {
+
+template <typename T>
+bool contains_id(const std::vector<T>& v, const T& x) {
+    return std::find(v.begin(), v.end(), x) != v.end();
+}
+
+bool listed_order(const std::vector<std::string>& names, std::string_view name) {
+    return std::any_of(names.begin(), names.end(), [name](const std::string& n) { return same_order(n, name); });
+}
+
+Side turn_of(const GameState& s) { return s.flow.turn_in_round == 0 ? s.first_turn : opponent(s.first_turn); }
+
+// "In your Command phase" (OR3's "command_phase" parts).
+bool own_command_phase(const GameState& s, Side side) {
+    return phase_of(s.flow.stage) == Phase::Command && turn_of(s) == side;
+}
+
+const RecordEffect& effect_at(const ArmyRulesState& ar, const RuleBlockRef& b) { return ar.records[b.record].effects[b.effect]; }
+
+// A block whose effect has a limit (or a "next" block) is spent once used (its RuleUse, by the officer's unit).
+bool block_spent(const GameState& s, const OrderBlockRef& b, Side side, UnitId unit) {
+    const RecordEffect& e = effect_at(*s.army_rules, b.ref);
+    if (!b.block->next && e.limit == RuleLimit::None) return false;
+    return std::any_of(s.rule_uses.begin(), s.rule_uses.end(), [&](const RuleUse& u) {
+        return u.record == b.ref.record && u.effect == b.ref.effect && u.side == side && u.unit == std::optional<UnitId>(unit);
+    });
+}
+
+// An OFFICER model's Orders blocks that hold now (none spent; a "command_phase" one in its player's Command phase), and
+// where it is: on the battlefield, or (OR3: "embarked") embarked within a TRANSPORT, its Orders measured from that
+// TRANSPORT's models.
+struct Officer {
+    const Unit* unit = nullptr;
+    const Model* model = nullptr;
+    const Unit* transport = nullptr;  // embarked within it
+    std::vector<OrderBlockRef> blocks;
+};
+
+std::vector<OrderBlockRef> live_blocks(const GameState& s, const Unit& u, const Model* m) {
+    std::vector<OrderBlockRef> out = order_blocks(s, u, m);
+    std::erase_if(out, [&](const OrderBlockRef& b) {
+        return block_spent(s, b, u.side, u.id) || (b.block->command_phase && !own_command_phase(s, u.side));
+    });
+    return out;
+}
+
+std::optional<Officer> officer_of(const GameState& s, UnitId unit_id, const Model& m) {
+    Officer o;
+    o.model = &m;
+    o.unit = s.find_unit(unit_id);
+    if (o.unit == nullptr) {
+        const EmbarkedUnit* in = find_embarked(s, unit_id);
+        if (in == nullptr) return std::nullopt;
+        o.unit = &in->unit;
+        o.transport = s.find_unit(in->transport);
+        if (o.transport == nullptr) return std::nullopt;  // its TRANSPORT not on the battlefield
+    }
+    if (is_destroyed(*o.unit) || m.wounds_remaining <= 0) return std::nullopt;
+    o.blocks = live_blocks(s, *o.unit, &m);
+    if (o.transport != nullptr) {
+        // An embarked OFFICER issues Orders only where a range block says so: its own ("embarked": VOX-RELAY) or its
+        // TRANSPORT's (a TRANSPORT's "embarked" range: Mobile Command Vehicle).
+        for (const OrderBlockRef& b : live_blocks(s, *o.transport, nullptr)) {
+            if (b.block->kind == OrderBlockKind::Range && b.block->embarked) o.blocks.push_back(b);
+        }
+        const bool may = std::any_of(o.blocks.begin(), o.blocks.end(), [](const OrderBlockRef& b) {
+            return b.block->kind == OrderBlockKind::Range && b.block->embarked;
+        });
+        if (!may) return std::nullopt;
+    }
+    return o;
+}
+
+std::vector<const OrderBlockRef*> blocks_of(const Officer& o, OrderBlockKind kind) {
+    std::vector<const OrderBlockRef*> out;
+    for (const OrderBlockRef& b : o.blocks) {
+        if (b.block->kind == kind) out.push_back(&b);
+    }
+    return out;
+}
+
+// OR2: the Orders the officer has issued this battle round counted against allowance `a`.
+int issued_against(const GameState& s, const Officer& o, const RuleBlockRef& a) {
+    return static_cast<int>(std::count_if(s.orders_issued.begin(), s.orders_issued.end(), [&](const IssuedOrder& x) {
+        return x.side == o.unit->side && x.unit == o.unit->id && x.model == std::optional<ModelId>(o.model->id) &&
+               x.round == s.flow.battle_round && x.counted && x.allowance == a;
+    }));
+}
+
+// OR3: "order_count"s add to the officer's first allowance.
+int added_orders(const Officer& o) {
+    int n = 0;
+    for (const OrderBlockRef* b : blocks_of(o, OrderBlockKind::Count)) n += b->block->count;
+    return n;
+}
+
+int allowance_left(const GameState& s, const Officer& o, std::size_t index) {
+    const std::vector<const OrderBlockRef*> as = blocks_of(o, OrderBlockKind::Allowance);
+    const OrderBlockRef& a = *as.at(index);
+    return a.block->count + (index == 0 ? added_orders(o) : 0) - issued_against(s, o, a.ref);
+}
+
+// OR2/OR3: allowance `a` (with the officer's "order_eligible" blocks) lets it issue `order` to `u`.
+bool allows(const GameState& s, const Officer& o, const RecordOrders& a, std::string_view order, const Unit& u) {
+    const Side side = o.unit->side;
+    const bool order_ok = a.orders.empty() || listed_order(a.orders, order);
+    const bool unit_ok = a.units && record_unit_matches(s, *a.units, side, u);
+    if (order_ok && unit_ok) return true;
+    for (const OrderBlockRef* x : blocks_of(o, OrderBlockKind::Eligible)) {
+        const RecordOrders& e = *x->block;
+        const bool eu = e.units && record_unit_matches(s, *e.units, side, u);
+        const bool eo = !e.orders.empty() && listed_order(e.orders, order);
+        if (e.units && e.orders.empty() && eu && order_ok) return true;   // more units
+        if (!e.units && eo && unit_ok) return true;                       // more Orders
+        if (e.units && !e.orders.empty() && eu && eo) return true;        // those Orders to those units
+    }
+    return false;
+}
+
+// The officer can issue `order` to `u` now: an allowance allows it with Orders left (any, uncounted).
+bool eligible(const GameState& s, const Officer& o, std::string_view order, const Unit& u, bool uncounted) {
+    const std::vector<const OrderBlockRef*> as = blocks_of(o, OrderBlockKind::Allowance);
+    for (std::size_t i = 0; i < as.size(); ++i) {
+        if (allows(s, o, *as[i]->block, order, u) && (uncounted || allowance_left(s, o, i) > 0)) return true;
+    }
+    return false;
+}
+
+bool unit_within_of(const Unit& from, const Unit& u, float mm) {
+    return std::any_of(from.models.begin(), from.models.end(), [&](const Model& f) {
+        return std::any_of(u.models.begin(), u.models.end(),
+                           [&](const Model& t) { return within(base_distance(pose_of(f), pose_of(t)), mm); });
+    });
+}
+
+// OR2/OR3: `u` is within range of the officer: within 6" (or the longest "order_range"'s "in") of the officer model (an
+// embarked one's TRANSPORT's models), or of a unit of a marker's or regardless range.
+bool in_range(const GameState& s, const Officer& o, const Unit& u) {
+    int in = 6;
+    for (const OrderBlockRef* b : blocks_of(o, OrderBlockKind::Range)) {
+        if (b->block->marker.empty() && !b->block->regardless && !b->block->embarked) in = std::max(in, b->block->range_in);
+    }
+    const float mm = inches_to_mm(static_cast<float>(in));
+    if (o.transport != nullptr) {
+        if (unit_within_of(*o.transport, u, mm)) return true;
+    } else if (std::any_of(u.models.begin(), u.models.end(),
+                           [&](const Model& t) { return within(base_distance(pose_of(*o.model), pose_of(t)), mm); })) {
+        return true;
+    }
+    for (const OrderBlockRef* b : blocks_of(o, OrderBlockKind::Range)) {
+        const RecordOrders& r = *b->block;
+        if (!r.units || !record_unit_matches(s, *r.units, o.unit->side, u)) continue;
+        if (r.regardless) return true;
+        if (r.marker.empty()) continue;
+        const float near = inches_to_mm(static_cast<float>(r.range_in));
+        const bool by_marker = std::any_of(s.markers.begin(), s.markers.end(), [&](const RuleMarker& mk) {
+            if (mk.side != o.unit->side || !same_order(mk.name, r.marker)) return false;
+            const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
+            return std::any_of(u.models.begin(), u.models.end(),
+                               [&](const Model& t) { return within(base_distance(pose, pose_of(t)), near); });
+        });
+        if (by_marker) return true;
+    }
+    return false;
+}
+
+// OR1: the Order can be issued to `u` ("This Order can only be issued to ARMOURED SKIRMISHER units").
+bool to_matches(const GameState& s, const OrderRef& d, Side side, const Unit& u) {
+    const RecordEffect& e = s.army_rules->records[d.record].effects[d.effect];
+    return !e.order_to || record_unit_matches(s, *e.order_to, side, u);
+}
+
+// OR1: a definition in a record attached to a unit (an enhancement's: Target Weak Spot) is issued only by that
+// attachment's models; an army's (a detachment rule's) by every OFFICER of its side.
+bool issuable_by(const ArmyRulesState& ar, const OrderRef& d, Side side, UnitId unit, ModelId model) {
+    return std::any_of(ar.attachments.begin(), ar.attachments.end(), [&](const RecordAttachment& a) {
+        return a.record == d.record && a.side == side &&
+               (!a.unit || (*a.unit == unit && (a.models.empty() || contains_id(a.models, model))));
+    });
+}
+
+// A unit an Order can be issued to at all: its side's, on the battlefield, not destroyed or battle-shocked.
+bool receives(const Unit& u, Side side) { return u.side == side && !is_destroyed(u) && !u.battle_shocked; }
+
+// A unit on the battlefield or embarked (an OFFICER issues Orders from a TRANSPORT where a range block says so).
+const Unit* unit_here(const GameState& s, UnitId id) {
+    if (const Unit* u = s.find_unit(id)) return u;
+    const EmbarkedUnit* in = find_embarked(s, id);
+    return in != nullptr ? &in->unit : nullptr;
+}
+
+const Unit* issuing_unit(const GameState& s, const RuleResolution& res) {
+    return res.rule.unit ? unit_here(s, *res.rule.unit) : nullptr;
+}
+
+const Model* model_in(const GameState& s, UnitId unit, ModelId id) {
+    const Unit* u = unit_here(s, unit);
+    return u != nullptr ? find_model(*u, id) : nullptr;
+}
+
+}  // namespace
+
+bool same_order(std::string_view a, std::string_view b) {
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+               return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+           });
+}
+
+bool orders_in_play(const ArmyRulesState& rules) {
+    return std::any_of(rules.records.begin(), rules.records.end(), [](const RuleRecord& r) { return r.orders; });
+}
+
+std::vector<OrderRef> side_orders(const ArmyRulesState& rules, Side side) {
+    std::vector<OrderRef> out;
+    for (std::uint32_t ri = 0; ri < rules.records.size(); ++ri) {
+        const RuleRecord& r = rules.records[ri];
+        if (!r.orders || r.stratagem) continue;
+        const bool attached = std::any_of(rules.attachments.begin(), rules.attachments.end(),
+                                          [&](const RecordAttachment& a) { return a.record == ri && a.side == side; });
+        if (!attached) continue;
+        for (std::uint32_t ei = 0; ei < r.effects.size(); ++ei) {
+            const std::string& n = r.effects[ei].order;
+            if (n.empty()) continue;
+            if (std::none_of(out.begin(), out.end(), [&n](const OrderRef& x) { return same_order(x.name, n); })) {
+                out.push_back(OrderRef{ri, ei, n});
+            }
+        }
+    }
+    return out;
+}
+
+std::optional<OrderRef> find_order(const ArmyRulesState& rules, Side side, std::string_view name) {
+    for (OrderRef& d : side_orders(rules, side)) {
+        if (same_order(d.name, name)) return d;
+    }
+    return std::nullopt;
+}
+
+bool is_order_entry(const ArmyRulesState& rules, const ActiveRuleEffect& x) {
+    return x.record < rules.records.size() && x.effect < rules.records[x.record].effects.size() &&
+           !rules.records[x.record].effects[x.effect].order.empty();
+}
+
+bool shares_orders(const GameState& state, UnitId unit) {
+    if (!state.army_rules) return false;
+    const ArmyRulesState& ar = *state.army_rules;
+    return std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        if (x.unit != std::optional<UnitId>(unit) || x.record >= ar.records.size() ||
+            x.effect >= ar.records[x.record].effects.size()) {
+            return false;
+        }
+        const std::vector<RecordBlock>& bs = ar.records[x.record].effects[x.effect].blocks;
+        return std::any_of(bs.begin(), bs.end(), [](const RecordBlock& b) {
+            const auto* o = std::get_if<RecordOrders>(&b);
+            return o != nullptr && o->kind == OrderBlockKind::Share;
+        });
+    });
+}
+
+std::vector<std::string> unit_orders(const GameState& state, const Unit& unit) {
+    std::vector<std::string> out;
+    if (!state.army_rules) return out;
+    const ArmyRulesState& ar = *state.army_rules;
+    const auto add = [&](const ActiveRuleEffect& x) {
+        const std::string& n = ar.records[x.record].effects[x.effect].order;
+        if (!listed_order(out, n)) out.push_back(n);
+    };
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (is_order_entry(ar, x) && x.unit == std::optional<UnitId>(unit.id) && x.side == unit.side) add(x);
+    }
+    if (shares_orders(state, unit.id)) {
+        for (const ActiveRuleEffect& x : state.rule_effects) {
+            if (is_order_entry(ar, x) && x.unit && *x.unit != unit.id && x.side == unit.side &&
+                shares_orders(state, *x.unit)) {
+                add(x);
+            }
+        }
+    }
+    return out;
+}
+
+bool affected_by_order(const GameState& state, const Unit& unit, const std::string* name) {
+    const std::vector<std::string> orders = unit_orders(state, unit);
+    return name == nullptr ? !orders.empty() : listed_order(orders, *name);
+}
+
+std::vector<OrderIssue> order_issues(const GameState& state, const RuleResolution& res, const RecordIssueOrder& step) {
+    std::vector<OrderIssue> out;
+    if (!state.army_rules || !orders_in_play(*state.army_rules) || res.order_unit) return out;
+    if (step.up_to > 0 && res.orders_issued >= step.up_to) return out;
+    const ArmyRulesState& ar = *state.army_rules;
+    const Side side = res.rule.side;
+    const std::vector<OrderRef> defs = side_orders(ar, side);
+    const Unit* own = issuing_unit(state, res);
+    if (own == nullptr || is_destroyed(*own)) return out;
+    if (step.by_unit) {
+        // OR4: "you can select one Order to affect this unit" (Warrior Elite): every Order of its side, no officer.
+        if (state.find_unit(own->id) == nullptr || !receives(*own, side)) return out;
+        for (const OrderRef& d : defs) {
+            if (to_matches(state, d, side, *own)) out.push_back(OrderIssue{std::nullopt, own->id, d, own->id});
+        }
+        return out;
+    }
+    for (const Model& m : own->models) {
+        if (!res.rule.models.empty() && !contains_id(res.rule.models, m.id)) continue;
+        const std::optional<Officer> o = officer_of(state, own->id, m);
+        if (!o || blocks_of(*o, OrderBlockKind::Allowance).empty()) continue;
+        for (const OrderRef& d : defs) {
+            if (!issuable_by(ar, d, side, own->id, m.id)) continue;
+            const auto consider = [&](const Unit& u) {
+                if (!receives(u, side) || !to_matches(state, d, side, u)) return;
+                if (!step.to_trigger && !in_range(state, *o, u)) return;
+                if (!eligible(state, *o, d.name, u, step.uncounted)) return;
+                out.push_back(OrderIssue{m.id, own->id, d, u.id});
+            };
+            if (step.to_trigger) {
+                // OR3: "issue 1 Order to that REGIMENT unit" (Mechanised Spearhead): the unit the trigger is about.
+                const Unit* u = res.rule.about ? state.find_unit(*res.rule.about) : nullptr;
+                if (u != nullptr) consider(*u);
+            } else {
+                for (const Unit& u : state.units) consider(u);
+            }
+        }
+    }
+    return out;
+}
+
+std::optional<OrderAlso> order_also(const GameState& state, const RuleResolution& res) {
+    if (!state.army_rules || !res.order_unit || !res.order_officer || !res.rule.unit) return std::nullopt;
+    const Unit* first = state.find_unit(*res.order_unit);
+    const Unit* own = issuing_unit(state, res);
+    const Model* m = own != nullptr ? find_model(*own, *res.order_officer) : nullptr;
+    if (first == nullptr || m == nullptr || own == nullptr) return std::nullopt;
+    const std::optional<Officer> o = officer_of(state, own->id, *m);
+    if (!o) return std::nullopt;
+    const Side side = res.rule.side;
+    const std::optional<OrderRef> d = find_order(*state.army_rules, side, res.order);
+    if (!d) return std::nullopt;
+    for (const OrderBlockRef* b : blocks_of(*o, OrderBlockKind::Also)) {
+        const RecordOrderAlso& a = b->block->also;
+        if (a.own_unit && first->id != own->id) continue;
+        if (a.if_to && !record_unit_matches(state, *a.if_to, side, *first)) continue;
+        if (!a.orders.empty() && !listed_order(a.orders, res.order)) continue;
+        if (a.first_in_phase) {
+            // "if this is the first Order issued by a unit from your army this Command phase": only the one just issued.
+            const auto here = std::count_if(state.orders_issued.begin(), state.orders_issued.end(), [&](const IssuedOrder& x) {
+                return x.side == side && x.round == state.flow.battle_round && x.command_phase;
+            });
+            if (!own_command_phase(state, side) || here != 1) continue;
+        }
+        RecordUnitFilter keywords = a.units;
+        keywords.within_in = 0;
+        const float near = inches_to_mm(static_cast<float>(a.units.within_in));
+        OrderAlso out;
+        out.block = b->ref;
+        out.every = a.every;
+        for (const Unit& u : state.units) {
+            if (u.id == first->id || !receives(u, side) || !to_matches(state, *d, side, u)) continue;
+            if (!record_unit_matches(state, keywords, side, u)) continue;
+            if (a.units.within_in != 0 && !unit_within_of(*first, u, near)) continue;
+            if (!a.regardless && !in_range(state, *o, u)) continue;
+            // "eligible": one its allowances name (an also unit is not counted: it is the same Order)
+            if (!eligible(state, *o, res.order, u, true)) continue;
+            out.candidates.push_back(u.id);
+        }
+        if (out.candidates.empty()) continue;
+        out.up_to = a.any || a.every ? static_cast<int>(out.candidates.size())
+                                     : std::min(a.up_to, static_cast<int>(out.candidates.size()));
+        return out;
+    }
+    return std::nullopt;
+}
+
+OrderCount order_count(const GameState& state, const OrderIssue& issue, bool uncounted) {
+    OrderCount out;
+    if (uncounted || !issue.officer || !state.army_rules) return out;
+    const Model* m = model_in(state, issue.issuer, *issue.officer);
+    const Unit* u = state.find_unit(issue.unit);
+    if (m == nullptr || u == nullptr) return out;
+    const std::optional<Officer> o = officer_of(state, issue.issuer, *m);
+    if (!o) return out;
+    const std::vector<const OrderBlockRef*> as = blocks_of(*o, OrderBlockKind::Allowance);
+    for (std::size_t i = 0; i < as.size(); ++i) {
+        if (!allows(state, *o, *as[i]->block, issue.order.name, *u) || allowance_left(state, *o, i) <= 0) continue;
+        out.allowance = as[i]->ref;
+        if (i == 0) {
+            // The count without the once-per additions: none left there, so one of them is spent.
+            int base = as[0]->block->count - issued_against(state, *o, as[0]->ref);
+            std::vector<RuleBlockRef> limited;
+            for (const OrderBlockRef* b : blocks_of(*o, OrderBlockKind::Count)) {
+                if (effect_at(*state.army_rules, b->ref).limit == RuleLimit::None) {
+                    base += b->block->count;
+                } else {
+                    limited.push_back(b->ref);
+                }
+            }
+            if (base <= 0 && !limited.empty()) out.spent.push_back(limited.front());
+        }
+        return out;
+    }
+    return out;
+}
+
+std::vector<RuleBlockRef> next_order_blocks(const GameState& state, UnitId unit, ModelId officer) {
+    std::vector<RuleBlockRef> out;
+    const Model* m = model_in(state, unit, officer);
+    if (m == nullptr || !state.army_rules) return out;
+    const std::optional<Officer> o = officer_of(state, unit, *m);
+    if (!o) return out;
+    for (const OrderBlockRef& b : o->blocks) {
+        if (b.block->next) out.push_back(b.ref);
+    }
+    return out;
+}
+
+int orders_left(const GameState& state, const Unit& unit, const Model& officer) {
+    if (!state.army_rules || !orders_in_play(*state.army_rules)) return 0;
+    const std::optional<Officer> o = officer_of(state, unit.id, officer);
+    if (!o) return 0;
+    int n = 0;
+    const std::size_t count = blocks_of(*o, OrderBlockKind::Allowance).size();
+    for (std::size_t i = 0; i < count; ++i) n += std::max(0, allowance_left(state, *o, i));
+    return n;
+}
+
+}  // namespace wh40k::core

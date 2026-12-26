@@ -514,7 +514,10 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
             unit.turn_flags.cannot_charge = false;
         }
     }
-    if (shocked) unit.battle_shocked = true;  // 18.04 Combat / 18.05 After Moving (01.07)
+    if (shocked) {
+        unit.battle_shocked = true;  // 18.04 Combat / 18.05 After Moving (01.07)
+        orders_after_battle_shock(state, unit, events);  // M202 (D-232, OR1)
+    }
     const UnitId id = unit.id;
     const bool empty = unit.models.empty();
     // M174b (D-189, TP1): a rule's disembark move ("Make a disembark move": Burning Vengeance) is the set-up alone.

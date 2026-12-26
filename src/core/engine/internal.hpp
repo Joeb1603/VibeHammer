@@ -13,6 +13,7 @@
 #include "core/engine/events.hpp"
 #include "core/engine/validation.hpp"
 #include "core/rules/attack_sequence.hpp"
+#include "core/rules/orders.hpp"
 #include "core/rules/scoring.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/rule_record.hpp"
@@ -639,7 +640,19 @@ void end_action(GameState& state, Unit& unit, std::string reason, Events& events
 // 16.01 Completing an Action: a committed move of `type` by `unit` (excluding pile-in and consolidation moves).
 void action_after_move(GameState& state, UnitId unit, MoveType type, Events& events);
 // 01.07 / FAQ Q16: the unit has just made a battle-shock roll; battle-shocked, it stops performing its action.
+// M202 (D-232, OR1): and the Orders affecting it cease (orders_after_battle_shock).
 void action_after_battle_shock(GameState& state, Unit& unit, Events& events);
+// M202 (D-232): engine/orders.cpp. The Order `d` made to affect `units` (OR1, OR4: renewed, replacing the oldest beyond
+// the unit's limit unless `in_addition`, with the Orders that come with it), with its OrderIssued event; an Order
+// counted against its OFFICER's allowance (OR2, OR3: GameState::orders_issued, the once-per blocks it spends); limited
+// Orders blocks spent (their effect's limit, or once per battle for "next" ones); a battle-shocked unit's Orders ended
+// (OR1, unless OR4's "order_lasting" keeps them).
+void make_order_active(GameState& state, Side side, const OrderRef& d, const std::vector<UnitId>& units, bool in_addition,
+                       const std::string& rule, std::optional<UnitId> issuer, std::optional<ModelId> officer,
+                       Events& events);
+void record_issued_order(GameState& state, Side side, const OrderIssue& issue, bool uncounted);
+void spend_order_blocks(GameState& state, Side side, UnitId unit, const std::vector<RuleBlockRef>& blocks, bool next);
+void orders_after_battle_shock(GameState& state, const Unit& unit, Events& events);
 // 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
 void complete_actions_at_end_of_turn(GameState& state, Events& events);
 // M120 (D-122): in the End of Turn step, after 03.03, the first unit (in unit order) whose completing action's EFFECT
