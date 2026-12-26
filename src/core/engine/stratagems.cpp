@@ -29,6 +29,7 @@
 #include "core/rules/shooting.hpp"
 #include "core/rules/stratagem_effects.hpp"
 #include "core/rules/stratagem_targets.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
@@ -58,8 +59,9 @@ const StratagemWindow& window_of(const GameState& state) {
 }
 
 // D-007's test (as advance.cpp's): a side with no models on the battlefield has lost. M110 (D-112): not while it has a
-// unit in strategic reserves.
+// unit in strategic reserves. D-271: never in a mission-pack game, whose battle goes on to its end (D-128).
 bool side_has_models(const GameState& state, Side side) {
+    if (is_mission_pack(state)) return true;
     return std::any_of(state.units.begin(), state.units.end(),
                        [side](const Unit& u) { return u.side == side && !is_destroyed(u); }) ||
            std::any_of(state.reserves.begin(), state.reserves.end(), [side](const Unit& u) { return u.side == side; });
