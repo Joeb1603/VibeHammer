@@ -188,4 +188,33 @@ void from_json(const nlohmann::json& j, RuleUse& v) {
     if (const auto it = j.find("option"); it != j.end()) v.option = it->get<std::uint32_t>();  // M158 (D-164)
 }
 
+// M202 (D-232): an Order issued, its counts' record.
+void to_json(nlohmann::json& j, const IssuedOrder& v) {
+    j = nlohmann::json{{"side", v.side}, {"unit", v.unit}, {"round", v.round}};
+    if (v.model) j["model"] = *v.model;
+    if (v.counted) {
+        j["allowance"] = nlohmann::json{{"record", v.allowance.record}, {"effect", v.allowance.effect},
+                                        {"block", v.allowance.block}};
+    } else {
+        j["counted"] = false;
+    }
+    if (v.command_phase) j["command_phase"] = true;
+}
+
+void from_json(const nlohmann::json& j, IssuedOrder& v) {
+    j.at("side").get_to(v.side);
+    j.at("unit").get_to(v.unit);
+    j.at("round").get_to(v.round);
+    v.model.reset();
+    if (const auto it = j.find("model"); it != j.end()) v.model = it->get<ModelId>();
+    v.counted = j.value("counted", true);
+    v.allowance = RuleBlockRef{};
+    if (const auto it = j.find("allowance"); it != j.end()) {
+        it->at("record").get_to(v.allowance.record);
+        it->at("effect").get_to(v.allowance.effect);
+        it->at("block").get_to(v.allowance.block);
+    }
+    v.command_phase = j.value("command_phase", false);
+}
+
 }  // namespace wh40k::core

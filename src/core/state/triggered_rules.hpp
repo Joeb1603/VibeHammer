@@ -91,6 +91,13 @@ struct RuleResolution {
     // range of as the rule started (Codex on PR 141: its other steps may destroy the unit first). Omitted from JSON
     // when empty.
     std::vector<std::uint32_t> state_objectives;
+    // M202 (D-232, OR2): an issue_order step's Orders issued so far, and the Order being issued: its officer model (none:
+    // the unit's own, "by": "unit") and name once chosen (ChooseRuleOption), then the unit first issued it, waiting for
+    // the others an "order_also" issues it to (SelectRuleTargets). Each omitted from JSON when unset.
+    int orders_issued = 0;
+    std::optional<ModelId> order_officer;
+    std::string order;
+    std::optional<UnitId> order_unit;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

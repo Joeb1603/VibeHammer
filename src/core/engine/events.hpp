@@ -978,6 +978,27 @@ struct DoctrineActive {
     bool in_addition = false;
     friend bool operator==(const DoctrineActive&, const DoctrineActive&) = default;
 };
+// M202 (D-232, OR2): `rule`'s officer model (`model` of `unit`; none: the unit selected it for itself) issued Order
+// `order` to `units` (the first, then the others it was also issued to), in addition to their other Orders or not.
+struct OrderIssued {
+    std::string rule;
+    Side side = Side::A;
+    UnitId unit;
+    std::optional<ModelId> model;
+    std::string order;
+    std::vector<UnitId> units;
+    bool in_addition = false;
+    friend bool operator==(const OrderIssued&, const OrderIssued&) = default;
+};
+// M202 (D-232, OR1): Order `order` ceases to affect `unit`: it became battle-shocked ("if a unit being affected by an
+// Order becomes Battle-shocked, that Order ceases to affect that unit"), or a new Order replaced it (`replaced`).
+struct OrderEnded {
+    Side side = Side::A;
+    UnitId unit;
+    std::string order;
+    bool replaced = false;
+    friend bool operator==(const OrderEnded&, const OrderEnded&) = default;
+};
 // M174 (D-187, OB1): `rule` put objective `objective` (its name `name`) in state `state` for `side` ("that objective is
 // snared"), or (`ended`) it is no longer in that state.
 struct ObjectiveStateChanged {
@@ -1076,7 +1097,7 @@ using GameEvent =
                  event::UnitSetUpByRule, event::MarkerChanged, event::ModelAdded, event::ModelSetBackUp,
                  event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
                  event::LeaderAttached, event::DoctrineActive, event::ObjectiveStateChanged,
-                 event::ChargeTargetsCleared>;
+                 event::ChargeTargetsCleared, event::OrderIssued, event::OrderEnded>;
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

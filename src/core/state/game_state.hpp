@@ -147,6 +147,9 @@ struct GameState {
     // M148 (D-150): the triggered rules' persisting effects and selections (app 01.02.02), each until its lifetime ends.
     // Mutable, so a plain field. JSON "rule_effects", omitted when empty, so every older file reads and writes as before.
     std::vector<ActiveRuleEffect> rule_effects;
+    // M202 (D-232, OR2): the Orders issued this battle round (Voice of Command's counts). JSON "orders_issued", omitted
+    // when empty, so every older file reads and writes as before.
+    std::vector<IssuedOrder> orders_issued;
     // M168b (D-175): the markers rules place on the battlefield (Surprise Assault's Tunnel Markers), in the order placed.
     // JSON "markers", omitted when empty, so every older file reads and writes as before.
     std::vector<RuleMarker> markers;
