@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4fc5-184d-b305-3551",
+    "name": "Get Back in the Fight",
+    "hash": "fnv1a64:b8a3d56154ec3a36"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}
