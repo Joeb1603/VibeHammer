@@ -164,17 +164,17 @@ TEST(D250_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {
         // Chaos Knights, M226: Imperial Knights and the allied units) or waits for its datasheet (M229).
         EXPECT_EQ(long_tail, record == "M230");
         const std::string faction = r.at("faction").get<std::string>();
-        if (record == "M225" || record == "M227") EXPECT_EQ(faction, "chaos_knights");
-        if (record == "M226") EXPECT_NE(faction, "chaos_knights");
-        if (record == "M228") EXPECT_EQ(faction, "imperial_knights");
+        if (record == "M225" || record == "M227") { EXPECT_EQ(faction, "chaos_knights"); }
+        if (record == "M226") { EXPECT_NE(faction, "chaos_knights"); }
+        if (record == "M228") { EXPECT_EQ(faction, "imperial_knights"); }
         if (record == "M225" || record == "M226" || record == "M229") {
             EXPECT_TRUE(ours.empty() && theirs.empty());
         }
-        if (record == "M227" || record == "M228") EXPECT_FALSE(ours.empty() && theirs.empty());
+        if (record == "M227" || record == "M228") { EXPECT_FALSE(ours.empty() && theirs.empty()); }
         // A row with no inventory key yet is a text of case X7, X8 or X9.
         const bool unkeyed = has_case(r, "X7") || has_case(r, "X8") || has_case(r, "X9");
         EXPECT_EQ(r.at("keys").get<int>() == 0, unkeyed);
-        if (has_case(r, "X7")) EXPECT_EQ(record, "M229");
+        if (has_case(r, "X7")) { EXPECT_EQ(record, "M229"); }
     }
     // Every case of the vocabulary is some row's.
     for (auto it = cases.begin(); it != cases.end(); ++it) {
