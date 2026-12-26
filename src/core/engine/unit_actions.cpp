@@ -140,6 +140,7 @@ void action_after_move(GameState& state, UnitId unit, MoveType type, Events& eve
 }
 
 void action_after_battle_shock(GameState& state, Unit& unit, Events& events) {
+    orders_after_battle_shock(state, unit, events);  // M202 (D-232, OR1)
     if (!unit.performing || !battle_shock_ends_action(state, unit)) return;
     // 01.07: "any action it has started cannot be completed"; FAQ Q16: it stops performing it (M174b, D-189: unless a
     // record lets it start one while battle-shocked, FAQ Q17).

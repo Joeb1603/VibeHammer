@@ -365,6 +365,9 @@ struct SelectRuleTargets {
     int count = 1;
     // M163 (D-169): one to `count` of them ("up to"), not exactly `count`.
     bool up_to = false;
+    // M202 (D-232, OR3): none of them may be selected too ("you can select up to two other PLATOON units": an Order's
+    // other units). JSON "or_none", omitted when false.
+    bool or_none = false;
     friend bool operator==(const SelectRuleTargets&, const SelectRuleTargets&) = default;
 };
 // M149 (D-151): app 02.02.04: a unit heals a wound and more than one of its models has lost wounds: its player selects

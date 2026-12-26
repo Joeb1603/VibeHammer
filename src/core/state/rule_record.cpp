@@ -324,6 +324,17 @@ void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where) {
         f.doctrine = text(j, "doctrine", where);
         if (!doctrine_name(f.doctrine)) fail(where, "D-180: \"doctrine\" names a doctrine (a lower-case word)");
     }
+    // M202 (D-232, OR1): "order": a unit affected by that Order (a name), or by any Order (true).
+    if (j.contains("order")) {
+        const Json& o = j.at("order");
+        if (o == true) {
+            f.order_any = true;
+        } else if (o.is_string() && !o.get<std::string>().empty()) {
+            f.order = o.get<std::string>();
+        } else {
+            fail(where, "D-232: \"order\" names an Order, or is true (any Order)");
+        }
+    }
     // M174 (D-187): "terrain_area", "hidden" and "entrenched" (true or false), "equipped_with" and "objective_state".
     for (const char* key : {"terrain_area", "hidden", "entrenched"}) {
         if (!j.contains(key)) continue;
@@ -380,14 +391,14 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relat
                       "in_aura", "models", "any_of", "types", "bodyguard", "used", "none_of", "all_of", "visible_to",
                       "has_ability", "led", "chosen", "armed", "near_marker", "moved_over", "attached", "doctrine",
                       "army_includes", "terrain_area", "hidden", "entrenched", "equipped_with", "objective_state",
-                      "carrying", "embark_within_in"},
+                      "carrying", "embark_within_in", "order"},
                   where);
     } else {
         only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible", "strength",
                       "battle_shocked", "this_turn", "this_phase", "objective", "opponent_zone", "edge", "near",
                       "in_aura", "models", "any_of", "used", "none_of", "all_of", "visible_to", "has_ability", "led",
                       "chosen", "near_marker", "moved_over", "attached", "doctrine", "army_includes", "terrain_area",
-                      "hidden", "entrenched", "equipped_with", "objective_state", "carrying", "embark_within_in"},
+                      "hidden", "entrenched", "equipped_with", "objective_state", "carrying", "embark_within_in", "order"},
                   where);
     }
     RecordUnitFilter f;
@@ -1389,6 +1400,149 @@ RecordEnemyFallBack enemy_fall_back_block(const Json& b, const std::string& at) 
     return x;
 }
 
+// ---- M202 (D-232): Astra Militarum's Orders ----
+
+// An Order's name, as its text writes it ("Take Aim!"), compared without case.
+std::vector<std::string> order_names(const Json& j, const std::string& where) {
+    if (!j.is_array() || j.empty()) fail(where, "D-232: a list of Orders names one or more");
+    std::vector<std::string> out;
+    for (const Json& x : j) {
+        if (!x.is_string() || x.get<std::string>().empty()) fail(where, "D-232: an Order's name is a non-empty string");
+        out.push_back(x.get<std::string>());
+    }
+    return out;
+}
+
+// A filter of keywords alone (the units an Order or an allowance names).
+RecordUnitFilter keyword_filter(const Json& j, const std::string& where) {
+    RecordUnitFilter f = unit_filter(j, where);
+    if (!static_filter(f) || f.friendly || !f.selected.empty()) {
+        fail(where, "D-232: this filter is of keywords and datasheet names alone (no side, state or selection)");
+    }
+    return f;
+}
+
+void order_flag(const Json& b, const char* key, bool& v, const std::string& at) {
+    if (!b.contains(key)) return;
+    if (b.at(key) != true) fail(at, std::string("D-232: \"") + key + "\" is true or omitted");
+    v = true;
+}
+
+RecordBlock orders_block(const std::string& kind, const Json& b, const std::string& at) {
+    RecordOrders x;
+    if (kind == "order_allowance") {
+        x.kind = OrderBlockKind::Allowance;
+        only_keys(b, {"count", "units", "only"}, at);
+        x.count = positive(b, "count", at);
+        if (!b.contains("units")) fail(at, "D-232: an allowance names the units its Orders are issued to (\"units\")");
+        x.units = keyword_filter(b.at("units"), at + " units");
+        if (b.contains("only")) x.orders = order_names(b.at("only"), at + " only");
+        return x;
+    }
+    if (kind == "order_count") {
+        x.kind = OrderBlockKind::Count;
+        only_keys(b, {"add", "command_phase"}, at);
+        x.count = positive(b, "add", at);
+        order_flag(b, "command_phase", x.command_phase, at);
+        return x;
+    }
+    if (kind == "order_range") {
+        x.kind = OrderBlockKind::Range;
+        only_keys(b, {"in", "marker", "within_in", "units", "regardless", "embarked", "command_phase", "next"}, at);
+        order_flag(b, "regardless", x.regardless, at);
+        order_flag(b, "embarked", x.embarked, at);
+        order_flag(b, "command_phase", x.command_phase, at);
+        order_flag(b, "next", x.next, at);
+        if (b.contains("marker")) x.marker = text(b, "marker", at);
+        const int forms = (b.contains("in") ? 1 : 0) + (x.marker.empty() ? 0 : 1) + (x.regardless ? 1 : 0) +
+                          (x.embarked ? 1 : 0);
+        if (forms != 1) {
+            fail(at, "D-232: a range is one of \"in\", \"marker\", \"regardless\" and \"embarked\"");
+        }
+        if (b.contains("in")) {
+            x.range_in = positive(b, "in", at);
+            if (b.contains("units") || b.contains("within_in")) fail(at, "D-232: \"in\" is a range of its own");
+        }
+        if (!x.marker.empty()) x.range_in = positive(b, "within_in", at);
+        if (x.regardless && b.contains("within_in")) fail(at, "D-232: \"regardless\" has no \"within_in\"");
+        if (x.embarked && b.contains("within_in")) fail(at, "D-232: \"embarked\" has no \"within_in\"");
+        if (b.contains("units")) x.units = keyword_filter(b.at("units"), at + " units");
+        if ((!x.marker.empty() || x.regardless) && !x.units) {
+            fail(at, "D-232: a marker's or regardless range names its units (\"units\")");
+        }
+        return x;
+    }
+    if (kind == "order_eligible") {
+        x.kind = OrderBlockKind::Eligible;
+        only_keys(b, {"units", "orders"}, at);
+        if (b.contains("units")) x.units = keyword_filter(b.at("units"), at + " units");
+        if (b.contains("orders")) x.orders = order_names(b.at("orders"), at + " orders");
+        if (!x.units && x.orders.empty()) fail(at, "D-232: \"order_eligible\" names units, Orders or both");
+        return x;
+    }
+    if (kind == "order_also") {
+        x.kind = OrderBlockKind::Also;
+        only_keys(b, {"up_to", "any", "every", "units", "own_unit", "if_to", "orders", "regardless", "first_in_phase",
+                      "next"},
+                  at);
+        RecordOrderAlso& a = x.also;
+        order_flag(b, "any", a.any, at);
+        order_flag(b, "every", a.every, at);
+        order_flag(b, "own_unit", a.own_unit, at);
+        order_flag(b, "regardless", a.regardless, at);
+        order_flag(b, "first_in_phase", a.first_in_phase, at);
+        order_flag(b, "next", x.next, at);
+        if ((b.contains("up_to") ? 1 : 0) + (a.any ? 1 : 0) + (a.every ? 1 : 0) != 1) {
+            fail(at, "D-232: \"order_also\" is \"up_to\": N, \"any\" or \"every\"");
+        }
+        a.up_to = b.contains("up_to") ? positive(b, "up_to", at) : 0;
+        if (!b.contains("units")) fail(at, "D-232: \"order_also\" names its units (\"units\")");
+        a.units = unit_filter(b.at("units"), at + " units", true);
+        // Measured from the unit first issued the Order ("within_in"), keywords and state otherwise; no side (friendly).
+        RecordUnitFilter rest = a.units;
+        rest.within_in = 0;
+        if (rest.friendly || !rest.selected.empty() || rest.visible || !static_filter(rest)) {
+            fail(at, "D-232: \"order_also\"'s units are keywords and a \"within_in\" from the unit first issued it");
+        }
+        if (b.contains("if_to")) a.if_to = keyword_filter(b.at("if_to"), at + " if_to");
+        if (b.contains("orders")) a.orders = order_names(b.at("orders"), at + " orders");
+        return x;
+    }
+    if (kind == "orders_at_once") {
+        x.kind = OrderBlockKind::AtOnce;
+        x.count = integer(b, kind, at);
+        if (x.count < 2) fail(at, "D-232: \"orders_at_once\" is 2 or more");
+        return x;
+    }
+    if (kind == "order_lasting") {
+        x.kind = OrderBlockKind::Lasting;
+        only_keys(b, {"battle", "battle_shock"}, at);
+        order_flag(b, "battle", x.battle, at);
+        if (b.contains("battle_shock")) {
+            if (b.at("battle_shock") != false) fail(at, "D-232: \"battle_shock\" is false or omitted");
+            x.keep_on_battle_shock = true;
+        }
+        if (!x.battle && !x.keep_on_battle_shock) fail(at, "D-232: \"order_lasting\" is \"battle\" or \"battle_shock\"");
+        return x;
+    }
+    if (kind == "order_with") {
+        x.kind = OrderBlockKind::With;
+        if (!b.is_string() || b.get<std::string>().empty()) fail(at, "D-232: \"order_with\" names an Order");
+        x.with = b.get<std::string>();
+        return x;
+    }
+    // "share_orders"
+    x.kind = OrderBlockKind::Share;
+    if (b != true) fail(at, "D-232: \"share_orders\" is true");
+    return x;
+}
+
+bool is_orders_block(const std::string& kind) {
+    return kind == "order_allowance" || kind == "order_count" || kind == "order_range" || kind == "order_eligible" ||
+           kind == "order_also" || kind == "orders_at_once" || kind == "order_lasting" || kind == "order_with" ||
+           kind == "share_orders";
+}
+
 RecordBlock do_block_of(const Json& j, const std::string& where) {
     if (!j.is_object() || j.size() != 1) fail(where, "D-148: each \"do\" entry is an object with one block");
     const std::string kind = j.begin().key();
@@ -1396,6 +1550,7 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
     const std::string at = where + " " + kind;
     if (kind == "modify") return modify_block(b, at);
     if (kind == "grant") return grant_block(b, at);
+    if (is_orders_block(kind)) return orders_block(kind, b, at);  // M202 (D-232)
     if (kind == "critical") {
         only_keys(b, {"roll", "on", "attacks", "successful"}, at);
         RecordCritical c;
@@ -2030,7 +2185,7 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
     only_keys(w,
               {"on", "phase", "player", "round", "from_round", "to_round", "rule", "units", "if", "moves", "victim", "how",
                "tests", "by", "bearer",
-               "one_or_more", "weapons", "by_enemy", "hit_with"},
+               "one_or_more", "weapons", "by_enemy", "hit_with", "holders"},
               where);
     RecordOn o;
     const Json& on = w.at("on");
@@ -2329,6 +2484,14 @@ RecordOn on_of(const Json& w, const std::string& where, bool stratagem = false) 
             fail(where, "D-192: \"by_enemy\" is a stratagem's destroyed WHEN's");
         }
         o.by_enemy = true;
+    }
+    if (w.contains("holders")) {
+        // M202 (D-232, OR1): an army rule heard by each unit of its side of the filter, as that unit's own rule.
+        if (stratagem) fail(where, "D-232: a stratagem's WHEN has no \"holders\"");
+        o.holders = unit_filter(w.at("holders"), where + " holders");
+        if (o.holders->friendly || !o.holders->selected.empty()) {
+            fail(where, "D-232: \"holders\" is a filter of the rule's own side's units (no side or selection)");
+        }
     }
     if (w.contains("one_or_more")) {
         // M166 (D-172): one use however many of the side's units hold the rule.
@@ -3371,6 +3534,31 @@ RecordStep doctrine_step(const Json& b, const std::string& at) {
     return d;
 }
 
+RecordStep issue_order_step(const Json& b, const std::string& at) {
+    // M202 (D-232, OR2-OR4): OFFICER models issue Orders (Voice of Command).
+    only_keys(b, {"up_to", "uncounted", "to", "by", "in_addition"}, at);
+    RecordIssueOrder x;
+    if (b.contains("up_to")) x.up_to = positive(b, "up_to", at);
+    order_flag(b, "uncounted", x.uncounted, at);
+    order_flag(b, "in_addition", x.in_addition, at);
+    if (b.contains("to")) {
+        if (b.at("to") != "trigger") fail(at, "D-232: \"to\" is \"trigger\" (the unit the trigger is about)");
+        x.to_trigger = true;
+    }
+    if (b.contains("by")) {
+        if (b.at("by") != "unit") fail(at, "D-232: \"by\" is \"unit\" (the rule's unit selects its own Order)");
+        x.by_unit = true;
+    }
+    if (x.in_addition && !x.by_unit) fail(at, "D-232 (own decision): \"in_addition\" goes with \"by\": \"unit\"");
+    // An uncounted step is stopped by no allowance, so its "up_to" is what ends it ("can issue one additional Order").
+    if (x.uncounted && x.up_to == 0) fail(at, "D-232 (own decision): \"uncounted\" goes with \"up_to\": N");
+    if (x.by_unit && (x.to_trigger || x.uncounted || x.up_to > 1)) {
+        fail(at, "D-232: a unit's own Order (\"by\": \"unit\") is one, to itself, with no allowance");
+    }
+    if (x.by_unit) x.up_to = 1;
+    return x;
+}
+
 RecordStep end_battle_shock_step(const Json& b, const std::string& at) {
     // M159 (D-165, C2): "that unit is no longer Battle-shocked" (01.07).
     RecordUnitFilter unused;
@@ -3427,6 +3615,7 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
     if (kind == "embark") return embark_step(b, at);  // M174b (D-189)
     if (kind == "disembark") return disembark_step(b, at);
     if (kind == "fight_next") return fight_next_step(b, at);  // M175 (D-191)
+    if (kind == "issue_order") return issue_order_step(b, at);  // M202 (D-232)
     return cp_step(b, at);  // "cp"
 }
 
@@ -3444,7 +3633,8 @@ bool is_step(const std::string& kind) {
            kind == "psychic_roll" || kind == "select_feature" || kind == "keep_hidden" ||
            kind == "objective_state" ||  // M174 (D-187)
            kind == "embark" || kind == "disembark" ||  // M174b (D-189)
-           kind == "fight_next";                         // M175 (D-191)
+           kind == "fight_next" ||                       // M175 (D-191)
+           kind == "issue_order";                        // M202 (D-232)
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -3916,7 +4106,8 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const R
                    !std::holds_alternative<RecordDeadlyDemise>(b) && !std::holds_alternative<RecordRetaliate>(b) &&
                    !std::holds_alternative<RecordGrant>(b) && !std::holds_alternative<RecordSurgeOptions>(b) &&
                    !std::holds_alternative<RecordDisembark>(b) && !std::holds_alternative<RecordRemoveAbility>(b) &&
-                   !std::holds_alternative<RecordRapidFireRange>(b) && !std::holds_alternative<RecordSetRoll>(b)) {
+                   !std::holds_alternative<RecordRapidFireRange>(b) && !std::holds_alternative<RecordSetRoll>(b) &&
+                   !std::holds_alternative<RecordOrders>(b)) {  // M202 (D-232): OR3's and OR4's, for its lifetime
             // M175 (D-191, F4): a roll change's set (Sudden Onslaught: "can change its advance rolls to a 6").
             // M174b (D-189): disembark_within (Aggressive Disembarkation), remove (Forged in Fire), rapid_fire.
             // M168b (D-175): surge_options (Synaptic Goading).
@@ -4297,6 +4488,62 @@ void check_doctrine_parts(const RecordEffect& e, bool stratagem, const std::stri
     }
 }
 
+// M202 (D-232): where Orders' forms are read.
+void check_order_parts(const RecordEffect& e, bool stratagem, const std::string& where) {
+    if (!e.order.empty()) {
+        // OR1: an Order's blocks hold for a unit while the Order affects it (its entries), so they are a doctrine's
+        // (D-180): read for the unit or a model through the effects that hold for it, never written into the models.
+        if (stratagem || e.trigger || !e.steps.empty() || e.when != RecordWhen::Always || e.while_unit ||
+            e.while_on_battlefield || e.who != RecordWho::Unit || e.limit != RuleLimit::None) {
+            fail(where, "D-232: an Order's definition is its blocks (no trigger, steps, condition, who or limit)");
+        }
+        if (e.models && !static_filter(*e.models)) {
+            fail(where, "D-232: an Order's \"models\" are keywords (\"Only ASTRA MILITARUM models gain the benefit\")");
+        }
+        for (const RecordBlock& b : e.blocks) {
+            if (const auto* g = std::get_if<RecordGrant>(&b); g != nullptr && (g->core_ability || !g->keyword.empty())) {
+                fail(where, "D-232 (own decision): an Order grants no core ability or keyword (written when the game is "
+                            "built)");
+            }
+            const auto* m = std::get_if<RecordModify>(&b);
+            if (m != nullptr && m->value == ModifiedValue::Wounds) fail(where, "D-232 (own decision): an Order adds no W");
+            const bool read = (m != nullptr && m->value != ModifiedValue::AuraRange) ||
+                              std::holds_alternative<RecordGrant>(b) || std::holds_alternative<RecordCritical>(b) ||
+                              std::holds_alternative<RecordCover>(b) || std::holds_alternative<RecordIgnoreModifiers>(b) ||
+                              std::holds_alternative<RecordRollChange>(b) || std::holds_alternative<RecordReroll>(b) ||
+                              std::holds_alternative<RecordSetRoll>(b) || std::holds_alternative<RecordEligible>(b);
+            if (!read) {
+                fail(where, "D-232 (own decision): an Order's blocks are a doctrine's (D-180): \"modify\" (not an aura's "
+                            "range), \"grant\", \"critical\", \"cover\", \"ignore_modifiers\", \"roll_change\", "
+                            "\"reroll\", \"set\" and \"eligible\"");
+            }
+        }
+        return;
+    }
+    for (const RecordBlock& b : e.blocks) {
+        const auto* o = std::get_if<RecordOrders>(&b);
+        if (o == nullptr) continue;
+        if (o->kind == OrderBlockKind::Allowance && (stratagem || e.trigger)) {
+            fail(where, "D-232: an allowance is a passive block (an OFFICER's Orders line)");
+        }
+        if (o->kind == OrderBlockKind::Share && !stratagem) {
+            fail(where, "D-232 (own decision): \"share_orders\" is a stratagem's (its target units share their Orders)");
+        }
+        if (o->next && e.limit != RuleLimit::None) fail(where, "D-232: \"next\" is a limit of its own");
+        if (e.limit != RuleLimit::None && o->kind != OrderBlockKind::Count && o->kind != OrderBlockKind::Also) {
+            fail(where, "D-232: an Orders block's effect has a limit only for \"order_count\" and \"order_also\"");
+        }
+    }
+    for (const RecordStep& st : e.steps) {
+        const auto* x = std::get_if<RecordIssueOrder>(&st);
+        if (x == nullptr) continue;
+        if (x->to_trigger && !e.trigger) fail(where, "D-232: \"to\": \"trigger\" is a triggered rule's");
+        if (e.who != RecordWho::Unit && e.who != RecordWho::Models) {
+            fail(where, "D-232: Orders are issued by the rule's own unit (its OFFICER models)");
+        }
+    }
+}
+
 // effect_of's parts, in the order effect_of reads them.
 
 void check_effect_keys(const Json& j, bool stratagem, const std::string& where) {
@@ -4311,8 +4558,9 @@ void check_effect_keys(const Json& j, bool stratagem, const std::string& where) 
         }
     } else {
         only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "limit_as", "for", "while", "models",
-                      "cumulative", "replaces", "doctrine", "psychic_level"},
+                      "cumulative", "replaces", "doctrine", "psychic_level", "order", "to"},
                   where);
+        if (j.contains("to") && !j.contains("order")) fail(where, "D-232: \"to\" is an Order definition's");
     }
 }
 
@@ -4323,6 +4571,13 @@ void read_effect_parts(RecordEffect& e, const Json& j, const std::string& where)
         only_keys(j, {"doctrine", "do"}, where);
         e.doctrine = text(j, "doctrine", where);
         if (!doctrine_name(e.doctrine)) fail(where, "D-180: a doctrine's name is a lower-case word (\"assault\")");
+    }
+    if (j.contains("order")) {
+        // M202 (D-232, OR1): an Order's definition: its name, the units it can be issued to, the models that gain its
+        // benefit, and its blocks.
+        only_keys(j, {"order", "to", "models", "do"}, where);
+        e.order = text(j, "order", where);
+        if (j.contains("to")) e.order_to = keyword_filter(j.at("to"), where + " to");
     }
     if (j.contains("retaliation")) {  // M168 (D-174)
         const Json& ret = j.at("retaliation");
@@ -4936,8 +5191,16 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     const bool explosives = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
         return std::holds_alternative<RecordExplosives>(b);
     });
+    // M202 (D-232, OR3): "Once per battle, when issuing an Order, ... can issue one additional Order" (Servo-scribes),
+    // "Once per turn, after the bearer issues an Order ..." (Calm Under Fire): an "order_count"'s or "order_also"'s limit,
+    // counted when it is used (no decision of its own).
+    const bool order_limited = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+        const auto* o = std::get_if<RecordOrders>(&b);
+        return o != nullptr && (o->kind == OrderBlockKind::Count || o->kind == OrderBlockKind::Also);
+    });
     for (const std::string_view key : {"decision", "limit"}) {
         if (set_back_up && key == "limit") continue;
+        if (order_limited && key == "limit") continue;
         if (j.contains(key) && !rolls_only && !e.trigger && !explosives) {
             fail(where, "D-150: '" + std::string(key) + "' is on re-rolls and roll changes (D-149) or on a trigger (M148: "
                         "\"when\": {\"on\": ...})");
@@ -4963,7 +5226,7 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
             if (e.limit != RuleLimit::OncePerBattle || e.optional || e.trigger) {
                 fail(where, "D-175: a set_back_up block's limit is a mandatory \"once_per_battle\" (\"the first time\")");
             }
-        } else if (!e.optional) {
+        } else if (!e.optional && !order_limited) {  // M202 (D-232): an Orders block's limit, counted as it is used
             fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
         }
         if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
@@ -5282,6 +5545,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     check_conditional_grants(e, stratagem, where);
     check_aura_conditions(e, where);
     read_effect_use(e, j, stratagem, where);
+    check_order_parts(e, stratagem, where);  // M202 (D-232): with its limit read
     if (check_cost_change_effect(e, where)) return e;
     for (const RecordTrigger t : {RecordTrigger::ShootStep, RecordTrigger::TargetsSelected, RecordTrigger::StratagemTargets,
                                   RecordTrigger::ConsolidateStep, RecordTrigger::PileInStep}) {
@@ -5803,6 +6067,26 @@ bool reads_doctrines(const Json& j) {
     return false;
 }
 
+// M202 (D-232): whether the record names Orders anywhere (an Order's definition, a filter's "order", an Orders block or
+// step, a trigger's "holders"). Every such key's value is read strictly by its parser.
+bool reads_orders(const Json& j) {
+    if (j.is_object()) {
+        for (const auto& [k, v] : j.items()) {
+            if (k == "order" || k == "issue_order" || k == "order_allowance" || k == "order_count" || k == "order_range" ||
+                k == "order_eligible" || k == "order_also" || k == "orders_at_once" || k == "order_lasting" ||
+                k == "order_with" || k == "share_orders" || k == "holders") {
+                return true;
+            }
+            if (reads_orders(v)) return true;
+        }
+    } else if (j.is_array()) {
+        for (const Json& v : j) {
+            if (reads_orders(v)) return true;
+        }
+    }
+    return false;
+}
+
 }  // namespace
 
 RuleRecord parse_rule_record(const Json& j, const std::string& where) {
@@ -6026,6 +6310,7 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     r.reads_controlled = has_key(j, "controlled");
     r.reads_hidden = has_key(j, "hidden");
     r.doctrines = reads_doctrines(j);  // M173 (D-180)
+    r.orders = reads_orders(j);        // M202 (D-232)
     // M167 (D-173): a rule not in play: it acts only in an army of another faction (D-163 section 4), so its record has
     // no effects, only the army faction it needs. M171 (D-178): or Crucible content ("crucible": true), out in every
     // army.

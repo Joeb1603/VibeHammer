@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0009",
+    "name": "Warrior Elite",
+    "hash": "fnv1a64:d232000000000009"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "player": "self",
+        "phase": "movement"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "issue_order": {
+            "by": "unit",
+            "in_addition": true
+          }
+        }
+      ]
+    }
+  ]
+}

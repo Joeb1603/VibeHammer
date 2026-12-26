@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0016",
+    "name": "Relay",
+    "hash": "fnv1a64:d232000000000016"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_range": {
+            "embarked": true,
+            "command_phase": true
+          }
+        }
+      ]
+    }
+  ]
+}

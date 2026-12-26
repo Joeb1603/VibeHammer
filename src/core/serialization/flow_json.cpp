@@ -1327,6 +1327,7 @@ void to_json(Json& j, const PendingDecision& v) {
                 j["candidates"] = k.candidates;
                 j["count"] = k.count;
                 if (k.up_to) j["up_to"] = true;  // M163 (D-169): written only when set
+                if (k.or_none) j["or_none"] = true;  // M202 (D-232): written only when set
             } else if constexpr (std::is_same_v<T, decision::HealWound>) {
                 j["unit"] = k.unit;  // D-151
                 j["models"] = k.models;
@@ -1403,6 +1404,7 @@ void from_json(const Json& j, PendingDecision& v) {
                                       j.at("count").get<int>()};  // D-150
         if (const auto it = j.find("unit"); it != j.end()) d.unit = it->get<UnitId>();
         d.up_to = j.value("up_to", false);  // M163 (D-169)
+        d.or_none = j.value("or_none", false);  // M202 (D-232)
         v.kind = d;
     } else if (kind == "HealWound") {
         v.kind = decision::HealWound{j.at("unit").get<UnitId>(), j.at("models").get<std::vector<ModelId>>()};  // D-151
@@ -1501,6 +1503,10 @@ void to_json(Json& j, const RuleResolution& v) {
     if (!v.adding.empty()) j["adding"] = v.adding;
     if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
     if (!v.state_objectives.empty()) j["state_objectives"] = v.state_objectives;  // M174 (D-187)
+    if (v.orders_issued != 0) j["orders_issued"] = v.orders_issued;  // M202 (D-232)
+    if (v.order_officer) j["order_officer"] = *v.order_officer;
+    if (!v.order.empty()) j["order"] = v.order;
+    if (v.order_unit) j["order_unit"] = *v.order_unit;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1534,6 +1540,12 @@ void from_json(const Json& j, RuleResolution& v) {
     v.adding = j.value("adding", std::vector<std::string>{});
     v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
     v.state_objectives = j.value("state_objectives", std::vector<std::uint32_t>{});  // M174 (D-187)
+    v.orders_issued = j.value("orders_issued", 0);  // M202 (D-232)
+    v.order_officer.reset();
+    if (const auto it = j.find("order_officer"); it != j.end()) v.order_officer = it->get<ModelId>();
+    v.order = j.value("order", std::string{});
+    v.order_unit.reset();
+    if (const auto it = j.find("order_unit"); it != j.end()) v.order_unit = it->get<UnitId>();
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

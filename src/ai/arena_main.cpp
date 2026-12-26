@@ -180,6 +180,9 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
         } else if (key == "chooser_turn" || key == "rule_positions") {  // M169 (D-176): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "chooser_turn" ? w.chooser_turn : w.rule_positions) = d;
+        } else if (key == "orders") {  // M202 (D-232): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            w.orders = d;
         } else if (key == "rule_answers" || key == "playout_moves" || key == "playout_offboard" ||
                    key == "pile_in_chooser") {  // M182b (D-202): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");

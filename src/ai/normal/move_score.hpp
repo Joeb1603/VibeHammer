@@ -264,6 +264,11 @@ struct MoveWeights {
     // D-162): neither measured clearly worse.
     double chooser_turn = 1.0;
     double rule_positions = 1.0;
+    // M202 (D-232), 0 or 1: Astra Militarum's Orders (normal/orders.hpp): every rule that issues Orders used, each Order
+    // to the unit that gains the most from it now, and to every other unit it can also be issued to; at 0 the window's
+    // first answer (declining) and the first listed Order. On by the user's priority (a bot that plays its army's rules,
+    // D-162); changes nothing in a game without Orders.
+    double orders = 1.0;
     // M182b (D-202), the bot for batch 4.3, 0 or 1 each unless said; like M154's, each changes nothing in a game without
     // army rules.
     // - `rule_answers`: batch 4.3's positional answers and choices (normal/rule_answers.hpp): a rule's shooting made

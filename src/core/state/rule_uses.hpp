@@ -156,6 +156,24 @@ struct TriggeredRule {
     friend bool operator==(const TriggeredRule&, const TriggeredRule&) = default;
 };
 
+// M202 (D-232, OR2): an Order an OFFICER model issued (Voice of Command), counted against its allowance this battle round:
+// the model (its unit and id), the battle round, the allowance it was counted against (an "order_allowance" block of
+// the records in play; `counted` false: an uncounted issue), whether it was issued in its player's Command phase (OR3:
+// "In your Command phase, the bearer can issue one additional Order"; Decisive Command's "the first Order issued ...
+// this Command phase"). GameState::orders_issued, emptied as each battle round starts.
+struct IssuedOrder {
+    Side side = Side::A;
+    UnitId unit{};
+    std::optional<ModelId> model;  // none: a unit's own ("by": "unit")
+    int round = 0;
+    RuleBlockRef allowance{};
+    bool counted = true;
+    bool command_phase = false;
+    friend bool operator==(const IssuedOrder&, const IssuedOrder&) = default;
+};
+
+void to_json(nlohmann::json& j, const IssuedOrder& v);
+void from_json(const nlohmann::json& j, IssuedOrder& v);
 void to_json(nlohmann::json& j, const TriggeredRule& v);
 void from_json(const nlohmann::json& j, TriggeredRule& v);
 void to_json(nlohmann::json& j, const ActiveRuleEffect& v);

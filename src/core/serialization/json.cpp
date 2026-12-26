@@ -1342,6 +1342,7 @@ void to_json(Json& j, const GameState& v) {
     if (v.army_rules) j["army_rules"] = *v.army_rules;  // M145 (D-147): omitted with army rules off
     if (!v.rule_uses.empty()) j["rule_uses"] = v.rule_uses;  // M147 (D-149): omitted when empty
     if (!v.rule_effects.empty()) j["rule_effects"] = v.rule_effects;  // M148 (D-150): omitted when empty
+    if (!v.orders_issued.empty()) j["orders_issued"] = v.orders_issued;  // M202 (D-232): omitted when empty
     if (!v.markers.empty()) j["markers"] = v.markers;  // M168b (D-175): omitted when empty
 }
 void from_json(const Json& j, GameState& v) {
@@ -1397,6 +1398,8 @@ void from_json(const Json& j, GameState& v) {
     if (const auto it = j.find("rule_uses"); it != j.end()) it->get_to(v.rule_uses);  // M147 (D-149)
     v.rule_effects.clear();
     if (const auto it = j.find("rule_effects"); it != j.end()) it->get_to(v.rule_effects);  // M148 (D-150)
+    v.orders_issued.clear();
+    if (const auto it = j.find("orders_issued"); it != j.end()) it->get_to(v.orders_issued);  // M202 (D-232)
     v.markers.clear();
     if (const auto it = j.find("markers"); it != j.end()) it->get_to(v.markers);  // M168b (D-175)
     check_battlefield_roles_data(v, "state JSON");

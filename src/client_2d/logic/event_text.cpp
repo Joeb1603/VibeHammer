@@ -465,6 +465,20 @@ std::string later_body(const T& x) {
     } else if constexpr (std::is_same_v<T, ev::ChargeTargetsCleared>) {
         // M181b (D-199): "Combat Embarkation: unit 7 selects new charge targets for its charge move (11.04)".
         return x.rule + ": " + unit(x.unit) + " selects new charge targets for its charge move (11.04)";
+    } else if constexpr (std::is_same_v<T, ev::OrderIssued>) {
+        // M202 (D-232): "Voice of Command: unit 3 issues the Take Aim! Order to unit 5 and unit 6".
+        std::string to;
+        for (std::size_t i = 0; i < x.units.size(); ++i) {
+            to += (i == 0 ? "" : i + 1 == x.units.size() ? " and " : ", ") + unit(x.units[i]);
+        }
+        if (!x.model) return x.rule + ": " + to + " is affected by the " + x.order + " Order" +
+                             (x.in_addition ? " (in addition to its other Orders)" : "");
+        return x.rule + ": " + unit(x.unit) + " issues the " + x.order + " Order to " + to +
+               (x.in_addition ? " (in addition to their other Orders)" : "");
+    } else if constexpr (std::is_same_v<T, ev::OrderEnded>) {
+        // M202 (D-232): "the Take Aim! Order ceases to affect unit 5 (it is battle-shocked)".
+        return "the " + x.order + " Order ceases to affect " + unit(x.unit) +
+               (x.replaced ? " (a new Order replaces it)" : " (it is battle-shocked, Voice of Command)");
     } else {
         static_assert(sizeof(T) == 0, "unhandled event");
     }

@@ -182,6 +182,9 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   0, `rule_positions` 1. 1,598 of the 1,600 games finished clean (the other two are one game, where the bot's movement
   code reset a Fall Back with Desperate Escape, D-018, and made it again; the key never came up in it). The turn horizon
   about doubles the bots' thinking at Strike Force (p95 0.7 s against 0.33 s, max 9.5 s against 5.5 s; D-176 section 6).
+  M202 (D-232) adds `orders` (0 or 1): every rule that issues Orders used, each Order to the unit that gains the most
+  from it now (read from the Order's blocks), and to every other unit it can also be issued to; it changes nothing in a
+  game without Orders (no shipped record has them until M207), so it is on by the user's priority (D-162) unmeasured.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

@@ -51,6 +51,7 @@ add_library(wh40k_core STATIC
     engine/surging.cpp
     engine/transports.cpp
     engine/triggered_rules.cpp
+    engine/orders.cpp
     engine/healing.cpp
     engine/long_tail.cpp
     engine/redeploy.cpp
@@ -80,6 +81,7 @@ add_library(wh40k_core STATIC
     rules/core_abilities.cpp
     rules/random_characteristics.cpp
     rules/record_effects.cpp
+    rules/orders.cpp
     rules/record_stratagems.cpp
     rules/scoring.cpp
     rules/scoring_forecast.cpp

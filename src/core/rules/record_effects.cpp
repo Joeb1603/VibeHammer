@@ -13,6 +13,7 @@
 #include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/attack_sequence.hpp"
+#include "core/rules/orders.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/shooting.hpp"
@@ -412,6 +413,9 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     }
     if (f.led && !led(unit)) return false;  // M164 (D-170): 19.04
     if (!f.doctrine.empty() && !doctrine_active_for(s, unit, f.doctrine)) return false;  // M173 (D-180, CD4)
+    // M202 (D-232, OR1): affected by that Order, or by any Order.
+    if (!f.order.empty() && !affected_by_order(s, unit, &f.order)) return false;
+    if (f.order_any && !affected_by_order(s, unit, nullptr)) return false;
     if (!f.army_includes.empty() && !army_includes_holds(s, side, f.army_includes.front())) return false;  // AS3
     if (!f.chosen_as.empty() && !chosen_holds(s, f.chosen_as, f.chosen_option, side, unit)) return false;
     if (!f.objective_chosen.empty() && !chosen_objective_holds(s, f.objective_chosen, side, unit, own)) return false;
@@ -790,6 +794,7 @@ bool effect_models_hold(const GameState& s, const RecordEffect& e, Side side, co
 bool own_effect_holds(const GameState& s, const RecordEffect& e, const RecordAttachment& a, const Unit& unit,
                       const Model* model) {
     if (!e.doctrine.empty()) return false;  // M173 (D-180): a doctrine's blocks hold while it is active (for_each_effect)
+    if (!e.order.empty()) return false;     // M202 (D-232, OR1): an Order's blocks hold while it affects the unit
     if (!a.unit) {  // the army's: every unit of its side
         if (unit.side != a.side) return false;
         // M158 (D-164): an army's "while" is read on each unit.
@@ -1127,6 +1132,27 @@ void for_each_plain_effect(const GameState& s, const ArmyRulesState& ar, const U
                         [&](const std::string& n) { return iequals(n, record_name(s, x.record)); })) {
             continue;
         }
+        f(x.record, x.effect, e, x.option, x.side);
+    }
+    // M202 (D-232, OR4): COORDINATED ACTION's "Orders affecting one of your units affect the other": the Orders of a unit
+    // that shares its Orders with this one hold for it too (each once; none it is affected by itself).
+    // OR1: an Order ceases to affect a unit that becomes Battle-shocked; a shared one was not issued to it, so Grim
+    // Determination's "Orders issued to this unit" does not keep it.
+    if (unit.battle_shocked || !shares_orders(s, unit.id)) return;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> seen;
+    for (const ActiveRuleEffect& x : s.rule_effects) {
+        if (is_order_entry(ar, x) && x.unit == std::optional<UnitId>(unit.id)) seen.emplace_back(x.record, x.effect);
+    }
+    for (const ActiveRuleEffect& x : s.rule_effects) {
+        if (!is_order_entry(ar, x) || !x.unit || *x.unit == unit.id || x.side != unit.side ||
+            !orders_shared(s, unit.id, *x.unit)) {
+            continue;
+        }
+        const std::pair<std::uint32_t, std::uint32_t> def{x.record, x.effect};
+        if (std::find(seen.begin(), seen.end(), def) != seen.end()) continue;
+        seen.push_back(def);
+        const RecordEffect& e = ar.records[x.record].effects[x.effect];
+        if (!pre(e) || !effect_models_hold(s, e, x.side, unit, model)) continue;
         f(x.record, x.effect, e, x.option, x.side);
     }
 }
@@ -1759,6 +1785,23 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
         record < state.army_rules->records.size()) {
         // M173 (D-180): a doctrine step's option: the doctrine.
         const RecordEffect& e = state.army_rules->records[record].effects.at(effect);
+        // M202 (D-232, OR2): an issue_order step's option: an Order, its unit and its OFFICER, or no more Orders (last).
+        if (const auto* io = res->step < e.steps.size() ? std::get_if<RecordIssueOrder>(&e.steps[res->step]) : nullptr;
+            io != nullptr && !res->order_unit) {
+            const std::vector<OrderIssue> c = order_issues(state, *res, *io);
+            if (option == c.size()) return "issue no more Orders";
+            if (option < c.size()) {
+                const Unit* to = state.find_unit(c[option].unit);
+                std::string label = c[option].order.name + " to " + (to != nullptr ? to->name : std::string("a unit")) +
+                                    " (unit " + std::to_string(c[option].unit.v) + ")";
+                if (c[option].officer) {
+                    const Model* m = find_model(state, *c[option].officer);
+                    label += ", issued by " + (m != nullptr ? m->type_name : std::string("its OFFICER")) + " (model " +
+                             std::to_string(c[option].officer->v) + ")";
+                }
+                return label;
+            }
+        }
         const auto* d = res->step < e.steps.size() ? std::get_if<RecordDoctrineStep>(&e.steps[res->step]) : nullptr;
         if (d != nullptr) {
             std::vector<std::string> opts = d->doctrines;
@@ -3367,6 +3410,27 @@ bool doctrine_selectable(const GameState& state, Side side, std::string_view nam
 
 bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter) {
     return army_includes_holds(state, side, filter);
+}
+
+// ---- M202 (D-232): Orders ----
+
+std::vector<OrderBlockRef> order_blocks(const GameState& state, const Unit& unit, const Model* model) {
+    std::vector<OrderBlockRef> out;
+    if (!state.army_rules || !orders_in_play(*state.army_rules)) return out;
+    const auto has_orders = [](const RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(),
+                           [](const RecordBlock& b) { return std::holds_alternative<RecordOrders>(b); });
+    };
+    for_each_effect_of(state, *state.army_rules, unit, model, has_orders,
+                       [&](std::uint32_t ri, std::uint32_t ei, const RecordEffect& e, std::optional<std::uint32_t> chosen,
+                           Side owner) {
+                           if (owner != unit.side) return;
+                           for (std::uint32_t bi = 0; bi < e.blocks.size(); ++bi) {
+                               const auto* o = std::get_if<RecordOrders>(&e.blocks[bi]);
+                               if (o != nullptr && block_holds(e, bi, chosen)) out.push_back({{ri, ei, bi}, o});
+                           }
+                       });
+    return out;
 }
 
 }  // namespace wh40k::core

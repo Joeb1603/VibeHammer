@@ -654,15 +654,21 @@ Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, r
 with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
 hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
 (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the
-Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos
-Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases
-(Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
-built once. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
-`data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
-`AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
-`data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. The finished
-milestones are in `docs/plan_archive.md`.
+Crucible's three records. M202 added Astra Militarum's Orders (D-232, beside D-180's doctrines, not doctrines): an Order
+is a record effect `{"order": name, "do": [blocks]}` that holds for a unit while the Order affects it, an OFFICER's
+`"order_allowance"` the Orders it can issue each battle round and to which units, the step `"issue_order"` its player's
+choice of an OFFICER, an Order and a unit ("issue no more Orders" last), and blocks that widen the count, range, units
+and Orders, issue an Order to other units too, and set a unit's Orders at once, how long they last and which come with
+them; no shipped record uses them until M207 (tests on `tests/data/rules/d232_*.json`), so every game plays as before;
+the bot issues the Order that fits what each unit is about to do (`orders`, on); saves and replays keep format 9. M220
+surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos Knights catalogues by case and
+record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the
+defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. M225 wrote the
+Chaos Knights' records that need no new form (D-255): 40 records in `data/rules/chaos_chaos_knights/` (the eight
+detachments' rules, enhancements and stratagems), each tested as `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial
+Knights' texts with no new form: 49 records in `data/rules/imperium_imperial_knights/` and
+`data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling Data Screed not in play, 22.02; Magos
+Questoris waits for M228's Sacristan Pledge); no engine change. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1424,6 +1430,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
   decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
+- M202's forms (D-232): an Order's definition (`RecordEffect::order`, `order_to`), the blocks `RecordOrders`
+  (`OrderBlockKind`: allowance, count, range, eligible, also with `RecordOrderAlso`, at once, lasting, with, share) and
+  the step `RecordIssueOrder` (`core/state/rule_record.hpp`; `check_order_parts`), `RuleRecord::orders`, the WHEN's
+  `"holders"` and the filter parts `"order"` / `"order_any"`; the queries in `core/rules/orders.hpp` (`side_orders`,
+  `find_order`, `unit_orders`, `affected_by_order`, `order_issues`, `order_also`, `order_count`, `orders_left`,
+  `orders_in_play`), the engine's in `engine/orders.cpp` (`make_order_active`, `record_issued_order`, the battle-shock
+  end) and the step in `triggered_rules.cpp` (one `ChooseRuleOption` per Order, then `SelectRuleTargets::or_none` for
+  the other units); `GameState::orders_issued` counts each battle round's Orders (written only when set); the bot's
+  `ai/normal/orders.hpp`. An Order is data, never an Order's name in code; an Order is not a doctrine.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
