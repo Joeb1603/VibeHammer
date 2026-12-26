@@ -196,8 +196,8 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
     EXPECT_EQ(by_source, (std::map<std::string, int>{
                              {"hades_profile", 3}, {"inventory", 182}, {"orders_profile", 13}, {"unloaded", 40}, {"wargear", 22}}));
     EXPECT_EQ(by_kind, (std::map<std::string, int>{{"army_rule", 6},
-                                                   {"datasheet_ability", 65},
-                                                   {"detachment_rule", 15},
+                                                   {"datasheet_ability", 66},
+                                                   {"detachment_rule", 14},
                                                    {"enhancement", 38},
                                                    {"stratagem", 57},
                                                    {"wargear_ability", 1}}));
