@@ -91,6 +91,14 @@ struct RuleResolution {
     // range of as the rule started (Codex on PR 141: its other steps may destroy the unit first). Omitted from JSON
     // when empty.
     std::vector<std::uint32_t> state_objectives;
+    // M222 (D-252, KO1): an oath step's progress: the Deed and Quality determined (0-based), whether a part was rolled
+    // for, the part's D6 owed (its player chose to roll) and a pick of the parts not picked before owed (the D6 gave one
+    // picked before: Heroes of Legend). Each omitted from JSON when unset.
+    std::optional<std::uint32_t> oath_deed{};
+    std::optional<std::uint32_t> oath_quality{};
+    bool oath_random = false;
+    bool oath_rolling = false;
+    bool oath_repeat = false;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

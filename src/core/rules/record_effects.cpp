@@ -414,6 +414,7 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     if (!f.doctrine.empty() && !doctrine_active_for(s, unit, f.doctrine)) return false;  // M173 (D-180, CD4)
     if (!f.army_includes.empty() && !army_includes_holds(s, side, f.army_includes.front())) return false;  // AS3
     if (!f.chosen_as.empty() && !chosen_holds(s, f.chosen_as, f.chosen_option, side, unit)) return false;
+    if (f.honoured && !army_honoured(s, side)) return false;  // M222 (D-252, KO1): "while your army is Honoured"
     if (!f.objective_chosen.empty() && !chosen_objective_holds(s, f.objective_chosen, side, unit, own)) return false;
     if (!f.in_aura.empty() && !in_rule_aura(s, side, f.in_aura, unit, f.in_aura_not_from)) return false;  // "within Synapse Range"
     if (!makeup_holds(f, unit, own)) return false;
@@ -823,14 +824,17 @@ const Unit* battlefield_holder(const GameState& s, const RecordAttachment& a, co
 }
 
 // The modifiers another record's effect makes to `rule`'s aura range from model `m` of `su` (Synaptic Linchpin).
+// M222 (D-252, KD2): with `aura` (the range is an Aura ability's), an "aura_range" modifier of the model's own too
+// (Dominion: "the range of this model's Aura abilities").
 void range_modifiers(const GameState& s, const ArmyRulesState& ar, const std::string& rule, Side side, const Unit& su,
-                     const Model& m, std::vector<Modifier>& out) {
+                     const Model& m, std::vector<Modifier>& out, bool aura = true) {
     for (const RecordAttachment& a : ar.attachments) {
         if (a.side != side || !a.unit || *a.unit != su.id || !contains(a.models, m.id)) continue;
         for (const RecordEffect& e : ar.records[a.record].effects) {
-            const auto changes = [&rule](const RecordBlock& b) {
+            const auto changes = [&rule, aura](const RecordBlock& b) {
                 const auto* mod = std::get_if<RecordModify>(&b);
-                return mod != nullptr && mod->value == ModifiedValue::AuraRange && mod->rule == rule;
+                return mod != nullptr && mod->value == ModifiedValue::AuraRange &&
+                       (mod->every_aura ? aura : mod->rule == rule);
             };
             // M158 (D-164, section 3): an effect that changes this range, while its "while" and "models" hold (from
             // the rule's own models); only such an effect's condition is read here (D-164: it names no aura). M168
@@ -1025,6 +1029,15 @@ bool entry_holds(const GameState& s, const ActiveRuleEffect& x, const RecordEffe
     // M174 (D-187): an objective's state is the objective's, never a unit's (OB1); a select_feature effect holds for no
     // unit until its feature is selected (TR3).
     if (x.objective) return false;
+    if (x.oath) {
+        // M222 (D-252, KO1): an Oath's Quality "applies to all models in your army with this ability": the units (and
+        // models) its definition's record is attached to.
+        if (unit.side != x.side || !s.army_rules) return false;
+        return std::any_of(s.army_rules->attachments.begin(), s.army_rules->attachments.end(), [&](const RecordAttachment& a) {
+            return a.record == x.record && a.side == x.side && (!a.unit || *a.unit == unit.id) &&
+                   (model == nullptr || a.models.empty() || contains(a.models, model->id));
+        });
+    }
     if (!x.feature && std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
             return std::holds_alternative<RecordSelectFeature>(st);
         })) {
@@ -1735,8 +1748,13 @@ std::string choice_option_label(const GameState& state, std::uint32_t record, st
 }
 }  // namespace
 
+// M222 (D-252, KO1): an oath step's option (defined with the Oaths' queries below).
+std::optional<std::string> oath_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,
+                                             std::uint32_t option);
+
 std::string rule_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,
                               std::uint32_t option) {
+    if (std::optional<std::string> oath = oath_option_label(state, record, effect, option)) return *oath;
     if (option == kEveryOption) return "every option";  // M161 (D-167, G6): a rider's "select both abilities"
     if (const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
         (option & kOptionSet) == 0 && res != nullptr && res->rule.record == record && res->rule.effect == effect &&
@@ -2730,14 +2748,14 @@ bool roll_rule_optional(const GameState& state, const RuleBlockRef& ref) {
 }
 
 int rule_range_bonus_in(const GameState& state, Side side, const std::string& rule, const Unit& su,
-                        const std::vector<ModelId>& models) {
+                        const std::vector<ModelId>& models, bool every_aura) {
     const ArmyRulesState* ar = rules_of(state);
     if (ar == nullptr) return 0;
     int best = 0;
     for (const Model& m : su.models) {
         if (!models.empty() && !contains(models, m.id)) continue;
         std::vector<Modifier> mods;
-        range_modifiers(state, *ar, rule, side, su, m, mods);
+        range_modifiers(state, *ar, rule, side, su, m, mods, every_aura);
         int add = 0;
         for (const Modifier& x : mods) {
             if (x.op == ModifierOp::Add && x.amount.is_fixed()) add += x.amount.fixed_value();
@@ -3367,6 +3385,206 @@ bool doctrine_selectable(const GameState& state, Side side, std::string_view nam
 
 bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter) {
     return army_includes_holds(state, side, filter);
+}
+
+// ---- M222 (D-252): Oaths and Dread ----
+
+namespace {
+
+const RecordOathStep* oath_step_in(const RecordEffect& e) {
+    for (const RecordStep& st : e.steps) {
+        if (const auto* o = std::get_if<RecordOathStep>(&st); o != nullptr && !o->deeds.empty()) return o;
+    }
+    return nullptr;
+}
+
+const RecordOathStep* running_oath_step(const GameState& state) {
+    if (!state.flow.rule_running || !state.army_rules) return nullptr;
+    const RuleResolution& res = *state.flow.rule_running;
+    const RecordEffect& e = state.army_rules->records.at(res.rule.record).effects.at(res.rule.effect);
+    return res.step < e.steps.size() ? std::get_if<RecordOathStep>(&e.steps[res.step]) : nullptr;
+}
+
+}  // namespace
+
+std::optional<OathRef> oath_definition(const GameState& state, Side side) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr) return std::nullopt;
+    for (const RecordAttachment& a : ar->attachments) {
+        if (a.side != side || a.record >= ar->records.size()) continue;
+        const std::vector<RecordEffect>& effects = ar->records[a.record].effects;
+        for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+            if (const RecordOathStep* o = oath_step_in(effects[ei])) return OathRef{a.record, ei, o};
+        }
+    }
+    return std::nullopt;
+}
+
+const RecordOathStep* oath_step_of(const GameState& state, const ActiveRuleEffect& entry) {
+    if (!state.army_rules || entry.record >= state.army_rules->records.size()) return nullptr;
+    const std::vector<RecordEffect>& effects = state.army_rules->records[entry.record].effects;
+    return entry.effect < effects.size() ? oath_step_in(effects[entry.effect]) : nullptr;
+}
+
+std::vector<const ActiveRuleEffect*> side_oaths(const GameState& state, Side side) {
+    std::vector<const ActiveRuleEffect*> out;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.oath && x.side == side) out.push_back(&x);
+    }
+    return out;
+}
+
+bool army_honoured(const GameState& state, Side side) {
+    return std::any_of(state.rule_effects.begin(), state.rule_effects.end(),
+                       [side](const ActiveRuleEffect& x) { return x.oath && x.side == side && x.oath->fulfilled; });
+}
+
+std::vector<OathTarget> oath_target_candidates(const GameState& state, Side side, const RecordOathDeed& deed) {
+    std::vector<OathTarget> out;
+    if (deed.select.empty()) return out;
+    const auto add = [&](const Unit& u) {
+        if (u.side == side) return;
+        for (const Model& m : u.models) {
+            if (model_matches(deed.select.front(), u, m)) out.push_back(OathTarget{u.id, m.id});
+        }
+    };
+    std::vector<const Unit*> units;
+    for (const std::vector<Unit>* list : {&state.units, &state.reserves, &state.undeployed}) {
+        for (const Unit& u : *list) units.push_back(&u);
+    }
+    for (const EmbarkedUnit& e : state.embarked) units.push_back(&e.unit);
+    std::sort(units.begin(), units.end(), [](const Unit* a, const Unit* b) { return a->id.v < b->id.v; });
+    for (const Unit* u : units) add(*u);
+    return out;
+}
+
+const ActiveRuleEffect* oath_awaiting_target(const GameState& state, Side side) {
+    for (const ActiveRuleEffect* x : side_oaths(state, side)) {
+        const RecordOathStep* def = oath_step_of(state, *x);
+        if (def == nullptr || x->oath->fulfilled || x->oath->target || x->oath->deed >= def->deeds.size()) continue;
+        const RecordOathDeed& deed = def->deeds[x->oath->deed];
+        if (deed.completed != RecordDeedCompleted::SelectedDestroyed) continue;
+        if (!oath_target_candidates(state, side, deed).empty()) return x;
+    }
+    return nullptr;
+}
+
+std::optional<OathChoice> running_oath_choice(const GameState& state) {
+    const RecordOathStep* os = running_oath_step(state);
+    if (os == nullptr) return std::nullopt;
+    const RuleResolution& res = *state.flow.rule_running;
+    const Side side = res.rule.side;
+    const auto target_choice = [&]() -> std::optional<OathChoice> {
+        const ActiveRuleEffect* x = oath_awaiting_target(state, side);
+        if (x == nullptr) return std::nullopt;
+        OathChoice c;
+        c.part = OathPart::Target;
+        c.definition = oath_step_of(state, *x);
+        c.targets = oath_target_candidates(state, side, c.definition->deeds[x->oath->deed]);
+        c.options = static_cast<std::uint32_t>(c.targets.size());
+        return c;
+    };
+    if (os->target) return target_choice();
+    const RecordOathStep* def = os->deeds.empty() ? nullptr : os;
+    if (def == nullptr) {
+        const std::optional<OathRef> d = oath_definition(state, side);
+        if (!d) return std::nullopt;
+        def = d->step;
+    }
+    if (res.oath_rolling) return std::nullopt;
+    if (os->additional && !res.oath_deed && !res.started && !additional_oath_due(state, side)) return std::nullopt;
+    if (res.oath_deed && res.oath_quality) {
+        // The Oath is made (`started`): an additional Oath's Deed selects now, once the battle has started.
+        if (!res.started || is_before_battle(state.flow.stage)) return std::nullopt;
+        return target_choice();
+    }
+    OathChoice c;
+    c.definition = def;
+    c.part = res.oath_deed ? OathPart::Quality : OathPart::Deed;
+    for (const ActiveRuleEffect* x : side_oaths(state, side)) {
+        const std::uint32_t picked = c.part == OathPart::Deed ? x->oath->deed : x->option.value_or(0);
+        if (std::find(c.picked.begin(), c.picked.end(), picked) == c.picked.end()) c.picked.push_back(picked);
+    }
+    const std::size_t parts = c.part == OathPart::Deed ? def->deeds.size() : def->qualities.size();
+    c.roll = !res.oath_repeat;
+    c.options = static_cast<std::uint32_t>(parts) + (c.roll ? 1U : 0U);
+    return c;
+}
+
+std::optional<std::string> oath_option_label(const GameState& state, std::uint32_t record, std::uint32_t effect,
+                                             std::uint32_t option) {
+    if (!state.army_rules || record >= state.army_rules->records.size() ||
+        effect >= state.army_rules->records[record].effects.size()) {
+        return std::nullopt;
+    }
+    const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
+    if (res != nullptr && res->rule.record == record && res->rule.effect == effect) {
+        if (const std::optional<OathChoice> c = running_oath_choice(state)) {
+            // The running oath step's: a Deed, a Quality, its D6, or the enemy model a Deed selects.
+            if (c->part == OathPart::Target) {
+                if (option >= c->targets.size()) return std::nullopt;
+                const Unit* u = find_unit_anywhere(state, c->targets[option].unit);
+                const Model* m = u != nullptr ? find_model(*u, c->targets[option].model) : nullptr;
+                return (m != nullptr ? m->type_name : std::string("model")) + " (" + (u != nullptr ? u->name : "unit") +
+                       ", model " + std::to_string(c->targets[option].model.v) + ")";
+            }
+            const bool deed = c->part == OathPart::Deed;
+            const std::size_t parts = deed ? c->definition->deeds.size() : c->definition->qualities.size();
+            if (option < parts) {
+                return (deed ? "Deed: " : "Quality: ") +
+                       (deed ? c->definition->deeds[option].name : c->definition->qualities[option].name);
+            }
+            if (option == parts && c->roll) return deed ? "Roll one D6 for the Deed" : "Roll one D6 for the Quality";
+            return std::nullopt;
+        }
+    }
+    // An Oath's entry: its option is its Quality.
+    if (const RecordOathStep* o = oath_step_in(state.army_rules->records[record].effects[effect]);
+        o != nullptr && option < o->qualities.size()) {
+        return o->qualities[option].name;
+    }
+    return std::nullopt;
+}
+
+bool additional_oath_due(const GameState& state, Side side) {
+    const std::vector<const ActiveRuleEffect*> oaths = side_oaths(state, side);
+    const std::optional<OathRef> def = oath_definition(state, side);
+    if (oaths.empty() || !oaths.back()->oath->fulfilled || !def) return false;
+    const auto left = [&oaths](std::size_t parts, bool deed) {
+        for (std::uint32_t k = 0; k < parts; ++k) {
+            const bool picked = std::any_of(oaths.begin(), oaths.end(), [&](const ActiveRuleEffect* x) {
+                return (deed ? x->oath->deed : x->option.value_or(0)) == k;
+            });
+            if (!picked) return true;
+        }
+        return false;
+    };
+    return left(def->step->deeds.size(), true) && left(def->step->qualities.size(), false);
+}
+
+bool option_reroll_holds(const GameState& state, Side side, const std::string& as) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr || as.empty()) return false;
+    for (const RecordAttachment& a : ar->attachments) {
+        if (a.side != side || a.record >= ar->records.size() || ar->records[a.record].stratagem) continue;
+        for (const RecordEffect& e : ar->records[a.record].effects) {
+            if (e.trigger || e.when == RecordWhen::Aura) continue;
+            const bool rerolls = std::any_of(e.blocks.begin(), e.blocks.end(), [&as](const RecordBlock& b) {
+                const auto* x = std::get_if<RecordOptionReroll>(&b);
+                return x != nullptr && x->as == as;
+            });
+            if (!rerolls) continue;
+            // Its bearer on the battlefield (22.04: a wargear ability while its bearer is), and its "while".
+            const Unit* u = a.unit ? state.find_unit(*a.unit) : nullptr;
+            if (a.unit && (u == nullptr || is_destroyed(*u))) continue;
+            if (u != nullptr && !a.models.empty() &&
+                std::none_of(u->models.begin(), u->models.end(), [&a](const Model& m) { return contains(a.models, m.id); })) {
+                continue;
+            }
+            if (while_holds(state, e, side, u, a.models)) return true;
+        }
+    }
+    return false;
 }
 
 }  // namespace wh40k::core

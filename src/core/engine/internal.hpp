@@ -933,6 +933,35 @@ void return_redeployed_unit(GameState& state, Side side, UnitId unit, Events& ev
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::Redeploy& a);
 void apply_details(GameState& state, Side side, const action::Redeploy& a, DiceSource& dice, Events& events);
 
+// --- oaths.cpp: M222 (D-252) ---
+// The game's first stage: Stage::ReadMissionObjectives while a record in play is triggered "at the end of the Read
+// Mission Objectives step" (Code Chivalric's Oath), then the game as it would have started (after_mission_objectives:
+// the roles of a mission-pack game, deployment by hand, or after_deployment).
+void start_mission_sequence(GameState& state, DiceSource& dice, Events& events);
+void after_mission_objectives(GameState& state, DiceSource& dice, Events& events);
+// Entering Stage::ReadMissionObjectives: its rules queued, Side A's first (own decision, D-252).
+void queue_mission_objectives_rules(GameState& state);
+// The running step is an oath step (KO1, KO2), and its D6 is pending (KR1).
+[[nodiscard]] bool oath_step_running(const GameState& state);
+[[nodiscard]] bool oath_roll_running(const GameState& state);
+// Its decision (a ChooseRuleOption of the part's options, or its D6), and its progress without one (false: the running
+// step is not an oath step).
+[[nodiscard]] std::optional<PendingDecision> oath_decision(const GameState& state);
+bool oath_progress(GameState& state, Events& events);
+void roll_oath(GameState& state, DiceSource& dice, Events& events);
+void describe_oath_roll(RollDiceInfo& info);
+[[nodiscard]] std::vector<GameAction> oath_legal_options(const GameState& state);
+[[nodiscard]] ValidationResult validate_oath_option(const GameState& state, std::uint32_t option);
+void choose_oath_option(GameState& state, Side side, std::uint32_t option, Events& events);
+// Each Oath's Deed checked: at the end of a turn (after its objectives' control is determined), or of the battle round.
+void check_oaths(GameState& state, bool end_of_battle_round, Events& events);
+// Reap a Great Tally: an enemy unit of `destroyed`'s side destroyed this battle round counts for the other side's
+// Oaths; the count starts again at the start of each battle round.
+void count_oath_tally(GameState& state, Side destroyed);
+void reset_oath_tallies(GameState& state);
+// The CP a rule gains (triggered_rules.cpp's gain: no cap, the opponent's "gains a CP" rules heard).
+void gain_rule_cp(GameState& state, Side side, int amount, Events& events);
+
 // ---- long_tail.cpp: M168b (D-175) the long tail's forms in play ----
 // place_unit: the dice of a random number of models, then the rule's set-up (SetUpByRule, answered by DeployUnit or
 // CannotSetUp); progress adds the unit (a template's) or takes the subject out of Reserves or off the battlefield.

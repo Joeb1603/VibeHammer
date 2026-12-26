@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d252-test-0003",
+    "name": "Aspect of the Beast",
+    "hash": "fnv1a64:d252000000000003"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "this_model",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "as": "dread",
+            "names": [
+              "Despair",
+              "Doom",
+              "Darkness",
+              "Dismay",
+              "Delirium",
+              "Dominion"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

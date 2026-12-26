@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d252-test-0006",
+    "hash": "fnv1a64:d252000000000006"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_turn",
+        "player": "self"
+      },
+      "who": "army",
+      "do": [
+        {
+          "oath": {
+            "additional": true,
+            "cp": 1
+          }
+        }
+      ]
+    }
+  ]
+}

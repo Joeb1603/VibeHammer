@@ -97,6 +97,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             for (Unit& u : state.units) u.psychic_levels = 0;
             for (Unit& u : state.reserves) u.psychic_levels = 0;
             for (EmbarkedUnit& e : state.embarked) e.unit.psychic_levels = 0;
+            reset_oath_tallies(state);  // M222 (D-252, KO1): "enemy units destroyed this battle round"
             if (state.flow.battle_round == 1) {
                 // M122 (D-124): the cards' "START OF THE BATTLE" rules, as the first battle round starts, the player
                 // who takes the first turn first (own decision).
@@ -179,6 +180,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // 14.02: control at the end of each turn. 14.02.01 (app-only, D-093, M92): the first thing done at the end of
             // a turn, before any other rule there, so before 03.03 Regaining Coherency (a decision, stage_decision).
             update_objective_control(state, false, events);
+            check_oaths(state, false, events);  // M222 (D-252, KO1): a Deed completed at the end of a turn
             // M122 (D-124): the cards' "at the end of your turn" selections, after 03.03 and M120's marker removals.
             queue_card_selections(state, CardRuleWhen::EndOfYourTurn, side);
             fire_moment(state, RecordTrigger::EndOfTurn, events);  // M148 (D-150)
@@ -196,6 +198,9 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
         case Stage::Redeploy:
             queue_deployed_rules(state);  // M150 (D-152): the Companion's step 9, the Attacker's rules first
             break;
+        case Stage::ReadMissionObjectives:
+            queue_mission_objectives_rules(state);  // M222 (D-252): "at the end of the Read Mission Objectives step"
+            break;
         case Stage::PreBattle:
             // D-108: the side that resolves first (the one taking the first turn, unless it has no units to resolve).
             events.push_back(event::PreBattleStarted{side_to_resolve(state).value_or(state.first_turn)});
@@ -204,6 +209,7 @@ void on_enter_stage(GameState& state, DiceSource&, Events& events) {
             // M110 (D-112): 20.03 "At the end of the third battle round ... are destroyed" (app 20.01.02: and at the end
             // of the final turn).
             destroy_reserves_at_end_of_round(state, events);
+            check_oaths(state, true, events);  // M222 (D-252, KO1): Reap a Great Tally, at the end of the battle round
             // M121 (D-123): 07.03 step 2: the mission rules at the end of the last battle round ("or the end of the
             // fifth battle round, whichever comes first").
             if (state.flow.battle_round >= state.battle_rounds) score_mission(state, ScoringMoment::EndOfLastRound, events);

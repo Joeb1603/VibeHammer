@@ -462,6 +462,15 @@ std::string later_body(const T& x) {
         // M174 (D-187): "MORTIS SNARES: objective 'North' is snared (Side A)" / "... is no longer snared".
         return x.rule + ": objective '" + x.name + "' is " + (x.ended ? "no longer " : "") + x.state + " (" +
                side(x.side) + ")";
+    } else if constexpr (std::is_same_v<T, ev::OathDetermined>) {
+        // M222 (D-252): "Code Chivalric: Side A's Oath is the Deed Lay Low the Tyrant and the Quality ... (rolled for)".
+        return x.rule + ": " + side(x.side) + "'s " + (x.additional ? "additional " : "") + "Oath is the Deed " + x.deed +
+               " with the Quality " + x.quality + (x.random ? " (a part rolled for)" : "");
+    } else if constexpr (std::is_same_v<T, ev::OathTargetSelected>) {
+        return x.rule + ": " + side(x.side) + "'s Deed selects " + model(x.model) + " of " + unit(x.unit);
+    } else if constexpr (std::is_same_v<T, ev::OathFulfilled>) {
+        return x.rule + ": " + side(x.side) + "'s Deed " + x.deed + " is completed: the Oath is fulfilled, the army is "
+               "Honoured and gains " + std::to_string(x.cp) + "CP";
     } else if constexpr (std::is_same_v<T, ev::ChargeTargetsCleared>) {
         // M181b (D-199): "Combat Embarkation: unit 7 selects new charge targets for its charge move (11.04)".
         return x.rule + ": " + unit(x.unit) + " selects new charge targets for its charge move (11.04)";

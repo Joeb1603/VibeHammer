@@ -118,6 +118,14 @@ bool is_either_trigger(RecordTrigger k) {
 
 bool measures(const RecordUnitFilter& f) { return f.within_in > 0 || f.visible || f.engaged; }
 
+// M222 (D-252, KD2): a trigger's units as measured from the rule's models: an Aura ability's range with their own
+// "aura_range" modifiers added (Dominion: "Add 3\" to the range of this model's Aura abilities").
+RecordUnitFilter aura_measured(const GameState& state, const RecordOn& o, const RecordAttachment& a, const Unit& holder) {
+    RecordUnitFilter f = *o.units;
+    if (o.aura) f.within_in += rule_range_bonus_in(state, a.side, record_name(state, a.record), holder, a.models, true);
+    return f;
+}
+
 // M159 (D-165): a filter's distance parts ("within_in", "visible", "engaged") measured from `from`'s models (`models`
 // only, where given) to `to`; with `last`, to that model (a destroyed unit's last model, 05.04.06: never visible or
 // engaged).
@@ -287,8 +295,16 @@ std::optional<UnitId> entry_unit(const GameState& state, const TriggeredRule& r)
 
 ActiveRuleEffect* entry_of(GameState& state, const TriggeredRule& r) {
     const std::optional<UnitId> unit = entry_unit(state, r);
+    const auto mine = [&](const ActiveRuleEffect& x) {
+        return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == unit;
+    };
+    // M222 (D-252, KD1): a cumulative effect's use made its entry last, beside those of its earlier uses.
+    if (effect_of(state, r).cumulative) {
+        const auto it = std::find_if(state.rule_effects.rbegin(), state.rule_effects.rend(), mine);
+        return it == state.rule_effects.rend() ? nullptr : &*it;
+    }
     for (ActiveRuleEffect& x : state.rule_effects) {
-        if (x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == unit) return &x;
+        if (mine(x)) return &x;
     }
     return nullptr;
 }
@@ -464,6 +480,14 @@ void next_step(RuleResolution& res) {
     res.started = false;
     res.owed.clear();
 }
+
+void gain_cp(GameState& state, Side side, int amount, Events& events);
+
+}  // namespace
+
+void gain_rule_cp(GameState& state, Side side, int amount, Events& events) { gain_cp(state, side, amount, events); }
+
+namespace {
 
 void gain_cp(GameState& state, Side side, int amount, Events& events) {
     int& cp = state.command_points[side_index(side)];
@@ -839,6 +863,11 @@ void add_stratagem_wounds(GameState& state, const TriggeredRule& r, const Record
 }
 
 void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& e) {
+    // M222 (D-252, KO1): an oath step makes its own entry (the Oath it determines), never one for the effect.
+    if (std::any_of(e.steps.begin(), e.steps.end(),
+                    [](const RecordStep& st) { return std::holds_alternative<RecordOathStep>(st); })) {
+        return;
+    }
     std::string name;
     for (const RecordStep& st : e.steps) {
         // M151 (D-153): the choice's name. M168 (D-174, Codex on PR 125): the name the effect's choice and selection
@@ -901,14 +930,16 @@ std::optional<std::uint32_t> shared_option(const GameState& state, const Trigger
     return std::nullopt;
 }
 
-// M151 (D-153): the option a choice's "unlike" excludes: the one the side's entry of that name has (Predatory
+// M151 (D-153): an option a choice's "unlike" excludes: the one the side's entry of that name has (Predatory
 // Imperative: not the Hyper-adaptation selected at the start of the first battle round).
-std::optional<std::uint32_t> excluded_option(const GameState& state, const TriggeredRule& r, const RecordChoose& c) {
-    if (c.unlike.empty()) return std::nullopt;
-    for (const ActiveRuleEffect& x : state.rule_effects) {
-        if (x.side == r.side && x.name == c.unlike && x.option) return x.option;
-    }
-    return std::nullopt;
+// M222 (D-252, KD1): each one its army's entries of that name hold (no unit: an army's choice; a set's options too):
+// "You cannot select the same Dread ability more than once".
+bool excluded_option(const GameState& state, const TriggeredRule& r, const RecordChoose& c, std::uint32_t option) {
+    if (c.unlike.empty()) return false;
+    return std::any_of(state.rule_effects.begin(), state.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+        return x.side == r.side && x.name == c.unlike && !x.unit && x.option &&
+               (*x.option == option || option_set_holds(*x.option, option));
+    });
 }
 
 // M168 (D-174): a destroy_model step once its models are picked (and rolled for): each destroyed (its rules resolved as
@@ -992,6 +1023,14 @@ bool keeps_tally(const GameState& state, const ActiveRuleEffect& x) {
     return std::any_of(blocks.begin(), blocks.end(), [](const RecordBlock& b) { return std::holds_alternative<RecordTally>(b); });
 }
 
+// M222 (D-252, KR1): the name the effect's choice is kept under (none: empty).
+std::string choice_name(const RecordEffect& e) {
+    for (const RecordStep& st : e.steps) {
+        if (const auto* c = std::get_if<RecordChoose>(&st)) return c->as;
+    }
+    return {};
+}
+
 // M168 (D-174): the unit a roll of options' dice are rolled for: the rule's unit, else (an army's rule) its side's first
 // unit on the battlefield (own decision: a RollDice names a unit; none is the roll's subject).
 std::optional<UnitId> option_roll_unit(const GameState& state, const RuleResolution& res) {
@@ -1015,13 +1054,13 @@ int running_choose_up_to(const GameState& state) {
     return c != nullptr ? c->up_to : 0;
 }
 
-std::optional<std::uint32_t> running_excluded_option(const GameState& state) {
-    if (!state.flow.rule_running) return std::nullopt;
+bool running_excluded_option(const GameState& state, std::uint32_t option) {
+    if (!state.flow.rule_running) return false;
     const RuleResolution& res = *state.flow.rule_running;
     const RecordEffect& e = effect_of(state, res.rule);
-    if (res.step >= e.steps.size()) return std::nullopt;
+    if (res.step >= e.steps.size()) return false;
     const auto* c = std::get_if<RecordChoose>(&e.steps[res.step]);
-    return c != nullptr ? excluded_option(state, res.rule, *c) : std::nullopt;
+    return c != nullptr && excluded_option(state, res.rule, *c, option);
 }
 
 // M158 (D-164, F2): a "once_each" choice's option its side has chosen before (each option once per battle).
@@ -1318,6 +1357,7 @@ WindowTiming trigger_window(RecordTrigger kind) {
         case RecordTrigger::Deployed:          // M150 (D-152): mandatory only (a redeploy): no window
         case RecordTrigger::PileInStep:        // M181 (D-198, F1): a stratagem's WHEN at the Pile In decision
         case RecordTrigger::OpponentGainsCp:   // M181 (D-198, F6): mandatory (a D6 for CP)
+        case RecordTrigger::MissionObjectives:  // M222 (D-252): mandatory only (an Oath): no window
             break;
     }
     return WindowTiming::AfterDestroyed;
@@ -1352,6 +1392,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             const RecordOn& o = *e.trigger;
             if (!phase_matches(o.phase, state.flow.stage) || !player_matches(o.player, a.side, turn)) continue;
             if (o.round != 0 && state.flow.battle_round != o.round) continue;
+            if (!o.rounds.empty() && !contains(o.rounds, state.flow.battle_round)) continue;  // M222 (D-252, KD1)
             // M168b (D-175): a battle round from or up to.
             if (o.from_round != 0 && state.flow.battle_round < o.from_round) continue;
             if (o.to_round != 0 && state.flow.battle_round > o.to_round) continue;
@@ -1367,7 +1408,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // M174b (D-189, TP2): "if this unit is embarked within a Transport unit": heard while it is.
                 // The review of M181 (D-198, F3): "each time you target this model's unit with a Stratagem" (Power of
                 // the Rosette) wherever the unit is (Rapid Ingress targets one in Strategic Reserves).
+                // M222 (D-252): the end of the Read Mission Objectives step, before the armies are set up.
                 holder = t.kind == RecordTrigger::Deployed || t.kind == RecordTrigger::StratagemTargets ||
+                                 t.kind == RecordTrigger::MissionObjectives ||
                                  places_own_unit(e) || places_own_marker(e) || o.embarked
                              ? find_unit_anywhere(state, *a.unit)
                              : state.find_unit(*a.unit);
@@ -1670,7 +1713,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     if (u->side == a.side) continue;
                     if (measures(*o.units) &&
                         (holder == nullptr || state.find_unit(u->id) == nullptr ||
-                         !measured_from(state, *o.units, *holder, a.models, *u, nullptr))) {
+                         !measured_from(state, aura_measured(state, o, a, *holder), *holder, a.models, *u, nullptr))) {
                         continue;
                     }
                     r.about = u->id;
@@ -2385,10 +2428,9 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         if (choose->options == 1 && !choose->objectives) return std::nullopt;  // M181 (D-198, F10): made by progress
         if (shared_option(state, res.rule)) return std::nullopt;  // M151 (D-153): made for an earlier target: progress
         if (choose->once_each) {  // M158 (D-164): every option chosen before (or "unlike"'s): nothing to choose
-            const std::optional<std::uint32_t> excluded = excluded_option(state, res.rule, *choose);
             bool any = false;
             for (std::uint32_t o = 0; o < choose->options; ++o) {
-                any = any || (o != excluded && !option_spent(state, res.rule, o));
+                any = any || (!excluded_option(state, res.rule, *choose, o) && !option_spent(state, res.rule, o));
             }
             if (!any) return std::nullopt;
         }
@@ -2450,8 +2492,9 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         if (res.faces.empty() || res.reroll.value_or(0) != 0) {
             return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, *u}};
         }
-        if (!res.reroll && !roll->reroll_if_warlord.empty() &&
-            warlord_has_keyword(state, res.rule.side, roll->reroll_if_warlord)) {
+        if (!res.reroll && ((!roll->reroll_if_warlord.empty() &&
+                             warlord_has_keyword(state, res.rule.side, roll->reroll_if_warlord)) ||
+                            option_reroll_holds(state, res.rule.side, choice_name(e)))) {  // M222 (D-252, KR1)
             return PendingDecision{res.rule.side, decision::ChooseRuleOption{res.rule.record, res.rule.effect,
                                                                              res.rule.unit, 1u << roll->option_dice}};
         }
@@ -2490,6 +2533,7 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
     }
     if (std::holds_alternative<RecordHeal>(st)) return heal_decision(state);  // M149 (D-151)
     if (std::holds_alternative<RecordRedeploy>(st)) return redeploy_decision(state);  // M150 (D-152)
+    if (std::holds_alternative<RecordOathStep>(st)) return oath_decision(state);      // M222 (D-252)
     return std::nullopt;  // mortal wounds' units and CP: progress
 }
 
@@ -2533,6 +2577,7 @@ void triggered_rule_progress(GameState& state, Events& events) {
         next_step(res);
         return;
     }
+    if (oath_progress(state, events)) return;  // M222 (D-252)
     const RecordStep& st = e.steps[res.step];
     if (const auto* test = std::get_if<RecordTest>(&st)) {
         if (!res.started) {
@@ -3202,6 +3247,10 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 roll_heal_amount(state, dice, events);
                 return;
             }
+            if (oath_roll_running(state)) {  // M222 (D-252, KR1): an Oath's part rolled for
+                roll_oath(state, dice, events);
+                return;
+            }
             // M168b (D-175): the long tail's rolls.
             if (std::holds_alternative<RecordPlaceUnit>(e.steps.at(res.step))) {
                 roll_place_unit_models(state, dice, events);
@@ -3410,6 +3459,10 @@ void describe_rule_roll(const GameState& state, RollDiceInfo& info) {
                 describe_heal_roll(state, info);
                 return;
             }
+            if (oath_roll_running(state)) {  // M222 (D-252)
+                describe_oath_roll(info);
+                return;
+            }
             if (const auto* mv = std::get_if<RecordMoveStep>(&e.steps.at(res.step))) {  // M150 (D-152)
                 info.dice = mv->up_to.num_dice;
                 info.expression = to_string(mv->up_to);
@@ -3585,6 +3638,7 @@ void open_allocation_window(GameState& state, UnitId target, ModelId model, std:
 // ---- ChooseRuleOption and SelectRuleTargets (D-147 section 4) ----
 
 std::vector<GameAction> legal_for(const GameState& state, const decision::ChooseRuleOption& d) {
+    if (oath_step_running(state)) return oath_legal_options(state);  // M222 (D-252)
     std::vector<GameAction> out;
     if (const int up_to = running_choose_up_to(state); up_to > 0 && d.options < 31) {
         // M181b (D-199, F5): "select up to two": each set of one to N options (the larger first, own decision, as
@@ -3596,9 +3650,8 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Choose
         }
         return out;
     }
-    const std::optional<std::uint32_t> excluded = running_excluded_option(state);  // M151 (D-153)
-    for (std::uint32_t o = 0; o < d.options; ++o) {
-        if (o != excluded && !running_option_spent(state, o)) out.push_back(action::ChooseRuleOption{o});
+    for (std::uint32_t o = 0; o < d.options; ++o) {  // M151 (D-153): not "unlike"'s
+        if (!running_excluded_option(state, o) && !running_option_spent(state, o)) out.push_back(action::ChooseRuleOption{o});
     }
     return out;
 }
@@ -3636,6 +3689,7 @@ std::vector<GameAction> legal_for(const GameState&, const decision::SelectRuleTa
 }
 
 ValidationResult validate_details(const GameState& state, Side, const action::ChooseRuleOption& a) {
+    if (oath_step_running(state)) return validate_oath_option(state, a.option);  // M222 (D-252)
     const auto& d = std::get<decision::ChooseRuleOption>(state.pending->kind);
     if (const int up_to = running_choose_up_to(state); up_to > 0) {
         // M181b (D-199, F5): a set of one to N of its options.
@@ -3654,7 +3708,7 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ch
                                          " options (0-" + std::to_string(d.options - 1) + "), not " +
                                          std::to_string(a.option));
     }
-    if (running_excluded_option(state) == a.option) {
+    if (running_excluded_option(state, a.option)) {
         return ValidationResult::failure("D-153: " + record_name(state, d.record) + " can't select " +
                                          rule_option_label(state, d.record, d.effect, a.option) +
                                          ": its restriction excludes the one already selected");
@@ -3696,6 +3750,10 @@ ValidationResult validate_details(const GameState& state, Side, const action::Se
 }
 
 void apply_details(GameState& state, Side side, const action::ChooseRuleOption& a, DiceSource&, Events& events) {
+    if (oath_step_running(state)) {  // M222 (D-252)
+        choose_oath_option(state, side, a.option, events);
+        return;
+    }
     RuleResolution& res = running(state);
     if (const auto* sf = std::get_if<RecordSelectFeature>(&effect_of(state, res.rule).steps.at(res.step))) {
         // M174 (D-187, TR3): the terrain feature selected: the effect's entry holds for the units within it.

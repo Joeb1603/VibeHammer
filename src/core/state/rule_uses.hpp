@@ -23,7 +23,10 @@
 namespace wh40k::core {
 
 // How often an effect can be used (01.03.01); None: each time it applies.
-enum class RuleLimit : std::uint8_t { None, OncePerPhase, OncePerTurn, OncePerBattleRound, OncePerBattle };
+// M222 (D-252, KO3): UntilRefreshed ("until_refreshed"): an expended Enhancement's use, spent until its side fulfils an
+// Oath (Valour's Reward: "Each time you fulfil your Oath, each expended Enhancement is no longer expended"); never ended
+// by a phase, turn or battle round.
+enum class RuleLimit : std::uint8_t { None, OncePerPhase, OncePerTurn, OncePerBattleRound, OncePerBattle, UntilRefreshed };
 
 [[nodiscard]] std::string_view to_string(RuleLimit l);  // "once_per_phase", ... ("" for None)
 [[nodiscard]] std::optional<RuleLimit> rule_limit_from_string(std::string_view s);
@@ -99,6 +102,24 @@ inline constexpr bool option_set_holds(std::uint32_t set, std::uint32_t option) 
     return set != kEveryOption && (set & kOptionSet) != 0 && option < 31 && (set & (1u << option)) != 0;
 }
 
+// M222 (D-252, KO1): an Oath's Deed and how far it is (an Oath's entry: its Quality is the entry's option). `deed` is
+// the definition's Deed (0-based); `random` whether its Deed or Quality was rolled for; `additional` an additional
+// Oath's (Heroes of Legend); `cp` what fulfilling it gains (Code Chivalric's 2CP or 3CP, an additional Oath's 1CP);
+// `fulfilled` its Deed completed (the army Honoured);
+// `target` and `target_model` the enemy CHARACTER model Lay Low the Tyrant selected; `tally` the enemy units destroyed
+// this battle round (Reap a Great Tally). JSON "oath" on the entry, its parts omitted when unset.
+struct OathState {
+    std::uint32_t deed = 0;
+    bool random = false;
+    bool additional = false;
+    int cp = 0;
+    bool fulfilled = false;
+    std::optional<UnitId> target{};
+    std::optional<ModelId> target_model{};
+    int tally = 0;
+    friend bool operator==(const OathState&, const OathState&) = default;
+};
+
 struct ActiveRuleEffect {
     std::uint32_t record = 0;
     std::uint32_t effect = 0;
@@ -124,6 +145,9 @@ struct ActiveRuleEffect {
     // "feature", omitted when absent.
     std::optional<std::uint32_t> objective{};
     std::optional<std::pair<std::uint32_t, std::uint32_t>> feature{};
+    // M222 (D-252, KO1): an Oath's entry (its record and effect the Oath's definition's). JSON "oath", omitted when
+    // absent.
+    std::optional<OathState> oath{};
     friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
 };
 

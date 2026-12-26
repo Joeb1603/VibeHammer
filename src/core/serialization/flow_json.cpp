@@ -1501,6 +1501,11 @@ void to_json(Json& j, const RuleResolution& v) {
     if (!v.adding.empty()) j["adding"] = v.adding;
     if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
     if (!v.state_objectives.empty()) j["state_objectives"] = v.state_objectives;  // M174 (D-187)
+    if (v.oath_deed) j["oath_deed"] = *v.oath_deed;  // M222 (D-252): each omitted when unset
+    if (v.oath_quality) j["oath_quality"] = *v.oath_quality;
+    if (v.oath_random) j["oath_random"] = true;
+    if (v.oath_rolling) j["oath_rolling"] = true;
+    if (v.oath_repeat) j["oath_repeat"] = true;
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1534,6 +1539,11 @@ void from_json(const Json& j, RuleResolution& v) {
     v.adding = j.value("adding", std::vector<std::string>{});
     v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
     v.state_objectives = j.value("state_objectives", std::vector<std::uint32_t>{});  // M174 (D-187)
+    if (const auto it = j.find("oath_deed"); it != j.end()) v.oath_deed = it->get<std::uint32_t>();  // M222 (D-252)
+    if (const auto it = j.find("oath_quality"); it != j.end()) v.oath_quality = it->get<std::uint32_t>();
+    v.oath_random = j.value("oath_random", false);
+    v.oath_rolling = j.value("oath_rolling", false);
+    v.oath_repeat = j.value("oath_repeat", false);
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};

@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d252-test-0007",
+    "name": "Pennant",
+    "hash": "fnv1a64:d252000000000007"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "until_refreshed",
+      "for": "turn",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

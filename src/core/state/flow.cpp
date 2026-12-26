@@ -46,6 +46,7 @@ constexpr std::array<StageInfo, kStageCount> kStages{{
     {Stage::DetermineFirstTurn, "DetermineFirstTurn", "D-128", Phase::None},  // M126: Companion step 10
     {Stage::SelectSecondaries, "SelectSecondaries", "D-129", Phase::None},  // M127: Companion step 6
     {Stage::Redeploy, "Redeploy", "03.02.03", Phase::None},                 // M150 (D-152): Companion step 9
+    {Stage::ReadMissionObjectives, "ReadMissionObjectives", "D-252", Phase::None},  // M222: Code Chivalric's Oath
 }};
 
 const StageInfo& info(Stage stage) {

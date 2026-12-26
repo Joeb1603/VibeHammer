@@ -1,0 +1,123 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Code Chivalric",
+    "hash": "fnv1a64:d252000000000005"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "mission_objectives"
+      },
+      "who": "army",
+      "for": "battle",
+      "do": [
+        {
+          "oath": {
+            "cp": 2,
+            "cp_random": 3,
+            "deeds": [
+              {
+                "name": "Lay Low the Tyrant",
+                "d6": [
+                  1,
+                  2
+                ],
+                "completed": "selected_destroyed",
+                "select": {
+                  "keywords": [
+                    "CHARACTER"
+                  ]
+                }
+              },
+              {
+                "name": "Reclaim the Realm",
+                "d6": [
+                  3,
+                  4
+                ],
+                "completed": "more_objectives"
+              },
+              {
+                "name": "Reap a Great Tally",
+                "d6": [
+                  5,
+                  6
+                ],
+                "completed": "great_tally"
+              }
+            ],
+            "qualities": [
+              {
+                "name": "Martial Valour",
+                "d6": [
+                  1,
+                  2
+                ],
+                "do": [
+                  {
+                    "modify": {
+                      "value": "BS",
+                      "improve": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Eager for the Challenge",
+                "d6": [
+                  3,
+                  4
+                ],
+                "do": [
+                  {
+                    "modify": {
+                      "value": "M",
+                      "add": 2
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Unsullied Legacy",
+                "d6": [
+                  5,
+                  6
+                ],
+                "do": [
+                  {
+                    "modify": {
+                      "value": "OC",
+                      "add": 2
+                    }
+                  },
+                  {
+                    "modify": {
+                      "value": "Ld",
+                      "improve": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "do": [
+        {
+          "oath": {
+            "target": true
+          }
+        }
+      ]
+    }
+  ]
+}

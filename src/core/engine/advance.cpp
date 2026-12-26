@@ -212,6 +212,9 @@ void next_stage(GameState& state, DiceSource& dice, Events& events) {
         case Stage::Redeploy:
             after_redeploy(state, dice, events);  // M150 (D-152): every redeploy rule is resolved
             return;
+        case Stage::ReadMissionObjectives:
+            after_mission_objectives(state, dice, events);  // M222 (D-252): every Oath is determined
+            return;
         case Stage::DetermineRoles:
             // M126 (D-128): step 5 is done; step 8 deploys the armies (or, with nothing to set up, step 10 follows).
             // M127 (D-129): first step 6, with a secondary deck.
@@ -337,8 +340,9 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         if (triggered_rules_pending(state)) {
             // M148 (D-150): the records' triggered rules, in 01.03.02's order, once no attack is in progress (05.04.04);
             // then a shooting unit's attacks set aside for them (D-007 first: a side wiped out ends the game).
-            if (state.flow.stage != Stage::Redeploy && !state.flow.activation && end_game_if_side_wiped_out(state, events)) {
-                return;  // M150 (D-152): not while units are redeployed, before the battle (as D-081)
+            if (state.flow.stage != Stage::Redeploy && state.flow.stage != Stage::ReadMissionObjectives &&
+                !state.flow.activation && end_game_if_side_wiped_out(state, events)) {
+                return;  // M150 (D-152): not while units are redeployed, before the battle (as D-081); M222 (D-252) too
             }
             if (auto d = triggered_rule_decision(state)) {
                 state.pending = std::move(d);
@@ -371,8 +375,9 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             surge_progress(state, events);  // the offer lapses (21.02 ELIGIBLE IF)
             continue;
         }
-        if (state.flow.stage == Stage::Redeploy) {
-            // M150 (D-152): no wipe-out check before battle round 1 (as D-081); its rules ran (above).
+        if (state.flow.stage == Stage::Redeploy || state.flow.stage == Stage::ReadMissionObjectives) {
+            // M150 (D-152): no wipe-out check before battle round 1 (as D-081); its rules ran (above). M222 (D-252): the
+            // Oaths' stage likewise.
             next_stage(state, dice, events);
             continue;
         }

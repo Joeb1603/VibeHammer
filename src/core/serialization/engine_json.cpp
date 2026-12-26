@@ -816,6 +816,23 @@ void later_event_to_json(Json& j, const T& e) {
         j["name"] = e.rule;  // D-199
         j["unit"] = e.unit;
         j["side"] = e.side;
+    } else if constexpr (std::is_same_v<T, OathDetermined>) {
+        j["name"] = e.rule;  // D-252
+        j["side"] = e.side;
+        j["deed"] = e.deed;
+        j["quality"] = e.quality;
+        if (e.random) j["random"] = true;
+        if (e.additional) j["additional"] = true;
+    } else if constexpr (std::is_same_v<T, OathTargetSelected>) {
+        j["name"] = e.rule;  // D-252
+        j["side"] = e.side;
+        j["unit"] = e.unit;
+        j["model"] = e.model;
+    } else if constexpr (std::is_same_v<T, OathFulfilled>) {
+        j["name"] = e.rule;  // D-252
+        j["side"] = e.side;
+        j["deed"] = e.deed;
+        j["cp"] = e.cp;
     } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
         j["unit"] = e.unit;  // D-152 (app 03.02.03)
         j["side"] = e.side;
@@ -1422,6 +1439,16 @@ bool later_event_from_json(const Json& j, const std::string& kind, GameEvent& v)
         v = ObjectiveStateChanged{j.at("name").get<std::string>(), j.at("side").get<Side>(),
                                   j.at("objective").get<std::size_t>(), j.at("objective_name").get<std::string>(),
                                   j.at("state").get<std::string>(), j.value("ended", false)};  // D-187
+    } else if (kind == "OathDetermined") {
+        v = OathDetermined{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.at("deed").get<std::string>(),
+                           j.at("quality").get<std::string>(), j.value("random", false),
+                           j.value("additional", false)};  // D-252
+    } else if (kind == "OathTargetSelected") {
+        v = OathTargetSelected{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.at("unit").get<UnitId>(),
+                               j.at("model").get<ModelId>()};  // D-252
+    } else if (kind == "OathFulfilled") {
+        v = OathFulfilled{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.at("deed").get<std::string>(),
+                          j.at("cp").get<int>()};  // D-252
     } else if (kind == "ChargeTargetsCleared") {
         v = ChargeTargetsCleared{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(),
                                  j.at("side").get<Side>()};  // D-199

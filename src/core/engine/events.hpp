@@ -991,6 +991,33 @@ struct ObjectiveStateChanged {
     friend bool operator==(const ObjectiveStateChanged&, const ObjectiveStateChanged&) = default;
 };
 
+// M222 (D-252, KO1): `side`'s Oath determined by `rule` (its Deed and Quality by name; `random`: a part rolled for;
+// `additional`: an additional Oath, KO2), its Deed's enemy model selected (`unit`, `model`), and the Oath fulfilled
+// (`cp` gained: the army Honoured).
+struct OathDetermined {
+    std::string rule;
+    Side side = Side::A;
+    std::string deed;
+    std::string quality;
+    bool random = false;
+    bool additional = false;
+    friend bool operator==(const OathDetermined&, const OathDetermined&) = default;
+};
+struct OathTargetSelected {
+    std::string rule;
+    Side side = Side::A;
+    UnitId unit;
+    ModelId model;
+    friend bool operator==(const OathTargetSelected&, const OathTargetSelected&) = default;
+};
+struct OathFulfilled {
+    std::string rule;
+    Side side = Side::A;
+    std::string deed;
+    int cp = 0;
+    friend bool operator==(const OathFulfilled&, const OathFulfilled&) = default;
+};
+
 // M149 (D-151): app 01.02.03: a destroyed model returned to `unit` and set up (`revived`: by a heal, app 02.02.04, with
 // one wound remaining).
 struct ModelReturned {
@@ -1077,7 +1104,8 @@ using GameEventVariant =
                  event::UnitSetUpByRule, event::MarkerChanged, event::ModelAdded, event::ModelSetBackUp,
                  event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
                  event::LeaderAttached, event::DoctrineActive, event::ObjectiveStateChanged,
-                 event::ChargeTargetsCleared>;
+                 event::ChargeTargetsCleared, event::OathDetermined, event::OathTargetSelected,
+                 event::OathFulfilled>;
 
 WH40K_VARIANT_COMPILED_ONCE(GameEvent, GameEventVariant);
 

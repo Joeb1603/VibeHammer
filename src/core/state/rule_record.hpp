@@ -245,6 +245,9 @@ struct RecordUnitFilter {
     // 18.02 without its 3": Duty is Never Done).
     std::vector<RecordUnitFilter> carrying;
     int embark_within_in = 0;
+    // M222 (D-252, KO1): "honoured": true: the unit's army is Honoured (an Oath of its side fulfilled: "while your army
+    // is Honoured").
+    bool honoured = false;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -253,7 +256,8 @@ struct RecordUnitFilter {
                !visible_to.empty() || led || !chosen_as.empty() || !objective_chosen.empty() ||
                !near_marker.empty() || moved_over || attached.has_value() || !doctrine.empty() ||
                !army_includes.empty() || terrain_area.has_value() || hidden.has_value() || entrenched.has_value() ||
-               !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0;
+               !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0 ||
+               honoured;
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -355,6 +359,10 @@ struct RecordModify {
     int per_max = 0;
     bool charge_against = false;
     bool alone_negative = false;
+    // M222 (D-252, KD2): with value AuraRange and no `rule` ("value": "aura_range"): the range of every Aura ability of
+    // the effect's own model (Dominion: "Add 3\" to the range of this model's Aura abilities"): a record aura whose
+    // record is the model's own, and a trigger that is an Aura ability ("aura": true).
+    bool every_aura = false;
     friend bool operator==(const RecordModify&, const RecordModify&) = default;
 };
 
@@ -999,6 +1007,14 @@ struct RecordExplosives {
     int range_in = 8;
     friend bool operator==(const RecordExplosives&, const RecordExplosives&) = default;
 };
+// M222 (D-252, KR1): "option_reroll": {"as": name}: while the effect holds (its "while"), its player can re-roll one or
+// more of the dice a roll of options rolls for a choice kept under that name (Malevolent Heraldry: "Each time you roll
+// dice to randomly select which Dread abilities are active for your army, if the bearer is on the battlefield, you can
+// re-roll one or both results rolled"), as a Warlord's "reroll_if_warlord" (one re-roll of them, whichever allows it).
+struct RecordOptionReroll {
+    std::string as;
+    friend bool operator==(const RecordOptionReroll&, const RecordOptionReroll&) = default;
+};
 
 using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
@@ -1011,7 +1027,7 @@ using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritica
                                  RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine,
                                  RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
-                                 RecordNoStratagems, RecordExplosives>;
+                                 RecordNoStratagems, RecordExplosives, RecordOptionReroll>;
 
 WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
 
@@ -1099,6 +1115,9 @@ enum class RecordTrigger : std::uint8_t {
     // M181 (D-198, F6): "opponent_gains_cp": the rule's opponent gains CP as the result of a rule (a record's CP gained;
     // never 08.02's, nor a gain made by an opponent_gains_cp rule: Spy Network).
     OpponentGainsCp,
+    // M222 (D-252, KO1): "mission_objectives": "at the end of the Read Mission Objectives step" (Code Chivalric's Oath):
+    // the Stage::ReadMissionObjectives the game starts with when a record in play has it, before the armies are set up.
+    MissionObjectives,
 };
 [[nodiscard]] std::string_view to_string(RecordTrigger t);
 
@@ -1192,6 +1211,13 @@ struct RecordOn {
     // destroyed within N" of the rule's unit where it was destroyed ("if those attacks destroyed a friendly DARK ANGELS
     // unit within 6\" of this unit": Storm of Vengeance).
     int destroyed_within_in = 0;
+    // M222 (D-252, KD1): start_of_battle_round's "round" as a list: those battle rounds ("at the start of the first, third
+    // and fifth battle rounds": Harbingers of Dread); `round` is 0 then.
+    std::vector<int> rounds{};
+    // M222 (D-252, KD2): "aura": true: the trigger is an Aura ability's (22.01: Delirium's "While an enemy unit ... is
+    // within 9\" of this model, each time that unit fails a Battle-shock test"): its units' "within_in" is the aura's
+    // range, changed by an "aura_range" modifier of the rule's model (Dominion).
+    bool aura = false;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -1706,6 +1732,45 @@ struct RecordObjectiveState {
 struct RecordFightNext {
     friend bool operator==(const RecordFightNext&, const RecordFightNext&) = default;
 };
+// M222 (D-252, KO1): an Oath's Deed: its name, the D6 results that select it at random (KR1: "1 or 2"), when it is
+// completed, and (selected_destroyed) the enemy models it selects at the start of the battle.
+enum class RecordDeedCompleted : std::uint8_t {
+    SelectedDestroyed,  // "selected_destroyed": at the end of a turn, if the model it selected is destroyed
+    MoreObjectives,     // "more_objectives": at the end of the opponent's turn, if its side controls more objective
+                        // markers than the opponent (14.02)
+    GreatTally,         // "great_tally": at the end of the battle round, if more enemy units were destroyed this battle
+                        // round than its number, returned ones too
+};
+struct RecordOathDeed {
+    std::string name;
+    std::vector<int> d6;
+    RecordDeedCompleted completed = RecordDeedCompleted::SelectedDestroyed;
+    std::vector<RecordUnitFilter> select;  // selected_destroyed: the enemy models of this filter (one filter)
+    friend bool operator==(const RecordOathDeed&, const RecordOathDeed&) = default;
+};
+// An Oath's Quality: its name and the D6 results that select it at random; its blocks are the effect's, of the option
+// (its place, 1-based) the Oath's entry holds.
+struct RecordOathQuality {
+    std::string name;
+    std::vector<int> d6;
+    friend bool operator==(const RecordOathQuality&, const RecordOathQuality&) = default;
+};
+// M222 (D-252, KO1, KO2): "oath": the army's Oath, determined by its player: a Deed and a Quality, each selected or
+// rolled for (a D6 against their "d6"), kept by an entry of the effect for the battle (ActiveRuleEffect::oath; its
+// Quality's blocks hold for the units with the rule); its Deed completed first fulfils it (the army Honoured, `cp` CP, or
+// `cp_random` with a part rolled for, regardless of 08.02's limit). {"additional": true, "cp": N}: another Oath of the
+// side's definition if its current one is fulfilled, no Deed or Quality picked before (a roll of one: a pick of the
+// others instead), its Deed's completion worth N CP (Heroes of Legend). {"target": true}: each of the side's Oaths whose
+// Deed selects selects its model now ("At the start of the battle": an additional Oath's selects as it is determined).
+struct RecordOathStep {
+    std::vector<RecordOathDeed> deeds;
+    std::vector<RecordOathQuality> qualities;
+    int cp = 0;
+    int cp_random = 0;
+    bool additional = false;
+    bool target = false;
+    friend bool operator==(const RecordOathStep&, const RecordOathStep&) = default;
+};
 
 using RecordStepVariant =
     std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
@@ -1715,7 +1780,7 @@ using RecordStepVariant =
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
                                 RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep,
-                                RecordFightNext>;
+                                RecordFightNext, RecordOathStep>;
 
 WH40K_VARIANT_COMPILED_ONCE(RecordStep, RecordStepVariant);
 

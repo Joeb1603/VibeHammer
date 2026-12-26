@@ -359,8 +359,10 @@ struct RecordExplosivesRange {
 // M168 (D-174): the inches other records add to the range `rule` (a rule's name) measures from `models` of `su` (every
 // model of it when empty): the most any of them gets (Crown of Worms' "add 3\" to the range of the bearer's Warpsmith,
 // Master of Mechanisms and Enrage Machine Spirits abilities", a modify of that rule's "range_in"). 0 without records.
+// M222 (D-252, KD2): with `every_aura` (the range is an Aura ability's: a trigger's "aura"), the model's own "aura_range"
+// modifiers too (Dominion).
 [[nodiscard]] int rule_range_bonus_in(const GameState& state, Side side, const std::string& rule, const Unit& su,
-                                      const std::vector<ModelId>& models);
+                                      const std::vector<ModelId>& models, bool every_aura = false);
 // M162 (D-168): the muster rule of marks a record attached to `side` carries (the Marks of Chaos), nullptr without one.
 [[nodiscard]] const RecordMarks* record_marks(const GameState& state, Side side);
 // M161 (D-167, G6): the riders on the rule of record `record` that hold for `unit` (a "rider" block naming its rule).
@@ -567,5 +569,53 @@ struct DoctrineRef {
 [[nodiscard]] bool doctrine_selectable(const GameState& state, Side side, std::string_view name);
 // AS3: `side`'s army includes a unit of `filter` (keywords and datasheet names; wherever it is, or destroyed).
 [[nodiscard]] bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter);
+
+// ---- M222 (D-252): Oaths (KO1-KO3) and Dread (KR1, KD1, KD2) ----
+// KO1: the Oath definition `side`'s records hold (the first oath step with Deeds and Qualities of a record attached to
+// it): its record, effect and step.
+struct OathRef {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    const RecordOathStep* step = nullptr;
+};
+[[nodiscard]] std::optional<OathRef> oath_definition(const GameState& state, Side side);
+// The oath step of an Oath's entry (its definition's).
+[[nodiscard]] const RecordOathStep* oath_step_of(const GameState& state, const ActiveRuleEffect& entry);
+// `side`'s Oaths (their entries), in the order they were determined; the last is its current Oath (KO2).
+[[nodiscard]] std::vector<const ActiveRuleEffect*> side_oaths(const GameState& state, Side side);
+// "Honoured": an Oath of `side` is fulfilled ("until the end of the battle, your army becomes Honoured").
+[[nodiscard]] bool army_honoured(const GameState& state, Side side);
+// A Deed's enemy models to select ("select one CHARACTER model in your opponent's army"): the models of its filter in
+// the opposing army, on the battlefield, in Strategic Reserves or embarked (an attached unit's CHARACTER model too), by
+// unit then model.
+struct OathTarget {
+    UnitId unit{};
+    ModelId model{};
+    friend bool operator==(const OathTarget&, const OathTarget&) = default;
+};
+[[nodiscard]] std::vector<OathTarget> oath_target_candidates(const GameState& state, Side side,
+                                                             const RecordOathDeed& deed);
+// The running oath step's choice now: a Deed or a Quality (`options` of them, then "Roll one D6" where it may roll;
+// `picked` the ones its side picked before, KO2), or the enemy model its current Oath's Deed selects (`targets`).
+// Nothing while no oath step runs, or while its D6 is owed.
+enum class OathPart : std::uint8_t { Deed, Quality, Target };
+struct OathChoice {
+    OathPart part = OathPart::Deed;
+    std::uint32_t options = 0;
+    bool roll = false;
+    std::vector<std::uint32_t> picked;
+    std::vector<OathTarget> targets;
+    const RecordOathStep* definition = nullptr;
+};
+[[nodiscard]] std::optional<OathChoice> running_oath_choice(const GameState& state);
+// KO2: an additional Oath is due for `side`: its current Oath is fulfilled, and a Deed and a Quality it has not
+// selected are left ("If you cannot determine an additional Oath because you have already selected each Deed and each
+// Quality, do not determine an additional Oath").
+[[nodiscard]] bool additional_oath_due(const GameState& state, Side side);
+// The first of `side`'s Oaths whose Deed still selects its model (none selected, a candidate left), nullptr if none.
+[[nodiscard]] const ActiveRuleEffect* oath_awaiting_target(const GameState& state, Side side);
+// KR1: the dice of a roll of options for a choice kept under `as` can be re-rolled by `side`'s player: an
+// "option_reroll" block of `side` holds (Malevolent Heraldry, while its bearer is on the battlefield).
+[[nodiscard]] bool option_reroll_holds(const GameState& state, Side side, const std::string& as);
 
 }  // namespace wh40k::core

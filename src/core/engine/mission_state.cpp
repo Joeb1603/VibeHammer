@@ -156,6 +156,10 @@ void unit_destroyed(GameState& state, UnitId unit, std::optional<UnitId> by, boo
         fire_trigger(state, destroyed, events);
         unit_destroyed_triggers(state, unit, by, events, last);  // M159 (D-165): "each time this unit destroys ..."
     }
+    if (!state.rule_effects.empty()) {
+        // M222 (D-252, KO1): Reap a Great Tally's "enemy units destroyed this battle round".
+        if (const Unit* d = find_unit_anywhere(state, unit); d != nullptr) count_oath_tally(state, d->side);
+    }
     MissionState* ms = recording(state);
     if (ms == nullptr) return;
     const Unit* u = find_unit_anywhere(state, unit);

@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d252-test-0004",
+    "name": "Malevolent Heraldry",
+    "hash": "fnv1a64:d252000000000004"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "option_reroll": {
+            "as": "dread"
+          }
+        }
+      ]
+    }
+  ]
+}

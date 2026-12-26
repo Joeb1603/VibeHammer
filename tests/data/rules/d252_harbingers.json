@@ -1,0 +1,158 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Harbingers of Dread",
+    "hash": "fnv1a64:d252000000000001"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "worsen": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": [
+          1,
+          3,
+          5
+        ]
+      },
+      "who": "army",
+      "for": "battle",
+      "cumulative": true,
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "as": "dread",
+            "unlike": "dread",
+            "names": [
+              "Despair",
+              "Doom",
+              "Darkness",
+              "Dismay",
+              "Delirium",
+              "Dominion",
+              "Roll two D6"
+            ]
+          }
+        },
+        {
+          "roll": {
+            "options": 2
+          },
+          "if_option": 7
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "range": 9,
+          "units": {
+            "side": "enemy"
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "dread",
+          "option": 1
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "worsen": 1
+          }
+        }
+      ]
+    },
+    {
+      "while": {
+        "chosen": {
+          "as": "dread",
+          "option": 3
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Stealth"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "test_taken",
+        "tests": "battle_shock",
+        "aura": true,
+        "units": {
+          "side": "enemy",
+          "within_in": 9,
+          "strength": "below_half"
+        },
+        "if": {
+          "passed": false,
+          "unit": {
+            "chosen": {
+              "as": "dread",
+              "option": 5
+            }
+          }
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "mortal_wounds": {
+            "dice": "D3",
+            "units": "trigger"
+          }
+        }
+      ]
+    },
+    {
+      "while": {
+        "chosen": {
+          "as": "dread",
+          "option": 6
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "aura_range",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d252-test-0002",
+    "hash": "fnv1a64:d252000000000002"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "army",
+      "for": "battle",
+      "cumulative": true,
+      "decision": "optional",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "as": "dread",
+            "unlike": "dread",
+            "names": [
+              "Despair",
+              "Doom",
+              "Darkness",
+              "Dismay",
+              "Delirium",
+              "Dominion"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

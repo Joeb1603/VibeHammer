@@ -203,6 +203,7 @@ std::optional<WindowTiming> trigger_timing(RecordTrigger t) {
         case RecordTrigger::Deployed:         // M150 (D-152): the Redeploy stage's mandatory rules
         case RecordTrigger::PileInStep:       // M181 (D-198, F1): at the Pile In decision, no window
         case RecordTrigger::OpponentGainsCp:  // M181 (D-198, F6): a rule's (no stratagem)
+        case RecordTrigger::MissionObjectives:  // M222 (D-252): an Oath's (no stratagem)
             break;
     }
     return std::nullopt;

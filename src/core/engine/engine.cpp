@@ -159,17 +159,9 @@ std::vector<GameEvent> start_game_impl(GameState& state, DiceSource& dice) {
         throw std::logic_error("start_game: the game has already started");
     }
     Events events;
-    if (is_mission_pack(state)) {
-        // M126 (D-128): the Companion's mission sequence: the Attacker and Defender first (step 5), then deployment.
-        detail::enter_stage(state, Stage::DetermineRoles, dice, events);
-    } else if (!state.undeployed.empty()) {
-        // D-081 (amends D-003): units to set up by hand first; battle round 1 starts after the last one.
-        detail::enter_stage(state, Stage::Deploy, dice, events);
-    } else {
-        // D-003: straight into round 1; M106 (D-108): first the Resolve Pre-battle Abilities step if a unit can scout.
-        // M150 (D-152): first the Redeploy stage, with a rule that triggers "after both players have deployed".
-        detail::after_deployment(state, dice, events);
-    }
+    // M222 (D-252): first Stage::ReadMissionObjectives, with a rule that triggers at its end (Code Chivalric's Oath);
+    // then the mission sequence (M126), deployment by hand (D-081) or battle round 1 (D-003), as before.
+    detail::start_mission_sequence(state, dice, events);
     detail::advance(state, dice, events);
     return events;
 }

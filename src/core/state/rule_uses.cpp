@@ -11,11 +11,12 @@ namespace wh40k::core {
 
 namespace {
 
-constexpr std::array<std::pair<RuleLimit, std::string_view>, 4> kLimits{{
+constexpr std::array<std::pair<RuleLimit, std::string_view>, 5> kLimits{{
     {RuleLimit::OncePerPhase, "once_per_phase"},
     {RuleLimit::OncePerTurn, "once_per_turn"},
     {RuleLimit::OncePerBattleRound, "once_per_battle_round"},
     {RuleLimit::OncePerBattle, "once_per_battle"},
+    {RuleLimit::UntilRefreshed, "until_refreshed"},  // M222 (D-252, KO3)
 }};
 
 constexpr std::array<std::pair<RuleLifetime, std::string_view>, 14> kLifetimes{{
@@ -106,6 +107,17 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     if (v.in_addition) j["in_addition"] = true;  // M173 (D-180)
     if (v.objective) j["objective"] = *v.objective;  // M174 (D-187)
     if (v.feature) j["feature"] = nlohmann::json::array({v.feature->first, v.feature->second});  // M174 (D-187)
+    if (v.oath) {  // M222 (D-252, KO1)
+        nlohmann::json o{{"deed", v.oath->deed}};
+        if (v.oath->random) o["random"] = true;
+        if (v.oath->additional) o["additional"] = true;
+        if (v.oath->cp != 0) o["cp"] = v.oath->cp;
+        if (v.oath->fulfilled) o["fulfilled"] = true;
+        if (v.oath->target) o["target"] = *v.oath->target;
+        if (v.oath->target_model) o["target_model"] = *v.oath->target_model;
+        if (v.oath->tally != 0) o["tally"] = v.oath->tally;
+        j["oath"] = std::move(o);
+    }
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -124,6 +136,18 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("objective"); it != j.end()) v.objective = it->get<std::uint32_t>();  // M174 (D-187)
     if (const auto it = j.find("feature"); it != j.end()) {  // M174 (D-187)
         v.feature = std::pair<std::uint32_t, std::uint32_t>{it->at(0).get<std::uint32_t>(), it->at(1).get<std::uint32_t>()};
+    }
+    if (const auto it = j.find("oath"); it != j.end()) {  // M222 (D-252, KO1)
+        OathState o;
+        it->at("deed").get_to(o.deed);
+        o.random = it->value("random", false);
+        o.additional = it->value("additional", false);
+        o.cp = it->value("cp", 0);
+        o.fulfilled = it->value("fulfilled", false);
+        if (const auto t = it->find("target"); t != it->end()) o.target = t->get<UnitId>();
+        if (const auto t = it->find("target_model"); t != it->end()) o.target_model = t->get<ModelId>();
+        o.tally = it->value("tally", 0);
+        v.oath = o;
     }
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
@@ -151,6 +175,7 @@ std::string_view limit_words(RuleLimit l) {
         case RuleLimit::OncePerTurn: return "once per turn";
         case RuleLimit::OncePerBattleRound: return "once per battle round";
         case RuleLimit::OncePerBattle: return "once per battle";
+        case RuleLimit::UntilRefreshed: return "until refreshed";  // M222 (D-252, KO3)
     }
     return "";
 }

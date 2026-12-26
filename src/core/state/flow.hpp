@@ -77,9 +77,14 @@ enum class Stage : std::uint8_t {
     // app 03.02.03), entered after Deploy only while a side has a rule that triggers then; its rules run through the
     // rule queue (D-150). Appended (state_hash hashes the integer).
     Redeploy,
+    // M222 (D-252, KO1): "the end of the Read Mission Objectives step" (Code Chivalric's Oath): the game's first stage
+    // while a record in play has the trigger mission_objectives (before step 5 in a mission-pack game, before the
+    // armies are set up in any other); its rules run through the rule queue (D-150), then the game goes on as it would
+    // have started. Appended (state_hash hashes the integer).
+    ReadMissionObjectives,
 };
 
-inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::Redeploy) + 1;
+inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::ReadMissionObjectives) + 1;
 
 // D-081, D-108: before the battle: not started, the armies being set up (Deploy, Redeploy) or the Resolve Pre-battle Abilities
 // step (PreBattle). No battle round has started.
@@ -87,7 +92,8 @@ inline constexpr std::size_t kStageCount = static_cast<std::size_t>(Stage::Redep
     return stage == Stage::NotStarted || stage == Stage::Deploy || stage == Stage::PreBattle ||
            stage == Stage::DetermineRoles || stage == Stage::DetermineFirstTurn ||  // M126 (D-128)
            stage == Stage::SelectSecondaries ||                                      // M127 (D-129)
-           stage == Stage::Redeploy;                                                 // M150 (D-152), D-183
+           stage == Stage::Redeploy ||                                               // M150 (D-152), D-183
+           stage == Stage::ReadMissionObjectives;                                    // M222 (D-252)
 }
 
 [[nodiscard]] Phase phase_of(Stage stage);
