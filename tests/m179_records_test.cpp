@@ -75,7 +75,7 @@ const Factions& factions() {
         Factions out;
         const auto root = repo_root();
         out.resolve = caching_datasheet_resolver(root);
-        for (const FactionIndexEntry& e : faction_index(root, load_factions(root))) out.all.push_back(catalogue_faction(root, e));
+        out.all = catalogue_factions(root, faction_index(root, load_factions(root)));
         return out;
     }();
     return f;

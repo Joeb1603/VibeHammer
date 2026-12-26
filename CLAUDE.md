@@ -646,7 +646,11 @@ M203 and M204), and the Crucible's Implacable Resistance out. M200 started batch
 batch 4.4 and the Knights) with its survey and design (D-230, approved by the coordinator): the 260 texts left (the
 inventory's, the 31 unloaded hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record
 milestone (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202),
-and the Crucible's three records. The finished milestones are in `docs/plan_archive.md`.
+and the Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts
+of the Imperial Knights and Chaos Knights catalogues by case and record milestone
+(`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases (Oaths, Dread, Bondsman, the defensive line,
+Malefic Surge) for M222-M224, and the sibling batches' shared forms, each built once. The finished milestones are in
+`docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
