@@ -273,6 +273,7 @@ const std::vector<std::string>& m180_files() {
                 if (m181d.count(e.path().stem().string()) != 0) continue;
                 // M201's Bondsman abilities and rule (D-231), read from BSData's info groups, are tested in its own file.
                 if (e.path().stem().string().find("bondsman") != std::string::npos) continue;
+                if (e.path().stem().string() == "rapid_deployment") continue;  // M201 part 2's (D-231)
                 names.push_back(folder + "/" + e.path().stem().string());
             }
             std::sort(names.begin(), names.end());

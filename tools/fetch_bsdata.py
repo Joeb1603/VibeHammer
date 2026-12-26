@@ -895,6 +895,22 @@ def fallback_unit_profile(idx: Index, model: dict, unit: dict | None, siblings: 
     return None
 
 
+def hidden_unless_attached(node: dict) -> bool:
+    """M201 (D-231): X5. A link BSData hides until a unit is attached ("hidden" set to true while the unit has fewer
+    than 1 association of a kind: the COMMAND SQUADs' Feel No Pain 4+, shown only once an Ogryn Bodyguard has joined as
+    its Loyal Protector): no unit is attached to a datasheet (D-105), so it is hidden. Only a modifier whose every
+    condition counts associations is read; any other stays as before."""
+    for m in node.get("modifiers", []) or []:
+        conds = m.get("conditions", []) or []
+        if (m.get("field") != "hidden" or m.get("type") != "set" or str(m.get("value")).lower() != "true" or not conds
+                or m.get("conditionGroups") or m.get("repeats")):
+            continue
+        if all(c.get("field") == "associations" and c.get("type") in COMPARISONS for c in conds) and \
+                all(COMPARISONS[c["type"]](0, float(c.get("value", 0))) for c in conds):
+            return True
+    return False
+
+
 def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool,
                          carried: bool = False) -> None:
     """M136 (D-138): the abilities a model type's own entry or one of its wargear entries carries (BSData's Abilities
@@ -910,7 +926,8 @@ def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wa
         tgt = idx.deref(link)
         # A weapon's rule links explain its keywords ([PISTOL], [HAZARDOUS]): not abilities of the model.
         if tgt.get("typeName") == "Abilities" or (link.get("type") == "rule" and tgt is not link and not weapon):
-            found.append({**tgt, "name": tgt.get("name", link.get("name")), "hidden": link.get("hidden") or tgt.get("hidden")})
+            found.append({**tgt, "name": tgt.get("name", link.get("name")),
+                          "hidden": link.get("hidden") or tgt.get("hidden") or hidden_unless_attached(link)})
     for p in found:
         if p.get("hidden"):
             continue
@@ -3930,6 +3947,10 @@ def data_absence(problem: str, notes: list[str]) -> str | None:
         return "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)"
     if "missing field 'T'" in problem and any("has a missing max, base or profile" in n for n in notes):
         return "a model type with no Unit profile in BSData (D-138)"
+    # M201 (D-231): a ranged weapon BSData gives no numeric Range ("N/A": the Deathstrike's missile, which targets a
+    # marker, M210).
+    if "ranged weapon needs a numeric range_in" in problem:
+        return "a ranged weapon with no numeric Range in BSData (D-231: M210)"
     return None
 
 

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <set>
@@ -428,7 +429,27 @@ TEST(D146_YnneadWarlord, ARandomRosterWithTheDetachmentPicksItsWarlordById) {
 TEST(D146_Unverified, AnAssignedAgentInASpaceMarineArmyIsANoteNotAProblem) {
     const Faction& f = faction("imperium_space_marines");
     const Catalogue& c = *f.loaded.data;
-    ArmyList l = random_roster_army(f, factions().resolve, 2, BattleSize::StrikeForce);
+    // The note's form, for a limit still unknown: a copy of the catalogue with this one unread again.
+    Catalogue unread = c;
+    for (CategoryLimit& limit : unread.category_limits) {
+        if (limit.category != "Assigned Agents - Character") continue;
+        limit.conditional.reset();
+        limit.unknown = "a modifier's conditions depend on the army's other units (D-139)";
+    }
+    const auto agent_notes = [&unread](const ArmyList& list) {
+        std::vector<Datasheet> held;
+        for (const ArmyUnit& u : list.units) held.push_back(sheet(u.unit_file));
+        std::vector<const Datasheet*> ptrs;
+        for (const Datasheet& d : held) ptrs.push_back(&d);
+        return with(unverified_limits(list, unread, ptrs), "'Assigned Agents - Character'");
+    };
+    // A random list with no Assigned Agents CHARACTER of its own (seed 2 had none until M201's loading datasheets).
+    ArmyList l;
+    for (std::uint64_t seed = 2;; ++seed) {
+        ASSERT_LT(seed, 64u);
+        l = random_roster_army(f, factions().resolve, seed, BattleSize::StrikeForce);
+        if (agent_notes(l).empty()) break;
+    }
     for (const ArmyUnit& u : l.units) {
         ASSERT_NE(sheet(u.unit_file).name, "Inquisitor Greyfax");
     }
@@ -438,21 +459,10 @@ TEST(D146_Unverified, AnAssignedAgentInASpaceMarineArmyIsANoteNotAProblem) {
     for (const ArmyProblem& n : none) EXPECT_EQ(n.reason.find("Assigned Agents"), std::string::npos) << n.reason;
     l.units.push_back(unit_of(c, "Inquisitor Greyfax"));  // an Assigned Agents CHARACTER with list data
     // M152 (D-154): BSData's conditions are read, so the limit is checked and there is no note; the note's form is kept
-    // for a limit still unknown (here a copy of the catalogue with this one unread again).
+    // for a limit still unknown (the copy above).
     EXPECT_TRUE(with(unverified_limits(l, f, factions().resolve), "Assigned Agents").empty());
-    Catalogue unread = c;
-    for (CategoryLimit& limit : unread.category_limits) {
-        if (limit.category != "Assigned Agents - Character") continue;
-        limit.conditional.reset();
-        limit.unknown = "a modifier's conditions depend on the army's other units (D-139)";
-    }
-    std::vector<Datasheet> held;
-    for (const ArmyUnit& u : l.units) held.push_back(sheet(u.unit_file));
-    std::vector<const Datasheet*> ptrs;
-    for (const Datasheet& d : held) ptrs.push_back(&d);
-    const std::vector<ArmyProblem> notes = unverified_limits(l, unread, ptrs);
-    const std::vector<ArmyProblem> agents = with(notes, "'Assigned Agents - Character'");
-    ASSERT_EQ(agents.size(), 1u) << all(notes);
+    const std::vector<ArmyProblem> agents = agent_notes(l);
+    ASSERT_EQ(agents.size(), 1u) << all(agents);
     EXPECT_EQ(agents[0].unit, l.units.size() - 1);
     EXPECT_EQ(agents[0].reason,
               "25.04 (D-146): legality unverified: BSData's 'Assigned Agents - Character' limit depends on the army's "

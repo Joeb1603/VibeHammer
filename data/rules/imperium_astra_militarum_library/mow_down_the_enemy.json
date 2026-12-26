@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e529-5853-d7e2-17ad",
+    "name": "Mow Down the Enemy",
+    "hash": "fnv1a64:83d8ce19670d1f38"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Devastating Wounds",
+            "attacks": {
+              "weapons": [
+                "Punisher gatling cannon"
+              ],
+              "target": {
+                "not_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

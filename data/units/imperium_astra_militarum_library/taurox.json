@@ -64,7 +64,12 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 70,
+        "length_mm": 114,
+        "hull": true
+      },
       "default_weapons": [
         "Twin autocannon",
         "Armoured tracks"

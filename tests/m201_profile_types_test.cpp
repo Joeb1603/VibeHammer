@@ -236,3 +236,104 @@ TEST(AR_UnnaturalResistance, FeelNoPain4PlusAgainstMortalWoundsOnly) {
     EXPECT_EQ(model_feel_no_pain(gs, *u, u->models.front(), WoundOrigin{.mortal_wound = true}), std::optional<int>(4));
     EXPECT_EQ(model_feel_no_pain(gs, *u, u->models.front(), WoundOrigin{}), std::nullopt);
 }
+
+// ==== Part 2 (D-231 section 6): the hulls with a source and the X5 links ====
+
+// Each sourced kit gives its hulls an oval footprint of its length and width (17.02, D-117), so the datasheet loads.
+TEST(D231_Hulls, EachSourcedKitGivesItsHullsAFootprint) {
+    struct Kit {
+        const char* path;
+        float length_mm;
+        float width_mm;
+    };
+    for (const Kit& k : {Kit{"imperium_astra_militarum_library/leman_russ_battle_tank.json", 120.0f, 108.0f},
+                         Kit{"imperium_astra_militarum_library/leman_russ_punisher.json", 120.0f, 108.0f},
+                         Kit{"imperium_astra_militarum_library/baneblade.json", 240.0f, 180.0f},
+                         Kit{"imperium_astra_militarum_library/shadowsword.json", 240.0f, 180.0f},
+                         Kit{"imperium_astra_militarum_library/chimera.json", 121.0f, 89.0f},
+                         Kit{"imperium_astra_militarum_library/hydra.json", 121.0f, 89.0f},
+                         Kit{"imperium_agents_of_the_imperium/inquisitorial_chimera.json", 121.0f, 89.0f},
+                         Kit{"imperium_astra_militarum_library/taurox.json", 114.0f, 70.0f},
+                         Kit{"imperium_astra_militarum_library/taurox_prime.json", 114.0f, 70.0f}}) {
+        SCOPED_TRACE(k.path);
+        const Datasheet d = sheet(k.path);
+        ASSERT_FALSE(d.model_types.empty());
+        const Base& b = d.model_types.front().base;
+        EXPECT_TRUE(b.hull);
+        EXPECT_EQ(b.shape, BaseShape::Oval);
+        EXPECT_FLOAT_EQ(b.length_mm, k.length_mm);
+        EXPECT_FLOAT_EQ(b.diameter_mm, k.width_mm);
+        EXPECT_TRUE(d.list_building.has_value());
+    }
+}
+
+// X5: the COMMAND SQUADs' Feel No Pain 4+ is hidden until an Ogryn Bodyguard joins as the Loyal Protector (M210), and
+// the Primaris Psyker's stale Feel No Pain link is dropped (the corrections table, Wahapedia's datasheet).
+TEST(D231_X5, LinksShownOnlyWithAnAttachedUnitOrStaleAreNotAbilities) {
+    for (const char* path : {"imperium_astra_militarum_library/cadian_command_squad.json",
+                             "imperium_astra_militarum_library/catachan_command_squad.json",
+                             "imperium_astra_militarum_library/krieg_command_squad.json",
+                             "imperium_astra_militarum_library/militarum_tempestus_command_squad.json"}) {
+        SCOPED_TRACE(path);
+        const Datasheet d = sheet(path);
+        // The model's own link (a wargear's, an enhancement's such as Exemplar of Duty or the Alchemyk Counteragents,
+        // stays).
+        EXPECT_TRUE(std::none_of(d.entry_abilities.begin(), d.entry_abilities.end(), [](const EntryAbility& e) {
+            return e.name.rfind("Feel No Pain", 0) == 0 && e.wargear.empty();
+        }));
+    }
+    const Datasheet psyker = sheet("imperium_astra_militarum_library/primaris_psyker.json");
+    EXPECT_TRUE(std::none_of(psyker.abilities.begin(), psyker.abilities.end(),
+                             [](const AbilityText& a) { return a.name.rfind("Feel No Pain", 0) == 0; }));
+}
+
+// "Units can disembark from this TRANSPORT after it has Advanced" (the Inquisitorial Chimera, now loading in the Space
+// Marines catalogues): a shock disembark after an advance move (the app's 18.07 and its universal update), as Rapid
+// Disembarkation's record (D-189 TP1).
+TEST(AR_RapidDeployment, AShockDisembarkAfterAnAdvanceMove) {
+    const RuleRecord r = parse_rule_record(record_json("imperium_agents_of_the_imperium/rapid_deployment"), "t");
+    ASSERT_EQ(r.effects.size(), 1u);
+    ASSERT_EQ(r.effects[0].blocks.size(), 1u);
+    const auto* d = std::get_if<RecordDisembark>(&r.effects[0].blocks[0]);
+    ASSERT_NE(d, nullptr);
+    EXPECT_EQ(d->mode, std::optional<DisembarkMode>(DisembarkMode::Shock));
+    EXPECT_EQ(d->after, MoveType::Advance);
+    const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
+    int rows = 0;
+    for (const Json& c : report.at("catalogues")) {
+        for (const Json& row : c.at("rules")) {
+            if (row.at("name") != "Rapid Deployment" || row.at("hash") != "fnv1a64:23b74bbdaa050b1a") continue;
+            ++rows;
+            EXPECT_EQ(row.at("status"), "record") << c.at("catalogue");
+        }
+    }
+    EXPECT_GE(rows, 12);  // every Space Marines catalogue
+}
+
+// "Each time this model makes an attack with its punisher gatling cannon that targets an enemy unit (excluding MONSTERS
+// and VEHICLES), that attack has the [DEVASTATING WOUNDS] ability." (the Leman Russ Punisher's, read from an info group
+// by PF1 and in play once the hull loads: the batch's survey had no row for it, so part 2 writes its record.)
+TEST(AR_MowDownTheEnemy, DevastatingWoundsForTheGatlingCannonAgainstInfantry) {
+    const RuleRecord r =
+        parse_rule_record(record_json("imperium_astra_militarum_library/mow_down_the_enemy"), "t");
+    ASSERT_EQ(r.effects.size(), 1u);
+    ASSERT_EQ(r.effects[0].blocks.size(), 1u);
+    const auto* g = std::get_if<RecordGrant>(&r.effects[0].blocks[0]);
+    ASSERT_NE(g, nullptr);
+    ASSERT_TRUE(g->weapon_ability.has_value());
+    EXPECT_TRUE(std::holds_alternative<ability::DevastatingWounds>(*g->weapon_ability));
+    EXPECT_EQ(g->attacks.weapons, std::vector<std::string>{"Punisher gatling cannon"});
+    EXPECT_EQ(g->attacks.target.not_keywords, (std::vector<std::string>{"MONSTER", "VEHICLE"}));
+    const Json sheet = read_json_file(repo_root() / "data/units/imperium_astra_militarum_library/leman_russ_punisher.json");
+    EXPECT_TRUE(sheet.at("weapons").contains("Punisher gatling cannon"));
+    const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
+    int rows = 0;
+    for (const Json& c : report.at("catalogues")) {
+        for (const Json& row : c.at("rules")) {
+            if (row.at("name") != "Mow Down the Enemy" || row.at("hash") != "fnv1a64:83d8ce19670d1f38") continue;
+            ++rows;
+            EXPECT_EQ(row.at("status"), "record") << c.at("catalogue");
+        }
+    }
+    EXPECT_EQ(rows, 2);  // Astra Militarum and Genestealer Cults (its Brood Brothers)
+}
