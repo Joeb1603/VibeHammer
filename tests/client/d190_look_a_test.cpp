@@ -529,7 +529,7 @@ TEST(D190_CommandPlan, ThePlanIsTheRowsOfThisTurn) {
         if (!view) continue;
         const Side side = turn_side(gs);
         const std::vector<CardForecast> forecasts = card_forecasts(gs);
-        const CommandPlan plan = command_plan(*view, side, forecasts);
+        const CommandPlan plan = command_plan(gs, *view, side, forecasts);
         int phase_end = 0;
         for (const std::vector<CardVpView>* cards : {&view->sides[side_index(side)].primaries,
                                                      &view->sides[side_index(side)].secondaries}) {

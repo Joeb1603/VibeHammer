@@ -31,6 +31,9 @@ struct MissionRowView {
     int vp = 0;            // what it gives were it scored now (Scored: what it gave)
     RowStatus status = RowStatus::Later;
     std::string counting;  // what it counts now: "West, Centre" (objectives) or units' names; empty for other sets
+    // Look A part 11 (D-190): the objectives it is about now: those it counts (on track), or those whose control would
+    // achieve it (at risk: core's objectives_for_row); Mission::objectives indices.
+    std::vector<std::size_t> objectives;
     bool this_turn = false;  // its next moment is in the turn in progress, the card's player's (core's block_due)
     friend bool operator==(const MissionRowView&, const MissionRowView&) = default;
 };
@@ -115,6 +118,8 @@ struct PlanItem {
     std::string note;      // its moment and what it counts now
     bool keep = false;     // already on track: keep it so
     bool warning = false;  // the opponent's: "They score ..."
+    std::vector<std::size_t> objectives;  // the objectives it is about (drawn on the board with its number)
+    std::string closest;   // to do: "Closest: Legionaries 1 (8\") to Centre, ..." (the nearest units, by distance only)
     friend bool operator==(const PlanItem&, const PlanItem&) = default;
 };
 struct CommandPlan {
@@ -123,7 +128,7 @@ struct CommandPlan {
     std::vector<PlanItem> plan;
     friend bool operator==(const CommandPlan&, const CommandPlan&) = default;
 };
-[[nodiscard]] CommandPlan command_plan(const MissionPanelView& view, core::Side side,
+[[nodiscard]] CommandPlan command_plan(const core::GameState& state, const MissionPanelView& view, core::Side side,
                                        const std::vector<CardForecast>& forecasts);
 
 // An operation marker or a tag drawn on the board: on an objective or a terrain area (at its middle), or on a unit

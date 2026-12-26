@@ -196,3 +196,26 @@ TEST(D190_DestroyValue, MeatgrinderIsWorthThreeVpAUnit) {
     no_card.mission->cards.pop_back();
     EXPECT_EQ(destroy_value(no_card, Side::A, *theirs, mine), 0);
 }
+
+// D-190 (look A part 11): the objectives whose control would achieve a row: Battlefield Dominance's rows, with nothing
+// controlled, are achieved by the objectives they name and by no others; the state unchanged.
+TEST(D190_ObjectivesForRow, TheObjectivesWhoseControlAchievesTheRow) {
+    GameState gs = dominance();
+    const GameState before = gs;
+    bool some = false;
+    const ScoringCard& card = gs.mission->cards.front();
+    for (std::size_t b = 0; b < card.blocks.size(); ++b) {
+        for (std::size_t r = 0; r < card.blocks[b].rows.size(); ++r) {
+            for (const std::size_t o : objectives_for_row(gs, 0, b, r)) {
+                some = true;
+                GameState with = gs;
+                with.mission->objectives[o].controller = Side::A;
+                const std::vector<RowOutcome> rows = evaluate_block(with, Side::A, card.blocks[b]);
+                EXPECT_TRUE(rows[r].achieved) << b << " " << r << " " << o;
+            }
+        }
+    }
+    EXPECT_TRUE(some);
+    EXPECT_EQ(gs, before);
+    EXPECT_TRUE(objectives_for_row(gs, 99, 0, 0).empty());
+}
