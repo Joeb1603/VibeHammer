@@ -270,11 +270,11 @@ void App::watch_round() {
 void App::draw_round_summary() {
     if (!round_summary_) return;
     const RoundSummary& r = *round_summary_;
-    const Rectangle area = board_area();
+    // Look A part 9 (D-190): nothing floats over the board: the summary takes the top of the action panel.
+    const Rectangle area = action_area();
     const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.35f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(em * 30.0f, 0.0f));
+    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
     ImGui::SetNextWindowFocus();
     ImGui::Begin("##round_summary", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
@@ -336,11 +336,10 @@ void App::draw_round_summary() {
 
 void App::draw_phase_notice() {
     if (!phase_notice_) return;
-    const Rectangle area = board_area();
-    const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.3f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(em * 26.0f, 0.0f));
+    // Look A part 9 (D-190): nothing floats over the board: the notice takes the top of the action panel.
+    const Rectangle area = action_area();
+    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
     ImGui::SetNextWindowFocus();
     ImGui::Begin("##phase_notice", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
