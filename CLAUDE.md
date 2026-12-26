@@ -635,7 +635,15 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M182b made the bot for
+batch 4.3 (D-202; the coordinator split M182 into M182a, the client, and M182b, the bot): a rule's move or a rolled
+pile-in or consolidation that can't stand is committed "not made" (core's read-only `commit_not_made`), never reset
+again and again; batch 4.3's positional answers behind `rule_answers` (normal shooting beside snap, an assault
+disembark, a token set up anywhere, a surge move to an objective, objective and feature choices); the attach plan
+attaching a Leader the army makes Support; and the chooser weighing the Pile In decision (`pile_in_chooser`: DEVOUT
+PUSH), making the fight moves in its playouts (`playout_moves`), counting units off the battlefield (`playout_offboard`)
+and bounded by a step budget in rounds (`chooser_budget`, the PLAN's ruling 6); with army rules off every game plays as
+before; saves and replays keep format 9. The finished milestones are
 in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1379,6 +1387,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `window_moment` (`core/rules/record_stratagems.hpp`, read by the client's Stratagems panel) and `positional_filter`
   over every part that reads models. A new split, role or forced arrival is one of these forms, never code keyed on a
   rule's name.
+- The bot for batch 4.3 (M182b, D-202): `core/engine/move_not_made.hpp` (`commit_not_made`, `move_not_made`: a move the
+  engine ends "not made", read by `Bot::decide`, the fallback, `continue_fight_move` and the arena's revert count);
+  `normal/rule_answers.hpp` (`decide_rule_shoot`, `assault_disembark`, `decide_anywhere_marker`,
+  `surge_objective_instead` / `continue_objective_surge`, `decide_rule_option`, behind `MoveWeights::rule_answers`);
+  `attach_plan.cpp`'s Support first (core's `roster_support`); in `normal/rule_chooser.hpp` the Pile In decision
+  (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
+  (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
+  decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -1533,6 +1533,18 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
     stratagem such as DEVOUT PUSH).
+12b. **M182b: the bot for batch 4.3** (xhigh; the bot half of M182, by the coordinator's split of 2026-12-25: M182a the
+    client, M182b the bot). Done: D-202.
+    - Rules: 12.03, 12.08, 15.09, 18.04, app 18.06, 19.01, 20.04, 21.02, 25.04, D-156 (the chooser), D-162, D-176, D-186,
+      D-187-D-199 (batch 4.3's decisions), ruling 6 (the bot's time at Strike Force).
+    - Scope: the bot's answers to batch 4.3's new decisions (D-176's pattern: a positional decision of a rule gets its
+      answer in `normal/rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name), the Pile In
+      decision weighed by the chooser (D-198 section 4), the chooser's playouts bounded by a budget so the bot uses no
+      fewer rules (ruling 6), and the attach plan with a Leader made Support (D-199); `src/client_2d` is M182a's.
+    - Acceptance: each answer tested with its key on and off (`M182b_*` in `tests/ai/m182b_*_test.cpp`); a stall found
+      fixed with a test; both identity sets identical with the new keys at 0, the army-rules runs re-recorded at the
+      defaults with the reasons; the soak with army rules on; the full `ctest`.
+    - Results: see D-202 (sections 5 and 6).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the

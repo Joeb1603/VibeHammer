@@ -187,7 +187,7 @@ void apply_weights(const std::string& text, wh40k::ai::normal::MoveWeights& w) {
             if (key == "playout_moves") w.playout_moves = d;
             if (key == "playout_offboard") w.playout_offboard = d;
             if (key == "pile_in_chooser") w.pile_in_chooser = d;
-        } else if (key == "chooser_budget") {  // M182b (D-202): 0 or more, whole engine steps
+        } else if (key == "chooser_budget") {  // M182b (D-202): 0 or more, whole unit-steps
             if (!(d >= 0.0) || d != static_cast<double>(static_cast<long long>(d))) {
                 throw std::invalid_argument("chooser_budget is a whole number, 0 or more");
             }

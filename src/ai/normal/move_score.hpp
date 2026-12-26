@@ -278,15 +278,16 @@ struct MoveWeights {
     //   at 0 only the units on the battlefield count (D-156).
     // - `pile_in_chooser`: the chooser weighs the Pile In decision like the Consolidate decision (a pile_in_step
     //   stratagem, D-198 section 4: DEVOUT PUSH); at 0 the bot never uses one.
-    // - `chooser_budget` (0 or more, engine steps): the chooser's playouts at one decision share this many engine steps
-    //   (the PLAN's ruling 6): every answer is played out sample by sample in rounds, and no further round is started
-    //   once the budget would be spent (two rounds at least), so a decision within it is taken exactly as unbounded;
-    //   at 0 unbounded, as M169.
+    // - `chooser_budget` (0 or more, unit-steps: a playout's steps times the units on the battlefield): the chooser's
+    //   playouts at one decision share this much work (the PLAN's ruling 6): every answer is played out sample by
+    //   sample in rounds, and no further round is started once the budget would be spent (two rounds at least), so a
+    //   decision within it is taken exactly as unbounded; at 0 unbounded, as M169. 20,000 (D-202 section 5): the
+    //   slowest decisions at Strike Force (large armies, many answers) play fewer rounds, the rest as before.
     double rule_answers = 1.0;
     double playout_moves = 1.0;
     double playout_offboard = 1.0;
     double pile_in_chooser = 1.0;
-    double chooser_budget = 0.0;
+    double chooser_budget = 20000.0;
     // M156 (playtest item 6: the bot played to survive; measured in D-162), 0 or more each.
     // - `purpose`: a unit the army plan gives no group and no area set (and that the M83 lone approach skips, its closest
     //   enemy unit outreaching it) still heads somewhere: x the turns saved towards the closer, in turns, of its closest

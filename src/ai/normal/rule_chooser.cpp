@@ -423,8 +423,10 @@ namespace {
 // M182b (D-202): the chooser's budget (the PLAN's ruling 6). Every answer (the policy's first) is played out sample by
 // sample, each sample's playouts with the same seeds as simulated_value's, so each answer's mean over the samples played
 // is the mean simulated_value gives over that many; once two rounds are played no further round starts if the last
-// round's engine steps would take the total past `budget`. Each value (nullopt: the engine refuses the answer) is the
-// mean over the rounds played, returned in `rounds`.
+// round's work would take the total past `budget`. The work is counted in unit-steps: the playouts' steps (their
+// decisions answered) times the units on the battlefield at the decision, since a step's work (a unit's shooting, a
+// fight) grows with the armies. Each value (nullopt: the engine refuses the answer) is the mean over the rounds played,
+// returned in `rounds`.
 std::vector<std::optional<double>> budgeted_values(const GameState& state, core::Side side,
                                                    const std::vector<GameAction>& answers,
                                                    const std::vector<std::optional<GameAction>>& follows,
@@ -434,11 +436,13 @@ std::vector<std::optional<double>> budgeted_values(const GameState& state, core:
     Simulator sim(state, seed);
     std::vector<double> totals(answers.size(), 0.0);
     std::vector<bool> refused(answers.size(), false);
+    const auto units = static_cast<double>(std::max<std::ptrdiff_t>(
+        1, std::count_if(state.units.begin(), state.units.end(), [](const core::Unit& u) { return !u.models.empty(); })));
     std::size_t spent = 0;
     std::size_t last = 0;
     rounds = 0;
     for (int i = 0; i < samples; ++i) {
-        if (rounds >= kMinBudgetRounds && static_cast<double>(spent + last) > budget) break;
+        if (rounds >= kMinBudgetRounds && static_cast<double>(spent + last) * units > budget) break;
         const auto n = static_cast<std::uint64_t>(i);
         std::size_t round_steps = 0;
         for (std::size_t a = 0; a < answers.size(); ++a) {

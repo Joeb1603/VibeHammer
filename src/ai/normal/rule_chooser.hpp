@@ -28,8 +28,9 @@
 // stratagem on the unit the policy piles in, the policy's StartPileIn following it); with `playout_moves` on a pile-in or
 // consolidation started in a playout is made by D-050's auto move (a rolled distance too, D-198); with
 // `playout_offboard` a playout's value counts the units in Strategic Reserves and embarked; and with `chooser_budget`
-// the answers are played out sample by sample, no further round started once the budget would be spent (the PLAN's
-// ruling 6; a decision within it is taken exactly as unbounded).
+// the answers are played out sample by sample, no further round started once the budget (in unit-steps: the playouts'
+// steps times the units on the battlefield) would be spent (the PLAN's ruling 6; a decision within it is taken exactly
+// as unbounded).
 
 #include <cstddef>
 #include <cstdint>
