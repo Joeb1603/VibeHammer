@@ -710,6 +710,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                         }
                     }
                 }
+                const std::string weapon_label = label;
                 label += ": " + std::to_string(at) + (at == 1 ? " model" : " models");
                 // "(+2 with Havoc lascannon at Screamer-killer 7)": the target named, so no shot goes where the player
                 // didn't look.
@@ -720,6 +721,8 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 }
                 if (!rest.empty()) label += " (" + rest + ")";
                 MenuEntry entry{label, shoot};
+                entry.short_label = weapon_label + " \u00d7" + std::to_string(at);
+                entry.with = rest;
                 entry.target = unit;  // D-160: the target whose expected outcome the client adds
                 describe(state, shoot, entry, &c);
                 result.menu.push_back(std::move(entry));

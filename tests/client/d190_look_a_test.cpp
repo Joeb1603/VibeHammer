@@ -553,3 +553,20 @@ TEST(D190_CommandPlan, ThePlanIsTheRowsOfThisTurn) {
     }
     EXPECT_GT(items, 0u);
 }
+
+// Look A (D-190, layout pass 2): a row's brief in the mockups' short words; the whole wording stays its text.
+TEST(D190_MissionRows, BriefsUseTheShortWords) {
+    EXPECT_EQ(short_words("You control at least one central objective"), "Hold a central objective");
+    EXPECT_EQ(short_words("You control at least one expansion objective"), "Hold an expansion objective");
+    EXPECT_EQ(short_words("You control two or more objectives in No Man's Land"), "Hold 2+ objectives in No Man's Land");
+    EXPECT_EQ(short_words("You control your opponent's home objective"), "Hold their home objective");
+    EXPECT_EQ(short_words("There is exactly one objective cleansed this turn"), "Exactly one objective cleansed this turn");
+    EXPECT_EQ(short_words("there are no expansion objectives you don't control"), "no expansion objectives you don't control");
+    EXPECT_EQ(short_words("there is at least one of your units within 6\" of the centre"),
+              "at least one of your units within 6\" of the centre");
+}
+
+// Look A (D-190, layout pass 2): a row's brief starts with "Hold", not "You hold".
+TEST(D190_MissionRows, ABriefStartsWithHold) {
+    EXPECT_EQ(short_words("you control at least one central objective"), "hold a central objective");
+}

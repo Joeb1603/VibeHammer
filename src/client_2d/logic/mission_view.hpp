@@ -165,4 +165,8 @@ struct CentreMarks {
 // The board hover over `p` (mm): for each objective and terrain area `p` is in that has marks, "<name>: <mark line>".
 [[nodiscard]] std::vector<std::string> mission_tooltip(const core::GameState& state, const core::Position& p);
 
+// Look A (D-190, layout pass 2): a mission row's words in the mockups' short form ("You control at least one central
+// objective" reads "Hold a central objective"); MissionRowView::brief is made with it.
+[[nodiscard]] std::string short_words(std::string text);
+
 }  // namespace wh40k::client

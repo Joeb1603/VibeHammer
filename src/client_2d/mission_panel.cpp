@@ -138,6 +138,37 @@ void one_line(const std::string& text, float right, ImVec4 colour, const std::st
     }
 }
 
+// Up to two lines of text, wrapped at a space and the second cut with "..." (Look A, D-190 layout pass 2: the mockups'
+// rows read whole, not cut on one line); the hover as one_line's.
+void two_lines(const std::string& text, float right, ImVec4 colour, const std::string& hover) {
+    const float x = ImGui::GetCursorPosX();
+    const float width = std::max(10.0f, right - x);
+    if (ImGui::CalcTextSize(text.c_str()).x <= width) {
+        one_line(text, right, colour, hover);
+        return;
+    }
+    std::size_t split = 0;
+    for (std::size_t i = text.find(' '); i != std::string::npos; i = text.find(' ', i + 1)) {
+        if (ImGui::CalcTextSize(text.c_str(), text.c_str() + i).x > width) break;
+        split = i;
+    }
+    if (split == 0) {
+        one_line(text, right, colour, hover);
+        return;
+    }
+    ImGui::BeginGroup();
+    ImGui::TextColored(colour, "%s", text.substr(0, split).c_str());
+    ImGui::SetCursorPosX(x);
+    one_line(text.substr(split + 1), right, colour, "##");
+    ImGui::EndGroup();
+    if (ImGui::BeginItemTooltip()) {
+        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
+        ImGui::TextUnformatted((hover.empty() ? text : hover).c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
+    }
+}
+
 // Right-aligned text on the line just drawn (the cursor is put back on it).
 void right_text(const std::string& text, float right, ImVec4 colour, float line_y) {
     const theme::FontScope mono(theme::fonts().mono);
@@ -215,8 +246,10 @@ void card_block(const CardVpView& c, std::optional<int> now) {
         std::string hover = r.text;
         if (!r.when.empty()) hover += "\nScores at the " + r.when + ".";
         hover += std::string("\n") + status_words(r.status);
-        one_line(r.brief, right - vp_w - em * 0.6f, r.status == RowStatus::AtRisk ? theme::kAmber : theme::kText, hover);
+        two_lines(r.brief, right - vp_w - em * 0.6f, r.status == RowStatus::AtRisk ? theme::kAmber : theme::kText, hover);
+        const float after = ImGui::GetCursorPosY();
         right_text(vp, right, r.vp > 0 ? theme::kBone : theme::kTextDim, y);
+        ImGui::SetCursorPosY(std::max(after, ImGui::GetCursorPosY()));
         const std::string sub = r.counting;
         if (!sub.empty()) {
             ImGui::SetCursorPosX(x);
