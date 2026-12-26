@@ -9,6 +9,25 @@
 
 namespace wh40k::client::app {
 
+namespace {
+
+// Look A (D-190): `text` cut to `width` in the current font with "..." at its end, never splitting a UTF-8 character;
+// `*cut` says whether it was cut (the caller puts the whole text on hover).
+std::string fit_one_line(const std::string& text, float width, bool* cut) {
+    *cut = false;
+    if (ImGui::CalcTextSize(text.c_str()).x <= width) return text;
+    *cut = true;
+    const float dots = ImGui::CalcTextSize("...").x;
+    std::size_t n = text.size();
+    while (n > 0 && ImGui::CalcTextSize(text.c_str(), text.c_str() + n).x + dots > width) {
+        --n;
+        while (n > 0 && (static_cast<unsigned char>(text[n]) & 0xC0) == 0x80) --n;  // back to the character's start
+    }
+    return text.substr(0, n) + "...";
+}
+
+}  // namespace
+
 bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     // Look A part 10 (D-190): the "AGAINST" block below the entries has the forecast's four numbers, so an entry says it
     // in short.
@@ -20,35 +39,61 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
         help_tooltip_for_last_item(e.help);
         return clicked;
     }
-    // Look A part 9 (D-190): in the action panel the lines wrap at its width, and the entry is as tall as they are.
-    const float avail = ImGui::GetContentRegionAvail().x;
-    const float gap = ImGui::GetStyle().ItemSpacing.y;
-    float width = 0.0f;
-    float text_height = 0.0f;
-    const auto add = [&](const std::string& text) {
-        const ImVec2 size = ImGui::CalcTextSize(text.c_str(), nullptr, false, avail);
-        width = std::max(width, size.x);
-        text_height += size.y + gap;
-    };
-    add(e.label);
-    if (!e.detail.empty()) add(e.detail);
-    if (!forecast.empty()) add(forecast);
-    for (const EffectLine& l : e.effects) add("+ " + plain_text(l.text));
-    width = std::min(std::max(width, avail), avail);
+    // Look A (D-190, the layout pass): a weapon as the mockups draw it, two lines: its name (and models) with what it is
+    // expected to do on the right ("3.2 wnd", bone on the best), then its profile small and dim; the whole label, what
+    // its abilities do to this volley and their help on hover.
+    const float em = ImGui::GetFontSize();
+    const float right = ImGui::GetContentRegionMax().x;
     const ImVec2 start = ImGui::GetCursorPos();
-    const float height = text_height - gap;
-    const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(width, height));
-    if (hovered != nullptr) *hovered = ImGui::IsItemHovered();
-    help_tooltip_for_last_item(e.help);
-    const ImVec2 end = ImGui::GetCursorPos();
-    ImGui::SetCursorPos(start);
-    ImGui::TextUnformatted(e.label.c_str());
-    if (!e.detail.empty()) ImGui::TextDisabled("%s", e.detail.c_str());
-    if (!forecast.empty()) {  // D-160: the expected outcome at the target, green on the best choice
-        ImGui::TextColored(e.best ? ImVec4(0.45f, 0.95f, 0.45f, 1.0f) : ImVec4(0.8f, 0.8f, 0.6f, 1.0f), "%s",
-                           forecast.c_str());
+    const float line = ImGui::GetTextLineHeight();
+    const float height = line * (e.detail.empty() ? 1.0f : 1.95f) + em * 0.35f;
+    const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(0.0f, height));
+    const bool over = ImGui::IsItemHovered();
+    if (hovered != nullptr) *hovered = over;
+    if (over && ImGui::BeginTooltip()) {
+        ImGui::PushTextWrapPos(em * 26.0f);
+        ImGui::TextUnformatted(e.label.c_str());
+        if (!e.detail.empty()) ImGui::TextDisabled("%s", e.detail.c_str());
+        if (!forecast.empty()) ImGui::TextColored(e.best ? theme::kBone : theme::kText, "%s", forecast.c_str());
+        draw_effect_lines(e.effects);
+        if (!e.help.empty()) {
+            ImGui::Separator();
+            draw_help(e.help);
+        }
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
     }
-    draw_effect_lines(e.effects);
+    const ImVec2 end = ImGui::GetCursorPos();
+    std::string side;
+    if (e.forecast) {
+        char buf[32];
+        std::snprintf(buf, sizeof buf, "%s%.1f wnd", e.best ? "best  " : "", static_cast<double>(e.forecast->damage));
+        side = buf;
+    } else if (!e.effects.empty()) {
+        side = "+" + std::to_string(e.effects.size());
+    }
+    float side_w = 0.0f;
+    if (!side.empty()) {
+        const theme::FontScope mono(theme::fonts().mono, 0.9f);
+        side_w = ImGui::CalcTextSize(side.c_str()).x;
+    }
+    ImGui::SetCursorPos(ImVec2(start.x, start.y + em * 0.15f));
+    {
+        const theme::FontScope bold(theme::fonts().bold);
+        bool cut = false;
+        const std::string label = fit_one_line(e.label, right - start.x - side_w - em * 0.8f, &cut);
+        ImGui::TextUnformatted(label.c_str());
+    }
+    if (!side.empty()) {
+        const theme::FontScope mono(theme::fonts().mono, 0.9f);
+        ImGui::SetCursorPos(ImVec2(right - side_w, start.y + em * 0.2f));
+        ImGui::TextColored(e.best ? theme::kBone : theme::kTextDim, "%s", side.c_str());
+    }
+    if (!e.detail.empty()) {
+        const theme::FontScope mono(theme::fonts().mono, 0.85f);
+        ImGui::SetCursorPos(ImVec2(start.x, start.y + line * 1.05f + em * 0.15f));
+        ImGui::TextColored(theme::kTextDim, "%s", e.detail.c_str());
+    }
     ImGui::SetCursorPos(end);
     ImGui::Dummy(ImVec2(0.0f, 0.0f));
     return clicked;
@@ -333,88 +378,168 @@ void App::draw_ui() {
     draw_leave_warning();  // D-183: from a replay too, while a game waits behind it
 }
 
+std::optional<core::Side> App::human_side() const {
+    // Against the bot, the human's side ("your turn", "your mission"); none in hotseat or bot against bot.
+    if (mode_ != Mode::Play || bot_sides_[0] == bot_sides_[1]) return std::nullopt;
+    return bot_sides_[0] ? core::Side::B : core::Side::A;
+}
+
 void App::draw_top_bar(float w) {
+    // Look A (D-190, the layout pass): two lines on the left (the round small, whose turn large, after a stripe in the
+    // turn side's colour), the numbered phases in the middle, and on the right CP and VP for both sides and two icon
+    // buttons (undo, the menu).
     const ImGuiStyle& style = ImGui::GetStyle();
-    const float bar = ImGui::GetFrameHeight() + style.WindowPadding.y * 1.2f * 2.0f;
+    const float em = ImGui::GetFontSize();
+    const float bar = std::round(em * 3.3f);
     if (bar != bar_height_) {
         bar_height_ = bar;
         fit_pending_ = true;
     }
     ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
     ImGui::SetNextWindowSize(ImVec2(w, bar_height_));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(style.WindowPadding.x, style.WindowPadding.y * 1.2f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(em * 1.1f, 0.0f));
     ImGui::PushStyleColor(ImGuiCol_WindowBg, theme::kBg);
     ImGui::Begin("##topbar", nullptr, kFixed | ImGuiWindowFlags_NoScrollbar);
     ImGui::PopStyleColor();
     ImGui::PopStyleVar();
-    {
-        const theme::FontScope font(theme::fonts().heading, 1.2f);
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextColored(theme::kAmber, "VIBEHAMMER");
-    }
-    ImGui::SameLine(0.0f, ImGui::GetFontSize() * 1.5f);
-    // The controls on the right keep their room: the phase track is clipped short of them in a narrow window, so
-    // Settings and Menu stay reachable (D-190).
+    const ImVec2 origin = ImGui::GetWindowPos();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->AddLine(ImVec2(origin.x, origin.y + bar_height_ - 1.0f), ImVec2(origin.x + w, origin.y + bar_height_ - 1.0f),
+                ImGui::GetColorU32(theme::kLine));
     const float controls_x = ImGui::GetWindowWidth() - style.WindowPadding.x - top_bar_controls_width();
     if (has_view()) {
-        const ImVec2 origin = ImGui::GetWindowPos();
-        ImGui::PushClipRect(origin, ImVec2(origin.x + controls_x - style.ItemSpacing.x, origin.y + bar_height_), true);
-        draw_phase_bar();
-        ImGui::PopClipRect();
+        draw_phase_bar(controls_x);
+    } else {
+        ImGui::SetCursorPos(ImVec2(style.WindowPadding.x, (bar_height_ - em * 1.3f) * 0.5f));
+        const theme::FontScope font(theme::fonts().heading, 1.3f);
+        ImGui::TextColored(theme::kAmber, "VIBEHAMMER");
     }
     draw_top_bar_end(controls_x);
     ImGui::End();
 }
 
-std::string App::top_bar_cp() const {
-    if (!has_view()) return {};
-    return "CP  A " + std::to_string(state().command_points[0]) + "   B " + std::to_string(state().command_points[1]);
+float App::top_bar_controls_width() const {
+    const float em = ImGui::GetFontSize();
+    float scores = 0.0f;
+    if (has_view()) {
+        const theme::FontScope mono(theme::fonts().mono, 1.25f);
+        scores = ImGui::CalcTextSize("CP 99 / 99   VP 99 : 99").x + em * 1.5f;
+    }
+    const bool playing = mode_ == Mode::Play && session_.has_value();
+    const float icon = std::round(em * 2.2f);
+    return scores + (playing ? icon + em * 0.5f : 0.0f) + icon;
 }
 
-float App::top_bar_controls_width() const {
-    const bool playing = mode_ == Mode::Play && session_.has_value();
-    const ImGuiStyle& style = ImGui::GetStyle();
-    float cp_w = 0.0f;
-    if (const std::string cp = top_bar_cp(); !cp.empty()) {
-        const theme::FontScope mono(theme::fonts().mono);
-        cp_w = ImGui::CalcTextSize(cp.c_str()).x + style.ItemSpacing.x * 3.0f;
+namespace {
+
+// The top bar's icon buttons: a square with a line icon drawn in it (no icon font).
+enum class BarIcon { Undo, Menu };
+
+bool icon_button(const char* id, BarIcon icon, float size, bool enabled) {
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    ImGui::BeginDisabled(!enabled);
+    const bool pressed = ImGui::InvisibleButton(id, ImVec2(size, size));
+    ImGui::EndDisabled();
+    const bool hovered = enabled && ImGui::IsItemHovered();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImU32 line = ImGui::GetColorU32(hovered ? theme::kTextDim : theme::kLine);
+    if (hovered) dl->AddRectFilled(p, ImVec2(p.x + size, p.y + size), ImGui::GetColorU32(theme::kHover));
+    dl->AddRect(p, ImVec2(p.x + size, p.y + size), line);
+    const ImU32 ink = ImGui::GetColorU32(enabled ? theme::kText : theme::kTextDim);
+    const float c = size * 0.5f;
+    const float t = std::max(1.5f, size * 0.06f);
+    if (icon == BarIcon::Menu) {
+        for (int i = -1; i <= 1; ++i) {
+            const float y = p.y + c + static_cast<float>(i) * size * 0.16f;
+            dl->AddLine(ImVec2(p.x + size * 0.3f, y), ImVec2(p.x + size * 0.7f, y), ink, t);
+        }
+    } else {
+        // An arc most of the way round, its arrowhead at the top left: "go back".
+        const ImVec2 centre(p.x + c, p.y + c + size * 0.02f);
+        const float r = size * 0.22f;
+        dl->PathArcTo(centre, r, -3.14159f * 0.95f, 3.14159f * 0.75f, 18);
+        dl->PathStroke(ink, ImDrawFlags_None, t);
+        const ImVec2 tip(centre.x - r * 0.95f, centre.y - r * 0.31f);
+        dl->AddTriangleFilled(ImVec2(tip.x - size * 0.09f, tip.y - size * 0.1f), ImVec2(tip.x + size * 0.1f, tip.y - size * 0.04f),
+                              ImVec2(tip.x - size * 0.02f, tip.y + size * 0.1f), ink);
     }
-    const float undo_w = playing ? ImGui::CalcTextSize("Undo").x + style.FramePadding.x * 2.0f + style.ItemSpacing.x : 0.0f;
-    const float menu_w = ImGui::CalcTextSize("Menu").x + style.FramePadding.x * 2.0f;
-    const float settings_w = ImGui::CalcTextSize("Settings").x + style.FramePadding.x * 2.0f + style.ItemSpacing.x;
-    return cp_w + undo_w + settings_w + menu_w;
+    return pressed;
 }
+
+}  // namespace
 
 void App::draw_top_bar_end(float controls_x) {
-    // Right-aligned: CP and Undo, then the menu (files, seed, settings), at the room draw_top_bar kept for them.
+    // Right-aligned: CP and VP for both sides, then Undo and the menu (files, seed, settings, the bots' pause).
+    const float em = ImGui::GetFontSize();
     const bool playing = mode_ == Mode::Play && session_.has_value();
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const std::string cp = top_bar_cp();
-    ImGui::SameLine(controls_x);
-    if (!cp.empty()) {
-        const theme::FontScope mono(theme::fonts().mono);
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextColored(theme::kText, "%s", cp.c_str());
-        ImGui::SetItemTooltip("Command points: Side A's and Side B's.");
-        ImGui::SameLine(0.0f, style.ItemSpacing.x * 3.0f);
+    const float icon = std::round(em * 2.2f);
+    if (has_view()) {
+        const core::GameState& s = state();
+        const theme::FontScope mono(theme::fonts().mono, 1.25f);
+        const float h = ImGui::GetTextLineHeight();
+        float x = controls_x;
+        const float y = (bar_height_ - h) * 0.5f;
+        const auto put = [&](const std::string& text, ImVec4 colour) {
+            ImGui::SetCursorPos(ImVec2(x, y));
+            ImGui::TextColored(colour, "%s", text.c_str());
+            x += ImGui::CalcTextSize(text.c_str()).x;
+        };
+        const auto label = [&](const char* text) {
+            const theme::FontScope small(theme::fonts().mono, 0.95f);
+            const float sh = ImGui::GetTextLineHeight();
+            ImGui::SetCursorPos(ImVec2(x, y + (h - sh) * 0.6f));
+            ImGui::TextColored(theme::kTextDim, "%s", text);
+            x += ImGui::CalcTextSize(text).x + em * 0.4f;
+        };
+        const ImVec4 a = to_imvec(side_color(core::Side::A));
+        const ImVec4 b = to_imvec(side_color(core::Side::B));
+        const float cp_start = x;
+        label("CP");
+        put(std::to_string(s.command_points[0]), a);
+        put(" / ", theme::kTextDim);
+        put(std::to_string(s.command_points[1]), b);
+        ImGui::SetCursorPos(ImVec2(cp_start, y));
+        ImGui::InvisibleButton("##cp", ImVec2(x - cp_start, h));
+        ImGui::SetItemTooltip("Command points: %s %d, %s %d.", side_name(core::Side::A).c_str(), s.command_points[0],
+                              side_name(core::Side::B).c_str(), s.command_points[1]);
+        if (const std::optional<std::array<int, 2>> vp = victory_point_totals(s)) {
+            x += em * 1.1f;
+            const float vp_start = x;
+            label("VP");
+            put(std::to_string((*vp)[0]), a);
+            put(" : ", theme::kTextDim);
+            put(std::to_string((*vp)[1]), b);
+            ImGui::SetCursorPos(ImVec2(vp_start, y));
+            ImGui::InvisibleButton("##vp", ImVec2(x - vp_start, h));
+            if (ImGui::BeginItemTooltip()) {  // D-190: the Battle section's lines, on hover
+                ImGui::PushTextWrapPos(em * 30.0f);
+                draw_mission_info(s, true);
+                draw_points_and_terrain(s);
+                ImGui::PopTextWrapPos();
+                ImGui::EndTooltip();
+            }
+        }
     }
+    const float right = ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x;
+    const float iy = (bar_height_ - icon) * 0.5f;
     if (playing) {
-        ImGui::BeginDisabled(!can_undo_now());
-        if (ImGui::Button("Undo")) undo_last();  // D-039: the last input, with what followed it (D-054)
-        ImGui::SetItemTooltip("Undo your last action (a whole drag or button), and anything done "
-                              "automatically after it (Ctrl+Z).");
-        ImGui::EndDisabled();
-        ImGui::SameLine();
+        ImGui::SetCursorPos(ImVec2(right - icon * 2.0f - em * 0.5f, iy));
+        if (icon_button("##undo", BarIcon::Undo, icon, can_undo_now())) undo_last();  // D-039
+        ImGui::SetItemTooltip("Undo your last action (a whole drag or button), and anything done automatically after "
+                              "it (Ctrl+Z).");
     }
-    if (ImGui::Button("Settings")) settings_open_ = !settings_open_;
-    ImGui::SetItemTooltip("The rings on the board, the dice pop-ups, stratagems, automatic answers and the UI scale.");
-    ImGui::SameLine();
-    if (ImGui::Button("Menu")) ImGui::OpenPopup("##menu");
-    ImGui::SetItemTooltip("Main menu, new game, the seed, save and load, replays.");
+    ImGui::SetCursorPos(ImVec2(right - icon, iy));
+    if (icon_button("##menubutton", BarIcon::Menu, icon, true)) ImGui::OpenPopup("##menu");
+    ImGui::SetItemTooltip("Menu: settings, pause the bots, new game, save and load, replays.");
     menu_open_ = ImGui::BeginPopup("##menu");  // D-281: read by handle_keys next frame
     if (menu_open_) {
         if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();  // D-281: Esc closes the Menu
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
+        ImGui::PushTextWrapPos(em * 26.0f);
+        if (ImGui::Selectable("Settings...", settings_open_)) settings_open_ = !settings_open_;
+        ImGui::SetItemTooltip("The rings on the board, the dice pop-ups, stratagems, automatic answers and the UI "
+                              "scale.");
+        draw_bot_pause();
+        ImGui::Separator();
         draw_toolbar();
         ImGui::Separator();
         draw_files();
@@ -456,49 +581,79 @@ void App::draw_menu_popups() {
 }
 
 void App::draw_action_window(float w, float h) {
-    // D-030, look A (D-190): the action panel, the window's right column, tinted and outlined in the colour of the side
-    // that must act now (01.03), so it is obvious whose input the game is waiting for. Long content scrolls.
+    // D-030, look A (D-190, the layout pass): the action panel, the window's right column: a stripe across its top in
+    // the colour of the side that must act now (01.03), the decision's heading names that side, and the amber main
+    // action pinned at its foot; long content scrolls above it.
     const float top = bar_height_;
     ImGui::SetNextWindowPos(ImVec2(w - right_width(), top));
     ImGui::SetNextWindowSize(ImVec2(right_width(), h - top));
-    ImVec4 bg = theme::kPanel;
     const std::optional<core::Side> acting = action_side();
-    const bool deciding = acting.has_value();
-    if (deciding) {
-        const ImVec4 c = to_imvec(side_color(*acting));
-        constexpr float kTint = 0.10f;
-        bg = ImVec4(bg.x + (c.x - bg.x) * kTint, bg.y + (c.y - bg.y) * kTint, bg.z + (c.z - bg.z) * kTint, 1.0f);
-        ImGui::PushStyleColor(ImGuiCol_Border, c);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f * ui_scale());
-    }
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, bg);
-    ImGui::Begin("##actionbar", nullptr, kFixed);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, theme::kPanel);
+    ImGui::Begin("##actionbar", nullptr, kFixed | ImGuiWindowFlags_NoScrollbar);
     ImGui::PopStyleColor();
-    if (deciding) {
-        ImGui::PopStyleVar();
-        ImGui::PopStyleColor();
+    const ImVec2 origin = ImGui::GetWindowPos();
+    ImDrawList* wdl = ImGui::GetWindowDrawList();
+    wdl->AddLine(origin, ImVec2(origin.x, origin.y + h - top), ImGui::GetColorU32(theme::kLine));
+    if (acting) {
+        wdl->AddRectFilled(origin, ImVec2(origin.x + right_width(), origin.y + std::max(3.0f, 3.0f * ui_scale())),
+                           ImGui::GetColorU32(to_imvec(side_color(*acting))));
     }
+    const float em = ImGui::GetFontSize();
+    const float foot = DecisionPanel::pinned_last_frame() ? std::round(ImGui::GetFrameHeight() * 1.6f + em * 1.2f) : 0.0f;
+    ImGui::BeginChild("##actioncontent", ImVec2(0.0f, -foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
+    if (!dice_cover_panel()) draw_selected_unit();
     draw_action_content();
     if (!notice_open_ && !dice_cover_panel()) draw_decision_cards(false);  // M153 (D-155); look A (D-190, part 3)
-    draw_selected_unit();
     ImGui::PopTextWrapPos();
+    ImGui::EndChild();
+    if (foot > 0.0f) {
+        ImGui::SetCursorPosY(ImGui::GetWindowHeight() - foot + em * 0.5f);
+        DecisionPanel::draw_pinned_main();
+    }
     ImGui::End();
 }
 
 void App::draw_selected_unit() {
-    // Look A (D-190): the selected unit under the decision: its name, models and wounds, in combat or how far the
-    // nearest enemy is, its profile, and its datasheet a click away.
-    if (!selected_unit_) return;
-    const core::Unit* u = state().find_unit(*selected_unit_);
+    // Look A (D-190, the layout pass): the selected unit at the panel's top, as the mockups draw it: "SELECTED", its
+    // number and name large, one dim line (models, wounds, what it did this turn), in combat or how far the nearest
+    // enemy is; its profile on the name's hover, its datasheet a click on the name away.
+    // The unit acting on the board (the shooter while its target is picked), else the one clicked last.
+    const std::optional<core::UnitId> shown = mode_ == Mode::Play && board_.actor() ? board_.actor() : selected_unit_;
+    if (!shown) return;
+    const core::Unit* u = state().find_unit(*shown);
     if (u == nullptr || u->models.empty()) return;
-    ImGui::Spacing();
-    ImGui::Separator();
-    theme::section("SELECTED UNIT");
+    const float em = ImGui::GetFontSize();
+    theme::section("SELECTED");
     {
-        const theme::FontScope font(theme::fonts().heading, 1.2f);
-        ImGui::TextColored(to_imvec(side_color(u->side)), "%s", unit_display_name(state(), u->id).c_str());
+        const theme::FontScope font(theme::fonts().heading, 1.45f);
+        unit_swatch(u->id);
+        ImGui::TextColored(theme::kText, "%s", unit_display_name(state(), u->id).c_str());
+    }
+    if (ImGui::IsItemClicked()) open_sheet(u->id);
+    const DatasheetView v = datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr);
+    if (ImGui::BeginItemTooltip()) {
+        constexpr ImGuiTableFlags kTable = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
+        if (!v.stats.empty() && ImGui::BeginTable("##selected_stats", 8, kTable)) {
+            ImGui::TableSetupColumn("Model");
+            for (const char* h : {"M", "T", "Sv", "InSv", "W", "Ld", "OC"}) ImGui::TableSetupColumn(h);
+            ImGui::TableHeadersRow();
+            for (const DatasheetStatRow& r : v.stats) {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::Text("%s x%d", r.model_type.c_str(), r.count);
+                const theme::FontScope mono(theme::fonts().mono);
+                for (const std::string* stat : {&r.move, &r.toughness, &r.save, &r.invuln_save, &r.wounds,
+                                                &r.leadership, &r.objective_control}) {
+                    ImGui::TableNextColumn();
+                    ImGui::TextUnformatted(stat->c_str());
+                }
+            }
+            ImGui::EndTable();
+        }
+        ImGui::TextDisabled("Click for its datasheet (also: right-click the unit on the board).");
+        ImGui::EndTooltip();
     }
     int wounds = 0;
     int max_wounds = 0;
@@ -506,49 +661,29 @@ void App::draw_selected_unit() {
         wounds += m.wounds_remaining;
         max_wounds += m.characteristics.wounds;
     }
-    ImGui::TextDisabled("%s  \u00b7  %zu of %d models  \u00b7  %d of %d wounds", side_name(u->side).c_str(),
-                        u->models.size(), u->starting_strength, wounds, max_wounds);
+    std::string line = std::to_string(u->models.size()) + " of " + std::to_string(u->starting_strength) + " models";
+    if (max_wounds > static_cast<int>(u->models.size())) {
+        line += " \u00b7 " + std::to_string(wounds) + " of " + std::to_string(max_wounds) + " wounds";
+    }
+    if (const std::string word = unit_activity_word(state(), u->id); !word.empty()) line += " \u00b7 " + word;
+    ImGui::TextDisabled("%s", line.c_str());
     if (u->battle_shocked) ImGui::TextColored(theme::kBad, "Battle-shocked");
-    if (const std::optional<UnitStatus> status = unit_status(state(), u->id)) {
-        ImGui::TextColored(status->engaged() ? theme::kAmber : theme::kText, "%s",
-                           unit_status_text(state(), *status).c_str());
+    if (const std::optional<UnitStatus> status = unit_status(state(), u->id); status && status->engaged()) {
+        ImGui::TextColored(theme::kAmber, "%s", unit_status_text(state(), *status).c_str());
     }
     // M182a (D-201): its Combat Doctrines and psyker level, by name (what each does is on its datasheet).
     if (const std::vector<std::string> tags = unit_rule_tags(state(), *u); !tags.empty()) {
-        std::string line;
-        for (const std::string& t : tags) line += (line.empty() ? "" : "  \u00b7  ") + t;
-        ImGui::TextColored(theme::kBone, "%s", line.c_str());
+        std::string t;
+        for (const std::string& tag : tags) t += (t.empty() ? "" : "  \u00b7  ") + tag;
+        ImGui::TextColored(theme::kBone, "%s", t.c_str());
         if (ImGui::BeginItemTooltip()) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+            ImGui::PushTextWrapPos(em * 28.0f);
             for (const std::string& l : unit_rule_state_lines(state(), *u)) ImGui::BulletText("%s", l.c_str());
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
     }
-    const DatasheetView v = datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr);
-    constexpr ImGuiTableFlags kTable = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit |
-                                       ImGuiTableFlags_BordersInnerH;
-    ImGui::PushTextWrapPos(-1.0f);  // the stats never wrap; the model's name does (TextWrapped)
-    if (!v.stats.empty() && ImGui::BeginTable("##selected_stats", 8, kTable)) {
-        ImGui::TableSetupColumn("Model", ImGuiTableColumnFlags_WidthStretch);
-        for (const char* h : {"M", "T", "Sv", "InSv", "W", "Ld", "OC"}) ImGui::TableSetupColumn(h);
-        ImGui::TableHeadersRow();
-        for (const DatasheetStatRow& r : v.stats) {
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextWrapped("%s x%d", r.model_type.c_str(), r.count);
-            const theme::FontScope mono(theme::fonts().mono);
-            for (const std::string* stat : {&r.move, &r.toughness, &r.save, &r.invuln_save, &r.wounds, &r.leadership,
-                                            &r.objective_control}) {
-                ImGui::TableNextColumn();
-                ImGui::TextUnformatted(stat->c_str());
-            }
-        }
-        ImGui::EndTable();
-    }
-    ImGui::PopTextWrapPos();
-    if (ImGui::Button("Datasheet")) open_sheet(u->id);
-    ImGui::SetItemTooltip("Its weapons, abilities and keywords (also: right-click the unit on the board).");
+    ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
 }
 
 std::optional<core::Side> App::action_side() const {
@@ -688,55 +823,91 @@ void App::chip(const char* label, ImVec4 colour) {
     ImGui::PopStyleColor(3);
 }
 
-void App::draw_phase_bar() {
+void App::draw_phase_bar(float controls_x) {
+    // Look A (D-190): the round small over whose turn it is, large; the numbered phases centred in the room left.
     const core::GameState& s = state();
     const PhaseTrack t = phase_track(s);
-    const float gap = ImGui::GetFontSize() * 1.25f;
-    const theme::FontScope font(theme::fonts().heading, 1.1f);
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(round_text(t).c_str());  // D-081, D-108
+    const float em = ImGui::GetFontSize();
+    const ImVec2 origin = ImGui::GetWindowPos();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float pad = ImGui::GetStyle().WindowPadding.x;
+    const ImVec4 turn_colour = t.turn ? to_imvec(side_color(*t.turn)) : theme::kAmber;
+    dl->AddRectFilled(ImVec2(origin.x + pad * 0.55f, origin.y + bar_height_ * 0.22f),
+                      ImVec2(origin.x + pad * 0.55f + std::max(2.0f, em * 0.18f), origin.y + bar_height_ * 0.78f),
+                      ImGui::GetColorU32(turn_colour));
+    std::string small;
+    std::string large;
+    std::optional<GameOverText> over;
     if (t.result) {
-        ImGui::SameLine(0.0f, gap);
-        // D-283: the winner in a few words; the whole result (the engine's reason, the VP) on hover.
-        const std::optional<GameOverText> over = game_over_text(s);
-        ImGui::TextColored(theme::kGood, "Game over: %s", over ? over->title.c_str() : "");
+        over = game_over_text(s);
+        small = "GAME OVER";
+        large = over ? over->title : "Game over";
+    } else if (t.turn) {
+        small = theme::upper("Round " + std::to_string(t.round) + " of " + std::to_string(t.rounds));
+        const std::optional<core::Side> mine = human_side();
+        const std::string whose = !mine ? side_name(*t.turn) + "'s turn" : (*t.turn == *mine ? "Your turn" : "Their turn");
+        large = whose + " \u00b7 " + s.side(*t.turn).name;
+    } else {
+        small = theme::upper("Round 1 of " + std::to_string(t.rounds));
+        large = t.deploying ? "Deployment" : t.pre_battle ? "Pre-battle abilities" : "Before the battle";
+    }
+    float left_end = 0.0f;
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.9f);
+        ImGui::SetCursorPos(ImVec2(pad + em * 0.3f, bar_height_ * 0.17f));
+        ImGui::TextColored(theme::kTextDim, "%s", small.c_str());
+    }
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.35f);
+        ImGui::SetCursorPos(ImVec2(pad + em * 0.3f, bar_height_ * 0.42f));
+        ImGui::TextColored(t.result ? theme::kGood : theme::kText, "%s", large.c_str());
+        left_end = ImGui::GetItemRectMax().x - origin.x;
         if (over && ImGui::IsItemHovered()) {
+            // D-283: the whole result (the engine's reason, the VP) on hover.
             ImGui::BeginTooltip();
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
-            // The VP line says what the reason says, by army, when the result was decided on VP; otherwise (no VP, or a
-            // wipe-out, D-007, decided without them) the reason too, so the VP never seem to contradict the title.
+            ImGui::PushTextWrapPos(em * 32.0f);
             if (over->vp) ImGui::TextUnformatted(over->vp->c_str());
             if (over->points) ImGui::TextUnformatted(over->points->c_str());
             if (!over->vp || !s.result->vp) ImGui::TextUnformatted(sentence(over->reason).c_str());
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
-        return;
     }
-    if (t.turn) {
-        ImGui::SameLine(0.0f, gap);
-        const std::string turn = side_name(*t.turn) + "'s turn: " + s.side(*t.turn).name;
-        ImGui::TextColored(to_imvec(side_color(*t.turn)), "%s", turn.c_str());
-    }
-    // The phase track: done phases dimmed, the current one underlined in the turn side's colour.
-    ImGui::SameLine(0.0f, gap * 1.5f);
-    ImDrawList* dl = ImGui::GetWindowDrawList();
+    if (t.result) return;
+    // The phases: "1 COMMAND" ... centred between the left block and the scores, numbers dim; done phases dimmed, the
+    // current one underlined in the turn side's colour across the bar's foot.
+    const theme::FontScope font(theme::fonts().heading, 1.1f);
+    const float gap = em * 2.0f;
+    float total = 0.0f;
+    std::vector<std::string> names;
     for (std::size_t i = 0; i < kTurnPhases.size(); ++i) {
-        if (i > 0) ImGui::SameLine(0.0f, gap);
-        const std::string name = theme::upper(std::string(core::phase_name(kTurnPhases[i])));
-                if (t.phase_index && i == *t.phase_index) {
-            const ImVec4 colour = to_imvec(side_color(t.turn.value_or(core::Side::A)));
-            ImGui::TextColored(theme::kText, "%s", name.c_str());
-            const ImVec2 lo = ImGui::GetItemRectMin();
-            const ImVec2 hi = ImGui::GetItemRectMax();
-            dl->AddRectFilled(ImVec2(lo.x, hi.y + 1.0f), ImVec2(hi.x, hi.y + 3.0f * ui_scale()),
-                              ImGui::GetColorU32(colour));
-        } else if (t.phase_index && i < *t.phase_index) {
-            ImGui::TextColored(ImVec4(theme::kTextDim.x, theme::kTextDim.y, theme::kTextDim.z, 0.6f), "%s",
-                               name.c_str());
-        } else {
-            ImGui::TextDisabled("%s", name.c_str());
+        names.push_back(theme::upper(std::string(core::phase_name(kTurnPhases[i]))));
+        total += ImGui::CalcTextSize((std::to_string(i + 1) + "  " + names.back()).c_str()).x + (i > 0 ? gap : 0.0f);
+    }
+    const float room_lo = left_end + em * 2.0f;
+    const float room_hi = controls_x - em * 1.5f;
+    if (room_hi - room_lo < total) return;  // a narrow window: the heading says whose turn it is
+    const float centre = static_cast<float>(GetScreenWidth()) * 0.5f;
+    float x = std::clamp(centre - total * 0.5f, room_lo, room_hi - total);
+    const float y = (bar_height_ - ImGui::GetTextLineHeight()) * 0.5f;
+    for (std::size_t i = 0; i < kTurnPhases.size(); ++i) {
+        const bool now = t.phase_index && i == *t.phase_index;
+        const bool done = t.phase_index && i < *t.phase_index;
+        const ImVec4 ink = now ? theme::kText : done ? ImVec4(theme::kTextDim.x, theme::kTextDim.y, theme::kTextDim.z, 0.6f)
+                                                    : theme::kTextDim;
+        const std::string num = std::to_string(i + 1) + "  ";
+        ImGui::SetCursorPos(ImVec2(x, y));
+        ImGui::TextColored(ImVec4(theme::kTextDim.x, theme::kTextDim.y, theme::kTextDim.z, now ? 1.0f : 0.6f), "%s",
+                           num.c_str());
+        const float nx = x + ImGui::CalcTextSize(num.c_str()).x;
+        ImGui::SetCursorPos(ImVec2(nx, y));
+        ImGui::TextColored(ink, "%s", names[i].c_str());
+        const float end = nx + ImGui::CalcTextSize(names[i].c_str()).x;
+        if (now) {
+            dl->AddRectFilled(ImVec2(origin.x + x - em * 0.3f, origin.y + bar_height_ - std::max(2.0f, em * 0.16f)),
+                              ImVec2(origin.x + end + em * 0.3f, origin.y + bar_height_), ImGui::GetColorU32(turn_colour));
         }
+        x = end + gap;
     }
 }
 
@@ -851,47 +1022,77 @@ void App::draw_log_window() {
 }
 
 void App::draw_sidebar() {
-    if (!status_.empty()) ImGui::TextWrapped("%s", status_.c_str());
-    if (!has_view()) return;
-    const float frame = ImGui::GetFrameHeightWithSpacing();
-    draw_bot_pause();
-    // M133 (D-135): the Mission panel, first in a mission-pack game (its cards are the game's VP), else after Battle.
+    // Look A (D-190, the layout pass): the mission first, then the armies, then (with army rules) the stratagems, in a
+    // column that scrolls only when it must; the log is one line at the foot (L opens it whole). A new status message
+    // stands on the foot for a few seconds in its place.
+    if (!has_view()) {
+        if (!status_.empty()) ImGui::TextWrapped("%s", status_.c_str());
+        return;
+    }
+    const float em = ImGui::GetFontSize();
+    const float footer = std::round(em * 3.0f);
+    const core::GameState& s = state();
+    ImGui::BeginChild("##column", ImVec2(0.0f, -footer), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     const std::optional<MissionPanelView>& mission = mission_view_now();
-    const bool pack = core::is_mission_pack(state());
-    const auto draw_mission = [this, &mission] {
-        if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
-            // Look A part 8 (D-190): against the bot, the human's side is "your mission".
-            std::optional<core::Side> yours;
-            if (mode_ == Mode::Play && bot_sides_[0] != bot_sides_[1]) {
-                yours = bot_sides_[0] ? core::Side::B : core::Side::A;
-            }
-            draw_mission_panel(*mission, card_forecasts_now(), yours);
-        }
-    };
-    if (pack) draw_mission();
-    if (stratagems_open_) ImGui::SetNextItemOpen(false, ImGuiCond_Once);  // M153: --open-stratagems shows the list
-    if (ImGui::CollapsingHeader("Battle", ImGuiTreeNodeFlags_DefaultOpen)) draw_game_info();
-    if (!pack) draw_mission();
+    if (mission) {
+        draw_mission_panel(*mission, card_forecasts_now(), human_side());
+    } else {
+        // A scenario without mission cards: the battle's own lines (VP, points destroyed) in their place.
+        draw_mission_info(s);
+        draw_points_and_terrain(s);
+    }
+    ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
+    draw_unit_list(s);
     // M153 (D-155): each side's stratagems (15.01), with army rules on.
-    if (state().army_rules) {
+    if (s.army_rules) {
+        ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
         if (stratagems_open_) ImGui::SetNextItemOpen(true, ImGuiCond_Once);
         if (ImGui::CollapsingHeader("Stratagems")) draw_stratagem_list();
     }
-    ImGui::Spacing();
-    theme::section("LOG");
-    // D-185 (the playability review's item 3): the log can be read in a window of its own, moved and resized.
-    if (log_window_) {
-        ImGui::TextDisabled("The log is in its own window.");
-        ImGui::SameLine();
-        if (ImGui::SmallButton("Back here")) log_window_ = false;
-    } else {
-        if (ImGui::SmallButton("Open in a window")) log_window_ = true;
-        ImGui::SetItemTooltip("Read the log in a window you can move and resize.");
-        const float log_h = std::max(frame * 4.0f, ImGui::GetContentRegionAvail().y);
-        ImGui::BeginChild("##log", ImVec2(0.0f, log_h));
-        draw_logs();
-        ImGui::EndChild();
+    ImGui::EndChild();
+    // The foot: a rule, then "LOG", the last line (or a new status message) and the L key.
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    dl->AddLine(ImVec2(ImGui::GetWindowPos().x, at.y), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowWidth(), at.y),
+                ImGui::GetColorU32(theme::kLine));
+    if (status_ != status_seen_) {
+        status_seen_ = status_;
+        status_since_ = GetTime();
     }
+    refresh_log_cache();
+    std::string last;
+    for (auto it = log_lines_.rbegin(); it != log_lines_.rend(); ++it) {
+        if (!it->label) {
+            last = it->text;
+            break;
+        }
+    }
+    if (!status_.empty() && GetTime() - status_since_ >= 8.0 && !last.empty()) {
+        // Its 8 seconds are over: forgotten, so the same message set again (a second save, say) shows again.
+        status_.clear();
+        status_seen_.clear();
+    }
+    const bool show_status = !status_.empty();
+    const std::string line = show_status ? status_ : last;
+    const float y = ImGui::GetCursorPosY() + (footer - ImGui::GetTextLineHeight()) * 0.5f;
+    ImGui::SetCursorPosY(y);
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.85f);
+        ImGui::TextColored(theme::kTextDim, "LOG");
+    }
+    ImGui::SameLine(0.0f, em * 0.7f);
+    ImGui::SetCursorPosY(y);
+    const float key_w = std::round(em * 1.6f);
+    const float right = ImGui::GetContentRegionMax().x - key_w - em * 0.5f;
+    {
+        bool cut = false;
+        const std::string shown = fit_one_line(line, std::max(10.0f, right - ImGui::GetCursorPosX()), &cut);
+        ImGui::TextColored(show_status ? theme::kAmber : theme::kText, "%s", shown.c_str());
+        if (cut) ImGui::SetItemTooltip("%s", line.c_str());
+    }
+    ImGui::SetCursorPos(ImVec2(ImGui::GetContentRegionMax().x - key_w, y - em * 0.15f));
+    if (ImGui::Button("L", ImVec2(key_w, 0.0f))) log_window_ = !log_window_;
+    ImGui::SetItemTooltip("The whole log, in a window you can move and resize (L).");
 }
 
 const std::vector<CardForecast>& App::card_forecasts_now() {
@@ -1105,21 +1306,43 @@ void App::draw_decision_cards(bool floating) {
         ImGui::End();
         return;
     }
+    // Look A (D-190, the layout pass): one line per card (its name, its cost), the whole card on hover.
     ImGui::Spacing();
-    ImGui::Separator();
     theme::section(cards.size() == 1 ? "CARD" : "CARDS");
     ImGui::PushID("cards");
     for (std::size_t i = 0; i < cards.size(); ++i) {
-        const std::string name =
-            cards[i].stratagem ? cards[i].stratagem->name + " (" + std::to_string(cards[i].stratagem->cp) + " CP)"
-                               : cards[i].rule    ? cards[i].rule->name
-                                                  : std::string("Card");
         ImGui::PushID(static_cast<int>(i));
-        ImGui::SetNextItemOpen(cards.size() == 1, ImGuiCond_Appearing);
-        if (ImGui::TreeNodeEx(name.c_str(), ImGuiTreeNodeFlags_SpanAvailWidth)) {
+        const std::string name = cards[i].stratagem ? cards[i].stratagem->name : cards[i].rule ? cards[i].rule->name
+                                                                                              : std::string("Card");
+        const std::string cost = cards[i].stratagem ? std::to_string(cards[i].stratagem->cp) + " CP" : std::string();
+        const ImVec2 at = ImGui::GetCursorPos();
+        ImGui::Selectable("##card", false, ImGuiSelectableFlags_None, ImVec2(0.0f, ImGui::GetTextLineHeight()));
+        const bool hovered = ImGui::IsItemHovered();
+        float cost_w = 0.0f;
+        if (!cost.empty()) {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            cost_w = ImGui::CalcTextSize(cost.c_str()).x + ImGui::GetFontSize() * 0.6f;
+        }
+        ImGui::SetCursorPos(at);
+        {
+            // One line: the name cut short of its cost (the whole card is the hover).
+            bool cut = false;
+            const std::string shown = fit_one_line(name, ImGui::GetContentRegionMax().x - at.x - cost_w, &cut);
+            ImGui::TextColored(theme::kBone, "%s", shown.c_str());
+        }
+        if (!cost.empty()) {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(cost.c_str()).x);
+            ImGui::TextDisabled("%s", cost.c_str());
+        }
+        ImGui::SetCursorPos(at);
+        ImGui::Dummy(ImVec2(1.0f, ImGui::GetTextLineHeight()));
+        if (hovered && ImGui::BeginTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
             if (cards[i].stratagem) draw_stratagem_card(*cards[i].stratagem, cards[i].discount);
             if (cards[i].rule) draw_rule_card(*cards[i].rule);
-            ImGui::TreePop();
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
         }
         ImGui::PopID();
     }
@@ -1195,7 +1418,23 @@ void App::draw_game_info() {
     draw_unit_list(s);
 }
 
-void App::draw_mission_info(const core::GameState& s) {
+void App::draw_mission_info(const core::GameState& s, bool in_tooltip) {
+    // `in_tooltip`: drawn inside a tooltip (the top bar's VP), where nothing can be hovered: the rules' lists are drawn
+    // whole instead of behind a "(hover)" line.
+    const auto rule_list = [in_tooltip](const char* heading, std::size_t count, const auto& draw_entries) {
+        if (in_tooltip) {
+            ImGui::TextDisabled("%s:", heading);
+            draw_entries();
+            return;
+        }
+        ImGui::TextDisabled("%s: %zu (hover)", heading, count);
+        if (ImGui::BeginItemTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+            draw_entries();
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    };
     if (const std::optional<std::string> dep = deployment_text(s)) {  // M118 (D-120): the deployment map
         ImGui::TextWrapped("%s", dep->c_str());
         ImGui::SetItemTooltip("D-120: the deployment map's zones are drawn in each side's colour, the dashed line "
@@ -1218,30 +1457,22 @@ void App::draw_mission_info(const core::GameState& s) {
         ImGui::SetItemTooltip("%s (%s)", help.summary.c_str(), help.rule.c_str());
     }
     if (!s.secure_rules.empty()) {  // M109 (D-111): the rules that secure objectives
-        ImGui::TextDisabled("Rules that secure objectives: %zu (hover)", s.secure_rules.size());
-        if (ImGui::BeginItemTooltip()) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+        rule_list("Rules that secure objectives", s.secure_rules.size(), [&s] {
             for (const core::SecureRule& r : s.secure_rules) {
                 const HelpEntry help = secure_rule_help(r);
                 ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", help.title.c_str());
                 ImGui::TextUnformatted(help.summary.c_str());
             }
-            ImGui::PopTextWrapPos();
-            ImGui::EndTooltip();
-        }
+        });
     }
     if (!s.surge_rules.empty()) {  // M113 (D-115): the rules that allow a surge move
-        ImGui::TextDisabled("Rules that allow a surge move: %zu (hover)", s.surge_rules.size());
-        if (ImGui::BeginItemTooltip()) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+        rule_list("Rules that allow a surge move", s.surge_rules.size(), [&s] {
             for (const core::SurgeRule& r : s.surge_rules) {
                 const HelpEntry help = surge_rule_help(r);
                 ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", help.title.c_str());
                 ImGui::TextUnformatted(help.summary.c_str());
             }
-            ImGui::PopTextWrapPos();
-            ImGui::EndTooltip();
-        }
+        });
     }
 }
 
@@ -1264,11 +1495,14 @@ void App::draw_unit_list(const core::GameState& s) {
     if (!s.undeployed.empty()) draw_not_set_up(s);
     // Look A (D-190): each side's army on its own tab: its units on the battlefield (a click opens the datasheet), then
     // those in strategic reserves and embarked.
-    ImGui::Spacing();
     if (!ImGui::BeginTabBar("##armies")) return;
-    for (const core::Side side : {core::Side::A, core::Side::B}) {
-        std::string tab = side_name(side) + ": " + s.side(side).name;
-        if (mode_ == Mode::Play && bot_sides_[core::side_index(side)]) tab += " (bot)";  // M38
+    const std::optional<core::Side> mine = human_side();
+    const std::array<core::Side, 2> order = mine ? std::array<core::Side, 2>{*mine, core::opponent(*mine)}
+                                                 : std::array<core::Side, 2>{core::Side::A, core::Side::B};
+    for (const core::Side side : order) {
+        // Look A (D-190): "Yours" and "Theirs" against the bot; each side's army by name otherwise.
+        std::string tab = mine ? (side == *mine ? "YOURS" : "THEIRS") : theme::upper(s.side(side).name);
+        if (!mine && mode_ == Mode::Play && bot_sides_[core::side_index(side)]) tab += " (BOT)";  // M38
         ImGui::PushStyleColor(ImGuiCol_TabSelectedOverline, to_imvec(side_color(side)));
         const bool open = ImGui::BeginTabItem((tab + "##army" + side_name(side)).c_str());
         ImGui::PopStyleColor();
@@ -1309,21 +1543,38 @@ void App::draw_army(const core::GameState& s, core::Side side) {
         } else {
             ImGui::TextUnformatted(unit_display_name(s, u.id).c_str());
         }
-        std::string tags;
-        if (u.battle_shocked) tags += "shocked ";
-        if (!gone && core::is_engaged(s, u)) tags += "in combat ";
+        // Look A (D-190): the count, then one word: battle-shocked, in combat, or what it did this turn.
+        std::string word;
+        ImVec4 word_colour = theme::kTextDim;
+        if (u.battle_shocked) {
+            word = "Shocked";
+            word_colour = theme::kBad;
+        } else if (!gone && core::is_engaged(s, u)) {
+            word = "In combat";
+            word_colour = theme::kAmber;
+        } else if (!gone) {
+            word = unit_activity_word(s, u.id);
+        }
         const std::string count = std::to_string(u.models.size()) + "/" + std::to_string(u.starting_strength);
-        const theme::FontScope mono(theme::fonts().mono, 0.9f);
-        const float tags_w = tags.empty() ? 0.0f : ImGui::CalcTextSize(tags.c_str()).x;
-        const float count_w = ImGui::CalcTextSize(count.c_str()).x;
+        const float word_col = ImGui::GetFontSize() * 5.2f;
+        float count_w = 0.0f;
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            count_w = ImGui::CalcTextSize(count.c_str()).x;
+        }
         ImGui::SameLine();  // the name's end (after an item the cursor is at the next line's start)
         const float name_end = ImGui::GetCursorPosX();
-        ImGui::SameLine(std::max(name_end, right - count_w - tags_w - ImGui::GetStyle().ItemSpacing.x));
-        if (!tags.empty()) {
-            ImGui::TextColored(u.battle_shocked ? theme::kBad : theme::kAmber, "%s", tags.c_str());
-            ImGui::SameLine(0.0f, 0.0f);
+        ImGui::SameLine(std::max(name_end, right - word_col - count_w - ImGui::GetStyle().ItemSpacing.x));
+        {
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            ImGui::TextColored(gone ? theme::kTextDim : theme::kText, "%s", count.c_str());
         }
-        ImGui::TextColored(gone ? theme::kTextDim : theme::kText, "%s", count.c_str());
+        if (!word.empty()) {
+            ImGui::SameLine();  // the count's end: a long name pushes the word along, never under it
+            const float count_end = ImGui::GetCursorPosX();
+            ImGui::SameLine(std::max(count_end, right - word_col + ImGui::GetStyle().ItemSpacing.x));
+            ImGui::TextColored(word_colour, "%s", word.c_str());
+        }
         ImGui::PopID();
     }
     // M110 (D-112): the units in strategic reserves (20.01), not on the battlefield.
@@ -1353,7 +1604,6 @@ void App::draw_army(const core::GameState& s, core::Side side) {
 
 void App::draw_bot_pause() {
     if (mode_ == Mode::Play && (bot_sides_[0] || bot_sides_[1])) {  // M48 (D-059): the bot block, near the top
-        ImGui::Spacing();
         bool paused = watch_.paused();
         if (ImGui::Checkbox("Pause the bots (P)", &paused)) watch_.set_paused(paused);  // client state, not saved
         ImGui::SetItemTooltip("The bots stop before their next action; their dice wait for a click. Unpaused, "

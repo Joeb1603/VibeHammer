@@ -93,8 +93,8 @@ namespace fs = std::filesystem;
 inline constexpr int kWindowWidth = 1400;
 inline constexpr int kWindowHeight = 860;
 // Sizes at UI scale 1 (D-028); multiplied by ui_scale().
-inline constexpr float kPanelWidth = 380.0f;
-inline constexpr float kRightWidth = 400.0f;
+inline constexpr float kPanelWidth = 320.0f;
+inline constexpr float kRightWidth = 380.0f;
 inline constexpr float kHandlePx = 11.0f;
 inline constexpr float kDragThresholdPx = 3.0f;
 inline constexpr float kRulerText = 18.0f;
@@ -672,7 +672,7 @@ private:
     void draw_top_bar(float w);
     void draw_top_bar_end(float controls_x);
     [[nodiscard]] float top_bar_controls_width() const;  // CP, Undo, Settings and Menu
-    [[nodiscard]] std::string top_bar_cp() const;
+    [[nodiscard]] std::optional<core::Side> human_side() const;
     // The Settings window (rings, play options, view), opened from the top bar.
     void draw_menu_popups();
     // The step and whose input the game waits for, at the top of the action panel.
@@ -712,7 +712,7 @@ private:
     // A label on a coloured background that does nothing when clicked.
     static void chip(const char* label, ImVec4 colour);
 
-    void draw_phase_bar();
+    void draw_phase_bar(float controls_x);
 
     void draw_sidebar();
     void draw_log_window();       // D-185 (item 3)
@@ -751,7 +751,7 @@ private:
     void draw_game_info();
 
     // The deployment map, VP, secured objectives and the rules that secure objectives or allow a surge move.
-    void draw_mission_info(const core::GameState& s);
+    void draw_mission_info(const core::GameState& s, bool in_tooltip = false);
 
     void draw_points_and_terrain(const core::GameState& s);
 
@@ -959,6 +959,8 @@ private:
     std::optional<ForecastKey> mission_view_key_;
     std::optional<MissionPanelView> mission_view_;
     float bar_height_ = 0.0f;     // the top bar's height, measured each frame
+    std::string status_seen_;     // look A (D-190): the status message the log's foot last saw, and since when
+    double status_since_ = 0.0;
     float auto_scale_ = 1.0f;     // the screen's scale (D-028)
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for
     ImGuiStyle base_style_;

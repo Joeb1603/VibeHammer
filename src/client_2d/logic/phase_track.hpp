@@ -59,6 +59,10 @@ struct GameOverText {
 // the battle ended now: "Victory points: Side A 9 (7 + 2 kills), Side B 2 (2 + 0 kills)". nullopt without a mission.
 [[nodiscard]] std::optional<std::string> victory_points_text(const core::GameState& state);
 
+// Look A's top bar (D-190): both sides' VP so far (Side A's first), as victory_points_text counts them; nullopt
+// without a mission.
+[[nodiscard]] std::optional<std::array<int, 2>> victory_point_totals(const core::GameState& state);
+
 // D-084 (M86): an objective area as the board draws it: where, how big, its controller's colour (none: neutral), and
 // its label, "Centre 5/5" (the VP for Side A / Side B).
 struct ObjectiveMark {
