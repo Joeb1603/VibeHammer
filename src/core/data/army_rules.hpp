@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/data/datasheet.hpp"
@@ -27,6 +28,15 @@ struct SlotFit {
 // each in range.
 [[nodiscard]] std::vector<std::string> loadout_weapons(const ModelWargear& wargear,
                                                        const std::vector<std::size_t>& options);
+
+// M181d (D-203): whether a model of `wargear`'s model type with `weapons` took an option that gives the non-weapon
+// wargear `name` (D-179's WargearOption::wargear): an option its weapons fit (loadout_fits_slots). False for weapons
+// that don't fit.
+[[nodiscard]] bool loadout_gives_wargear(const ModelWargear& wargear, const std::vector<std::string>& weapons,
+                                         std::string_view name);
+
+// M181d (D-203): whether any option of the list building gives the non-weapon wargear `name`.
+[[nodiscard]] bool offers_wargear(const ListBuilding& lb, std::string_view name);
 
 // The points of the options a fit chose (0 for a fit that failed).
 [[nodiscard]] int fit_option_points(const ModelWargear& wargear, const SlotFit& fit);

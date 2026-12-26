@@ -1,6 +1,6 @@
 {
   "kind": "vibehammer-batch44-survey",
-  "note": "M184 (D-210): every rule text not applied in the Necrons catalogue at M184 (data/catalogues/necrons.json: 201 texts, 203 keys; no allied unit's rule is open), the abilities of the 3 datasheets that don't load yet (case X7: M185 makes them load), the four Necrodermal Bindings BSData lacks (Wahapedia's enhancements, case X4: M185 adds them) and the three Triarch Abilities BSData's fetch skips (case PF1: Astra Militarum's M201 reads them), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`: ours, or Astra Militarum's M201, M203 and M204 by the coordinator's ruling) and the milestone that writes its record (`record`; an engine milestone writes its own rows' records, D-210 ruling 1; M184: the Crucible's record). `hash` is the text's hash in docs/dev/coverage/army_rules.json (case X7: of its text in data/units/; the bindings: of Wahapedia's description field in docs/wahapedia/Enhancements.csv, `wahapedia` its id; the Triarch Abilities: of BSData's text in data/bsdata/catalogues/Necrons.json), `keys` how many source keys share it (0: none yet), `reader` the sentence-form reader's verdict (D-157, `--as-of m169`; \"not_measured\": not run). Structure only: no rule text. D210_Survey checks that every rule not applied in the catalogue has a row.",
+  "note": "M184 (D-210): every rule text not applied in the Necrons catalogue at M184 (data/catalogues/necrons.json: 201 texts, 203 keys; no allied unit's rule is open), the abilities of the 3 datasheets that don't load yet (case X7: M185 makes them load), the four Necrodermal Bindings BSData lacks (Wahapedia's enhancements, case X4: M185 adds them) and the three Triarch Abilities BSData's fetch skips (case PF1: Astra Militarum's M201 reads them), read by hand: the new block cases each needs (`cases`, the vocabulary below), the engine milestones that build them (`engine`: ours, or Astra Militarum's M201, M203 and M204 by the coordinator's ruling) and the milestone that writes its record (`record`; an engine milestone writes its own rows' records, D-210 ruling 1; M184: the Crucible's record). `hash` is the text's hash in docs/dev/coverage/army_rules.json (case X7: of its text in data/units/; the bindings: of Wahapedia's description field in docs/wahapedia/Enhancements.csv, `wahapedia` its id; the Triarch Abilities: of BSData's text in data/bsdata/catalogues/Necrons.json), `keys` how many source keys share it (0: none yet), `reader` the sentence-form reader's verdict (D-157, `--as-of m169`; \"not_measured\": not run). Structure only: no rule text. D210_Survey checks that every rule not applied in the catalogue has a row. Row 202 (Nanoscarab Projector) was added by M181d (D-203): an ability on non-weapon wargear its form keys.",
   "catalogues": [
     "data/catalogues/necrons.json"
   ],
@@ -3299,6 +3299,23 @@
         "M190"
       ],
       "record": "M190"
+    },
+    {
+      "n": 202,
+      "faction": "necrons",
+      "kind": "wargear_ability",
+      "detachment": null,
+      "name": "Nanoscarab Projector",
+      "hash": "fnv1a64:6b3ba7bb47f5cfc5",
+      "keys": 1,
+      "reader": "not_measured",
+      "cases": [
+        "RP2"
+      ],
+      "engine": [
+        "M188"
+      ],
+      "record": "M188"
     },
     {
       "n": "X7a-1",

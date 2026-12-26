@@ -40,6 +40,9 @@
       "wargear": "Pech'ra",
       "model_types": [
         "Kroot Farstalker w/ Farstalker firearm and Pech'ra"
+      ],
+      "carried": [
+        "Kroot Farstalker w/ Farstalker firearm and Pech'ra"
       ]
     }
   ],

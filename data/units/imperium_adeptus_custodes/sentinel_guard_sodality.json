@@ -50,6 +50,9 @@
       "wargear": "Praesidium Shield",
       "model_types": [
         "Sentinel Guard"
+      ],
+      "carried": [
+        "Sentinel Guard"
       ]
     }
   ],

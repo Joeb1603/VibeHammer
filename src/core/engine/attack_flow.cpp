@@ -8,6 +8,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/attack_sequence.hpp"
@@ -816,7 +817,8 @@ bool side_has_models(const GameState& state, Side side) {
 bool attack_hazard_rolls_owed(const GameState& state, const AttackFlow& f) {
     if (f.hazard_rolls <= 0) return false;
     const Unit& unit = unit_ref(state, f.attacker);
-    return !is_destroyed(unit) && side_has_models(state, opponent(unit.side));
+    // D-271: in a mission-pack game the battle goes on with no enemy model left (D-128), so the rolls are made.
+    return !is_destroyed(unit) && (is_mission_pack(state) || side_has_models(state, opponent(unit.side)));
 }
 
 void make_attack_hazard_rolls(GameState& state, DiceSource& dice, Events& events) {

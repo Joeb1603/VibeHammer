@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "ec63-524d-55a-3065",
+    "entry": "Arbites medi-kit",
+    "name": "Feel No Pain",
+    "hash": "fnv1a64:90487032fd6930be"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "core_definition"
+        }
+      ]
+    }
+  ]
+}

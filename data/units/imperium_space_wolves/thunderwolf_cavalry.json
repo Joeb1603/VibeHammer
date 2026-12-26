@@ -34,6 +34,9 @@
       "wargear": "Storm shield",
       "model_types": [
         "Thunderwolf w/ boltgun and storm shield"
+      ],
+      "carried": [
+        "Thunderwolf w/ boltgun and storm shield"
       ]
     }
   ],

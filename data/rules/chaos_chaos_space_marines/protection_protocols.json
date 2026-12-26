@@ -20,8 +20,7 @@
             "stratagems": [
               "HeroicIntervention"
             ],
-            "regardless": true,
-            "uncounted": true
+            "regardless": true
           }
         }
       ]

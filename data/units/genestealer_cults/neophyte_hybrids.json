@@ -39,6 +39,9 @@
       "wargear": "Cult Icon",
       "model_types": [
         "Neophyte Hybrid w/ Hybrid Firearm & Cult Icon"
+      ],
+      "carried": [
+        "Neophyte Hybrid w/ Hybrid Firearm & Cult Icon"
       ]
     }
   ],

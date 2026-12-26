@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "91fa-49ac-5b0a-c155",
+    "entry": "Blizzard shield",
+    "name": "Blizzard shield",
+    "hash": "fnv1a64:78c45442e62bb28f"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 4
+          }
+        }
+      ]
+    }
+  ]
+}

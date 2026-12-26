@@ -10,23 +10,23 @@ Every rule text not applied in the Necrons catalogue at M184 (`data/catalogues/n
 | M185 | 6 | 6 | 6 |
 | M186 | 69 | 69 | 69 |
 | M187 | 53 | 55 | 53 |
-| M188 | 10 | 10 | 0 |
+| M188 | 11 | 11 | 0 |
 | M189 | 16 | 16 | 0 |
 | M190 | 16 | 12 | 0 |
 | M191 | 14 | 14 | 0 |
 | M192 | 12 | 12 | 0 |
 | M193 | 8 | 8 | 0 |
 | M194 | 9 | 6 | 0 |
-| all | 214 | 209 | 129 |
+| all | 215 | 210 | 129 |
 
-"Need no new case": no case of an engine milestone (M188-M192, M194, Astra Militarum's M201, M203, M204) or of the long tail (M193): an X case is no engine work. Texts needing a case of each engine milestone (a text can need several): M188 16, M189 17, M190 19, M191 15, M192 12, M194 3, M201 4, M203 2, M204 1; the long tail (M193) 8.
+"Need no new case": no case of an engine milestone (M188-M192, M194, Astra Militarum's M201, M203, M204) or of the long tail (M193): an X case is no engine work. Texts needing a case of each engine milestone (a text can need several): M188 17, M189 17, M190 19, M191 15, M192 12, M194 3, M201 4, M203 2, M204 1; the long tail (M193) 8.
 
 ## The cases
 
 | Case | Built in | Kind | What | Rules |
 |---|---|---|---|---:|
 | RP1 | M188 | activation | Reanimation Protocols as a named activation: the army rule's heal of D3 wounds run at the end of the Command phase for each unit with it, and by an 'activate' step of other rules (stratagems, abilities, auras) for the subject unit; the activation a trigger other rules hear ('each time this unit's Reanimation Protocols activate') | 13 |
-| RP2 | M188 | activation | an activation's heal changed by another rule: an additional D3 (an aura), N more wounds on a condition (a CRYPTEK unit, a CHARACTER leading), +1 to its roll, a re-roll of its dice | 5 |
+| RP2 | M188 | activation | an activation's heal changed by another rule: an additional D3 (an aura), N more wounds on a condition (a CRYPTEK unit, a CHARACTER leading), +1 to its roll, a re-roll of its dice | 6 |
 | RP3 | M188 | activation | an activation for each unit in Strategic Reserves, and for a unit a step selected | 1 |
 | HL1 | M188 | heal | a heal of the rule's own model by the mortal wounds the step before inflicted ('regains up to that many lost wounds') | 1 |
 | SM1 | M188 | selection | one model selected (not a unit), within N" of some models of the rule's unit, each model once per turn across the side's uses: healed by up to D3, or given a keyword for the phase | 2 |
@@ -366,6 +366,9 @@ Every rule text not applied in the Necrons catalogue at M184 (`data/catalogues/n
 | 161 | datasheet_ability | Infectious Murder‑madness (Aura) | 1 | in_part |  |  | M187 |
 | 162 | datasheet_ability | Prophet of Destruction | 1 | in_part |  |  | M187 |
 | 163 | datasheet_ability | Implacable Resistance | 1 | whole | X2 |  | M184 |
+| 202 | wargear_ability | Nanoscarab Projector | 1 | not_measured | RP2 | M188 | M188 |
+
+Row 202 was added by M181d (D-203): its form keys abilities on non-weapon wargear, the Canoptek Macrocytes' among them (the other, Accelerator Mandible, has its record in M181d).
 
 ## The datasheets that don't load (X7)
 
