@@ -23,6 +23,7 @@
 #include "core/rules/shooting_types.hpp"
 #include "core/state/flow.hpp"
 #include "core/state/secondary.hpp"
+#include "core/types/compiled_once.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -1057,7 +1058,7 @@ struct RuleDiceRolled {
 }  // namespace event
 
 // New alternatives are appended at the end, so every existing index stays the same.
-using GameEvent =
+using GameEventVariant =
     std::variant<event::BattleRoundStarted, event::BattleRoundEnded, event::TurnStarted, event::TurnEnded,
                  event::PhaseStarted, event::PhaseEnded, event::UnitRemainedStationary, event::MoveStarted,
                  event::AdvanceRolled, event::HazardRollsMade, event::MortalWoundsInflicted,
@@ -1098,6 +1099,8 @@ using GameEvent =
                  event::DatasheetChanged, event::ArrivalDenied, event::AttacksDropped, event::AbilitiesCopied,
                  event::LeaderAttached, event::DoctrineActive, event::ObjectiveStateChanged,
                  event::ChargeTargetsCleared, event::OrderIssued, event::OrderEnded>;
+
+WH40K_VARIANT_COMPILED_ONCE(GameEvent, GameEventVariant);
 
 [[nodiscard]] std::string_view event_name(const GameEvent& e);  // also the JSON "kind"
 [[nodiscard]] std::string_view event_rule(const GameEvent& e);  // e.g. "05.01"

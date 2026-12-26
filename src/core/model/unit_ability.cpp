@@ -274,4 +274,6 @@ AbilityText make_ability_text(std::string name, std::string text) {
     return a;
 }
 
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(UnitAbility, UnitAbilityVariant)
+
 }  // namespace wh40k::core

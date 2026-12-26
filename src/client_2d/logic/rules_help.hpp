@@ -59,6 +59,9 @@ struct HelpEntry {
 [[nodiscard]] HelpEntry aircraft_help();
 // M111 (D-113): 18 Transports (capacity, embarking, the disembark move and its modes, the emergency disembark).
 [[nodiscard]] HelpEntry transports_help();
+// M182a (D-201, M183's check): who sets up first while deploying: in a mission-pack game the Defender, a unit with a
+// TITANIC model counting as two set-ups (D-128); otherwise the side taking the second turn (D-081).
+[[nodiscard]] std::string deployment_order_text(const core::GameState& state);
 
 // What one of a weapon's abilities does to a volley.
 enum class EffectKind {

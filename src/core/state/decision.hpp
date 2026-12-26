@@ -11,6 +11,7 @@
 
 #include "core/rules/move_types.hpp"
 #include "core/state/secondary.hpp"
+#include "core/types/compiled_once.hpp"
 #include "core/types/ids.hpp"
 
 namespace wh40k::core {
@@ -423,7 +424,7 @@ struct RuleShoot {
 }  // namespace decision
 
 // Appended at the end only: the bots' state_hash hashes the index (D-054).
-using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, decision::Shoot, decision::Charge,
+using DecisionKindVariant = std::variant<decision::MoveUnits, decision::MoveModels, decision::Shoot, decision::Charge,
                                   decision::SelectChargeTargets, decision::PileIn, decision::OverrunPileIn,
                                   decision::SelectUnitToFight, decision::DeclareMeleeAttacks,
                                   decision::Consolidate, decision::ForcedFight, decision::RestoreCoherency,
@@ -442,6 +443,8 @@ using DecisionKind = std::variant<decision::MoveUnits, decision::MoveModels, dec
                                   decision::SelectRuleTargets, decision::HealWound, decision::ReturnModel,
                                   decision::Redeploy, decision::SetUpByRule, decision::PlaceMarker,
                                   decision::RuleShoot>;
+
+WH40K_VARIANT_COMPILED_ONCE(DecisionKind, DecisionKindVariant);
 
 struct PendingDecision {
     Side side = Side::A;  // the player who must act (not necessarily the active player, 01.03)

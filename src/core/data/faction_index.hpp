@@ -8,6 +8,7 @@
 // catalogue is a faction whose id is its file's stem ("imperium_blood_angels"). Read-only and deterministic.
 
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -49,5 +50,12 @@ inline constexpr std::string_view kAlliances[] = {"Imperium", "Chaos", "Xenos"};
 // catalogue offers with a path, its faction keyword the first army faction keyword (25.02, D-140), no stock lists.
 // Throws DataError on a missing or malformed file.
 [[nodiscard]] Faction catalogue_faction(const std::filesystem::path& repo_root, const FactionIndexEntry& entry);
+// The same with the rule records already loaded (shared_rule_records), as every faction's records are the same: a loop
+// over many factions reads data/rules/ once instead of once per faction (D-291).
+[[nodiscard]] Faction catalogue_faction(const std::filesystem::path& repo_root, const FactionIndexEntry& entry,
+                                        std::shared_ptr<const RuleRecords> records);
+// The faction of each entry, in order, sharing one load of the rule records (D-291).
+[[nodiscard]] std::vector<Faction> catalogue_factions(const std::filesystem::path& repo_root,
+                                                      const std::vector<FactionIndexEntry>& entries);
 
 }  // namespace wh40k::core

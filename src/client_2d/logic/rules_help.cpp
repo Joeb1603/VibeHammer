@@ -12,6 +12,7 @@
 #include "core/model/dice_expr.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/state/mission_pack.hpp"
 #include "datasheet_view.hpp"
 
 namespace wh40k::client {
@@ -116,7 +117,7 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "deployment zone can make a scout move of up to " + std::to_string(a.x_in) +
                             "\", ending more than 8\" from every enemy unit (24.32); the players alternate, the one "
                             "taking the first turn first. A unit in Strategic Reserves can instead be set up anywhere "
-                            "wholly within its deployment zone then (M110).";
+                            "wholly within its deployment zone then (24.31).";
                 h.in_this_game = true;  // M106 (D-108)
             } else if constexpr (std::is_same_v<T, ua::Stealth>) {
                 h.summary = "Each time a ranged attack targets the unit, it has the benefit of cover (13.08): the "
@@ -297,13 +298,59 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
     h.title = upper(keyword);
     h.rule = "02.05";
     if (faction) {
-        h.summary = "Faction keyword: used when deciding which units can be in an army. Otherwise it works "
-                    "like any keyword. Nothing in this game uses it.";
-    } else if (h.title == "INFANTRY") {
-        h.summary = "Foot soldiers. Rules for terrain refer to it (e.g. moving through dense terrain and "
-                    "being hidden in terrain areas, 13), as do some actions (16). There is no terrain in this "
-                    "game yet, so it has no effect here.";
+        // M182a (D-201, M183's check): the muster checks read it (25.01), and so do the army rules (22.02).
+        h.summary = "Faction keyword: decides which units can be in an army (every unit shares the army's faction, "
+                    "25.01) and which army rules a unit gets (22.02). Otherwise it works like any keyword.";
+        h.rule = "25.01";
+        h.in_this_game = true;
+    } else if (h.title == "INFANTRY" || h.title == "BEASTS" || h.title == "SWARM") {
+        // M182a (D-201): terrain is in the game since M88 (13.06, 13.08, 13.09).
+        h.summary = "Takes cover within a terrain area and can be hidden there (13.08, 13.09), and moves through "
+                    "dense terrain features (13.06)." +
+                    std::string(h.title == "INFANTRY" ? " Some transports carry only INFANTRY models (18)." : "");
         h.rule = "13";
+        h.in_this_game = true;
+    } else if (h.title == "MOBILE") {
+        // M182a (D-201): 13.06.
+        h.summary = "Moves through dense terrain features (13.06), as INFANTRY, BEASTS and SWARM models do.";
+        h.rule = "13.06";
+        h.in_this_game = true;
+    } else if (h.title == "TITANIC") {
+        // M182a (D-201): 15.08, 16.01, 24.35 and the mission sequence's set-ups (D-128).
+        h.summary = "Can't be the target of Fire Overwatch (15.08). Can start an action while engaged and still shoot "
+                    "after starting one (16.01). A Super-Heavy Walker's moves don't pass over TITANIC models (24.35). "
+                    "In a mission-pack game a unit with a TITANIC model counts as two set-ups when the players "
+                    "alternate deploying (D-128).";
+        h.rule = "15.08";
+        h.in_this_game = true;
+    } else if (h.title == "TOWERING") {
+        // M182a (D-201): 22.05 Plunging Fire (M146, D-148), 23.03.
+        h.summary = "Plunging Fire: its ranged attacks at a visible unit within 12\" improve its BS by 1 (22.05); "
+                    "not by or at AIRCRAFT (23.03).";
+        h.rule = "22.05";
+        h.in_this_game = true;
+    } else if (h.title == "WALKER") {
+        // M182a (D-201): 15.11.
+        h.summary = "A VEHICLE unit can be the target of Heroic Intervention only if it is a CHARACTER or WALKER "
+                    "unit (15.11).";
+        h.rule = "15.11";
+        h.in_this_game = true;
+    } else if (h.title == "BATTLELINE") {
+        // M182a (D-201): 25.03.
+        h.summary = "Its unit limit in an army is double the battle size's (25.03).";
+        h.rule = "25.03";
+        h.in_this_game = true;
+    } else if (h.title == "EPIC HERO") {
+        // M182a (D-201): 25.03, 25.04.
+        h.summary = "A unique character: an army can include it only once (25.03), and it can't be given an "
+                    "enhancement (25.04).";
+        h.rule = "25.03";
+        h.in_this_game = true;
+    } else if (h.title == "FORTIFICATION") {
+        // M182a (D-201): 16.01.
+        h.summary = "Can't start an action (16.01). Its own datasheet rules say how it is set up and used.";
+        h.rule = "16.01";
+        h.in_this_game = true;
     } else if (h.title == "MONSTER" || h.title == "VEHICLE") {
         // D-073 (M63): 17.01 and 17.03 (also 10.06, 06.03 and [HAZARDOUS], 24.15).
         h.summary = "Moves through enemy models that aren't MONSTER or VEHICLE models in a Normal or Advance move "
@@ -364,8 +411,9 @@ HelpEntry keyword_help(std::string_view keyword, bool faction) {
         h.rule = "15.05";
         h.in_this_game = true;
     } else {
-        h.summary = "A keyword other rules (datasheets, Stratagems, detachments) can refer to. Nothing in this "
-                    "game uses it.";
+        // M182a (D-201): the core rules don't read it; an army rule's record can (with army rules on, D-148).
+        h.summary = "A keyword other rules (datasheets, Stratagems, detachments) can refer to. The core rules don't "
+                    "use it; with army rules on, the army rules that name it apply to it.";
     }
     return h;
 }
@@ -500,6 +548,15 @@ HelpEntry strategic_reserves_help() {
     return h;
 }
 
+std::string deployment_order_text(const core::GameState& state) {
+    if (core::is_mission_pack(state)) {
+        return "The sides take turns setting up one unit at a time, the Defender first; a unit with a TITANIC model "
+               "counts as two set-ups (D-128). Once one side is done, the other sets up the rest.";
+    }
+    return "The sides take turns setting up one unit at a time, the side taking the second turn first (D-081). Once "
+           "one side is done, the other sets up the rest.";
+}
+
 HelpEntry transports_help() {
     HelpEntry h;
     h.title = "Transports";
@@ -514,7 +571,9 @@ HelpEntry transports_help() {
                 "enemies, battle-shocked, no charge). When the TRANSPORT is destroyed, once the attacks are resolved and "
                 "before its Deadly Demise, each embarked unit makes an emergency disembark: a hazard roll per model, "
                 "set up wholly within 6\" (engaged only if it can't otherwise), models that can't be set up are "
-                "destroyed, battle-shocked, no charge.";
+                "destroyed, battle-shocked, no charge. Some TRANSPORTs' own rules add an Assault disembark after "
+                "the TRANSPORT's Normal move (set up wholly within 3\", and the unit can still charge) or a Shock "
+                "disembark after its Advance move (wholly within 3\", no charge) (the app's 18.06, 18.07; D-189).";
     h.rule = "18.01-18.05";
     h.in_this_game = true;  // M111 (D-113)
     return h;
@@ -578,7 +637,7 @@ HelpEntry aircraft_help() {
                 "can't FLY ignores AIRCRAFT units when picking its pile-in, consolidation or surge targets, and a unit "
                 "engaged only with AIRCRAFT units can still make a normal or advance move (23.02). An AIRCRAFT unit "
                 "can't declare a charge and can only fight FLYING units; only FLYING units can charge it, and only "
-                "FLYING models can fight it (23.04). (Plunging Fire, 23.03, needs heights, which aren't modelled.)";
+                "FLYING models can fight it (23.04). (Plunging Fire, 23.03: it has no effect on attacks made by or at AIRCRAFT units, 22.05.)";
     h.rule = "23.01-23.04";
     h.in_this_game = true;  // M114 (D-116)
     return h;

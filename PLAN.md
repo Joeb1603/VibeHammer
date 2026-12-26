@@ -1533,6 +1533,15 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
     stratagem such as DEVOUT PUSH).
+    - **M182a: the client half** (the coordinator's split of 2026-12-25; D-201). Results: a choice's options in words
+      (a set of options joined, "choose up to N", no record's JSON in a nameless option, core's event label too), an
+      allied unit's price and a split's division in the builder, Combat Doctrines (the unit's, with their lifetime;
+      the side's in the Stratagems panel) and psychic levels in the datasheet window, the selected unit's panel and
+      the army list, the "Attached to" control reading the roster's roles and bodyguards (`leading_sheets`), and M183's
+      check of the client's claims brought forward (D-201 section 5: keyword help, Fire Overwatch's and four other
+      core stratagem cards, the army-rules-off notice and coverage line, the pack's deployment order, a fight on death
+      that stays with its unit). Not done: the 744 batch 4.3 cards read against their sources (stopped by the usage
+      limit; M183's).
 13. **M183: the review** (high). Coverage, a game with each of the 35 detachments, the soak, the reader re-measured,
     batch 4.4 (Necrons) proposed. With them (the coordinator's ruling of 2026-12-20, after a playtest found the
     builder's Phase 3 labels still saying "not implemented yet"): a check that the client's player-facing text (the
@@ -1558,6 +1567,58 @@ The milestone count is an estimate: M171's survey may move texts between milesto
 Risks (the review's section 7.5): volume like batch 4.2's; Combat Doctrines touch about 47 texts, so M173 is on the
 critical path; twelve catalogues sharing records but with per-catalogue muster checks; the bot's time at Strike Force;
 BSData and Wahapedia texts differ in places; eight hulls need the user's spot-check; build time and disk.
+
+---
+
+### Batch 4.4: Necrons (M184 onwards)
+
+Started by the coordinator on 2026-12-26, early (before M183's review), at the user's ask to run as much as possible in
+parallel: Necrons are third in the user's faction order (2026-12-08). Batch 4.5 (Astra Militarum, M200 onwards) and the
+Knights' batch (M220 onwards) run beside it; the forms more than one needs are built once (D-210 section 4: Astra
+Militarum's M201 reads the profile types BSData's fetch skips, M203 and M204 build the half range, a rule's shooting at
+another unit and Deadly Demise's changes). The batch keeps 4.3's way of working (batch mode, own decisions marked, D-210
+onwards; records by hand, `AR_<Rule>_*` tests, a replay where play changes, the full `ctest` and both identity sets, a
+PR merged after Codex's review), with one change by the coordinator's ruling 1 of 2026-12-26: **each engine milestone
+writes its own rows' records** (D-210 section 3).
+
+1. **M184: the survey and the design of batch 4.4** (high, plan mode). ✅ Done: D-210; the design approved by the
+   coordinator on 2026-12-26 with four rulings.
+   - Acceptance: the survey in `docs/dev/coverage/batch44_survey.{md,json}`, a row per text with its cases and record
+     milestone, `D210_Survey` checking every rule not applied in the Necrons catalogue has one; the vocabulary in D-210
+     section 2; the Crucible's record (`D210_Crucible`) with the coverage report regenerated; the full `ctest`.
+   - Results: 201 texts (203 keys), 6 texts of the 3 datasheets that don't load (X7), the 4 Necrodermal Bindings
+     (Wahapedia's) and The Silent King's 3 Triarch Abilities (BSData's skipped profiles): 214 rows, 209 keys; 133 need
+     no new case; records by milestone M184 1, M185 5, M186 69, M187 58, M188 10, M189 15, M190 16, M191 14, M192 11,
+     M193 6, M194 9; after M187 handed back four rows (D-210 own decision 8): M185 6, M187 54, M189 16, M192 12, M193 7.
+2. **M185: the datasheets** (high, D-211). Footprints for the Convergence of Dominion, Seraptek Heavy Construct and
+   Triarch Stalker (or data absences), list building for the 17 non-Crucible datasheets without it, the Crypteks'
+   Support and the Overlord's Leader conditions, the Night Scythe's and Ghost Ark's capacities, the Transcendent C'tan's
+   enhancement bar, TRIARCH on the Triarch Praetorians, the four Necrodermal Bindings into the catalogue (a sourced
+   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13).
+3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (all twelve detachments), and
+   `load_rule_records` rejecting trailing content (the coordinator's ruling 5).
+4. **M187: the datasheets' texts with no new case** (high, D-213): 54 rows (four handed back, D-210 own decision 8).
+5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows.
+6. **M189: conditions, choices and costs** (xhigh, D-215): CN6-CN8, CN10-CN14, CH2, MS1 and their 16 rows.
+7. **M190: Pantheon of Woe, the Power Matrix and the Eternity Gate** (xhigh, D-216): UN1-UN4, AU1, PM1, EG1-EG3, LT17
+   and their 16 rows (needs M188 for one row, M185 for the bindings).
+8. **M191: stratagems and triggers** (xhigh, D-217): ST4-ST12, ST14, CN9 and their 14 rows (five rows need M188 or M190).
+9. **M192: selections, moves and rolls** (xhigh, D-218): SL1, MV6-MV12, RL1, RL3, CH1 and their 12 rows.
+10. **M193: the long tail** (xhigh, D-219): LT13-LT16 (LT13 with Astra Militarum's Loyal Protector, whichever comes
+    first), LT18 and their 7 rows.
+11. **M194: the C'tan Powers and the rows on Astra Militarum's forms** (high, D-220): CH3, AU2 and 9 rows (the 3 Triarch
+    Abilities among them), once M201, M203 and M204 are in.
+12. **M195: the client and the bot** (xhigh, D-221), D-176's pattern.
+13. **M196: the review** (high, D-222), D-177's pattern.
+
+Threads start as usage allows (the coordinator's ruling 1): M184 and M186 in M184's thread, M187 first, then M185, M188
+and M189; M190-M192 once M188 is in; M193 and M194 last.
+
+**Done when** (batch 4.4), for Necrons, by the roadmap's "a faction is done when": every datasheet of the catalogue
+loads (Crucible excepted) and has list building, and every rule it offers is applied by a record or a hand-written rule,
+and tested; with army rules on, a bot-against-bot game with each of the 12 detachments runs to the end clean and the
+soak stays clean; with army rules off every game plays byte for byte as before; the coverage table shows nothing "not
+applied" in the catalogue but the Crucible; the review has proposed the next batch.
 
 ---
 

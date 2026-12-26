@@ -635,8 +635,14 @@ a TARGET that destroyed the WHEN's unit (Death Begets Vengeance now targets the 
 roles, the scenario's `"role": "support"`; Cato Sicarius' profile named Leader by the corrections table); D-192's known
 limits: the window a core stratagem's effect closed opens again once the effect is resolved (saves and replays are
 format 9; older files decline it), a destroyed WHEN's last model for every part that reads models, and the Stratagems
-panel reading the open window's moment; and four keys M178 left (copies of shared records). The finished milestones are
-in `docs/plan_archive.md`.
+panel reading the open window's moment; and four keys M178 left (copies of shared records). M182a made the client for
+batch 4.3 (D-201): a choice's options in words (option sets, "up to N"), an allied unit's price and a split's division
+in the builder, Combat Doctrines and psychic levels in the datasheet window and the sidebar, the "Attached to" control
+reading the roster's roles and bodyguards, and M183's check of the client's player-facing text against what the engine
+applies (D-201 section 5). M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the
+coordinator): the 214 texts left (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone,
+each engine milestone writing its own rows' records, the forms shared with Astra Militarum's batch built once (its M201,
+M203 and M204), and the Crucible's Implacable Resistance out. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -746,7 +752,8 @@ needs the X11/GL dev packages (libxrandr, libxinerama, libxcursor, libxi, libgl1
 cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/linux && (cd build/linux && ctest)
 ```
-A Linux build compiles through ccache when it is on `PATH` (`cmake/Ccache.cmake`, `WH40K_CCACHE`) and links with lld
+Build with `-j4` in a 4-core cloud container (a full Release build peaks at about 5 GB since D-290). A Linux build
+compiles through ccache when it is on `PATH` (`cmake/Ccache.cmake`, `WH40K_CCACHE`) and links with lld
 (`cmake/FastLinker.cmake`, `WH40K_LLD`: GNU ld runs out of memory on the Debug test programs in a cloud container). In a
 cloud session run `tools/build_cache.sh restore` before configuring and `tools/build_cache.sh save` after a build: it
 carries the cache between containers through the project's shared folder (`docs/dev/compiler_cache.md`). The Windows
@@ -885,7 +892,10 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 
 ## Code conventions
 
-- C++20. Use `std::variant`/`std::visit` for actions and events. Use `std::optional` instead of sentinel values. Use strong ID types (`struct UnitId { uint32_t v; }`) instead of raw ints.
+- C++20. Use `std::variant`/`std::visit` for actions and events. A variant of many alternatives that many files copy
+  (the events, actions, decisions, abilities, record blocks and steps) is declared with `WH40K_VARIANT_COMPILED_ONCE`
+  (`core/types/compiled_once.hpp`) and defined in one .cpp, so its copy and move code is compiled once (D-290); its
+  alternatives' list is the `<Name>Variant` alias. `GameState`'s special members are defaulted in `game_state.cpp`. Use `std::optional` instead of sentinel values. Use strong ID types (`struct UnitId { uint32_t v; }`) instead of raw ints.
 - Namespaces: `wh40k::core`, `wh40k::client`.
 - Files: `snake_case.hpp/.cpp`. Types: `PascalCase`. Functions and variables: `snake_case`. Constants: `kPascalCase` or `UPPER_CASE` for unit-conversion constants.
 - No exceptions for rule violations. Those go in `ValidationResult`. Exceptions are only for programmer errors and corrupt data files.
@@ -1379,6 +1389,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `window_moment` (`core/rules/record_stratagems.hpp`, read by the client's Stratagems panel) and `positional_filter`
   over every part that reads models. A new split, role or forced arrival is one of these forms, never code keyed on a
   rule's name.
+- The client for batch 4.3 (M182a, D-201): `rule_option_words` and `rule_choice_up_to` (`stratagem_picks.hpp`: a
+  choice's options in words, read wherever a choice is shown), `unit_doctrine_lines`, `unit_psychic_lines`,
+  `unit_rule_tags` and `side_doctrine_views` (`army_rules_view.hpp`), `AddUnitView::points_note`,
+  `SelectionOptionView::how` and `ArmyBuilder::leading_sheets` (each leader in its roster role with the roster's
+  bodyguards, as `army_problems` reads it), `deployment_order_text` (`rules_help.hpp`). A player-facing claim about
+  what the engine applies is read against the engine when written (D-201 section 5), never left to go stale.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

@@ -61,6 +61,7 @@
 #include "core/rules/modifier_pipeline.hpp"
 #include "core/rules/move_types.hpp"
 #include "core/state/rule_uses.hpp"
+#include "core/types/compiled_once.hpp"
 
 namespace wh40k::core {
 
@@ -1072,7 +1073,7 @@ struct RecordOrders {
     friend bool operator==(const RecordOrders&, const RecordOrders&) = default;
 };
 
-using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
+using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
                                  RecordDenySetUp, RecordAdvance, RecordMoveThrough, RecordSurge, RecordPileIn,
@@ -1084,6 +1085,8 @@ using RecordBlock = std::variant<RecordModify, RecordGrant, RecordCritical, Reco
                                  RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
                                  RecordNoStratagems, RecordExplosives, RecordOrders>;
+
+WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
 
 enum class RecordWhen : std::uint8_t {
     Always,  // while the source is on the battlefield (22.04: a wargear ability while its bearer is)
@@ -1784,16 +1787,16 @@ struct RecordFightNext {
 
 // M202 (D-232, OR2): "issue_order": OFFICER models of the rule's unit issue Orders (Voice of Command: "Each time an
 // OFFICER model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of
-// that OFFICER model to issue it to"): its player chooses an officer model and an Order it can issue, or no more Orders
-// (ChooseRuleOption, option 0 first), then the unit (SelectRuleTargets: a friendly unit its allowance names, within
-// range, not battle-shocked, one the Order can be issued to), then the other units an "order_also" issues it to; again
-// while the officers' allowances have Orders left this battle round. "up_to": N Orders at most ("can issue one Order");
+// that OFFICER model to issue it to"): its player chooses an officer model, an Order it can issue and the unit (a friendly unit its
+// allowance names, within range, not battle-shocked, one the Order can be issued to) in one ChooseRuleOption, "issue no
+// more Orders" listed last (D-232 section 2), then the other units an "order_also" issues it to (SelectRuleTargets,
+// none listed last); again while the officers' allowances have Orders left this battle round. "up_to": N Orders at most ("can issue one Order");
 // "uncounted": true: not counted against its allowances' counts, nor stopped by them ("This is not counted towards the
 // number of Orders the bearer can issue each battle round"); "to": "trigger": to the unit its trigger is about, at any
 // range ("issue 1 Order to that REGIMENT unit": Mechanised Spearhead); "by": "unit": the rule's unit selects one Order
 // to affect itself, no officer (Warrior Elite), with "in_addition": true it neither replaces the unit's other Orders nor
-// is replaced by them. The Orders affect their units for the effect's "for" (Voice of Command's "Until the start of your
-// next Command phase").
+// is replaced by them. An Order affects its unit until the start of its player's next Command phase (OR1: the engine's
+// lifetime, not the effect's "for"; "order_lasting" changes it).
 struct RecordIssueOrder {
     int up_to = 0;  // 0: as many as the allowances allow
     bool uncounted = false;
@@ -1803,7 +1806,8 @@ struct RecordIssueOrder {
     friend bool operator==(const RecordIssueOrder&, const RecordIssueOrder&) = default;
 };
 
-using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
+using RecordStepVariant =
+    std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
                                 RecordToReserves, RecordSecure, RecordSurgeStep, RecordDestroyModel, RecordTallyCp,
                                 RecordPlaceUnit, RecordPlaceMarker, RecordDetonate, RecordAddModels, RecordShootStep,
@@ -1811,6 +1815,8 @@ using RecordStep = std::variant<RecordTest, RecordMortalWounds, RecordSelect, Re
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
                                 RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep,
                                 RecordFightNext, RecordIssueOrder>;
+
+WH40K_VARIANT_COMPILED_ONCE(RecordStep, RecordStepVariant);
 
 // M159 (D-165, K4 and C10): a step's "if_test": it is resolved only when the effect's last test (its last unit's) was
 // passed ("passed": true) or failed (false), with a result of at least `result_at_least` ("if the result of that test

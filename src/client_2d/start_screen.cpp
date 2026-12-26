@@ -208,8 +208,9 @@ void StartScreen::draw_options(AppSettings& s, const StartContext& /*ctx*/) {
     }
     // D-185 (the playability review's item 1): on by default, as the army builder's box.
     ImGui::Checkbox("Army rules", &s.army_rules);
-    ImGui::SetItemTooltip("Play the scenario's armies with their army rules: detachment rules, stratagems and datasheet "
-                          "abilities. A scenario whose armies aren't stock army lists plays without them.");
+    ImGui::SetItemTooltip("Play the scenario's armies with their army rules: the factions' army rules, detachment rules, "
+                          "enhancements, stratagems and datasheet and wargear abilities. A scenario whose armies "
+                          "aren't stock army lists plays without them.");
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Seed:");
     ImGui::SameLine();

@@ -32,6 +32,7 @@
 #include "datasheet_view.hpp"
 #include "core/rules/secondaries.hpp"
 #include "move_plan.hpp"
+#include "stratagem_picks.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -613,8 +614,9 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // M148 (D-150): "Dark Pacts: [LETHAL HITS]".
                 if (const auto* d = state.pending ? std::get_if<core::decision::ChooseRuleOption>(&state.pending->kind)
                                                   : nullptr) {
+                    // M182a (D-201): the option in the client's words (a set of options too, D-199 F5).
                     return core::record_name(state, d->record) + ": " +
-                           core::rule_option_label(state, d->record, d->effect, x.option);
+                           rule_option_words(state, d->record, d->effect, x.option);
                 }
                 return "Option " + std::to_string(x.option + 1);
             } else if constexpr (std::is_same_v<T, a::SelectRuleTargets>) {
@@ -716,7 +718,10 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
         const std::size_t offered = core::legal_actions(state, state.pending->side).size();
         const std::string excluded =
             offered < d->options ? "; its restriction excludes the one already selected (D-153)" : std::string();
-        return s + ": choose one of its " + std::to_string(d->options) + " options" + excluded +
+        // M182a (D-201): a choice of up to N options (D-199 F5) says so.
+        const int up_to = rule_choice_up_to(state, d->record, d->effect);
+        const std::string how = up_to > 1 ? "choose up to " + std::to_string(up_to) + " of its " : "choose one of its ";
+        return s + ": " + how + std::to_string(d->options) + " options" + excluded +
                (until.empty() ? std::string() : "; it holds " + until) + " (app 01.02.02).";
     }
     if (const auto* d = std::get_if<core::decision::SelectRuleTargets>(&state.pending->kind)) {
@@ -901,12 +906,26 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
         return name + (!name.empty() && name.back() == 's' ? "'" : "'s");
     };
     if (const auto* c = std::get_if<core::decision::ChooseRuleOption>(&pending.kind)) {
-        return side + "choose one of " + possessive(core::record_name(state, c->record)) + " " +
-               std::to_string(c->options) + " options" + rule;
+        const int up_to = rule_choice_up_to(state, c->record, c->effect);  // M182a (D-201): D-199 F5's "up to N"
+        return side + (up_to > 1 ? "choose up to " + std::to_string(up_to) + " of " : std::string("choose one of ")) +
+               possessive(core::record_name(state, c->record)) + " " + std::to_string(c->options) + " options" + rule;
     }
     if (const auto* t = std::get_if<core::decision::SelectRuleTargets>(&pending.kind)) {
         return side + "select " + std::to_string(t->count) + (t->count == 1 ? " unit" : " units") + " for " +
                core::record_name(state, t->record) + rule;
+    }
+    // The record-driven set-ups, markers and shooting by the rule's name too ("place record 6's marker" before).
+    if (const auto* d = std::get_if<core::decision::SetUpByRule>(&pending.kind)) {
+        return side + "set up " + unit_display_name(state, d->unit) + " by " + core::record_name(state, d->record) +
+               rule;
+    }
+    if (const auto* d = std::get_if<core::decision::PlaceMarker>(&pending.kind)) {
+        return side + "place " + possessive(core::record_name(state, d->record)) + " marker for " +
+               unit_display_name(state, d->unit) + rule;
+    }
+    if (const auto* d = std::get_if<core::decision::RuleShoot>(&pending.kind)) {
+        return side + "shoot with " + unit_display_name(state, d->unit) + " at " + unit_display_name(state, d->target) +
+               " (" + core::record_name(state, d->record) + "), or not" + rule;
     }
     // D-185: discarding gains CP, so the headline says so ("for 1CP" read like a price).
     if (const auto* r = std::get_if<core::decision::ResolveSecondary>(&pending.kind);

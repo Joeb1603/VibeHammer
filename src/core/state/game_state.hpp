@@ -154,11 +154,19 @@ struct GameState {
     // JSON "markers", omitted when empty, so every older file reads and writes as before.
     std::vector<RuleMarker> markers;
 
+    // Compiled once, in game_state.cpp, instead of in every file that copies or compares a state (2026-12-26, D-290).
+    GameState();
+    GameState(const GameState&);
+    GameState(GameState&&) noexcept;
+    GameState& operator=(const GameState&);
+    GameState& operator=(GameState&&) noexcept;
+    ~GameState();
+
     [[nodiscard]] const SideInfo& side(Side s) const { return sides[side_index(s)]; }
     [[nodiscard]] const Unit* find_unit(UnitId id) const;
     [[nodiscard]] Unit* find_unit(UnitId id);
 
-    friend bool operator==(const GameState&, const GameState&) = default;
+    bool operator==(const GameState&) const;  // a member: MSVC defaults no friend out of class (C2610)
 };
 
 }  // namespace wh40k::core

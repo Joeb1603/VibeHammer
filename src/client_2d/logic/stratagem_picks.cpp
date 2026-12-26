@@ -58,6 +58,23 @@ std::string joined(const Json& list, const std::string& sep) {
     return out;
 }
 
+// M182a (D-201): Combat Doctrines by their cards' names: ["assault", "tactical"] -> "Assault and Tactical", the last
+// joined by `last` ("and", "or").
+std::string doctrine_names(const Json& list, const std::string& last) {
+    std::vector<std::string> names;
+    for (const Json& x : list) {
+        std::string n = x.get<std::string>();
+        if (!n.empty()) n[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(n[0])));
+        names.push_back(std::move(n));
+    }
+    std::string out;
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        out += (i == 0 ? "" : i + 1 == names.size() ? " " + last + " " : ", ") + names[i];
+    }
+    return out;
+}
+std::string doctrine_name(const std::string& name) { return doctrine_names(Json::array({name}), "and") + " Doctrine"; }
+
 std::string text_of(const Json& v) { return v.is_string() ? v.get<std::string>() : v.dump(); }
 
 // M169 (D-176): a selection's or a rule's handle in the records ("hated_foe", a test rule's "d165_echo") in words:
@@ -187,7 +204,7 @@ std::string state_words(const Json& f) {
     if (f.value("moved_over", false)) parts.push_back("it moved over during that move");
     if (f.contains("attached")) parts.push_back(f.at("attached").get<bool>() ? "is an Attached unit" : "is not an Attached unit");
     // M173 (D-180): a Combat Doctrine active for it (CD4), its army including a unit (AS3).
-    if (f.contains("doctrine")) parts.push_back("has the " + f.at("doctrine").get<std::string>() + " doctrine active");
+    if (f.contains("doctrine")) parts.push_back("has the " + doctrine_name(f.at("doctrine").get<std::string>()) + " active");
     // M202 (D-232, OR1): affected by an Order (that Order, or any).
     if (f.contains("order")) {
         parts.push_back(f.at("order").is_string() ? "is affected by the " + f.at("order").get<std::string>() + " Order"
@@ -1027,20 +1044,20 @@ std::optional<std::string> m168b_block_words(const Json& b) {
     // M173 (D-180): the Combat Doctrines' passive parts.
     if (b.contains("doctrine_active")) {
         const Json& n = b.at("doctrine_active");
-        return "the " + joined(n, " and ") + (n.size() > 1 ? " doctrines are" : " doctrine is") +
+        return "the " + doctrine_names(n, "and") + (n.size() > 1 ? " Doctrines are" : " Doctrine is") +
                " active for it in addition to any other combat doctrine";
     }
     if (b.contains("doctrine_never")) {
         const Json& n = b.at("doctrine_never");
-        return "the " + joined(n, " and ") + (n.size() > 1 ? " doctrines" : " doctrine") + " cannot be active for it";
+        return "the " + doctrine_names(n, "and") + (n.size() > 1 ? " Doctrines" : " Doctrine") + " cannot be active for it";
     }
     if (b.contains("doctrine_extra")) {
         const Json& x = b.at("doctrine_extra");
         if (x.value("one_of", false)) {
-            return "you can select the " + joined(x.at("doctrines"), " or ") + " doctrine one additional time per battle";
+            return "you can select the " + doctrine_names(x.at("doctrines"), "or") + " Doctrine one additional time per battle";
         }
         const Json& n = x.at("doctrines");
-        return "you can select the " + joined(n, " and ") + (n.size() > 1 ? " doctrines each" : " doctrine") +
+        return "you can select the " + doctrine_names(n, "and") + (n.size() > 1 ? " Doctrines each" : " Doctrine") +
                " one additional time per battle";
     }
     if (b.contains("marker_removal")) {
@@ -1211,14 +1228,14 @@ std::optional<std::string> m168b_block_words(const Json& b) {
         const std::string also = d.value("in_addition", false) ? " in addition to any other combat doctrine" : "";
         if (d.value("copy", false)) return "the combat doctrine that rule made active is active for " + whom + also;
         if (d.value("all", false)) {
-            return (d.contains("doctrines") ? "the " + joined(d.at("doctrines"), ", ") + " doctrines" : std::string("every combat doctrine")) +
+            return (d.contains("doctrines") ? "the " + doctrine_names(d.at("doctrines"), "and") + " Doctrines" : std::string("every combat doctrine")) +
                    " are active for " + whom + also;
         }
         if (!d.value("select", false) && d.contains("doctrines") && d.at("doctrines").size() == 1) {
-            return "the " + d.at("doctrines").front().get<std::string>() + " doctrine is active for " + whom + also;
+            return "the " + doctrine_name(d.at("doctrines").front().get<std::string>()) + " is active for " + whom + also;
         }
         std::string s = d.value("select", false) ? "select one combat doctrine" : "one combat doctrine";
-        if (d.contains("doctrines")) s += " (" + joined(d.at("doctrines"), " or ") + ")";
+        if (d.contains("doctrines")) s += " (" + doctrine_names(d.at("doctrines"), "or") + ")";
         s += " to be active for " + whom + also;
         if (d.value("select", false)) s += " (each combat doctrine is selected once per battle, unless a rule allows more)";
         return s;
@@ -1872,7 +1889,7 @@ std::string block_words(const Json& b) {
         for (const Json& m : f.value("modifiers", Json::array())) {
             mods += m.contains("add") ? ", adding " + text_of(m.at("add")) : ", subtracting " + text_of(m.at("subtract"));
             if (m.contains("if") && m.at("if").contains("doctrine")) {  // M175 (D-191, F2)
-                mods += " if the " + m.at("if").at("doctrine").get<std::string>() + " doctrine is active for it";
+                mods += " if the " + doctrine_name(m.at("if").at("doctrine").get<std::string>()) + " is active for it";
             } else if (m.contains("if") && m.at("if").contains("near")) {  // M176 (D-192, F7): where it stands
                 const std::string w = state_words(m.at("if"));  // " that is within ..." (any near part)
                 mods += " if it " + (w.rfind(" that ", 0) == 0 ? w.substr(6) : w);
@@ -2083,24 +2100,29 @@ std::optional<StratagemCard> core_stratagem_card(core::Stratagem s) {
                                  "That unit from your army",
                                  "It automatically passes that Battle-shock test (15.04; once per battle)."};
         case S::Explosives:
+            // M182a (D-201, M183's check): 15.05's TARGET in full.
             return StratagemCard{name, 1, "Your Shooting phase, before a unit is selected to shoot",
-                                 "One unit from your army that is not within Engagement Range",
-                                 "One of its models throws at an enemy unit within 8\" that it can see: roll six D6, each "
-                                 "4+ is a mortal wound (15.05)."};
+                                 "One unengaged EXPLOSIVES or GRENADES unit from your army that is eligible to shoot and "
+                                 "didn't Advance this turn",
+                                 "One of its EXPLOSIVES or GRENADES models throws at an unengaged enemy unit within 8\" "
+                                 "that it can see: roll six D6, each 4+ is a mortal wound (15.05)."};
         case S::CrushingImpact:
-            return StratagemCard{name, 1, "Your Charge phase, just after a unit from your army ends a Charge move",
+            return StratagemCard{name, 1,
+                                 "Your Charge phase, just after a MONSTER or VEHICLE unit from your army ends a Charge "
+                                 "move",
                                  "That unit",
                                  "One of its models engaged with an enemy unit rolls one D6 per point of its T: each 5+ "
                                  "is a mortal wound on that enemy unit, each 1 one on your unit, at most 6 each (15.06)."};
         case S::RapidIngress:
             return StratagemCard{name, 1, "The end of your opponent's Movement phase",
-                                 "One unit from your army in strategic reserves",
-                                 "It arrives now by an ingress move, as if it were your Movement phase (15.07)."};
+                                 "One unit from your army in strategic reserves (not AIRCRAFT)",
+                                 "It arrives now by an ingress move (15.07; not in the first battle round)."};
         case S::FireOverwatch:
-            return StratagemCard{name, 1, "Your opponent's Movement or Charge phase, just after an enemy unit moves",
-                                 "One unit from your army not within Engagement Range",
-                                 "It shoots at that enemy unit with snap shooting: only an unmodified 6 hits, and it is "
-                                 "not critical (15.08, 15.09)."};
+            // M182a (D-201, M183's check): 11th edition's 15.08, not an earlier edition's "just after an enemy unit moves".
+            return StratagemCard{name, 1, "The end of your opponent's Movement phase",
+                                 "One unengaged unit from your army (not TITANIC)",
+                                 "It shoots with snap shooting at one visible enemy unit within 24\": each attack hits "
+                                 "only on an unmodified 6, and hit rolls can't be re-rolled (15.08, 15.09)."};
         case S::EpicChallenge:
             return StratagemCard{name, 1, "The Fight phase, just after a unit from your army is selected to fight",
                                  "One CHARACTER model in that unit",
@@ -2111,7 +2133,8 @@ std::optional<StratagemCard> core_stratagem_card(core::Stratagem s) {
                                  "has a unit the attacking model can't fully see because of it (15.10)."};
         case S::HeroicIntervention:
             return StratagemCard{name, 1, "The end of your opponent's Charge phase",
-                                 "One unit from your army that is eligible to declare a charge",
+                                 "One unengaged unit from your army within 12\" of an enemy unit (a VEHICLE unit only "
+                                 "if it is a CHARACTER or WALKER)",
                                  "It declares a charge now: Leap to Defend at an enemy unit that charged this phase, or "
                                  "Into the Fray (+1 CP) at one within 6\", its roll at most 6 (15.11)."};
         case S::Counteroffensive:
@@ -2218,7 +2241,7 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     const Json& e = effects.at(effect);
     card.when = rule_when_words(r.json, e);
     if (e.contains("doctrine")) {  // M173 (D-180): a Combat Doctrine's own effect
-        card.when = "While the " + e.at("doctrine").get<std::string>() + " doctrine is active for its unit";
+        card.when = "While the " + doctrine_name(e.at("doctrine").get<std::string>()) + " is active for its unit";
     }
     if (e.contains("order")) {  // M202 (D-232, OR1): an Order's own effect
         card.when = "While the " + e.at("order").get<std::string>() + " Order affects a unit" +
@@ -2282,6 +2305,83 @@ std::string rule_card_line(const RuleCard& card) {
     if (!card.limit.empty()) notes += (notes.empty() ? "" : ", ") + card.limit;
     if (!notes.empty()) head += " (" + notes + ")";
     return head + ". WHEN: " + card.when + ". FOR: " + card.who + ". EFFECT: " + card.effect;
+}
+
+namespace {
+
+// M182a (D-201): the JSON of the effect's choose step a ChooseRuleOption is about: the running rule's choose step when
+// it is this effect's (the n-th "choose" of its "do", as its n-th RecordChoose), else the effect's first. nullptr: none.
+const Json* choose_step_json(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    if (!state.army_rules || record >= state.army_rules->records.size()) return nullptr;
+    const core::RuleRecord& r = state.army_rules->records[record];
+    if (!r.json.contains("effects") || effect >= r.json.at("effects").size()) return nullptr;
+    const Json& e = r.json.at("effects").at(effect);
+    if (!e.contains("do") || !e.at("do").is_array()) return nullptr;
+    std::size_t nth = 0;
+    if (const core::RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
+        res != nullptr && res->rule.record == record && res->rule.effect == effect && effect < r.effects.size()) {
+        const std::vector<core::RecordStep>& steps = r.effects[effect].steps;
+        if (res->step >= steps.size() || !std::holds_alternative<core::RecordChoose>(steps[res->step])) return nullptr;
+        for (std::size_t i = 0; i < res->step; ++i) nth += std::holds_alternative<core::RecordChoose>(steps[i]) ? 1 : 0;
+    }
+    for (const Json& d : e.at("do")) {
+        if (!d.is_object() || !d.contains("choose")) continue;
+        if (nth == 0) return &d.at("choose");
+        --nth;
+    }
+    return nullptr;
+}
+
+// One option of a choose step in words: core's label where it words the option (a named option's "Name (its words)",
+// a nameless one's "[LETHAL HITS]": the labels the decision's buttons always had), else the name with its blocks' words
+// from block_words, or those words alone for a nameless option (core gives "Option N" for a block it can't word).
+std::string choose_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect, const Json& c,
+                                std::uint32_t option) {
+    const std::string label = core::rule_option_label(state, record, effect, option);
+    if (c.is_object() && !c.contains("options")) return label;
+    const Json& opts = c.is_object() ? c.at("options") : c;
+    if (!opts.is_array() || option >= opts.size()) return label;  // an objective marker: core's label
+    const bool named = c.is_object() && c.contains("names") && option < c.at("names").size();
+    const std::string name = named ? c.at("names").at(option).get<std::string>() : std::string();
+    if (label != "Option " + std::to_string(option + 1) && label != name) return label;
+    std::string words;
+    for (const Json& d : opts.at(option)) words += (words.empty() ? "" : ", ") + block_words(d);
+    if (named) return words.empty() ? name : name + " (" + words + ")";
+    return words.empty() ? label : words;
+}
+
+}  // namespace
+
+std::string rule_option_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect,
+                              std::uint32_t option) {
+    const Json* c = option == core::kEveryOption ? nullptr : choose_step_json(state, record, effect);
+    if (c == nullptr) return core::rule_option_label(state, record, effect, option);
+    if ((option & core::kOptionSet) != 0) {
+        // M181b (D-199, F5): a set of options ("up to 2"): each held, in the options' order.
+        std::string out;
+        for (std::uint32_t k = 0; k < 31; ++k) {
+            if (core::option_set_holds(option, k)) out += (out.empty() ? "" : " and ") + choose_option_words(state, record, effect, *c, k);
+        }
+        return out.empty() ? core::rule_option_label(state, record, effect, option) : out;
+    }
+    return choose_option_words(state, record, effect, *c, option);
+}
+
+std::string explosives_tooltip(const core::GameState& state, core::UnitId unit) {
+    int range_in = 8;
+    if (const core::Unit* thrower = state.find_unit(unit); thrower != nullptr) {
+        if (const std::optional<core::RecordExplosivesRange> r = core::record_explosives(state, *thrower)) range_in = r->range_in;
+    }
+    return "Explosives (15.05): one model of the unit throws at an unengaged enemy unit within " +
+           std::to_string(range_in) + "\" that it can see: six D6, each 4+ is a mortal wound. The unit can still shoot "
+           "afterwards.";
+}
+
+std::string lifetime_text(core::RuleLifetime lifetime) { return lifetime_words(std::string(core::to_string(lifetime))); }
+
+int rule_choice_up_to(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    const Json* c = choose_step_json(state, record, effect);
+    return c != nullptr && c->is_object() ? c->value("up_to", 0) : 0;
 }
 
 bool shoot_step_stratagem_does_nothing(const core::GameState& state, const core::GameAction& action) {

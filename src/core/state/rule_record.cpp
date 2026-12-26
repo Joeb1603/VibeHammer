@@ -6489,4 +6489,8 @@ void to_json(Json& j, const RuleRecord& v) { j = v.json; }
 
 void from_json(const Json& j, RuleRecord& v) { v = parse_rule_record(j, "army rules record"); }
 
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant)
+
+WH40K_DEFINE_VARIANT_COMPILED_ONCE(RecordStep, RecordStepVariant)
+
 }  // namespace wh40k::core

@@ -1715,6 +1715,7 @@ std::string choice_option_label(const GameState& state, std::uint32_t record, st
         }
         if (!opts.is_array() || option >= opts.size()) return fallback;
         std::string out;
+        bool whole = true;
         for (const nlohmann::json& b : opts.at(option)) {
             std::string part;
             if (b.contains("grant") && b.at("grant").contains("weapon_ability")) {
@@ -1737,10 +1738,14 @@ std::string choice_option_label(const GameState& state, std::uint32_t record, st
             } else if (b.contains("hand_written") && b.at("hand_written") == std::string(kHivePredators)) {
                 part = "[PRECISION] for an attack that scores a critical hit against a CHARACTER unit";
             } else {
-                part = b.dump();
+                // M182a (D-201): a block this label can't word is never shown as raw JSON: the option goes by its name
+                // or its number (the client words every block, rule_option_words).
+                whole = false;
+                continue;
             }
             out += (out.empty() ? "" : ", ") + part;
         }
+        if (!whole) out.clear();
         if (out.empty() && c.is_object() && c.contains("names") && option < c.at("names").size()) {
             return c.at("names").at(option).get<std::string>();  // M168 (D-174): an empty option by its name
         }
