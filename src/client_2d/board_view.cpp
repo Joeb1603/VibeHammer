@@ -432,7 +432,7 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
             if (labels) {
                 board_text(letter, static_cast<int>(std::lround(c.x)) - lw / 2,
                            static_cast<int>(std::lround(c.y)) - ls / 2, ls,
-                           m.marker_radius_mm > 0.0f ? (m.controller ? tint : kBoneText) : BLACK);
+                           m.controller ? tint : kBoneText);  // light on the dark table, marker or not
             }
         }
         if (m.consolidating && !labels) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
