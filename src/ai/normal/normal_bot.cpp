@@ -20,6 +20,7 @@
 #include "normal/movement.hpp"
 #include "normal/reserves.hpp"
 #include "normal/rule_chooser.hpp"
+#include "normal/orders.hpp"
 #include "normal/rule_positions.hpp"
 #include "normal/shooting.hpp"
 #include "normal/stratagems.hpp"
@@ -47,6 +48,7 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
     analysis::OddsCache cache;  // per decision: the bot keeps no state between decisions but its plan memo
     cache.set_records(analysis::records_view(gs, weights.army_rule_odds));  // M154 (D-156): null without records
     const DecisionKind& kind = gs.pending->kind;
+    if (auto o = normal::decide_orders(gs, side, legal, weights)) return o;  // M202 (D-232): Orders
     // M95 (D-096): a reaction window, only with a stratagem key on (otherwise the session declines it).
     if (std::holds_alternative<decision::UseStratagems>(kind)) {
         return normal::decide_stratagems(cache, gs, side, weights, seed);

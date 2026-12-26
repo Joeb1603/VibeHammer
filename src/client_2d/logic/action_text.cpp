@@ -621,6 +621,9 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // M148 (D-150): "Focus of Hatred: select Termagants (7)".
                 const auto* d = state.pending ? std::get_if<core::decision::SelectRuleTargets>(&state.pending->kind)
                                               : nullptr;
+                if (x.units.empty()) {  // M202 (D-232, OR3): an Order issued to no other unit
+                    return (d != nullptr ? core::record_name(state, d->record) + ": " : std::string()) + "select no units";
+                }
                 return (d != nullptr ? core::record_name(state, d->record) + ": select " : std::string("Select ")) +
                        units(state, x.units);
             } else if constexpr (std::is_same_v<T, a::HealWound>) {
@@ -727,6 +730,7 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                 if (sel != nullptr && !sel->as.empty()) named = true;
             }
         }
+        if (d->or_none) s += " (or none)";  // M202 (D-232, OR3): the other units an Order is also issued to
         const std::string until = lasts(d->record, d->effect);
         return s + (named && !until.empty() ? "; the selection holds " + until + " (app 01.02.02)." : std::string("."));
     }

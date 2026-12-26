@@ -264,6 +264,11 @@ struct MoveWeights {
     // D-162): neither measured clearly worse.
     double chooser_turn = 1.0;
     double rule_positions = 1.0;
+    // M202 (D-232), 0 or 1: Astra Militarum's Orders (normal/orders.hpp): every rule that issues Orders used, each Order
+    // to the unit that gains the most from it now, and to every other unit it can also be issued to; at 0 the window's
+    // first answer (declining) and the first listed Order. On by the user's priority (a bot that plays its army's rules,
+    // D-162); changes nothing in a game without Orders.
+    double orders = 1.0;
     // M156 (playtest item 6: the bot played to survive; measured in D-162), 0 or more each.
     // - `purpose`: a unit the army plan gives no group and no area set (and that the M83 lone approach skips, its closest
     //   enemy unit outreaching it) still heads somewhere: x the turns saved towards the closer, in turns, of its closest

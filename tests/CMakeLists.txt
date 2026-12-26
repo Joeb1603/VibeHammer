@@ -137,6 +137,7 @@ add_executable(wh40k_tests
     m180_records_test.cpp
     m181_records_test.cpp
     m181b_records_test.cpp
+    m202_orders_test.cpp
     m181c_datasheets_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)

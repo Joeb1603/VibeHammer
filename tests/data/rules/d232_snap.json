@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d23200000011",
+    "hash": "fnv1a64:d232000000000011"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "player": "self",
+    "phase": "movement"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "CHARACTER"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "issue_order": {
+            "up_to": 1
+          }
+        }
+      ]
+    }
+  ]
+}

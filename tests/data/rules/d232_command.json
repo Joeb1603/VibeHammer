@@ -1,0 +1,65 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d232-test-0004",
+    "hash": "fnv1a64:d232000000000004"
+  },
+  "effects": [
+    {
+      "models": {
+        "keywords": [
+          "CHARACTER"
+        ]
+      },
+      "do": [
+        {
+          "order_count": {
+            "add": 1,
+            "command_phase": true
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_eligible": {
+            "units": {
+              "keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_eligible": {
+            "orders": [
+              "Move! Move! Move!"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self",
+        "holders": {
+          "order": "Take Aim!"
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

@@ -188,6 +188,11 @@ std::string state_words(const Json& f) {
     if (f.contains("attached")) parts.push_back(f.at("attached").get<bool>() ? "is an Attached unit" : "is not an Attached unit");
     // M173 (D-180): a Combat Doctrine active for it (CD4), its army including a unit (AS3).
     if (f.contains("doctrine")) parts.push_back("has the " + f.at("doctrine").get<std::string>() + " doctrine active");
+    // M202 (D-232, OR1): affected by an Order (that Order, or any).
+    if (f.contains("order")) {
+        parts.push_back(f.at("order").is_string() ? "is affected by the " + f.at("order").get<std::string>() + " Order"
+                                                  : std::string("is affected by an Order"));
+    }
     if (f.contains("army_includes")) {
         parts.push_back("is from an army that includes a " + unit_words(f.at("army_includes")));
     }
@@ -312,6 +317,11 @@ std::string when_words(const Json& when) {
             out += (out.empty() ? "" : " or ") + when_words(one);
         }
         return out;
+    }
+    if (when.contains("holders")) {  // M202 (D-232, OR4): each unit of yours the filter holds for
+        Json w = when;
+        w.erase("holders");
+        return when_words(w) + ", for each " + unit_words(when.at("holders")) + " from your army";
     }
     const std::string on = when.value("on", std::string());
     const std::string units = when.contains("units") ? unit_words(when.at("units")) : std::string("unit");
@@ -1360,9 +1370,103 @@ std::optional<std::string> m174b_block_words(const Json& b) {
     return std::nullopt;
 }
 
+// M202 (D-232): Orders' blocks (OR2-OR4) and the issue_order step.
+std::string orders_words(const Json& names, const std::string& joiner) {
+    return "the " + joined(names, joiner) + (names.size() > 1 ? " Orders" : " Order");
+}
+std::string order_count_words(int n) { return std::to_string(n) + (n == 1 ? " Order" : " Orders"); }
+
+std::optional<std::string> order_block_words(const Json& b) {
+    if (b.contains("order_allowance")) {
+        const Json& a = b.at("order_allowance");
+        std::string s = "it can issue " + order_count_words(a.at("count").get<int>()) + " each battle round, each to " +
+                        a_unit(unit_words(a.at("units"))) + " from your army within 6\" of it that is not Battle-shocked";
+        if (a.contains("only")) s += " (only " + orders_words(a.at("only"), " or ") + ")";
+        return s;
+    }
+    if (b.contains("order_count")) {
+        const Json& c = b.at("order_count");
+        return "it can issue " + std::to_string(c.at("add").get<int>()) + " additional " +
+               (c.at("add").get<int>() == 1 ? "Order" : "Orders") +
+               (c.value("command_phase", false) ? " in your Command phase" : " each battle round");
+    }
+    if (b.contains("order_range")) {
+        const Json& r = b.at("order_range");
+        std::string s;
+        if (r.value("embarked", false)) {
+            s = "while it is embarked within a TRANSPORT, it can issue Orders, measured from that TRANSPORT's models";
+        } else if (r.contains("marker")) {
+            s = "it can issue Orders to " + unit_words(r.at("units"), "units") + " within " + text_of(r.at("within_in")) +
+                "\" of one of your " + r.at("marker").get<std::string>() + " tokens";
+        } else if (r.value("regardless", false)) {
+            s = "it can issue Orders to " + unit_words(r.at("units"), "units") + " regardless of range";
+        } else {
+            s = (r.value("next", false) ? std::string("the next Order it issues can be issued to a unit within ")
+                                        : std::string("it can issue Orders to units within ")) +
+                text_of(r.at("in")) + "\" of it";
+        }
+        return s + (r.value("command_phase", false) ? " in your Command phase" : "");
+    }
+    if (b.contains("order_eligible")) {
+        const Json& e = b.at("order_eligible");
+        if (e.contains("units") && e.contains("orders")) {
+            return "it can issue " + orders_words(e.at("orders"), " and ") + " to " + unit_words(e.at("units"), "units") +
+                   " as well";
+        }
+        if (e.contains("units")) return "it can also issue Orders to " + unit_words(e.at("units"), "units");
+        return "it can also issue " + orders_words(e.at("orders"), " and ");
+    }
+    if (b.contains("order_also")) {
+        const Json& a = b.at("order_also");
+        std::string s = "after it issues " + (a.contains("orders") ? orders_words(a.at("orders"), " or ") : std::string("an Order"));
+        if (a.value("own_unit", false)) s += " to its own unit";
+        if (a.contains("if_to")) s += " to " + a_unit(unit_words(a.at("if_to")));
+        if (a.value("first_in_phase", false)) s += ", if it is the first Order issued by a unit from your army this Command phase";
+        Json units = a.at("units");
+        const Json within = units.value("within_in", Json());
+        units.erase("within_in");
+        s += ", that Order is also issued to " +
+             (a.value("every", false)  ? std::string("every other ")
+              : a.value("any", false)  ? std::string("any number of other ")
+                                       : "up to " + text_of(a.at("up_to")) + " other ") +
+             unit_words(units, "units");
+        if (!within.is_null()) s += " within " + text_of(within) + "\" of that unit";
+        if (a.value("regardless", false)) s += ", regardless of range";
+        if (a.value("next", false)) s += " (the next time only)";
+        return s;
+    }
+    if (b.contains("orders_at_once")) {
+        return "it can be affected by up to " + text_of(b.at("orders_at_once")) + " different Orders at the same time";
+    }
+    if (b.contains("order_lasting")) {
+        if (b.at("order_lasting").value("battle", false)) return std::string("Orders issued to it affect it until the battle ends");
+        return std::string("Orders issued to it do not cease to affect it if it becomes Battle-shocked");
+    }
+    if (b.contains("order_with")) {
+        return "each time it is issued an Order, it is also affected by the " + b.at("order_with").get<std::string>() + " Order";
+    }
+    if (b.contains("share_orders")) {
+        return std::string("each of those units is also affected by every Order that affects the others");
+    }
+    if (b.contains("issue_order")) {
+        const Json& i = b.at("issue_order");
+        if (i.value("by", std::string()) == "unit") {
+            return std::string("select one Order to affect this unit") +
+                   (i.value("in_addition", false) ? " in addition to any other Order affecting it" : "");
+        }
+        const int up_to = i.value("up_to", 0);
+        std::string s = "its OFFICER models can issue " + (up_to > 0 ? order_count_words(up_to) : std::string("Orders"));
+        if (i.value("to", std::string()) == "trigger") s += " to that unit, regardless of range";
+        if (i.value("uncounted", false)) s += " (not counted against the number of Orders they can issue)";
+        return s;
+    }
+    return std::nullopt;
+}
+
 // M153 (D-155): the blocks a triggered rule or a passive one has beside the stratagems' (D-150's steps, D-149's re-rolls).
 std::optional<std::string> rule_block_words(const Json& b) {
     if (std::optional<std::string> w = m174b_block_words(b)) return w;  // M174b (D-189)
+    if (std::optional<std::string> w = order_block_words(b)) return w;  // M202 (D-232)
     // M174 (D-187): psyker levels (PS1), entrenched (TR2), a psychic roll, a feature selected (TR3), kept hidden (HD1), an
     // objective's state (OB1).
     if (b.contains("psyker_level")) return "it has a psyker level of " + text_of(b.at("psyker_level"));
@@ -2115,6 +2219,10 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     card.when = rule_when_words(r.json, e);
     if (e.contains("doctrine")) {  // M173 (D-180): a Combat Doctrine's own effect
         card.when = "While the " + e.at("doctrine").get<std::string>() + " doctrine is active for its unit";
+    }
+    if (e.contains("order")) {  // M202 (D-232, OR1): an Order's own effect
+        card.when = "While the " + e.at("order").get<std::string>() + " Order affects a unit" +
+                    (e.contains("to") ? " (it can only be issued to " + unit_words(e.at("to"), "units") + ")" : "");
     }
     // M163 (D-169): the effect's own "while" (D-164: a condition on the rule's unit; an army's on each unit).
     if (e.contains("while") && e.at("while").is_object()) {

@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0008",
+    "name": "Independent Operatives",
+    "hash": "fnv1a64:d232000000000008"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_lasting": {
+            "battle": true
+          }
+        }
+      ]
+    }
+  ]
+}

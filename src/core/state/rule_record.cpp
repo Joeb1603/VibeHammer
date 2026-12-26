@@ -4104,7 +4104,8 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const R
                    !std::holds_alternative<RecordDeadlyDemise>(b) && !std::holds_alternative<RecordRetaliate>(b) &&
                    !std::holds_alternative<RecordGrant>(b) && !std::holds_alternative<RecordSurgeOptions>(b) &&
                    !std::holds_alternative<RecordDisembark>(b) && !std::holds_alternative<RecordRemoveAbility>(b) &&
-                   !std::holds_alternative<RecordRapidFireRange>(b) && !std::holds_alternative<RecordSetRoll>(b)) {
+                   !std::holds_alternative<RecordRapidFireRange>(b) && !std::holds_alternative<RecordSetRoll>(b) &&
+                   !std::holds_alternative<RecordOrders>(b)) {  // M202 (D-232): OR3's and OR4's, for its lifetime
             // M175 (D-191, F4): a roll change's set (Sudden Onslaught: "can change its advance rolls to a 6").
             // M174b (D-189): disembark_within (Aggressive Disembarkation), remove (Forged in Fire), rapid_fire.
             // M168b (D-175): surge_options (Synaptic Goading).
@@ -5188,8 +5189,16 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     const bool explosives = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
         return std::holds_alternative<RecordExplosives>(b);
     });
+    // M202 (D-232, OR3): "Once per battle, when issuing an Order, ... can issue one additional Order" (Servo-scribes),
+    // "Once per turn, after the bearer issues an Order ..." (Calm Under Fire): an "order_count"'s or "order_also"'s limit,
+    // counted when it is used (no decision of its own).
+    const bool order_limited = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+        const auto* o = std::get_if<RecordOrders>(&b);
+        return o != nullptr && (o->kind == OrderBlockKind::Count || o->kind == OrderBlockKind::Also);
+    });
     for (const std::string_view key : {"decision", "limit"}) {
         if (set_back_up && key == "limit") continue;
+        if (order_limited && key == "limit") continue;
         if (j.contains(key) && !rolls_only && !e.trigger && !explosives) {
             fail(where, "D-150: '" + std::string(key) + "' is on re-rolls and roll changes (D-149) or on a trigger (M148: "
                         "\"when\": {\"on\": ...})");
@@ -5215,7 +5224,7 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
             if (e.limit != RuleLimit::OncePerBattle || e.optional || e.trigger) {
                 fail(where, "D-175: a set_back_up block's limit is a mandatory \"once_per_battle\" (\"the first time\")");
             }
-        } else if (!e.optional) {
+        } else if (!e.optional && !order_limited) {  // M202 (D-232): an Orders block's limit, counted as it is used
             fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
         }
         if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
@@ -5527,7 +5536,6 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     read_effect_who(e, j, stratagem, where);
     read_effect_do(e, j, stratagem, where);
     check_doctrine_parts(e, stratagem, where);
-    check_order_parts(e, stratagem, where);  // M202 (D-232)
     check_m174_blocks(e, stratagem, where);
     check_m174b_blocks(e, stratagem, where);  // M174b (D-189)
     check_effect_steps(e, where);
@@ -5535,6 +5543,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     check_conditional_grants(e, stratagem, where);
     check_aura_conditions(e, where);
     read_effect_use(e, j, stratagem, where);
+    check_order_parts(e, stratagem, where);  // M202 (D-232): with its limit read
     if (check_cost_change_effect(e, where)) return e;
     for (const RecordTrigger t : {RecordTrigger::ShootStep, RecordTrigger::TargetsSelected, RecordTrigger::StratagemTargets,
                                   RecordTrigger::ConsolidateStep, RecordTrigger::PileInStep}) {
