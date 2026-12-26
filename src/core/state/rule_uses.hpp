@@ -172,6 +172,10 @@ struct IssuedOrder {
     // OR3: the once-per "order_count" (Servo-scribes) spent for it: each use of an addition of N adds its N Orders for
     // the rest of the battle round (Codex on PR 196), counted from these. JSON "funded_by", omitted when absent.
     std::optional<RuleBlockRef> funded_by;
+    // OR3: issued in its player's Command phase beyond the Orders that hold in every phase: it took a "command_phase"
+    // addition's Order, so it no longer counts once that phase is over (decided as it is issued: Codex on PR 196).
+    // Omitted from JSON when false.
+    bool command_only = false;
     friend bool operator==(const IssuedOrder&, const IssuedOrder&) = default;
 };
 

@@ -77,13 +77,20 @@ struct OrderAlso {
 // OR2/OR3: how an Order about to be issued is counted: the allowance it counts against (the first that allows it with
 // Orders left; none: uncounted, or a unit's own Order), and the once-per "order_count" it spends where the allowance's
 // count needed it (Servo-scribes).
+// `command_only`: issued in its player's Command phase beyond what holds in every phase (IssuedOrder::command_only).
 struct OrderCount {
     std::optional<RuleBlockRef> allowance;
     std::vector<RuleBlockRef> spent;
+    bool command_only = false;
 };
 [[nodiscard]] OrderCount order_count(const GameState& state, const OrderIssue& issue, bool uncounted);
-// OR3: the officer's "next" blocks that hold now ("The next Order issued by this model": spent once it has issued one).
-[[nodiscard]] std::vector<RuleBlockRef> next_order_blocks(const GameState& state, UnitId unit, ModelId officer);
+// OR3: the officer's "next" blocks that hold now ("The next Order issued by this model": spent once it has issued one),
+// each with the unit that spends it (its own, or the TRANSPORT whose "embarked" range it is).
+struct NextOrderBlock {
+    UnitId owner{};
+    RuleBlockRef block{};
+};
+[[nodiscard]] std::vector<NextOrderBlock> next_order_blocks(const GameState& state, UnitId unit, ModelId officer);
 
 // OR2: the Orders `officer` (a model of `unit`) can still issue this battle round, counted ones (its allowances' counts
 // and "order_count"s less those it has issued); 0 for a model that can issue none.

@@ -1199,8 +1199,9 @@ std::optional<PendingDecision> issue_order_decision(const GameState& state, cons
 // next Order.
 void end_issue(GameState& state, RuleResolution& res) {
     if (res.order_officer && res.rule.unit) {
-        spend_order_blocks(state, res.rule.side, *res.rule.unit,
-                           next_order_blocks(state, *res.rule.unit, *res.order_officer), true);
+        for (const NextOrderBlock& b : next_order_blocks(state, *res.rule.unit, *res.order_officer)) {
+            spend_order_blocks(state, res.rule.side, b.owner, {b.block}, true);
+        }
     }
     res.order_officer.reset();
     res.order.clear();

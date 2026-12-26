@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0022",
+    "name": "Narrow Orders",
+    "hash": "fnv1a64:d232000000000022"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_allowance": {
+            "count": 1,
+            "units": {
+              "keywords": [
+                "BATTLELINE"
+              ]
+            },
+            "only": [
+              "Duty and Honour!"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

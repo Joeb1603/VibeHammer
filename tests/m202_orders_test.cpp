@@ -48,7 +48,7 @@ const std::vector<std::string> kRecords{"d232_voice",  "d232_orders", "d232_only
                                         "d232_beacon", "d232_rod",    "d232_operatives", "d232_elite",   "d232_spearhead",
                                         "d232_snap",   "d232_share",  "d232_scribes",    "d232_readers", "d232_calm",
                                         "d232_relay",  "d232_own_holders", "d232_extra",   "d232_hatch", "d232_drill",
-                                        "d232_double"};
+                                        "d232_double", "d232_narrow", "d232_bay"};
 
 Json legionaries(float x = 30.0f) {
     return unit_json("chaos_chaos_space_marines/legionaries.json",
@@ -610,6 +610,43 @@ TEST(D232_Count, TwoOncePerBattleAdditionsAreEachSpentForAnOrderOfTheirOwn) {
     EXPECT_FALSE(issuing(b.gs));
 }
 
+TEST(D232_Count, TheCommandPhasesAdditionalOrderStaysItsOwnWhenAnAdditionIsSpentLater) {
+    // d232_orders: 2; d232_command: +1 in the Command phase; d232_extra: two once per battle additions of one;
+    // d232_snap: an Order at the start of the Movement phase. The third Order of the Command phase took that phase's
+    // addition (IssuedOrder::command_only), so the Movement phase's spends one once per battle addition and leaves the
+    // other (Codex on PR 196).
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), lord_rec("d232_extra"), army("d232_command"),
+                       army("d232_snap")},
+                      {.cultists = false});
+    start_issuing(b.gs, 1);
+    issue(b.gs, kMove, b.legion);
+    issue(b.gs, kAim, b.legion);
+    issue(b.gs, kDuty, b.legion);
+    ASSERT_TRUE(issuing(b.gs));
+    stop_issuing(b.gs);
+    EXPECT_EQ(std::count_if(b.gs.orders_issued.begin(), b.gs.orders_issued.end(),
+                            [](const IssuedOrder& x) { return x.command_only; }),
+              1);
+    drive(b.gs, [](const GameState& g) { return phase_start(g, 1, Phase::Movement); });
+    paced(b.gs, action::UseStratagem{stratagem_named(b.gs, Side::A, "d232_snap"), b.lord, std::nullopt});
+    ASSERT_TRUE(issuing(b.gs)) << describe(b.gs, *b.gs.pending);
+    issue(b.gs, kAim, b.legion);
+    const Unit& lord = unit_of(b.gs, b.lord);
+    EXPECT_EQ(orders_left(b.gs, lord, lord.models.front()), 1);
+}
+
+TEST(D232_Count, EligibleUnitsAndEligibleOrdersWidenEachOther) {
+    // d232_narrow: 1 Order (Duty and Honour!) to a BATTLELINE unit; d232_command adds CHARACTER units and Move! Move!
+    // Move!: each addition widens the other's, so Move! goes to the (not BATTLELINE) Lord too (Codex on PR 196).
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_narrow"), army("d232_command")});
+    start_issuing(b.gs, 1);
+    EXPECT_TRUE(offers(b.gs, kMove, b.lord));
+    EXPECT_TRUE(offers(b.gs, kDuty, b.lord));
+    EXPECT_TRUE(offers(b.gs, kMove, b.legion));
+    EXPECT_FALSE(offers(b.gs, kAim, b.lord));
+    EXPECT_FALSE(offers(b.gs, kAim, b.legion));
+}
+
 TEST(D232_Count, AOncePerBattleAdditionOfTwoAddsBothOrdersWhenSpent) {
     // d232_double: a once per battle addition of two (Codex on PR 196): spent for the third Order, it still adds the
     // fourth that battle round, then none.
@@ -1027,6 +1064,23 @@ TEST(D232_Embarked, AnEmbarkedOfficerWithNoOrdersLeftStillIssuesAnUncountedOne) 
     EXPECT_EQ(orders_of(b.gs, b.legion), std::vector<std::string>{kDuty});
 }
 
+TEST(D232_Embarked, ATransportsNextOrderRangeIsSpentByThatTransport) {
+    // d232_bay: the stand-in TRANSPORT's "embarked" range for the next Order only: spent by the TRANSPORT once the
+    // Lord has issued one, so it issues no more (Codex on PR 196).
+    Battle b = battle({lord_rec("d232_voice"), lord_rec("d232_orders"), on("d232_bay", "Stand-in Transport")},
+                      {.cultists = true, .embarked_lord = true});
+    ASSERT_TRUE(b.carrier.has_value());
+    start_issuing(b.gs, 1);
+    issue(b.gs, kMove, b.legion);
+    EXPECT_FALSE(issuing(b.gs));
+    const Unit& lord = unit_of(b.gs, b.lord);
+    EXPECT_FALSE(can_issue_orders(b.gs, lord, lord.models.front()));
+    const std::uint32_t bay = record_index(b.gs, "d232_bay");
+    EXPECT_TRUE(std::any_of(b.gs.rule_uses.begin(), b.gs.rule_uses.end(), [&](const RuleUse& u) {
+        return u.record == bay && u.unit == b.carrier;
+    }));
+}
+
 // ==== D232_Json: the new state, round tripped ====
 
 TEST(D232_Json, TheNewStateRoundTripsAndAGameWithoutOrdersWritesNone) {
@@ -1053,7 +1107,8 @@ TEST(D232_Json, TheNewStateRoundTripsAndAGameWithoutOrdersWritesNone) {
     EXPECT_EQ(Json(uncounted).get<IssuedOrder>(), uncounted);
     EXPECT_FALSE(Json(uncounted).contains("allowance"));
     EXPECT_FALSE(Json(uncounted).contains("funded_by"));
-    const IssuedOrder funded{Side::A, b.lord, ModelId{7}, 1, RuleBlockRef{1, 0, 0}, true, true, RuleBlockRef{4, 1, 0}};
+    EXPECT_FALSE(Json(uncounted).contains("command_only"));
+    const IssuedOrder funded{Side::A, b.lord, ModelId{7}, 1, RuleBlockRef{1, 0, 0}, true, true, RuleBlockRef{4, 1, 0}, true};
     EXPECT_EQ(Json(funded).get<IssuedOrder>(), funded);
     // A resolution's "order_also" progress.
     RuleResolution res;
