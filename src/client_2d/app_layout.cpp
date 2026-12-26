@@ -650,7 +650,10 @@ void App::draw_sidebar() {
     const bool pack = core::is_mission_pack(state());
     const auto draw_mission = [this, &mission] {
         if (mission && ImGui::CollapsingHeader("Mission", ImGuiTreeNodeFlags_DefaultOpen)) {
-            draw_mission_panel(*mission, card_forecasts_now());
+            // Look A part 8 (D-190): against the bot, the human's side is "your mission".
+            std::optional<core::Side> yours;
+            if (bot_sides_[0] != bot_sides_[1]) yours = bot_sides_[0] ? core::Side::B : core::Side::A;
+            draw_mission_panel(*mission, card_forecasts_now(), yours);
         }
     };
     if (pack) draw_mission();
