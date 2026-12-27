@@ -23,12 +23,13 @@ struct UnitRow {
     bool warlord = false;
     std::string notes;    // "leads Legionaries 2 \u00b7 reserves"; empty: none
     int points = 0;
-    std::vector<std::string> problems;  // its own, plain words first
+    std::vector<std::string> problems;  // its own, without the rules' numbers
     friend bool operator==(const UnitRow&, const UnitRow&) = default;
 };
 [[nodiscard]] std::vector<UnitRow> unit_rows(const ArmyBuilder& builder, core::Side side,
                                              const std::vector<BuilderProblem>& problems);
-// A problem in one line, after its unit's name unless its words already begin with the datasheet's.
+// A problem in one line without its rule's number, after its unit's name unless its words already begin with the
+// datasheet's.
 [[nodiscard]] std::string problem_line(const ArmyBuilder& builder, core::Side side, const BuilderProblem& problem);
 
 // The box under the units: whether the list is legal, and whether the engine plays every rule in it.
@@ -46,7 +47,7 @@ struct UnitRuleLine {
     std::string name;
     std::string from;  // "army rule", "detachment", "enhancement", "wargear"; empty: the datasheet's own
     core::RuleStatus status = core::RuleStatus::NotApplied;
-    std::string reason;  // the inventory's, plain words first
+    std::string reason;  // the inventory's, without the decision's number
     friend bool operator==(const UnitRuleLine&, const UnitRuleLine&) = default;
 };
 [[nodiscard]] std::vector<UnitRuleLine> unit_rule_lines(const core::SideInventory& inventory, const ArmyBuilder& builder,

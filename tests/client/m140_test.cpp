@@ -151,7 +151,7 @@ TEST(M140_Factions, ACatalogueFactionStartsOnAnEmptyRosterAndIsReadOnce) {
     EXPECT_EQ(b.list(Side::A).name, "Orks");
     EXPECT_TRUE(b.list(Side::A).units.empty());
     EXPECT_EQ(b.list(Side::A).roster->army_faction, "Orks");
-    EXPECT_TRUE(any_problem(b, Side::A, "25.04: the roster records no detachment"));
+    EXPECT_TRUE(any_problem(b, Side::A, "25.04: the army has no detachment: choose at least one"));
     EXPECT_TRUE(any_problem(b, Side::A, "25.04: the roster names no Warlord"));
     EXPECT_TRUE(any_problem(b, Side::A, "D-079: an army needs at least one unit"));
     EXPECT_FALSE(b.can_start());
@@ -634,7 +634,7 @@ TEST(M140_Roster, ADetachmentChangeSetsADispositionTheDetachmentsGiveAndSaysSo) 
     ASSERT_EQ(b.set_detachment(Side::A, "Pactbound Zealots", true), std::nullopt);
     const std::string notice = b.take_notice();
     EXPECT_NE(notice.find("Force disposition set to Priority Assets"), std::string::npos) << notice;
-    EXPECT_NE(notice.find("Marks of Chaos given"), std::string::npos) << notice;
+    EXPECT_NE(notice.find("given the Mark of Khorne."), std::string::npos) << notice;
     EXPECT_TRUE(std::any_of(b.list(Side::A).units.begin(), b.list(Side::A).units.end(),
                             [](const ArmyUnit& u) { return u.mark.has_value(); }));
     EXPECT_FALSE(any_problem(b, Side::A, "D-168")) << problems_text(b, Side::A);

@@ -80,9 +80,9 @@ TEST(D190_ArmyBuilder, AProblemIsOnItsUnitsRowAndInTheVerdict) {
 TEST(D190_ArmyBuilder, AProblemNamesItsUnitOnce) {
     const ArmyBuilder b = rosters();
     const std::size_t havocs = unit_named(b, Side::A, "Havocs");
-    EXPECT_EQ(problem_line(b, Side::A, {havocs, "02.06: unit size 4 outside 5-5"}), "Havocs: Unit size 4 outside 5-5 (02.06)");
-    EXPECT_EQ(problem_line(b, Side::A, {havocs, "25.04: Havocs must gain a mark"}), "Havocs must gain a mark (25.04)");
-    EXPECT_EQ(problem_line(b, Side::A, {std::nullopt, "25.03: too many"}), "Too many (25.03)");
+    EXPECT_EQ(problem_line(b, Side::A, {havocs, "02.06: unit size 4 outside 5-5"}), "Havocs: Unit size 4 outside 5-5");
+    EXPECT_EQ(problem_line(b, Side::A, {havocs, "25.04: Havocs must gain a mark"}), "Havocs must gain a mark");
+    EXPECT_EQ(problem_line(b, Side::A, {std::nullopt, "25.03: too many"}), "Too many");
 }
 
 TEST(D190_ArmyBuilder, AMarkIsOnItsUnitsRow) {

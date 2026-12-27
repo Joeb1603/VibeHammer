@@ -242,7 +242,7 @@ TEST(R25_01_ArmyRoster, TheRosterRecordsItsArmyFactionDetachmentsAndWarlord) {
     const std::vector<ArmyProblem> p = problems(l, csm());
     EXPECT_EQ(with(p, "25.02: the roster notes no army faction").size(), 1u) << all(p);
     EXPECT_NE(all(p).find("Heretic Astartes"), std::string::npos);  // the choices are named
-    EXPECT_EQ(with(p, "25.04: the roster records no detachment").size(), 1u) << all(p);
+    EXPECT_EQ(with(p, "25.04: the army has no detachment: choose at least one").size(), 1u) << all(p);
     EXPECT_EQ(with(p, "25.04: the roster names no Warlord").size(), 1u) << all(p);
     for (const ArmyProblem& q : p) EXPECT_TRUE(is_rule_cited(q.reason)) << q.reason;
 }

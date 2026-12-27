@@ -94,7 +94,7 @@ void roster_records(const ArmyList& list, const Catalogue& c, std::vector<ArmyPr
     const MusterRule* rule = muster_rule(c, r.army_faction);
     // M144 (D-146): Towering Example: "ignore the Select Detachment Rules step".
     if (r.detachments.empty() && (rule == nullptr || !rule->no_detachments)) {
-        out.push_back({std::nullopt, "25.04: the roster records no detachment"});
+        out.push_back({std::nullopt, "25.04: the army has no detachment: choose at least one"});
     }
     if (!r.warlord) {
         out.push_back({std::nullopt, rule != nullptr && rule->warlord_without_character
