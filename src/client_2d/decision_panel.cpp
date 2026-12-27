@@ -424,7 +424,7 @@ void DecisionPanel::draw_pinned_main() {
         ImGui::Dummy(ImVec2(0.0f, 0.0f));  // the caller moved the cursor to the foot: ImGui wants an item there
         return;
     }
-    const float gap = ImGui::GetFontSize() * 0.5f;
+    const float gap = std::round(ImGui::GetFontSize() * 0.5f);  // whole pixels: a frame between two loses part of its line
     const float height = std::round(ImGui::GetFrameHeight() * 1.6f);
     const float width = ImGui::GetContentRegionAvail().x;
     const std::size_t n = g_pin_sides.size();
