@@ -349,10 +349,26 @@ TEST(AR_CanoptekSwarm, OneDestroyedScarabReturnedForEachSpyderInYourCommandPhase
 
 TEST(AR_CanoptekSwarm, NoScarabSwarmWithin6NoReturn) {
     SwarmGame s = swarm_game(1, 8.0f);
-    start_game_paced(s.gs);
-    drive(s.gs, [](const GameState& g) { return deciding<decision::ReturnModel>(g, Side::A) || phase_of(g.flow.stage) == Phase::Movement; });
-    EXPECT_FALSE(deciding<decision::ReturnModel>(s.gs, Side::A));
-    EXPECT_EQ(models_of(s.gs, s.scarabs), 1u);
+    std::vector<GameEvent> events = start_game_paced(s.gs);
+    // M188 (D-214): Reanimation Protocols revives destroyed models at the end of the Command phase (a heal's
+    // ReturnModel, `revive`, app 02.02.04); Canoptek Swarm returns none (its ReturnModel is "up to", not a revive).
+    for (int i = 0; i < 800 && s.gs.pending && phase_of(s.gs.flow.stage) != Phase::Movement; ++i) {
+        if (const auto* r = std::get_if<decision::ReturnModel>(&s.gs.pending->kind)) {
+            ASSERT_TRUE(r->revive) << "a model returned by Canoptek Swarm";
+        }
+        const auto more = apply_action_paced(s.gs, decider(s.gs), neutral(s.gs));
+        events.insert(events.end(), more.begin(), more.end());
+    }
+    ASSERT_EQ(phase_of(s.gs.flow.stage), Phase::Movement);
+    std::size_t revived = 0;
+    for (const GameEvent& e : events) {
+        if (const auto* m = std::get_if<event::ModelReturned>(&e)) {
+            EXPECT_TRUE(m->revived);
+            EXPECT_EQ(m->rule, "Reanimation Protocols");
+            ++revived;
+        }
+    }
+    EXPECT_EQ(models_of(s.gs, s.scarabs), 1u + revived);
 }
 
 // ==== Evasion Engrams (Tomb Blades) ====

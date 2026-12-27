@@ -1966,6 +1966,28 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         if (x.core.empty() && x.wahapedia.empty()) fail(at, "D-189: \"no_stratagems\" names \"all\", \"core\" or \"wahapedia\"");
         return x;
     }
+    if (kind == "on_activation") {  // M188 (D-214, RP2)
+        only_keys(b, {"name", "heal", "add", "reroll"}, at);
+        RecordOnActivation x;
+        x.name = text(b, "name", at);
+        if (b.contains("heal")) {
+            x.heal = parse_dice_expr(text(b, "heal", at));
+            if (x.heal.is_fixed() || x.heal.modifier != 0 || x.heal.divide != 0) {
+                fail(at, "D-214: an activation's additional heal is dice (\"D3\"), its additions an \"add\"");
+            }
+        }
+        if (b.contains("add")) x.add = integer(b.at("add"), "add", at);
+        if (b.contains("reroll")) {
+            if (b.at("reroll") != true) fail(at, "D-214: \"reroll\" is true or omitted");
+            x.reroll = true;
+        }
+        if (static_cast<int>(b.contains("heal")) + static_cast<int>(b.contains("add")) + static_cast<int>(x.reroll) != 1 ||
+            (b.contains("add") && x.add == 0)) {
+            fail(at, "D-214: \"on_activation\" changes its heal by one of \"heal\" (dice), \"add\" (not 0) or "
+                     "\"reroll\"");
+        }
+        return x;
+    }
     if (kind == "explosives") {  // ST2
         only_keys(b, {"range_in"}, at);
         RecordExplosives x;
@@ -2948,6 +2970,9 @@ RecordStep heal_step(const Json& b, const std::string& at) {
     const Json& d = b.at("dice");
     if (d == "all") {
         h.all = true;
+    } else if (d == "mortal_wounds") {
+        // M188 (D-214, HL1): as many as the mortal wounds the effect inflicted before it ("regains up to that many").
+        h.from_mortal_wounds = true;
     } else if (d == "counted") {
         // M168 (D-174): a retaliation's dice, a wound for each "on"+, at most "max".
         h.counted_on = positive(b, "on", at);
@@ -2979,6 +3004,10 @@ RecordStep heal_step(const Json& b, const std::string& at) {
         fail(at, "D-165: \"all\" lost wounds are regained by each wounded model (no return, no one model)");
     }
     if (h.one_model && h.return_models) fail(at, "D-165: \"one_model\" regains wounds (it returns no model)");
+    if (h.from_mortal_wounds && (h.return_models || h.units == RecordUnits::Selected)) {
+        fail(at, "D-214: a heal of the mortal wounds inflicted regains wounds of the rule's own unit or model (no return, "
+                 "no selected unit)");
+    }
     if (b.contains("w_at_most")) {  // M168b (D-175)
         h.w_at_most = positive(b, "w_at_most", at);
         if (!h.return_models) fail(at, "D-175: \"w_at_most\" goes with \"return_models\"");
@@ -3620,6 +3649,63 @@ if (c.amount < 1) fail(at, "D-150: a CP gain is at least 1");
 return c;
 }
 
+// M188 (D-214, RP1, RP3): "activate": N or {"name": N, "units": "selected", "add": N, "add_if": filter}.
+RecordStep activate_step(const Json& b, const std::string& at) {
+    RecordActivate x;
+    if (b.is_string()) {
+        x.name = b.get<std::string>();
+    } else {
+        only_keys(b, {"name", "units", "add", "add_if"}, at);
+        x.name = text(b, "name", at);
+        if (b.contains("units")) {
+            if (b.at("units") == "selected") {
+                x.units = RecordUnits::Selected;
+            } else if (b.at("units") != "subject") {
+                fail(at, "D-214: an activation's \"units\" is \"subject\" (the default) or \"selected\"");
+            }
+        }
+        if (b.contains("add")) {
+            x.add = positive(b, "add", at);
+        }
+        if (b.contains("add_if")) {
+            if (x.add == 0) fail(at, "D-214: \"add_if\" goes with \"add\"");
+            x.add_if = unit_filter(b.at("add_if"), at + " add_if");
+            if (x.add_if->friendly || x.add_if->within_in != 0 || x.add_if->visible || x.add_if->engaged) {
+                fail(at, "D-214: \"add_if\" is the activating unit's own (no side, no range)");
+            }
+        }
+    }
+    if (x.name.empty()) fail(at, "D-214: an activation is named");
+    return x;
+}
+
+// M188 (D-214, SM1): "select_model": {"units": filter, "within_in": N, "from": filter, "lost_wounds": true,
+// "once_each": true}.
+RecordStep select_model_step(const Json& b, const std::string& at) {
+    only_keys(b, {"units", "within_in", "from", "lost_wounds", "once_each"}, at);
+    RecordSelectModel x;
+    if (!b.contains("units")) fail(at, "D-214: a model selected is of \"units\" (\"side\": \"friendly\", keywords)");
+    x.units = unit_filter(b.at("units"), at + " units");
+    if (x.units.friendly != std::optional<bool>(true) || x.units.reads_state() || !x.units.selected.empty() ||
+        x.units.within_in != 0 || x.units.visible || x.units.engaged) {
+        fail(at, "D-214: a model selected is a friendly model of keywords (\"side\": \"friendly\"; its range is the "
+                 "step's \"within_in\")");
+    }
+    x.within_in = positive(b, "within_in", at);
+    if (b.contains("from")) {
+        x.from = unit_filter(b.at("from"), at + " from", false, true);
+        if (x.from->friendly || x.from->reads_state() || !x.from->selected.empty()) {
+            fail(at, "D-214: \"from\" is a filter of the rule's unit's models (keywords, types)");
+        }
+    }
+    for (const char* k : {"lost_wounds", "once_each"}) {
+        if (b.contains(k) && b.at(k) != true) fail(at, "D-214: '" + std::string(k) + "' is true or omitted");
+    }
+    x.lost_wounds = b.contains("lost_wounds");
+    x.once_each = b.contains("once_each");
+    return x;
+}
+
 RecordStep step_of(const std::string& kind, const Json& b, const std::string& at) {
     if (std::optional<RecordStep> x = m203_step(kind, b, at)) return std::move(*x);  // D-233
     if (kind == "test") return test_step(b, at);
@@ -3657,6 +3743,8 @@ RecordStep step_of(const std::string& kind, const Json& b, const std::string& at
     if (kind == "embark") return embark_step(b, at);  // M174b (D-189)
     if (kind == "disembark") return disembark_step(b, at);
     if (kind == "fight_next") return fight_next_step(b, at);  // M175 (D-191)
+    if (kind == "activate") return activate_step(b, at);          // M188 (D-214)
+    if (kind == "select_model") return select_model_step(b, at);
     if (kind == "issue_order") return issue_order_step(b, at);  // M202 (D-232)
     return cp_step(b, at);  // "cp"
 }
@@ -3676,7 +3764,8 @@ bool is_step(const std::string& kind) {
            kind == "objective_state" ||  // M174 (D-187)
            kind == "embark" || kind == "disembark" ||  // M174b (D-189)
            kind == "fight_next" ||                       // M175 (D-191)
-           kind == "issue_order";                        // M202 (D-232)
+           kind == "issue_order" ||                      // M202 (D-232)
+           kind == "activate" || kind == "select_model";  // M188 (D-214)
 }
 
 RecordAura aura_of(const Json& j, const RuleRecord& r, const std::string& where) {
@@ -3733,6 +3822,10 @@ void check_heal_selected(const RecordEffect& e, const std::string& where) {
         if (const auto* x = std::get_if<RecordSelect>(&st)) {
             ++selects;
             one = x->count == 1 && !x->hit;
+        }
+        if (std::holds_alternative<RecordSelectModel>(st)) {  // M188 (D-214, SM1): one model, of one unit
+            ++selects;
+            one = true;
         }
         if (std::holds_alternative<RecordHeal>(st)) break;
     }
@@ -3807,7 +3900,7 @@ void check_selected_steps(const RecordEffect& e, const std::string& where) {
     bool selected = false;
     for (const RecordStep& st : e.steps) {
         const auto* selecting = std::get_if<RecordRollStep>(&st);
-        if (std::holds_alternative<RecordSelect>(st) ||
+        if (std::holds_alternative<RecordSelect>(st) || std::holds_alternative<RecordSelectModel>(st) ||  // M188 (D-214)
             (selecting != nullptr && (selecting->success_select ||
                                       std::any_of(selecting->table.begin(), selecting->table.end(),
                                                   [](const RecordTableRow& r) { return r.select; })))) {
@@ -3827,7 +3920,8 @@ void check_selected_steps(const RecordEffect& e, const std::string& where) {
                            std::any_of(x.table.begin(), x.table.end(),
                                        [&mw](const RecordTableRow& r) { return mw(r.mortal_wounds); });
                 } else if constexpr (std::is_same_v<T, RecordPool> || std::is_same_v<T, RecordEndBattleShock> ||
-                                     std::is_same_v<T, RecordToReserves>) {  // M160 (D-166)
+                                     std::is_same_v<T, RecordToReserves> ||  // M160 (D-166)
+                                     std::is_same_v<T, RecordActivate>) {    // M188 (D-214)
                     return x.units == RecordUnits::Selected;
                 } else {
                     return false;
@@ -4126,9 +4220,13 @@ void check_stratagem_effect(const RecordEffect& e, const RecordOn& when, const R
             // for the battle, of no option, written into the target's models when the stratagem is used.
             // M165 (D-171): for any lifetime, removed when its entry ends ("Until the start of your next Command phase,
             // your unit has the SYNAPSE keyword": Adaptive Optimisation).
-            if (!g->keyword.empty() && (e.who != RecordWho::Unit || e.steps.size() > 0 || e.models)) {
+            // M188 (D-214, SM1): or the one model its effect's only step selects ("that friendly NECRONS model has the
+            // CRYPTEK keyword": Synergistic Empowerment).
+            const bool model_selected = e.who == RecordWho::Selected && e.steps.size() == 1 &&
+                                        std::holds_alternative<RecordSelectModel>(e.steps.front()) && !e.models;
+            if (!g->keyword.empty() && !model_selected && (e.who != RecordWho::Unit || e.steps.size() > 0 || e.models)) {
                 fail(where, "D-151 (own decision): a stratagem's keyword is its target unit's (M165, D-171: no steps or "
-                            "\"models\")");
+                            "\"models\"; M188: or the model its one select_model step selects)");
             }
         } else if (const auto* m = std::get_if<RecordModify>(&b)) {
             // M158 (D-164): and its units' characteristics and tests (W1: a selected unit's too). M165 (D-171): or another
@@ -4606,7 +4704,7 @@ void check_effect_keys(const Json& j, bool stratagem, const std::string& where) 
         }
     } else {
         only_keys(j, {"when", "who", "do", "decision", "limit", "limit_for", "limit_as", "for", "while", "models",
-                      "cumulative", "replaces", "doctrine", "psychic_level", "order", "to"},
+                      "cumulative", "replaces", "doctrine", "psychic_level", "order", "to", "activation"},
                   where);
         if (j.contains("to") && !j.contains("order")) fail(where, "D-232: \"to\" is an Order definition's");
     }
@@ -4619,6 +4717,11 @@ void read_effect_parts(RecordEffect& e, const Json& j, const std::string& where)
         only_keys(j, {"doctrine", "do"}, where);
         e.doctrine = text(j, "doctrine", where);
         if (!doctrine_name(e.doctrine)) fail(where, "D-180: a doctrine's name is a lower-case word (\"assault\")");
+    }
+    if (j.contains("activation")) {
+        // M188 (D-214, RP1): the named activation's definition: a triggered effect of steps, mandatory, of its unit.
+        only_keys(j, {"activation", "when", "who", "do"}, where);
+        e.activation = text(j, "activation", where);
     }
     if (j.contains("order")) {
         // M202 (D-232, OR1): an Order's definition: its name, the units it can be issued to, the models that gain its
@@ -5140,12 +5243,57 @@ void check_effect_steps(const RecordEffect& e, const std::string& where) {
     }
     // M158 (D-164, own decision): one select step, whose units the effect holds for (a second would replace them).
     // M174 (D-187, TR3): or one select_feature step (the units within the feature it selected).
+    // M188 (D-214, SM1): or one select_model step (the model's unit, its blocks read on that model).
     if (e.who == RecordWho::Selected && std::count_if(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
                                             return std::holds_alternative<RecordSelect>(x) ||
-                                                   std::holds_alternative<RecordSelectFeature>(x);
+                                                   std::holds_alternative<RecordSelectFeature>(x) ||
+                                                   std::holds_alternative<RecordSelectModel>(x);
                                         }) != 1) {
         fail(where, "D-164: \"who\": \"selected\" goes with one select step (the units it holds for)");
     }
+}
+
+// M188 (D-214): the activations. A definition (RP1) is a mandatory triggered effect of its unit, of steps alone; a
+// change to it (RP2) a passive block; an activation step (RP1, RP3) a triggered effect's or a stratagem's; a heal of
+// the mortal wounds inflicted (HL1) follows a step that inflicts them; a model selected (SM1) is one select step.
+void check_activations(const RecordEffect& e, bool stratagem, const std::string& where) {
+    if (!e.activation.empty()) {
+        if (stratagem || !e.trigger || e.optional || e.limit != RuleLimit::None || e.who != RecordWho::Unit ||
+            !e.blocks.empty() || e.steps.empty()) {
+            fail(where, "D-214: an activation's definition is a mandatory triggered effect of its unit (\"who\": "
+                        "\"unit\"), of steps alone");
+        }
+    }
+    const bool changes = std::any_of(e.blocks.begin(), e.blocks.end(),
+                                     [](const RecordBlock& b) { return std::holds_alternative<RecordOnActivation>(b); });
+    if (changes && (stratagem || e.trigger || e.blocks.size() != 1 || e.models ||
+                    (e.who != RecordWho::Unit && e.when != RecordWhen::Aura))) {
+        fail(where, "D-214 (own decision): \"on_activation\" is a passive effect's one block, of its unit or an aura's "
+                    "units");
+    }
+    if (changes && e.optional && std::get<RecordOnActivation>(e.blocks.front()).add == 0) {
+        fail(where, "D-214 (own decision): an optional change to an activation adds wounds (\"add\"; a re-roll is "
+                    "optional already)");
+    }
+    bool inflicts = false;
+    int selects = 0;
+    for (const RecordStep& st : e.steps) {
+        if (std::holds_alternative<RecordSelect>(st) || std::holds_alternative<RecordSelectModel>(st) ||
+            std::holds_alternative<RecordSelectFeature>(st)) {
+            ++selects;
+        }
+        if (std::holds_alternative<RecordActivate>(st) && !e.activation.empty()) {
+            fail(where, "D-214 (own decision): an activation's definition activates nothing");
+        }
+        if (std::holds_alternative<RecordMortalWounds>(st) || std::holds_alternative<RecordPool>(st)) inflicts = true;
+        if (const auto* r = std::get_if<RecordRollStep>(&st); r != nullptr && r->success) inflicts = true;
+        if (const auto* h = std::get_if<RecordHeal>(&st); h != nullptr && h->from_mortal_wounds && !inflicts) {
+            fail(where, "D-214: a heal of the mortal wounds inflicted follows a step that inflicts them");
+        }
+    }
+    const bool select_model = std::any_of(e.steps.begin(), e.steps.end(),
+                                          [](const RecordStep& x) { return std::holds_alternative<RecordSelectModel>(x); });
+    if (select_model && selects != 1) fail(where, "D-214 (own decision): a model selected is the effect's one selection");
 }
 
 void check_conditional_grants(const RecordEffect& e, bool stratagem, const std::string& where) {
@@ -5244,6 +5392,11 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     const bool explosives = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
         return std::holds_alternative<RecordExplosives>(b);
     });
+    // M188 (D-214, RP2): "Once per battle round, when a friendly NECRONS unit within 3\" of the bearer activates its
+    // Reanimation Protocols, the bearer can use this ability" (Nanoscarab Projector): a change's optional use.
+    const bool activation = !e.blocks.empty() && std::all_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+        return std::holds_alternative<RecordOnActivation>(b);
+    });
     // M202 (D-232, OR3): "Once per battle, when issuing an Order, ... can issue one additional Order" (Servo-scribes),
     // "Once per turn, after the bearer issues an Order ..." (Calm Under Fire): an "order_count"'s or "order_also"'s limit,
     // counted when it is used (no decision of its own).
@@ -5254,7 +5407,7 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
     for (const std::string_view key : {"decision", "limit"}) {
         if (set_back_up && key == "limit") continue;
         if (order_limited && key == "limit") continue;
-        if (j.contains(key) && !rolls_only && !e.trigger && !explosives) {
+        if (j.contains(key) && !rolls_only && !e.trigger && !explosives && !activation) {
             fail(where, "D-150: '" + std::string(key) + "' is on re-rolls and roll changes (D-149) or on a trigger (M148: "
                         "\"when\": {\"on\": ...})");
         }
@@ -5282,7 +5435,10 @@ void read_effect_use(RecordEffect& e, const Json& j, bool stratagem, const std::
         } else if (!e.optional && !order_limited) {  // M202 (D-232): an Orders block's limit, counted as it is used
             fail(where, "D-149 (own decision): a once-per limit is on an optional use (\"decision\")");
         }
-        if (e.when == RecordWhen::Aura) fail(where, "D-149 (own decision): an aura's once-per limit waits for M148");
+        if (e.when == RecordWhen::Aura && !activation) {
+            fail(where, "D-149 (own decision): an aura's once-per limit waits for M148 (M188, D-214: but an activation's "
+                        "change)");
+        }
     }
     if (j.contains("limit_for")) {
         // Codex on PR 121 (D-170): a limit shared by every unit with the rule.
@@ -5599,6 +5755,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     check_conditional_grants(e, stratagem, where);
     check_aura_conditions(e, where);
     read_effect_use(e, j, stratagem, where);
+    check_activations(e, stratagem, where);  // M188 (D-214): with its use read
     check_order_parts(e, stratagem, where);  // M202 (D-232): with its limit read
     if (check_cost_change_effect(e, where)) return e;
     for (const RecordTrigger t : {RecordTrigger::ShootStep, RecordTrigger::TargetsSelected, RecordTrigger::StratagemTargets,

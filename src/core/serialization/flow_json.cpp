@@ -1490,6 +1490,15 @@ void from_json(const Json& j, QueuedRule& v) {
     j.at("rule").get_to(v.rule);
     v.after_shooting = j.value("after_shooting", false);  // M168 (D-174)
 }
+void to_json(Json& j, const ActivationAsked& v) {  // M188 (D-214)
+    j = Json{{"record", v.record}};
+    if (v.unit) j["unit"] = *v.unit;
+}
+void from_json(const Json& j, ActivationAsked& v) {
+    j.at("record").get_to(v.record);
+    v.unit.reset();
+    if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();
+}
 void to_json(Json& j, const RuleResolution& v) {
     j = Json{{"rule", v.rule}, {"step", v.step}};
     if (v.started) j["started"] = true;
@@ -1520,6 +1529,10 @@ void to_json(Json& j, const RuleResolution& v) {
     if (!v.adding.empty()) j["adding"] = v.adding;
     if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
     if (!v.state_objectives.empty()) j["state_objectives"] = v.state_objectives;  // M174 (D-187)
+    if (!v.selected_models.empty()) j["selected_models"] = v.selected_models;  // M188 (D-214): each omitted when unset
+    if (v.inflicted != 0) j["inflicted"] = v.inflicted;
+    if (!v.activation_asked.empty()) j["activation_asked"] = v.activation_asked;
+    if (v.activation_added != 0) j["activation_added"] = v.activation_added;
     if (v.orders_issued != 0) j["orders_issued"] = v.orders_issued;  // M202 (D-232)
     if (v.order_officer) j["order_officer"] = *v.order_officer;
     if (!v.order.empty()) j["order"] = v.order;
@@ -1559,6 +1572,10 @@ void from_json(const Json& j, RuleResolution& v) {
     v.adding = j.value("adding", std::vector<std::string>{});
     v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
     v.state_objectives = j.value("state_objectives", std::vector<std::uint32_t>{});  // M174 (D-187)
+    v.selected_models = j.value("selected_models", std::vector<ModelId>{});  // M188 (D-214)
+    v.inflicted = j.value("inflicted", 0);
+    v.activation_asked = j.value("activation_asked", std::vector<ActivationAsked>{});
+    v.activation_added = j.value("activation_added", 0);
     v.orders_issued = j.value("orders_issued", 0);  // M202 (D-232)
     v.order_officer.reset();
     if (const auto it = j.find("order_officer"); it != j.end()) v.order_officer = it->get<ModelId>();

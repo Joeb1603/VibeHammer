@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "584a-8c54-370a-0a87",
+    "hash": "fnv1a64:279edd41e9311adc"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "on_activation": {
+            "name": "Reanimation Protocols",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

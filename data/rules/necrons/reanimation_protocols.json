@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Reanimation Protocols",
+    "hash": "fnv1a64:20efc39cdddf0516"
+  },
+  "army_faction": "NECRONS",
+  "effects": [
+    {
+      "activation": "Reanimation Protocols",
+      "when": {
+        "on": "end_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3"
+          }
+        }
+      ]
+    }
+  ]
+}

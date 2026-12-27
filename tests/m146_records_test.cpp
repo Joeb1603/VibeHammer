@@ -132,9 +132,9 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // Necrons' datasheet abilities); M186 (D-212): 69 more (the Necrons' detachments); M205 (D-235): 60 more (the Astra
     // Militarum detachments); M185 (D-211): 7 more (the Necrons rows of the datasheets' data, and Dispersion Shield, the
     // wargear ability its list building brings in); M221 (D-251): 6 more (the Acastus Knights' Sunderer of Fortresses,
-    // Damaged and Bastion of Firepower, twice each)
-    ASSERT_EQ(records.records.size(), 1609u);
-    ASSERT_EQ(records.files.size(), 1609u);
+    // Damaged and Bastion of Firepower, twice each); M188 (D-214): 11 more (Reanimation Protocols and heals)
+    ASSERT_EQ(records.records.size(), 1620u);
+    ASSERT_EQ(records.files.size(), 1620u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

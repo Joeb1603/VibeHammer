@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010665007",
+    "hash": "fnv1a64:dacefff6f7039f52"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "NECRONS"
+      ],
+      "objective": "any"
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "activate": {
+            "name": "Reanimation Protocols",
+            "add": 1,
+            "add_if": {
+              "keywords": [
+                "CRYPTEK"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
+#include "core/state/reserves.hpp"
 
 namespace wh40k::core {
 
@@ -200,6 +201,25 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
                std::to_string(std::max(0, cap.also->capacity - used.also)) + " left";
     }
     return std::nullopt;
+}
+
+const Unit* find_in_reserves_or_aboard(const GameState& state, UnitId id) {
+    if (const Unit* u = find_in_reserves(state, id)) return u;
+    const EmbarkedUnit* e = find_embarked(state, id);
+    return e != nullptr && find_in_reserves(state, e->transport) != nullptr ? &e->unit : nullptr;
+}
+
+bool revived_model_fits(const GameState& state, const Unit& unit, const Model& model) {
+    const EmbarkedUnit* e = find_embarked(state, unit.id);
+    const Unit* t = e != nullptr ? find_unit_anywhere(state, e->transport) : nullptr;
+    if (t == nullptr || !t->transport) return true;
+    TransportLoad used;
+    for (const Unit* u : embarked_units(state, t->id)) {
+        if (u->id != unit.id) used += unit_load(*t->transport, *u, &state);
+    }
+    Unit with = unit;
+    with.models.push_back(model);
+    return !capacity_problem(*t, with, used, &state);
 }
 
 // ---- 18.02 ----

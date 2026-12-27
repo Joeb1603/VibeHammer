@@ -1063,6 +1063,19 @@ struct RecordExplosives {
     friend bool operator==(const RecordExplosives&, const RecordExplosives&) = default;
 };
 
+// M188 (D-214, RP2): "on_activation": {"name": N, ...}: each time the unit an effect holds for (its own, while led, in an
+// aura) activates the activation N (RecordEffect::activation: Reanimation Protocols), its heal changes: "heal": D3 more
+// wounds healed, rolled with its own dice ("that unit heals an additional D3 wounds": Nanoscarab Reanimation Beam), "add":
+// N added to its roll ("+1 to the roll": Recursive Reanimation), or "reroll": its player can re-roll its dice ("you can
+// re-roll the dice to see how many wounds are regenerated": Their Number is Legion). One of the three per block.
+struct RecordOnActivation {
+    std::string name;
+    DiceExpr heal = DiceExpr::fixed(0);
+    int add = 0;
+    bool reroll = false;
+    friend bool operator==(const RecordOnActivation&, const RecordOnActivation&) = default;
+};
+
 // ---- M203 (D-233): conditions, attacks and stratagems ----
 
 // CV1: "screen": the effect's models screen others: a ranged attack's target model of `models` (a model filter, its
@@ -1181,7 +1194,8 @@ using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritica
                                  RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
                                  RecordNoStratagems, RecordExplosives, RecordOrders,          // M202 (D-232)
-                                 RecordScreen, RecordHalfRange, RecordOnlyTarget, RecordShockedTarget>;  // M203
+                                 RecordScreen, RecordHalfRange, RecordOnlyTarget, RecordShockedTarget,  // M203
+                                 RecordOnActivation>;                                         // M188 (D-214)
 
 WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
 
@@ -1585,6 +1599,10 @@ struct RecordHeal {
     // M168b (D-175): "w_at_most": N: only destroyed models with a Wounds characteristic of N or less return ("destroyed
     // models with a Wounds characteristic of 1": Replenishing Swarms).
     int w_at_most = 0;
+    // M188 (D-214, HL1): "dice": "mortal_wounds": as many wounds as the mortal wounds the effect inflicted before it
+    // ("that enemy unit suffers D3 mortal wounds and this model regains up to that many lost wounds": Matter Absorption;
+    // RuleResolution::inflicted), none where it inflicted none.
+    bool from_mortal_wounds = false;
     friend bool operator==(const RecordHeal&, const RecordHeal&) = default;
 };
 // "cp": the player gains that many CP.
@@ -1903,6 +1921,35 @@ struct RecordObjectiveState {
 struct RecordFightNext {
     friend bool operator==(const RecordFightNext&, const RecordFightNext&) = default;
 };
+// M188 (D-214, RP1, RP3): "activate": N (or {"name": N, ...}): the activation N (RecordEffect::activation: "your unit's
+// Reanimation Protocols activate") is run for the subject unit, or ("units": "selected") for each unit the effect's select
+// step selected ("for each of your NECRONS units in Reserves, that Reserves unit's Reanimation Protocols activate"), each
+// unit that has it (its record attached to the unit) on the battlefield or in Strategic Reserves, as soon as this rule is
+// resolved, in that order. "add": N wounds more, where the unit is of "add_if" (absent: always): "If it is a Cryptek
+// unit, it reanimates an additional 1 wound" (Potentiality Syphon).
+struct RecordActivate {
+    std::string name;
+    RecordUnits units = RecordUnits::Subject;
+    int add = 0;
+    std::optional<RecordUnitFilter> add_if;
+    friend bool operator==(const RecordActivate&, const RecordActivate&) = default;
+};
+// M188 (D-214, SM1): "select_model": its player selects one model (not a unit), a ChooseRuleOption over the candidates in
+// unit then model order: a model of a friendly unit on the battlefield of "units" (keywords read on the model, 19.03; its
+// unit's side), within "within_in" of the rule's models (D-009, base to base), or of the rule's unit's models of "from"
+// ("within 12\" of a CRYPTEK model in your unit"); with "lost_wounds", one that has lost wounds (a heal's: own decision,
+// a model with none would regain nothing); with "once_each", none an entry of this rule in force (its side's, its "for")
+// selected ("Each model can only be selected for this ability once per turn"). The effect's "selected" is that model's
+// unit and that model alone (RuleResolution::selected_models): a heal's "units": "selected" heals it, a "selected"
+// effect's blocks and grants hold for it ("that model has the CRYPTEK keyword").
+struct RecordSelectModel {
+    RecordUnitFilter units;
+    int within_in = 0;
+    std::optional<RecordUnitFilter> from;
+    bool lost_wounds = false;
+    bool once_each = false;
+    friend bool operator==(const RecordSelectModel&, const RecordSelectModel&) = default;
+};
 
 // M202 (D-232, OR2): "issue_order": OFFICER models of the rule's unit issue Orders (Voice of Command: "Each time an
 // OFFICER model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of
@@ -1933,7 +1980,7 @@ using RecordStepVariant =
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
                                 RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep,
-                                RecordFightNext, RecordIssueOrder>;
+                                RecordFightNext, RecordIssueOrder, RecordActivate, RecordSelectModel>;
 
 WH40K_VARIANT_COMPILED_ONCE(RecordStep, RecordStepVariant);
 
@@ -2088,6 +2135,10 @@ struct RecordEffect {
     // stratagem is used but heard as a rule of its side while the objective state its units filter names is in force
     // ("While an objective is snared, when an enemy unit ends a move within range of that objective").
     bool reaction = false;
+    // M188 (D-214, RP1): "activation": N: the effect is the named activation's definition (Reanimation Protocols): a
+    // triggered effect of its unit whose steps run each time the unit activates it, by its own trigger or by another
+    // rule's "activate" step (RecordActivate), and whose heal "on_activation" blocks change (RecordOnActivation).
+    std::string activation;
     // M203 (D-233, ST3): a stratagem's "steps": "once": with several TARGET units, the effect's steps are made once (for
     // the first target) and its blocks hold for every target ("Select one enemy unit ... each time your selected REGIMENT
     // and SQUADRON units make an attack that targets that enemy unit": FIELDS OF FIRE; MERCILESS FUSILLADE).

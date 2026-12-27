@@ -707,7 +707,13 @@ TARGET (`"also"`), an effect's steps once for all its targets, only one target, 
 a rule's shooting at the selected unit or any target with some models and weapons; OC modified instead of 0; a rule
 granted by another; a muster selection of any number or exactly N; no shipped record uses them (tests on
 `tests/data/rules/d233_*.json`), so every game plays as before; saves and replays keep format 9.
-The finished milestones are in `docs/plan_archive.md`.
+M188 wrote Reanimation Protocols and heals (D-214): 11 records
+in `data/rules/necrons/` (the army rule, REANIMATION CRYPTS, ENDLESS SERVITUDE, POTENTIALITY SYPHON, SYNERGISTIC
+EMPOWERMENT, Technomancer, Their Number is Legion, Nanoscarab Reanimation Beam, Matter Absorption, Recursive Reanimation,
+Nanoscarab Projector), each tested in play as `AR_<Rule>`, with the forms they needed: an activation (a triggered effect's
+`"activation"`, the `activate` step, heard as a rule use), its changes (`on_activation`: dice added, a number added, a
+re-roll, an optional use), an activation in Strategic Reserves, a heal of the mortal wounds inflicted and a model
+selected (`select_model`); saves and replays keep format 9. The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1471,6 +1477,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
   decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
+- M188's forms (D-214): an activation's definition (`RecordEffect::activation`) and the step `RecordActivate` (queued by
+  `activate_progress` in `engine/triggered_rules.cpp` from `unit_activation`; `TriggeredRule::activation_add`), its
+  changes `RecordOnActivation` (`activation_changes`, `pending_activation_option` in `core/rules/record_effects.hpp`;
+  the heal's dice, re-roll and optional use in `engine/healing.cpp`: `activation_dice`, `heal_reroll_offered`,
+  `choose_heal_option`; `RuleResolution::activation_asked` / `activation_added`), a heal in Strategic Reserves (no
+  set-up), `RecordHeal::from_mortal_wounds` (`RuleResolution::inflicted`) and the step `RecordSelectModel`
+  (`select_model_candidates`, `select_rule_model`; `ActiveRuleEffect::selected_models`, read by `entry_holds`, the heal
+  and `write_core_grants`); each checked by `check_activations` (`core/state/rule_record.cpp`). A rule that activates,
+  changes or hears an activation is one of these forms, never code keyed on a rule's name.
 - M202's forms (D-232): an Order's definition (`RecordEffect::order`, `order_to`), the blocks `RecordOrders`
   (`OrderBlockKind`: allowance, count, range, eligible, also with `RecordOrderAlso`, at once, lasting, with, share) and
   the step `RecordIssueOrder` (`core/state/rule_record.hpp`; `check_order_parts`), `RuleRecord::orders`, the WHEN's

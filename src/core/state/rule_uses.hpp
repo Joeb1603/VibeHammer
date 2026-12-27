@@ -124,6 +124,9 @@ struct ActiveRuleEffect {
     // "feature", omitted when absent.
     std::optional<std::uint32_t> objective{};
     std::optional<std::pair<std::uint32_t, std::uint32_t>> feature{};
+    // M188 (D-214, SM1): the models a "select_model" step selected (in `selected`'s units): its blocks and grants hold for
+    // them alone, and "once_each" reads them. JSON "selected_models", omitted when empty.
+    std::vector<ModelId> selected_models{};
     friend bool operator==(const ActiveRuleEffect&, const ActiveRuleEffect&) = default;
 };
 
@@ -153,6 +156,9 @@ struct TriggeredRule {
     // M173 (D-180, CD1): a rule_used rule's: the Combat Doctrines the used rule made active for its unit (a doctrine
     // step's "copy": "the selected combat doctrine is active for this unit"). Omitted from JSON when empty.
     std::vector<std::string> doctrines{};
+    // M188 (D-214, RP1): an activation run by another rule's "activate" step: the wounds that step adds to its heal
+    // ("add"). Omitted from JSON when 0.
+    int activation_add = 0;
     friend bool operator==(const TriggeredRule&, const TriggeredRule&) = default;
 };
 

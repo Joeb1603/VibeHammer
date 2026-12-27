@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d214-test-0002",
+    "name": "Unlimited",
+    "hash": "fnv1a64:d214000000000002"
+  },
+  "effects": [
+    {
+      "decision": "optional",
+      "do": [
+        {
+          "on_activation": {
+            "name": "Reanimation Protocols",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}
