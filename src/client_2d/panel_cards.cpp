@@ -17,9 +17,11 @@ namespace theme = app::theme;
 
 namespace {
 
+ImVec4 side_colour(core::Side side) { return side == core::Side::B ? theme::kSideB : theme::kSideA; }
+
 ImVec4 unit_colour(const core::GameState& gs, core::UnitId id) {
     const core::Unit* u = gs.find_unit(id);
-    return u != nullptr && u->side == core::Side::B ? theme::kSideB : theme::kSideA;
+    return side_colour(u != nullptr ? u->side : core::Side::A);
 }
 
 float right_edge() { return ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x; }
@@ -280,7 +282,7 @@ UnitRows draw_deploy_rows(const core::GameState& gs, const DeployChooser& choose
         // The badge the board and the army list give it, its name, and its size under it.
         const float radius = em * 0.75f;
         const ImVec2 c(p.x + em * 1.3f, p.y + h * 0.5f);
-        dl->AddCircleFilled(c, radius, ImGui::GetColorU32(unit_colour(gs, r.unit)), 24);
+        dl->AddCircleFilled(c, radius, ImGui::GetColorU32(side_colour(chooser.side)), 24);
         if (const std::optional<UnitStyle> style = unit_style(gs, r.unit)) {
             const ImVec2 t = ImGui::CalcTextSize(style->label.c_str());
             dl->AddText(ImVec2(c.x - t.x * 0.5f, c.y - t.y * 0.5f), ImGui::GetColorU32(theme::kBg), style->label.c_str());
