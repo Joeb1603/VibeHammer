@@ -363,7 +363,10 @@ void ArmyBuilder::set_battle_size(core::BattleSize size) {
     std::array<bool, 2> stock{};
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
-        stock[i] = !edited_[i] && source_[i] == stock_file(faction(side));
+        const std::string file = stock_file(faction(side));
+        // A faction without a stock file (D-142) has "" for one, as a list kept in the settings has for its source: only
+        // the empty roster such a faction starts on is its stock list, never an army (D-190 part 35).
+        stock[i] = !edited_[i] && source_[i] == file && (!file.empty() || armies_[i] == stock_list(faction(side)));
     }
     battle_size_ = size;
     for (const Side side : {Side::A, Side::B}) {
@@ -908,6 +911,8 @@ std::optional<std::string> ArmyBuilder::random_list(Side side, std::uint64_t see
     try {
         drawn = core::random_roster_army(faction(side), resolve_, seed, battle_size_);
     } catch (const std::exception& e) {
+        // Why none can be drawn, where there is a reason to tell (D-146: no Titan fits an Incursion army's points).
+        if (auto why = core::undrawable_reason(faction(side), resolve_, battle_size_)) return why;
         return "no random army of " + faction(side).name + ": " + e.what();
     }
     const std::size_t i = core::side_index(side);

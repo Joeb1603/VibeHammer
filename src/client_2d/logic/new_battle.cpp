@@ -158,14 +158,24 @@ ReplayCard replay_card(const std::filesystem::path& root, const std::string& fil
 
 std::string problem_line(const std::string& problem) {
     std::string text = plain_first(problem);
-    const std::size_t open = text.rfind(" (");
-    if (open == std::string::npos || open == 0 || text.back() != ')') return text;
-    const std::string cite = text.substr(open + 2, text.size() - open - 3);
+    if (text.empty() || text.back() != ')') return text;
+    // The bracket the last one closes: plain_first nests a rule's decision, "Too many (25.04 (D-141))".
+    std::size_t open = text.size();
+    int depth = 0;
+    do {
+        --open;
+        if (text[open] == ')') ++depth;
+        if (text[open] == '(') --depth;
+    } while (depth > 0 && open > 0);
+    if (depth != 0 || open < 2 || text[open - 1] != ' ') return text;
+    const std::string cite = text.substr(open + 1, text.size() - open - 2);
     const auto digit = [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; };
-    const bool decision = cite.rfind("D-", 0) == 0 && std::all_of(cite.begin() + 2, cite.end(), digit);
-    const bool rule = cite.size() >= 5 && cite.find('.') != std::string::npos &&
-                      std::all_of(cite.begin(), cite.end(), [&](char c) { return digit(c) || c == '.'; });
-    if (decision || rule) text.erase(open);
+    const bool only = std::all_of(cite.begin(), cite.end(), [&](char c) {
+        return digit(c) || c == '.' || c == ',' || c == '-' || c == 'D' || c == ' ' || c == '(' || c == ')';
+    });
+    const bool decision = cite.rfind("D-", 0) == 0;                                                // "D-079"
+    const bool rule = cite.size() >= 5 && digit(cite[0]) && digit(cite[1]) && cite[2] == '.';  // "25.03", "25.04 (D-141)"
+    if (only && (decision || rule)) text.erase(open - 1);
     return text;
 }
 

@@ -139,6 +139,32 @@ TEST(D190_StartScreen, ARandomArmyOfAFactionWithoutAListCanBePlayed) {
     EXPECT_NE(b.list(Side::A).units, first.units);
 }
 
+TEST(D190_StartScreen, AnArmyKeptFromTheLastStartSurvivesAnotherBattleSize) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_adepta_sororitas"), std::nullopt);
+    ASSERT_EQ(b.random_list(Side::A, 1), std::nullopt);
+    const std::vector<core::ArmyUnit> units = b.list(Side::A).units;
+    // The next start of the game: the army comes from the settings, of a faction that has no stock list.
+    ArmyBuilder next = rosters();
+    next.apply(b.settings());
+    ASSERT_EQ(next.list(Side::A).units, units);
+    next.set_battle_size(core::BattleSize::StrikeForce);
+    EXPECT_EQ(next.list(Side::A).units, units);
+    EXPECT_EQ(next.list(Side::A).battle_size, core::BattleSize::StrikeForce);
+}
+
+TEST(D190_StartScreen, ARandomArmyThatFitsNoIncursionSaysSo) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_adeptus_titanicus"), std::nullopt);
+    const auto refused = b.random_list(Side::A, 1);
+    ASSERT_TRUE(refused.has_value());
+    EXPECT_EQ(problem_line(*refused).rfind("No datasheet that may be the Warlord of ", 0), 0u) << *refused;
+    EXPECT_NE(refused->find("fits a Incursion army's 1000 points"), std::string::npos) << *refused;
+    EXPECT_TRUE(b.list(Side::A).units.empty());
+    b.set_battle_size(core::BattleSize::StrikeForce);
+    EXPECT_EQ(b.random_list(Side::A, 1), std::nullopt);
+}
+
 TEST(D190_StartScreen, ListsOfOneNameAreToldApartBySizeAndPoints) {
     ArmyBuilder b = rosters();
     std::vector<std::string> notes;
@@ -192,6 +218,10 @@ TEST(D190_StartScreen, AReplayIsNamedByItsArmiesAndWhereItEnds) {
 TEST(D190_StartScreen, AStartProblemIsShownWithoutItsDecision) {
     EXPECT_EQ(problem_line("Side A: The list has no units (D-079)"), "Side A: The list has no units");
     EXPECT_EQ(problem_line("25.03: too many points"), "Too many points");
+    EXPECT_EQ(problem_line("Side A: Too many units (25.04 (D-141))"), "Side A: Too many units");  // a rule and its decision
+    EXPECT_EQ(problem_line("25.04 (D-168): no Mark of Chaos"), "No Mark of Chaos");
+    EXPECT_EQ(problem_line(""), "");
+    EXPECT_EQ(problem_line("(D-079)"), "(D-079)");
     EXPECT_EQ(problem_line("Side A: Legionaries (10 models)"), "Side A: Legionaries (10 models)");
     EXPECT_EQ(problem_line("Side A: Legionaries (10)"), "Side A: Legionaries (10)");
 }

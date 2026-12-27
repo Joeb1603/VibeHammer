@@ -58,8 +58,8 @@ struct ReplayCard {
 // `file` is relative to `root` (or absolute), as list_replays gives it.
 [[nodiscard]] ReplayCard replay_card(const std::filesystem::path& root, const std::string& file);
 
-// D-190 part 35: a problem as the start page shows it: plain_first without the decision's number at its end (the hover
-// keeps the whole).
+// D-190 part 35: a problem as the start page shows it: plain_first without the rule and decision numbers at its end
+// (the hover keeps the whole).
 [[nodiscard]] std::string problem_line(const std::string& problem);
 
 // D-190 part 35: what loading a list for another battle size did to the battle, or "" when the size is the same: "Now an
