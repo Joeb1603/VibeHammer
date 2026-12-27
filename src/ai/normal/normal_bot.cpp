@@ -11,6 +11,7 @@
 #include "core/engine/engine.hpp"
 #include "core/state/transports.hpp"
 #include "fallback.hpp"
+#include "normal/action_picks.hpp"
 #include "normal/card_picks.hpp"
 #include "normal/charge.hpp"
 #include "normal/defaults.hpp"
@@ -72,7 +73,15 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         if (const auto pick = normal::best_effect_pair(gs, weights.army_rule_odds)) return single(pick->action, pick->why);
         return std::nullopt;  // the fallback's first legal pair
     }
+    if (std::holds_alternative<decision::RemoveOperationMarker>(kind) && normal::mission_actions_on(gs, weights)) {
+        if (auto r = normal::decide_remove_marker(gs, side, legal)) return r;  // D-293
+    }
     if (std::holds_alternative<decision::Shoot>(kind)) {
+        // M91 (D-092): the decision's terrain (its sight, shared by the aim, the plan and the hold-fire score).
+        std::optional<normal::ShootTerrain> terrain;
+        if (normal::cover_on(gs, weights)) terrain = normal::ShootTerrain{std::make_shared<analysis::TerrainSight>(gs), weights};
+        // D-293 (mission_actions): the mission's actions first (16.01: a unit that has shot can't start one).
+        if (auto r = normal::decide_mission_action(cache, gs, side, legal, seed, weights, terrain ? &*terrain : nullptr)) return r;
         // M97 (D-099): 15.05 Explosives first (its unit can still shoot afterwards, and can't use it once it has shot).
         if (weights.explosives > 0.0) {
             if (const auto pick = normal::best_explosives(gs, legal, weights.army_rule_odds); pick && pick->value >= normal::kExplosivesMinShare) {
@@ -81,12 +90,9 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         }
         // M87 (D-086): the objective part of the aim, under a mission.
         const double fire = normal::objectives_on(gs, weights) ? weights.objective_fire : 0.0;
-        // M91 (D-092): the decision's terrain (its sight, shared by the aim, the plan and the hold-fire score).
-        std::optional<normal::ShootTerrain> terrain;
-        if (normal::cover_on(gs, weights)) terrain = normal::ShootTerrain{std::make_shared<analysis::TerrainSight>(gs), weights};
         std::vector<UnitId> held;
         if (const auto c = normal::choose_shooting(cache, gs, legal, fire, terrain ? &*terrain : nullptr, &held,
-                                                           weights.deadly_demise)) {
+                                                           weights.deadly_demise, normal::kill_cards_weight(weights))) {
             return single(action::Shoot{c->unit, c->type, c->shots}, normal::describe_shooting(gs, *c));
         }
         if (!held.empty()) {
@@ -274,7 +280,8 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
 }  // namespace
 
 PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vector<GameAction>& legal,
-                           std::uint64_t seed, const normal::MoveWeights& weights) {
+                           std::uint64_t seed, const normal::MoveWeights& given) {
+    const normal::MoveWeights weights = normal::mission_weights(gs, given);  // D-293
     std::optional<PolicyResult> r = normal_answer(gs, side, legal, seed, weights);
     if (!r) r = normal::default_answer(gs, side, legal, seed);
     // M168b (D-175): a rule's set-up, marker and shooting (positional, not weighed): the defaults' answer where the

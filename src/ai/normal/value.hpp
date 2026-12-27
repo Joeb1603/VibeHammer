@@ -106,6 +106,7 @@ public:
         for (std::size_t t = 0; t < them_.size(); ++t) theirs += them0_[t] - them_[t];
         return theirs - (us0_ - us_);
     }
+    [[nodiscard]] double lost() const noexcept { return us0_ - us_; }  // D-293: our losses
     [[nodiscard]] double us() const noexcept { return us_; }
     [[nodiscard]] double them(std::size_t t) const noexcept { return them_[t]; }
 

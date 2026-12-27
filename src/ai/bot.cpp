@@ -7,6 +7,7 @@
 #include "core/engine/move_not_made.hpp"
 #include "core/engine/movement.hpp"
 #include "deploy_policy.hpp"
+#include "normal/mission_actions.hpp"
 #include "normal/normal_bot.hpp"
 #include "state_hash.hpp"
 
@@ -101,12 +102,13 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
     std::vector<core::GameAction> legal = core::legal_actions(state, side);
     // D-099 (M97): the answers of stratagems the bot doesn't play are not its to take (as GameSession::legal_offered):
     // 15.05 Explosives answers the Shoot decision.
-    // M108 (D-110): the bot performs no action (16.01): none of its starts is its to take either.
+    // M108 (D-110), D-293: nor an action (16.01), unless its key is on (normal/mission_actions.hpp).
     // M147 (D-149): nor a record's optional re-roll or roll change (UseRule), M149 (D-151) a faction stratagem or a
     // 15.01.01 cost change (an optional rule), unless its M154 key is on (D-156: the chooser, normal/rule_chooser.hpp,
     // weighs them; with every key off the bot declines them, as M147-M153).
-    std::erase_if(legal, [this](const core::GameAction& a) {
-        if (std::holds_alternative<core::action::StartAction>(a)) return true;
+    const bool actions = !looping && normal::mission_actions_on(state, config_.move);
+    std::erase_if(legal, [this, actions](const core::GameAction& a) {
+        if (std::holds_alternative<core::action::StartAction>(a)) return !actions;
         if (std::holds_alternative<core::action::UseRule>(a)) return !(config_.move.rule_uses > 0.0);
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
         if (use == nullptr) return false;

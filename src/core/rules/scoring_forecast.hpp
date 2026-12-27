@@ -33,6 +33,10 @@ struct ScoringPoint {
 // point is in it). D-084's house card counts as the engine scores it (no cap). A Tactical secondary card counts as if
 // achieved.
 [[nodiscard]] int forecast_vp(const GameState& state, Side side, std::span<const ScoringPoint> points);
+// D-293: forecast_vp over a run of turns: each battle round's points at that round's cap, and what they score written
+// into `scratch`'s cards (ScoringCard::vp_by_round), so the next call has only what the caps leave. A Tactical card that
+// scores is no longer active (D-129: achieved, it is discarded).
+int count_forecast_vp(GameState& scratch, Side side, std::span<const ScoringPoint> points);
 
 // Per objective (Mission::objectives order): forecast_vp with `side` controlling it less forecast_vp with nobody
 // controlling it, every other objective as it is (14.02); never below 0. Empty without a mission.
@@ -50,5 +54,20 @@ struct ScoringPoint {
 // the row is achieved already. Read-only (one scratch copy).
 [[nodiscard]] std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t card, std::size_t block,
                                                          std::size_t row);
+
+// D-293 (the playtest of 2026-12-26): per unit of `side`'s opponent on the battlefield (GameState::units order, a unit
+// with models), what destroying it is worth at `points`: the VP `side`'s cards gain less the VP the opponent's cards
+// gain, were it destroyed now by `by` (nullopt: by no unit) with every model, as the engine records it in the mission
+// state's turn history (its starting objectives and areas, its starting strength, each model's CHARACTER keyword and W;
+// `by`'s objectives within range) and removes its models (as destroy_value). Below 0 when our cards score for it while it
+// stands (Surveil the Foe). Objective control is left as it is (the objective values'). All 0 without a mission that
+// keeps its state (Mission::state).
+struct KillValue {
+    UnitId unit;
+    int vp = 0;
+    friend bool operator==(const KillValue&, const KillValue&) = default;
+};
+[[nodiscard]] std::vector<KillValue> kill_values(const GameState& state, Side side, std::span<const ScoringPoint> points,
+                                                 std::optional<UnitId> by = std::nullopt);
 
 }  // namespace wh40k::core

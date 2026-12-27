@@ -13,6 +13,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/charge.hpp"
+#include "core/rules/unit_actions.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
@@ -94,14 +95,54 @@ struct ShootOverride {
     std::optional<OtherShot> other;  // D-066: the engine's best shooting is at another enemy unit (then share is 0)
 };
 
-// `hold` (M91, D-092): the plan holds fire this turn on purpose (no shot, so 13.09 Hidden counts in the enemy's turn).
+// D-293: about where a charge from `ends` would put `us`: every model moved alike along the line that closes the gap to
+// the closest enemy model.
+std::vector<core::Position> charged_positions(const core::GameState& state, const core::Unit& us,
+                                              const std::vector<core::Position>& ends) {
+    float best = kFar;
+    core::Position from{};
+    core::Position to{};
+    for (std::size_t i = 0; i < ends.size(); ++i) {
+        const core::BasePose at{ends[i], us.models[i].base, us.models[i].facing_deg};
+        for (const core::Unit& e : state.units) {
+            if (e.side == us.side) continue;
+            for (const core::Model& m : e.models) {
+                const float gap = core::base_distance(at, core::BasePose{m.position, m.base, m.facing_deg});
+                if (gap < best) {
+                    best = gap;
+                    from = ends[i];
+                    to = m.position;
+                }
+            }
+        }
+    }
+    const float centres = core::centre_distance(from, to);
+    if (!(best < kFar) || !(centres > 0.0f)) return ends;
+    const float share = best / centres;
+    std::vector<core::Position> out = ends;
+    for (core::Position& p : out) {
+        p.x += (to.x - from.x) * share;
+        p.y += (to.y - from.y) * share;
+    }
+    return out;
+}
+
+// What the unit does this turn after its move.
+enum class Then {
+    Attack,    // shoots and charges as its best line says
+    HoldFire,  // M91 (D-092): holds fire on purpose (no shot, so 13.09 Hidden counts in the enemy's turn)
+    Act,       // D-293: starts the action worth the most from there: no charge, and no shooting unless it may shoot after
+};
+
 MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::optional<ShootOverride>& shoot,
-                     const ChargeProspect* prospect, bool hold) {
+                     const ChargeProspect* prospect, Then then) {
     MoveScore s;
     const core::Unit* enemy = ctx.enemy();
     const core::Unit& us = ctx.unit();
     if (enemy == nullptr || us.models.empty() || plan.positions.size() != us.models.size()) return s;
-    const analysis::TurnAllowance allow = allowance_of(plan);
+    analysis::TurnAllowance allow = allowance_of(plan);
+    const bool no_shot = then == Then::HoldFire || (then == Then::Act && ctx.action_bars_shooting());
+    if (then == Then::Act) allow.charge = false;  // 16.01
     const bool engaged_stay = plan.type == core::MoveType::RemainStationary && ctx.start_engaged();
     const std::vector<float> gaps = ctx.enemy_gaps(plan.positions);
     s.gap_mm = gaps.empty() ? kFar : gaps.front();
@@ -117,7 +158,7 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
     if (engaged_stay) {
         // 10.06: close-quarters shooting at the unit we are engaged with, then our fight (we are the active player
         // and select first, 12.04), then the rest of the horizon.
-        line.we_hit(ctx.close_quarters_rate(true));
+        if (!(then == Then::Act && no_shot)) line.we_hit(ctx.close_quarters_rate(true));
         s.shoot_now = line.value();
         // D-083 part 2 (M80): the synced partners' volleys on the focus this turn.
         if (ctx.supported()) line.allies_hit(ctx.team()->support_now);
@@ -152,11 +193,11 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
             }
         }
         s.shoots = share > 0.0 || other.has_value();
-        if (hold) {  // M91 (D-092)
+        if (no_shot) {  // M91 (D-092), D-293
             share = 0.0;
             models_destroyed = 0.0;
             other.reset();
-            s.holds_fire = true;
+            s.holds_fire = then == Then::HoldFire;
         }
         line.we_hit(share);
         s.shoot_now = line.value();
@@ -191,6 +232,19 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         s.hold = hold_total - s.shoot_now;
         if (allow.charge) {
             const auto n = static_cast<double>(us.models.size());
+            // D-293 (objective_charge): a charge this turn also ends on the objective its target stands on. Counted with
+            // the fight's value, so a charge that would be declined all the same (a bad fight) adds nothing.
+            double onto = 0.0;
+            if (const std::optional<ObjectiveOutlook>& o = ctx.objectives(); o && ctx.weights().objective_charge > 0.0 &&
+                (prospect != nullptr ||
+                 (gap_after < kFar && core::within(gap_after, core::inches_to_mm(core::kChargeRangeInches))))) {
+                const double survive = us_now > 0.0 ? us_left / us_now : 0.0;
+                const ObjectiveTerms here = objective_terms(*o, ctx.origin(), us, plan.positions, survive);
+                const ObjectiveTerms there =
+                    objective_terms(*o, ctx.origin(), us, charged_positions(ctx.origin(), us, plan.positions), survive);
+                onto = ctx.weights().objective_charge *
+                       std::max(0.0, there.deny + there.score - (here.deny + here.score));
+            }
             const bool off_line = team != nullptr && team->line && prospect != nullptr &&
                                   std::find(prospect->targets.begin(), prospect->targets.end(), team->focus) ==
                                       prospect->targets.end();
@@ -199,6 +253,14 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 // planner's own value of it (its hold and charged values, M42 / D-066).
                 s.p_charge = prospect->p_success;
                 s.charge = prospect->gain;
+                if (onto > 0.0) {
+                    const auto& pmf = analysis::two_d6_pmf();
+                    s.charge = 0.0;
+                    for (std::size_t r = 0; r <= 12; ++r) {
+                        if (!prospect->success_by_roll[r]) continue;
+                        s.charge += pmf[r] * std::max(0.0, prospect->value_by_roll[r] - prospect->hold + onto);
+                    }
+                }
             } else if (prospect != nullptr) {
                 // M42's charge prospect: the exact odds of each roll and the models its charge move engages (only
                 // they fight in this Fight phase); our line values the fight.
@@ -207,7 +269,8 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 for (std::size_t r = 0; r <= 12; ++r) {
                     if (!prospect->success_by_roll[r]) continue;
                     const double fighters = n > 0.0 ? static_cast<double>(prospect->engaged_by_roll[r]) / n : 0.0;
-                    gain += pmf[r] * std::max(0.0, ctx.engaged_line(line, fighters, nullptr, tp) - hold_total);
+                    gain += pmf[r] * std::max(0.0, ctx.engaged_line(line, fighters, nullptr, tp) - hold_total + onto +
+                                                       prospect->kill_cards_by_roll[r]);  // D-293: the line has no cards
                 }
                 s.p_charge = prospect->p_success;
                 s.charge = gain;
@@ -215,7 +278,7 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 const double p = analysis::p_charge_roll_covers(gap_after);
                 if (p > 0.0) {
                     s.p_charge = p;
-                    s.charge = p * std::max(0.0, ctx.engaged_line(line, 1.0, nullptr, tp) - hold_total);
+                    s.charge = p * std::max(0.0, ctx.engaged_line(line, 1.0, nullptr, tp) - hold_total + onto);
                 }
             }
         }
@@ -302,16 +365,30 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
     return s;
 }
 
+// D-293 (mission_actions): `s`, or the end scored with the unit starting the action worth the most from there in place of
+// its shooting and charge (so the enemy units it would have shot are all there to reply), when that is better.
+MoveScore or_action(MoveScoreContext& ctx, const PlannedEnd& plan, const std::optional<ShootOverride>& shoot, MoveScore s) {
+    ActionPositions* a = ctx.action_positions();
+    if (a == nullptr || (plan.type != core::MoveType::Normal && plan.type != core::MoveType::RemainStationary)) return s;
+    const double worth = ctx.action_rate() * a->vp(plan.positions);
+    if (!(worth > 0.0)) return s;
+    MoveScore act = score_once(ctx, plan, shoot, nullptr, Then::Act);
+    act.actions = worth;
+    act.total += worth;
+    act.may_charge = s.p_charge > 0.0;
+    return act.total > s.total + 1e-12 ? act : s;
+}
+
 // M91 (D-092, hold_fire): an end where the unit could hide (13.09) and would shoot is also scored holding fire; the
 // better is kept (holds_fire says which). Otherwise score_once as before.
 MoveScore score_impl(MoveScoreContext& ctx, const PlannedEnd& plan, const std::optional<ShootOverride>& shoot,
-                     const ChargeProspect* prospect) {
-    MoveScore s = score_once(ctx, plan, shoot, prospect, false);
+                     const ChargeProspect* prospect, bool actions = true) {
+    MoveScore s = score_once(ctx, plan, shoot, prospect, Then::Attack);
     if (s.shoots && ctx.may_hold_fire(plan.positions)) {
-        MoveScore h = score_once(ctx, plan, shoot, prospect, true);
-        if (h.total > s.total + 1e-12) return h;
+        MoveScore h = score_once(ctx, plan, shoot, prospect, Then::HoldFire);
+        if (h.total > s.total + 1e-12) s = h;
     }
-    return s;
+    return actions ? or_action(ctx, plan, shoot, s) : s;
 }
 
 // D-083 part 2 (M80): the focus of the group `us` follows in `plan`: it has partners there, the focus (an enemy unit)
@@ -350,6 +427,14 @@ bool aim_terrain_on(const core::GameState& state, const MoveWeights& weights) {
 
 bool hold_fire_on(const core::GameState& state, const MoveWeights& weights) {
     return cover_on(state, weights) && weights.hold_fire > 0.0;
+}
+
+MoveWeights mission_weights(const core::GameState& state, const MoveWeights& given) {
+    MoveWeights w = given;
+    if (!cards_on(state, given)) return w;
+    w.aggression = std::max(w.aggression, given.mission_aggression);
+    w.objective_charge = std::max(w.objective_charge, given.mission_charge);
+    return w;
 }
 
 bool objective_charge_on(const core::GameState& state, const MoveWeights& weights) {
@@ -527,6 +612,31 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             if (weights_.card_positions > 0.0 && cards_on(origin, weights_) && cards_read_positions(origin)) {
                 card_rate_ = vp_share(origin) * weights_.card_positions;
                 if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-188: late_cards
+            }
+        }
+        // Not at the Shoot step (hold_fire's question there): the actions have been decided on before the shooting.
+        if (on && mission_actions_on(origin, weights_) && core::turn_side(origin) == us_.side &&
+            core::phase_of(origin.flow.stage) == core::Phase::Movement) {
+            action_rate_ = vp_share(origin) * weights_.mission_actions;
+            if (action_rate_ > 0.0) {
+                const auto bars_shooting = [](const core::GameState& s, core::Unit acting) {
+                    acting.turn_flags.started_action = true;
+                    return core::action_bars_shooting(s, acting);  // 16.01
+                };
+                action_bars_shooting_ = bars_shooting(origin, us_);
+                // A unit that has moved: its best volley, among the shots the engine allows it.
+                const auto cost = [&](const core::GameState& s, const core::Unit& actor) {
+                    if (!bars_shooting(s, actor)) return 0.0;
+                    double most = 0.0;
+                    for (const core::Unit& enemy : s.units) {
+                        if (enemy.side == actor.side || enemy.models.empty()) continue;
+                        if (sight_ && !analysis::unit_view(*sight_, actor, enemy, true).visible) continue;
+                        const auto volley = analysis::best_shooting(cache_, s, actor.id, enemy.id, hazard_rate(s, actor, enemy));
+                        if (volley) most = std::max(most, unit_share(s, enemy, volley->outcome.model_equivalents));
+                    }
+                    return most / action_rate_;
+                };
+                action_positions_.emplace(origin, us_, sight_, cost);
             }
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;
@@ -1733,18 +1843,22 @@ MoveScore refine_move_score(MoveScoreContext& ctx, const PlannedEnd& plan, const
         const bool dd = ctx.weights().deadly_demise > 0.0;  // M104 (D-106)
         if (shoot.other) {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.other->models_destroyed,
-                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd);
+                                       ctx.other(shoot.other->index).id, nullptr, nullptr, crush, dd,
+                                       kill_cards_weight(ctx.weights()), charge_loss_weight(ctx.weights()));
         } else {
             prospect = charge_prospect(ctx.cache(), after, ctx.unit().id, seed, shoot.models_destroyed, std::nullopt,
-                                       nullptr, nullptr, crush, dd);
+                                       nullptr, nullptr, crush, dd, kill_cards_weight(ctx.weights()),
+                                       charge_loss_weight(ctx.weights()));
         }
     }
-    MoveScore s = score_impl(ctx, plan, shoot, prospect ? &*prospect : nullptr);
     // Asked for and not possible (no charge can be declared from there): no charge term.
-    if (with_charge_prospect && may_charge && !prospect) {
+    const bool no_charge = with_charge_prospect && may_charge && !prospect;
+    MoveScore s = score_impl(ctx, plan, shoot, prospect ? &*prospect : nullptr, !no_charge);
+    if (no_charge) {
         s.total -= s.charge;
         s.charge = 0.0;
         s.p_charge = 0.0;
+        s = or_action(ctx, plan, shoot, s);
     }
     s.refined = true;
     return s;
