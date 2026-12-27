@@ -39,8 +39,11 @@ public:
     ActionValues(const core::GameState& state, core::Side side);
     // The VP completing the action adds. An action any number of units can start (Cleanse: 2 VP for one objective, 5 for
     // two) is worth its share of the best set with the other units' starts in `others`, when that is more. 0 when its
-    // COMPLETES' condition isn't met as things stand.
-    [[nodiscard]] double vp(const core::action::StartAction& start, std::span<const core::action::StartAction> others = {});
+    // COMPLETES' condition isn't met as things stand. `cost`: the VP another unit gives up by starting its own; it joins
+    // the set only when it adds more than that (nullptr: 0).
+    using Cost = std::function<double(core::UnitId)>;
+    [[nodiscard]] double vp(const core::action::StartAction& start, std::span<const core::action::StartAction> others = {},
+                            const Cost& cost = nullptr);
     // Counts the action as completed from now on.
     void take(const core::action::StartAction& start);
     [[nodiscard]] core::GameState& state() noexcept { return base_; }

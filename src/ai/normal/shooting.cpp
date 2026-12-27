@@ -426,7 +426,13 @@ ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& stat
     for (const core::Unit& u : state.units) {
         if (!u.models.empty()) ++units[core::side_index(u.side)];
     }
-    if (units[0] < 2 && units[1] < 2) return;  // one unit a side: as before
+    // D-293 (kill_cards): what destroying each enemy unit scores on the cards after this turn.
+    if (kill_cards > 0.0 && cards_on(state, 1.0)) kill_rate_ = vp_share(state) * kill_cards;
+    if (units[0] < 2 && units[1] < 2) {  // one unit a side: as before, but for the cards' kills
+        active_ = kill_rate_ > 0.0;
+        deadly_demise_ = 0.0;
+        return;
+    }
     active_ = true;
     // The enemy's turns left after this one (its turn in each battle round to come, and in this one if it goes second),
     // at most kFinishTurns.
@@ -446,8 +452,6 @@ ShootingAim::ShootingAim(analysis::OddsCache& cache, const core::GameState& stat
     for (const PlanGroup& g : plan.groups) {
         if (std::find(focus_.begin(), focus_.end(), g.target) == focus_.end()) focus_.push_back(g.target);
     }
-    // D-293 (kill_cards): what destroying each enemy unit scores on the cards after this turn.
-    if (kill_cards > 0.0 && cards_on(state, 1.0)) kill_rate_ = vp_share(state) * kill_cards;
     // M87 (D-086): the areas the enemy would score after our turn, as things stand. M134 (D-136): in a mission-pack
     // game read from its cards, what each is worth to the enemy's cards.
     const bool cards = cards_on(state, plan.read_cards ? 1.0 : 0.0);

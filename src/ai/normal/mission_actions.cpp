@@ -186,7 +186,7 @@ double ActionValues::set_vp(std::span<const Start> set) {
     return total;
 }
 
-double ActionValues::vp(const Start& start, std::span<const Start> others) {
+double ActionValues::vp(const Start& start, std::span<const Start> others, const Cost& cost) {
     if (!completes(start)) return 0.0;
     std::vector<Start> set{start};
     double total = set_vp(set);
@@ -205,7 +205,8 @@ double ActionValues::vp(const Start& start, std::span<const Start> others) {
             set.push_back(o);
             const double gain = set_vp(set) - total;
             set.pop_back();
-            if (gain > most) {
+            // Its unit will start it only for more than it gives up.
+            if (gain > most && (!cost || gain > cost(o.unit))) {
                 most = gain;
                 next = o;
             }
@@ -279,7 +280,7 @@ std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, co
     double best_vp = 0.0;
     double best_cost = 0.0;
     for (const Start& s : starts) {
-        const double vp = values.vp(s, starts);
+        const double vp = values.vp(s, starts, [&](core::UnitId id) { return rate > 0.0 ? cost_of(id) / rate : 0.0; });
         if (!(rate * vp > best_net)) continue;
         const double cost = cost_of(s.unit);
         const double net = rate * vp - cost;

@@ -171,6 +171,8 @@ TEST(D293_MissionActions, AnActionManyUnitsCanStartIsWorthItsShareOfTheSet) {
     ActionValues values(gs, Side::A);
     EXPECT_DOUBLE_EQ(values.vp(both[0]), 2.0);
     EXPECT_DOUBLE_EQ(values.vp(both[0], both), 2.5);
+    // Not when the other unit gives up more than the 3 VP it would add.
+    EXPECT_DOUBLE_EQ(values.vp(both[0], both, [](UnitId) { return 4.0; }), 2.0);
     values.take(both[0]);
     EXPECT_DOUBLE_EQ(values.vp(both[1]), 3.0);  // the second makes it five
 }
