@@ -102,7 +102,7 @@ std::vector<FireLine> fire_lines(const core::GameState& state, const core::GameA
     return out;
 }
 
-std::string unit_activity_word(const core::GameState& state, core::UnitId unit) {
+std::string unit_activity_word(const core::GameState& state, core::UnitId unit, bool stationary) {
     if (const std::optional<BusyUnit> busy = busy_unit(state); busy && busy->unit == unit) return busy->doing;
     const core::Unit* u = state.find_unit(unit);
     if (u == nullptr || u->models.empty()) return {};
@@ -115,7 +115,7 @@ std::string unit_activity_word(const core::GameState& state, core::UnitId unit) 
     if (u->turn_flags.made_charge_move) return "Charged";
     if (u->turn_flags.advanced) return "Advanced";
     if (u->turn_flags.fell_back) return "Fell back";
-    if (u->turn_flags.remained_stationary) return "Stationary";
+    if (stationary || u->turn_flags.remained_stationary) return "Stationary";
     if (this_turn && u->phase_flags.selected_to_move) return "Moved";
     return {};
 }

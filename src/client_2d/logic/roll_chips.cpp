@@ -22,13 +22,6 @@ std::optional<int> lowest_passing(Passes passes) {
     return std::nullopt;
 }
 
-std::optional<int> hit_needed(const core::AttackProfile& profile) {
-    return lowest_passing([&](int d) {
-        const std::array<int, 1> face{d};
-        return core::judge_hit_rolls(profile, 1, face).hits() > 0;
-    });
-}
-
 std::optional<int> wound_needed(const core::AttackProfile& profile, int toughness) {
     return lowest_passing([&](int d) {
         const std::array<int, 1> face{d};
@@ -48,6 +41,28 @@ RollChip roll_chip(const std::string& name, std::optional<int> needed, std::opti
 }
 
 }  // namespace
+
+std::optional<int> hit_needed(const core::AttackProfile& profile) {
+    if (profile.torrent || !profile.skill) return std::nullopt;
+    return lowest_passing([&](int d) {
+        const std::array<int, 1> face{d};
+        return core::judge_hit_rolls(profile, 1, face).hits() > 0;
+    });
+}
+
+std::optional<int> wound_needed_on(const core::AttackProfile& profile, int required) {
+    return lowest_passing([&](int d) {
+        return core::wound_roll_result(d, core::cap_hit_wound_modifier(profile.wound_modifier), required,
+                                       profile.critical_wound_on, profile.critical_wound_on_success)
+                   .outcome != core::WoundOutcome::Fail;
+    });
+}
+
+std::optional<int> save_needed(const core::AllocationGroup& group, int armour_penetration) {
+    return lowest_passing([&](int d) {
+        return core::check_save_roll(d, group, armour_penetration).outcome != core::SaveOutcome::InflictsDamage;
+    });
+}
 
 std::vector<RollChip> roll_chips(const core::GameState& state, std::span<const core::WeaponSelection> selections,
                                  const core::AttackContext& context, core::WeaponKind kind) {
@@ -92,12 +107,7 @@ std::vector<RollChip> roll_chips(const core::GameState& state, std::span<const c
         state, *target, core::save_against(state, core::find_unit_of_model(state, shown.attacker)->id, shown,
                                            profile, kind));
     if (!groups.empty()) {
-        const auto saves = [&](int ap) {
-            return lowest_passing([&](int d) {
-                return core::check_save_roll(d, groups.front(), ap).outcome != core::SaveOutcome::InflictsDamage;
-            });
-        };
-        const std::optional<int> save = saves(values.armour_penetration.value);
+        const std::optional<int> save = save_needed(groups.front(), values.armour_penetration.value);
         out.push_back({save ? "Save " + plus(*save) : std::string("No save"), ChipTone::Plain,
                        "What the target needs to save, after this weapon's AP."});
     }

@@ -709,6 +709,7 @@ private:
     // The heights the left column's two parts need, as drawn last frame (D-190 part 24).
     float armies_height_ = 0.0f;
     float mission_height_ = 0.0f;
+    float they_want_height_ = 0.0f;  // the mission panel's box of what they want, as last drawn
     [[nodiscard]] bool move_panel_shown() const;
     void draw_menu_footer();
     // The click menu's entry chosen: the menu closes and the board takes the choice (D-029, D-041, D-043).
@@ -886,6 +887,8 @@ private:
     void draw_log_line(const StoryLine& line, std::size_t index, bool open_dice);
     // The whole game's lines, made again only when the log moves on (it stops before a roll whose dice still show).
     const std::vector<StoryLine>& battle_log_now();
+    // The army list's word for what a unit did this turn, with the units that stayed still from the log.
+    std::string activity_word(core::UnitId unit);
 
     struct LogKey {
         std::uint64_t generation = 0;
@@ -949,6 +952,7 @@ private:
     std::vector<StoryLine> story_;
     std::optional<std::pair<std::uint64_t, std::size_t>> battle_log_key_;
     std::vector<StoryLine> battle_log_;
+    std::vector<core::UnitId> stationary_;  // the units that remained stationary this turn, by the same key
     std::optional<StoryFilter> log_filter_ = StoryFilter::All;  // nullopt: "Every step"
     std::map<std::size_t, bool> log_dice_open_;  // the lines whose dice a click opened (true) or closed
     CommandStart command_start_;

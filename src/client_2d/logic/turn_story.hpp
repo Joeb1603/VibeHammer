@@ -37,6 +37,10 @@ struct StoryLine {
 [[nodiscard]] std::vector<StoryLine> turn_story(const core::GameState& state, const std::vector<LogEntry>& log,
                                                 std::size_t count, bool whole = false);
 
+// The units that remained stationary (09.04) since the log's last TurnStarted, up to `count` entries: the state records
+// it only where a rule reads it.
+[[nodiscard]] std::vector<core::UnitId> stationary_this_turn(const std::vector<LogEntry>& log, std::size_t count);
+
 // The battle log's filters. Dice: the lines with rolls; Rules: stratagems and rules; TheirTurns: the turns of `them`.
 enum class StoryFilter { All, Dice, Rules, Scoring, TheirTurns };
 [[nodiscard]] bool story_shows(const StoryLine& line, StoryFilter filter, core::Side them);

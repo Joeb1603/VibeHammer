@@ -198,6 +198,7 @@ private:
     std::optional<core::TwoD6> charge_dice_;
     std::optional<core::GameAction> charge_only_;
     std::string charge_risk_;
+    bool can_move_ = false;            // Movement: a unit can still make a move, so ending the phase has no key
     std::vector<ChargeCard> charges_;  // the units that can declare a charge, the likeliest first
     std::optional<core::UnitId> charger_;  // of those, the one picked
     std::string auto_move_message_;   // D-050: why the last Auto move found nothing (until the next step)

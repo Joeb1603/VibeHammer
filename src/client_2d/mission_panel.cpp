@@ -356,8 +356,8 @@ void heading_line(const char* number, const std::string& title, const std::strin
 
 }  // namespace
 
-void draw_mission_panel(const MissionPanelView& view, const std::vector<CardForecast>& forecasts,
-                        std::optional<core::Side> yours) {
+float draw_mission_panel(const MissionPanelView& view, const std::vector<CardForecast>& forecasts,
+                         std::optional<core::Side> yours, bool they_want) {
     if (!yours) {
         // Hotseat or bot against bot: both sides the same way, each under its own heading.
         for (const SideMissionView& s : view.sides) {
@@ -369,7 +369,7 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
             side_cards(s, forecasts);
             ImGui::PopID();
         }
-        return;
+        return 0.0f;
     }
     // Look A (D-190): yours first and whole, then what they want in a dashed box.
     const SideMissionView& mine = view.sides[core::side_index(*yours)];
@@ -386,6 +386,8 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
     mission_tooltip(view, &mine);
     ImGui::Dummy(ImVec2(0.0f, ImGui::GetFontSize() * 0.2f));
     side_cards(mine, forecasts);
+    if (!they_want) return 0.0f;
+    const float before = ImGui::GetCursorPosY();
     // The dashed box of what they want: their cards on one line each, with what each would give now.
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const float em = ImGui::GetFontSize();
@@ -452,6 +454,7 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
     dashed(bottom, ImVec2(top.x, bottom.y));
     dashed(ImVec2(top.x, bottom.y), top);
     ImGui::Dummy(ImVec2(0.0f, em * 0.3f));
+    return ImGui::GetCursorPosY() - before;
 }
 
 void draw_they_want_line(const MissionPanelView& view, const std::vector<CardForecast>& forecasts, core::Side yours) {
