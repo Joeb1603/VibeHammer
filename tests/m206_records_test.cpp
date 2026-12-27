@@ -710,6 +710,32 @@ TEST(D236_Survey, TheDatasheetsRecordsAreInPlayWithTheirUnits) {
     }
 }
 
+// Precision Drop: only a set-up 24.09 (more than 8" from every enemy unit) would not allow is a precision drop, and bars
+// the charge; an ordinary Deep Strike just beyond 8" does not.
+TEST(AR_PrecisionDrop, OnlyASetUpWithinEightInchesBarsTheCharge) {
+    GameState gs = battle({am("tempestus_aquilons", 20.0f)});
+    const std::uint32_t rec = record_index(gs, "Precision Drop");
+    const UnitId id = std::find_if(gs.units.begin(), gs.units.end(), [](const Unit& u) { return u.side == Side::A; })->id;
+    detail::Trigger t;
+    t.kind = RecordTrigger::SetUp;
+    t.unit = id;
+    t.how = RecordSetUp::DeepStrike;
+    row_at(*gs.find_unit(id), 20.0f, 20.0f, 1);  // its front rank nearest the enemy below
+    row_below(unit_with(gs, Side::B, "Termagants"), gs.find_unit(id)->models.front(), 7.0f);
+    EXPECT_EQ(triggered_effects(at(gs, Stage::MoveUnits, Side::A), t, rec), std::set<std::uint32_t>{1});
+    row_below(unit_with(gs, Side::B, "Termagants"), gs.find_unit(id)->models.front(), 8.5f);
+    const GameState beyond = at(gs, Stage::MoveUnits, Side::A);
+    ASSERT_FALSE(is_engaged(beyond, *beyond.find_unit(id)));
+    EXPECT_TRUE(triggered_effects(beyond, t, rec).empty());
+}
+
+// 22.03: a psychic ability's mortal wounds are inflicted by a psychic attack (Malign Wardings' Feel No Pain reads it).
+TEST(AR_PsychicBarrier, TheMortalWoundsOnAOneArePsychic) {
+    const Json j = record_json("psychic_barrier_psychic");
+    const Json& on_one = j.at("effects").at(0).at("do").at(0).at("roll").at("table").at(0);
+    EXPECT_EQ(on_one.at("do").at(0).at("mortal_wounds"), (Json{{"dice", "D3"}, {"psychic", true}}));
+}
+
 // Horsemasters: the Rough Riders can shoot and charge after falling back.
 TEST(AR_Horsemasters, TheRoughRidersShootAndChargeAfterFallingBack) {
     GameState gs = battle({am("attilan_rough_riders", 20.0f), am("kasrkin", 40.0f)});

@@ -26,7 +26,8 @@
                 "do": [
                   {
                     "mortal_wounds": {
-                      "dice": "D3"
+                      "dice": "D3",
+                      "psychic": true
                     }
                   }
                 ]

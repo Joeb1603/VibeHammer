@@ -30,7 +30,7 @@
         "if": {
           "unit": {
             "near": {
-              "within_in": 9,
+              "within_in": 8,
               "units": {
                 "side": "enemy"
               }
