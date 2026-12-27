@@ -206,7 +206,7 @@ bool quiet_button(const std::string& label, const char* key, const ImVec2& size)
     const float pad = ImGui::GetFontSize() * 0.35f;
     const ImVec2 text = ImGui::CalcTextSize(label.c_str());
     // A button too narrow for both keeps its words and drops the key.
-    const bool chip = text.x + pad * 4.0f + key_size.x <= size.x;
+    const bool chip = key[0] != '\0' && text.x + pad * 4.0f + key_size.x <= size.x;  // no key: no chip
     const float total = text.x + (chip ? pad * 2.5f + key_size.x : 0.0f);
     const float x = at.x + std::max(pad * 0.5f, (size.x - total) * 0.5f);
     dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ink, label.c_str());

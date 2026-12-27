@@ -91,6 +91,10 @@ std::optional<client::ReactionForecast> forecast_reaction(const core::GameState&
     core::DiceState dice{state_hash(state), 0};
     core::SeededDice source(dice);
     if (!sim.step_paced(state.pending->side, answer, source).ok()) return std::nullopt;
+    // An answer whose rule still waits for a roll or a choice (Savage Roar's battle-shock test) hasn't changed anything yet:
+    // no comparison, rather than one that says it does nothing.
+    const core::FlowState& flow = sim.state().flow;
+    if (flow.rule_running || flow.effect || flow.rule_queue.size() > state.flow.rule_queue.size()) return std::nullopt;
     const std::optional<client::ReactionSide> after = read_attacks(sim.state(), target);
     if (!after) return std::nullopt;
     return client::ReactionForecast{target, *before, *after};

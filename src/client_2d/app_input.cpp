@@ -8,6 +8,13 @@ namespace wh40k::client::app {
 
 void App::apply(const ClickResult& r) {
     if (r.submit) submit(*r.submit);
+    if (r.menu.size() == 2) {
+        // D-190 part 25: a unit with one way to charge is picked in the panel, whose main action rolls (D-045: still asked).
+        if (const auto* d = std::get_if<core::action::DeclareCharge>(&r.menu.front().action);
+            d != nullptr && !d->harpooned && panel_.pick_charger(d->unit)) {
+            return;
+        }
+    }
     if (!r.menu.empty()) {
         menu_ = r.menu;
         annotate_forecasts(menu_, state(), forecaster());  // D-160

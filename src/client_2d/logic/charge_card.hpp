@@ -21,7 +21,6 @@ struct ChargeOption {
                            // and 2" more when the unit takes to the skies (21.03)
     int percent = 0;       // the chance of that on 2D6
     bool reached = false;  // after the roll: it can be selected as a target
-    std::optional<int> max_in;  // after the roll: how far a charge at it alone can go, a rule's bonus counted
     friend bool operator==(const ChargeOption&, const ChargeOption&) = default;
 };
 
@@ -37,6 +36,21 @@ struct ChargeCard {
 
 // The unit's charge, before its roll (any unit) or while its targets are picked (SelectChargeTargets).
 [[nodiscard]] std::optional<ChargeCard> charge_card(const core::GameState& state, core::UnitId unit);
+
+// A charge at a whole set of targets: a rule's modifier can depend on which units are in it.
+struct ChargeSet {
+    int needed = 0;             // the lowest 2D6 that reaches every one
+    int percent = 0;            // its chance
+    std::optional<int> max_in;  // after the roll: how far the charge move can go
+    friend bool operator==(const ChargeSet&, const ChargeSet&) = default;
+};
+[[nodiscard]] std::optional<ChargeSet> charge_set(const core::GameState& state, core::UnitId unit,
+                                                  const std::vector<core::UnitId>& targets);
+
+// The Charge roll's need in a line for the dice card before it: "5+ reaches Termagants 5 (83%)", the closest units first,
+// at most `most` of them; those no roll can reach are left out.
+[[nodiscard]] std::vector<std::string> charge_need_lines(const core::GameState& state, core::UnitId unit,
+                                                         std::size_t most = 3);
 
 // The unit whose charge targets are being picked now; nullopt at any other decision.
 [[nodiscard]] std::optional<core::UnitId> picking_charge_targets(const core::GameState& state);

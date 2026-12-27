@@ -1,6 +1,8 @@
 #include "reaction_card.hpp"
 
 #include <algorithm>
+#include <iterator>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <cstdio>
@@ -162,9 +164,17 @@ std::optional<ReactionCard> reaction_card(const core::GameState& state, const St
     if (!picks.active() || !picks.reaction_window()) return std::nullopt;
     const core::WindowInfo& info = picks.info();
     ReactionCard card;
-    card.reaction = core::turn_side(state) != info.side;
+    const bool theirs = core::turn_side(state) != info.side;
+    // Its own unit about to fight or shoot in their turn is no reaction to them, unless it is their attacks it answers.
+    const core::Unit* about = info.unit ? state.find_unit(*info.unit) : nullptr;
+    const std::optional<WaitingAttacks> under = waiting_attacks(state);
+    const core::Unit* attacker = under ? state.find_unit(under->attacker) : nullptr;
+    const bool own_doing = attacker != nullptr ? attacker->side == info.side
+                                               : info.timing == core::WindowTiming::AfterSelectedToFight &&
+                                                     about != nullptr && about->side == info.side;
+    card.reaction = theirs && !own_doing;
     card.command_points = info.command_points;
-    card.moment = moment_text(info, state, card.reaction);
+    card.moment = moment_text(info, state, theirs);
     std::vector<ReactionChoice> all = picks.reactions(state);
     for (const RuleChoice& r : picks.rule_choices()) {
         core::UnitId unit{};
@@ -203,8 +213,25 @@ std::optional<ReactionCard> reaction_card(const core::GameState& state, const St
     }
     for (ReactionOffer& o : card.offers) {
         const bool one = o.choices.size() == 1;
-        if (one && state.find_unit(o.choices.front().unit) != nullptr) o.unit = unit_display_name(state, o.choices.front().unit);
+        if (!one || state.find_unit(o.choices.front().unit) == nullptr) continue;
+        o.unit = unit_display_name(state, o.choices.front().unit);
+        // The choice's own words after the unit's name (Fire Overwatch's hits to expect) aren't lost with one unit.
+        if (const std::size_t dash = o.choice_names.front().find(" - "); dash != std::string::npos) {
+            o.note = o.choice_names.front().substr(dash + 3);
+        }
     }
+    // The same offer at two prices (a rule can waive it): side by side, the cheaper first.
+    std::vector<ReactionOffer> ordered;
+    for (const ReactionOffer& o : card.offers) {
+        if (std::any_of(ordered.begin(), ordered.end(), [&](const ReactionOffer& x) { return x.name == o.name; })) continue;
+        const auto from = static_cast<std::ptrdiff_t>(ordered.size());
+        std::copy_if(card.offers.begin(), card.offers.end(), std::back_inserter(ordered),
+                     [&](const ReactionOffer& x) { return x.name == o.name; });
+        std::stable_sort(ordered.begin() + from, ordered.end(), [](const ReactionOffer& a, const ReactionOffer& b) {
+            return std::atoi(a.price.c_str()) < std::atoi(b.price.c_str());
+        });
+    }
+    card.offers = std::move(ordered);
     std::optional<core::UnitId> only;
     if (card.offers.size() == 1 && card.offers.front().choices.size() == 1) only = card.offers.front().choices.front().unit;
     // The attacks at the unit it is offered for, when that unit is one of their targets.

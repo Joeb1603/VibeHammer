@@ -21,6 +21,7 @@
 #include "core/state/queries.hpp"
 #include "action_text.hpp"
 #include "card_text.hpp"
+#include "charge_card.hpp"
 #include "datasheet_view.hpp"
 #include "event_text.hpp"
 #include "unit_style.hpp"
@@ -41,6 +42,18 @@ core::Side side_of(const core::GameState& state, core::UnitId id, core::Side fal
 }
 
 core::Side other(core::Side s) { return s == core::Side::A ? core::Side::B : core::Side::A; }
+
+// D-190 part 25: who the Charge roll in progress can reach, with what and how likely, before the roll and while it can be
+// re-rolled; once the unit has moved (or none is in reach) only what the roll is.
+std::string charge_need(const core::GameState& state, core::UnitId unit) {
+    std::string need = "2D6: how far the charge can move (it must end in engagement range)";
+    if (!state.flow.charge || state.flow.charge->unit != unit || state.flow.move) return need;
+    const std::vector<std::string> lines = charge_need_lines(state, unit);
+    if (lines.empty()) return need;
+    need = "2D6: " + lines.front();
+    for (std::size_t i = 1; i < lines.size(); ++i) need += "; " + lines[i];
+    return need;
+}
 
 std::string plural(int n, const std::string& one, const std::string& many) {
     return std::to_string(n) + " " + (n == 1 ? one : many);
@@ -937,7 +950,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                     } else if constexpr (std::is_same_v<T, ev::ChargeRolled>) {
                         if (!show) return;
                         DiceCard card{"Charge roll", unit_name(state, e.unit) + " charging",
-                                      "2D6: how far the charge can move (it must end in engagement range)", "",
+                                      charge_need(state, e.unit), "",
                                       "11.02", side_of(state, e.unit, core::Side::A),
                                       two_dice(e.roll, true, true)};
                         card.result = std::to_string(e.roll.total()) + "\" charge";
@@ -1241,7 +1254,7 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             break;
         case core::RollKind::Charge: {
             card.purpose = unit + " charging";
-            card.need = "2D6: how far the charge can move (it must end in engagement range)";
+            card.need = charge_need(state, info->unit);
             // M153 (D-155): the records' modifiers for the enemy units it could charge.
             std::vector<core::UnitId> enemies;
             for (const core::Unit& u : state.units) {

@@ -14,6 +14,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
 #include "core/state/queries.hpp"
+#include "dice_cards.hpp"
 #include "fight_order.hpp"
 #include "reaction_card.hpp"
 #include "session.hpp"
@@ -100,22 +101,49 @@ TEST(D190_ChargeCard, TheSkiesAndTheHarpoonChangeWhatIsNeeded_2103) {
         const std::optional<UnitId> unit = picking_charge_targets(gs);
         if (!unit || !gs.flow.charge) continue;
         const ChargeCard plain = *charge_card(gs, *unit);
+        const auto reach = [&] {
+            std::vector<std::optional<int>> out;
+            for (const ChargeOption& o : plain.options) out.push_back(charge_set(gs, *unit, {o.target})->max_in);
+            return out;
+        };
+        const std::vector<std::optional<int>> reaches = reach();
         gs.flow.charge->take_to_the_skies = true;
         const ChargeCard skies = *charge_card(gs, *unit);
         gs.flow.charge->take_to_the_skies.reset();
         gs.flow.charge->harpooned = plain.options.front().target;
         const ChargeCard harpoon = *charge_card(gs, *unit);
+        const std::vector<std::optional<int>> harpooned = reach();
         ASSERT_EQ(plain.options.size(), skies.options.size());
         ASSERT_EQ(plain.options.size(), harpoon.options.size());
         for (std::size_t i = 0; i < plain.options.size(); ++i) {
             if (plain.options[i].needed < 5) continue;  // never below 2
             EXPECT_EQ(skies.options[i].needed, plain.options[i].needed + 2);
             EXPECT_EQ(harpoon.options[i].needed, plain.options[i].needed - 2);
-            EXPECT_EQ(harpoon.options[i].max_in, std::min(12, *plain.options[i].max_in + 2));
+            EXPECT_EQ(harpooned[i], std::min(12, *reaches[i] + 2));
             ++checked;
         }
     }
     EXPECT_GT(checked, 0);
+}
+
+// The dice card before a Charge roll names who it can reach, with what and how likely, the closest first.
+TEST(D190_ChargeCard, TheNeedBeforeTheRollNamesTheTargets_1102) {
+    const Timeline& t = game("m134_mission_pack_bot_game");
+    int seen = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<RollDiceInfo> info = roll_dice_info(gs);
+        if (!info || info->roll != RollKind::Charge) continue;
+        const std::optional<DiceCard> card = roll_prompt(gs, {});
+        ASSERT_TRUE(card.has_value());
+        const std::vector<std::string> lines = charge_need_lines(gs, info->unit);
+        if (lines.empty()) continue;
+        ++seen;
+        EXPECT_NE(card->need.find(lines.front()), std::string::npos) << card->need;
+        EXPECT_NE(lines.front().find("+ reaches "), std::string::npos);
+        EXPECT_EQ(lines.front().back(), ')');
+    }
+    EXPECT_GT(seen, 0);
 }
 
 // 15.02: a Charge roll re-rolled is read as it stands: the card's dice and the failed charge's line.
@@ -309,6 +337,61 @@ TEST(D190_TurnStory, AttacksThatWaitForAReactionAreStillBeingMade) {
         }
     }
     EXPECT_GT(waiting, 0);
+}
+
+// The same offer at two prices (15.01.01: a rule can waive it) comes cheapest first; one unit's Fire Overwatch keeps the
+// hits to expect.
+TEST(D190_ReactionCard, TheCheaperPriceFirstAndTheHitsToExpect) {
+    int two_prices = 0;
+    int estimates = 0;
+    for (const std::string name : {"m151_army_rules", "m163_chaos_cult", "m97_stratagems", "m96_reactions"}) {
+        const Timeline& t = game(name);
+        ASSERT_TRUE(t.error().empty()) << t.error();
+        for (std::size_t f = 0; f < t.size(); ++f) {
+            const std::optional<ReactionCard> card = reaction_card(t.frame(f).state, StratagemPicks(t.frame(f).state));
+            if (!card) continue;
+            for (std::size_t i = 1; i < card->offers.size(); ++i) {
+                if (card->offers[i].name != card->offers[i - 1].name) continue;
+                ++two_prices;
+                EXPECT_LE(std::stoi(card->offers[i - 1].price), std::stoi(card->offers[i].price));
+            }
+            for (const ReactionOffer& o : card->offers) {
+                if (o.name != "Fire Overwatch" || o.choices.size() != 1) continue;
+                ++estimates;
+                EXPECT_FALSE(o.note.empty());
+            }
+        }
+    }
+    EXPECT_GT(two_prices + estimates, 0);
+}
+
+// A unit of yours about to fight in their turn is your choice, not a reaction; their attacks at you are.
+TEST(D190_ReactionCard, YourOwnFightInTheirTurnIsNoReaction) {
+    int own = 0;
+    int theirs = 0;
+    for (const std::string name : {"m151_army_rules", "m163_chaos_cult", "m112_epic_challenge_smokescreen"}) {
+        const Timeline& t = game(name);
+        for (std::size_t f = 0; f < t.size(); ++f) {
+            const GameState& gs = t.frame(f).state;
+            const std::optional<ReactionCard> card = reaction_card(gs, StratagemPicks(gs));
+            if (!card) continue;
+            const WindowInfo info = *window_info(gs);
+            if (const std::optional<WaitingAttacks> w = waiting_attacks(gs)) {
+                const bool mine = gs.find_unit(w->attacker)->side == info.side;
+                if (mine) EXPECT_FALSE(card->reaction);
+                if (!mine && turn_side(gs) != info.side) {
+                    ++theirs;
+                    EXPECT_TRUE(card->reaction);
+                }
+            } else if (info.timing == WindowTiming::AfterSelectedToFight && info.unit &&
+                       gs.find_unit(*info.unit)->side == info.side) {
+                ++own;
+                EXPECT_FALSE(card->reaction);
+            }
+        }
+    }
+    EXPECT_GT(own, 0);
+    EXPECT_GT(theirs, 0);
 }
 
 TEST(D190_ReactionCard, TheRowsShowOnlyWhatTheAnswerChanges) {

@@ -31,9 +31,14 @@ void draw_matchup_title(const core::GameState& gs, core::UnitId from, const std:
 // that could use Heroic Intervention.
 void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const std::vector<core::UnitId>& targets,
                       const std::optional<core::TwoD6>& dice, const std::string& risk);
-// Before any charge is declared: each unit that can, its closest target, what it needs and the chance. Returns the unit
-// whose row is under the mouse.
-std::optional<core::UnitId> draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards);
+// Before any charge is declared: each unit that can, its closest target, what it needs and the chance; `picked`: the one
+// chosen to charge.
+struct ChargeRows {
+    std::optional<core::UnitId> clicked;
+    std::optional<core::UnitId> hovered;  // the unit whose row is under the mouse
+};
+ChargeRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
+                               std::optional<core::UnitId> picked);
 
 // `pickable`: the units whose rows answer a click; returns the one clicked.
 std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const FightOrder& order,

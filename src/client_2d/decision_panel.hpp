@@ -42,6 +42,9 @@ public:
     // D-185 (item 9): whether Enter or Space presses the bar's main button this frame (off while another window answers
     // them).
     void set_keys(bool on) noexcept { keys_ = on; }
+    // D-190 part 25: at the Charge step, the unit whose charge the panel's main action declares (a click on the board or on
+    // its row); false when it isn't one of those listed.
+    bool pick_charger(core::UnitId unit);
     void set_esc(bool on) noexcept { esc_ = on; }  // Esc declines a reaction (off while a menu's window answers it)
     // D-190 part 25: the human's side ("you pick next"); nullopt in hotseat.
     void set_you(std::optional<core::Side> you) {
@@ -185,6 +188,7 @@ private:
     std::optional<core::GameAction> charge_only_;
     std::string charge_risk_;
     std::vector<ChargeCard> charges_;  // the units that can declare a charge, the likeliest first
+    std::optional<core::UnitId> charger_;  // of those, the one picked
     std::string auto_move_message_;   // D-050: why the last Auto move found nothing (until the next step)
 };
 
