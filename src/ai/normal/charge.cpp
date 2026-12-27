@@ -861,8 +861,9 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
         if (!p) continue;
         // D-182 (shooter_charge): a unit whose best shooting (at any enemy unit, as it stands) is worth more than its
         // fighting against the charge's target charges only when the charge move beats holding by more than that volley
-        // (engaged, it can shoot only the units it is engaged with next turn, 10.06).
-        if (weights.shooter_charge > 0.0 && core::is_mission_pack(state) && !p->targets.empty()) {
+        // (engaged, it can shoot only the units it is engaged with next turn, 10.06). D-293: not in the last battle
+        // round, where it has no next turn to shoot in.
+        if (weights.shooter_charge > 0.0 && turns_left(state) == 2 && core::is_mission_pack(state) && !p->targets.empty()) {
             if (const core::Unit* t = state.find_unit(p->targets.front()); t != nullptr && !t->models.empty()) {
                 const double melee = melee_share(cache, state, *u, *t);
                 double ranged = 0.0;

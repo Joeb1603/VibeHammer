@@ -94,6 +94,38 @@ struct ShootOverride {
     std::optional<OtherShot> other;  // D-066: the engine's best shooting is at another enemy unit (then share is 0)
 };
 
+// D-293: about where a charge from `ends` would put `us`: every model moved alike along the line that closes the gap to
+// the closest enemy model.
+std::vector<core::Position> charged_positions(const core::GameState& state, const core::Unit& us,
+                                              const std::vector<core::Position>& ends) {
+    float best = kFar;
+    core::Position from{};
+    core::Position to{};
+    for (std::size_t i = 0; i < ends.size(); ++i) {
+        const core::BasePose at{ends[i], us.models[i].base, us.models[i].facing_deg};
+        for (const core::Unit& e : state.units) {
+            if (e.side == us.side) continue;
+            for (const core::Model& m : e.models) {
+                const float gap = core::base_distance(at, core::BasePose{m.position, m.base, m.facing_deg});
+                if (gap < best) {
+                    best = gap;
+                    from = ends[i];
+                    to = m.position;
+                }
+            }
+        }
+    }
+    const float centres = core::centre_distance(from, to);
+    if (!(best < kFar) || !(centres > 0.0f)) return ends;
+    const float share = best / centres;
+    std::vector<core::Position> out = ends;
+    for (core::Position& p : out) {
+        p.x += (to.x - from.x) * share;
+        p.y += (to.y - from.y) * share;
+    }
+    return out;
+}
+
 // `hold` (M91, D-092): the plan holds fire this turn on purpose (no shot, so 13.09 Hidden counts in the enemy's turn).
 MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::optional<ShootOverride>& shoot,
                      const ChargeProspect* prospect, bool hold) {
@@ -292,6 +324,13 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         const ObjectiveTerms t = objective_terms(*o, ctx.origin(), us, plan.positions, survive);
         s.objective = t.deny + t.score;
         s.total += s.objective;
+        // D-293 (objective_charge): a charge this turn also ends on the objective its target stands on.
+        if (s.p_charge > 0.0 && ctx.weights().objective_charge > 0.0) {
+            const ObjectiveTerms c = objective_terms(*o, ctx.origin(), us, charged_positions(ctx.origin(), us, plan.positions), survive);
+            const double more = s.p_charge * ctx.weights().objective_charge * std::max(0.0, c.deny + c.score - s.objective);
+            s.charge += more;
+            s.total += more;
+        }
     }
     // D-182 (card_positions): the cards that score where the unit stands (added only then, as the objective terms).
     if (CardPositions* c = ctx.card_positions()) {
