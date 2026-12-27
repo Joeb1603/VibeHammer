@@ -869,18 +869,24 @@ TEST(AR_CadiaStands, TheLedUnitsModelsOnTheObjectiveCount) {
 
 // Signal Flares: "this unit can select one visible enemy unit within 12\"": within 12" of the leader alone.
 TEST(AR_SignalFlares, MeasuredFromTheWholeLedUnit) {
-    const auto offered = [](float leader_y) {
+    // Whether the Termagants are designated once the unit used Signal Flares, its leader part at `leader_y`.
+    const auto designated = [](float leader_y) {
         GameState gs = led_by("krieg_combat_engineers", "krieg_command_squad");
         const std::uint32_t rec = record_index(gs, "Signal Flares");
         place_part(gs, rec, true, 5.0f, 5.0f);
         place_part(gs, rec, false, 5.0f, leader_y);
-        row_at(unit_with(gs, Side::B, "Termagants"), 10.0f, 25.0f);
-        detail::Trigger t;
-        t.kind = RecordTrigger::StartOfPhase;
-        return !triggered_effects(at(gs, Stage::StartOfShootingPhase, Side::A), t, rec).empty();
+        const UnitId target = unit_with(gs, Side::B, "Termagants").id;
+        row_at(*gs.find_unit(target), 10.0f, 25.0f);
+        gs.first_turn = Side::A;
+        start_game_paced(gs);
+        drive(gs, [rec](const GameState& g) { return rule_offer(g, Side::A, rec, 0).has_value(); });
+        paced(gs, *rule_offer(gs, Side::A, rec, 0));
+        drive(gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+        const Unit& t = *gs.find_unit(target);
+        return !record_characteristic_effects(gs, t, t.models.front(), ModifiedValue::DetectionRange).modifiers.empty();
     };
-    EXPECT_TRUE(offered(17.0f));
-    EXPECT_FALSE(offered(7.0f));
+    EXPECT_TRUE(designated(17.0f));
+    EXPECT_FALSE(designated(7.0f));
 }
 
 // Screening Line: "if an enemy unit ends a move within 8\" of this unit": within 8" of Lord Marshal Dreir alone.
