@@ -283,3 +283,28 @@ TEST(D293_ForecastCaps, WhatATurnScoresCountsAgainstTheCapsOfTheNext) {
     EXPECT_EQ(count_forecast_vp(scratch, Side::A, end), 0);
     EXPECT_EQ(forecast_vp(gs, Side::A, end), vp);  // the state it was copied from is untouched
 }
+
+// D-129: a Tactical card is discarded once achieved, so a run of turns scores it once; a Fixed one scores each time.
+TEST(D293_ForecastCaps, ATacticalCardScoresOnce) {
+    GameState gs = pack_fixture();
+    gs.mission->cards.clear();
+    const std::size_t c = activate(gs, "no_prisoners.json");
+    // Its blocks are a primary's that always scores with every objective held.
+    gs.mission->cards[c].blocks =
+        load_primary_card(repo_root() / "data/missions/primaries/take_and_hold/immovable_object.json", Side::A).card.blocks;
+    for (ObjectiveArea& o : gs.mission->objectives) o.controller = Side::A;
+    gs.flow.battle_round = 2;
+    const std::vector<ScoringPoint> end{ScoringPoint{ScoringMoment::EndOfTurn, Side::A, 2},
+                                        ScoringPoint{ScoringMoment::EndOfCommandPhase, Side::A, 2}};
+    gs.mission->vp_caps.secondary = VpCap{};
+    SecondaryMode& mode = gs.mission->secondaries->hands[side_index(Side::A)].mode;
+    mode = SecondaryMode::Tactical;
+    GameState tactical = gs;
+    EXPECT_GT(count_forecast_vp(tactical, Side::A, end), 0);
+    EXPECT_EQ(count_forecast_vp(tactical, Side::A, end), 0);
+    mode = SecondaryMode::Fixed;
+    GameState fixed = gs;
+    const int once = count_forecast_vp(fixed, Side::A, end);
+    EXPECT_GT(once, 0);
+    EXPECT_EQ(count_forecast_vp(fixed, Side::A, end), once);
+}

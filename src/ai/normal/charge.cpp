@@ -857,6 +857,30 @@ std::optional<ChargeProspect> decided_charge_prospect(analysis::OddsCache& cache
                            charge_loss_weight(weights));
 }
 
+// A unit whose best shooting (at any enemy unit, as it stands) is worth more than its fighting against the charge's target
+// charges only when the charge move beats holding by more than that volley (engaged, it can shoot only the units it is
+// engaged with next turn, 10.06). D-293: not in the last battle round, where it has no next turn to shoot in.
+std::optional<std::string> shooter_stays(analysis::OddsCache& cache, const core::GameState& state,
+                                         const ChargeProspect& prospect, const MoveWeights& weights) {
+    if (!(weights.shooter_charge > 0.0) || turns_left(state) != 2 || !core::is_mission_pack(state) ||
+        prospect.targets.empty()) {
+        return std::nullopt;
+    }
+    const core::Unit* u = state.find_unit(prospect.unit);
+    const core::Unit* t = state.find_unit(prospect.targets.front());
+    if (u == nullptr || t == nullptr || t->models.empty()) return std::nullopt;
+    const double melee = melee_share(cache, state, *u, *t);
+    double ranged = 0.0;
+    for (const core::Unit& e : state.units) {
+        if (e.side == u->side || e.models.empty()) continue;
+        ranged = std::max(ranged, ranged_share(cache, state, *u, e, core::unit_distance(*u, e).value_or(0.0f)));
+    }
+    const double gain = prospect.success_mean - prospect.hold;
+    if (!(ranged > melee) || !(gain < ranged)) return std::nullopt;
+    return name_of(state, prospect.unit) + " keeps shooting (its best volley " + signed_value(ranged) +
+           " beats its fight " + signed_value(melee) + " and the charge's gain " + signed_value(gain) + ")";
+}
+
 std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                                           const std::vector<core::GameAction>& legal, std::uint64_t seed,
                                           const MoveWeights& weights) {
@@ -872,26 +896,9 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
         std::optional<ChargeProspect> p =
             decided_charge_prospect(cache, state, d->unit, seed, weights, *plan);
         if (!p) continue;
-        // D-182 (shooter_charge): a unit whose best shooting (at any enemy unit, as it stands) is worth more than its
-        // fighting against the charge's target charges only when the charge move beats holding by more than that volley
-        // (engaged, it can shoot only the units it is engaged with next turn, 10.06). D-293: not in the last battle
-        // round, where it has no next turn to shoot in.
-        if (weights.shooter_charge > 0.0 && turns_left(state) == 2 && core::is_mission_pack(state) && !p->targets.empty()) {
-            if (const core::Unit* t = state.find_unit(p->targets.front()); t != nullptr && !t->models.empty()) {
-                const double melee = melee_share(cache, state, *u, *t);
-                double ranged = 0.0;
-                for (const core::Unit& e : state.units) {
-                    if (e.side == side || e.models.empty()) continue;
-                    ranged = std::max(ranged, ranged_share(cache, state, *u, e, core::unit_distance(*u, e).value_or(0.0f)));
-                }
-                if (ranged > melee && p->success_mean - p->hold < ranged) {
-                    shooters += (shooters.empty() ? "" : "; ") + name_of(state, d->unit) +
-                                " keeps shooting (its best volley " + signed_value(ranged) + " beats its fight " +
-                                signed_value(melee) + " and the charge's gain " +
-                                signed_value(p->success_mean - p->hold) + ")";
-                    continue;
-                }
-            }
+        if (const std::optional<std::string> stays = shooter_stays(cache, state, *p, weights)) {
+            shooters += (shooters.empty() ? "" : "; ") + *stays;
+            continue;
         }
         if (plan && p->gain > kBetter) gaining.push_back(*p);
         if (!best || p->gain > best->gain + kBetter) best = std::move(p);

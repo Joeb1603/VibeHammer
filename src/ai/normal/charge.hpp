@@ -166,6 +166,9 @@ struct ChargeProspect {
 [[nodiscard]] std::optional<ChargeProspect> decided_charge_prospect(analysis::OddsCache& cache, const core::GameState& state,
                                                                     core::UnitId unit, std::uint64_t seed,
                                                                     const MoveWeights& weights, const ArmyPlan& plan);
+// D-182 (shooter_charge): why `unit` keeps shooting instead of making that charge, or nullopt.
+[[nodiscard]] std::optional<std::string> shooter_stays(analysis::OddsCache& cache, const core::GameState& state,
+                                                       const ChargeProspect& prospect, const MoveWeights& weights);
 // D-293 (charge_aggression): what one share of our own losses counts in the charge decisions: 1 - charge_aggression x
 // aggression (MoveWeights), so a charge is weighed as the move score weighs the unit's line; 1 with the key at 0.
 [[nodiscard]] double charge_loss_weight(const MoveWeights& weights);

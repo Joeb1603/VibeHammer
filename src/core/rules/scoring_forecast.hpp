@@ -34,7 +34,8 @@ struct ScoringPoint {
 // achieved.
 [[nodiscard]] int forecast_vp(const GameState& state, Side side, std::span<const ScoringPoint> points);
 // D-293: forecast_vp over a run of turns: each battle round's points at that round's cap, and what they score written
-// into `scratch`'s cards (ScoringCard::vp_by_round), so the next call has only what the caps leave.
+// into `scratch`'s cards (ScoringCard::vp_by_round), so the next call has only what the caps leave. A Tactical card that
+// scores is no longer active (D-129: achieved, it is discarded).
 int count_forecast_vp(GameState& scratch, Side side, std::span<const ScoringPoint> points);
 
 // Per objective (Mission::objectives order): forecast_vp with `side` controlling it less forecast_vp with nobody

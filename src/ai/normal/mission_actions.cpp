@@ -266,7 +266,8 @@ std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, co
         if (core::action_bars_charge(acting)) {
             // The charge given up is priced as decide_charge prices it.
             if (!plan) plan.emplace(charge_plan(cache, state, side, weights));
-            if (const auto charge = decided_charge_prospect(cache, state, id, seed, weights, *plan)) {
+            if (const auto charge = decided_charge_prospect(cache, state, id, seed, weights, *plan);
+                charge && !shooter_stays(cache, state, *charge, weights)) {
                 c.shares += charge->gain;
             }
         }

@@ -125,7 +125,13 @@ int count_forecast_vp(GameState& scratch, Side side, std::span<const ScoringPoin
         total += forecast(scratch, side, points.subspan(first, last - first), round, &per_card);
         for (std::size_t c = 0; c < per_card.size(); ++c) {
             if (per_card[c] <= 0 || round < 1) continue;
-            std::vector<int>& by_round = scratch.mission->cards[c].vp_by_round;
+            ScoringCard& card = scratch.mission->cards[c];
+            // D-129: a Tactical card achieved is discarded; a Fixed one goes on scoring.
+            if (card.kind == CardKind::Secondary && scratch.mission->secondaries &&
+                scratch.mission->secondaries->hands[side_index(side)].mode != SecondaryMode::Fixed) {
+                card.active = false;
+            }
+            std::vector<int>& by_round = card.vp_by_round;
             if (by_round.size() < static_cast<std::size_t>(round)) by_round.resize(static_cast<std::size_t>(round), 0);
             by_round[static_cast<std::size_t>(round - 1)] += per_card[c];
         }
