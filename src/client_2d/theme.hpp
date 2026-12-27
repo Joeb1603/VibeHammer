@@ -69,6 +69,20 @@ bool begin_item_tooltip(float ems = 34.0f);  // while the last item is hovered
 void item_tooltip(const char* fmt, ...) IM_FMTARGS(1);  // the last item's, while it is hovered
 void tooltip(const char* fmt, ...) IM_FMTARGS(1);       // now
 
+// The rest of look A's small pieces, for the full-screen pages (the start screen, the army builder). D-190 part 33.
+[[nodiscard]] ImU32 ink(const ImVec4& colour, float alpha = 1.0f);
+// "VIBEHAMMER", spaced out, at the cursor.
+void wordmark(float scale);
+// A text ending at `right`, at the height `y` (window pixels), in the current font.
+void text_right(const std::string& text, float right, float y, const ImVec4& colour);
+// A text that acts as a button: "CHANGE \u203a".
+bool link(const char* id, const std::string& text, const ImVec4& colour);
+// One choice of a row of joined boxes ("Incursion \u00b7 1000 | Strike Force \u00b7 2000"), and its width. True when picked.
+bool segment(const char* text, bool chosen, bool first);
+[[nodiscard]] float segment_width(const char* text);
+// A setting with its switch on the right, a few words beside its name and the rest on hover. True when switched.
+bool toggle(const char* name, const char* note, bool& value, const char* help);
+
 // Upper case (ASCII), for the small labels.
 [[nodiscard]] std::string upper(std::string text);
 
