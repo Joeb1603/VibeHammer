@@ -177,3 +177,37 @@ TEST(D190_Deployment, ACrossedCheckCountsItsModelsInPlainWords_0301_0303) {
     ASSERT_TRUE(stacked.move_model(stacked.models()[0].model, stacked.models()[1].position));
     EXPECT_EQ(detail_of(card_of(gs, stacked), "No model on another, or in a wall").find("2 models are on top of each other"), 0u);
 }
+
+// A unit from reserves, a TRANSPORT or Infiltrators: every reason is on the panel, not only the first (20.04, 18.04, 24.20).
+TEST(D190_Deployment, AnArrivalsReasonsAreCountedToo_2004_1804_2420) {
+    const GameState gs = deploying();
+    const std::vector<DeployRow> rows = deploy_chooser(gs)->rows;
+    const auto row = std::find_if(rows.begin(), rows.end(), [&](const DeployRow& r) {
+        return core::find_undeployed(gs, r.unit)->models.size() >= 5;
+    });
+    ASSERT_NE(row, rows.end());
+    const DeployPlan plan = *DeployPlan::start(gs, row->unit);
+    const auto reason = [&](const std::string& text, std::size_t of) {
+        return core::SetUpProblem{text, {plan.models()[of].model}};
+    };
+    const DeployCard card = deploy_card(
+        gs, plan,
+        {reason("20.04: model 1 is not wholly within 6\" of a battlefield edge", 0),
+         reason("20.04: model 2 is not wholly within 6\" of a battlefield edge", 1),
+         reason("20.04: model 3 would be within Side B's deployment zone (no model is set up there before battle round 3)", 2),
+         reason("20.04: model 4 would be within 8\" of model 30 of unit 9", 3),
+         reason("24.20: model 5 would be within 8\" of Side B's deployment zone (Infiltrators: set it up wholly within "
+                "Side A's deployment zone, or more than 8\" from Side B's deployment zone and every enemy unit)", 4),
+         reason("18.04: model 5 is not wholly within 3\" of model 20 of unit 7 (its TRANSPORT)", 4)});
+    EXPECT_EQ(card.checks.front().detail,
+              "2 models are not wholly within 6\" of a battlefield edge\n1 model is in the enemy's deployment zone\n"
+              "1 model is within 8\" of an enemy unit\n1 model is within 8\" of the enemy's deployment zone\n"
+              "1 model is too far from its transport");
+
+    // An enemy rule that denies the arrival (D-166) is named.
+    const DeployCard denied = deploy_card(
+        gs, plan,
+        {reason("20.04 (D-166): model 1 would be within 8\" of model 30 of unit 9 (Stand-in Rule: enemy units set up from "
+                "Reserves cannot be set up within 8\")", 0)});
+    EXPECT_NE(denied.checks.front().detail.find("Stand-in Rule"), std::string::npos) << denied.checks.front().detail;
+}

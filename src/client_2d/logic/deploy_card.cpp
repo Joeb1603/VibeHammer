@@ -32,6 +32,13 @@ std::string in_few_words(const std::string& reason) {
     if (has(reason, "would be set up on ")) return "on another unit";
     if (has(reason, "would be more than 2\" from every other model")) return "more than 2\" from the rest of the unit";
     if (has(reason, "would be more than 9\" from another model")) return "more than 9\" from another model of the unit";
+    // Where a unit from reserves, a TRANSPORT or Infiltrators may stand (20.04, 24.09, 18.04, 18.05, 24.20). A reason that
+    // names a rule of the enemy's (D-166's denials) or another distance keeps its own words.
+    if (has(reason, "is not wholly within 6\" of a battlefield edge")) return "not wholly within 6\" of a battlefield edge";
+    if (has(reason, "'s deployment zone (no model is set up there")) return "in the enemy's deployment zone";
+    if (has(reason, "(its TRANSPORT)")) return "too far from its transport";
+    if (has(reason, "would be within 8\" of Side ")) return "within 8\" of the enemy's deployment zone";
+    if (has(reason, "would be within 8\" of model ") && !has(reason, "cannot be set up within")) return "within 8\" of an enemy unit";
     return {};
 }
 
