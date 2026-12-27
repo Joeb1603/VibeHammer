@@ -170,8 +170,8 @@ void two_lines(const std::string& text, float right, ImVec4 colour, const std::s
 }
 
 // Right-aligned text on the line just drawn (the cursor is put back on it).
-void right_text(const std::string& text, float right, ImVec4 colour, float line_y) {
-    const theme::FontScope mono(theme::fonts().mono);
+void right_text(const std::string& text, float right, ImVec4 colour, float line_y, float scale = 1.0f) {
+    const theme::FontScope mono(theme::fonts().mono, scale);
     ImGui::SetCursorPos(ImVec2(right - ImGui::CalcTextSize(text.c_str()).x, line_y));
     ImGui::TextColored(colour, "%s", text.c_str());
 }
@@ -191,6 +191,8 @@ void card_block(const CardVpView& c, std::optional<int> now) {
     const ImVec2 top = ImGui::GetCursorScreenPos();
     const float width = ImGui::GetContentRegionAvail().x;
     ImGui::Dummy(ImVec2(0.0f, pad * 0.35f));
+    const bool later_only = std::all_of(c.rows.begin(), c.rows.end(),
+                                        [](const MissionRowView& r) { return r.status == RowStatus::Later; });
     ImGui::Indent(pad);
     {
         const float y = ImGui::GetCursorPosY();
@@ -201,10 +203,15 @@ void card_block(const CardVpView& c, std::optional<int> now) {
         }
         ImGui::SameLine(0.0f, em * 0.5f);
         ImGui::SetCursorPosY(y);
-        const std::string total = std::to_string(c.total);
+        // Right of the name: its VP so far, and for a card with nothing to do now when it scores.
+        std::string total = std::to_string(c.total);
+        if (later_only && c.active && !c.rows.empty()) {
+            const std::string& when = c.rows.front().when;
+            total = (when.rfind("end of ", 0) == 0 ? when.substr(7) : when) + "  " + total;
+        }
         float total_w = 0.0f;
         {
-            const theme::FontScope mono(theme::fonts().mono);
+            const theme::FontScope mono(theme::fonts().mono, 0.85f);
             total_w = ImGui::CalcTextSize(total.c_str()).x;
         }
         {
@@ -213,19 +220,11 @@ void card_block(const CardVpView& c, std::optional<int> now) {
                      c.active ? theme::kText : theme::kTextDim, "##");
         }
         card_tooltip(c, now);
-        right_text(total, right, c.total > 0 ? theme::kBone : theme::kTextDim, y);
+        right_text(total, right, c.total > 0 ? theme::kBone : theme::kTextDim, y, 0.85f);
         ImGui::SetItemTooltip("Scored so far by this card.");
     }
-    // A card whose every way to score comes later (at the end of their turn, say) keeps one dim line: nothing to do now.
-    const bool later_only = !c.rows.empty() && std::all_of(c.rows.begin(), c.rows.end(), [](const MissionRowView& r) {
-        return r.status == RowStatus::Later;
-    });
-    if (later_only) {
-        std::string hover;
-        for (const MissionRowView& r : c.rows) hover += (hover.empty() ? "" : "\n") + r.text;
-        const theme::FontScope small(nullptr, 0.88f);
-        one_line("Later: " + c.rows.front().when, right, theme::kTextDim, hover);
-    }
+    // A card whose every way to score comes later (at the end of their turn, say), or that is over, is its name alone, its
+    // moment on the right of it: nothing to do now (D-190 part 24: the column stays short enough for the armies).
     for (std::size_t i = 0; i < (later_only ? 0 : c.rows.size()); ++i) {
         const MissionRowView& r = c.rows[i];
         ImGui::PushID(static_cast<int>(i));
@@ -235,7 +234,8 @@ void card_block(const CardVpView& c, std::optional<int> now) {
         ImGui::SetItemTooltip("%s", status_words(r.status));
         ImGui::SameLine(0.0f, em * 0.5f);
         const float x = ImGui::GetCursorPosX();
-        const std::string vp = r.vp > 0 ? (r.status == RowStatus::Scored ? "" : "+") + std::to_string(r.vp) : "-";
+        const std::string vp = r.vp > 0 ? (r.status == RowStatus::Scored ? "" : "+") + std::to_string(r.vp)
+                               : r.status == RowStatus::Scored || r.offer.empty() ? std::string("0") : r.offer;
         float vp_w = 0.0f;
         {
             const theme::FontScope mono(theme::fonts().mono);
@@ -246,11 +246,11 @@ void card_block(const CardVpView& c, std::optional<int> now) {
         std::string hover = r.text;
         if (!r.when.empty()) hover += "\nScores at the " + r.when + ".";
         hover += std::string("\n") + status_words(r.status);
-        two_lines(r.brief, right - vp_w - em * 0.6f, r.status == RowStatus::AtRisk ? theme::kAmber : theme::kText, hover);
+        two_lines(r.brief, right - vp_w - em * 0.6f, theme::kText, hover);
         const float after = ImGui::GetCursorPosY();
-        right_text(vp, right, r.vp > 0 ? theme::kBone : theme::kTextDim, y);
+        right_text(vp, right, r.vp > 0 ? theme::kBone : theme::kText, y);
         ImGui::SetCursorPosY(std::max(after, ImGui::GetCursorPosY()));
-        const std::string sub = r.counting;
+        const std::string& sub = r.status == RowStatus::AtRisk ? r.reason : r.counting;  // one short reason at most
         if (!sub.empty()) {
             ImGui::SetCursorPosX(x);
             const theme::FontScope small(nullptr, 0.88f);
@@ -308,7 +308,7 @@ void mission_tooltip(const MissionPanelView& view, const SideMissionView* side) 
         std::string line = s.title;
         if (s.disposition) line += " \u00b7 " + *s.disposition;
         if (s.role) line += " \u00b7 " + *s.role;
-        ImGui::TextColored(to_imvec(side_rgb(s.side)), "%s", line.c_str());
+        ImGui::TextColored(to_imvec(look_rgb(s.side)), "%s", line.c_str());
         ImGui::Text("%d VP: primary %d, secondary %d%s", s.total_vp, s.primary_vp, s.secondary_vp,
                     s.other_vp != 0 ? (", other " + std::to_string(s.other_vp)).c_str() : "");
     };
@@ -322,7 +322,7 @@ void mission_tooltip(const MissionPanelView& view, const SideMissionView* side) 
         ImGui::TextDisabled("VP limits");
         for (const std::string& c : view.caps) ImGui::TextUnformatted(c.c_str());
     }
-    ImGui::Text("Scored: VP your cards gave this battle round. Open: VP your cards would give now.");
+    ImGui::Text("Scored: VP your cards gave this battle round. Open: VP your cards can still give this turn.");
     ImGui::PopTextWrapPos();
     ImGui::EndTooltip();
 }
@@ -378,9 +378,7 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
     const int scored = mine.scored_this_round;
     for (const std::vector<CardVpView>* cards : {&mine.primaries, &mine.secondaries}) {
         for (const CardVpView& c : *cards) {
-            for (const MissionRowView& r : c.rows) {
-                if (r.status == RowStatus::OnTrack) open += r.vp;
-            }
+            open += open_vp(c.rows);
         }
     }
     heading_line("01", "YOUR MISSION", "+" + std::to_string(scored) + " scored \u00b7 " + std::to_string(open) + " open");
@@ -396,38 +394,40 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
     const float right = ImGui::GetContentRegionMax().x - pad;
     ImGui::Indent(pad);
     ImGui::Dummy(ImVec2(0.0f, pad * 0.3f));
-    const ImVec4 c = to_imvec(side_rgb(theirs.side));
+    const ImVec4 c = to_imvec(look_rgb(theirs.side));
     {
         const float y = ImGui::GetCursorPosY();
         const theme::FontScope bold(theme::fonts().bold);
         ImGui::TextColored(c, "They want");
         right_text(std::to_string(theirs.total_vp) + " VP", right, theme::kBone, y);
     }
-    // The cards that would score for them now, one line each; the rest on one line, named on hover.
-    std::string quiet;
-    int quiet_count = 0;
-    for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
-        for (const CardVpView& card : *cards) {
-            if (!card.active) continue;
-            const std::optional<int> now = forecast_of(forecasts, card.card);
-            if (!now || *now <= 0) {
-                quiet += (quiet.empty() ? "" : ", ") + card.name;
-                ++quiet_count;
-                continue;
+    // Their cards after one another, as a sentence: those that would score now with their VP, then the others, dim; each
+    // card's hover is whole.
+    bool first = true;
+    for (const bool scoring : {true, false}) {
+        for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
+            for (const CardVpView& card : *cards) {
+                const int now = forecast_of(forecasts, card.card).value_or(0);
+                if (!card.active || (now > 0) != scoring) continue;
+                const theme::FontScope small(nullptr, 0.92f);
+                const std::string vp = scoring ? " +" + std::to_string(now) : std::string();
+                if (!first) {
+                    ImGui::SameLine(0.0f, em * 0.8f);
+                    if (ImGui::GetCursorPosX() + ImGui::CalcTextSize((card.name + vp).c_str()).x > right) ImGui::NewLine();
+                }
+                first = false;
+                ImGui::PushID(static_cast<int>(card.card));
+                ImGui::BeginGroup();
+                ImGui::TextColored(scoring ? theme::kText : theme::kTextDim, "%s", card.name.c_str());
+                if (scoring) {
+                    ImGui::SameLine(0.0f, 0.0f);
+                    ImGui::TextColored(theme::kBad, "%s", vp.c_str());
+                }
+                ImGui::EndGroup();
+                card_tooltip(card, now);
+                ImGui::PopID();
             }
-            const float y = ImGui::GetCursorPosY();
-            const std::string vp = "+" + std::to_string(*now) + " now";
-            ImGui::PushID(static_cast<int>(card.card));
-            one_line(card.name, right - em * 4.5f, theme::kText, "##");
-            card_tooltip(card, now);
-            right_text(vp, right, theme::kBad, y);
-            ImGui::PopID();
         }
-    }
-    if (quiet_count > 0) {
-        const theme::FontScope small(nullptr, 0.88f);
-        one_line(std::to_string(quiet_count) + (quiet_count == 1 ? " card" : " cards") + " scoring nothing now: " + quiet,
-                 right, theme::kTextDim, quiet);
     }
     if (theirs.secondary_hidden) {
         const theme::FontScope small(nullptr, 0.88f);

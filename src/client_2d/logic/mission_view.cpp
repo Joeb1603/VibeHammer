@@ -145,6 +145,48 @@ std::optional<core::ScoringMoment> achieve_waiting(const core::GameState& state,
     return std::nullopt;
 }
 
+// The VP a row's words state: "+3 VP per ..." reads "+3 VP each", "5 VP if ..." reads "5 VP"; empty without.
+std::string stated_vp(const std::string& text) {
+    std::size_t i = text.rfind("or instead: ", 0) == 0 ? 12 : text.rfind("plus: ", 0) == 0 ? 6 : 0;
+    const bool plus = i < text.size() && text[i] == '+';
+    if (plus) ++i;
+    const std::size_t digits = i;
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+    if (i == digits || text.compare(i, 3, " VP") != 0) return "";
+    const std::string n = text.substr(digits, i - digits);
+    const bool each = text.compare(i, 8, " VP for ") == 0 || text.compare(i, 8, " VP per ") == 0;
+    return (plus ? "+" : "") + n + " VP" + (each ? " each" : "");
+}
+
+// The same without its words, for the column of numbers: "3", "4 ea".
+std::string offered_vp(const std::string& text) {
+    std::string s = stated_vp(text);
+    if (!s.empty() && s[0] == '+') s.erase(0, 1);
+    if (const std::size_t at = s.find(" VP each"); at != std::string::npos) return s.substr(0, at) + " ea";
+    if (const std::size_t at = s.find(" VP"); at != std::string::npos) return s.substr(0, at);
+    return s;
+}
+
+// Why a row about objectives gives nothing now: who holds the ones that would achieve it, two names at most.
+std::string at_risk_reason(const core::GameState& state, core::Side side, const std::vector<std::size_t>& objectives) {
+    std::string names;
+    bool theirs = true;
+    bool empty = true;
+    std::size_t n = 0;
+    for (const std::size_t o : objectives) {
+        if (o >= state.mission->objectives.size()) continue;
+        const auto& x = state.mission->objectives[o];
+        theirs = theirs && x.controller == core::opponent(side);
+        empty = empty && !x.controller;
+        if (++n <= 2) names += (names.empty() ? "" : ", ") + x.name;
+    }
+    if (n == 0) return "";
+    if (n > 2) names += " +" + std::to_string(n - 2);
+    if (theirs) return names + (n == 1 ? " is theirs" : ": theirs");
+    if (empty) return names + (n == 1 ? " is empty" : ": empty");
+    return names + ": not yours";
+}
+
 std::string counted_names(const core::GameState& state, const core::ScoringCount& count,
                           const std::vector<std::uint32_t>& items) {
     std::vector<std::string> names;
@@ -327,6 +369,7 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
             MissionRowView v;
             v.text = row_text(b.rows[i]);
             v.brief = brief_row(v.text);
+            v.offer = offered_vp(v.text);
             v.when = trigger_words(state, b);
             if (passed && scores.known) {
                 // Its moments have passed this round: what this row gave.
@@ -407,6 +450,7 @@ void allocate_pending(const core::GameState& state, core::Side side, std::vector
                 v.objectives.assign(p.counted.begin(), p.counted.end());
             } else if (v.status == RowStatus::AtRisk) {
                 v.objectives = core::objectives_for_row(state, p.card, p.block, p.block_row);
+                v.reason = at_risk_reason(state, side, v.objectives);
             }
         }
     }
@@ -695,23 +739,6 @@ CentreMarks centre_marks(const core::GameState& state) {
     return out;
 }
 
-namespace {
-
-// The VP a row's words state: "+3 VP per ..." reads "+3 VP each", "5 VP if ..." reads "5 VP"; empty without.
-std::string stated_vp(const std::string& text) {
-    std::size_t i = text.rfind("or instead: ", 0) == 0 ? 12 : text.rfind("plus: ", 0) == 0 ? 6 : 0;
-    const bool plus = i < text.size() && text[i] == '+';
-    if (plus) ++i;
-    const std::size_t digits = i;
-    while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
-    if (i == digits || text.compare(i, 3, " VP") != 0) return "";
-    const std::string n = text.substr(digits, i - digits);
-    const bool each = text.compare(i, 8, " VP for ") == 0 || text.compare(i, 8, " VP per ") == 0;
-    return (plus ? "+" : "") + n + " VP" + (each ? " each" : "");
-}
-
-}  // namespace
-
 // The two units of `side` nearest to any of `objectives` (by their models' distance to its area, 01.04), worded
 // "Closest: Legionaries 1 (8\") to Centre, Terminators 3 (in range)". Distance only: no judgement of which to send.
 std::string closest_units(const core::GameState& state, core::Side side, const std::vector<std::size_t>& objectives) {
@@ -744,6 +771,25 @@ std::string closest_units(const core::GameState& state, core::Side side, const s
                                                 state.mission->objectives[near[n].objective].name + ")");
     }
     return out;
+}
+
+int open_vp(const std::vector<MissionRowView>& rows) {
+    int total = 0;
+    int best = 0;
+    for (const MissionRowView& r : rows) {
+        if (r.text.rfind("or instead: ", 0) != 0) {
+            total += best;
+            best = 0;
+        }
+        if (r.status == RowStatus::OnTrack && r.vp > 0) {
+            best = std::max(best, r.vp);
+        } else if (r.status == RowStatus::AtRisk) {
+            int n = 0;
+            for (std::size_t i = 0; i < r.offer.size() && r.offer[i] >= '0' && r.offer[i] <= '9'; ++i) n = n * 10 + (r.offer[i] - '0');
+            best = std::max(best, n);
+        }
+    }
+    return total + best;
 }
 
 CommandPlan command_plan(const core::GameState& state, const MissionPanelView& view, core::Side side,

@@ -685,6 +685,7 @@ private:
     void draw_selected_unit();
     [[nodiscard]] bool menu_footer_shown() const;
     [[nodiscard]] bool menu_is_melee() const;
+    float armies_height_ = 0.0f;  // the armies' part of the left column, as drawn last frame (D-190 part 24)
     [[nodiscard]] bool move_panel_shown() const;
     void draw_menu_footer();
     // The click menu's entry chosen: the menu closes and the board takes the choice (D-029, D-041, D-043).

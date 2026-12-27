@@ -19,6 +19,9 @@ struct Rgb {
 
 // The side colour used before M55 (blue for A, red for B). Shade 1 of each side is this colour.
 [[nodiscard]] Rgb side_rgb(core::Side side);
+// Look A's colour of a side, as the mockups (D-190 part 24): the soft blue and rust the screens and the board draw a side
+// in. The shades below (D-065) stay the palette that tells one side's units apart by colour.
+[[nodiscard]] Rgb look_rgb(core::Side side);
 
 // The number of shades each side has; a side with more units repeats them (index wraps). D-065: six since M55, ten
 // since M67 (the first six unchanged).
