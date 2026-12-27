@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0004",
+    "name": "Charged",
+    "hash": "fnv1a64:d233000000000004"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "this_turn": [
+          "was_charged"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "T",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

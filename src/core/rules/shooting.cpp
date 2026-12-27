@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cctype>
 #include <cstdio>
 #include <map>
 #include <optional>
@@ -194,7 +195,33 @@ private:
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<PosedModel>> blockers_;
     std::optional<TerrainView> terrain_;  // M88: only with terrain
     std::optional<bool> may_grant_blast_;  // M174b (D-189): record_may_grant(state, unit's side, [BLAST])
+
+public:
+    bool ignore_only_ = false;  // M203 (D-233, ST3): while an "only_target" block's own eligibility is read
 };
+
+bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, ShootingType type,
+               const Unit& target, TargetFacts& facts);
+
+// M203 (D-233, ST3): an "only_target" block of ranged attacks ("it can only target that enemy unit"; with "if_eligible",
+// only while one of them is an eligible target for this model and weapon, read without the block).
+std::optional<std::string> only_target_problem(const Unit& unit, const Model& model, const WeaponProfile& profile,
+                                               ShootingType type, const Unit& target, TargetFacts& facts) {
+    if (facts.ignore_only_ || !records_in_play(facts.state())) return std::nullopt;
+    const std::optional<OnlyTargets> only = record_only_targets(facts.state(), unit, WeaponKind::Ranged);
+    if (!only || std::find(only->units.begin(), only->units.end(), target.id) != only->units.end()) return std::nullopt;
+    if (only->if_eligible) {
+        facts.ignore_only_ = true;
+        const bool eligible = std::any_of(only->units.begin(), only->units.end(), [&](UnitId id) {
+            const Unit* t = facts.state().find_unit(id);
+            return t != nullptr && t->side != unit.side && target_ok(unit, model, profile, type, *t, facts);
+        });
+        facts.ignore_only_ = false;
+        if (!eligible) return std::nullopt;
+    }
+    return "D-233: " + unit_label(unit.id) + " can only target the units " + record_name(facts.state(), only->record) +
+           " selected";
+}
 
 // 10.07 (M101, D-103): an [INDIRECT FIRE] weapon fired in indirect shooting.
 bool indirect_at(ShootingType type, const WeaponAbilities& abilities) {
@@ -217,6 +244,7 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
     if ((std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), target.id) != unit.phase_flags.cannot_target.end())) {  // M168b (D-175): Formless Horror
         return "D-175: " + unit_label(unit.id) + " cannot target " + unit_label(target.id) + " this phase (a rule)";
     }
+    if (auto p = only_target_problem(unit, model, profile, type, target, facts)) return p;  // M203 (D-233, ST3)
     if (snap && !within_snap_range(unit, target)) {
         return "15.09: " + unit_label(target.id) + " is not within 24\" of " + unit_label(unit.id) +
                " (snap shooting)";
@@ -293,6 +321,7 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     const bool close_quarters = type == ShootingType::CloseQuarters;
     if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
     if ((std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), target.id) != unit.phase_flags.cannot_target.end())) return false;  // M168b (D-175)
+    if (only_target_problem(unit, model, profile, type, target, facts)) return false;  // M203 (D-233, ST3)
     if (type == ShootingType::Snap && (!within_snap_range(unit, target) || facts.target_engaged(target) ||
                                        record_overwatch_forbidden(facts.state(), target))) {
         return false;  // 15.09, 04.02 (07.02.01: no 17.03 exception)
@@ -347,6 +376,7 @@ void for_each_shot_option(const GameState& state, const Unit& unit, ShootingType
     TargetFacts facts(state, unit);
     for (const Model& model : unit.models) {
         for (std::size_t w = 0; w < model.weapons.size(); ++w) {
+            if (!rule_shooting_allows(state, unit.id, model, model.weapons[w])) continue;  // M203 (D-233, ST3)
             for (std::size_t p = 0; p < model.weapons[w].profiles.size(); ++p) {
                 const WeaponProfile& profile = model.weapons[w].profiles[p];
                 if (!profile_selectable(state, unit, model, model.weapons[w], profile, type)) continue;
@@ -700,7 +730,8 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
                                           close_quarters_at_engaged();
             if (records_in_play(state)) {  // M168b (D-175): Siege Shield, Fortification
                 const std::optional<RecordCloseQuarters> cq = record_close_quarters(state, unit, model);
-                f.no_close_quarters_penalty = cq && cq->no_hit_penalty;
+                // M203 (D-233, AT4): but the attacks of a weapon of its "except" abilities (Ceaseless Cannonade).
+                f.no_close_quarters_penalty = cq && cq->no_hit_penalty && !record_close_quarters_penalty_kept(*cq, profile);
                 f.fortification_target = target != nullptr && !abilities.has<ability::CloseQuarters>() &&
                                          fortification_engaged_only(state, *target);
             }
@@ -765,6 +796,14 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
                        model_meets_cover(*view, model, *target, m);
             });
         }
+        // M203 (D-233, CV1): a record's screen (15.10's reading, or D-198's: every model screened or meeting 13.08).
+        if (cover_can_apply(abilities) && !sel.benefit_of_cover && target != nullptr &&
+            any_record(state, &RuleRecord::has_screen)) {
+            if (!view) view.emplace(state);
+            sel.benefit_of_cover = record_screen_cover(state, unit, model, *target, [&](const Model& m) {
+                return !state.terrain.empty() && model_meets_cover(*view, model, *target, m);
+            });
+        }
         // 24.18 (M90, D-091): the target can't have the benefit of cover against an [IGNORES COVER] weapon's attacks.
         if (cover_can_apply(abilities) && !sel.benefit_of_cover && !state.terrain.empty() && target != nullptr) {
             // 13.08 (D-089): decided when the targets are selected; models lost later don't change it.
@@ -782,6 +821,27 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         out.push_back(sel);
     }
     return out;
+}
+
+// M203 (D-233, ST3): a rule's shooting of some models and weapons only ("the Tempestor Aquilon can shoot with its sentry
+// weapon"): RuleShooting's `models` and `weapons` (by name, or the part before " - ").
+bool rule_shooting_allows(const GameState& state, UnitId unit, const Model& model, const Weapon& weapon) {
+    if (!state.flow.rule_shooter || state.flow.rule_shooter->unit != unit) return true;
+    const RuleShooting& r = *state.flow.rule_shooter;
+    if (!r.models.empty() && std::find(r.models.begin(), r.models.end(), model.id) == r.models.end()) return false;
+    if (r.weapons.empty()) return true;
+    const auto lower = [](std::string_view x) {
+        std::string out(x);
+        for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return out;
+    };
+    const std::string name = lower(weapon.name);
+    const std::size_t dash = name.find(" - ");
+    const std::string stem = dash == std::string::npos ? name : name.substr(0, dash);
+    return std::any_of(r.weapons.begin(), r.weapons.end(), [&](const std::string& w) {
+        const std::string n = lower(w);
+        return n == name || n == stem;
+    });
 }
 
 }  // namespace wh40k::core

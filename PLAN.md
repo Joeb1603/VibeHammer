@@ -1642,7 +1642,9 @@ the coverage report rather than merging it.
    - Results: an Order is a definition beside D-180's doctrines (OR1), an OFFICER's allowance and the `issue_order` step
      (OR2), the blocks that change issuing (OR3) and an Order's lasting (OR4); the bot's `orders` key on; every
      identity set line as before; M207's handoff in the project files.
-4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
+4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1. ✅ Done: D-233;
+   the forms on test-only records (`tests/data/rules/d233_*.json`, `D233_*`), with the Necrons' and the Knights'
+   variants that cost little (D-233 section 9 names those left to their milestones); no shipped record uses them.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
    - Acceptance: one record per row (`AR_<Rule>` each, `D235_Survey`: every M205 row's key reads as a record), the
