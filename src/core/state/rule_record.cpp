@@ -6192,10 +6192,11 @@ std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool st
         // M206 (D-236): an ends_move trigger's too ("if an enemy unit ends a move within 8\" of this unit": Screening Line).
         // M207 (D-237): and a set_up trigger's ("an enemy unit is set up within 8\" of the bearer's unit": Reactive
         // Command).
-        const bool ends_move = w.contains("on") && (w.at("on") == "ends_move" || w.at("on") == "set_up") && !stratagem;
+        const bool set_up = w.contains("on") && w.at("on") == "set_up" && w.contains("units");
+        const bool ends_move = w.contains("on") && (w.at("on") == "ends_move" || set_up) && !stratagem;
         if ((!any_move && !ends_move) || rest.at("from") != "unit") {
-            fail(where, "D-233: \"from\": \"unit\" measures an ends_any_move or a rule's ends_move (D-237: or set_up) "
-                        "trigger's units from the rule's whole unit");
+            fail(where, "D-233: \"from\": \"unit\" measures an ends_any_move or a rule's ends_move (D-237: or a set_up "
+                        "with \"units\") trigger's units from the rule's whole unit");
         }
         from_unit = true;
         rest.erase("from");
@@ -6337,7 +6338,7 @@ std::optional<RecordTarget> m203_target(const Json& j, const std::string& where)
         if (a.contains("any") && a.at("any") != true) fail(at, "D-237: \"any\" is true or omitted");
         const int counts = static_cast<int>(a.contains("exactly")) + static_cast<int>(a.contains("up_to")) +
                            static_cast<int>(a.contains("at_least")) + static_cast<int>(a.contains("any"));
-        if (counts > 1) fail(at, "D-233: a part counts \"exactly\", \"up_to\", \"at_least\" or \"any\" (none: exactly 1)");
+        if (counts > 1) fail(at, "D-233: a part counts \"exactly\", \"up_to\" or \"at_least\" (none: exactly 1; D-237: or \"any\")");
         x.exactly = a.contains("exactly") ? positive(a, "exactly", at) : counts == 0 ? 1 : 0;
         if (a.contains("up_to")) x.up_to = positive(a, "up_to", at);
         if (a.contains("at_least")) x.at_least = positive(a, "at_least", at);

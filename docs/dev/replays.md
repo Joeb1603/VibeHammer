@@ -120,6 +120,9 @@ cmake --build build/linux && (cd build/linux && ctest)
 # and m181b_primarch.json (army rules on: Primarch of the First Legion's choice of two, then Mist-wreathed Shadow Realms
 # and the Lion's ingress move in battle round 1, seed 1812) (M181b):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D199_Replay.DISABLED_RegenerateM181bReplay
+# and m207_orders.json (army rules on: a Castellan's Take Aim! issued to Cadian Shock Troops, who then shoot, seed 207)
+# (M207):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D237_Replay.DISABLED_RegenerateM207Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -508,3 +511,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   `ChooseRuleOption` of a set of two options), then uses Mist-wreathed Shadow Realms (into Strategic Reserves as a
   repositioned unit); in that turn's Move Units step, battle round 1, he makes an ingress move where the engine proposes;
   it stops there. `D095_Closure` checks it paced only. Every other replay is byte for byte the same. `m181_devout_push.json`'s generator keeps M181b's rules out (`without_records`).
+- M207 (D-237): no format change. New: `m207_orders.json` (`D237_Replay`), army rules on: a Cadian Castellan and Cadian
+  Shock Troops against ten Termagants 12" away, side A first, seed 207: in side A's first Command phase the Castellan
+  issues Take Aim! to the Shock Troops and no second Order (Voice Of Command, a `UseRule`, then
+  `ChooseRuleOption`s), and in its Shooting phase they shoot with BS improved by 1; it stops once their attacks are
+  resolved. `D095_Closure` checks it paced only. Every other replay is byte for byte the same.

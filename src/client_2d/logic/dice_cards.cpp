@@ -411,7 +411,7 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
             m.table = t;
             if (hits_on_sixes) {
                 // M207 (D-237): a rule's shooting in which only an unmodified 6 hits (Counterstrategist).
-                m.working += " Only an unmodified 6 hits, whatever the BS and its modifiers.";
+                m.working += " An unmodified roll of 5 or less always fails, so only a 6+ hits.";
             } else if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
                 // 10.07: Indirect shooting fails an unmodified roll up to N whatever the BS and its modifiers.
                 m.working += " Indirect shooting: an unmodified roll of " + std::to_string(ap.unmodified_hit_fails_to) +
