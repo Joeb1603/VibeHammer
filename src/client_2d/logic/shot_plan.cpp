@@ -59,8 +59,10 @@ ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::Shootin
                                              [&](const core::Model& x) { return x.id == d.model; });
         const core::Weapon& w = m.weapons[d.weapon_index];
         const core::WeaponProfile& p = w.profiles[d.profile_index];
-        options_.push_back(ShotOption{d, w.name, p.name, p.has<core::ability::Hazardous>(),
-                                      p.has<core::ability::CloseQuarters>()});
+        // The abilities in play: a rule can grant or remove one (D-148).
+        const core::WeaponAbilities in_play = core::weapon_abilities(state, u, m, p);
+        options_.push_back(ShotOption{d, w.name, p.name, in_play.has<core::ability::Hazardous>(),
+                                      in_play.has<core::ability::CloseQuarters>(), in_play.has<core::ability::OneShot>()});
     }
     if (!options_.empty()) {
         // The first option; D-071: if it is [HAZARDOUS], the same weapon's first other profile at the same
@@ -166,6 +168,7 @@ std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, co
     std::vector<const ShotOption*> mine;
     for (const ShotOption& o : options_) {
         if (one_target() && o.declaration.target != target) continue;  // 15.09: the others hold fire
+        if (every_weapon_ && o.one_shot) continue;  // 24.26: spent for the battle, so only when the player picks it
         if (o.declaration.model == model && !o.hazardous) mine.push_back(&o);
     }
     if (mine.empty()) return {};

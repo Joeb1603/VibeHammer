@@ -75,7 +75,9 @@ FiringRow weapon_row(const core::GameState& state, const core::Unit& shooter, co
     std::optional<std::size_t> profile;
     std::vector<std::size_t> profiles;
     bool only_hazardous = true;
+    bool only_one_shot = true;
     bool reaches_aimed = false;
+    bool reaches_safely = false;  // ... with a profile that isn't [HAZARDOUS]
     for (const ShotOption& o : options) {
         if (o.declaration.weapon_index != weapon) continue;
         if (row.name.empty()) row.name = o.weapon;
@@ -84,7 +86,10 @@ FiringRow weapon_row(const core::GameState& state, const core::Unit& shooter, co
             profiles.push_back(o.declaration.profile_index);
         }
         only_hazardous = only_hazardous && o.hazardous;
-        reaches_aimed = reaches_aimed || (aimed != nullptr && o.declaration.target == aimed->id);
+        only_one_shot = only_one_shot && o.one_shot;
+        const bool there = aimed != nullptr && o.declaration.target == aimed->id;
+        reaches_aimed = reaches_aimed || there;
+        reaches_safely = reaches_safely || (there && !o.hazardous);
     }
     if (now) profile = now->profile_index;
     for (const ShotOption& o : options) {
@@ -106,11 +111,13 @@ FiringRow weapon_row(const core::GameState& state, const core::Unit& shooter, co
     }
     if (now) row.target = now->target;
     row.elsewhere = now && aimed != nullptr && now->target != aimed->id;
-    row.switched = row.elsewhere && !reaches_aimed;
+    row.switched = row.elsewhere && !reaches_safely;
     if (aimed != nullptr && !reaches_aimed) {
         const Why why = why_not(state, shooter, m, weapon, plan.type(), *aimed);
         row.why = why.words;
         row.reason = why.reason;
+    } else if (row.switched) {
+        row.why = "can reach " + unit_player_name(state, aimed->id) + " only with a hazardous profile";
     } else if (!now && !firing.empty() && plan.one_set(m.id)) {
         const bool close = std::any_of(options.begin(), options.end(), [&](const ShotOption& o) {
             return o.declaration.weapon_index == weapon && o.close_quarters;
@@ -125,6 +132,7 @@ FiringRow weapon_row(const core::GameState& state, const core::Unit& shooter, co
         }
     }
     if (!now && row.why.empty() && only_hazardous) row.why = "hazardous: fires only if you pick it";
+    if (!now && row.why.empty() && only_one_shot) row.why = "one shot a battle: fires only if you pick it";
     return row;
 }
 
