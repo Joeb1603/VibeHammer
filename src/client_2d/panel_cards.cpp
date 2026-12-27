@@ -361,7 +361,11 @@ ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& 
         (!offer->note.empty() || card.situation.find(offer->unit) == std::string::npos)) {
         dim_text("For " + offer->unit + (offer->note.empty() ? "." : ": " + offer->note + "."));
     }
-    dim_text(card.situation);
+    // Fire can be split: with a unit picked, the attacks at that unit.
+    const ReactionChoice* choice =
+        picked && offer != nullptr && picked->choice < offer->choices.size() ? &offer->choices[picked->choice] : nullptr;
+    const std::string at_picked = choice != nullptr ? attack_sentence(gs, choice->unit) : std::string();
+    dim_text(at_picked.empty() ? card.situation : at_picked);
     gap();
     if (card.offers.size() > 1 || (offer != nullptr && offer->choices.size() > 1)) {
         for (std::size_t i = 0; i < card.offers.size(); ++i) {

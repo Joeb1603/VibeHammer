@@ -12,6 +12,7 @@
 #include "core/model/dice_expr.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
+#include "dice_cards.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -190,6 +191,12 @@ std::optional<ReactionCard> reaction_card(const core::GameState& state, const St
         } else {
             p = split_label(c.label);
         }
+        // Fire Overwatch's hits to expect with its price waived too (15.01.01), not only at its own.
+        if (const auto* use = std::get_if<core::action::UseStratagem>(&c.action);
+            use != nullptr && use->stratagem == core::Stratagem::FireOverwatch && !p.own.empty() &&
+            p.own.find(" - ") == std::string::npos) {
+            p.own += overwatch_estimate(state, use->unit);
+        }
         const std::string name = title_case(p.name);
         auto it = std::find_if(card.offers.begin(), card.offers.end(),
                                [&](const ReactionOffer& o) { return o.name == name && o.price == p.price; });
@@ -201,9 +208,9 @@ std::optional<ReactionCard> reaction_card(const core::GameState& state, const St
                 const std::optional<StratagemCard> words = core::is_core_stratagem(use->stratagem)
                                                                ? core_stratagem_card(use->stratagem)
                                                                : stratagem_card(state, use->stratagem);
-                if (words) offer.effect = first_upper(words->effect);
+                if (words) offer.effect = first_upper(plain_text_codes(words->effect));  // no rule numbers (D-181)
             } else if (const auto* rule = std::get_if<core::action::UseRule>(&c.action)) {
-                offer.effect = first_upper(rule_card(state, rule->record, rule->effect).effect);
+                offer.effect = first_upper(plain_text_codes(rule_card(state, rule->record, rule->effect).effect));
             }
             card.offers.push_back(std::move(offer));
             it = std::prev(card.offers.end());

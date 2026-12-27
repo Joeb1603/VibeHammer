@@ -3128,8 +3128,6 @@ std::string StratagemPicks::insane_bravery_label() const {
     return "Insane Bravery (" + std::to_string(cost(core::Stratagem::InsaneBravery)) + " CP)";
 }
 
-namespace {
-
 // D-181 (item 3): " - 12 shots, about 2 hits (only 6s hit)": the unit's ranged attacks (each weapon's A, a random A at
 // its average), and a sixth of them; the targets' range and visibility are the engine's to check when it shoots.
 std::string overwatch_estimate(const core::GameState& state, core::UnitId unit) {
@@ -3149,8 +3147,6 @@ std::string overwatch_estimate(const core::GameState& state, core::UnitId unit) 
     std::snprintf(text, sizeof(text), " - %.0f shots, about %.1f hits (only 6s hit)", shots, hits);
     return text;
 }
-
-}  // namespace
 
 std::vector<ReactionChoice> StratagemPicks::reactions(const core::GameState& state) const {
     std::vector<ReactionChoice> out;
