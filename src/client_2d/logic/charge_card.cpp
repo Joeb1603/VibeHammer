@@ -9,8 +9,8 @@
 #include "core/geometry/units.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/charge.hpp"
-#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
+#include "rolled_event.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -59,8 +59,8 @@ std::optional<ChargeCard> charge_card(const core::GameState& state, core::UnitId
         // Rounded up, so a unit 7.02" away doesn't read as a 7's reach.
         std::snprintf(text, sizeof(text), "%.1f\"", std::ceil(static_cast<double>(in) * 10.0 - 0.005) / 10.0);
         o.distance = text;
-        const int gap = static_cast<int>(std::ceil((*d - core::EPS_MM) / core::MM_PER_INCH));
-        o.needed = std::max(2, gap - core::record_charge_bonus(state, *unit, {other.id}));
+        o.needed = core::charge_roll_needed(state, *unit, other).value_or(2);
+        if (picking) o.max_in = core::charge_reach_in(state, *unit, other);
         o.percent = two_d6_percent(o.needed);
         o.reached = std::find(reached.begin(), reached.end(), other.id) != reached.end();
         found.push_back({*d, o});
@@ -68,6 +68,16 @@ std::optional<ChargeCard> charge_card(const core::GameState& state, core::UnitId
     std::stable_sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     for (auto& f : found) card.options.push_back(std::move(f.second));
     return card;
+}
+
+std::optional<core::TwoD6> last_charge_dice(const std::vector<LogEntry>& log, core::UnitId unit) {
+    std::optional<core::TwoD6> dice;
+    for (auto e = log.rbegin(); e != log.rend() && !dice; ++e) {
+        for (const core::GameEvent& ev : e->events) {  // the entry's last: the roll as it stands
+            if (const auto* r = rolled_event<core::event::ChargeRolled>(ev); r != nullptr && r->unit == unit) dice = r->roll;
+        }
+    }
+    return dice;
 }
 
 std::string heroic_intervention_risk(const core::GameState& state, core::Side charging) {

@@ -89,6 +89,74 @@ TEST(D190_ChargeCard, TheReachedTargetsAreTheEnginesAndWithinTheRoll_1104) {
     EXPECT_GT(reached, 0);
 }
 
+// 21.03 / FAQ Q59: a charge that takes to the skies goes 2" less, so each target needs 2 more; [HARPOONED] (D-172) adds
+// 2 to the roll, so each needs 2 less and the move goes 2" further.
+TEST(D190_ChargeCard, TheSkiesAndTheHarpoonChangeWhatIsNeeded_2103) {
+    const Timeline& t = game("m134_mission_pack_bot_game");
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    int checked = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        const std::optional<UnitId> unit = picking_charge_targets(gs);
+        if (!unit || !gs.flow.charge) continue;
+        const ChargeCard plain = *charge_card(gs, *unit);
+        gs.flow.charge->take_to_the_skies = true;
+        const ChargeCard skies = *charge_card(gs, *unit);
+        gs.flow.charge->take_to_the_skies.reset();
+        gs.flow.charge->harpooned = plain.options.front().target;
+        const ChargeCard harpoon = *charge_card(gs, *unit);
+        ASSERT_EQ(plain.options.size(), skies.options.size());
+        ASSERT_EQ(plain.options.size(), harpoon.options.size());
+        for (std::size_t i = 0; i < plain.options.size(); ++i) {
+            if (plain.options[i].needed < 5) continue;  // never below 2
+            EXPECT_EQ(skies.options[i].needed, plain.options[i].needed + 2);
+            EXPECT_EQ(harpoon.options[i].needed, plain.options[i].needed - 2);
+            EXPECT_EQ(harpoon.options[i].max_in, std::min(12, *plain.options[i].max_in + 2));
+            ++checked;
+        }
+    }
+    EXPECT_GT(checked, 0);
+}
+
+// 15.02: a Charge roll re-rolled is read as it stands: the card's dice and the failed charge's line.
+TEST(D190_ChargeCard, AReRolledChargeRollReadsAsItStands_1502) {
+    const GameState& gs = game("m151_army_rules").frame(0).state;
+    ASSERT_FALSE(gs.units.empty());
+    const UnitId unit = gs.units.front().id;
+    const event::ChargeRolled first{unit, TwoD6{{1, 2}}, {}};
+    const event::ChargeRolled second{unit, TwoD6{{4, 5}}, {}};
+    std::vector<LogEntry> log(3);
+    log[0].events = {event::TurnStarted{}, first};
+    EXPECT_EQ(last_charge_dice(log, unit), first.roll);
+    log[1].events = {event::DiceRerolled{RollKind::Charge, unit, std::nullopt, {1, 2}, {4, 5}, second}};
+    log[2].events = {event::ChargeResolved{unit, false, ""}};
+    EXPECT_EQ(last_charge_dice(log, unit), second.roll);
+    EXPECT_FALSE(last_charge_dice(log, UnitId{9999}).has_value());
+    const std::vector<StoryLine> story = turn_story(gs, log, log.size());
+    ASSERT_EQ(story.size(), 1u);
+    EXPECT_NE(story.front().text.find("rolled 9"), std::string::npos) << story.front().text;
+}
+
+// D-149: a battle-shock roll a rule re-rolled counts once, as it ended.
+TEST(D190_TurnStory, AReRolledBattleShockCountsAsItEnded) {
+    const GameState& gs = game("m151_army_rules").frame(0).state;
+    ASSERT_FALSE(gs.units.empty());
+    const Unit& unit = gs.units.front();
+    event::BattleShockRolled failed{unit.id, {}};
+    failed.roll.becomes_battle_shocked = true;
+    event::BattleShockRolled passed{unit.id, {}};
+    passed.roll.becomes_battle_shocked = false;
+    std::vector<LogEntry> log(2);
+    log[0].events = {event::TurnStarted{}, failed};
+    EXPECT_EQ(turn_story(gs, log, 1).size(), 1u);
+    EXPECT_NE(command_start(gs, log, 1, unit.side).battle_shock.find("failed"), std::string::npos);
+    log[1].events = {event::RollChangedByRule{RollKind::BattleShock, unit.id, {"Stand-in"}, {0}, {1, 2}, {6, 6}, std::nullopt, passed}};
+    EXPECT_TRUE(turn_story(gs, log, 2).empty());
+    const std::string text = command_start(gs, log, 2, unit.side).battle_shock;
+    EXPECT_EQ(text.find("failed"), std::string::npos) << text;
+    EXPECT_NE(text.find("passed"), std::string::npos) << text;
+}
+
 // 12.04: the unit fighting now is the engine's, those that fought are the ones the engine has selected, and the units
 // the pending pick offers are the ones the list says are picked now.
 TEST(D190_FightOrder, TheRowsFollowTheEnginesFightSequence_1204) {
@@ -124,6 +192,34 @@ TEST(D190_FightOrder, TheRowsFollowTheEnginesFightSequence_1204) {
     }
     EXPECT_GT(picks, 0);
     EXPECT_GT(fights, 0);
+}
+
+// A forced fight (app 05.04.05) isn't a pick of the alternation: the player the sequence names picks after it.
+TEST(D190_FightOrder, AForcedFightDoesNotTakeATurn_1204) {
+    const Timeline& t = game("m134_mission_pack_bot_game");
+    int checked = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        if (!gs.flow.fight || gs.flow.stage != Stage::Fight || !gs.flow.fight_sequence) continue;
+        const Side own = gs.find_unit(gs.flow.fight->unit)->side;
+        gs.flow.fight->forced = true;
+        gs.flow.fight_sequence->selecting = own;
+        const std::optional<FightOrder> order = fight_order(gs, std::nullopt, nullptr);
+        ASSERT_TRUE(order.has_value());
+        const auto next = [&](Side s) {
+            return std::any_of(order->rows.begin(), order->rows.end(),
+                               [&](const FightOrderRow& r) { return r.side == s && r.turn == FightTurn::Next; });
+        };
+        if (next(own)) ++checked;
+        // Its opponent is next only when the unit's own player has nobody left in the step.
+        if (next(opponent(own))) {
+            EXPECT_FALSE(next(own));
+            for (const FightOrderRow& r : order->rows) {
+                if (r.side == own && r.turn == FightTurn::Waiting) EXPECT_EQ(r.note.find("picks after"), std::string::npos);
+            }
+        }
+    }
+    EXPECT_GT(checked, 0);
 }
 
 // A window that follows no roll has a card with every answer the window offers, in the names the engine gives them; one
@@ -165,6 +261,54 @@ TEST(D190_ReactionCard, EachOfferOfAWindowOnce) {
     }
     EXPECT_GT(cards, 0);
     EXPECT_GT(attacks, 0);
+}
+
+// A mirror match names a unit with its side in brackets: a rule's offer keeps its own name and the whole unit's.
+TEST(D190_ReactionCard, ARulesOfferInAMirrorMatch) {
+    int rules = 0;
+    int mirrored = 0;
+    for (const std::string name : {"m151_army_rules", "m163_chaos_cult"}) {
+        const Timeline& t = game(name);
+        for (std::size_t f = 0; f < t.size(); ++f) {
+            GameState gs = t.frame(f).state;
+            for (Unit& u : gs.units) u.name = "Legionaries";
+            const std::optional<ReactionCard> card = reaction_card(gs, StratagemPicks(gs));
+            if (!card) continue;
+            for (const ReactionOffer& o : card->offers) {
+                for (std::size_t i = 0; i < o.choices.size(); ++i) {
+                    const auto* use = std::get_if<action::UseRule>(&o.choices[i].action);
+                    if (use == nullptr || !use->unit) continue;
+                    ++rules;
+                    EXPECT_EQ(o.name.find("Legionaries"), std::string::npos) << o.name;
+                    EXPECT_EQ(o.choice_names[i].rfind("Legionaries", 0), 0u) << o.choice_names[i];
+                    if (o.choice_names[i].find("(Side ") != std::string::npos) {
+                        ++mirrored;
+                        EXPECT_EQ(o.choice_names[i].back(), ')');
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(rules, 0);
+    EXPECT_GT(mirrored, 0);
+}
+
+// The attacks wait while a reaction to their targets is answered: the story says they are being made, not their losses.
+TEST(D190_TurnStory, AttacksThatWaitForAReactionAreStillBeingMade) {
+    int waiting = 0;
+    for (const std::string name : {"m151_army_rules", "m163_chaos_cult"}) {
+        const Timeline& t = game(name);
+        const std::vector<LogEntry> log = log_of(t, t.size());
+        for (std::size_t f = 0; f < t.size(); ++f) {
+            const GameState& gs = t.frame(f).state;
+            if (!gs.flow.deferred_shooting) continue;
+            const std::vector<StoryLine> story = turn_story(gs, log, f + 1);
+            if (story.empty()) continue;
+            ++waiting;
+            EXPECT_TRUE(std::any_of(story.begin(), story.end(), [](const StoryLine& l) { return l.open; })) << name << " " << f;
+        }
+    }
+    EXPECT_GT(waiting, 0);
 }
 
 TEST(D190_ReactionCard, TheRowsShowOnlyWhatTheAnswerChanges) {

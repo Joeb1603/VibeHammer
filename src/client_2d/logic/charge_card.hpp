@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "core/state/game_state.hpp"
+#include "session.hpp"
 
 namespace wh40k::client {
 
@@ -16,9 +17,11 @@ namespace wh40k::client {
 struct ChargeOption {
     core::UnitId target;
     std::string distance;  // "6.9\"", edge to edge
-    int needed = 0;        // the lowest 2D6 that reaches it (11.04: within the roll's distance), a rule's bonus taken off
+    int needed = 0;        // the lowest 2D6 that reaches it (11.04: within the roll's distance), a rule's bonus taken off,
+                           // and 2" more when the unit takes to the skies (21.03)
     int percent = 0;       // the chance of that on 2D6
     bool reached = false;  // after the roll: it can be selected as a target
+    std::optional<int> max_in;  // after the roll: how far a charge at it alone can go, a rule's bonus counted
     friend bool operator==(const ChargeOption&, const ChargeOption&) = default;
 };
 
@@ -37,6 +40,9 @@ struct ChargeCard {
 
 // The unit whose charge targets are being picked now; nullopt at any other decision.
 [[nodiscard]] std::optional<core::UnitId> picking_charge_targets(const core::GameState& state);
+
+// The dice of the unit's last Charge roll in the log, as a re-roll left them; nullopt when the log has none.
+[[nodiscard]] std::optional<core::TwoD6> last_charge_dice(const std::vector<LogEntry>& log, core::UnitId unit);
 
 // The enemy units that could use Heroic Intervention (15.11) were the Charge phase to end as things stand (core's
 // forecast of the window's own checks, their CP included), by name: "Genestealers 2"; empty: none could.

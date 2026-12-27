@@ -195,8 +195,13 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
     gap();
     theme::section(targets.empty() ? "HOW A CHARGE WORKS" : "THEN MAKE THE CHARGE MOVE");
     const std::string who = targets.empty() ? "the unit you charge" : unit_player_name(gs, targets.front());
+    std::optional<int> reach = card.max_in;  // with a rule's bonus for the targets chosen
+    for (std::size_t i = 0; i < targets.size(); ++i) {
+        const ChargeOption* o = option(targets[i]);
+        if (o != nullptr && o->max_in) reach = i == 0 || !reach ? *o->max_in : std::min(*reach, *o->max_in);
+    }
     const std::array<std::string, 3> steps{
-        card.max_in ? "Each model can move up to " + std::to_string(*card.max_in) + "\"." : std::string("Move each model."),
+        reach ? "Each model can move up to " + std::to_string(*reach) + "\"." : std::string("Move each model."),
         targets.size() > 1 ? "End in combat with every unit you charged, and with no unit you didn't."
                            : "End in combat with " + who + ", and with no unit you didn't charge.",
         "Auto-place puts each model as close as it can."};

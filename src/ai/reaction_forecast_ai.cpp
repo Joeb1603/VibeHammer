@@ -77,6 +77,14 @@ std::optional<client::ReactionForecast> forecast_reaction(const core::GameState&
         return std::nullopt;
     }
     if (!state.pending) return std::nullopt;
+    // Once attacks have begun to be resolved (an attack just allocated, a model just destroyed) the flow's selections no
+    // longer say what is still to come: counting them again would forecast losses already taken.
+    if (state.flow.attack) {
+        const core::AttackFlow& f = *state.flow.attack;
+        if (f.current || std::any_of(f.batch_done.begin(), f.batch_done.end(), [](bool done) { return done; })) {
+            return std::nullopt;
+        }
+    }
     const std::optional<client::ReactionSide> before = read_attacks(state, target);
     if (!before) return std::nullopt;
     Simulator sim(state, state_hash(state));

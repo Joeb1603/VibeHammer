@@ -274,9 +274,11 @@ void App::draw_highlights(const core::GameState& gs) {
         }
     } else if (session_ && session_->pending() && !bot_deciding()) {
         const core::DecisionKind& kind = session_->pending()->kind;
-        // M97 (D-099): an Explosives button hovered at the Shoot step: its unit in gold.
+        // M97 (D-099): an Explosives button hovered at the Shoot step: its unit in gold; D-190 part 25: a row of "Who can
+        // charge" too.
         if (const auto hovered = panel_.hovered_reaction_unit();
-            hovered && std::holds_alternative<core::decision::Shoot>(kind)) {
+            hovered && (std::holds_alternative<core::decision::Shoot>(kind) ||
+                        std::holds_alternative<core::decision::Charge>(kind))) {
             outline_unit(gs, *hovered, Color{227, 166, 60, 255});
         }
         // M97 (D-099): the selection's button hovered: the enemy unit in gold, and the model with a gold ring.

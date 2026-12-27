@@ -1349,7 +1349,12 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // (forecast_vp, D-136), so the client works out no VP itself.
     // scoring (D-190 part 8): "YOUR MISSION"'s rows read core's read-only evaluate_block and block_due, so the client
     // works out neither what a row gives now nor when its block is scored.
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems|modifier_pipeline|surging|scoring_forecast|scoring)\.hpp")");
+    // charge, aircraft (D-190 part 25): the charge card reads who a unit can charge, the roll it needs and how far it goes
+    // (kChargeRangeInches, may_select_as_charge_target, charge_roll_needed, charge_reach_in); the fight order reads
+    // is_fights_first_unit.
+    // unit_strength (D-190 part 25): the Command phase's head says when no unit needs a battle-shock test
+    // (at_or_below_half_strength).
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems|modifier_pipeline|surging|scoring_forecast|scoring|charge|aircraft|unit_strength)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();

@@ -4,6 +4,8 @@
 
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/unit_strength.hpp"
+#include "reaction_card.hpp"
+#include "rolled_event.hpp"
 #include "unit_style.hpp"
 
 namespace wh40k::client {
@@ -65,13 +67,21 @@ public:
             }
         } else if (const auto* t = std::get_if<e::ChargeTargetsSelected>(&ev)) {
             charge_targets_ = t->targets;
-        } else if (const auto* r = std::get_if<e::ChargeRolled>(&ev)) {
+        } else if (const auto* r = rolled_event<e::ChargeRolled>(ev)) {
             charge_roll_ = r->roll.total();
         } else if (const auto* c = std::get_if<e::ChargeResolved>(&ev)) {
             add(c->unit, entry, c->charge_move_made ? "charged " + names(state_, charge_targets_)
                                                     : "failed a charge (rolled " + std::to_string(charge_roll_) + ")");
-        } else if (const auto* b = std::get_if<e::BattleShockRolled>(&ev)) {
-            if (b->roll.becomes_battle_shocked) add(b->unit, entry, "is battle-shocked");
+        } else if (const auto* b = rolled_event<e::BattleShockRolled>(ev)) {
+            // A roll changed after it was made is told once, as it ended.
+            if (rerolled_event<e::BattleShockRolled>(ev) != nullptr && !attack_ && !lines_.empty() &&
+                lines_.back().text == shocked_text(b->unit)) {
+                lines_.pop_back();
+            }
+            if (b->roll.becomes_battle_shocked) {
+                close();
+                push(side_of(b->unit), entry, shocked_text(b->unit));
+            }
         } else if (const auto* a = std::get_if<e::UnitArrived>(&ev)) {
             add(a->unit, entry, "arrived from reserves");
         } else if (const auto* s2 = std::get_if<e::StratagemUsed>(&ev)) {
@@ -88,7 +98,9 @@ public:
         }
     }
     std::vector<StoryLine> finish() {
-        const bool open = attack_ && state_.flow.attack && state_.flow.attack->attacker == attack_->unit;
+        // Still to be made or being made: the rules just after its targets are picked (a reaction) come before its attacks.
+        const std::optional<WaitingAttacks> waiting = waiting_attacks(state_);
+        const bool open = attack_ && waiting && waiting->attacker == attack_->unit;
         close(open);
         return std::move(lines_);
     }
@@ -99,6 +111,7 @@ private:
         if (u == nullptr) return std::nullopt;
         return u->side;
     }
+    std::string shocked_text(core::UnitId unit) const { return unit_display_name(state_, unit) + " is battle-shocked"; }
     void push(std::optional<core::Side> side, std::size_t entry, std::string text) {
         lines_.push_back(StoryLine{std::move(text), side, entry, false});
     }
@@ -169,7 +182,7 @@ CommandStart command_start(const core::GameState& state, const std::vector<LogEn
                 passed.clear();
             } else if (const auto* c = std::get_if<e::CommandPointGained>(&ev)) {
                 if (c->side == side) ++out.cp_gained;
-            } else if (const auto* b = std::get_if<e::BattleShockRolled>(&ev)) {
+            } else if (const auto* b = rolled_event<e::BattleShockRolled>(ev)) {
                 const core::Unit* u = state.find_unit(b->unit);
                 if (u == nullptr || u->side != side) continue;
                 // A test rolled again (a re-roll) counts once, as it ended.

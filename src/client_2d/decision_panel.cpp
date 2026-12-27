@@ -483,7 +483,6 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     reaction_ = reaction_card(gs, stratagems_);
     reaction_pick_.reset();
     reaction_forecasts_.clear();
-    reaction_since_ = ImGui::GetTime();
     // One answer only: it is picked, so Space uses it and Esc lets it happen.
     if (reaction_ && reaction_->offers.size() == 1 && reaction_->offers.front().choices.size() == 1) {
         reaction_pick_ = ReactionPick{};
@@ -507,14 +506,7 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     if (const std::optional<core::UnitId> unit = picking_charge_targets(gs)) {
         charge_ = charge_card(gs, *unit);
         charge_risk_ = heroic_intervention_risk(gs, session.pending()->side);
-        const std::vector<LogEntry>& log = session.log();
-        for (auto e = log.rbegin(); e != log.rend() && !charge_dice_; ++e) {
-            for (const core::GameEvent& ev : e->events) {
-                if (const auto* r = std::get_if<core::event::ChargeRolled>(&ev); r != nullptr && r->unit == *unit) {
-                    charge_dice_ = r->roll;
-                }
-            }
-        }
+        charge_dice_ = last_charge_dice(session.log(), *unit);
         // One legal set of targets: the charge is the panel's main action without a click on the board.
         std::size_t moves = 0;
         for (const core::GameAction& a : view_.buttons) {
@@ -546,6 +538,11 @@ std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& 
     // still pressed for something else never spends CP.
     const core::GameState& gs = session.state();
     const ReactionCard& card = *reaction_;
+    // The half second counts from when the card came into view: it may have waited behind a dice card or a notice, and the
+    // key that closed that must not answer it.
+    const int frame = ImGui::GetFrameCount();
+    if (reaction_frame_ != frame - 1) reaction_since_ = ImGui::GetTime();
+    reaction_frame_ = frame;
     std::optional<core::GameAction> chosen;
     std::optional<ReactionForecast> forecast;
     std::string effect;
