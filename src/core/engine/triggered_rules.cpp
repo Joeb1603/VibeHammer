@@ -2553,8 +2553,13 @@ namespace {
 std::vector<QueuedRule>::const_iterator next_queued(const FlowState& f) {
     const bool waits = f.snap_shooter.has_value() || f.deferred_shooting.has_value() || f.rule_shooter.has_value() ||
                        std::any_of(f.surges.begin(), f.surges.end(), [](const SurgeOffer& o) { return o.step; });
-    return std::find_if(f.rule_queue.begin(), f.rule_queue.end(),
-                        [waits](const QueuedRule& q) { return !(q.after_shooting && waits); });
+    const auto first = std::find_if(f.rule_queue.begin(), f.rule_queue.end(),
+                                    [waits](const QueuedRule& q) { return !(q.after_shooting && waits); });
+    if (waits || first == f.rule_queue.end() || !first->offer || !first->after_shooting) return first;
+    // The shooting or the surge move is made: the rules it triggered (has shot, destroyed: queued last) come before the
+    // window set aside opens again.
+    const auto triggered = std::find_if(first, f.rule_queue.end(), [](const QueuedRule& q) { return !q.after_shooting; });
+    return triggered != f.rule_queue.end() ? triggered : first;
 }
 
 }  // namespace

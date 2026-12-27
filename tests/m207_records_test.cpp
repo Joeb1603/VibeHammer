@@ -1271,6 +1271,31 @@ TEST(AR_GrandStrategist, OneAdditionalOrderInItsCommandPhase) {
     EXPECT_FALSE(issuing(c.gs));
 }
 
+// With Absolutist Principles too (a detachment rule's own allowance for ABHUMAN units), the additional Order is of the
+// number its datasheet gives: a Commissar's to a REGIMENT unit.
+TEST(AR_GrandStrategist, TheAdditionalOrderIsOfTheDatasheetsNumber) {
+    const std::vector<Json> units{bearing(am("commissar", 30.0f), "Grand Strategist", "Commissar", "Combined Arms"),
+                                  am("cadian_shock_troops", 20.0f), am("ogryn_squad", 10.0f)};
+    Json scenario = battle_json(units);
+    ArmyList list = list_with(units, "Combined Arms");
+    list.roster->detachments = {"Combined Arms", "Abhuman Auxiliaries"};
+    add_army_rules(scenario, list, tyranids_strike_force(), factions().all, factions().resolve);
+    GameState gs = build(scenario);
+    const UnitId commissar = place(gs, "Commissar", 30, 12);
+    const UnitId troops = place(gs, "Shock Trooper Sergeant", 30, 8);
+    const UnitId ogryns = place(gs, "Ogryn", 20, 12);
+    place(gs, "Termagants", 20, 40, Side::B);
+    start_game_paced(gs);
+    start_issuing(gs, commissar);
+    issue(gs, kDuty, troops);
+    ASSERT_TRUE(issuing(gs));
+    EXPECT_TRUE(offers(gs, kAim, troops));
+    issue(gs, kDuty, ogryns);
+    ASSERT_TRUE(issuing(gs));
+    EXPECT_TRUE(offers(gs, kAim, troops));
+    EXPECT_FALSE(offers(gs, kDuty, ogryns));
+}
+
 TEST(AR_ReactiveCommand, AnEnemySetUpWithinEightInchesOfTheBearersUnitGivesAnOrder) {
     GameState gs = battle({am("cadian_shock_troops", 20.0f), attached(castellan_with("Reactive Command", "Combined Arms"), 0)});
     const UnitId led = place(gs, "Cadian Castellan", 30, 12);
@@ -1718,6 +1743,31 @@ TEST(D237_Forms, AWindowSetAsideWaitsForTheRulesShooting) {
     EXPECT_TRUE(y.gs.flow.rule_queue.front().offer.has_value());
     EXPECT_TRUE(y.gs.flow.rule_queue.front().after_shooting);
     paced(y.gs, neutral(y.gs));  // no shooting
+    ASSERT_TRUE(window_pending(y.gs)) << describe(y.gs, *y.gs.pending);
+    EXPECT_EQ(window_info(y.gs)->timing, WindowTiming::EndOfPhase);
+}
+
+// The rules those attacks trigger (a has_shot or destroyed rule, queued as they are resolved) come before that window too.
+TEST(D237_Forms, TheRulesOfTheRulesShootingComeBeforeTheWindow) {
+    Yarrick y = yarrick(0);
+    const auto use = counter(y);
+    ASSERT_TRUE(use.has_value());
+    strike(y, *use, 1);
+    ASSERT_TRUE(deciding<decision::RuleShoot>(y.gs, Side::A));
+    const Unit& troops = unit_at(y.gs, y.troops);
+    const Model& m = *std::find_if(troops.models.begin(), troops.models.end(), [](const Model& x) { return x.type_name == "Shock Trooper"; });
+    action::Shoot shoot;
+    shoot.unit = y.troops;
+    shoot.type = ShootingType::Normal;
+    shoot.shots = {ShotDeclaration{m.id, weapon_index(m, weapon_named(m, WeaponKind::Ranged)), 0, y.gants}};
+    paced(y.gs, shoot);
+    ASSERT_TRUE(y.gs.flow.attack.has_value());
+    // A rule queued by the attacks, as fire_trigger queues one: last (Hero of Hades Hive stands in, for its choice).
+    const std::uint32_t hero = record_index(y.gs, "Hero of Hades Hive");
+    y.gs.flow.rule_queue.push_back(QueuedRule{std::nullopt, TriggeredRule{hero, 0, Side::A, y.yarrick, {}, {}}});
+    drive(y.gs, [](const GameState& g) { return !g.flow.attack.has_value(); });
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(y.gs, Side::A)) << describe(y.gs, *y.gs.pending);
+    paced(y.gs, action::ChooseRuleOption{0});
     ASSERT_TRUE(window_pending(y.gs)) << describe(y.gs, *y.gs.pending);
     EXPECT_EQ(window_info(y.gs)->timing, WindowTiming::EndOfPhase);
 }

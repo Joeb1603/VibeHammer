@@ -122,7 +122,7 @@ int issued_against(const GameState& s, const Officer& o, const RuleBlockRef& a) 
     }));
 }
 
-// OR2/OR3: the Orders counted against the officer's first allowance `a` this battle round that use up its count and
+// OR2/OR3: the Orders counted against the officer's counted allowance `a` this battle round that use up its count and
 // the "order_count"s that hold now: outside its player's Command phase not those that took a "command_phase"
 // addition's Order there (IssuedOrder::command_only, decided as each was issued: OR3's "additional Order").
 int issued_against_count(const GameState& s, const Officer& o, const RuleBlockRef& a) {
@@ -141,8 +141,18 @@ int funded_now(const GameState& s, const Officer& o) {
     return o.funded + (own_command_phase(s, o.unit->side) ? o.funded_command : 0);
 }
 
-// OR3: "order_count"s add to the officer's first allowance: those that hold now, unspent, and the spent once-per ones'
-// Orders this battle round.
+// OR3: the allowance the officer's "order_count"s add to: the number of Orders its datasheet gives ("as stated on their
+// datasheet"), whatever allowance a detachment rule adds beside it (M207, D-237: Absolutist Principles' for an ABHUMAN
+// unit, whose record comes first); without one, its first.
+std::size_t counted_allowance(const GameState& s, const std::vector<const OrderBlockRef*>& allowances) {
+    const auto own = std::find_if(allowances.begin(), allowances.end(), [&s](const OrderBlockRef* a) {
+        return s.army_rules->records[a->ref.record].key.kind == RuleKind::DatasheetAbility;
+    });
+    return own == allowances.end() ? 0 : static_cast<std::size_t>(own - allowances.begin());
+}
+
+// OR3: the Orders the officer's "order_count"s add to that allowance: those that hold now, unspent, and the spent
+// once-per ones' Orders this battle round.
 int added_orders(const GameState& s, const Officer& o) {
     int n = funded_now(s, o);
     for (const OrderBlockRef* b : blocks_of(o, OrderBlockKind::Count)) n += b->block->count;
@@ -152,8 +162,8 @@ int added_orders(const GameState& s, const Officer& o) {
 int allowance_left(const GameState& s, const Officer& o, std::size_t index) {
     const std::vector<const OrderBlockRef*> as = blocks_of(o, OrderBlockKind::Allowance);
     const OrderBlockRef& a = *as.at(index);
-    return a.block->count + (index == 0 ? added_orders(s, o) - issued_against_count(s, o, a.ref)
-                                        : -issued_against(s, o, a.ref));
+    return a.block->count + (index == counted_allowance(s, as) ? added_orders(s, o) - issued_against_count(s, o, a.ref)
+                                                                : -issued_against(s, o, a.ref));
 }
 
 // OR2/OR3: allowance `a` (with the officer's "order_eligible" blocks) lets it issue `order` to `u`.
@@ -523,12 +533,12 @@ OrderCount order_count(const GameState& state, const OrderIssue& issue, bool unc
     for (std::size_t i = 0; i < as.size(); ++i) {
         if (!allows(state, *o, *as[i]->block, issue.order.name, *u) || allowance_left(state, *o, i) <= 0) continue;
         out.allowance = as[i]->ref;
-        if (i == 0) {
+        if (i == counted_allowance(state, as)) {
             // The count without the unspent once-per additions (with what the spent ones add this battle round): none
             // left there, so one of them is spent, a "command_phase" one first (it adds nothing later).
-            const int used = issued_against_count(state, *o, as[0]->ref);
-            int base = as[0]->block->count + funded_now(state, *o) - used;
-            int every_phase = as[0]->block->count + o->funded;  // what holds outside the Command phase too
+            const int used = issued_against_count(state, *o, as[i]->ref);
+            int base = as[i]->block->count + funded_now(state, *o) - used;
+            int every_phase = as[i]->block->count + o->funded;  // what holds outside the Command phase too
             std::vector<const OrderBlockRef*> limited;
             for (const OrderBlockRef* b : blocks_of(*o, OrderBlockKind::Count)) {
                 if (effect_at(*state.army_rules, b->ref).limit == RuleLimit::None) {
@@ -550,7 +560,7 @@ OrderCount order_count(const GameState& state, const OrderIssue& issue, bool unc
                 const int other = used - static_cast<int>(std::count_if(state.orders_issued.begin(), state.orders_issued.end(), [&](const IssuedOrder& x) {
                                       return x.command_only && x.side == o->unit->side && x.unit == o->unit->id &&
                                              x.model == std::optional<ModelId>(o->model->id) &&
-                                             x.round == state.flow.battle_round && x.counted && x.allowance == as[0]->ref;
+                                             x.round == state.flow.battle_round && x.counted && x.allowance == as[i]->ref;
                                   }));
                 out.command_only = other >= every_phase;
             }

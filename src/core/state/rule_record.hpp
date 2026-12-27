@@ -1131,8 +1131,8 @@ struct RecordShockedTarget {
 // - "order_allowance": {"count": N, "units": filter, "only": [names]}: OR2, an OFFICER model's Orders line ("This OFFICER
 //   can issue up to 2 Orders to REGIMENT units. This OFFICER can only issue the Duty and Honour! and Fix Bayonets!
 //   Orders"): N Orders each battle round, to units of the filter, of those Orders (none listed: any it can issue);
-// - "order_count": {"add": N, "command_phase": true}: OR3, N more Orders each battle round, counted with the model's
-//   first allowance ("Add 1 to the number of Orders each OFFICER model ... can issue, as stated on their datasheet");
+// - "order_count": {"add": N, "command_phase": true}: OR3, N more Orders each battle round, counted with the
+//   allowance on its datasheet ("Add 1 to the number of Orders each OFFICER model ... can issue, as stated on their datasheet");
 //   "command_phase": only for Orders issued in its player's Command phase ("In your Command phase, the bearer can issue
 //   one additional Order"); with its effect's "limit", that many times (Servo-scribes' once per battle);
 // - "order_range": {"in": N} (the model's Orders reach units within N", not 6": Laud Hailer, Master Vox);
