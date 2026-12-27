@@ -134,9 +134,9 @@ void apply_weights(const std::string& text, normal::MoveWeights& w) {
         } else if (key == "mission_actions") {  // D-293: 0 or more
             if (!(d >= 0.0)) throw std::invalid_argument("mission_actions is 0 or more");
             w.mission_actions = d;
-        } else if (key == "mission_aggression" || key == "mission_charge") {  // D-293: 0 to 1
+        } else if (key == "mission_aggression" || key == "mission_charge" || key == "mission_fight") {  // D-293, D-296: 0 to 1
             if (!(d >= 0.0 && d <= 1.0)) throw std::invalid_argument(key + " is 0 to 1");
-            (key == "mission_aggression" ? w.mission_aggression : w.mission_charge) = d;
+            (key == "mission_aggression" ? w.mission_aggression : key == "mission_charge" ? w.mission_charge : w.mission_fight) = d;
         } else if (key == "keep_holders") {  // D-188: 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument("keep_holders is 0 or 1");
             w.keep_holders = d;

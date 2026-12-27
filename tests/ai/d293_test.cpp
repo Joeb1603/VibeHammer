@@ -239,6 +239,21 @@ TEST(D293_MissionWeights, AMissionPackGameIsPlayedAggressivelyAndAnyOtherAsBefor
     EXPECT_EQ(mission_weights(pack, older).objective_charge, 0.0);
 }
 
+// D-296: its pile-ins and consolidations count the objectives (D-092's objective_fight), in a mission-pack game only.
+TEST(D296_MissionFight, AMissionPackGamesFightMovesCountTheObjectives) {
+    const MoveWeights w;
+    EXPECT_EQ(w.objective_fight, 0.0);
+    const GameState pack = pack_fixture();
+    EXPECT_TRUE(objective_fight_on(pack, mission_weights(pack, w)));
+    EXPECT_FALSE(objective_fight_on(pack, mission_weights(pack, wh40k::test::without_d296(w))));
+    GameState other = pack;
+    other.mission->pack.reset();
+    EXPECT_FALSE(objective_fight_on(other, mission_weights(other, w)));
+    MoveWeights more = w;
+    more.objective_fight = 3.0;
+    EXPECT_EQ(mission_weights(pack, more).objective_fight, 3.0);
+}
+
 TEST(D293_ChargeAggression, OurLossesCountAsTheMoveScoreCountsThem) {
     MoveWeights w;
     EXPECT_DOUBLE_EQ(charge_loss_weight(w), 0.5);  // 1 - 1 x the default aggression 0.5

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "The enemy home under a late attack",
+  "asks": "Terminators stand on the opponent's home objective, worth 10 VP as the battle ends, with a Screamer-killer coming in round 4. Is it still the bot's at the end?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/bot_pa_pf_r4A.json",
+  "bot": "A",
+  "move": [{"unit": 2, "to_in": [35.9, 10.0]}, {"unit": 7, "to_in": [36.0, 24.0]}],
+  "opponent": {"style": "charge"},
+  "turns": 0,
+  "checks": [{"controls": "Defender home"}]
+}

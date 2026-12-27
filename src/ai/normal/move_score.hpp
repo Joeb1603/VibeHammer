@@ -361,9 +361,12 @@ struct MoveWeights {
     // counts the objective a charge ends on. At 0 the same weights as any other game.
     double mission_aggression = 1.0;
     double mission_charge = 1.0;
+    // D-296: such a game is also played with `objective_fight` at at least mission_fight (0 to 1): a pile-in or a
+    // consolidation is weighed with what it does to the objectives. At 0 as before.
+    double mission_fight = 1.0;
 };
 
-// D-293: `given` as the bot plays it in `state` (mission_aggression and mission_charge applied).
+// D-293: `given` as the bot plays it in `state` (mission_aggression, mission_charge and mission_fight applied).
 [[nodiscard]] MoveWeights mission_weights(const core::GameState& state, const MoveWeights& given);
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
