@@ -45,21 +45,85 @@ std::string day_label(fs::file_time_type t) {
 constexpr const char* kRandomHelp = "A random legal army of this faction at the battle size, new each time.";
 
 // A row of the settings with its choice on the right, as theme::toggle's rows: the name, a line under it, and the cursor
-// left where a control `width` wide goes. End it with end_setting(its result).
+// left where a control `width` wide goes, under the name where there is no room beside it. End it with end_setting(its
+// result).
 float begin_setting(const char* name, float width) {
     const float em = ImGui::GetFontSize();
     const ImVec2 at = ImGui::GetCursorScreenPos();
     const float w = ImGui::GetContentRegionAvail().x;
-    const float h = std::round(em * 2.9f);
+    const float line = std::round(em * 2.9f);
+    const bool under = ImGui::CalcTextSize(name).x + em * 0.6f + width > w;
+    const float h = under ? line + std::round(em * 2.5f) : line;
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddText(ImVec2(at.x, at.y + (h - em) * 0.5f), theme::ink(theme::kText), name);
+    dl->AddText(ImVec2(at.x, at.y + (line - em) * 0.5f), theme::ink(theme::kText), name);
     dl->AddLine(ImVec2(at.x, at.y + h), ImVec2(at.x + w, at.y + h), theme::ink(theme::kLine, 0.6f));
-    ImGui::SetCursorScreenPos(ImVec2(at.x + w - width, at.y + (h - em * 2.1f) * 0.5f));
+    ImGui::SetCursorScreenPos(ImVec2(at.x + std::max(0.0f, w - width), under ? at.y + line : at.y + (line - em * 2.1f) * 0.5f));
     return at.y + h;
 }
 void end_setting(float bottom, float left) {
     ImGui::SetCursorScreenPos(ImVec2(left, bottom));
     ImGui::Dummy(ImVec2(0.0f, 0.0f));
+}
+
+// The settings with a choice of more than on and off: the bot's speed, the UI scale and the dice seed.
+void draw_setting_rows(AppSettings& s) {
+    // D-085 (M85): one bot, so no level to choose.
+    constexpr BotSpeed kSpeeds[] = {BotSpeed::Slow, BotSpeed::Normal, BotSpeed::Fast, BotSpeed::Instant};
+    const auto speeds_width = [&] {
+        float sum = 0.0f;
+        for (const BotSpeed v : kSpeeds) sum += theme::segment_width(bot_speed_name(v));
+        return sum;
+    };
+    const auto seeds_width = [] {
+        return theme::segment_width("Random") + theme::segment_width("Fixed") + ImGui::GetFontSize() * 8.6f;
+    };
+    // At a large UI scale in a small window the widest choice can be wider than the page: smaller, so all of it shows.
+    const float fit = std::min(1.0f, ImGui::GetContentRegionAvail().x / std::max(speeds_width(), seeds_width()) * 0.98f);
+    const theme::FontScope font(theme::fonts().text, std::max(0.4f, fit));
+    const float em = ImGui::GetFontSize();
+    const float left = ImGui::GetCursorScreenPos().x;
+    const float width = speeds_width();
+    const float seed_w = em * 8.0f;
+    float bottom = begin_setting("Bot speed", width);
+    for (const BotSpeed v : kSpeeds) {
+        if (theme::segment(bot_speed_name(v), s.bot_speed == v, v == kSpeeds[0])) s.bot_speed = v;
+        theme::item_tooltip("How long the bot pauses between its actions, so you can follow them.");
+    }
+    end_setting(bottom, left);
+    // The scale in steps of 5% (D-038: it changes only on a click, never under a dragged slider).
+    const int percent = static_cast<int>(std::lround(s.ui_scale * 100.0f));
+    const std::string shown = std::to_string(percent) + "%";
+    const float value_w = em * 4.0f;
+    bottom = begin_setting("UI scale", theme::segment_width("-") + value_w + theme::segment_width("+"));
+    int wanted = percent;
+    if (theme::segment("-", false, true)) wanted = (percent - 1) / 5 * 5;
+    theme::item_tooltip("Smaller");
+    ImGui::SameLine(0.0f, 0.0f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const ImVec2 text = ImGui::CalcTextSize(shown.c_str());
+    ImGui::GetWindowDrawList()->AddText(ImVec2(at.x + (value_w - text.x) * 0.5f, at.y + (em * 2.1f - text.y) * 0.5f),
+                                        theme::ink(theme::kText), shown.c_str());
+    ImGui::Dummy(ImVec2(value_w, em * 2.1f));
+    if (theme::segment("+", false, false)) wanted = percent / 5 * 5 + 5;
+    theme::item_tooltip("Larger");
+    if (wanted != percent) s.ui_scale = std::clamp(static_cast<float>(wanted) / 100.0f, kMinUiScale, kMaxUiScale);
+    end_setting(bottom, left);
+    constexpr const char* kSeedHelp = "Random: each new game gets a random seed. Fixed: every new game uses this seed.";
+    bottom = begin_setting("Dice seed", s.fixed_seed ? seeds_width()
+                                                         : theme::segment_width("Random") + theme::segment_width("Fixed"));
+    if (s.fixed_seed) {
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(em * 0.5f, em * 0.55f));
+        ImGui::SetNextItemWidth(seed_w);
+        ImGui::InputScalar("##seed", ImGuiDataType_U64, &s.seed);
+        ImGui::PopStyleVar();
+        theme::item_tooltip("%s", kSeedHelp);
+        ImGui::SameLine(0.0f, em * 0.6f);
+    }
+    if (theme::segment("Random", !s.fixed_seed, true)) s.fixed_seed = false;
+    theme::item_tooltip("%s", kSeedHelp);
+    if (theme::segment("Fixed", s.fixed_seed, false)) s.fixed_seed = true;
+    theme::item_tooltip("%s", kSeedHelp);
+    end_setting(bottom, left);
 }
 
 // Opens a card: a bordered child on the panel colour. End it with end_card.
@@ -254,7 +318,8 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
     const float height = ImGui::GetWindowHeight();
     dl->AddLine(ImVec2(width - 1.0f, 0.0f), ImVec2(width - 1.0f, height), theme::ink(theme::kLine));
     ImGui::SetCursorPos(ImVec2(pad, em * 3.0f));
-    theme::wordmark(3.2f);
+    // The mockup's size, smaller on a narrow rail so that its ten letters (5 em wide at scale 1) aren't cut off.
+    theme::wordmark(std::min(3.2f, (width / em - 2.6f) / 5.05f));
     ImGui::SetCursorPosX(pad);
     ImGui::TextColored(theme::kTextDim, "11th edition rules engine");
     theme::item_tooltip("Version %s", ctx.version.c_str());
@@ -353,7 +418,10 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
     for (const auto& [mode, label] : kModes) total += theme::segment_width(label);
     ImGui::SetCursorPos(ImVec2(right - total, top + em * 0.1f));
     for (std::size_t i = 0; i < 2; ++i) {
-        if (theme::segment(sizes[i].second.c_str(), b.battle_size() == sizes[i].first, i == 0)) b.set_battle_size(sizes[i].first);
+        if (theme::segment(sizes[i].second.c_str(), b.battle_size() == sizes[i].first, i == 0)) {
+            b.set_battle_size(sizes[i].first);
+            note(std::nullopt);  // what a list's load said of the size before
+        }
         theme::item_tooltip("Both armies are built for one battle size. A side still on its stock list takes the stock "
                             "list for the size.");
     }
@@ -495,12 +563,13 @@ void StartScreen::draw_army(ArmyBuilder& b, Side side, AppSettings& s, const ImV
             ImGui::EndTooltip();
         }
     } else if (card.rows.empty()) {
-        // A faction without a saved list: an army to play at once, or the builder.
-        ImGui::TextColored(theme::kTextDim, "No saved list of this faction yet.");
+        // An empty list (a faction without a stock list starts on one): an army to play at once, or the builder.
+        ImGui::TextColored(theme::kTextDim, "%s", b.army_files(side).empty() ? "No saved list of this faction yet."
+                                                                             : "No units yet. Your saved lists: Change \u203a");
         ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
         if (theme::quiet_button("Random army", ImVec2(em * 9.0f, em * 2.4f))) take_random(b, side);
         theme::item_tooltip("%s", kRandomHelp);
-        ImGui::SameLine();
+        if (w >= em * 17.5f) ImGui::SameLine();  // else under it, on a narrow card
         if (theme::quiet_button("Build one", ImVec2(em * 7.5f, em * 2.4f))) out.kind = StartRequest::Kind::CustomBattle;
     }
     end_card();
@@ -558,7 +627,7 @@ void StartScreen::draw_change(ArmyBuilder& b, Side side, AppSettings& s, StartRe
         }
         if (f.chapter) ImGui::Indent(em * 1.2f);
         if (ImGui::Selectable(f.name.c_str(), f.id == b.list(side).faction)) note(b.set_faction(side, f.id));
-        theme::item_tooltip("%s%s", f.stock ? "Has stock lists." : "No saved list: take a random army, or build one.",
+        theme::item_tooltip("%s%s", f.stock ? "Has stock lists." : "No stock list: take a random army, load a list of yours, or build one.",
                             b.list(core::opponent(side)).faction == f.id ? " The other side plays it: the two armies swap."
                                                                          : "");
         if (f.chapter) ImGui::Unindent(em * 1.2f);
@@ -816,52 +885,7 @@ void StartScreen::draw_settings(AppSettings& s) {
     theme::toggle("Allocate damage automatically", "", s.auto_allocate, casualties.c_str());
     theme::toggle("Warn before ending shooting with shots left", "", s.warn_end_shooting,
            "Asks once more when you end the step while a unit could still shoot.");
-    const float left = ImGui::GetCursorScreenPos().x;
-    // D-085 (M85): one bot, so no level to choose.
-    constexpr BotSpeed kSpeeds[] = {BotSpeed::Slow, BotSpeed::Normal, BotSpeed::Fast, BotSpeed::Instant};
-    float width = 0.0f;
-    for (const BotSpeed v : kSpeeds) width += theme::segment_width(bot_speed_name(v));
-    float bottom = begin_setting("Bot speed", width);
-    for (const BotSpeed v : kSpeeds) {
-        if (theme::segment(bot_speed_name(v), s.bot_speed == v, v == kSpeeds[0])) s.bot_speed = v;
-        theme::item_tooltip("How long the bot pauses between its actions, so you can follow them.");
-    }
-    end_setting(bottom, left);
-    // The scale in steps of 5% (D-038: it changes only on a click, never under a dragged slider).
-    const int percent = static_cast<int>(std::lround(s.ui_scale * 100.0f));
-    const std::string shown = std::to_string(percent) + "%";
-    const float value_w = em * 4.0f;
-    bottom = begin_setting("UI scale", theme::segment_width("-") + value_w + theme::segment_width("+"));
-    int wanted = percent;
-    if (theme::segment("-", false, true)) wanted = (percent - 1) / 5 * 5;
-    theme::item_tooltip("Smaller");
-    ImGui::SameLine(0.0f, 0.0f);
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const ImVec2 text = ImGui::CalcTextSize(shown.c_str());
-    ImGui::GetWindowDrawList()->AddText(ImVec2(at.x + (value_w - text.x) * 0.5f, at.y + (em * 2.1f - text.y) * 0.5f),
-                                        theme::ink(theme::kText), shown.c_str());
-    ImGui::Dummy(ImVec2(value_w, em * 2.1f));
-    if (theme::segment("+", false, false)) wanted = percent / 5 * 5 + 5;
-    theme::item_tooltip("Larger");
-    if (wanted != percent) s.ui_scale = std::clamp(static_cast<float>(wanted) / 100.0f, kMinUiScale, kMaxUiScale);
-    end_setting(bottom, left);
-    const float seed_w = em * 8.0f;
-    constexpr const char* kSeedHelp = "Random: each new game gets a random seed. Fixed: every new game uses this seed.";
-    bottom = begin_setting("Dice seed", theme::segment_width("Random") + theme::segment_width("Fixed") +
-                                            (s.fixed_seed ? seed_w + em * 0.6f : 0.0f));
-    if (s.fixed_seed) {
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(em * 0.5f, em * 0.55f));
-        ImGui::SetNextItemWidth(seed_w);
-        ImGui::InputScalar("##seed", ImGuiDataType_U64, &s.seed);
-        ImGui::PopStyleVar();
-        theme::item_tooltip("%s", kSeedHelp);
-        ImGui::SameLine(0.0f, em * 0.6f);
-    }
-    if (theme::segment("Random", !s.fixed_seed, true)) s.fixed_seed = false;
-    theme::item_tooltip("%s", kSeedHelp);
-    if (theme::segment("Fixed", s.fixed_seed, false)) s.fixed_seed = true;
-    theme::item_tooltip("%s", kSeedHelp);
-    end_setting(bottom, left);
+    draw_setting_rows(s);
     ImGui::PopStyleVar();
     ImGui::EndChild();
 }
