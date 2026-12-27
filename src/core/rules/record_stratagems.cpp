@@ -990,7 +990,15 @@ bool again_this_phase(const GameState& state, Side side, Stratagem s) {
             const bool any = e.cost_stratagems.empty() && e.cost_wahapedia.empty();
             const bool named = faction ? *faction < ar.records.size() && contains(e.cost_wahapedia, ar.records[*faction].key.id)
                                        : contains(e.cost_stratagems, s);
-            if ((any || named) && !cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) return true;
+            if ((!any && !named) || cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) continue;
+            // A unit it could target: one the rule reaches, not already targeted this phase (15.01).
+            const std::vector<UnitId>& targeted = state.stratagems[side_index(side)].targeted_this_phase;
+            if (std::any_of(state.units.begin(), state.units.end(), [&](const Unit& u) {
+                    return u.side == side && !is_destroyed(u) && !contains(targeted, u.id) &&
+                           cost_rule_reaches(state, ar, ri, e, side, u);
+                })) {
+                return true;
+            }
         }
     }
     return false;

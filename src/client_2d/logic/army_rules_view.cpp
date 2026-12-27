@@ -554,10 +554,20 @@ std::vector<StratagemRow> stratagem_list(const core::GameState& state, core::Sid
             row.why = problem ? *problem : std::string("Not offered here: no unit can be its target now (15.01)");
             row.refused = !sets.empty() || !problem;
         } else if (window_for_side && window->unit) {
-            const std::optional<std::string> problem =
-                core::forecast_stratagem_problem(state, side, s, window->timing, window->unit, *window->unit);
-            row.why = problem ? *problem : std::string("Not offered in this window");
             const bool on_roll = window->timing == core::WindowTiming::AfterRoll || window->timing == core::WindowTiming::BeforeRoll;
+            std::optional<std::string> problem;
+            if (on_roll && (s == core::Stratagem::CommandReroll || s == core::Stratagem::InsaneBravery)) {
+                // The open roll's own check: a use of it on the roll's unit (its first die), as submitting it would be.
+                core::action::UseStratagem use;
+                use.stratagem = s;
+                use.unit = *window->unit;
+                if (s == core::Stratagem::CommandReroll) use.die = std::size_t{0};
+                const core::ValidationResult r = core::validate_action(state, side, use);
+                if (!r.reasons.empty()) problem = r.reasons.front();
+            } else {
+                problem = core::forecast_stratagem_problem(state, side, s, window->timing, window->unit, *window->unit);
+            }
+            row.why = problem ? *problem : std::string("Not offered in this window");
             // A roll's unit is the only one its stratagem can target: 15.01's limits on it, or 01.07's.
             row.refused = on_roll && (row.why.starts_with("15.01: ") || row.why.starts_with("01.07: "));
         } else {
