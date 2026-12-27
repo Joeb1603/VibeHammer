@@ -20,6 +20,7 @@
 #include "mission_view.hpp"
 #include "unit_status.hpp"
 #include "phase_track.hpp"
+#include "move_plan.hpp"
 #include "terrain_view.hpp"
 
 namespace wh40k::client {
@@ -598,20 +599,59 @@ void draw_terrain_features(const core::GameState& state, const BoardCamera& cam,
                 break;
         }
     }
-    // Look A (D-190, the board pass): no area names on the board, as the mockups; hovering an area names it with its
-    // features and rules (terrain_tooltip), and objective areas carry the objective's plate. The review: they stay
-    // while a decision picks areas by name (a card's selection of terrain areas, or the Shoot step of a player whose
-    // actions take a terrain area as their subject), so the player can find the one the list names.
-    if (!terrain_names_wanted(state)) return;
-    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
-    for (const core::TerrainArea& a : state.terrain) {
-        if (a.objective) continue;
+}
+
+// Holds the places the models of a move in progress left, and their paths; whether any has moved.
+bool hold_move(const core::GameState& state, const BoardCamera& cam, LabelSpace& space) {
+    const core::Unit* unit = state.flow.move ? state.find_unit(state.flow.move->unit) : nullptr;
+    if (unit == nullptr) return false;
+    bool moved = false;
+    for (const core::Model& m : unit->models) {
+        const std::vector<core::Position> path = model_path(state, m.id);
+        if (path.size() < 2) continue;
+        moved = true;
+        const Vector2 from = cam.to_screen(path.front());
+        const float r = cam.to_px(std::max(m.base.diameter_mm, m.base.length_mm) * 0.5f);
+        space.take_base(Rectangle{from.x - r, from.y - r, 2.0f * r, 2.0f * r});
+        for (std::size_t i = 1; i < path.size(); ++i) {
+            const Vector2 a = cam.to_screen(path[i - 1]);
+            const Vector2 b = cam.to_screen(path[i]);
+            constexpr int kSteps = 8;  // a slanted path as a row of small boxes
+            for (int k = 0; k < kSteps; ++k) {
+                const float t = (static_cast<float>(k) + 0.5f) / static_cast<float>(kSteps);
+                const float w = std::max(4.0f, std::abs(b.x - a.x) / static_cast<float>(kSteps));
+                const float h = std::max(4.0f, std::abs(b.y - a.y) / static_cast<float>(kSteps));
+                space.take_base(Rectangle{a.x + (b.x - a.x) * t - 0.5f * w, a.y + (b.y - a.y) * t - 0.5f * h, w, h});
+            }
+        }
+    }
+    return moved;
+}
+
+// Look A (D-190, the board pass): no area names on the board, as the mockups; hovering an area names it with its
+// features and rules (terrain_tooltip). Only the areas a decision offers by name (named_terrain_areas) carry theirs, on
+// a plate clear of the other labels, so the player can find the one the list names.
+void draw_area_names(const core::GameState& state, const BoardCamera& cam, const std::vector<std::size_t>& named,
+                     float ui_scale, LabelSpace& space) {
+    const int size = static_cast<int>(std::lround(12.0f * ui_scale));
+    const float pad = 3.0f * ui_scale;
+    for (const std::size_t i : named) {
+        if (i >= state.terrain.size()) continue;
+        const core::TerrainArea& a = state.terrain[i];
+        if (a.objective) continue;  // the objective's plate names it
         const core::Rect b = core::shape_bounds(a.shape);
         const Vector2 top = cam.to_screen(0.5f * (b.min_x + b.max_x), b.max_y);
-        const int w = board_text_width(a.name.c_str(), size);
-        const int tx = static_cast<int>(std::lround(top.x)) - w / 2;
-        const int ty = static_cast<int>(std::lround(top.y)) + 2;
-        board_text(a.name.c_str(), tx, ty, size, ColorAlpha(kAreaEdge, 0.85f));
+        const Vector2 bottom = cam.to_screen(0.5f * (b.min_x + b.max_x), b.min_y);
+        const float w = static_cast<float>(board_text_width(a.name.c_str(), size)) + 2.0f * pad;
+        const float h = static_cast<float>(size) + 2.0f * pad;
+        const float x = top.x - 0.5f * w;
+        const Rectangle r = space.place({Rectangle{x, 0.5f * (top.y + bottom.y - h), w, h}, Rectangle{x, top.y, w, h},
+                                         Rectangle{x, bottom.y - h, w, h}, Rectangle{x, top.y - h, w, h},
+                                         Rectangle{x, bottom.y, w, h}});
+        DrawRectangleRec(r, kPlate);
+        DrawRectangleLinesEx(r, 1.0f, kPlateEdge);
+        board_text(a.name.c_str(), static_cast<int>(std::lround(r.x + pad)), static_cast<int>(std::lround(r.y + pad)), size,
+                   kBoneText);
     }
 }
 
@@ -767,7 +807,8 @@ void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float 
 void draw_board(const core::GameState& state, const BoardCamera& cam,
                 const std::function<bool(core::UnitId)>& dimmed, std::optional<core::UnitId> emphasised,
                 float ui_scale, const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed,
-                std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible) {
+                std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible,
+                const std::vector<std::size_t>& named_areas) {
     const core::Rect board{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     DrawRectangleRec(cam.to_screen(board), kBoardFill);
     if (state.deployment_map) {
@@ -816,6 +857,9 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             space.take_base(Rectangle{mc.x - mr, mc.y - mr, 2.0f * mr, 2.0f * mr});
         }
     }
+    // A move in progress: the places its models left and their paths are drawn over the board too (draw_move_in_progress),
+    // so the labels keep clear of them (the recheck of 2026-12-27).
+    const bool mid_move = hold_move(state, cam, space);
     if (state.deployment_map) draw_role_labels(state, cam, ui_scale, space);
     draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
     // One tag a unit: the busy unit's first, then those with words, then the plain numbers.
@@ -828,12 +872,14 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             const bool engaged = core::is_engaged(state, unit);
             const bool named = emphasised == unit.id;
             if (pass != (doing ? 0 : engaged || named ? 1 : 2)) continue;
-            std::string word = doing ? busy->doing : std::string();
+            // Mid-move the amber rings and the panel say whose move it is: its tag is the number alone.
+            std::string word = doing && !(mid_move && state.flow.move->unit == unit.id) ? busy->doing : std::string();
             if (!word.empty()) word[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(word[0])));
             draw_unit_tag(unit, *style, side_color(unit.side), cam, !doing && dimmed && dimmed(unit.id), named, word, engaged,
                           ui_scale, space);
         }
     }
+    draw_area_names(state, cam, named_areas, ui_scale, space);
     draw_mission_marks(state, cam, ui_scale, space);  // M133 (D-135)
     draw_centre(state, cam, ui_scale, &space);
 }

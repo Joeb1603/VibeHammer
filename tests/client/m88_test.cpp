@@ -231,14 +231,19 @@ TEST(D190_TerrainNames, OnlyWhileADecisionPicksAnAreaByName) {
     GameState gs = terrain_scenario();
     (void)core::start_game(gs);
     ASSERT_TRUE(gs.pending.has_value());
-    EXPECT_FALSE(terrain_names_wanted(gs));
+    EXPECT_TRUE(named_terrain_areas(gs, {}).empty());
     gs.pending->kind = core::decision::Shoot{};
-    EXPECT_FALSE(terrain_names_wanted(gs));  // no action takes a terrain area
     core::ActionDefinition plunder;
     plunder.name = "Plunder";
     plunder.subject = core::ActionSubject::TerrainArea;
     gs.actions.push_back(plunder);
-    EXPECT_TRUE(terrain_names_wanted(gs));
+    EXPECT_TRUE(named_terrain_areas(gs, {}).empty());  // no unit can start it
+    const core::UnitId unit = gs.units.front().id;
+    const std::vector<core::GameAction> legal{core::action::StartAction{unit, 0, core::area_subject(1)},
+                                              core::action::StartAction{gs.units.back().id, 0, core::area_subject(1)}};
+    EXPECT_EQ(named_terrain_areas(gs, legal), (std::vector<std::size_t>{1}));  // the area on offer, once
+    gs.actions.front().subject = core::ActionSubject::Objective;
+    EXPECT_TRUE(named_terrain_areas(gs, legal).empty());
     gs.terrain.clear();
-    EXPECT_FALSE(terrain_names_wanted(gs));
+    EXPECT_TRUE(named_terrain_areas(gs, legal).empty());
 }

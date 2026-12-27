@@ -17,6 +17,7 @@ add_executable(wh40k_client_2d
     board_view.cpp
     camera.cpp
     decision_panel.cpp
+    panel_cards.cpp
     dice_popup.cpp
     help_widgets.cpp
     layout_editor_screen.cpp

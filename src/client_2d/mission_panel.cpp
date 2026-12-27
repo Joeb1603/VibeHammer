@@ -400,7 +400,7 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
         const float y = ImGui::GetCursorPosY();
         const theme::FontScope bold(theme::fonts().bold);
         ImGui::TextColored(c, "They want");
-        right_text(std::to_string(theirs.total_vp) + " VP", right, theme::kBone, y);
+        right_text(std::to_string(theirs.total_vp) + " so far", right, theme::kTextDim, y);
     }
     // Their cards after one another, as a sentence: those that would score now with their VP, then the others, dim; each
     // card's hover is whole.

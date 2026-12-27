@@ -69,7 +69,7 @@ void App::frame() {
     draw_board(
         state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
         [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone,
-        board_area());
+        board_area(), panel_.named_areas());
     draw_plan_marks();  // Look A part 11 (D-190)
     std::vector<Ring> rings = plan_overlays(state(), selected_model_, overlays_);
     // M106 (D-108): placing a unit with Infiltrators by hand: the part of the battlefield more than 8" from the
@@ -336,38 +336,23 @@ void App::draw_round_summary() {
 }
 
 void App::draw_phase_notice() {
+    // D-190 part 25: the notice is the action panel's whole content until Continue (its foot), instead of a window over
+    // the panel's own.
     if (!phase_notice_) return;
-    // Look A part 9 (D-190): nothing floats over the board: the notice takes the top of the action panel.
-    const Rectangle area = action_area();
-    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
-    ImGui::SetNextWindowFocus();
-    ImGui::Begin("##phase_notice", nullptr,
-                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
-                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(to_imvec(side_color(core::turn_side(state()))), "%s", phase_notice_->title.c_str());
-    ImGui::PopTextWrapPos();
-    ImGui::PopFont();
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(phase_notice_->body.c_str());
-    ImGui::PopTextWrapPos();
+    theme::section("THEIR TURN");
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.7f);
+        ImGui::PushStyleColor(ImGuiCol_Text, to_imvec(side_color(core::turn_side(state()))));
+        ImGui::TextWrapped("%s", phase_notice_->title.c_str());
+        ImGui::PopStyleColor();
+    }
+    ImGui::Spacing();
+    ImGui::TextWrapped("%s", phase_notice_->body.c_str());
+    ImGui::Spacing();
     ImGui::Spacing();
     bool keep = settings_.phase_notices;
-    if (ImGui::Checkbox("Show this at the start of each of the bot's phases", &keep)) settings_.phase_notices = keep;
-    ImGui::Spacing();
-    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.74f, 0.34f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
-    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
-    const bool clicked = ImGui::Button("Continue  (Enter)",
-                                       ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
-    ImGui::PopStyleColor(4);
-    const bool ok = clicked ||
-                    ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
-    ImGui::End();
-    if (ok) phase_notice_.reset();
+    if (ImGui::Checkbox("Show this each phase", &keep)) settings_.phase_notices = keep;
+    ImGui::SetItemTooltip("Show this at the start of each of the bot's phases.");
 }
 
 ShownCard App::shown_card() const {

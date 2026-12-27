@@ -212,20 +212,24 @@ bool shooting_type_only_refusal(const core::GameState& state, core::UnitId unit)
     return u != nullptr && !core::unit_shoot_problem(state, *u) && core::eligible_shooting_types(state, *u).empty();
 }
 
-bool terrain_names_wanted(const core::GameState& state) {
-    if (!state.pending || state.terrain.empty()) return false;
+std::vector<std::size_t> named_terrain_areas(const core::GameState& state, const std::vector<core::GameAction>& legal) {
+    std::vector<std::size_t> out;
+    if (!state.pending || state.terrain.empty()) return out;
     if (const auto* d = std::get_if<core::decision::SelectCardItems>(&state.pending->kind)) {
-        if (!state.mission || d->card >= state.mission->cards.size()) return false;
+        if (!state.mission || d->card >= state.mission->cards.size()) return out;
         const std::optional<core::CardSelection> sel =
             core::card_selection(state, core::SelectionDue{d->card, d->rule, d->unit, d->objective});
-        return sel && sel->kind == core::ItemKind::TerrainArea;
+        if (!sel || sel->kind != core::ItemKind::TerrainArea) return out;
+        for (std::size_t i = 0; i < state.terrain.size(); ++i) out.push_back(i);
+        return out;
     }
-    if (std::holds_alternative<core::decision::Shoot>(state.pending->kind)) {
-        return std::any_of(state.actions.begin(), state.actions.end(), [](const core::ActionDefinition& a) {
-            return a.subject == core::ActionSubject::TerrainArea;
-        });
+    for (const core::GameAction& a : legal) {
+        const auto* start = std::get_if<core::action::StartAction>(&a);
+        if (start == nullptr || !start->subject || start->action >= state.actions.size()) continue;
+        if (state.actions[start->action].subject != core::ActionSubject::TerrainArea) continue;
+        if (std::find(out.begin(), out.end(), start->subject->index) == out.end()) out.push_back(start->subject->index);
     }
-    return false;
+    return out;
 }
 
 }  // namespace wh40k::client

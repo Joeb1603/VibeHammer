@@ -1,0 +1,57 @@
+#pragma once
+
+// D-190 part 25: the action panel's cards for a charge, the fight's order and a reaction, drawn as the mockups draw them
+// from the client logic's views (charge_card.hpp, fight_order.hpp, reaction_card.hpp). Drawing only: the panel
+// (decision_panel.cpp) draws the buttons at its foot and answers them.
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "charge_card.hpp"
+#include "core/dice/dice.hpp"
+#include "fight_order.hpp"
+#include "reaction_card.hpp"
+
+namespace wh40k::client {
+
+// "Your save        4+ -> 3+": a row of the panel's tables, a rule under it.
+struct PanelRow {
+    std::string label;
+    std::string value;
+    std::string after;    // the value it changes to, in green when `better`, red otherwise; empty: unchanged
+    bool better = false;
+};
+void draw_panel_row(const PanelRow& row);
+
+// "Terminators 3 -> Genestealers 2", each in its side's colour, large.
+void draw_matchup_title(const core::GameState& gs, core::UnitId from, const std::vector<core::UnitId>& to);
+
+// Picking the targets of a rolled charge: `targets`, those chosen so far; `dice`, the roll's; `risk`, the enemy units
+// that could use Heroic Intervention.
+void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const std::vector<core::UnitId>& targets,
+                      const std::optional<core::TwoD6>& dice, const std::string& risk);
+// Before any charge is declared: each unit that can, its closest target, what it needs and the chance. Returns the unit
+// whose row is under the mouse.
+std::optional<core::UnitId> draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards);
+
+// `pickable`: the units whose rows answer a click; returns the one clicked.
+std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const FightOrder& order,
+                                             const std::vector<core::UnitId>& pickable);
+
+// Which offer of the window is picked (of its offers, then of that offer's units).
+struct ReactionPick {
+    std::size_t offer = 0;
+    std::size_t choice = 0;
+    friend bool operator==(const ReactionPick&, const ReactionPick&) = default;
+};
+struct ReactionDrawn {
+    std::optional<ReactionPick> clicked;
+    std::optional<core::UnitId> hovered;  // the unit of the row under the mouse
+};
+// `hover`: a stratagem's or rule's summary by its button's whole label, for a rule without a card.
+ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& card,
+                                 const std::optional<ReactionPick>& picked,
+                                 const std::optional<ReactionForecast>& forecast, const std::string& effect);
+
+}  // namespace wh40k::client

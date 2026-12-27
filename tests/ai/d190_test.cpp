@@ -9,6 +9,10 @@
 #include "core/engine/engine.hpp"
 #include "core/state/queries.hpp"
 #include "head_to_head_ai.hpp"
+#include "core/engine/replay.hpp"
+#include "reaction_forecast_ai.hpp"
+#include "test_helpers.hpp"
+#include "timeline.hpp"
 #include "support/engine_helpers.hpp"
 
 using namespace wh40k::core;
@@ -152,4 +156,31 @@ TEST(D190_HeadToHead, NoChargeTo_OrBy_Aircraft_2304) {
     EXPECT_FALSE(h->they_charge.possible);    // an AIRCRAFT unit never charges
     EXPECT_FALSE(h->you_hit_back.possible);
     EXPECT_NE(client::head_to_head_verdict(*h).rfind("Charge them", 0), 0u);
+}
+
+// D-190 part 25: a reaction's forecast, tried on a scratch copy: the attacks waiting at the unit, before and after the
+// answer; the game's state (its dice included) is never changed.
+TEST(D190_ReactionForecast, TheAnswerIsTriedOnACopy) {
+    const client::Timeline t = client::Timeline::from_replay(
+        load_replay(test::repo_root() / "tests/replays/m151_army_rules.json"), test::repo_root(), "m151");
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    int forecasts = 0;
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        const GameState& gs = t.frame(i).state;
+        if (!window_pending(gs)) continue;
+        const GameState before = gs;
+        for (const GameAction& a : legal_actions(gs, gs.pending->side)) {
+            const std::optional<client::ReactionForecast> f = ai::forecast_reaction(gs, a);
+            EXPECT_EQ(gs, before);
+            if (!f) continue;
+            ++forecasts;
+            const Unit* target = gs.find_unit(f->target);
+            ASSERT_NE(target, nullptr);
+            for (const client::ReactionSide& side : {f->before, f->after}) {
+                EXPECT_GE(side.models_lost, 0.0);
+                EXPECT_LE(side.models_lost, static_cast<double>(target->models.size()) + 1e-9);
+            }
+        }
+    }
+    EXPECT_GT(forecasts, 0);
 }
