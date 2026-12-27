@@ -250,6 +250,54 @@ TEST(D190_FightOrder, AForcedFightDoesNotTakeATurn_1204) {
     EXPECT_GT(checked, 0);
 }
 
+// D-020: after a pass in the Fights First step whose opponent has no such unit, the opponent picks among all the units
+// eligible, though the passer's Fights First unit still is one.
+TEST(D190_FightOrder, APassInTheFightsFirstStepGivesTheOpponentThePick_D020) {
+    GameState gs = wh40k::test::load_v1_scenario();
+    start_game(gs);
+    const auto act = [&](const GameAction& a) { apply_action(gs, gs.pending.value().side, a); };
+    while (gs.flow.stage != Stage::Charge) act(legal_actions(gs, gs.pending.value().side).front());
+    for (Unit& u : gs.units) {
+        u.turn_flags.made_charge_move = true;
+        u.turn_flags.fights_first = u.side == Side::A;
+    }
+    act(action::EndChargeStep{});
+    while (gs.flow.stage == Stage::PileIn) act(action::EndPileIns{});
+    act(action::PassFight{});
+    ASSERT_EQ(gs.flow.fight_sequence.value().sub_step, FightSubStep::Remaining);
+    ASSERT_EQ(gs.pending.value().side, Side::B);
+    const std::optional<FightOrder> order = fight_order(gs, Side::B, nullptr);
+    ASSERT_TRUE(order.has_value());
+    ASSERT_EQ(order->rows.size(), 2u);
+    EXPECT_EQ(order->rows[0].side, Side::B);
+    EXPECT_EQ(order->rows[0].turn, FightTurn::Next);
+    EXPECT_EQ(order->rows[1].side, Side::A);
+    EXPECT_EQ(order->rows[1].turn, FightTurn::Waiting);
+    EXPECT_NE(order->rows[1].note.find("they pick after"), std::string::npos) << order->rows[1].note;
+}
+
+// 15.12 (D-097): the unit Counteroffensive names is the only one its player can pick next.
+TEST(D190_FightOrder, CounteroffensivesUnitIsTheNextPick_1512) {
+    const Timeline& t = game("m134_mission_pack_bot_game");
+    int checked = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        if (!gs.pending || !std::holds_alternative<decision::SelectUnitToFight>(gs.pending->kind)) continue;
+        std::vector<UnitId> units;
+        for (const GameAction& a : legal_actions(gs, gs.pending->side)) {
+            const auto* s = std::get_if<action::SelectToFight>(&a);
+            if (s != nullptr && std::find(units.begin(), units.end(), s->unit) == units.end()) units.push_back(s->unit);
+        }
+        if (units.size() < 2) continue;
+        gs.flow.fight_sequence->next_to_fight = units.back();
+        const std::optional<FightOrder> order = fight_order(gs, std::nullopt, nullptr);
+        ASSERT_TRUE(order.has_value());
+        for (const FightOrderRow& r : order->rows) EXPECT_EQ(r.turn == FightTurn::Next, r.unit == units.back());
+        ++checked;
+    }
+    EXPECT_GT(checked, 0);
+}
+
 // A window that follows no roll has a card with every answer the window offers, in the names the engine gives them; one
 // that follows a roll keeps the dice card (nullopt).
 TEST(D190_ReactionCard, EachOfferOfAWindowOnce) {
