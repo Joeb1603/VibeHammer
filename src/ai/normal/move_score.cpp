@@ -375,6 +375,7 @@ MoveScore or_action(MoveScoreContext& ctx, const PlannedEnd& plan, const std::op
     MoveScore act = score_once(ctx, plan, shoot, nullptr, Then::Act);
     act.actions = worth;
     act.total += worth;
+    act.may_charge = s.p_charge > 0.0;
     return act.total > s.total + 1e-12 ? act : s;
 }
 
@@ -623,15 +624,15 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
                     return core::action_bars_shooting(s, acting);  // 16.01
                 };
                 action_bars_shooting_ = bars_shooting(origin, us_);
-                // A unit that has moved: its best volley at a unit it sees.
+                // A unit that has moved: its best volley, among the shots the engine allows it.
                 const auto cost = [&](const core::GameState& s, const core::Unit& actor) {
                     if (!bars_shooting(s, actor)) return 0.0;
                     double most = 0.0;
                     for (const core::Unit& enemy : s.units) {
                         if (enemy.side == actor.side || enemy.models.empty()) continue;
-                        const double v =
-                            ranged_share(cache_, s, actor, enemy, core::unit_distance(actor, enemy).value_or(0.0f));
-                        if (v > most && (!sight_ || analysis::unit_view(*sight_, actor, enemy, true).visible)) most = v;
+                        if (sight_ && !analysis::unit_view(*sight_, actor, enemy, true).visible) continue;
+                        const auto volley = analysis::best_shooting(cache_, s, actor.id, enemy.id, hazard_rate(s, actor, enemy));
+                        if (volley) most = std::max(most, unit_share(s, enemy, volley->outcome.model_equivalents));
                     }
                     return most / action_rate_;
                 };
