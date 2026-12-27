@@ -95,7 +95,7 @@ void ShotPlan::pick_default() {
 void ShotPlan::set_firing_deck(const core::GameState& state, std::vector<core::FiringDeckWeapon> firing_deck) {
     ShotPlan next(state, unit_, type_, std::move(firing_deck));
     if (default_) next.default_ = default_;
-    next.own_weapons_ = next.own_weapons_ && own_weapons_;
+    next.own_weapons_ = own_weapons_ && next.default_.has_value();
     next.every_weapon_ = every_weapon_;
     // The player's edits stay: the models' own weapons', and those of the weapons lent before and still lent, which can
     // stand at another place after the TRANSPORT model's own (24.14). A weapon newly lent starts from the default.
