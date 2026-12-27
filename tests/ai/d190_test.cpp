@@ -3,10 +3,14 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <optional>
+#include <vector>
 
 #include "analysis/odds.hpp"
 #include "core/engine/engine.hpp"
+#include "core/rules/attacks.hpp"
+#include "core/rules/fight.hpp"
 #include "core/state/queries.hpp"
 #include "head_to_head_ai.hpp"
 #include "core/engine/replay.hpp"
@@ -188,4 +192,24 @@ TEST(D190_ReactionForecast, TheAnswerIsTriedOnACopy) {
         }
     }
     EXPECT_GT(forecasts, 0);
+}
+
+// Attacks split between targets: the ones at one target are no whole declaration (12.05), and are still counted.
+TEST(D190_ReactionForecast, APartOfASplitFightCounts) {
+    const GameState gs = v1_with_gap(1.0f);
+    const Unit& gants = gs.units[1];
+    std::vector<MeleeDeclaration> all;
+    for (const MeleeDeclaration& d : melee_options(gs, gants)) {
+        const auto same = [&](const MeleeDeclaration& x) { return x.model == d.model; };
+        if (std::none_of(all.begin(), all.end(), same)) all.push_back(d);
+    }
+    ASSERT_GT(all.size(), 1u);
+    const std::vector<MeleeDeclaration> part(all.begin(), all.begin() + 1);
+    analysis::OddsCache cache;
+    ASSERT_TRUE(analysis::evaluate_melee(cache, gs, gants.id, part).empty());  // not a legal Fight on its own
+    const std::vector<analysis::TargetOutcome> out =
+        analysis::evaluate_selections(cache, gs, make_melee_selections(gs, part), fighting_context(gants));
+    ASSERT_EQ(out.size(), 1u);
+    EXPECT_EQ(out.front().target, gs.units[0].id);
+    EXPECT_GT(out.front().outcome.model_equivalents, 0.0);
 }

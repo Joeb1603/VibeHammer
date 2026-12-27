@@ -39,8 +39,9 @@ inline constexpr int kHarpoonBonus = 2;
                                                      std::optional<StratagemMode> heroic = std::nullopt);
 
 // The lowest 2D6 that puts every one of `targets` within the distance of `unit`'s charge (11.04 Before Moving), were they
-// its targets: a record's modifier for that set and, in the charge in progress, [HARPOONED]'s bonus taken off, 21.03's 2" added when the unit takes
-// to the skies. At least 2; more than 12 when no roll can. Read-only, for display (D-024). nullopt: no targets, or a unit has no models.
+// its targets, read as the engine reads a roll: in the charge in progress Into the Fray's 6 (15.11) and then 21.03's 2",
+// then a record's modifier for that set and [HARPOONED]'s bonus. 2 to 12; 13 when no roll can. Read-only, for display
+// (D-024). nullopt: no targets, or a unit has no models.
 [[nodiscard]] std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit,
                                                     const std::vector<UnitId>& targets);
 

@@ -34,6 +34,12 @@ int charge_bonus_at(const GameState& state, const Unit& unit, const std::vector<
     return record_charge_bonus(state, unit, targets) + (c != nullptr && c->harpooned ? kHarpoonBonus : 0);
 }
 
+// The charge's distance in inches with the bonus its targets give (02.02.01: never more than 12; Into the Fray, 15.11: 6),
+// as the engine adds it to a roll that already has Into the Fray's change and 21.03's 2" in it.
+int with_charge_bonus(int roll, int bonus, bool into_the_fray) {
+    return bonus == 0 ? roll : std::clamp(roll + bonus, 0, into_the_fray ? 6 : 12);
+}
+
 }  // namespace
 
 std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
@@ -46,18 +52,24 @@ std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit, 
     }
     if (targets.empty()) return std::nullopt;
     const ChargeInProgress* c = charge_in_progress(state, unit);
-    const float skies = c != nullptr && c->take_to_the_skies.value_or(false) ? skies_reduction_mm(unit) : 0.0f;  // 21.03
-    const int inches = static_cast<int>(std::ceil((gap + skies - EPS_MM) / MM_PER_INCH));
-    return std::max(2, inches - charge_bonus_at(state, unit, targets));
+    const bool fray = c != nullptr && c->heroic == StratagemMode::IntoTheFray;
+    const int skies = c != nullptr && c->take_to_the_skies.value_or(false) && !has_hover(unit) ? 2 : 0;  // 21.03, 24.17
+    const int bonus = charge_bonus_at(state, unit, targets);
+    // In the engine's order: Into the Fray's 6, 21.03's 2", the bonus. A cap can't be undone from the distance alone, so
+    // each total is tried.
+    for (int total = 2; total <= 12; ++total) {
+        const int distance = with_charge_bonus(std::max(0, (fray ? std::min(total, 6) : total) - skies), bonus, fray);
+        if (within(gap, inches_to_mm(static_cast<float>(distance)))) return total;
+    }
+    return 13;  // no roll reaches it
 }
 
 std::optional<int> charge_reach_in(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
     if (!unit.phase_flags.charge_roll) return std::nullopt;
-    const int roll = *unit.phase_flags.charge_roll;  // Into the Fray's change and 21.03's 2" are in it already
-    const int bonus = charge_bonus_at(state, unit, targets);
-    if (bonus == 0) return roll;
     const ChargeInProgress* c = charge_in_progress(state, unit);
-    return std::clamp(roll + bonus, 0, c != nullptr && c->heroic == StratagemMode::IntoTheFray ? 6 : 12);
+    // Into the Fray's change and 21.03's 2" are in the recorded roll already.
+    return with_charge_bonus(*unit.phase_flags.charge_roll, charge_bonus_at(state, unit, targets),
+                             c != nullptr && c->heroic == StratagemMode::IntoTheFray);
 }
 
 std::optional<std::string> declare_charge_problem(const GameState& state, const Unit& unit) {

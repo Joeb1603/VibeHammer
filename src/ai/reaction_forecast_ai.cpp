@@ -21,8 +21,7 @@ std::optional<client::ReactionSide> read_attacks(const core::GameState& state, c
     const client::WaitingAttacks& flow = *waiting;
     const core::Unit* unit = state.find_unit(target);
     const core::WeaponSelection* first = nullptr;
-    std::vector<core::ShotDeclaration> shots;
-    std::vector<core::MeleeDeclaration> fights;
+    std::vector<core::WeaponSelection> at_target;
     core::WeaponKind kind = core::WeaponKind::Ranged;
     for (const core::WeaponSelection& s : *flow.selections) {
         if (s.target != target) continue;
@@ -34,12 +33,7 @@ std::optional<client::ReactionSide> read_attacks(const core::GameState& state, c
             first = &s;
             kind = w.kind;
         }
-        if (w.kind == core::WeaponKind::Ranged) {
-            shots.push_back(core::ShotDeclaration{s.attacker, s.weapon_index, s.profile_index, s.target});
-        } else {
-            const int attacks = s.declared_attacks.value_or(w.profiles[s.profile_index].attacks.max_value());
-            fights.push_back(core::MeleeDeclaration{s.attacker, s.weapon_index, s.profile_index, {{s.target, attacks}}});
-        }
+        at_target.push_back(s);
     }
     if (unit == nullptr || unit->models.empty() || first == nullptr) return std::nullopt;
     client::ReactionSide out;
@@ -57,8 +51,7 @@ std::optional<client::ReactionSide> read_attacks(const core::GameState& state, c
     analysis::OddsCache cache;
     cache.set_records(analysis::records_view(state, 1.0));
     const std::vector<analysis::TargetOutcome> outcomes =
-        kind == core::WeaponKind::Ranged ? analysis::evaluate_shots(cache, state, flow.attacker, flow.type, shots)
-                                         : analysis::evaluate_melee(cache, state, flow.attacker, fights);
+        analysis::evaluate_selections(cache, state, at_target, flow.context);
     for (const analysis::TargetOutcome& o : outcomes) {
         if (o.target == target) out.models_lost += o.outcome.models_destroyed;
     }

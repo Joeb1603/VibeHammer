@@ -286,6 +286,12 @@ struct TargetOutcome {
                                                         core::UnitId attacker,
                                                         std::span<const core::MeleeDeclaration> declarations);
 
+// D-190 part 25: what attacks already declared are worth, from the engine's own selections and context (a split unit's
+// attacks at one target are no whole declaration, so they aren't checked as one).
+[[nodiscard]] std::vector<TargetOutcome> evaluate_selections(OddsCache& cache, const core::GameState& state,
+                                                             std::span<const core::WeaponSelection> selections,
+                                                             const core::AttackContext& context);
+
 struct ShootingPlan {
     core::ShootingType type = core::ShootingType::Normal;
     std::vector<core::ShotDeclaration> shots;
