@@ -130,9 +130,8 @@ Added in M145 (the rules inventory, D-147):
   itself; a scripted run doesn't).
 
 Added in M153 (the client for army rules, D-155):
-- `--open-stratagems A|B` opens the sidebar's Stratagems panel on that side (the Battle section folded so the list
-  shows): each faction stratagem, then the core ten, "Usable now" in green or why not. The panel exists only with army
-  rules on.
+- `--open-stratagems A|B` opens the stratagem drawer (S in the game, D-190 part 28) on that side: the stratagems usable
+  now, later this turn and not this turn. The drawer exists only with army rules on.
 - `--open-sheet <unit id>` opens that unit's datasheet window from the first frame (D-190 part 5: its rough scores).
 - `M153_Screens.DISABLED_WriteSavesWithArmyRules` writes seven saves with the stock lists' rules (run it with
   `WH40K_SCREEN_DIR=<dir> wh40k_client_tests --gtest_also_run_disabled_tests --gtest_filter=M153_Screens.*`), each

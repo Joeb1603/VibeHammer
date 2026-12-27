@@ -343,7 +343,7 @@ void App::open_notice(bool open) {
 
 void App::open_stratagems(std::optional<core::Side> side) {
     if (!side) return;
-    stratagems_open_ = true;
+    stratagems_open_ = has_view() && static_cast<bool>(state().army_rules);
     stratagems_side_ = *side;
 }
 

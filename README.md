@@ -58,10 +58,11 @@ Re-roll on a single die.
 ![A hit roll's card: the modifiers, the dice and the Command Re-roll offer](docs/images/hit_roll_card.png)
 
 **Stratagems.** Both sides gain CP each Command phase. The game asks you when one can be used, in your turn or your
-opponent's (Fire Overwatch, Heroic Intervention, Counteroffensive, ...), and the sidebar's **Stratagems** panel lists
-every one your army has, with why it can or can't be used now. Auras are drawn on the board.
+opponent's (Fire Overwatch, Heroic Intervention, Counteroffensive, ...), and the stratagem drawer (press **S**, or click
+the CP in the top bar) lists every one your army has: usable now, later this turn or not this turn. Auras are drawn on
+the board.
 
-![The Stratagems panel and the Tyranids' Synapse auras](docs/images/stratagems_and_auras.png)
+![The stratagem drawer and the Tyranids' Synapse auras](docs/images/stratagems_and_auras.png)
 
 **Datasheets.** Right-click a unit (or press its **Datasheet** button) for its profiles, weapons and abilities. Each rule says whether the engine
 applies it, and hovering a keyword explains it.

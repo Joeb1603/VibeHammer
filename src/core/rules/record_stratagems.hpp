@@ -60,6 +60,10 @@ struct StratagemMoment {
 [[nodiscard]] const RuleRecord* faction_stratagem_record(const GameState& state, Stratagem s);
 // Side `side`'s faction stratagems (records of kind "stratagem" attached to it), in record order.
 [[nodiscard]] std::vector<Stratagem> faction_stratagems(const GameState& state, Side side);
+// D-190 part 28: whether `s`'s WHEN can still come this turn for `side`: its phase is this one or a later one of the turn,
+// with that phase's player, in this battle round, and 15.01's once per phase (and once per battle) leaves it. Its CP, its
+// TARGET and what else the moment needs aren't looked at. For display (the client's stratagem drawer).
+[[nodiscard]] bool stratagem_still_to_come(const GameState& state, Side side, Stratagem s);
 // Whether side `side` has a faction stratagem whose WHEN is `t` (cheap: no unit is looked at).
 [[nodiscard]] bool has_faction_stratagem_on(const GameState& state, Side side, RecordTrigger t);
 // A stratagem's name: the core ten's (15), a faction stratagem's as its inventory names it ("ENDLESS IRE").

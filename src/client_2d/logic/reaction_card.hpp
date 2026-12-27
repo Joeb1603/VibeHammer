@@ -65,6 +65,11 @@ struct ReactionCard {
     friend bool operator==(const ReactionCard&, const ReactionCard&) = default;
 };
 
+// "2.3".
+[[nodiscard]] std::string one_decimal(double v);
+// A record's name in capitals ("ENDLESS SWARM") as the mockups write it ("Endless Swarm"); any other as it is.
+[[nodiscard]] std::string title_case(const std::string& name);
+
 // The pending window's; nullopt unless it follows no roll.
 [[nodiscard]] std::optional<ReactionCard> reaction_card(const core::GameState& state, const StratagemPicks& picks);
 

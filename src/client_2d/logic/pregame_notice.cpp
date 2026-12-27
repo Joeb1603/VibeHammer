@@ -63,8 +63,8 @@ PregameNotice pregame_notice(const core::GameState& state) {
     n.army_rules = true;
     // M153 (D-155): the rules are applied by their records since M146 (D-148); the ones that are not are listed.
     n.summary = "Army rules are on: each side's army rules, detachment rules, enhancements, abilities and stratagems are "
-                "played, except the ones listed below with why. In play, the Stratagems panel and the cards beside a "
-                "decision explain them.";
+                "played, except the ones listed below with why. In play, the stratagem drawer (S, or the CP in the top "
+                "bar) and the cards beside a decision explain them.";
     for (const core::Side side : {core::Side::A, core::Side::B}) {
         NoticeSide& out = n.sides[core::side_index(side)];
         const core::SideInventory& inv = state.army_rules->sides[core::side_index(side)];

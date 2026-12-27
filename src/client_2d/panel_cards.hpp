@@ -4,6 +4,8 @@
 // from the client logic's views (charge_card.hpp, fight_order.hpp, reaction_card.hpp). Drawing only: the panel
 // (decision_panel.cpp) draws the buttons at its foot and answers them.
 
+#include <imgui.h>
+
 #include <optional>
 #include <string>
 #include <vector>
@@ -15,6 +17,10 @@
 #include "secondary_choice.hpp"
 
 namespace wh40k::client {
+
+// The price chip after a title ("1 CP"), an amber box centred on a line of `height` at `p`, and its width (0: no price).
+void price_chip(const std::string& price, ImVec2 p, float height);
+[[nodiscard]] float price_width(const std::string& price);
 
 // "Your save        4+ -> 3+": a row of the panel's tables, a rule under it.
 struct PanelRow {

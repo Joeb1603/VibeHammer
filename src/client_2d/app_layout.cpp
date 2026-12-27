@@ -488,6 +488,7 @@ void App::draw_ui() {
     if (open_sheet_) esc_used_ = true;  // the datasheet's (it closes on it below), not the dice card's behind it
     if (has_view()) draw_datasheets();  // D-034
     if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
+    if (has_view() && stratagems_open_) draw_stratagem_drawer();
     if (controls_open_) draw_controls_window();       // D-185 (item 9)
     if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
     // D-181 (item 4): the roll box goes beside the board.
@@ -502,7 +503,9 @@ void App::draw_ui() {
     dice_.set_window_esc(!menu_open_ && !settings_focused_ && !esc_used_);
     // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
     // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
-    const bool asking = leaving_.has_value();
+    // D-190 part 28: the stratagem drawer lies over the action panel, where a dice card, prompt or notice would answer
+    // Space unseen: they wait until it is closed.
+    const bool asking = leaving_.has_value() || stratagems_open_;
     draw_dice_popups(asking);
     draw_window_prompts(asking);
     draw_twin_linked_popup(asking);
@@ -643,9 +646,12 @@ void App::draw_top_bar_end(float controls_x) {
         put(" / ", theme::kTextDim);
         put(std::to_string(s.command_points[1]), b);
         ImGui::SetCursorPos(ImVec2(cp_start, y));
-        ImGui::InvisibleButton("##cp", ImVec2(x - cp_start, h));
-        ImGui::SetItemTooltip("Command points: %s %d, %s %d.", side_name(core::Side::A).c_str(), s.command_points[0],
-                              side_name(core::Side::B).c_str(), s.command_points[1]);
+        // D-190 part 28: a click opens the stratagem drawer, as S does.
+        if (ImGui::InvisibleButton("##cp", ImVec2(x - cp_start, h))) toggle_stratagems();
+        ImGui::SetItemTooltip("Command points: %s %d, %s %d.%s", side_name(core::Side::A).c_str(), s.command_points[0],
+                              side_name(core::Side::B).c_str(), s.command_points[1],
+                              s.army_rules ? " Click for the stratagems (S)." : "");
+        if (s.army_rules && ImGui::IsItemHovered()) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         if (const std::optional<std::array<int, 2>> vp = victory_point_totals(s)) {
             x += em * 1.1f;
             const float vp_start = x;
@@ -837,6 +843,7 @@ void App::draw_menu_footer() {
     }
     // D-185 (item 9): Space is the panel's, unless a card, notice or question answers it (as DecisionPanel::set_keys).
     const bool keys = !waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
+                      !stratagems_open_ &&  // D-190 part 28: the drawer lies over the button
                       !ImGui::GetIO().WantTextInput;
     const bool key = can_fire && keys && ImGui::IsKeyPressed(ImGuiKey_Space, false);
     if (!picked && can_fire && (pressed || key)) picked = menu_[*menu_focus_];
@@ -1255,10 +1262,12 @@ void App::draw_next_bar() {
     } else if (!t.result && phase_notice_shown()) {
         keys = {{"Enter", "go on"}};
     } else if (!t.result) {
+        if (state().army_rules) keys.push_back({"S", "stratagems"});
         if (drag_ && drag_->can_turn) keys.push_back({"Q E", "turn"});
         for (const auto& k : DecisionPanel::pinned_keys()) keys.push_back(k);
         if (!menu_.empty()) keys.push_back({"Esc", "back"});
     }
+    if (stratagems_open_) keys = {{"S", "close"}};
     keys.push_back({"L", "log"});
     float keys_w = 0.0f;
     const ImGuiStyle& style = ImGui::GetStyle();
@@ -1396,12 +1405,6 @@ void App::draw_sidebar() {
     ImGui::BeginChild("##armies", ImVec2(0.0f, armies), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_turn_story();
     draw_unit_list(s);
-    // M153 (D-155): each side's stratagems (15.01), with army rules on.
-    if (s.army_rules) {
-        ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
-        if (stratagems_open_) ImGui::SetNextItemOpen(true, ImGuiCond_Once);
-        if (ImGui::CollapsingHeader("Stratagems")) draw_stratagem_list();
-    }
     armies_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y;  // for the next frame
     ImGui::EndChild();
     // The foot: a rule, then "LOG", the last line (or a new status message) and the L key.
@@ -1561,54 +1564,6 @@ void App::draw_plan_marks() {
                        item.keep ? bone : Color{17, 18, 20, 255});
         }
     }
-}
-
-void App::draw_stratagem_list() {
-    if (ImGui::RadioButton("Side A", stratagems_side_ == core::Side::A)) stratagems_side_ = core::Side::A;
-    ImGui::SameLine();
-    if (ImGui::RadioButton("Side B", stratagems_side_ == core::Side::B)) stratagems_side_ = core::Side::B;
-    ImGui::SameLine();
-    ImGui::TextDisabled("%d CP", state().command_points[core::side_index(stratagems_side_)]);
-    ImGui::PushTextWrapPos(0.0f);
-    bool core_heading = false;
-    for (const StratagemRow& row : stratagem_list(state(), stratagems_side_)) {
-        if (!row.faction && !core_heading) {
-            ImGui::SeparatorText("Core stratagems");
-            core_heading = true;
-        }
-        const ImVec4 colour = row.usable ? ImVec4(0.45f, 0.95f, 0.45f, 1.0f) : ImVec4(0.75f, 0.75f, 0.75f, 1.0f);
-        ImGui::TextColored(colour, "%s (%dCP)", row.card.name.c_str(), row.card.cp);
-        if (ImGui::IsItemHovered()) draw_card_tooltip(row.card, summaries_.for_name(state(), row.card.name));
-        ImGui::Indent();
-        ImGui::TextDisabled("%s", row.why.c_str());
-        ImGui::Unindent();
-    }
-    // M182a (D-201): the side's Combat Doctrines (D-180): each once per battle, and the units it is active for now.
-    if (const std::vector<DoctrineView> doctrines = side_doctrine_views(state(), stratagems_side_); !doctrines.empty()) {
-        ImGui::SeparatorText("Combat Doctrines");
-        for (const DoctrineView& d : doctrines) {
-            ImGui::TextColored(d.active_for.empty() ? ImVec4(0.75f, 0.75f, 0.75f, 1.0f) : ImVec4(0.45f, 0.95f, 0.45f, 1.0f),
-                               "%s", d.title.c_str());
-            if (ImGui::BeginItemTooltip()) {
-                ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
-                ImGui::TextUnformatted(d.effect.c_str());
-                ImGui::PopTextWrapPos();
-                ImGui::EndTooltip();
-            }
-            ImGui::Indent();
-            std::string status = doctrine_status_text(d);
-            if (!d.active_for.empty()) {
-                status += ". Active for " + std::to_string(d.active_for.size()) +
-                          (d.active_for.size() == 1 ? " unit: " : " units: ");
-                for (std::size_t i = 0; i < d.active_for.size(); ++i) {
-                    status += (i == 0 ? "" : ", ") + unit_display_name(state(), d.active_for[i]);
-                }
-            }
-            ImGui::TextDisabled("%s", status.c_str());
-            ImGui::Unindent();
-        }
-    }
-    ImGui::PopTextWrapPos();
 }
 
 void App::draw_card_tooltip(const StratagemCard& card, const std::string& summary) {
@@ -1779,7 +1734,8 @@ void App::draw_controls_window() {
         {"Esc", "cancel the selection or the drag"},
         {"Ctrl+Z", "undo your last action"},
         {"Ctrl+S", "save the game"},
-        {"L", "the log in a window of its own"},
+        {"L", "the battle log"},
+        {"S", "the stratagems (with army rules on)"},
         {"F", "fit the board to the window"},
         {"P / N / + / -", "against the bot: pause, one step, faster, slower"},
         {"Left / Right, Home / End", "in a replay: step back and forward, first and last"},

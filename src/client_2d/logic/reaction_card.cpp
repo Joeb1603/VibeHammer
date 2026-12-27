@@ -21,12 +21,6 @@ namespace {
 
 std::string signed_text(int v) { return (v > 0 ? "+" : "") + std::to_string(v); }
 
-std::string one_decimal(double v) {
-    char text[32];
-    std::snprintf(text, sizeof(text), "%.1f", v);
-    return text;
-}
-
 std::string moment_text(const core::WindowInfo& info, const core::GameState& state, bool theirs) {
     using T = core::WindowTiming;
     const std::string they = theirs ? "THEY" : "YOU";
@@ -92,7 +86,14 @@ std::string first_upper(std::string s) {
     return s;
 }
 
-// A record's name in capitals ("ENDLESS SWARM") as the mockups write it ("Endless Swarm"); any other as it is.
+}  // namespace
+
+std::string one_decimal(double v) {
+    char text[32];
+    std::snprintf(text, sizeof(text), "%.1f", v);
+    return text;
+}
+
 std::string title_case(const std::string& name) {
     if (std::any_of(name.begin(), name.end(), [](char c) { return c >= 'a' && c <= 'z'; })) return name;
     static const std::array<std::string, 8> kSmall{"of", "the", "for", "in", "to", "and", "a", "from"};
@@ -112,8 +113,6 @@ std::string title_case(const std::string& name) {
     }
     return out;
 }
-
-}  // namespace
 
 std::optional<WaitingAttacks> waiting_attacks(const core::GameState& state) {
     if (state.flow.attack) {

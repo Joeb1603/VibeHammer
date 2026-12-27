@@ -123,7 +123,7 @@ void App::draw_decision() {
     // D-039: "Undo last step" in a move, while the last input moved this unit's models.
     panel_.set_undo_step_available(undo_groups_.last_group_is_move_step(*session_));
     // D-185 (item 9): Enter and Space press the bar's main button, unless a card, notice or question answers them.
-    panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
+    panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ && !stratagems_open_ &&
                     !end_warning_ &&
                     !menu_footer_shown() &&  // D-190 layout pass 2: Space fires the weapon choice
                     !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held

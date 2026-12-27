@@ -16,4 +16,10 @@ namespace wh40k::ai {
 [[nodiscard]] std::vector<client::AttackForecast> forecast_attack(const core::GameState& state,
                                                                   const core::GameAction& action);
 
+// D-190 part 28: `attack`'s forecast once `use` (a stratagem at the same decision) has been used, on a scratch copy with
+// dice of its own; empty when the use is refused, still waits for a roll or a choice, or leaves the attack illegal.
+[[nodiscard]] std::vector<client::AttackForecast> forecast_attack_with(const core::GameState& state,
+                                                                       const core::GameAction& use,
+                                                                       const core::GameAction& attack);
+
 }  // namespace wh40k::ai
