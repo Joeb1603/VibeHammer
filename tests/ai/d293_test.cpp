@@ -233,3 +233,53 @@ TEST(D293_ChargeAggression, HoldingIsWorthMoreWhenOurLossesCountLess) {
     EXPECT_GE(hold_value(cache, gs, a, nullptr, 0.5), whole);
     EXPECT_GE(hold_value(cache, gs, a, nullptr, 0.0), hold_value(cache, gs, a, nullptr, 0.5));
 }
+
+// In the battle's last turn no exchange is left, but the objective a unit stands on still scores: leaving it for a charge
+// has to cost that much.
+TEST(D293_ChargeAggression, InTheLastTurnHoldingAnObjectiveKeepsItsVp) {
+    GameState gs = pack_fixture();
+    gs.mission->cards.push_back(
+        load_primary_card(repo_root() / "data/missions/primaries/take_and_hold/immovable_object.json", Side::A).card);
+    gs.flow.battle_round = gs.battle_rounds;
+    gs.flow.turn_in_round = 1;
+    gs.first_turn = Side::B;  // Side A's turn is the last
+    ASSERT_EQ(turns_left(gs), 0);
+    const UnitId a = units_of(gs, Side::A)[0];
+    analysis::OddsCache cache;
+    const MoveWeights w;
+    bool scored = false;
+    for (std::size_t i = 0; i < gs.mission->objectives.size(); ++i) {
+        const Position at = gs.mission->objectives[i].centre;
+        put(gs, a, mm_to_inches(at.x), mm_to_inches(at.y));
+        for (ObjectiveArea& o : gs.mission->objectives) o.controller.reset();
+        gs.mission->objectives[i].controller = Side::A;
+        const ArmyPlan plan = charge_plan(cache, gs, Side::A, w);
+        const ChargeObjectives objectives{&plan, 1.0};
+        EXPECT_DOUBLE_EQ(hold_value(cache, gs, a), 0.0);
+        const double there = charge_objective_value(gs, a, 1.0, {}, 0, objectives);
+        EXPECT_DOUBLE_EQ(hold_value(cache, gs, a, &objectives), there);
+        scored = scored || there > 0.0;
+    }
+    EXPECT_TRUE(scored);
+}
+
+// A run of turns shares the caps: what the first one scores is not there for the next.
+TEST(D293_ForecastCaps, WhatATurnScoresCountsAgainstTheCapsOfTheNext) {
+    GameState gs = pack_fixture();
+    gs.mission->cards.clear();
+    gs.mission->cards.push_back(
+        load_primary_card(repo_root() / "data/missions/primaries/take_and_hold/immovable_object.json", Side::A).card);
+    for (ObjectiveArea& o : gs.mission->objectives) o.controller = Side::A;
+    const std::vector<ScoringPoint> end{ScoringPoint{ScoringMoment::EndOfTurn, Side::A, 2},
+                                        ScoringPoint{ScoringMoment::EndOfCommandPhase, Side::A, 2}};
+    gs.flow.battle_round = 2;
+    const int vp = forecast_vp(gs, Side::A, end);
+    ASSERT_GT(vp, 1);
+    gs.mission->vp_caps.primary.round.reset();
+    gs.mission->vp_caps.primary.battle = vp + 1;
+    GameState scratch = gs;
+    EXPECT_EQ(count_forecast_vp(scratch, Side::A, end), vp);
+    EXPECT_EQ(count_forecast_vp(scratch, Side::A, end), 1);
+    EXPECT_EQ(count_forecast_vp(scratch, Side::A, end), 0);
+    EXPECT_EQ(forecast_vp(gs, Side::A, end), vp);  // the state it was copied from is untouched
+}

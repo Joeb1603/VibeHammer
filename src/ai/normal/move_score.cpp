@@ -13,6 +13,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/charge.hpp"
+#include "core/rules/unit_actions.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
 #include "core/state/queries.hpp"
@@ -127,8 +128,9 @@ std::vector<core::Position> charged_positions(const core::GameState& state, cons
 }
 
 // D-293 (mission_actions): the action's worth less the shooting and the charge its unit gives up for it (16.01).
-double action_term(const MoveScore& s) {
-    return std::max(0.0, s.action_worth - std::max(0.0, s.shoot_now) - std::max(0.0, s.charge));
+// `bars_shooting`: the unit couldn't shoot after starting one (a TITANIC unit can).
+double action_term(const MoveScore& s, bool bars_shooting) {
+    return std::max(0.0, s.action_worth - (bars_shooting ? std::max(0.0, s.shoot_now) : 0.0) - std::max(0.0, s.charge));
 }
 
 // `hold` (M91, D-092): the plan holds fire this turn on purpose (no shot, so 13.09 Hidden counts in the enemy's turn).
@@ -265,7 +267,8 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 for (std::size_t r = 0; r <= 12; ++r) {
                     if (!prospect->success_by_roll[r]) continue;
                     const double fighters = n > 0.0 ? static_cast<double>(prospect->engaged_by_roll[r]) / n : 0.0;
-                    gain += pmf[r] * std::max(0.0, ctx.engaged_line(line, fighters, nullptr, tp) - hold_total + onto);
+                    gain += pmf[r] * std::max(0.0, ctx.engaged_line(line, fighters, nullptr, tp) - hold_total + onto +
+                                                       prospect->kill_cards_by_roll[r]);  // D-293: the line has no cards
                 }
                 s.p_charge = prospect->p_success;
                 s.charge = gain;
@@ -361,7 +364,7 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
     if (ActionPositions* a = ctx.action_positions();
         a != nullptr && (plan.type == core::MoveType::Normal || plan.type == core::MoveType::RemainStationary)) {
         s.action_worth = ctx.action_rate() * a->vp(plan.positions);
-        s.actions = action_term(s);
+        s.actions = action_term(s, ctx.action_bars_shooting());
         s.total += s.actions;
     }
     return s;
@@ -604,7 +607,12 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
         }
         if (on && mission_actions_on(origin, weights_) && core::turn_side(origin) == us_.side) {
             action_rate_ = vp_share(origin) * weights_.mission_actions;
-            if (action_rate_ > 0.0) action_positions_.emplace(origin, us_);
+            if (action_rate_ > 0.0) {
+                action_positions_.emplace(origin, us_, sight_);
+                core::Unit acting = us_;
+                acting.turn_flags.started_action = true;
+                action_bars_shooting_ = core::action_bars_shooting(origin, acting);  // 16.01
+            }
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;
         if (focus != nullptr) {
@@ -1824,7 +1832,7 @@ MoveScore refine_move_score(MoveScoreContext& ctx, const PlannedEnd& plan, const
         s.total -= s.charge + s.actions;
         s.charge = 0.0;
         s.p_charge = 0.0;
-        s.actions = action_term(s);  // D-293: no charge given up for the action
+        s.actions = action_term(s, ctx.action_bars_shooting());  // D-293: no charge given up for the action
         s.total += s.actions;
     }
     s.refined = true;

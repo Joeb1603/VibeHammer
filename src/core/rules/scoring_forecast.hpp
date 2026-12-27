@@ -33,6 +33,9 @@ struct ScoringPoint {
 // point is in it). D-084's house card counts as the engine scores it (no cap). A Tactical secondary card counts as if
 // achieved.
 [[nodiscard]] int forecast_vp(const GameState& state, Side side, std::span<const ScoringPoint> points);
+// D-293: forecast_vp over a run of turns: each battle round's points at that round's cap, and what they score written
+// into `scratch`'s cards (ScoringCard::vp_by_round), so the next call has only what the caps leave.
+int count_forecast_vp(GameState& scratch, Side side, std::span<const ScoringPoint> points);
 
 // Per objective (Mission::objectives order): forecast_vp with `side` controlling it less forecast_vp with nobody
 // controlling it, every other objective as it is (14.02); never below 0. Empty without a mission.

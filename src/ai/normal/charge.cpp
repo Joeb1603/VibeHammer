@@ -547,7 +547,10 @@ double hold_value(analysis::OddsCache& cache, const core::GameState& state, core
     if (u == nullptr || u->models.empty()) return 0.0;
     const core::Unit* e = closest_enemy(state, *u);
     const int turns = turns_left(state);
-    if (e == nullptr || turns == 0) return 0.0;
+    if (e == nullptr || turns == 0) {
+        // No fight is left to weigh, but the objectives where it stands still score as the battle ends (D-293).
+        return objectives != nullptr ? charge_objective_value(state, unit, 1.0, {}, turns, *objectives) : 0.0;
+    }
     // D-066 (M56): the other enemy units shoot us and may charge us too.
     const std::array<core::UnitId, 1> closest{e->id};
     const bool others = has_other_enemies(state, *u, closest);
@@ -761,6 +764,7 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
             if ((mask >> i) & 1u) set.push_back(enemies[i]);
         }
         std::array<double, 13> value{};
+        std::array<double, 13> kills{};
         std::array<int, 13> eng{};
         std::optional<int> full_roll;  // a roll whose move engaged every model: a larger one does no better
         // D-083 part 3 (M81): a charge at one target credits its partners.
@@ -772,6 +776,7 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
             const auto r = static_cast<std::size_t>(*roll);
             if (full_roll) {
                 value[r] = value[static_cast<std::size_t>(*full_roll)];
+                kills[r] = kills[static_cast<std::size_t>(*full_roll)];
                 eng[r] = eng[static_cast<std::size_t>(*full_roll)];
                 return true;
             }
@@ -781,7 +786,8 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
             value[r] = charged_value(cache, move->after, id, t, turns, credit ? &*credit : nullptr, objectives, our_loss);
             if (crushing_impact) value[r] += crushing_impact_value(move->after, id, cache.records() != nullptr ? 1.0 : 0.0);  // D-100, D-156
             if (deadly_demise) value[r] += charge_deadly_demise_value(cache, move->after, id, t);  // D-106 (M104)
-            value[r] += charge_kill_card_value(cache, move->after, id, t, kill_cards);  // D-293
+            kills[r] = charge_kill_card_value(cache, move->after, id, t, kill_cards);  // D-293
+            value[r] += kills[r];
             eng[r] = move->score.engaged;
             if (move->score.engaged == static_cast<int>(u.models.size())) full_roll = *roll;
             return true;
@@ -795,6 +801,7 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
             if (!any[r] || value[r] > best[r] + kBetter) {
                 any[r] = true;
                 best[r] = value[r];
+                out.kill_cards_by_roll[r] = kills[r];
                 engaged[r] = eng[r];
             }
         }
@@ -823,6 +830,14 @@ std::optional<ChargeProspect> charge_prospect(analysis::OddsCache& cache, const 
 
 namespace {
 
+std::optional<ChargeObjectives> charge_objectives(const core::GameState& state, const MoveWeights& weights,
+                                                  const ArmyPlan& plan) {
+    if (!objective_charge_on(state, weights)) return std::nullopt;
+    return ChargeObjectives{&plan, weights.objective * weights.objective_charge};
+}
+
+}  // namespace
+
 // M91 (D-092): the army plan of a charge decision (plan_terrain with a sight of its own), and its objectives.
 ArmyPlan charge_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                      const MoveWeights& weights) {
@@ -833,20 +848,20 @@ ArmyPlan charge_plan(analysis::OddsCache& cache, const core::GameState& state, c
     return army_plan(cache, state, side, &terrain, cards, card_reading(weights));
 }
 
-std::optional<ChargeObjectives> charge_objectives(const core::GameState& state, const MoveWeights& weights,
-                                                  const ArmyPlan& plan) {
-    if (!objective_charge_on(state, weights)) return std::nullopt;
-    return ChargeObjectives{&plan, weights.objective * weights.objective_charge};
+std::optional<ChargeProspect> decided_charge_prospect(analysis::OddsCache& cache, const core::GameState& state,
+                                                      core::UnitId unit, std::uint64_t seed, const MoveWeights& weights,
+                                                      const ArmyPlan& plan) {
+    const std::optional<ChargeObjectives> objectives = charge_objectives(state, weights, plan);
+    return charge_prospect(cache, state, unit, seed, 0.0, std::nullopt, &plan, objectives ? &*objectives : nullptr,
+                           weights.crushing_impact > 0.0, weights.deadly_demise > 0.0, kill_cards_weight(weights),
+                           charge_loss_weight(weights));
 }
-
-}  // namespace
 
 std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
                                           const std::vector<core::GameAction>& legal, std::uint64_t seed,
                                           const MoveWeights& weights) {
     // D-083 part 3 (M81): the army plan, for the partners that may still charge (once per decision).
     std::optional<ArmyPlan> plan = charge_plan(cache, state, side, weights);
-    const std::optional<ChargeObjectives> objectives = charge_objectives(state, weights, *plan);
     std::optional<ChargeProspect> best;  // the largest expected gain; ties keep the engine's order
     std::vector<ChargeProspect> gaining;  // D-083 part 3: every prospect with a gain, in the engine's order
     std::string shooters;  // D-186: the units shooter_charge kept back, for the reason
@@ -855,9 +870,7 @@ std::optional<PolicyResult> decide_charge(analysis::OddsCache& cache, const core
         const core::Unit* u = d != nullptr ? state.find_unit(d->unit) : nullptr;
         if (u == nullptr || u->side != side) continue;
         std::optional<ChargeProspect> p =
-            charge_prospect(cache, state, d->unit, seed, 0.0, std::nullopt, plan ? &*plan : nullptr,
-                            objectives ? &*objectives : nullptr, weights.crushing_impact > 0.0,
-                            weights.deadly_demise > 0.0, kill_cards_weight(weights), charge_loss_weight(weights));
+            decided_charge_prospect(cache, state, d->unit, seed, weights, *plan);
         if (!p) continue;
         // D-182 (shooter_charge): a unit whose best shooting (at any enemy unit, as it stands) is worth more than its
         // fighting against the charge's target charges only when the charge move beats holding by more than that volley

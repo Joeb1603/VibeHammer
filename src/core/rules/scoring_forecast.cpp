@@ -4,6 +4,8 @@
 #include <array>
 #include <limits>
 #include <optional>
+#include <utility>
+#include <vector>
 
 #include "core/model/keywords.hpp"
 #include "core/rules/characteristics.hpp"
@@ -64,32 +66,70 @@ std::vector<ScoringPoint> scorings_after_turn(const GameState& state, Side turn_
     return out;
 }
 
-int forecast_vp(const GameState& state, Side side, std::span<const ScoringPoint> points) {
+namespace {
+
+// forecast_vp; with `per_card`, each card's share of it as counted (Mission::cards order), the caps taken off the later
+// cards first.
+int forecast(const GameState& state, Side side, std::span<const ScoringPoint> points, int now, std::vector<int>* per_card) {
+    if (per_card != nullptr) per_card->assign(state.mission ? state.mission->cards.size() : 0, 0);
     if (!state.mission || points.empty()) return 0;
     const Mission& m = *state.mission;
     // D-084's house card: no caps (score_house_card).
     int total = 0;
     for (const ScoringBlock& block : house_scoring_card(m, side).blocks) total += block_vp(state, side, block, points);
-    const int now = state.flow.battle_round;
     const bool this_round_only =
         std::all_of(points.begin(), points.end(), [now](const ScoringPoint& p) { return p.round == now; });
     for (const CardKind kind : {CardKind::Primary, CardKind::Secondary}) {
         int kind_total = 0;
         int battle_used = 0;
         int round_used = 0;
-        for (const ScoringCard& card : m.cards) {
+        std::vector<std::pair<std::size_t, int>> counted;
+        for (std::size_t c = 0; c < m.cards.size(); ++c) {
+            const ScoringCard& card = m.cards[c];
             if (card.side != side || card.kind != kind) continue;
             battle_used += card_total(card);
             round_used += scored_in_round(card, now);
             if (!card.active) continue;
             int card_vp = 0;
             for (const ScoringBlock& block : card.blocks) card_vp += block_vp(state, side, block, points);
-            kind_total += std::min(card_vp, room(card.cap, card_total(card)));
+            card_vp = std::min(card_vp, room(card.cap, card_total(card)));
+            kind_total += card_vp;
+            counted.emplace_back(c, card_vp);
         }
         const VpCap& cap = kind == CardKind::Primary ? m.vp_caps.primary : m.vp_caps.secondary;
         kind_total = std::min(kind_total, room(cap.battle, battle_used));
         kind_total = std::min(kind_total, room(cap.round, this_round_only ? round_used : 0));
         total += kind_total;
+        if (per_card == nullptr) continue;
+        for (const auto& [c, vp] : counted) {
+            (*per_card)[c] = std::min(vp, kind_total);
+            kind_total -= (*per_card)[c];
+        }
+    }
+    return total;
+}
+
+}  // namespace
+
+int forecast_vp(const GameState& state, Side side, std::span<const ScoringPoint> points) {
+    return forecast(state, side, points, state.flow.battle_round, nullptr);
+}
+
+int count_forecast_vp(GameState& scratch, Side side, std::span<const ScoringPoint> points) {
+    int total = 0;
+    std::vector<int> per_card;
+    for (std::size_t first = 0; first < points.size();) {
+        const int round = points[first].round;
+        std::size_t last = first;
+        while (last < points.size() && points[last].round == round) ++last;
+        total += forecast(scratch, side, points.subspan(first, last - first), round, &per_card);
+        for (std::size_t c = 0; c < per_card.size(); ++c) {
+            if (per_card[c] <= 0 || round < 1) continue;
+            std::vector<int>& by_round = scratch.mission->cards[c].vp_by_round;
+            if (by_round.size() < static_cast<std::size_t>(round)) by_round.resize(static_cast<std::size_t>(round), 0);
+            by_round[static_cast<std::size_t>(round - 1)] += per_card[c];
+        }
+        first = last;
     }
     return total;
 }

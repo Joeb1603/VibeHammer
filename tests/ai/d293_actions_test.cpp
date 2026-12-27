@@ -5,10 +5,12 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <variant>
 #include <vector>
 
+#include "analysis/terrain_sight.hpp"
 #include "bot.hpp"
 #include "bot_configs.hpp"
 #include "core/data/primary_cards.hpp"
@@ -268,6 +270,32 @@ TEST(D293_MissionActions, AContestedObjectiveIsNobodys) {
     EXPECT_DOUBLE_EQ(ActionPositions(gs, *gs.find_unit(a)).vp(ends), 0.0);
     gs.find_unit(b)->models[0].characteristics.objective_control = 0;  // it controls nothing: ours
     EXPECT_DOUBLE_EQ(ActionPositions(gs, *gs.find_unit(a)).vp(ends), 2.0);
+}
+
+// Surveil the Foe selects an enemy unit in range and visible: an end that can start it is worth its VP, with the engine's
+// own check (no sight given) and with the decision's sight alike.
+TEST(D293_MissionActions, AnEnemySubjectNeedsAnEndInRangeOfIt) {
+    GameState gs = fixture();
+    const PrimaryCardFile card =
+        load_primary_card(repo_root() / "data/missions/primaries/reconnaissance/surveil_the_foe.json", Side::A);
+    attach_primary_card(gs, card);
+    gs.flow.battle_round = 2;
+    const UnitId a = units_of(gs, Side::A)[0];
+    const UnitId b = units_of(gs, Side::B)[0];
+    put(gs, b, Position{in(22.0f), in(40.0f), 0.0f});
+    const auto ends_at = [&](float y_in) {
+        GameState there = gs;
+        put(there, a, Position{in(22.0f), in(y_in), 0.0f});
+        std::vector<Position> out;
+        for (const Model& m : there.find_unit(a)->models) out.push_back(m.position);
+        return out;
+    };
+    ActionPositions engine(gs, *gs.find_unit(a));
+    ActionPositions sight(gs, *gs.find_unit(a), std::make_shared<analysis::TerrainSight>(gs));
+    EXPECT_DOUBLE_EQ(engine.vp(ends_at(8.0f)), 0.0);
+    EXPECT_DOUBLE_EQ(sight.vp(ends_at(8.0f)), 0.0);
+    EXPECT_GT(engine.vp(ends_at(34.0f)), 0.0);
+    EXPECT_DOUBLE_EQ(sight.vp(ends_at(34.0f)), engine.vp(ends_at(34.0f)));
 }
 
 // Nothing without actions, or outside a mission-pack game read from its cards.

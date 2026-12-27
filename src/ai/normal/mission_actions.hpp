@@ -7,12 +7,15 @@
 // and the cards' forecast, never by an action's name. The decisions are in normal/action_picks.hpp.
 
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
+#include "analysis/terrain_sight.hpp"
 #include "core/engine/actions.hpp"
 #include "core/state/game_state.hpp"
 
@@ -40,26 +43,38 @@ public:
     // Counts the action as completed from now on.
     void take(const core::action::StartAction& start);
     [[nodiscard]] core::GameState& state() noexcept { return base_; }
-    void refresh() { base_vp_ = rest_of_battle_vp(base_, side_); }  // after state() changed
+    void refresh() {  // after state() changed
+        base_vp_ = rest_of_battle_vp(base_, side_);
+        known_.clear();
+    }
 
 private:
-    [[nodiscard]] double completed_vp(const core::GameState& from, double from_vp, const core::action::StartAction& start,
-                                      core::GameState* after) const;
+    [[nodiscard]] double completed_vp(const core::GameState& from, double from_vp,
+                                      const core::action::StartAction& start) const;
+    [[nodiscard]] bool completes(const core::action::StartAction& start);  // its COMPLETES' condition is met as things stand
+    [[nodiscard]] double set_vp(std::span<const core::action::StartAction> set);  // completing all of them (one action)
     core::GameState base_;
     core::Side side_ = core::Side::A;
     double base_vp_ = 0.0;
+    std::map<std::pair<std::size_t, std::vector<std::pair<int, std::uint32_t>>>, double> known_;  // set_vp's, by subjects
 };
 
 // For the move score, in our Movement phase: the VP of the best action `unit` could start this turn from where it ends
 // a normal move. The units that have already moved take theirs first. Built once per move decision.
 class ActionPositions {
 public:
-    ActionPositions(const core::GameState& origin, const core::Unit& us);
+    // `sight`: the decision's, on terrain (nullptr: the engine answers what an end sees).
+    ActionPositions(const core::GameState& origin, const core::Unit& us,
+                    std::shared_ptr<analysis::TerrainSight> sight = nullptr);
     [[nodiscard]] double vp(std::span<const core::Position> ends);
 
 private:
+    [[nodiscard]] bool may_see(std::span<const core::Position> ends, const core::Unit& us, const core::Unit& enemy);
     ActionValues values_;
     core::UnitId unit_;
+    std::shared_ptr<analysis::TerrainSight> sight_;
+    std::vector<core::Position> last_ends_;
+    double last_vp_ = 0.0;
     std::vector<std::size_t> actions_;  // the ones a unit of ours could start this turn
     std::map<std::tuple<std::size_t, int, std::uint32_t>, double> known_;  // by action and subject
 };

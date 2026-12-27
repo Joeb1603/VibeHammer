@@ -31,11 +31,6 @@ using Start = core::action::StartAction;
 constexpr double kWorth = 1e-6;
 constexpr int kMostSharing = 3;  // the units a set of one action is counted over
 
-double sided_vp(const GameState& s, Side side, std::span<const core::ScoringPoint> points) {
-    return static_cast<double>(core::forecast_vp(s, side, points) -
-                               core::forecast_vp(s, core::opponent(side), points));
-}
-
 // The controller of each objective within `unit`'s range as it would be determined at the end of the phase where the
 // models now stand (14.02: equal levels, neither player; 14.03: a secured one stays its owner's until beaten).
 void redetermine_control(GameState& s, const core::Unit& unit) {
@@ -43,6 +38,15 @@ void redetermine_control(GameState& s, const core::Unit& unit) {
         core::ObjectiveArea& area = s.mission->objectives[i];
         area.controller = core::determine_control(area, core::level_of_control(s, area), true).controller;
     }
+}
+
+core::Position centre_of(const std::vector<core::Position>& at) {
+    core::Position c{};
+    for (const core::Position& p : at) {
+        c.x += p.x / static_cast<float>(at.size());
+        c.y += p.y / static_cast<float>(at.size());
+    }
+    return c;
 }
 
 // The turns either player has left after this one.
@@ -82,7 +86,12 @@ double rest_of_battle_vp(const GameState& state, Side side) {
     double total = 0.0;
     double weight = 1.0;
     while (s.flow.battle_round <= s.battle_rounds) {
-        total += weight * sided_vp(s, side, core::scorings_after_turn(s, core::turn_side(s), s.flow.battle_round));
+        const std::vector<core::ScoringPoint> points =
+            core::scorings_after_turn(s, core::turn_side(s), s.flow.battle_round);
+        // Each turn's VP is counted against the caps the later ones score under.
+        const int ours = core::count_forecast_vp(s, side, points);
+        const int theirs = core::count_forecast_vp(s, core::opponent(side), points);
+        total += weight * static_cast<double>(ours - theirs);
         if (weight == 1.0 && s.mission && s.mission->state) {
             std::erase_if(s.mission->state->tags,
                           [](const core::MissionTag& t) { return t.lifetime == core::TagLifetime::EndOfTurn; });
@@ -111,14 +120,9 @@ ActionValues::ActionValues(const GameState& state, Side side) : base_(state), si
     refresh();
 }
 
-double ActionValues::completed_vp(const GameState& from, double from_vp, const Start& start, GameState* after) const {
+double ActionValues::completed_vp(const GameState& from, double from_vp, const Start& start) const {
     const core::ActionDefinition& def = from.actions.at(start.action);
     GameState s = from;
-    core::Unit* u = s.find_unit(start.unit);
-    if (u == nullptr || u->models.empty()) return 0.0;
-    u->performing = core::PerformingAction{start.action, start.subject};
-    if (def.completes == core::ActionCompletes::EndOfTurn && core::completion_problem(s, *u)) return 0.0;
-    u->performing.reset();
     const int markers = core::markers_on_battlefield(s);
     double best = 0.0;
     if (def.effect_remove_marker && markers > 0) {
@@ -127,10 +131,7 @@ double ActionValues::completed_vp(const GameState& from, double from_vp, const S
             GameState removed = s;
             core::complete_action_on_scratch(removed, start.unit, start.action, start.subject, static_cast<std::size_t>(m));
             const double gain = rest_of_battle_vp(removed, side_) - from_vp;
-            if (m == 0 || gain > best) {
-                best = gain;
-                if (after != nullptr) *after = std::move(removed);
-            }
+            if (m == 0 || gain > best) best = gain;
         }
         // The cards pay for the last marker left: the way there, one marker a turn, is worth its share of that.
         const int to_go = markers - 1;
@@ -149,23 +150,50 @@ double ActionValues::completed_vp(const GameState& from, double from_vp, const S
         return best;
     }
     core::complete_action_on_scratch(s, start.unit, start.action, start.subject);
-    best = rest_of_battle_vp(s, side_) - from_vp;
-    if (after != nullptr) *after = std::move(s);
-    return best;
+    return rest_of_battle_vp(s, side_) - from_vp;
+}
+
+bool ActionValues::completes(const Start& start) {
+    core::Unit* u = base_.find_unit(start.unit);
+    if (u == nullptr || u->models.empty()) return false;
+    if (base_.actions.at(start.action).completes != core::ActionCompletes::EndOfTurn) return true;
+    const std::optional<core::PerformingAction> kept = u->performing;
+    u->performing = core::PerformingAction{start.action, start.subject};
+    const bool out = !core::completion_problem(base_, *u);
+    u->performing = kept;
+    return out;
+}
+
+double ActionValues::set_vp(std::span<const Start> set) {
+    // What the cards read of a completed action is its subject and its effect, not which of our units did it: one value
+    // per set of subjects, however many units could start each.
+    std::vector<std::pair<int, std::uint32_t>> subjects;
+    for (const Start& s : set) {
+        subjects.emplace_back(s.subject ? static_cast<int>(s.subject->kind) : -1, s.subject ? s.subject->index : 0u);
+    }
+    std::sort(subjects.begin(), subjects.end());
+    const auto key = std::make_pair(set.front().action, std::move(subjects));
+    if (const auto it = known_.find(key); it != known_.end()) return it->second;
+    double total = 0.0;
+    if (set.size() == 1) {
+        total = completed_vp(base_, base_vp_, set.front());
+    } else {
+        GameState s = base_;
+        for (const Start& c : set) core::complete_action_on_scratch(s, c.unit, c.action, c.subject);
+        total = rest_of_battle_vp(s, side_) - base_vp_;
+    }
+    known_.emplace(key, total);
+    return total;
 }
 
 double ActionValues::vp(const Start& start, std::span<const Start> others) {
-    GameState after;
-    const bool shared = base_.actions.at(start.action).use_limit == core::ActionUseLimit::Unlimited && !others.empty();
-    const double alone = completed_vp(base_, base_vp_, start, shared ? &after : nullptr);
-    if (!shared || after.actions.empty()) return alone;  // it doesn't complete
-    double best = alone;
-    double total = alone;
+    if (!completes(start)) return 0.0;
     std::vector<Start> set{start};
+    double total = set_vp(set);
+    double best = total;
+    if (base_.actions.at(start.action).use_limit != core::ActionUseLimit::Unlimited) return best;
     for (int n = 2; n <= kMostSharing; ++n) {
-        const double now = rest_of_battle_vp(after, side_);
         std::optional<Start> next;
-        GameState next_state;
         double most = kWorth;
         for (const Start& o : others) {
             if (o.action != start.action) continue;
@@ -173,19 +201,19 @@ double ActionValues::vp(const Start& start, std::span<const Start> others) {
                             [&](const Start& t) { return t.unit == o.unit || t.subject == o.subject; })) {
                 continue;
             }
-            GameState s;
-            const double gain = completed_vp(after, now, o, &s);
+            if (!completes(o)) continue;
+            set.push_back(o);
+            const double gain = set_vp(set) - total;
+            set.pop_back();
             if (gain > most) {
                 most = gain;
                 next = o;
-                next_state = std::move(s);
             }
         }
         if (!next) break;
         total += most;
         best = std::max(best, total / static_cast<double>(n));
         set.push_back(*next);
-        after = std::move(next_state);
     }
     return best;
 }
@@ -213,6 +241,7 @@ std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, co
         double shares = 0.0;
     };
     std::vector<Cost> costs;
+    std::optional<ArmyPlan> plan;    // the charges'
     std::optional<ShootingAim> aim;  // the shooting given up is priced as choose_shooting prices it
     const auto cost_of = [&](core::UnitId id) {
         for (const Cost& c : costs) {
@@ -229,12 +258,15 @@ std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, co
             for (const core::GameAction& a : legal) {
                 const auto* shoot = std::get_if<core::action::Shoot>(&a);
                 if (shoot == nullptr || shoot->unit != id) continue;
-                if (const auto plan = plan_shooting(cache, state, id, shoot->type, &*aim)) c.shares = std::max(c.shares, plan->value);
+                if (const auto shots = plan_shooting(cache, state, id, shoot->type, &*aim)) {
+                    c.shares = std::max(c.shares, shots->value);
+                }
             }
         }
         if (core::action_bars_charge(acting)) {
-            if (const auto charge = charge_prospect(cache, state, id, seed, 0.0, std::nullopt, nullptr, nullptr, false, false,
-                                                    kill_cards_weight(weights), charge_loss_weight(weights))) {
+            // The charge given up is priced as decide_charge prices it.
+            if (!plan) plan.emplace(charge_plan(cache, state, side, weights));
+            if (const auto charge = decided_charge_prospect(cache, state, id, seed, weights, *plan)) {
                 c.shares += charge->gain;
             }
         }
@@ -295,8 +327,9 @@ std::optional<PolicyResult> decide_remove_marker(const GameState& state, Side si
 
 // ---- The Movement phase ----
 
-ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us)
-    : values_(origin, us.side), unit_(us.id) {
+ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us,
+                                 std::shared_ptr<analysis::TerrainSight> sight)
+    : values_(origin, us.side), unit_(us.id), sight_(std::move(sight)) {
     GameState& s = values_.state();
     if (core::turn_side(s) != us.side) return;
     s.flow.stage = core::Stage::Shoot;
@@ -345,8 +378,27 @@ ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us)
     }
 }
 
+bool ActionPositions::may_see(std::span<const core::Position> ends, const core::Unit& us, const core::Unit& enemy) {
+    if (!sight_) return true;  // the engine answers
+    std::vector<core::Position> there;
+    for (const core::Model& m : enemy.models) there.push_back(m.position);
+    const std::vector<core::Position> here(ends.begin(), ends.end());
+    for (const std::size_t j : analysis::sight_samples(there, centre_of(here))) {
+        const core::Model& target = enemy.models[j];
+        const core::BasePose to{target.position, target.base, target.facing_deg};
+        const std::uint32_t to_mask = sight_->mask_at(to);
+        const bool hidden = sight_->hidden_now(enemy, target);
+        for (const std::size_t i : analysis::sight_samples(here, target.position)) {
+            const core::BasePose from{here[i], us.models[i].base, us.models[i].facing_deg};
+            if (sight_->line(from, sight_->mask_at(from), to, to_mask, hidden, false).visible) return true;
+        }
+    }
+    return false;
+}
+
 double ActionPositions::vp(std::span<const core::Position> ends) {
     if (actions_.empty()) return 0.0;
+    if (std::equal(ends.begin(), ends.end(), last_ends_.begin(), last_ends_.end())) return last_vp_;  // scored holding fire
     GameState& s = values_.state();
     core::Unit* u = s.find_unit(unit_);
     if (u == nullptr || ends.size() != u->models.size()) return 0.0;
@@ -360,16 +412,36 @@ double ActionPositions::vp(std::span<const core::Position> ends) {
     for (const core::ObjectiveArea& o : s.mission->objectives) control.push_back(o.controller);
     redetermine_control(s, *u);
     double best = 0.0;
+    const auto key_of = [](std::size_t a, const std::optional<core::MissionSubject>& subject) {
+        return std::tuple<std::size_t, int, std::uint32_t>{a, subject ? static_cast<int>(subject->kind) : -1,
+                                                           subject ? subject->index : 0u};
+    };
+    const auto subjects_of = [&](std::size_t a) {
+        const core::ActionDefinition& def = s.actions[a];
+        if (def.subject != core::ActionSubject::EnemyUnit) return core::action_subjects(s, *u, a);
+        // The engine's check looks from every model at every enemy unit: only the units that could be worth more than the
+        // best so far, are in range and are seen by the decision's own sight are asked about.
+        std::vector<std::optional<core::MissionSubject>> out;
+        for (const core::Unit& e : s.units) {
+            if (e.side == u->side || e.models.empty()) continue;
+            const core::MissionSubject subject{core::SubjectKind::Unit, e.id.v};
+            if (const auto it = known_.find(key_of(a, subject)); it != known_.end() && it->second <= best) continue;
+            const std::optional<float> gap = core::unit_distance(*u, e);
+            if (!gap || !core::within(*gap, core::inches_to_mm(def.enemy_within_in))) continue;
+            if (!may_see(ends, *u, e) || core::start_action_problem(s, *u, a, subject)) continue;
+            out.emplace_back(subject);
+        }
+        return out;
+    };
     for (const std::size_t a : actions_) {
-        for (const std::optional<core::MissionSubject>& subject : core::action_subjects(s, *u, a)) {
+        for (const std::optional<core::MissionSubject>& subject : subjects_of(a)) {
             // The value is the subject's; whether it completes from here is the position's.
             u->performing = core::PerformingAction{a, subject};
             const bool completes = s.actions[a].completes == core::ActionCompletes::Immediately ||
                                    !core::completion_problem(s, *u);
             u->performing.reset();
             if (!completes) continue;
-            const std::tuple<std::size_t, int, std::uint32_t> key{a, subject ? static_cast<int>(subject->kind) : -1,
-                                                                 subject ? subject->index : 0u};
+            const auto key = key_of(a, subject);
             auto it = known_.find(key);
             if (it == known_.end()) {
                 values_.refresh();  // with the control of this end
@@ -380,6 +452,8 @@ double ActionPositions::vp(std::span<const core::Position> ends) {
     }
     for (std::size_t i = 0; i < ends.size(); ++i) u->models[i].position = kept[i];
     for (std::size_t i = 0; i < control.size(); ++i) s.mission->objectives[i].controller = control[i];
+    last_ends_.assign(ends.begin(), ends.end());
+    last_vp_ = best;
     return best;
 }
 

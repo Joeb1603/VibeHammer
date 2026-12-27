@@ -626,6 +626,7 @@ public:
     [[nodiscard]] CardPositions* card_positions() noexcept { return card_positions_ ? &*card_positions_ : nullptr; }
     [[nodiscard]] double card_rate() const noexcept { return card_rate_; }
     // D-293 (mission_actions): the actions open to the unit where it ends, and their VP rate in shares (null: off).
+    [[nodiscard]] bool action_bars_shooting() const noexcept { return action_bars_shooting_; }
     [[nodiscard]] ActionPositions* action_positions() noexcept { return action_positions_ ? &*action_positions_ : nullptr; }
     [[nodiscard]] double action_rate() const noexcept { return action_rate_; }
     // M89 (D-090): the terrain terms are on (cover_on), so the candidates add cover and hidden spots and detours.
@@ -799,6 +800,7 @@ private:
     bool area_spots_ = false;
     std::optional<CardPositions> card_positions_;  // D-182
     std::optional<ActionPositions> action_positions_;  // D-293
+    bool action_bars_shooting_ = true;
     double action_rate_ = 0.0;
     double card_rate_ = 0.0;
 };
