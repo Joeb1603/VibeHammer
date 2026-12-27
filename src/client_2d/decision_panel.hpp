@@ -154,6 +154,7 @@ private:
     // D-190 part 23: a move in progress: its checks, and Reset / Auto-place / Confirm at the panel's foot.
     std::vector<core::GameAction> draw_move(const GameSession& session, const MoveCard& card);
     std::optional<core::GameAction> draw_reaction(const GameSession& session);  // D-190 part 25
+    std::optional<core::GameAction> draw_secondary();                           // D-190 part 26
     void sync_cards(const GameSession& session);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
     std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
@@ -186,6 +187,9 @@ private:
     std::map<std::pair<std::size_t, std::size_t>, std::optional<ReactionForecast>> reaction_forecasts_;
     double reaction_since_ = 0.0;  // when the card came into view (ImGui's clock)
     int reaction_frame_ = -2;      // the frame it was drawn last
+    // D-190 part 26: a secondary mission's decision and the card picked (discard, swap).
+    std::optional<SecondaryChoice> secondary_;
+    std::optional<std::size_t> secondary_pick_;
     std::optional<FightOrder> fight_order_;
     std::vector<std::size_t> named_areas_;
     std::map<core::UnitId, core::GameAction> fighters_;

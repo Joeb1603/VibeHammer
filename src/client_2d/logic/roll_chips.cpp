@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "core/rules/attack_sequence.hpp"
+#include "core/state/queries.hpp"
 
 namespace wh40k::client {
 
@@ -87,7 +88,8 @@ std::vector<RollChip> roll_chips(const core::GameState& state, std::span<const c
                             core::required_wound_roll(values.strength.base, toughness),
                             "The Strength or the wound roll is modified."));
 
-    const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(state, *target, kind);
+    const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(
+        state, *target, core::save_against(state, core::find_unit_of_model(state, shown.attacker)->id, shown, kind));
     if (!groups.empty()) {
         const auto saves = [&](int ap) {
             return lowest_passing([&](int d) {

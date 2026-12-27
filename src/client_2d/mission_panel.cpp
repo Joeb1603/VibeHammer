@@ -454,4 +454,40 @@ void draw_mission_panel(const MissionPanelView& view, const std::vector<CardFore
     ImGui::Dummy(ImVec2(0.0f, em * 0.3f));
 }
 
+void draw_they_want_line(const MissionPanelView& view, const std::vector<CardForecast>& forecasts, core::Side yours) {
+    const SideMissionView& theirs = view.sides[1 - core::side_index(yours)];
+    const float em = ImGui::GetFontSize();
+    const float right = ImGui::GetContentRegionMax().x;
+    std::string now;
+    std::string others;
+    for (const std::vector<CardVpView>* cards : {&theirs.primaries, &theirs.secondaries}) {
+        for (const CardVpView& card : *cards) {
+            if (!card.active) continue;
+            const int vp = forecast_of(forecasts, card.card).value_or(0);
+            std::string& out = vp > 0 ? now : others;
+            out += (out.empty() ? "" : ", ") + card.name + (vp > 0 ? " +" + std::to_string(vp) : "");
+        }
+    }
+    ImGui::BeginGroup();
+    const float y = ImGui::GetCursorPosY();
+    const std::string total = std::to_string(theirs.total_vp) + " so far";
+    {
+        const theme::FontScope bold(theme::fonts().bold);
+        ImGui::TextColored(to_imvec(look_rgb(theirs.side)), "They want");
+    }
+    ImGui::SameLine(0.0f, em * 0.6f);
+    one_line(now.empty() ? others : now, right - ImGui::CalcTextSize(total.c_str()).x - em * 1.4f,
+             now.empty() ? theme::kTextDim : theme::kText, "##");
+    right_text(total, right, theme::kTextDim, y);
+    ImGui::EndGroup();
+    if (ImGui::BeginItemTooltip()) {
+        ImGui::PushTextWrapPos(em * 26.0f);
+        if (!now.empty()) ImGui::TextUnformatted(("Were this turn to end now: " + now).c_str());
+        if (!others.empty()) ImGui::TextDisabled("%s", ("Their other cards: " + others).c_str());
+        if (theirs.secondary_hidden) ImGui::TextDisabled("Their secondaries: chosen, secret until both have chosen");
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
+    }
+}
+
 }  // namespace wh40k::client

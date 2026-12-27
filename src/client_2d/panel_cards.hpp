@@ -12,6 +12,7 @@
 #include "core/dice/dice.hpp"
 #include "fight_order.hpp"
 #include "reaction_card.hpp"
+#include "secondary_choice.hpp"
 
 namespace wh40k::client {
 
@@ -58,5 +59,11 @@ struct ReactionDrawn {
 ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& card,
                                  const std::optional<ReactionPick>& picked,
                                  const std::optional<ReactionForecast>& forecast, const std::string& effect);
+
+// D-190 part 26: a secondary mission's decision; `picked`: of its options. Returns the option clicked.
+std::optional<std::size_t> draw_secondary_choice(const SecondaryChoice& choice, std::optional<std::size_t> picked);
+
+// D-190 part 26: whose models take the damage: the unit, the damage still to place (`random`: at most that) and what to do.
+void draw_casualty_card(const core::GameState& gs, core::UnitId unit, int damage_left, bool random, bool forced);
 
 }  // namespace wh40k::client

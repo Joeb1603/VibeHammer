@@ -1001,6 +1001,8 @@ private:
     };
     std::optional<HeadToHeadKey> head_to_head_key_;
     std::optional<std::pair<HeadToHeadKey, int>> hover_vp_;
+    float hover_card_width_ = 0.0f;   // D-190 part 26: the hover card as it was drawn last, to keep it off the panels
+    float hover_card_height_ = 0.0f;
     std::optional<HeadToHead> head_to_head_;
     std::map<std::uint32_t, std::pair<core::Unit, std::optional<UnitScores>>> scores_;  // D-190 part 5, by unit id
     std::vector<CardForecast> forecasts_;

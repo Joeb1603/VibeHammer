@@ -19,4 +19,8 @@ namespace wh40k::client {
 void draw_mission_panel(const MissionPanelView& view, const std::vector<CardForecast>& forecasts = {},
                         std::optional<core::Side> yours = std::nullopt);
 
+// D-190 part 26: "They want  12 so far" and what they would score now, on one line; the whole on hover. For the foot of a
+// column too short for the panel, whose box is then out of sight below.
+void draw_they_want_line(const MissionPanelView& view, const std::vector<CardForecast>& forecasts, core::Side yours);
+
 }  // namespace wh40k::client

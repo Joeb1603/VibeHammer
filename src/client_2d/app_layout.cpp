@@ -1363,9 +1363,13 @@ void App::draw_sidebar() {
     const float column = ImGui::GetContentRegionAvail().y - footer - ImGui::GetStyle().ItemSpacing.y;
     const float most = mission_height_ > 0.0f ? std::max(column * 0.45f, column - mission_height_) : column * 0.45f;
     const float armies = std::min(armies_height_ > 0.0f ? armies_height_ : column * 0.3f, most);
-    ImGui::BeginChild("##column", ImVec2(0.0f, std::max(1.0f, column - armies)), ImGuiChildFlags_None,
-                      ImGuiWindowFlags_NoBackground);
     const std::optional<MissionPanelView>& mission = mission_view_now();
+    // D-190 part 26: with the mission too tall for its place, what they want keeps one line under it.
+    const std::optional<core::Side> you = human_side();
+    const bool short_of_room = mission && you && mission_height_ > column - armies + 1.0f;
+    const float theirs = short_of_room ? ImGui::GetTextLineHeight() + ImGui::GetStyle().ItemSpacing.y * 2.0f : 0.0f;
+    ImGui::BeginChild("##column", ImVec2(0.0f, std::max(1.0f, column - armies - theirs)), ImGuiChildFlags_None,
+                      ImGuiWindowFlags_NoBackground);
     if (mission) {
         draw_mission_panel(*mission, card_forecasts_now(), human_side());
     } else {
@@ -1375,6 +1379,12 @@ void App::draw_sidebar() {
     }
     mission_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y;  // for the next frame
     ImGui::EndChild();
+    if (short_of_room) {
+        const float before = ImGui::GetCursorPosY();
+        ImGui::Spacing();
+        draw_they_want_line(*mission, card_forecasts_now(), *you);
+        ImGui::SetCursorPosY(before + theirs);
+    }
     ImGui::BeginChild("##armies", ImVec2(0.0f, armies), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_turn_story();
     draw_unit_list(s);

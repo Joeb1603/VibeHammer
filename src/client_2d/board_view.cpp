@@ -518,6 +518,23 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
             } else {
                 places.push_back(Rectangle{c.x - pw * 0.5f, c.y - ph * 0.5f, pw, ph});
             }
+            if (m.shape) {
+                // D-190 part 26: models often stand on the marker, so elsewhere on the objective's own ground, the nearest
+                // to its marker first.
+                std::vector<std::pair<float, Rectangle>> more;
+                const core::Rect box = core::shape_bounds(*m.shape);
+                const Vector2 lo = cam.to_screen(box.min_x, box.max_y);
+                const Vector2 hi = cam.to_screen(box.max_x, box.min_y);
+                for (float y = lo.y + 0.5f * ph; y <= hi.y; y += 0.5f * ph) {
+                    for (float x = lo.x; x <= hi.x; x += 0.25f * pw) {
+                        const core::Position at = cam.to_world(Vector2{x, y});
+                        if (core::point_shape_signed_distance({at.x, at.y}, *m.shape) > 0.0) continue;
+                        more.emplace_back(std::hypot(x - c.x, y - c.y), Rectangle{x - 0.5f * pw, y - 0.5f * ph, pw, ph});
+                    }
+                }
+                std::stable_sort(more.begin(), more.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+                for (const auto& [distance, place] : more) places.push_back(place);
+            }
             const Rectangle plate = labels->place(places);
             const int tx = static_cast<int>(std::lround(plate.x + pad));
             const int ty = static_cast<int>(std::lround(plate.y + 2.0f * ui_scale));
