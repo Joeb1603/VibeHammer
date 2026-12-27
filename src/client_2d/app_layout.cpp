@@ -799,7 +799,7 @@ void App::draw_menu_footer() {
     // D-031) and the amber "Fire" for the choice in focus (under the mouse, else the best), Space too; "Cancel" small
     // beside them (Esc too). A melee weapon choice (D-032) reads "Fight" and "Split attacks...".
     const float em = ImGui::GetFontSize();
-    const float gap = em * 0.5f;
+    const float gap = std::round(em * 0.5f);  // whole pixels: see draw_pinned_main
     const float height = std::round(ImGui::GetFrameHeight() * 1.6f);
     const float width = ImGui::GetContentRegionAvail().x;
     const bool melee = menu_is_melee();
