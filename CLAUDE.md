@@ -1544,7 +1544,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`RecordBecomes`, `reassigns_unit`: the later steps are the selected unit's; `RuleResolution::user` keeps the rule's own
   unit), `RecordShootStep::hits_on_sixes` (`AttackContext::hits_on_sixes`), a set_up trigger's `transport_within_in` and
   `"from": "unit"`, a marker removal's `end_of_phase`, an Orders range's `orders` and an also unit's `any_unit`, a TARGET
-  part's `"any"`, a TARGET embarked anywhere, `"any_of"` in a model filter, `offer_orders_again`
+  part's `"any"`, a TARGET embarked anywhere, `"any_of"` in a model filter, `offer_orders_again`, `offer_set_up_rules`
   (`engine/stratagems.cpp`), and `windows_wait_for_rule` / `next_queued` (`engine/triggered_rules.cpp`): a new step that
   lets a unit act once its rule is resolved calls it, so no window opens in between. A new rule about Orders is one of
   these forms or D-232's, never code keyed on a rule's or an Order's name.
