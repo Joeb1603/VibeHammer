@@ -1,6 +1,8 @@
 #include "timeline.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <ctime>
 #include <string_view>
 #include <utility>
 
@@ -111,6 +113,20 @@ std::size_t Timeline::previous_turn(std::size_t from) const {
     if (i > 0) --i;  // at a turn's start already: the turn before
     while (i > 0 && same_turn(frames_[i], frames_[i - 1])) --i;
     return i;
+}
+
+std::chrono::year_month_day local_day(std::chrono::system_clock::time_point at) {
+    // Not std::chrono::current_zone: it loads the time zone database (an exception where it can't be loaded).
+    const std::time_t t = std::chrono::system_clock::to_time_t(at);
+    std::tm local{};
+#ifdef _WIN32
+    if (localtime_s(&local, &t) != 0) return {};
+#else
+    if (localtime_r(&t, &local) == nullptr) return {};
+#endif
+    return std::chrono::year_month_day{std::chrono::year{local.tm_year + 1900},
+                                       std::chrono::month{static_cast<unsigned>(local.tm_mon + 1)},
+                                       std::chrono::day{static_cast<unsigned>(local.tm_mday)}};
 }
 
 std::string replay_file_stem(const std::string& day, const std::string& side_a, const std::string& side_b) {

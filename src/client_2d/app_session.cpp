@@ -276,7 +276,7 @@ void App::export_replay() {
         // names one: a second export overwrote the first.
         fs::path path = export_path_;
         if (path.empty()) {
-            const std::chrono::year_month_day ymd{std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
+            const std::chrono::year_month_day ymd = local_day(std::chrono::system_clock::now());
             char day[32] = {};
             std::snprintf(day, sizeof(day), "%04d-%02u-%02u", static_cast<int>(ymd.year()),
                           static_cast<unsigned>(ymd.month()), static_cast<unsigned>(ymd.day()));
