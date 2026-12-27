@@ -16,6 +16,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <random>
 #include <variant>
 #include <string>
@@ -206,6 +207,10 @@ inline constexpr ImGuiWindowFlags kFixed = ImGuiWindowFlags_NoMove | ImGuiWindow
                                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
                                     ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoBringToFrontOnFocus;
 
+// Look A (D-190): `text` cut to `width` in the current font with "..." at its end, never splitting a UTF-8 character;
+// `*cut` (nullptr: not wanted) says whether it was cut (the caller puts the whole text on hover).
+[[nodiscard]] std::string fit_one_line(const std::string& text, float width, bool* cut);
+
 class App {
 public:
     // M38 (D-055): `settings` are the saved ones (persist: written back when they change) or, in a scripted run,
@@ -335,7 +340,7 @@ public:
     // --open-stratagems (M153, D-155): the sidebar's Stratagems panel open on that side's list.
     void open_stratagems(std::optional<core::Side> side);
     // D-190 part 5: --open-sheet: the unit's datasheet open from the first frame.
-    void cli_open_sheet(core::UnitId unit) { open_sheets_.push_back(unit); }
+    void cli_open_sheet(core::UnitId unit) { open_sheet_ = unit; }
     // --open-add, --open-detachments (M140): open a side's add-unit list or detachment list in the builder.
     void open_builder_lists(const std::optional<std::pair<core::Side, std::string>>& add,
                             std::optional<core::Side> detachments);
@@ -593,26 +598,33 @@ private:
     // M76 audit: a unit not set up yet (D-081) has its datasheet too.
     const core::Unit* sheet_unit(core::UnitId id) const;
 
-    std::string sheet_title(core::UnitId id) const;
-
     // M145 (D-147): the pre-game notice, as a battle starts: what of each army's rules the game applies.
     void draw_notice();
 
+    // D-190 part 26: the open unit's datasheet as one flat panel over the dimmed game (Esc, a click outside or its
+    // button closes it; a right-click on another unit opens that unit's).
     void draw_datasheets();
-
-    // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
-    // `summary`: an ability's one-sentence summary by its name (D-190), empty when it has none; none in the builder.
-    // `scores`: the unit's rough scores (D-190 part 5), shown under its models when given.
-    // `unit_rules`: its Combat Doctrines and psychic levels now (M182a, D-201: unit_doctrine_lines, unit_psychic_lines),
-    // shown at the top.
-    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {},
-                               const std::function<std::string(std::string_view)>& summary = {},
-                               const std::optional<UnitScores>& scores = std::nullopt,
-                               const std::vector<std::string>& unit_rules = {});
+    // What the game adds to a unit's datasheet; the builder's has only the scores.
+    struct SheetNotes {
+        std::string badge;  // the unit's number
+        ImVec4 colour = theme::kLine;
+        std::string army;
+        std::vector<std::string> in_effect;  // the army rules in effect on it now (army_rule_lines, D-155)
+        std::vector<UsedRule> used;
+        // An ability's one-sentence summary by its name (D-190), empty when it has none.
+        std::function<std::string(std::string_view)> summary;
+        std::optional<UnitScores> scores;     // part 5
+        std::vector<std::string> unit_rules;  // its Combat Doctrines and psychic levels now (D-201)
+        std::vector<std::string> mission;     // the cards' tags on it and the VP it is worth
+    };
+    // False once the player closes it.
+    static bool draw_sheet_panel(const DatasheetView& v, const SheetNotes& notes);
+    static bool draw_datasheet(const DatasheetView& v, const SheetNotes& notes);
+    static void draw_sheet_abilities(const DatasheetView& v, const SheetNotes& notes);
     // D-190 part 5: a unit's rough scores, kept while the unit is unchanged.
     const std::optional<UnitScores>& scores_of(const core::Unit& unit);
 
-    static void weapon_table(const char* title, const char* skill, const std::vector<DatasheetWeaponRow>& rows);
+    static void weapon_table(const DatasheetView& v);
 
     // M76 (D-082 part 2): the unit being placed by hand, as a ghost where it would be dropped: core's verdict on that
     // spot marks the models at fault in red, with the first reason under (or over) the unit; the diamond moves it.
@@ -848,7 +860,6 @@ private:
     struct LogLine {
         std::string text;
         bool label = false;  // a step header (drawn dimmed)
-        bool roll = false;   // shown on the Dice tab
         const ai::BotLogNote* bot = nullptr;  // M45: a line of the bot's note (its side's colour, the reason's tooltip)
     };
 
@@ -857,12 +868,20 @@ private:
 
     void refresh_log_cache();
 
-    void draw_log_lines(bool dice_only);
+    void draw_log_lines();
 
     // M45: a line of the bot's note, in its side's colour; the tooltip has the full reason.
     static void draw_bot_log_line(const LogLine& line);
 
+    // D-190 part 26, the mockups' battle log: a drawer over the left of the window, a line per thing that happened with
+    // its rolls behind "dice", newest first, by turn and phase; the engine's own steps, with the bot's notes, under "Every
+    // step".
     void draw_logs();
+    float log_drawer_width() const;
+    void draw_log_story(StoryFilter filter);
+    void draw_log_line(const StoryLine& line, std::size_t index, bool open_dice);
+    // The whole game's lines, made again only when the log moves on (it stops before a roll whose dice still show).
+    const std::vector<StoryLine>& battle_log_now();
 
     struct LogKey {
         std::uint64_t generation = 0;
@@ -877,7 +896,6 @@ private:
     std::uint64_t generation_ = 0;  // bumped whenever the session or replay is replaced or rebuilt
     std::optional<LogKey> log_key_;
     std::vector<LogLine> log_lines_;
-    std::vector<std::size_t> dice_lines_;
     std::optional<GameSession> session_;
     Timeline timeline_;
     std::size_t frame_ = 0;
@@ -910,7 +928,9 @@ private:
         std::optional<core::UnitId> unit;  // the unit under the cursor when the right button went down
     };
     std::optional<RightPress> right_press_;  // D-034: a right-click opens a datasheet, a right-drag pans
-    std::vector<core::UnitId> open_sheets_;  // D-034: the open datasheet windows
+    std::optional<core::UnitId> open_sheet_;  // D-034: the unit whose datasheet is open
+    std::optional<std::tuple<std::uint32_t, std::uint64_t, std::size_t>> sheet_worth_key_;
+    int sheet_worth_ = 0;  // the VP destroying it now is worth
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
     Summaries summaries_ = Summaries::load(kRepoRoot);  // D-181 section 10
@@ -922,6 +942,10 @@ private:
     // D-190 part 25: the turn told in lines, made again when the shown log grows; the Command phase's own start.
     std::optional<std::pair<std::uint64_t, std::size_t>> story_key_;
     std::vector<StoryLine> story_;
+    std::optional<std::pair<std::uint64_t, std::size_t>> battle_log_key_;
+    std::vector<StoryLine> battle_log_;
+    std::optional<StoryFilter> log_filter_ = StoryFilter::All;  // nullopt: "Every step"
+    std::set<std::size_t> log_dice_flipped_;  // the lines whose dice were opened or closed by a click
     CommandStart command_start_;
     // D-181 (item 9): the snapshot at the current battle round's start, the summary showing, and whether the battle's
     // end has had its summary.

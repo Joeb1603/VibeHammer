@@ -10,14 +10,10 @@
 
 namespace wh40k::client::app {
 
-namespace {
-
-// Look A (D-190): `text` cut to `width` in the current font with "..." at its end, never splitting a UTF-8 character;
-// `*cut` says whether it was cut (the caller puts the whole text on hover).
 std::string fit_one_line(const std::string& text, float width, bool* cut) {
-    *cut = false;
+    if (cut != nullptr) *cut = false;
     if (ImGui::CalcTextSize(text.c_str()).x <= width) return text;
-    *cut = true;
+    if (cut != nullptr) *cut = true;
     const float dots = ImGui::CalcTextSize("...").x;
     std::size_t n = text.size();
     while (n > 0 && ImGui::CalcTextSize(text.c_str(), text.c_str() + n).x + dots > width) {
@@ -26,8 +22,6 @@ std::string fit_one_line(const std::string& text, float width, bool* cut) {
     }
     return text.substr(0, n) + "...";
 }
-
-}  // namespace
 
 bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     // Look A part 10 (D-190): the "AGAINST" block below the entries has the forecast's four numbers, so an entry says it
@@ -771,7 +765,7 @@ void App::draw_menu_footer() {
         ImGui::SetTooltip("%s", (e.short_label.empty() ? e.label : e.short_label).c_str());
     }
     // D-185 (item 9): Space is the panel's, unless a card, notice or question answers it (as DecisionPanel::set_keys).
-    const bool keys = !waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !leaving_ &&
+    const bool keys = !waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
                       !ImGui::GetIO().WantTextInput;
     const bool key = can_fire && keys && ImGui::IsKeyPressed(ImGuiKey_Space, false);
     if (!picked && can_fire && (pressed || key)) picked = menu_[*menu_focus_];
@@ -1227,11 +1221,20 @@ void App::draw_next_bar() {
     ImGui::End();
 }
 
+float App::log_drawer_width() const {
+    const float w = static_cast<float>(GetScreenWidth());
+    return std::min(w * 0.9f, std::max(ImGui::GetFontSize() * 28.0f, w * 0.35f));
+}
+
 void App::draw_log_window() {
+    // D-190 part 26: the mockups' drawer, from the top bar to the foot over the left column and a part of the board.
     const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowSize(ImVec2(em * 42.0f, em * 26.0f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(em * 20.0f, em * 10.0f), ImVec2(FLT_MAX, FLT_MAX));
-    if (ImGui::Begin("Log", &log_window_)) draw_logs();
+    ImGui::SetNextWindowPos(ImVec2(0.0f, bar_height_));
+    ImGui::SetNextWindowSize(ImVec2(log_drawer_width(), static_cast<float>(GetScreenHeight()) - bar_height_));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(em * 1.1f, em * 0.9f));
+    ImGui::Begin("##log", nullptr, kFixed & ~ImGuiWindowFlags_NoBringToFrontOnFocus);  // over the column and the board
+    ImGui::PopStyleVar();
+    draw_logs();
     ImGui::End();
 }
 
@@ -1284,13 +1287,10 @@ void App::draw_sidebar() {
         status_seen_ = status_;
         status_since_ = GetTime();
     }
-    refresh_log_cache();
     std::string last;
-    for (auto it = log_lines_.rbegin(); it != log_lines_.rend(); ++it) {
-        if (!it->label) {
-            last = it->text;
-            break;
-        }
+    const std::vector<StoryLine>& told = battle_log_now();
+    for (auto it = told.rbegin(); it != told.rend() && last.empty(); ++it) {
+        if (it->kind != StoryKind::Dice) last = it->text;
     }
     if (!status_.empty() && GetTime() - status_since_ >= 8.0 && !last.empty()) {
         // Its 8 seconds are over: forgotten, so the same message set again (a second save, say) shows again.
@@ -1317,7 +1317,7 @@ void App::draw_sidebar() {
     }
     ImGui::SetCursorPos(ImVec2(ImGui::GetContentRegionMax().x - key_w, y - em * 0.15f));
     if (ImGui::Button("L", ImVec2(key_w, 0.0f))) log_window_ = !log_window_;
-    ImGui::SetItemTooltip("The whole log, in a window you can move and resize (L).");
+    ImGui::SetItemTooltip("The battle log (L).");
 }
 
 void App::draw_turn_story() {

@@ -491,8 +491,17 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_Q) || IsKeyPressedRepeat(KEY_Q)) turn_deploy_drag(kTurnStepDeg);
         if (IsKeyPressed(KEY_E) || IsKeyPressedRepeat(KEY_E)) turn_deploy_drag(-kTurnStepDeg);
     }
-    // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's.
-    const bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
+    // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's; D-190 part 26: then
+    // the datasheet's, then the battle log's.
+    bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
+    if (!esc_for_ui && (open_sheet_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
+        if (open_sheet_) {
+            open_sheet_.reset();
+        } else {
+            log_window_ = false;
+        }
+        esc_for_ui = true;
+    }
     if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
     if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
     if (mode_ == Mode::Play && !esc_for_ui && !menu_.empty() && IsKeyPressed(KEY_ESCAPE)) {

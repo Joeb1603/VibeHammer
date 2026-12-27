@@ -1,12 +1,18 @@
 #include "turn_story.hpp"
 
 #include <algorithm>
+#include <type_traits>
+#include <utility>
+#include <variant>
 
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/unit_strength.hpp"
+#include "dice_cards.hpp"
+#include "event_text.hpp"
 #include "reaction_card.hpp"
 #include "rolled_event.hpp"
 #include "unit_style.hpp"
+#include "word_case.hpp"
 
 namespace wh40k::client {
 
@@ -20,6 +26,7 @@ struct Attack {
     bool melee = false;
     std::size_t entry = 0;
     int slain = 0;                         // enemy models
+    int wounds = 0;                        // wounds the enemy lost
     std::vector<core::UnitId> destroyed;   // enemy units
 };
 
@@ -31,23 +38,129 @@ std::string names(const core::GameState& state, const std::vector<core::UnitId>&
     return s;
 }
 
+std::string counted(int n, const std::string& one) { return std::to_string(n) + " " + one + (n == 1 ? "" : "s"); }
+
+std::string faces(const std::vector<int>& dice) {
+    std::string s;
+    for (const int d : dice) s += (s.empty() ? "" : " ") + std::to_string(d);
+    return s;
+}
+
+// A roll's dice line: "hit    6 4 2 1  need 4+ \u2192 2 hits".
+std::string dice_line(std::string name, const std::string& dice, const std::string& need, const std::string& result) {
+    name.resize(std::max<std::size_t>(name.size(), 6), ' ');
+    std::string s = name + " " + dice;
+    if (!need.empty()) s += "  need " + need;
+    if (!result.empty()) s += " \u2192 " + result;
+    return s;
+}
+
+std::string hit_line(const core::HitRolls& r, const std::optional<int>& need) {
+    std::vector<int> dice;
+    for (const core::HitRoll& h : r.rolls) {
+        if (h.unmodified) dice.push_back(*h.unmodified);  // none: [TORRENT] hits without a roll (24.37)
+    }
+    std::string result = counted(r.hits(), "hit");
+    if (r.critical_hits() > 0) result += ", " + std::to_string(r.critical_hits()) + " critical";
+    if (r.sustained_hits > 0) result += " (" + std::to_string(r.sustained_hits) + " more from Sustained Hits)";
+    if (dice.empty()) return dice_line("hit", "automatic", "", result);
+    return dice_line("hit", faces(dice), need ? std::to_string(*need) + "+" : "", result);
+}
+
+std::string wound_line(const core::WoundRolls& r) {
+    std::vector<int> dice;
+    for (const core::WoundRoll& w : r.rolls) dice.push_back(w.unmodified);
+    std::string result = counted(r.wounds(), "wound");
+    if (r.critical_wounds() > 0) result += ", " + std::to_string(r.critical_wounds()) + " critical";
+    if (r.automatic > 0) result += " (" + std::to_string(r.automatic) + " automatic, Lethal Hits)";
+    if (dice.empty()) return dice_line("wound", "no roll", "", result);
+    return dice_line("wound", faces(dice), std::to_string(r.required) + "+", result);
+}
+
+std::string leadership_faces(const core::LeadershipRoll& r) {
+    std::vector<int> dice{r.roll.dice[0], r.roll.dice[1]};
+    if (r.third_die) dice.push_back(*r.third_die);
+    return faces(dice);
+}
+
 class Teller {
 public:
-    explicit Teller(const core::GameState& state) : state_(state) {}
+    Teller(const core::GameState& state, bool whole) : state_(state), whole_(whole) {}
 
     void turn_started() {
         lines_.clear();
+        dice_.clear();
         attack_.reset();
     }
     void add(core::UnitId unit, std::size_t entry, const std::string& what) {
         close();
-        push(side_of(unit), entry, unit_display_name(state_, unit) + " " + what);
+        push(side_of(unit), entry, unit_display_name(state_, unit) + " " + what, unit);
+    }
+    // The rolls, kept for the line they belong to: the attack being made, or the next line told.
+    void rolls(const core::GameEvent& ev) {
+        const auto roll = [&](const auto& x) -> std::string {
+            using T = std::decay_t<decltype(x)>;
+            if constexpr (std::is_same_v<T, e::HitRollsMade>) {
+                return hit_line(x.rolls, x.batch < needs_.size() ? needs_[x.batch] : std::nullopt);
+            } else if constexpr (std::is_same_v<T, e::WoundRollsMade>) {
+                return wound_line(x.rolls);
+            } else if constexpr (std::is_same_v<T, e::SaveRollsMade>) {
+                return dice_line("save", faces(x.rolls), "", "");
+            } else if constexpr (std::is_same_v<T, e::AdvanceRolled>) {
+                advance_roll_ = x.roll;
+                return dice_line("advance", std::to_string(x.roll), "", "");
+            } else if constexpr (std::is_same_v<T, e::ChargeRolled>) {
+                return dice_line("charge", faces({x.roll.dice[0], x.roll.dice[1]}), "", std::to_string(x.roll.total()) + "\"");
+            } else if constexpr (std::is_same_v<T, e::BattleShockRolled>) {
+                return dice_line("test", leadership_faces(x.roll.leadership),
+                                 std::to_string(x.roll.leadership.target) + "+ in all",
+                                 x.roll.leadership.success ? "passed" : "failed");
+            } else {
+                return {};
+            }
+        };
+        if (const auto* g = std::get_if<e::AttackBatchesGathered>(&ev)) {
+            needs_.clear();
+            for (const core::AttackBatch& b : g->batches) {
+                // 05.01: the BS or WS less the modifiers (D-011: 1 at most either way); a snap shot needs its own.
+                std::optional<int> need;
+                if (b.profile.skill && !b.profile.torrent && !b.profile.snap_shooting) {
+                    need = std::clamp(*b.profile.skill - std::clamp(b.profile.hit_modifier, -1, 1), 2, 6);
+                }
+                needs_.push_back(need);
+            }
+        } else if (const auto* s = std::get_if<e::SavesResolved>(&ev)) {
+            const auto failed = std::count_if(s->result.steps.begin(), s->result.steps.end(),
+                                              [](const core::SaveStep& x) { return x.damage.has_value(); });
+            // On the dice's own line when it still stands last, a line of its own otherwise (after a re-roll).
+            std::vector<std::string>& to = attack_ ? lines_[at_].dice : dice_;
+            const std::string result = " \u2192 " + std::to_string(failed) + " failed";
+            if (!to.empty() && to.back().starts_with("save") && to.back().find("\u2192") == std::string::npos) {
+                to.back() += result;
+            } else {
+                to.push_back("saves " + result);
+            }
+        } else if (const auto* d = std::get_if<e::DiceRerolled>(&ev)) {
+            changed("re-roll", d->before, d->after, std::visit(roll, d->result));
+        } else if (const auto* c = std::get_if<e::RollChangedByRule>(&ev)) {
+            std::string by;
+            for (const std::string& rule : c->rules) by += (by.empty() ? "" : ", ") + rule;
+            changed(by.empty() ? "changed" : by, c->before, c->after, std::visit(roll, c->result));
+        } else if (is_roll_event(ev)) {
+            std::string line = std::visit(roll, ev);
+            keep(line.empty() ? plain_text(format_event(ev)) : std::move(line));
+        }
     }
     void event(const core::GameEvent& ev, std::size_t entry) {
+        rolls(ev);  // first: a roll's own line (a battle-shock test's) has it
         if (const auto* m = std::get_if<e::UnitMoveCommitted>(&ev)) {
             switch (m->move_type) {
                 case core::MoveType::Normal: add(m->unit, entry, "moved"); break;
-                case core::MoveType::Advance: add(m->unit, entry, "advanced"); break;
+                case core::MoveType::Advance:
+                    add(m->unit, entry,
+                        advance_roll_ ? "advanced (rolled " + std::to_string(*advance_roll_) + ")" : "advanced");
+                    advance_roll_.reset();
+                    break;
                 case core::MoveType::FallBack: add(m->unit, entry, "fell back"); break;
                 case core::MoveType::Scout: add(m->unit, entry, "scouted ahead"); break;
                 case core::MoveType::Surge: add(m->unit, entry, "surged"); break;
@@ -57,13 +170,27 @@ public:
             start(s->unit, s->selections, false, entry);
         } else if (const auto* f = std::get_if<e::MeleeAttacksDeclared>(&ev)) {
             start(f->unit, f->selections, true, entry);
+        } else if (const auto* saves = std::get_if<e::SavesResolved>(&ev)) {
+            if (hurts(saves->target)) {
+                for (const core::SaveStep& x : saves->result.steps) {
+                    if (x.damage) attack_->wounds += x.damage->wounds_lost;
+                }
+            }
+        } else if (const auto* mortal = std::get_if<e::MortalWoundsInflicted>(&ev)) {
+            if (hurts(mortal->unit)) {
+                for (const core::DamageResult& x : mortal->result.steps) attack_->wounds += x.wounds_lost;
+            }
+        } else if (const auto* dev = std::get_if<e::DevastatingWoundsInflicted>(&ev)) {
+            if (hurts(dev->target)) {
+                for (const core::DevastatingStep& x : dev->result.steps) attack_->wounds += x.damage.wounds_lost;
+            }
         } else if (const auto* d = std::get_if<e::ModelDestroyed>(&ev)) {
-            if (attack_ && side_of(d->unit) != side_of(attack_->unit)) ++attack_->slain;
+            if (hurts(d->unit)) ++attack_->slain;
         } else if (const auto* u = std::get_if<e::UnitDestroyed>(&ev)) {
-            if (attack_ && side_of(u->unit) != side_of(attack_->unit)) {
+            if (hurts(u->unit)) {
                 attack_->destroyed.push_back(u->unit);
             } else {
-                push(side_of(u->unit), entry, unit_display_name(state_, u->unit) + " was destroyed");
+                push(side_of(u->unit), entry, unit_display_name(state_, u->unit) + " was destroyed", u->unit);
             }
         } else if (const auto* t = std::get_if<e::ChargeTargetsSelected>(&ev)) {
             charge_targets_ = t->targets;
@@ -75,33 +202,75 @@ public:
         } else if (const auto* b = rolled_event<e::BattleShockRolled>(ev)) {
             // A roll changed after it was made is told once, as it ended.
             if (rerolled_event<e::BattleShockRolled>(ev) != nullptr && !attack_ && !lines_.empty() &&
-                lines_.back().text == shocked_text(b->unit)) {
+                (lines_.back().text == shocked_text(b->unit) ||
+                 lines_.back().text == unit_display_name(state_, b->unit) + " passed its battle-shock test")) {
+                // Its rolls stay, before the new one.
+                dice_.insert(dice_.begin(), lines_.back().dice.begin(), lines_.back().dice.end());
                 lines_.pop_back();
             }
             if (b->roll.becomes_battle_shocked) {
                 close();
-                push(side_of(b->unit), entry, shocked_text(b->unit));
+                push(side_of(b->unit), entry, shocked_text(b->unit), b->unit);
+            } else if (whole_) {
+                add(b->unit, entry, "passed its battle-shock test");
             }
         } else if (const auto* a = std::get_if<e::UnitArrived>(&ev)) {
             add(a->unit, entry, "arrived from reserves");
         } else if (const auto* s2 = std::get_if<e::StratagemUsed>(&ev)) {
-            const std::string name = s2->name.empty() ? core::stratagem_label(state_, s2->stratagem) : s2->name;
+            const std::string name = title_words(s2->name.empty() ? core::stratagem_label(state_, s2->stratagem) : s2->name);
             // Said within an attack without ending it.
-            push(s2->side, entry, name + " used on " + unit_display_name(state_, s2->unit));
+            std::string text = name + " used on " + unit_display_name(state_, s2->unit);
+            if (whole_) text += " (" + std::to_string(s2->cost) + " CP, " + std::to_string(s2->cp_left) + " left)";
+            tell(StoryKind::Stratagem, s2->side, entry, std::move(text), name.size());
         } else if (const auto* v = std::get_if<e::MissionVpScored>(&ev)) {
             if (v->vp > 0) {
                 close();
-                push(v->side, entry, "+" + std::to_string(v->vp) + " VP: " + v->card_name);
+                score(v->side, entry, v->vp, v->card_name);
             }
-        } else if (std::holds_alternative<e::PhaseStarted>(ev)) {
-            close();
+        } else if (const auto* o = std::get_if<e::VictoryPointsScored>(&ev)) {
+            if (o->vp > 0) {
+                close();
+                score(o->side, entry, o->vp, o->name);
+            }
+        } else if (const auto* embarked = std::get_if<e::UnitEmbarked>(&ev)) {
+            add(embarked->unit, entry, "embarked in " + unit_display_name(state_, embarked->transport));
+        } else if (const auto* out = std::get_if<e::UnitDisembarked>(&ev)) {
+            add(out->unit, entry, "disembarked");
+        } else if (const auto* away = std::get_if<e::UnitPlacedInReserves>(&ev)) {
+            add(away->unit, entry, "went into reserves");
+        } else if (const auto* act = std::get_if<e::ActionStarted>(&ev)) {
+            add(act->unit, entry, "started " + act->name);
+        } else if (const auto* done = std::get_if<e::ActionCompleted>(&ev)) {
+            add(done->unit, entry, "completed " + done->name);
+        } else if (const auto* cp = std::get_if<e::CommandPointGained>(&ev)) {
+            if (whole_) {
+                tell(StoryKind::CommandPoints, cp->side, entry, "+1 CP (" + std::to_string(cp->total) + " now)", 5);
+            }
+        } else if (const auto* rule = std::get_if<e::RuleUsed>(&ev)) {
+            if (whole_) {
+                const std::string name = title_words(rule->rule);
+                tell(StoryKind::Rule, rule->side, entry,
+                     name + (rule->unit ? ": " + unit_display_name(state_, *rule->unit) : std::string()),
+                     name.size());
+            }
+        } else if (const auto* started = std::get_if<e::TurnStarted>(&ev)) {
+            leave();
+            round_ = started->round;
+            turn_ = started->side;
+            phase_ = core::Phase::None;
+        } else if (const auto* phase = std::get_if<e::PhaseStarted>(&ev)) {
+            leave();
+            phase_ = phase->phase;
+            turn_ = phase->side;
         }
+        last_entry_ = entry;
     }
     std::vector<StoryLine> finish() {
         // Still to be made or being made: the rules just after its targets are picked (a reaction) come before its attacks.
         const std::optional<WaitingAttacks> waiting = waiting_attacks(state_);
         const bool open = attack_ && waiting && waiting->attacker == attack_->unit;
         close(open);
+        leave();
         return std::move(lines_);
     }
 
@@ -111,20 +280,63 @@ private:
         if (u == nullptr) return std::nullopt;
         return u->side;
     }
+    // Is `unit` an enemy of the unit whose attacks are being made?
+    bool hurts(core::UnitId unit) const { return attack_ && side_of(unit) != side_of(attack_->unit); }
+    // A phase's end: the rolls no line took get one of their own in the battle log.
+    void leave() {
+        close();
+        if (whole_ && !dice_.empty()) tell(StoryKind::Dice, std::nullopt, last_entry_, "Other rolls", 0);
+        dice_.clear();
+    }
+    // Keeps a roll's line for the line it belongs to: the attack being made, or the next line told.
+    void keep(std::string line) { (attack_ ? lines_[at_].dice : dice_).push_back(std::move(line)); }
+    // A re-rolled or changed roll: its dice before and after, then the roll as it stands (`now`, empty: said already).
+    void changed(const std::string& by, const std::vector<int>& before, const std::vector<int>& after,
+                 const std::string& now) {
+        keep(by + ": " + faces(before) + " \u2192 " + faces(after));
+        if (!now.empty()) keep(now);
+    }
     std::string shocked_text(core::UnitId unit) const { return unit_display_name(state_, unit) + " is battle-shocked"; }
-    void push(std::optional<core::Side> side, std::size_t entry, std::string text) {
-        lines_.push_back(StoryLine{std::move(text), side, entry, false});
+    void push(std::optional<core::Side> side, std::size_t entry, std::string text, core::UnitId unit) {
+        StoryLine l = line(StoryKind::Unit, side, entry, std::move(text), unit_display_name(state_, unit).size());
+        l.unit = unit;
+        l.dice = std::exchange(dice_, {});
+        lines_.push_back(std::move(l));
+    }
+    // A line about something else than a unit's doing. Only the leftover rolls' own line takes the rolls waiting.
+    void tell(StoryKind kind, std::optional<core::Side> side, std::size_t entry, std::string text, std::size_t bold) {
+        StoryLine l = line(kind, side, entry, std::move(text), bold);
+        if (kind == StoryKind::Dice) l.dice = std::exchange(dice_, {});
+        lines_.push_back(std::move(l));
+    }
+    void score(core::Side side, std::size_t entry, int vp, const std::string& what) {
+        const std::string points = "+" + std::to_string(vp) + " VP";
+        tell(StoryKind::Scoring, side, entry, points + ": " + what, points.size());
+    }
+    StoryLine line(StoryKind kind, std::optional<core::Side> side, std::size_t entry, std::string text,
+                   std::size_t bold) const {
+        StoryLine l;
+        l.text = std::move(text);
+        l.side = side;
+        l.entry = entry;
+        l.bold = bold;
+        l.kind = kind;
+        l.round = round_;
+        l.turn = turn_;
+        l.phase = phase_;
+        return l;
     }
     void start(core::UnitId unit, const std::vector<core::WeaponSelection>& selections, bool melee, std::size_t entry) {
         close();
         if (selections.empty()) return;
-        Attack a{unit, {}, melee, entry, 0, {}};
+        Attack a{unit, {}, melee, entry, 0, 0, {}};
         for (const core::WeaponSelection& s : selections) {
             if (std::find(a.targets.begin(), a.targets.end(), s.target) == a.targets.end()) a.targets.push_back(s.target);
         }
+        needs_.clear();
+        push(side_of(unit), entry, {}, unit);
         attack_ = std::move(a);
-        at_ = lines_.size();  // stratagems used during the attack come after its line
-        push(side_of(unit), entry, {});
+        at_ = lines_.size() - 1;  // stratagems used during the attack come after its line
     }
     void close(bool open = false) {
         if (!attack_) return;
@@ -139,7 +351,9 @@ private:
             if (!a.destroyed.empty()) {
                 text += a.destroyed.size() == a.targets.size() ? "destroyed" : names(state_, a.destroyed) + " destroyed";
             } else {
-                text += a.slain == 0 ? "none slain" : std::to_string(a.slain) + " slain";
+                text += a.slain > 0    ? std::to_string(a.slain) + " slain"
+                        : a.wounds > 0 ? counted(a.wounds, "wound") + ", none slain"
+                                       : "no damage";
             }
         }
         lines_[at_].text = std::move(text);
@@ -148,6 +362,14 @@ private:
     }
 
     const core::GameState& state_;
+    bool whole_ = false;
+    int round_ = 0;
+    std::optional<core::Side> turn_;
+    core::Phase phase_ = core::Phase::None;
+    std::size_t last_entry_ = 0;
+    std::vector<std::string> dice_;          // rolls waiting for their line
+    std::vector<std::optional<int>> needs_;  // per batch of the attack being made: the hit roll needed
+    std::optional<int> advance_roll_;
     std::vector<StoryLine> lines_;
     std::optional<Attack> attack_;
     std::size_t at_ = 0;
@@ -159,7 +381,7 @@ private:
 
 std::vector<StoryLine> turn_story(const core::GameState& state, const std::vector<LogEntry>& log, std::size_t count,
                                   bool whole) {
-    Teller teller(state);
+    Teller teller(state, whole);
     for (std::size_t i = 0; i < std::min(count, log.size()); ++i) {
         for (const core::GameEvent& ev : log[i].events) {
             if (!whole && std::holds_alternative<e::TurnStarted>(ev)) teller.turn_started();
@@ -167,6 +389,30 @@ std::vector<StoryLine> turn_story(const core::GameState& state, const std::vecto
         }
     }
     return teller.finish();
+}
+
+bool story_shows(const StoryLine& line, StoryFilter filter, core::Side them) {
+    switch (filter) {
+        case StoryFilter::All: return true;
+        case StoryFilter::Dice: return !line.dice.empty();
+        case StoryFilter::Rules: return line.kind == StoryKind::Stratagem || line.kind == StoryKind::Rule;
+        case StoryFilter::Scoring: return line.kind == StoryKind::Scoring;
+        case StoryFilter::TheirTurns: return line.turn == them;
+    }
+    return true;
+}
+
+std::string story_heading(const StoryLine& line, std::optional<core::Side> you) {
+    if (line.round < 1 || !line.turn) return "BEFORE THE BATTLE";
+    const std::string whose = you ? (*line.turn == *you ? "YOUR TURN" : "THEIR TURN")
+                                  : (*line.turn == core::Side::A ? "SIDE A'S TURN" : "SIDE B'S TURN");
+    std::string s = "ROUND " + std::to_string(line.round) + " \u00b7 " + whose;
+    if (line.phase != core::Phase::None) {
+        std::string phase(core::phase_name(line.phase));
+        for (char& c : phase) c = c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
+        s += " \u00b7 " + phase;
+    }
+    return s;
 }
 
 CommandStart command_start(const core::GameState& state, const std::vector<LogEntry>& log, std::size_t count,

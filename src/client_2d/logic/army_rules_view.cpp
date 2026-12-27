@@ -442,6 +442,17 @@ std::vector<std::string> army_rule_lines(const core::GameState& state, const cor
     return out;
 }
 
+std::vector<UsedRule> used_rules(const core::GameState& state, const core::Unit& unit) {
+    std::vector<UsedRule> out;
+    if (!core::records_in_play(state)) return out;
+    for (const core::RuleUse& use : state.rule_uses) {
+        if (use.side != unit.side || (use.unit && *use.unit != unit.id) || use.limit == core::RuleLimit::None) continue;
+        UsedRule used{core::record_name(state, use.record), std::string(core::limit_words(use.limit))};
+        if (std::find(out.begin(), out.end(), used) == out.end()) out.push_back(std::move(used));
+    }
+    return out;
+}
+
 std::vector<RuleMarkerView> rule_marker_views(const core::GameState& state) {
     std::vector<RuleMarkerView> out;
     for (const core::RuleMarker& m : state.markers) {

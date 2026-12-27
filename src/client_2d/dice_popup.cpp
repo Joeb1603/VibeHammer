@@ -171,7 +171,11 @@ std::string roll_label(const DiceCard& card) {
     return "Roll " + std::to_string(n) + (n == 1 ? " die" : " dice") + "  (Space)";
 }
 
+// A popup over the game (a datasheet, a question) has the keyboard.
+bool popup_over() { return ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel); }
+
 bool enter_or_space() {
+    if (popup_over()) return false;
     return ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
            ImGui::IsKeyPressed(ImGuiKey_Space, false);
 }
@@ -649,7 +653,7 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) 
     std::optional<core::GameAction> answer;
     const float em = ImGui::GetFontSize();
     const float height = std::round(ImGui::GetFrameHeight() * 1.45f);
-    const bool keys = !ImGui::GetIO().WantTextInput;
+    const bool keys = !ImGui::GetIO().WantTextInput && !popup_over();
     // 1 to 9 pick a die, as a click on it does.
     for (std::size_t k = 0; keys && k < 9; ++k) {
         if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + static_cast<int>(k)), false)) picks.click(k);

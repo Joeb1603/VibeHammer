@@ -11,6 +11,7 @@
 
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
+#include "core/rules/characteristics.hpp"
 #include "pregame_notice.hpp"
 
 namespace wh40k::client {
@@ -316,6 +317,17 @@ DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState*
     v.side = unit.side == core::Side::A ? "Side A" : "Side B";
     v.models = std::to_string(unit.models.size()) + "/" + std::to_string(unit.starting_strength) + " models";
     v.battle_shocked = unit.battle_shocked;
+    if (unit.models.size() == 1 && unit.starting_strength == 1) {
+        const core::Model& m = unit.models.front();
+        v.wounds = std::to_string(m.wounds_remaining) + "/" + std::to_string(core::wounds_characteristic(unit, m)) + " wounds";
+    } else {
+        for (const core::Model& m : unit.models) {
+            const int full = core::wounds_characteristic(unit, m);
+            if (m.wounds_remaining >= full) continue;
+            v.wounds += (v.wounds.empty() ? "" : ", ") + ("one " + m.type_name) + " has " +
+                        std::to_string(m.wounds_remaining) + " of " + std::to_string(full) + " wounds left";
+        }
+    }
 
     // One stat row per model type and characteristics, in the order the models appear.
     std::vector<const core::Model*> row_models;

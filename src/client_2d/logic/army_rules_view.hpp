@@ -61,6 +61,14 @@ enum class AttackRoll { Hit, Wound, Save, Damage, All };
 // it does; a Combat Doctrine's definition is unit_doctrine_lines' instead, M182a), each characteristic a record changes ("Hive Tyrant: T 10 -> 11 (Some Rule)"), each ability or keyword a
 // record grants ("Feel No Pain 5+ (Guardian Organism)"). Empty with army rules off.
 [[nodiscard]] std::vector<std::string> army_rule_lines(const core::GameState& state, const core::Unit& unit);
+// D-190 part 26: the limited rules of `unit` (or of its whole army) already used, by name, with the limit: {"Resilient
+// Organism", "once per battle"}. Empty with army rules off.
+struct UsedRule {
+    std::string name;
+    std::string limit;
+    friend bool operator==(const UsedRule&, const UsedRule&) = default;
+};
+[[nodiscard]] std::vector<UsedRule> used_rules(const core::GameState& state, const core::Unit& unit);
 
 // ---- Combat Doctrines and psychic levels (M182a, D-201) ----
 
