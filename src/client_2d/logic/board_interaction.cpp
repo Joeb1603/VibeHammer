@@ -15,6 +15,7 @@
 #include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
 #include "unit_style.hpp"
@@ -177,6 +178,9 @@ void describe_move(const core::GameState& state, const core::Unit& unit, core::M
                                                           : "Fall back";
     if (type != core::MoveType::Advance) {
         entry.detail = "Up to " + m;
+    } else if (const std::optional<core::RecordAdvanceInstead> instead =
+                   core::records_in_play(state) ? core::record_advance_instead(state, unit) : std::nullopt) {
+        entry.detail = m + " + " + std::to_string(instead->inches) + "\", without a roll";  // D-166 (M160)
     } else if (unit.phase_flags.advance_roll) {
         entry.detail = m + " + " + std::to_string(*unit.phase_flags.advance_roll) + "\", the roll kept";
     } else {

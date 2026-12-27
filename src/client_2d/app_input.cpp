@@ -501,6 +501,7 @@ void App::handle_keys() {
             log_window_ = false;
         }
         esc_for_ui = true;
+        esc_used_ = true;
     }
     if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
     if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();

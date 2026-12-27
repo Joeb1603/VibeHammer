@@ -126,7 +126,7 @@ void App::draw_decision() {
     panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
                     !menu_footer_shown() &&  // D-190 layout pass 2: Space fires the weapon choice
                     !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
-    panel_.set_esc(!menu_open_ && !settings_focused_);
+    panel_.set_esc(!menu_open_ && !settings_focused_ && !esc_used_);
     panel_.set_you(human_side());
     const std::vector<core::GameAction> actions = panel_.draw(*session_, selected_model_, &board_);
     if (panel_.take_undo_step_request()) {
@@ -464,7 +464,7 @@ const std::vector<StoryLine>& App::battle_log_now() {
     if (mode_ == Mode::Play) count = before_dice_ && dice_.active() ? log_before_dice_ : session_->log().size();
     const std::pair<std::uint64_t, std::size_t> key{generation_, count};
     if (battle_log_key_ == key) return battle_log_;
-    if (!battle_log_key_ || battle_log_key_->first != generation_) log_dice_flipped_.clear();
+    if (!battle_log_key_ || battle_log_key_->first != generation_) log_dice_open_.clear();
     battle_log_key_ = key;
     if (mode_ == Mode::Play) {
         battle_log_ = turn_story(state(), session_->log(), count, true);
@@ -555,7 +555,7 @@ void App::draw_log_line(const StoryLine& line, std::size_t index, bool open_dice
     const float bottom = std::max(b1.y, y + line_h);
     ImGui::PushID(static_cast<int>(index));
     if (ImGui::InvisibleButton("##line", ImVec2(std::max(1.0f, right - start.x), bottom - start.y)) && !line.dice.empty()) {
-        if (!log_dice_flipped_.erase(index)) log_dice_flipped_.insert(index);
+        log_dice_open_[index] = !open_dice;
     }
     ImGui::PopID();
     if (ImGui::IsItemHovered()) {
@@ -620,7 +620,8 @@ void App::draw_log_story(StoryFilter filter) {
         // The newest rolls are open, every roll under "Dice"; a click opens or closes one.
         const bool open = filter == StoryFilter::Dice || (first_dice && !line.dice.empty());
         if (!line.dice.empty()) first_dice = false;
-        draw_log_line(line, i, open != log_dice_flipped_.contains(i));
+        const auto clicked = log_dice_open_.find(i);
+        draw_log_line(line, i, clicked != log_dice_open_.end() ? clicked->second : open);
     }
     if (!any) ImGui::TextDisabled("Nothing yet.");
 }

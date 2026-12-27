@@ -16,6 +16,7 @@ void App::frame() {
         open_menu();
     }
     apply_scale();
+    esc_used_ = false;
     if (mode_ == Mode::Menu) {
         ClearBackground(Color{theme::kBgRgb.r, theme::kBgRgb.g, theme::kBgRgb.b, 255});
         draw_menu();
@@ -277,7 +278,7 @@ void App::draw_round_summary() {
     const float em = ImGui::GetFontSize();
     ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
-    ImGui::SetNextWindowFocus();
+    if (!open_sheet_) ImGui::SetNextWindowFocus();  // taking the focus would close the datasheet's popup each frame
     ImGui::Begin("##round_summary", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
@@ -330,8 +331,8 @@ void App::draw_round_summary() {
     const bool clicked = ImGui::Button("Continue  (Enter)",
                                        ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
     ImGui::PopStyleColor(4);
-    const bool ok = clicked ||
-                    ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+    const bool ok = clicked || (!open_sheet_ && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+                                                 ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false)));
     ImGui::End();
     if (ok) round_summary_.reset();
 }

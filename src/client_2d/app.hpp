@@ -16,7 +16,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <set>
 #include <random>
 #include <variant>
 #include <string>
@@ -934,7 +933,8 @@ private:
     };
     std::optional<RightPress> right_press_;  // D-034: a right-click opens a datasheet, a right-drag pans
     std::optional<core::UnitId> open_sheet_;  // D-034: the unit whose datasheet is open
-    std::optional<std::tuple<std::uint32_t, std::uint64_t, std::size_t>> sheet_worth_key_;
+    bool esc_used_ = false;  // this frame's Esc closed the datasheet or the battle log: it answers nothing else
+    std::optional<std::tuple<std::uint32_t, std::uint64_t, std::size_t, bool>> sheet_worth_key_;  // the bool: showing_held_state
     int sheet_worth_ = 0;  // the VP destroying it now is worth
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
@@ -950,7 +950,7 @@ private:
     std::optional<std::pair<std::uint64_t, std::size_t>> battle_log_key_;
     std::vector<StoryLine> battle_log_;
     std::optional<StoryFilter> log_filter_ = StoryFilter::All;  // nullopt: "Every step"
-    std::set<std::size_t> log_dice_flipped_;  // the lines whose dice were opened or closed by a click
+    std::map<std::size_t, bool> log_dice_open_;  // the lines whose dice a click opened (true) or closed
     CommandStart command_start_;
     // D-181 (item 9): the snapshot at the current battle round's start, the summary showing, and whether the battle's
     // end has had its summary.
