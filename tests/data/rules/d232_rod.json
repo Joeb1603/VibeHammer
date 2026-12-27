@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0007",
+    "name": "Command Rod",
+    "hash": "fnv1a64:d232000000000007"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "orders_at_once": 2
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_lasting": {
+            "battle_shock": false
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_with": "Take Cover!"
+        }
+      ]
+    }
+  ]
+}

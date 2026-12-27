@@ -816,6 +816,19 @@ void later_event_to_json(Json& j, const T& e) {
         j["name"] = e.rule;  // D-199
         j["unit"] = e.unit;
         j["side"] = e.side;
+    } else if constexpr (std::is_same_v<T, OrderIssued>) {
+        j["name"] = e.rule;  // D-232
+        j["side"] = e.side;
+        j["unit"] = e.unit;
+        if (e.model) j["model"] = *e.model;
+        j["order"] = e.order;
+        j["units"] = e.units;
+        if (e.in_addition) j["in_addition"] = true;
+    } else if constexpr (std::is_same_v<T, OrderEnded>) {
+        j["side"] = e.side;  // D-232
+        j["unit"] = e.unit;
+        j["order"] = e.order;
+        if (e.replaced) j["replaced"] = true;
     } else if constexpr (std::is_same_v<T, UnitRedeployed>) {
         j["unit"] = e.unit;  // D-152 (app 03.02.03)
         j["side"] = e.side;
@@ -1425,6 +1438,15 @@ bool later_event_from_json(const Json& j, const std::string& kind, GameEvent& v)
     } else if (kind == "ChargeTargetsCleared") {
         v = ChargeTargetsCleared{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(),
                                  j.at("side").get<Side>()};  // D-199
+    } else if (kind == "OrderIssued") {
+        OrderIssued e{j.at("name").get<std::string>(), j.at("side").get<Side>(), j.at("unit").get<UnitId>(),
+                      std::nullopt, j.at("order").get<std::string>(), j.at("units").get<std::vector<UnitId>>(),
+                      j.value("in_addition", false)};  // D-232
+        if (const auto it = j.find("model"); it != j.end()) e.model = it->get<ModelId>();
+        v = e;
+    } else if (kind == "OrderEnded") {
+        v = OrderEnded{j.at("side").get<Side>(), j.at("unit").get<UnitId>(), j.at("order").get<std::string>(),
+                       j.value("replaced", false)};  // D-232
     } else if (kind == "UnitRedeployed") {
         v = UnitRedeployed{j.at("unit").get<UnitId>(), j.at("side").get<Side>(), j.value("reserves", false),
                            j.value("returned", false)};  // D-152

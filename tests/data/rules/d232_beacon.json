@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "d232-test-0006",
+    "hash": "fnv1a64:d232000000000006"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_range": {
+            "marker": "Vox Beacon",
+            "within_in": 6,
+            "units": {
+              "keywords": [
+                "BATTLELINE"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_range": {
+            "regardless": true,
+            "units": {
+              "keywords": [
+                "VEHICLE"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -89,6 +89,7 @@ add_executable(wh40k_ai_tests
     m156_test.cpp
     m157_test.cpp
     d190_test.cpp
+    d232_orders_bot_test.cpp
     d294_test.cpp)
 
 target_link_libraries(wh40k_ai_tests PRIVATE wh40k_ai GTest::gtest_main)

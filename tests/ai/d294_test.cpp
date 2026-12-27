@@ -100,6 +100,19 @@ TEST(D294_Scenarios, AFileWithSomethingUnknownIsRefused) {
     EXPECT_THROW(edited("last_turn_charge", [](Json& j) { j["checks"] = {{{"destroys", 8}}}; }), DataError);
 }
 
+// D-074: an oval is on the battlefield by its own shape. The Tyrannofex (92 x 120 mm, its length along x here) fits 50 mm
+// from the south edge and not from the west one.
+TEST(D294_Scenarios, AnOvalIsPlacedByItsShape) {
+    const auto tyrannofex_at = [](double x, double y) {
+        return edited("centre_open", [&](Json& j) {
+            j["remove"] = {7, 8, 9, 11};
+            j["move"] = {{{"unit", 10}, {"to_in", {x, y}}}};
+        });
+    };
+    EXPECT_NO_THROW((void)tyrannofex_at(24.0, 50.0 / MM_PER_INCH));
+    EXPECT_THROW((void)tyrannofex_at(50.0 / MM_PER_INCH, 30.0), DataError);
+}
+
 // 14.02: the edits leave the objectives with who stands on them, and the hand holds the cards named and no others.
 TEST(D294_Scenarios, TheEditsChangeTheBoardAndTheHand) {
     const BotScenario s = load_bot_scenario(scenario_dir() / "secondary_action.json", repo_root());
@@ -233,4 +246,13 @@ TEST(D294_Tune, ReadsItsKeysAndRefusesUnknownOnes) {
     EXPECT_THROW((void)parse_tune("no_such_key=1"), std::invalid_argument);
     EXPECT_THROW((void)parse_tune("objective"), std::invalid_argument);
     EXPECT_THROW((void)parse_tune("objective="), std::invalid_argument);
+}
+
+// Runs cut short on the settings it starts from say nothing about their VP, so nothing is tried against them.
+TEST(D294_Tune, StopsWhenItsBaselineHasProblems) {
+    const std::vector<BotScenario> scenarios{load_bot_scenario(scenario_dir() / "last_turn_charge.json", repo_root())};
+    const TuneResult r = tune(scenarios, "aggression=0.5", parse_tune("objective=2"), 2, 2, /*step_cap=*/1);
+    EXPECT_GT(r.problems, 0);
+    EXPECT_TRUE(r.steps.empty());
+    EXPECT_EQ(r.weights, "aggression=0.5");
 }

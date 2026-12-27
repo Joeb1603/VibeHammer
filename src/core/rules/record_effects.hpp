@@ -568,4 +568,13 @@ struct DoctrineRef {
 // AS3: `side`'s army includes a unit of `filter` (keywords and datasheet names; wherever it is, or destroyed).
 [[nodiscard]] bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter);
 
+// ---- M202 (D-232): Orders ----
+// An Orders block (RecordOrders) of its own side's rules that holds for `unit` (and `model`; nullptr: the unit as a
+// whole): its record's effect and block, and the block. In the order the effects are read (for_each_effect's).
+struct OrderBlockRef {
+    RuleBlockRef ref;
+    const RecordOrders* block = nullptr;
+};
+[[nodiscard]] std::vector<OrderBlockRef> order_blocks(const GameState& state, const Unit& unit, const Model* model);
+
 }  // namespace wh40k::core

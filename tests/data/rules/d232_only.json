@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0003",
+    "name": "Orders",
+    "hash": "fnv1a64:d232000000000003"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_allowance": {
+            "count": 1,
+            "units": {
+              "keywords": [
+                "INFANTRY"
+              ]
+            },
+            "only": [
+              "Duty and Honour!",
+              "Take Cover!"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

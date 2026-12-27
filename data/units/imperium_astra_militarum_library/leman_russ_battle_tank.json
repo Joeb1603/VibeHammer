@@ -56,7 +56,12 @@
         "Ld": 7,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 108,
+        "length_mm": 120,
+        "hull": true
+      },
       "default_weapons": [
         "Lascannon",
         "Leman Russ battle cannon",

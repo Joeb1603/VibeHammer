@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0010",
+    "name": "Spearhead",
+    "hash": "fnv1a64:d232000000000010"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_move",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "BATTLELINE"
+          ]
+        },
+        "phase": "movement"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "issue_order": {
+            "to": "trigger",
+            "uncounted": true,
+            "up_to": 1
+          }
+        }
+      ]
+    }
+  ]
+}

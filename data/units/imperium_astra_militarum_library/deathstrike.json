@@ -52,7 +52,12 @@
         "Ld": 7,
         "OC": 3
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 89,
+        "length_mm": 121,
+        "hull": true
+      },
       "default_weapons": [
         "Deathstrike Missile",
         "Armoured tracks",
