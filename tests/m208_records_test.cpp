@@ -746,7 +746,7 @@ TEST(AR_CeaselessCannonade, SquadronsAndTitanicUnitsShootTheEnemyTheyAreEngagedW
         ASSERT_TRUE(cq.has_value());
         EXPECT_TRUE(cq->every_ranged);
         EXPECT_FALSE(record_close_quarters(gs, unit_at(gs, troops), unit_at(gs, troops).models.front()).has_value());
-        row_at(unit_at(gs, troops), 16, g.models.front().position.y / MM_PER_INCH + 3.4f, +1);
+        row_at(unit_at(gs, troops), 16, unit_at(gs, gants).models.front().position.y / MM_PER_INCH + 3.4f, +1);
         blast = false;
         for (const ShotDeclaration& d : shot_options(gs, unit_at(gs, tank), ShootingType::CloseQuarters)) {
             const WeaponProfile& p = t.models.front().weapons.at(d.weapon_index).profiles.at(d.profile_index);
