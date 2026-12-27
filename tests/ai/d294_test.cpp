@@ -171,6 +171,10 @@ TEST(D294_Script, EachPlanDoesWhatItSays) {
     EXPECT_EQ(with.checks, std::vector<bool>{true});  // Cleanse, completed at the end of the turn (16.01)
     EXPECT_EQ(play_scenario(action, script(ScriptPlan::Hold, false), 1).checks, std::vector<bool>{false});
 
+    // Plunder's terrain area must not be within the player's territory (D-120): the scenario's position allows it.
+    const BotScenario plunder = load_bot_scenario(scenario_dir() / "plunder_action.json", repo_root());
+    EXPECT_EQ(play_scenario(plunder, script(ScriptPlan::Hold, true), 1).checks, std::vector<bool>{true});
+
     BotScenario open = load_bot_scenario(scenario_dir() / "centre_open.json", repo_root());
     open.checks = {ScenarioCheck{ScenarioCheck::Kind::Controls, "South centre", std::nullopt}};
     EXPECT_EQ(play_scenario(open, script(ScriptPlan::Hold), 1).checks, std::vector<bool>{true});
