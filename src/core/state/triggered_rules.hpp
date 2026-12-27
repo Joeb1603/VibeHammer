@@ -19,6 +19,7 @@
 #include "core/model/unit.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/types/ids.hpp"
 
@@ -91,6 +92,17 @@ struct RuleResolution {
     // range of as the rule started (Codex on PR 141: its other steps may destroy the unit first). Omitted from JSON
     // when empty.
     std::vector<std::uint32_t> state_objectives;
+    // M202 (D-232, OR2): an issue_order step's Orders issued so far, and the Order being issued: its officer model (none:
+    // the unit's own, "by": "unit") and name once chosen (ChooseRuleOption), then the unit first issued it, waiting for
+    // the others an "order_also" issues it to (SelectRuleTargets). Each omitted from JSON when unset.
+    int orders_issued = 0;
+    std::optional<ModelId> order_officer;
+    std::string order;
+    std::optional<UnitId> order_unit;
+    // OR3: the "order_also" blocks already resolved for the Order being issued, and the units it was also issued to by
+    // them: every block that applies is resolved in turn (Codex on PR 196). Each omitted from JSON when empty.
+    std::vector<RuleBlockRef> order_also_done;
+    std::vector<UnitId> order_also_units;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

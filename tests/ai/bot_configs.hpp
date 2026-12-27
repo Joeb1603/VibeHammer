@@ -61,6 +61,7 @@ inline wh40k::ai::BotConfig without_army_rule_play(wh40k::ai::BotConfig c = {}) 
     c.move.rule_choices = 0.0;
     c.move.chooser_turn = 0.0;    // M169 (D-176): nor its turn horizon
     c.move.rule_positions = 0.0;  // M169 (D-176): nor the rules' positional answers (M168b's)
+    c.move.orders = 0.0;          // M202 (D-232): nor Orders
     c.move = without_m182b(c.move);  // M182b (D-202): nor batch 4.3's
     return c;
 }

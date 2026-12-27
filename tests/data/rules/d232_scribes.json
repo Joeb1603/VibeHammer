@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0013",
+    "name": "Servo-scribes",
+    "hash": "fnv1a64:d232000000000013"
+  },
+  "effects": [
+    {
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "order_count": {
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_range": {
+            "in": 24,
+            "next": true
+          }
+        }
+      ]
+    },
+    {
+      "do": [
+        {
+          "order_also": {
+            "every": true,
+            "units": {
+              "keywords": [
+                "INFANTRY"
+              ],
+              "within_in": 6
+            },
+            "first_in_phase": true,
+            "next": true
+          }
+        }
+      ]
+    }
+  ]
+}
