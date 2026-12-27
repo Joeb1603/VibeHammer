@@ -128,7 +128,10 @@ void App::draw_menu() {
     if ((builder_ || status_.empty()) && ensure_builder()) ctx.builder = &*builder_;
     ctx.message = status_;
     const StartRequest r = start_screen_.draw(settings_, ctx);
-    if (builder_) settings_.custom_battle = builder_->settings();
+    if (builder_) {
+        settings_.custom_battle = builder_->settings();
+        builder_->set_army_rules(settings_.army_rules);  // one switch: any page of the start screen can have changed it
+    }
     if (IsKeyPressed(KEY_F1)) controls_open_ = !controls_open_;
     if (controls_open_) draw_controls_window();
     switch (r.kind) {

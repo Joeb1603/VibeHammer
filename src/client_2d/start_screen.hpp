@@ -57,7 +57,7 @@ private:
     void draw_change(ArmyBuilder& b, core::Side side, AppSettings& s, StartRequest& out);
     void draw_mission(ArmyBuilder& b, const ImVec2& size);
     void draw_mission_change(ArmyBuilder& b);
-    void draw_play_options(ArmyBuilder* b, AppSettings& s);
+    void draw_play_options(AppSettings& s);
     void draw_scenarios(AppSettings& s, StartRequest& out);
     void draw_replays(StartRequest& out);
     void draw_settings(AppSettings& s);

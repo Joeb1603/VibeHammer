@@ -240,7 +240,9 @@ StartRequest StartScreen::draw(AppSettings& s, const StartContext& ctx) {
     const ImGuiIO& io = ImGui::GetIO();
     const float em = ImGui::GetFontSize();
     const float rail = std::clamp(io.DisplaySize.x * 0.25f, em * 15.0f, em * 26.0f);
-    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+    // A scroll bar where the window is too small for the UI scale, so the last row (Start battle, Quit) stays in reach.
+    constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                        ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove |
                                         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus;
     // Up and Down move along the rail; Enter does the page's main action (each page's amber button).
     const bool free_keys = !io.WantTextInput && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup) && !ImGui::IsAnyItemActive();
@@ -351,7 +353,7 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
     if (item("Quit", "", false, true, true)) out.kind = StartRequest::Kind::Quit;
     ImGui::PopStyleVar();
 
-    ImGui::SetCursorPos(ImVec2(pad, height - em * 3.0f));
+    ImGui::SetCursorPos(ImVec2(pad, std::max(ImGui::GetCursorPosY() + em, height - em * 3.0f)));
     ImGui::TextColored(theme::kTextDim, "Up, Down and Enter");
     ImGui::SameLine();
     const std::string controls = "F1 controls";
@@ -426,7 +428,7 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
     const float gap = em * 1.4f;
     const float lower = em * 13.2f;
     const float cards_y = top + em * 4.2f;
-    const float bottom = ImGui::GetWindowHeight() - em * 2.4f;
+    const float bottom = ImGui::GetWindowHeight() - em * 2.4f - 1.0f;  // a pixel spare: no scroll bar from rounding
     const float message = ctx.message.empty() && note_.empty() ? 0.0f : em * 1.6f;
     const float cards_h = std::max(em * 12.0f, bottom - foot - gap * 2.0f - lower - message - cards_y);
     const float left = right - w;
@@ -449,7 +451,7 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
     draw_mission(b, ImVec2(mission_w, lower));
     ImGui::SetCursorPos(ImVec2(left + mission_w + gap, lower_y));
     begin_card("##options", ImVec2(w - gap - mission_w, lower));
-    draw_play_options(&b, s);
+    draw_play_options(s);
     end_card();
 
     // The foot: whether the lists can be played, then the two buttons.
@@ -719,16 +721,12 @@ void StartScreen::draw_mission_change(ArmyBuilder& b) {
     ImGui::EndPopup();
 }
 
-void StartScreen::draw_play_options(ArmyBuilder* b, AppSettings& s) {
+void StartScreen::draw_play_options(AppSettings& s) {
     theme::section("PLAY OPTIONS");
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-    bool army_rules = b != nullptr ? b->army_rules() : s.army_rules;
-    if (toggle("Army rules", "faction and unit rules", army_rules,
-               "Play the armies with their army rules, detachment rules, enhancements, stratagems and datasheet and wargear "
-               "abilities. The notice before the game says which are applied. Off: only the core rules.")) {
-        s.army_rules = army_rules;
-        if (b != nullptr) b->set_army_rules(army_rules);
-    }
+    toggle("Army rules", "faction and unit rules", s.army_rules,
+           "Play the armies with their army rules, detachment rules, enhancements, stratagems and datasheet and wargear "
+           "abilities. The notice before the game says which are applied. Off: only the core rules.");
     toggle("Show dice pop-ups", "press Roll for your rolls", s.show_dice,
            "On: you make your own rolls with the dice card's Roll button. Off: your rolls are made for you, as the bot's "
            "always are.");
@@ -814,7 +812,7 @@ void StartScreen::draw_settings(AppSettings& s) {
     theme::heading("Settings", 2.3f);
     ImGui::Dummy(ImVec2(0.0f, em * 0.8f));
     ImGui::BeginChild("##settings", ImVec2(std::min(ImGui::GetContentRegionAvail().x, em * 46.0f), 0.0f));
-    draw_play_options(nullptr, s);
+    draw_play_options(s);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
     toggle("Offer stratagems", "", s.offer_stratagems,
            "Ask you whenever you can use a stratagem or a rule of your army. Off: they are declined for you.");

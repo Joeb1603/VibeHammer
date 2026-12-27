@@ -68,12 +68,13 @@ VibeHammer - Warhammer 40,000 (11th edition) skirmish, hotseat or against the bo
 How to play
   1. Unzip this whole folder somewhere (don't run the exe from inside the zip).
   2. Double-click VibeHammer.exe. It opens on the start screen:
-     - Play hotseat: two players share the computer.
-     - Play vs bot: choose the side you play (the scenario's two armies); the bot plays the other.
-     - Watch bot vs bot: the bot plays both sides. In any game with a bot, the sidebar has
-       "Pause the bots" (key P); the bar above the board has Step (one action, or the bot's
-       next dice roll) and the bot speed (keys N, + and -).
-     - Custom battle...: build an army for each side (any faction, at Incursion (1000 points)
+     - New battle: two armies, a mission and the play options, then "Start battle". At the top,
+       pick the battle size and who plays: "vs Bot" (the bot plays the other side), "Hotseat"
+       (two players share the computer) or "Bot vs bot". "Change" on an army's card picks a list,
+       a faction or the side you play. In any game with a bot, the sidebar has "Pause the bots"
+       (key P); the bar above the board has Step (one action, or the bot's next dice roll) and
+       the bot speed (keys N, + and -).
+     - Army builder: build an army for each side (any faction, at Incursion (1000 points)
        or Strike Force (2000 points), with its detachments, Warlord, enhancements, the datasheets'
        points, unit sizes, wargear options and limits), or Import... a roster exported by New
        Recruit or BattleScribe (.rosz, .ros or New Recruit's JSON: put it in a "rosters" folder
@@ -85,16 +86,17 @@ How to play
        "Auto-place" sets the armies up for you; "Place by hand" has the sides set up one unit at
        a time (drag a unit, Shift-drag one model, Q / E turn an oval; the bot sets its own units
        up). Save and Load keep your lists in an "armies" folder created next to the exe.
-     - Continue saved game (when there is one), Watch a replay, Quit.
+     - Scenarios: ready-made battles (below), against the bot, hotseat or bot vs bot.
+     - Continue (when there is a saved game), Watch a replay, Settings, Quit.
   3. Follow the decision panel at the top; click the board to pick units, targets and moves.
-     The start screen's Scenario list has two scenarios:
+     The start screen's Scenarios page has two battles (hover one for its file):
      - incursion_terrain_44x60.json (the default): incursion_objectives_44x60.json (below)
        fought over terrain: a ruin of two 5" walls in the Centre, ruins, barricades and craters
        elsewhere. No model ends a move on a wall or barricade; only infantry moves through
        dense walls; areas with walls block sight through them; infantry in an area (or targets
        partly hidden by terrain) have cover, the shooter's BS worsened by 1; infantry in a ruin
        that didn't shoot this turn or last can only be seen from within 15". Hover an area on
-       the board for its rules. Custom battles use the same terrain;
+       the board for its rules. A new battle uses the same terrain;
      - incursion_objectives_44x60.json: Chaos Space Marines (a Chaos Lord, two squads of
        Legionaries, Chaos Terminators, Havocs) against Tyranids (a Hive Tyrant, Termagants,
        Genestealers, Tyrant Guard, Screamer-killers, a Tyrannofex) on a 44" x 60" portrait
@@ -103,14 +105,15 @@ How to play
        round 2, each side scores in its own Command phase: the Centre 1 VP, its own home 4 VP,
        the enemy's home 8 VP. After battle round 5, 1 VP per 25 points destroyed. A side that
        wipes the other out wins; otherwise the most VP wins (points destroyed settle a tie).
-       Custom battles play the same mission.
+       A new battle plays the same mission unless you pick another.
      The older test scenarios stay in data\scenarios for the example replays that start from
      them, but are no longer on the list.
      While dragging a model on an oval base (the Tyrannofex), Q / E turn it 15 degrees and
      Shift+mouse wheel 5 degrees; let go without moving to turn it where it stands.
 
 The mission pack
-  In a custom battle, choose "Mission pack" on the Mission row, a force disposition for each
+  On the New battle page, press "Change" on the Mission card (in the army builder: the Mission
+  row) and choose "Mission pack", a force disposition for each
   side (Take and Hold, Purge the Foe, Reconnaissance, Priority Assets, Disruption) and one of
   the matchup's three layouts. Each side gets its primary mission card from the matrix; the
   layout sets the battlefield, the deployment zones, the objectives and the terrain. The game
@@ -127,7 +130,7 @@ The bot
   and why; hover a bot line for its full reasoning.
 
 Settings
-  The start screen's options are saved in vibehammer_settings.json next to VibeHammer.exe.
+  The options (the start screen's Settings page) are saved in vibehammer_settings.json next to VibeHammer.exe.
   Delete that file to go back to the defaults.
 
 Keep the "data" folder next to VibeHammer.exe - the game loads its units, scenarios, factions,
