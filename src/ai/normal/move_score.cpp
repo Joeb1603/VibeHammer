@@ -605,13 +605,29 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
                 if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-188: late_cards
             }
         }
-        if (on && mission_actions_on(origin, weights_) && core::turn_side(origin) == us_.side) {
+        // Not at the Shoot step (hold_fire's question there): the actions have been decided on before the shooting.
+        if (on && mission_actions_on(origin, weights_) && core::turn_side(origin) == us_.side &&
+            core::phase_of(origin.flow.stage) == core::Phase::Movement) {
             action_rate_ = vp_share(origin) * weights_.mission_actions;
             if (action_rate_ > 0.0) {
-                action_positions_.emplace(origin, us_, sight_);
-                core::Unit acting = us_;
-                acting.turn_flags.started_action = true;
-                action_bars_shooting_ = core::action_bars_shooting(origin, acting);  // 16.01
+                const auto bars_shooting = [](const core::GameState& s, core::Unit acting) {
+                    acting.turn_flags.started_action = true;
+                    return core::action_bars_shooting(s, acting);  // 16.01
+                };
+                action_bars_shooting_ = bars_shooting(origin, us_);
+                // A unit that has moved: its best volley at a unit it sees.
+                const auto cost = [&](const core::GameState& s, const core::Unit& actor) {
+                    if (!bars_shooting(s, actor)) return 0.0;
+                    double most = 0.0;
+                    for (const core::Unit& enemy : s.units) {
+                        if (enemy.side == actor.side || enemy.models.empty()) continue;
+                        const double v =
+                            ranged_share(cache_, s, actor, enemy, core::unit_distance(actor, enemy).value_or(0.0f));
+                        if (v > most && (!sight_ || analysis::unit_view(*sight_, actor, enemy, true).visible)) most = v;
+                    }
+                    return most / action_rate_;
+                };
+                action_positions_.emplace(origin, us_, sight_, cost);
             }
         }
         const AreaSet* area = on && weights_.objective_approach > 0.0 ? plan->area_of(us_.id) : nullptr;

@@ -329,7 +329,7 @@ std::optional<PolicyResult> decide_remove_marker(const GameState& state, Side si
 // ---- The Movement phase ----
 
 ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us,
-                                 std::shared_ptr<analysis::TerrainSight> sight)
+                                 std::shared_ptr<analysis::TerrainSight> sight, const Cost& cost)
     : values_(origin, us.side), unit_(us.id), sight_(std::move(sight)) {
     GameState& s = values_.state();
     if (core::turn_side(s) != us.side) return;
@@ -342,7 +342,8 @@ ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us,
         if (could_start(a)) actions_.push_back(a);
     }
     if (actions_.empty()) return;
-    // The units that have moved take the best action open to them, in unit order, as the Shoot step would.
+    // The units that have moved take the best action open to them, in unit order, when it beats the shooting it costs
+    // them, as the Shoot step would.
     std::vector<core::UnitId> moved;
     for (const core::Unit& u : s.units) {
         if (u.side == us.side && u.id != us.id && u.phase_flags.selected_to_move && !u.models.empty()) moved.push_back(u.id);
@@ -354,8 +355,13 @@ ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us,
     for (const core::UnitId id : moved) {
         std::optional<Start> best;
         double most = kWorth;
+        std::optional<double> given_up;  // worked out only for a unit with an action open to it
         for (const std::size_t a : actions_) {
             for (const std::optional<core::MissionSubject>& subject : core::action_subjects(s, *s.find_unit(id), a)) {
+                if (!given_up) {
+                    given_up = cost ? cost(s, *s.find_unit(id)) : 0.0;
+                    most = std::max(most, *given_up);
+                }
                 const Start start{id, a, subject};
                 const double vp = values_.vp(start);
                 if (vp > most) {
@@ -413,9 +419,19 @@ double ActionPositions::vp(std::span<const core::Position> ends) {
     for (const core::ObjectiveArea& o : s.mission->objectives) control.push_back(o.controller);
     redetermine_control(s, *u);
     double best = 0.0;
-    const auto key_of = [](std::size_t a, const std::optional<core::MissionSubject>& subject) {
-        return std::tuple<std::size_t, int, std::uint32_t>{a, subject ? static_cast<int>(subject->kind) : -1,
-                                                           subject ? subject->index : 0u};
+    std::optional<End> here;  // worked out only for an end an action can start from
+    const auto key_of = [&](std::size_t a, const std::optional<core::MissionSubject>& subject) {
+        if (!here) {
+            here.emplace();
+            for (const core::ObjectiveArea& o : s.mission->objectives) {
+                here->first.push_back(o.controller ? static_cast<int>(core::side_index(*o.controller)) : -1);
+            }
+            const std::vector<core::ScoringPoint> points =
+                core::scorings_after_turn(s, core::turn_side(s), s.flow.battle_round);
+            here->second = {core::forecast_vp(s, u->side, points), core::forecast_vp(s, core::opponent(u->side), points)};
+        }
+        return std::tuple<std::size_t, int, std::uint32_t, End>{a, subject ? static_cast<int>(subject->kind) : -1,
+                                                                subject ? subject->index : 0u, *here};
     };
     const auto subjects_of = [&](std::size_t a) {
         const core::ActionDefinition& def = s.actions[a];
@@ -426,9 +442,9 @@ double ActionPositions::vp(std::span<const core::Position> ends) {
         for (const core::Unit& e : s.units) {
             if (e.side == u->side || e.models.empty()) continue;
             const core::MissionSubject subject{core::SubjectKind::Unit, e.id.v};
-            if (const auto it = known_.find(key_of(a, subject)); it != known_.end() && it->second <= best) continue;
             const std::optional<float> gap = core::unit_distance(*u, e);
             if (!gap || !core::within(*gap, core::inches_to_mm(def.enemy_within_in))) continue;
+            if (const auto it = known_.find(key_of(a, subject)); it != known_.end() && it->second <= best) continue;
             if (!may_see(ends, *u, e) || core::start_action_problem(s, *u, a, subject)) continue;
             out.emplace_back(subject);
         }

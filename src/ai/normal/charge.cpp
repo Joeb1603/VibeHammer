@@ -712,13 +712,16 @@ double charge_kill_card_value(analysis::OddsCache& cache, const core::GameState&
     const std::vector<core::KillValue> kills = core::kill_values(after, u->side, forecast_points(after).now, unit);
     // The best one target only: each p_wipe is the whole melee's against that target, so a sum over several targets
     // would count the charger's attacks once per target.
-    std::optional<double> best;
-    for (const core::UnitId t : targets) {
+    const auto vp_of = [&](core::UnitId t) {
         const auto k = std::find_if(kills.begin(), kills.end(), [&](const core::KillValue& v) { return v.unit == t; });
-        if (k == kills.end() || k->vp == 0) continue;
+        return k == kills.end() ? 0 : k->vp;
+    };
+    if (std::all_of(targets.begin(), targets.end(), [&](core::UnitId t) { return vp_of(t) == 0; })) return 0.0;
+    std::optional<double> best;  // a target worth nothing is 0: the attacks can go there instead of at one that costs us
+    for (const core::UnitId t : targets) {
         const std::optional<analysis::MeleePlanValue> melee = analysis::best_melee(cache, after, unit, t);
         if (!melee) continue;
-        const double value = rate * static_cast<double>(k->vp) * melee->outcome.p_wipe();
+        const double value = rate * static_cast<double>(vp_of(t)) * melee->outcome.p_wipe();
         if (!best || value > *best) best = value;  // below 0: a unit our cards score for while it stands
     }
     return best.value_or(0.0);

@@ -248,6 +248,55 @@ TEST(D293_MissionActions, AUnitThatHasMovedTakesItsActionFirst) {
     EXPECT_DOUBLE_EQ(positions.vp(ends_at(gs.mission->objectives[o[1]].centre)), 3.0);
 }
 
+// A unit that has moved but whose shooting is worth more than the action leaves it open to the next one.
+TEST(D293_MissionActions, AUnitThatWillShootLeavesItsActionOpen) {
+    GameState gs = fixture();
+    activate(gs, "cleanse.json");
+    const std::vector<UnitId> a = units_of(gs, Side::A);
+    const std::size_t o = open_objectives(gs).front();
+    put(gs, a[0], gs.mission->objectives[o].centre);
+    gs.find_unit(a[0])->phase_flags.selected_to_move = true;
+    std::vector<Position> ends;
+    {
+        GameState there = gs;
+        put(there, a[1], gs.mission->objectives[o].centre);
+        for (const Model& m : there.find_unit(a[1])->models) ends.push_back(m.position);
+    }
+    const auto worth = [&](double cost) {
+        return ActionPositions(gs, *gs.find_unit(a[1]), nullptr, [cost](const GameState&, const Unit&) { return cost; })
+            .vp(ends);
+    };
+    EXPECT_DOUBLE_EQ(worth(0.0), 0.0);  // it takes it
+    EXPECT_DOUBLE_EQ(worth(50.0), 2.0);  // it shoots
+}
+
+// The same subject from two ends that score differently: the value is the end's own, in whichever order they are asked.
+TEST(D293_MissionActions, AnActionsValueIsTheEndsOwn) {
+    GameState gs = fixture();
+    activate(gs, "cleanse.json");
+    activate(gs, "centre_ground.json");
+    gs.mission->vp_caps.secondary = VpCap{};
+    const UnitId a = units_of(gs, Side::A)[0];
+    std::vector<std::vector<Position>> ends;
+    for (const std::size_t o : open_objectives(gs)) {
+        for (const float dx : {-3.0f, 0.0f, 3.0f}) {
+            GameState there = gs;
+            const Position c = gs.mission->objectives[o].centre;
+            put(there, a, Position{c.x + in(dx), c.y, 0.0f});
+            std::vector<Position> e;
+            for (const Model& m : there.find_unit(a)->models) e.push_back(m.position);
+            ends.push_back(e);
+        }
+    }
+    for (const int cap : {2, 3, 5, 45}) {
+        gs.mission->vp_caps.secondary.battle = cap;
+        ActionPositions forwards(gs, *gs.find_unit(a));
+        for (const std::vector<Position>& e : ends) {
+            EXPECT_DOUBLE_EQ(forwards.vp(e), ActionPositions(gs, *gs.find_unit(a)).vp(e)) << cap;
+        }
+    }
+}
+
 // 14.02: an objective both sides have the same level of control over is neither's, so an action that completes only on
 // one its unit controls is worth nothing there, whoever controlled it before.
 TEST(D293_MissionActions, AContestedObjectiveIsNobodys) {

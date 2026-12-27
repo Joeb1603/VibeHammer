@@ -6,6 +6,7 @@
 // would have done instead: its shooting and its charge (16.01: it can do neither this turn). Read from the action's data
 // and the cards' forecast, never by an action's name. The decisions are in normal/action_picks.hpp.
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -64,8 +65,11 @@ private:
 class ActionPositions {
 public:
     // `sight`: the decision's, on terrain (nullptr: the engine answers what an end sees).
+    // `cost`: the VP one of our units that has moved gives up by starting an action (its shooting): it takes one only for
+    // more than that (nullptr: 0).
+    using Cost = std::function<double(const core::GameState&, const core::Unit&)>;
     ActionPositions(const core::GameState& origin, const core::Unit& us,
-                    std::shared_ptr<analysis::TerrainSight> sight = nullptr);
+                    std::shared_ptr<analysis::TerrainSight> sight = nullptr, const Cost& cost = nullptr);
     [[nodiscard]] double vp(std::span<const core::Position> ends);
 
 private:
@@ -76,7 +80,10 @@ private:
     std::vector<core::Position> last_ends_;
     double last_vp_ = 0.0;
     std::vector<std::size_t> actions_;  // the ones a unit of ours could start this turn
-    std::map<std::tuple<std::size_t, int, std::uint32_t>, double> known_;  // by action and subject
+    // By action and subject, and by what the cards read of the end: who controls each objective, and what each side would
+    // score as this turn ends.
+    using End = std::pair<std::vector<int>, std::pair<int, int>>;
+    std::map<std::tuple<std::size_t, int, std::uint32_t, End>, double> known_;
 };
 
 }  // namespace wh40k::ai::normal
