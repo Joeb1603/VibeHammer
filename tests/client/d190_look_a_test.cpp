@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <span>
+#include <string>
 #include <vector>
 
 #include "core/data/scenario_loader.hpp"
@@ -633,6 +634,42 @@ TEST(D190_MoveCard, MovingOntoAnObjectiveScoresBeforeThePhaseEnds_1402) {
         if (scores && takes) ++taken;
     }
     EXPECT_GT(taken, 0u);
+}
+
+// Codex on PR 215: the cards of one source share its cap, so a move is never told more than they can score together.
+TEST(D190_MoveCard, TheMovesWorthKeepsTheCapsTheCardsShare) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t capped = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        const std::optional<MoveCard> plain = move_card(gs);
+        if (!plain || !plain->started) continue;
+        const Side side = gs.find_unit(plain->unit)->side;
+        // Every card of this side twice, and room for 1 VP more this battle round from each source.
+        std::array<int, 2> used{};
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        const std::vector<ScoringCard> cards = gs.mission->cards;
+        for (const ScoringCard& c : cards) {
+            if (c.side != side) continue;
+            ScoringCard again = c;
+            again.vp_by_round.clear();
+            gs.mission->cards.push_back(again);
+            if (r < c.vp_by_round.size()) used[c.kind == CardKind::Primary ? 0 : 1] += c.vp_by_round[r];
+        }
+        gs.mission->vp_caps.primary.round = used[0] + 1;
+        gs.mission->vp_caps.secondary.round = used[1] + 1;
+        const std::optional<MoveCard> card = move_card(gs);
+        ASSERT_TRUE(card.has_value());
+        for (const MoveCheck& c : card->checks) {
+            if (c.state != CheckState::Points) continue;
+            const std::size_t arrow = c.detail.find("\u2192 ");
+            ASSERT_NE(arrow, std::string::npos) << c.detail;
+            EXPECT_LE(std::stoi(c.detail.substr(arrow + std::string("\u2192 ").size())), 2) << "frame " << f << ": " << c.detail;
+            ++capped;
+        }
+    }
+    EXPECT_GT(capped, 0u);
 }
 
 TEST(D190_PlainText, AnArrowIsDrawnAsOne) {

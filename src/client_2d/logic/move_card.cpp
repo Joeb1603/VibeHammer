@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <vector>
 
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/path.hpp"
+#include "core/rules/scoring_forecast.hpp"
 #include "core/state/objectives.hpp"
 #include "dice_cards.hpp"
 #include "mission_view.hpp"
@@ -74,11 +76,10 @@ int forecast_of(core::GameState state, core::Side side) {
         area.controller = next.controller;
         area.secured_by = next.secured_by;
     }
-    int vp = 0;
-    for (const CardForecast& f : card_forecasts(state)) {
-        if (state.mission->cards[f.card].side == side) vp += f.vp;
-    }
-    return vp;
+    // Every card together, so the caps they share (Mission::vp_caps) are applied once, not to each card alone.
+    const std::vector<core::ScoringPoint> points =
+        core::scorings_after_turn(state, core::turn_side(state), state.flow.battle_round);
+    return core::forecast_vp(state, side, points);
 }
 
 }  // namespace
