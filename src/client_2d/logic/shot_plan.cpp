@@ -83,6 +83,14 @@ ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::Shootin
     own_weapons_ = mixed_ && default_.has_value();
 }
 
+void ShotPlan::set_firing_deck(const core::GameState& state, std::vector<core::FiringDeckWeapon> firing_deck) {
+    ShotPlan next(state, unit_, type_, std::move(firing_deck));
+    if (default_) next.default_ = default_;
+    next.own_weapons_ = next.own_weapons_ && own_weapons_;
+    next.every_weapon_ = every_weapon_;
+    *this = std::move(next);
+}
+
 std::vector<ShotOption> ShotPlan::options_for(core::ModelId model) const {
     std::vector<ShotOption> out;
     for (const ShotOption& o : options_) {
@@ -101,10 +109,33 @@ std::vector<ShotChoice> ShotPlan::choices() const {
 }
 
 void ShotPlan::override_model(core::ModelId model, std::optional<core::ShotDeclaration> choice) {
-    overrides_[model] = choice;
+    overrides_[model] = choice ? std::vector<core::ShotDeclaration>{*choice} : std::vector<core::ShotDeclaration>{};
 }
 
-std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, core::UnitId target) const {
+bool ShotPlan::one_set(core::ModelId model) const {
+    return std::find(one_set_models_.begin(), one_set_models_.end(), model) != one_set_models_.end();
+}
+
+void ShotPlan::set_weapon(core::ModelId model, std::size_t weapon_index, std::optional<core::ShotDeclaration> choice) {
+    const auto close = [&](const core::ShotDeclaration& d) {
+        return std::any_of(options_.begin(), options_.end(),
+                           [&](const ShotOption& o) { return o.declaration == d && o.close_quarters; });
+    };
+    std::vector<core::ShotDeclaration> all = declarations_for(model);
+    std::erase_if(all, [&](const core::ShotDeclaration& d) {
+        if (d.weapon_index == weapon_index) return true;
+        return choice && one_set(model) && close(d) != close(*choice);  // 24.07: one set only
+    });
+    if (choice) {
+        const auto at = std::find_if(all.begin(), all.end(),
+                                     [&](const core::ShotDeclaration& d) { return d.weapon_index > weapon_index; });
+        all.insert(at, *choice);
+    }
+    overrides_[model] = std::move(all);
+}
+
+std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, core::UnitId target,
+                                                         std::optional<bool> close_quarters) const {
     std::vector<const ShotOption*> mine;
     for (const ShotOption& o : options_) {
         if (o.declaration.model == model && !o.hazardous) mine.push_back(&o);
@@ -133,9 +164,9 @@ std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, co
         picks.push_back(pick);
     }
     // 24.07: one set only. The set with more weapons reaching the model's target; a tie, its other ranged weapons.
-    const bool one_set = std::find(one_set_models_.begin(), one_set_models_.end(), model) != one_set_models_.end();
-    bool use_cq = false;
-    if (one_set) {
+    const bool only_one = one_set(model);
+    bool use_cq = close_quarters.value_or(false);
+    if (only_one && !close_quarters) {
         int cq = 0;
         int other = 0;
         bool any_other = false;
@@ -147,25 +178,36 @@ std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, co
     }
     std::vector<core::ShotDeclaration> out;
     for (const ShotOption* p : picks) {
-        if (!one_set || p->close_quarters == use_cq) out.push_back(p->declaration);
+        if (!only_one || p->close_quarters == use_cq) out.push_back(p->declaration);
     }
     return out;
 }
 
 std::vector<core::ShotDeclaration> ShotPlan::declarations_for(core::ModelId model) const {
     if (const auto it = overrides_.find(model); it != overrides_.end()) {
-        if (it->second) return {*it->second};
-        return {};
+        return it->second;
     }
     if (!default_) return {};
     if (own_weapons_) return own_weapons(model, default_->target);  // D-071: a mixed loadout's default
     for (const ShotOption& o : options_) {
         if (o.declaration.model == model && o.weapon == default_->weapon &&
             o.declaration.profile_index == default_->profile_index && o.declaration.target == default_->target) {
-            return {o.declaration};
+            if (!every_weapon_) return {o.declaration};
+            // D-190 part 29: with it, the model's other weapons (of the same set, 24.07).
+            std::vector<core::ShotDeclaration> all;
+            bool in = false;
+            for (const core::ShotDeclaration& d : own_weapons(model, default_->target, o.close_quarters)) {
+                if (!in && d.weapon_index >= o.declaration.weapon_index) {
+                    all.push_back(o.declaration);
+                    in = true;
+                }
+                if (d.weapon_index != o.declaration.weapon_index) all.push_back(d);
+            }
+            if (!in) all.push_back(o.declaration);
+            return all;
         }
     }
-    if (mixed_) return own_weapons(model, default_->target);  // D-071: a model without the chosen weapon
+    if (mixed_ || every_weapon_) return own_weapons(model, default_->target);  // D-071: a model without the chosen weapon
     return {};  // e.g. out of range: this model doesn't fire
 }
 

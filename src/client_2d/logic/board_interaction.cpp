@@ -336,6 +336,7 @@ BoardInteraction::BoardInteraction(const core::GameState& state, std::vector<cor
         actor_ = sn->unit;
         actor_fixed_ = true;
         shot_.emplace(state, sn->unit, core::ShootingType::Snap);
+        shot_->fire_every_weapon();
     } else if (const auto* rs = std::get_if<d::RuleShoot>(&kind)) {
         // M169 (D-176): a rule's shooting (Guns Blazing, D-175) on the board as Fire Overwatch's: the shooter is fixed,
         // its plan (the first shooting type the engine offers) only at the rule's one target.
@@ -346,6 +347,7 @@ BoardInteraction::BoardInteraction(const core::GameState& state, std::vector<cor
             actor_ = rs->unit;
             actor_fixed_ = true;
             shot_.emplace(state, rs->unit, t->type);
+            shot_->fire_every_weapon();
             break;
         }
     } else if (const auto* e = std::get_if<d::SelectModelAndEnemy>(&kind)) {
@@ -850,6 +852,7 @@ ClickResult BoardInteraction::choose(const core::GameState& state, const core::G
     if (const auto* s = std::get_if<a::Shoot>(&action); s != nullptr && s->shots.empty()) {
         actor_ = s->unit;  // a shooting template: this unit shoots; now pick a target
         shot_.emplace(state, s->unit, s->type);
+        shot_->fire_every_weapon();
         targets_.clear();
         mode_ = Mode::Shoot;
         return {};

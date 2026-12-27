@@ -27,14 +27,16 @@ namespace wh40k::client {
 // more strongly and outlined in its side's colour; the other zone is drawn as before.
 // Look A part 6 (D-190): `visible`, the part of the window the board shows through (between the columns, under the top
 // bar): the labels and tags stay inside it where they can. `named_areas`: the terrain areas whose names are written
-// (indices of GameState::terrain, named_terrain_areas), none otherwise.
+// (indices of GameState::terrain, named_terrain_areas), none otherwise. `unit_words`: units whose tag says their name and
+// these words (the firing plan's "3 Havoc lascannon", D-190 part 29).
 void draw_board(const core::GameState& state, const BoardCamera& camera,
                 const std::function<bool(core::UnitId)>& dimmed = {},
                 std::optional<core::UnitId> emphasised = std::nullopt, float ui_scale = 1.0f,
                 const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed = {},
                 std::optional<core::Side> highlighted_zone = std::nullopt,
                 std::optional<Rectangle> visible = std::nullopt,
-                const std::vector<std::size_t>& named_areas = {});
+                const std::vector<std::size_t>& named_areas = {},
+                const std::vector<std::pair<core::UnitId, std::string>>& unit_words = {});
 
 // M76 (D-082 part 2): a unit being placed by hand, drawn as a ghost: each base translucent in the unit's shade, a base
 // that makes the placement illegal (core's reasons name it) tinted and outlined red, an emphasised one (under the
@@ -54,6 +56,8 @@ void draw_base_outline(const BoardCamera& camera, const core::BasePose& pose, fl
                        Color colour);
 // The cross over a base that marks it for removal (along an oval's axes, turned with it).
 void draw_base_cross(const BoardCamera& camera, const core::BasePose& pose, float thick_px, Color colour);
+// A dashed line on the screen.
+void draw_dashed(Vector2 a, Vector2 b, float thick_px, float dash_px, float gap_px, Color colour);
 // A closed polyline of world points (an outline), `thick_px` wide.
 void draw_world_loop(const BoardCamera& camera, const std::vector<core::Position>& points, float thick_px, Color colour);
 

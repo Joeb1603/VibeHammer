@@ -64,6 +64,7 @@
 #include "decision_panel.hpp"
 #include "decision_view.hpp"
 #include "deploy_plan.hpp"
+#include "firing_plan.hpp"
 #include "dice_cards.hpp"
 #include "dice_popup.hpp"
 #include "drop_fix.hpp"
@@ -649,6 +650,10 @@ private:
     // (Look A, D-190: no banner; the dice card names the attacker, the target and the weapon); kept up while the
     // attack's dice cards still show (the bot's too).
     void draw_attack_lines();
+    // Where a model's shot is drawn: along a line of sight it has (D-190 part 27), else (indirect fire, a fight) to the
+    // target's closest model.
+    [[nodiscard]] std::optional<core::SightLine> shot_line(const core::GameState& gs, core::ModelId model,
+                                                           core::UnitId target, bool needs_sight);
     void draw_fire_preview(const core::GameState& gs);  // D-190: the hovered weapon choice's shots
 
     // The selected and highlighted units, the move in progress and the drag preview (draw_selection_and_moves's parts).
@@ -688,6 +693,29 @@ private:
     void draw_target_block(std::optional<std::size_t> focus);
     void draw_command_plan();
     void close_unit_menu();
+
+    // D-190 part 29: the firing plan (app_firing_plan.cpp): each weapon of the shooter with its target, before it fires.
+    struct FiringPanel {
+        std::pair<std::size_t, std::uint64_t> at{};  // the step (and generation_) the view was made at
+        core::action::Shoot shot{};                  // what Fire does now
+        bool whole_unit = true;                      // the tab
+        bool seen_whole_unit = true;                 // the one the view was made for
+        std::size_t row = 0;                         // the row H holds and Tab leaves
+        FiringPlanView view;
+        std::vector<AttackForecast> forecasts;
+        std::vector<core::SightLine> blocked;        // from the models terrain hides the picked target from
+    };
+    // The open plan's view, made again when the plan, the tab or the step changes; nullptr when none is open.
+    FiringPanel* firing_panel();
+    [[nodiscard]] bool firing_plan_shown() const;  // in the action panel
+    [[nodiscard]] bool firing_keys() const;
+    void draw_firing_plan();
+    void draw_firing_row(FiringPanel& f, std::size_t i, ShotPlan& plan);
+    void draw_firing_deck(ShotPlan& plan);
+    void draw_firing_foot();
+    void draw_firing_lines(const core::GameState& gs);
+    // The units it fires at with what goes at each, for their tags on the board.
+    [[nodiscard]] std::vector<std::pair<core::UnitId, std::string>> firing_words();
 
     void draw_ui();
 
@@ -929,6 +957,7 @@ private:
     std::vector<MenuEntry> menu_;        // the open click menu's entries
     std::optional<std::size_t> menu_focus_;          // D-190 layout pass 2: the weapon choice "Fire" fires
     std::optional<std::size_t> menu_hovered_;  // D-190: the entry under the mouse last frame, drawn on the board
+    std::optional<FiringPanel> firing_;  // D-190 part 29
     bool open_menu_ = false;
     std::optional<core::UnitId> menu_unit_;  // D-043: the unit whose click opened the menu
     bool board_built_ = false;               // D-043: the first board (keeps a --select selection)

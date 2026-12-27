@@ -34,6 +34,7 @@ add_library(wh40k_client_logic STATIC
     move_card.cpp
     charge_card.cpp
     fight_order.cpp
+    firing_plan.cpp
     reaction_card.cpp
     stratagem_drawer.cpp
     roll_chips.cpp

@@ -751,7 +751,8 @@ void App::draw_action_window(float w, float h) {
     const float em = ImGui::GetFontSize();
     const bool menu_foot = menu_footer_shown();
     const bool notice = phase_notice_shown();
-    const float foot = notice || menu_foot || DecisionPanel::pinned_last_frame()
+    const bool plan_foot = !notice && !menu_foot && firing_plan_shown();
+    const float foot = notice || menu_foot || plan_foot || DecisionPanel::pinned_last_frame()
                            ? std::round(ImGui::GetFrameHeight() * 1.6f + em * 1.2f)
                            : 0.0f;
     ImGui::BeginChild("##actioncontent", ImVec2(0.0f, -foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
@@ -760,7 +761,9 @@ void App::draw_action_window(float w, float h) {
     if (notice) {
         draw_phase_notice();
     } else {
-        if (!dice_cover_panel() && !move_panel_shown() && !command_plan_now()) draw_selected_unit();
+        if (!dice_cover_panel() && !move_panel_shown() && !firing_plan_shown() && !command_plan_now()) {
+            draw_selected_unit();
+        }
         draw_action_content();
     }
     if (!notice && !notice_open_ && !dice_cover_panel()) draw_decision_cards(false);  // M153 (D-155); look A (D-190, part 3)
@@ -773,6 +776,8 @@ void App::draw_action_window(float w, float h) {
             if (theme::main_button("Continue", "Enter", size)) phase_notice_.reset();
         } else if (menu_foot) {
             draw_menu_footer();
+        } else if (plan_foot) {
+            draw_firing_foot();
         } else {
             DecisionPanel::draw_pinned_main();
         }
@@ -792,6 +797,11 @@ bool App::move_panel_shown() const {
     return std::holds_alternative<core::decision::MoveModels>(kind) ||
            std::holds_alternative<core::decision::SelectChargeTargets>(kind) ||
            std::holds_alternative<core::decision::UseStratagems>(kind) || session_->state().flow.fight_sequence.has_value();
+}
+
+bool App::firing_plan_shown() const {
+    return mode_ == Mode::Play && session_ && menu_.empty() && board_.custom_shot() && !bot_deciding() &&
+           !dice_.current() && !roll_prompt_card() && !window_prompt_card();
 }
 
 bool App::menu_footer_shown() const {
@@ -955,7 +965,9 @@ void App::draw_action_content() {
         } else {
             // Look A part 9: the choice the board's click asked for takes the panel until it is made or closed (so Space
             // never answers the decision behind it).
-            if (menu_.empty()) {
+            if (firing_plan_shown()) {
+                draw_firing_plan();
+            } else if (menu_.empty()) {
                 draw_command_head();
                 // A choice of the phase's (a rule's) stands over the plan; its lone "go on" is the panel's foot.
                 const bool lone = command_plan_now() && session_->legal_offered().size() == 1;
@@ -1219,6 +1231,10 @@ void App::draw_next_bar() {
         what = "Press Enter to let the bot go on.";
     } else if (bot_deciding()) {
         what = "The bot is deciding for " + side_name(state().pending->side) + ".";
+    } else if (firing_plan_shown()) {
+        step = "FIRING PLAN";
+        bold = "Check where each weapon fires,";
+        what = "then fire.";
     } else if (!menu_.empty()) {
         what = !menu_footer_shown() ? "Pick one in the panel on the right, or press Esc to close it."
                : menu_is_melee()    ? "Press Fight, or click another target."
@@ -1265,6 +1281,9 @@ void App::draw_next_bar() {
         if (state().army_rules) keys.push_back({"S", "stratagems"});
         if (drag_ && drag_->can_turn) keys.push_back({"Q E", "turn"});
         for (const auto& k : DecisionPanel::pinned_keys()) keys.push_back(k);
+        if (firing_plan_shown()) {
+            keys = {{"Tab", "next weapon"}, {"H", "hold fire"}, {"Space", "fire"}, {"Esc", "back"}};
+        }
         if (!menu_.empty()) keys.push_back({"Esc", "back"});
     }
     if (stratagems_open_) keys = {{"S", "close"}};

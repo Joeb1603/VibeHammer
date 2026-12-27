@@ -762,6 +762,8 @@ void fill_map_zones(const core::GameState& state, const BoardCamera& cam, std::o
     }
 }
 
+}  // namespace
+
 void draw_dashed(Vector2 a, Vector2 b, float thick_px, float dash_px, float gap_px, Color colour) {
     const float dx = b.x - a.x;
     const float dy = b.y - a.y;
@@ -773,6 +775,8 @@ void draw_dashed(Vector2 a, Vector2 b, float thick_px, float dash_px, float gap_
                    thick_px, colour);
     }
 }
+
+namespace {
 
 void draw_map_lines(const core::GameState& state, const BoardCamera& cam, float ui_scale,
                     std::optional<core::Side> highlighted_zone) {
@@ -825,7 +829,8 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
                 const std::function<bool(core::UnitId)>& dimmed, std::optional<core::UnitId> emphasised,
                 float ui_scale, const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed,
                 std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible,
-                const std::vector<std::size_t>& named_areas) {
+                const std::vector<std::size_t>& named_areas,
+                const std::vector<std::pair<core::UnitId, std::string>>& unit_words) {
     const core::Rect board{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     DrawRectangleRec(cam.to_screen(board), kBoardFill);
     if (state.deployment_map) {
@@ -885,13 +890,15 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
         for (const core::Unit& unit : state.units) {
             const auto style = unit_style(state, unit.id);
             if (!style || unit.models.empty()) continue;
-            const bool doing = busy && busy->unit == unit.id;
+            const auto told = std::find_if(unit_words.begin(), unit_words.end(), [&](const auto& w) { return w.first == unit.id; });
+            const bool doing = told != unit_words.end() || (busy && busy->unit == unit.id);
             const bool engaged = core::is_engaged(state, unit);
             const bool named = emphasised == unit.id;
             if (pass != (doing ? 0 : engaged || named ? 1 : 2)) continue;
             // Mid-move the amber rings and the panel say whose move it is: its tag is the number alone.
-            std::string word = doing && !(mid_move && state.flow.move->unit == unit.id) ? busy->doing : std::string();
-            if (!word.empty()) word[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(word[0])));
+            std::string word = told == unit_words.end() && doing && !(mid_move && state.flow.move->unit == unit.id) ? busy->doing : std::string();
+            if (told != unit_words.end()) word = told->second;
+            if (told == unit_words.end() && !word.empty()) word[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(word[0])));
             draw_unit_tag(unit, *style, side_color(unit.side), cam, !doing && dimmed && dimmed(unit.id), named, word, engaged,
                           ui_scale, space);
         }
