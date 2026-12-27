@@ -32,10 +32,19 @@ public:
     [[nodiscard]] const std::string& source() const noexcept { return source_; }
     [[nodiscard]] const std::string& error() const noexcept { return error_; }
 
+    // D-190 part 39: where the turn after (before) frame `from`'s starts, for the replay's jumps: the first frame of the
+    // next turn, else the last frame; the first frame of this turn, or of the one before when already there.
+    [[nodiscard]] std::size_t next_turn(std::size_t from) const;
+    [[nodiscard]] std::size_t previous_turn(std::size_t from) const;
+
 private:
     std::vector<Frame> frames_;
     std::string source_;
     std::string error_;
 };
+
+// "2026-12-27 Chaos Space Marines vs Tyranids": an exported replay's file name without its extension, any character a file
+// name can't have (on Windows too) left out.
+[[nodiscard]] std::string replay_file_stem(const std::string& day, const std::string& side_a, const std::string& side_b);
 
 }  // namespace wh40k::client

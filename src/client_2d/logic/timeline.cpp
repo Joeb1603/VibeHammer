@@ -1,5 +1,7 @@
 #include "timeline.hpp"
 
+#include <algorithm>
+#include <string_view>
 #include <utility>
 
 #include "action_text.hpp"
@@ -83,6 +85,41 @@ Timeline Timeline::from_replay(const core::Replay& given, const std::filesystem:
     }
     if (t.error_.empty()) skip_pre_battle();
     return t;
+}
+
+namespace {
+bool same_turn(const Frame& a, const Frame& b) {
+    const core::FlowState& x = a.state.flow;
+    const core::FlowState& y = b.state.flow;
+    return x.battle_round == y.battle_round && x.turn_in_round == y.turn_in_round;
+}
+}  // namespace
+
+std::size_t Timeline::next_turn(std::size_t from) const {
+    if (frames_.empty()) return 0;
+    std::size_t i = std::min(from, frames_.size() - 1);
+    while (i + 1 < frames_.size()) {
+        ++i;
+        if (!same_turn(frames_[i], frames_[i - 1])) break;
+    }
+    return i;
+}
+
+std::size_t Timeline::previous_turn(std::size_t from) const {
+    if (frames_.empty()) return 0;
+    std::size_t i = std::min(from, frames_.size() - 1);
+    if (i > 0) --i;  // at a turn's start already: the turn before
+    while (i > 0 && same_turn(frames_[i], frames_[i - 1])) --i;
+    return i;
+}
+
+std::string replay_file_stem(const std::string& day, const std::string& side_a, const std::string& side_b) {
+    static constexpr std::string_view kBarred = "<>:\"/\\|?*";
+    std::string out;
+    for (const char c : day + " " + side_a + " vs " + side_b) {
+        if (static_cast<unsigned char>(c) >= 0x20 && kBarred.find(c) == std::string_view::npos) out += c;
+    }
+    return out;
 }
 
 }  // namespace wh40k::client

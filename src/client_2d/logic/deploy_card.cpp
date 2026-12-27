@@ -44,6 +44,17 @@ std::string in_few_words(const std::string& reason) {
     return {};
 }
 
+// "within 2\" of Termagants 1": an enemy unit the placement would be engaged with, by its name on the board.
+std::string engaged_words(const std::string& reason) {
+    static constexpr std::string_view kWith = "would be set up engaged with ";
+    const std::string plain = plain_text(reason);
+    const std::size_t at = plain.find(kWith);
+    if (at == std::string::npos) return {};
+    const std::size_t name = at + kWith.size();
+    const std::size_t end = plain.find(" (", name);
+    return "within 2\" of " + plain.substr(name, end == std::string::npos ? end : end - name);
+}
+
 // A reason without which model it is said of (or measured to), so that the same thing said of ten models is one kind.
 std::string kind_of(const std::string& reason) {
     static constexpr std::string_view kModel = "model ";
@@ -74,7 +85,8 @@ MoveCheck check(std::string text, const Problems& problems) {
     };
     std::vector<Whole> whole;  // each kind of reason with no short form, told whole once
     for (const core::SetUpProblem* p : problems) {
-        const std::string words = in_few_words(p->reason);
+        std::string words = in_few_words(p->reason);
+        if (words.empty()) words = engaged_words(p->reason);
         if (words.empty() || p->models.empty()) {
             std::string kind = kind_of(p->reason);
             const auto same = std::find_if(whole.begin(), whole.end(), [&](const Whole& w) { return w.kind == kind; });
@@ -155,6 +167,23 @@ ArrivalChooser arrival_chooser(const core::GameState& state, const std::vector<c
                                                                        : "ARRIVING FROM RESERVES";
         }
         out.rows.push_back({d.unit, unit_display_name(state, d.unit), std::move(line)});
+        out.actions.push_back(a);
+    }
+    return out;
+}
+
+ArrivalChooser disembark_chooser(const core::GameState& state, const std::vector<core::GameAction>& offered) {
+    ArrivalChooser out;
+    if (!state.pending) return out;
+    out.side = state.pending->side;
+    out.heading = "IN A TRANSPORT";
+    for (const core::GameAction& a : offered) {
+        const auto* d = std::get_if<core::action::StartDisembark>(&a);
+        const core::EmbarkedUnit* e = d != nullptr ? core::find_embarked(state, d->unit) : nullptr;
+        if (e == nullptr) continue;
+        out.rows.push_back({d->unit, unit_display_name(state, d->unit),
+                            "Get out of " + unit_display_name(state, e->transport) + " \u00b7 " +
+                                std::string(core::disembark_mode_name(d->mode))});
         out.actions.push_back(a);
     }
     return out;

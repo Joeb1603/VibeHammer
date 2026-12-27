@@ -1017,6 +1017,9 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
         return side + "make " + possessive(state.mission->cards[c->card].name) + " selection" +
                (c->unit ? " for " + unit_display_name(state, *c->unit) : std::string()) + rule;
     }
+    if (std::holds_alternative<core::decision::ChooseSecondaryMissions>(pending.kind)) {
+        return side + "choose your secondary missions" + rule;
+    }
     return core::describe(state, pending);
 }
 

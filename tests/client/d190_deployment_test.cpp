@@ -168,6 +168,12 @@ TEST(D190_Deployment, ACrossedCheckCountsItsModelsInPlainWords_0301_0303) {
     const DeployCard other = deploy_card(gs, plan, {reason("D-199: unit 1 must be set up engaged with unit 9", {0})});
     EXPECT_NE(detail_of(other, "Wholly in your deployment zone").find("must be set up engaged with"), std::string::npos);
 
+    const DeployCard close = deploy_card(
+        gs, plan, {reason("03.02: unit 1 would be set up engaged with unit 9 (03.04: model 1 within 2\" of model 40)", {0})});
+    EXPECT_TRUE(std::any_of(close.checks.begin(), close.checks.end(), [](const MoveCheck& c) {
+        return c.detail.starts_with("1 model is within 2\" of ") && c.detail.find('(') == std::string::npos;
+    }));
+
     // Core's own words for a real spot are the ones the short forms know.
     DeployPlan away = plan;
     away.translate(0.0f, gs.battlefield.depth_mm * 0.5f - away.centre().y);

@@ -24,6 +24,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
 #include "core/state/transports.hpp"
+#include "deploy_card.hpp"
 #include "deploy_plan.hpp"
 #include "event_text.hpp"
 #include "rules_help.hpp"
@@ -109,6 +110,13 @@ TEST(M111_Decision, TheButtonsOfAnEmbarkedUnitAndItsSetUp) {
     const std::vector<GameAction> steps = board.step_buttons();
     EXPECT_NE(std::find(steps.begin(), steps.end(), GameAction{action::StartDisembark{kPassengers, DisembarkMode::Tactical}}),
               steps.end());
+    // D-190 part 39: and a row of the panel each, with what it does.
+    const ArrivalChooser rows = disembark_chooser(gs, steps);
+    ASSERT_FALSE(rows.rows.empty());
+    ASSERT_EQ(rows.rows.size(), rows.actions.size());
+    EXPECT_EQ(rows.rows.front().unit, kPassengers);
+    EXPECT_TRUE(contains(rows.rows.front().line, "Get out of Stand-in Transport 1")) << rows.rows.front().line;
+    EXPECT_TRUE(disembark_chooser(gs, {}).rows.empty());
     ASSERT_TRUE(s.submit(action::StartDisembark{kPassengers, DisembarkMode::Tactical}).ok());
     const GameState& now = s.state();
     const std::vector<GameAction> legal = legal_actions(now, Side::A);
@@ -147,9 +155,10 @@ TEST(M111_Editor, ADisembarkByHand) {
 
 TEST(M111_Panel, TheEmbarkedUnitsAndTheirNumbers) {
     const GameState gs = fixture();
-    const std::vector<std::string> a = embarked_lines(gs, Side::A);
+    const std::vector<ReserveLine> a = embarked_lines(gs, Side::A);
     ASSERT_EQ(a.size(), 1u);
-    EXPECT_EQ(a[0], "Intercessor Squad 2: 5 models, 90 pts, embarked within Stand-in Transport 1");
+    EXPECT_EQ(a[0].unit, kPassengers);
+    EXPECT_EQ(a[0].text, "Intercessor Squad 2: 5 models, 90 pts, embarked within Stand-in Transport 1");
     EXPECT_TRUE(embarked_lines(gs, Side::B).empty());
     // D-065: the embarked unit has its number and shade among its side's units.
     EXPECT_EQ(unit_display_name(gs, kPassengers), "Intercessor Squad 2");

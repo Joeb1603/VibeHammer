@@ -171,7 +171,7 @@ struct DisembarkView {
 
 // M111 (D-113): the Game panel's lines for `side`'s units embarked within a TRANSPORT, in id order: "Intercessor Squad 2
 // (2): 5 models, 90 pts, embarked within Stand-in Transport (1)". Empty when it has none.
-[[nodiscard]] std::vector<std::string> embarked_lines(const core::GameState& state, core::Side side);
+[[nodiscard]] std::vector<ReserveLine> embarked_lines(const core::GameState& state, core::Side side);
 
 // "Can't be set up" with its consequence (D-081, D-076): "No legal spot is left for Termagants 2: it counts as
 // destroyed and Side A scores its 60 points (D-081, D-076)."

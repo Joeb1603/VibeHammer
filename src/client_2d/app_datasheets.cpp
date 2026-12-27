@@ -20,16 +20,20 @@ void App::draw_notice() {
     const float em = ImGui::GetFontSize();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.45f), ImGuiCond_Appearing,
                             ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(std::min(em * 48.0f, io.DisplaySize.x * 0.9f),
-                                    n.army_rules ? std::min(em * 34.0f, io.DisplaySize.y * 0.85f) : 0.0f),
-                             ImGuiCond_Appearing);
+    // D-190 part 39: as tall as what it says, the lists scrolling once they are long; Space or Enter begins.
+    const float notice_w = std::min(em * 40.0f, io.DisplaySize.x * 0.9f);
+    ImGui::SetNextWindowSize(ImVec2(notice_w, 0.0f));
     if (!ImGui::IsPopupOpen("Before the battle")) ImGui::OpenPopup("Before the battle");
-    if (!ImGui::BeginPopupModal("Before the battle", nullptr, ImGuiWindowFlags_NoCollapse)) return;
+    if (!ImGui::BeginPopupModal("Before the battle", nullptr,
+                                ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {
+        return;
+    }
+    theme::heading("Before the battle", 1.85f);
     ImGui::PushTextWrapPos(0.0f);
     ImGui::TextUnformatted(n.summary.c_str());
     if (n.army_rules) {
-        const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
-        ImGui::BeginChild("##notice_rules", ImVec2(0.0f, -footer), ImGuiChildFlags_Borders);
+        ImGui::SetNextWindowSizeConstraints(ImVec2(0.0f, 0.0f), ImVec2(FLT_MAX, io.DisplaySize.y * 0.55f));
+        ImGui::BeginChild("##notice_rules", ImVec2(0.0f, 0.0f), ImGuiChildFlags_AutoResizeY);
         const auto rule_line = [](const NoticeRule& r) {
             ImGui::Bullet();
             ImGui::TextUnformatted(r.name.c_str());
@@ -39,9 +43,10 @@ void App::draw_notice() {
         for (const core::Side side : {core::Side::A, core::Side::B}) {
             const NoticeSide& ns = n.sides[core::side_index(side)];
             ImGui::PushStyleColor(ImGuiCol_Text, to_imvec(side_color(side)));
-            ImGui::SeparatorText(ns.title.c_str());
+            ImGui::Spacing();
+            ImGui::TextUnformatted(ns.title.c_str());
             ImGui::PopStyleColor();
-            ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.5f, 1.0f), "%s", ns.applied.c_str());
+            ImGui::TextDisabled("%s", ns.applied.c_str());
             if (!ns.army.empty()) {
                 ImGui::TextUnformatted("The army:");
                 ImGui::Indent();
@@ -58,7 +63,11 @@ void App::draw_notice() {
         ImGui::EndChild();
     }
     ImGui::PopTextWrapPos();
-    if (ImGui::Button("Begin", ImVec2(em * 8.0f, 0.0f))) {
+    ImGui::Spacing();
+    const bool key = !ImGui::IsWindowAppearing() && (ImGui::IsKeyPressed(ImGuiKey_Space, false) ||
+                                                     ImGui::IsKeyPressed(ImGuiKey_Enter, false));
+    if (theme::main_button("Begin", "Space", ImVec2(ImGui::GetContentRegionAvail().x, std::round(ImGui::GetFrameHeight() * 1.6f))) ||
+        key) {
         notice_open_ = false;
         ImGui::CloseCurrentPopup();
     }
