@@ -163,7 +163,10 @@ void dim_button_row(const char* text) {
 // Look A (D-190): "Roll 8 dice   [Space]", as the mockups' button ("Draw" for a card drawn, D-158).
 std::string roll_label(const DiceCard& card) {
     if (card.card_draw) return "Draw  (Space)";
-    const std::size_t n = card.dice.size();
+    // A re-roll of some of the dice rolls those alone.
+    const auto again = static_cast<std::size_t>(
+        std::count_if(card.dice.begin(), card.dice.end(), [](const DieFace& d) { return d.rerolled; }));
+    const std::size_t n = again > 0 ? again : card.dice.size();
     if (n == 0) return "Roll  (Space)";
     return "Roll " + std::to_string(n) + (n == 1 ? " die" : " dice") + "  (Space)";
 }
@@ -339,7 +342,9 @@ void draw_matchup(const Matchup& m, const CardPlacement& placement) {
     const ImGuiStyle& style = ImGui::GetStyle();
     const float cell_pad = style.CellPadding.x * 2.0f + style.ItemSpacing.x;
     const float needed = 2.0f * (std::max(stat_row_width(m.attacker), stat_row_width(m.target)) + cell_pad);
-    if (ImGui::GetContentRegionAvail().x < needed) {
+    // A scroll bar that comes in (offers under the dice) doesn't stack the blocks: they would jump while being read.
+    const float bar = ImGui::GetScrollMaxY() > 0.0f ? style.ScrollbarSize : 0.0f;
+    if (ImGui::GetContentRegionAvail().x + bar < needed) {
         ImGui::TextDisabled("ATTACKER");
         draw_stat_block(m.attacker, placement);
         ImGui::Separator();
@@ -656,12 +661,14 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) 
         ImGui::TextColored(theme::kTextDim, "Click a die to see what can change it.");
         ImGui::PopTextWrapPos();
     }
-    const bool space_uses = picks.picked_by_hand() && !offers.empty() && offers.front().on_picked;
+    const bool space_uses = picks.space_uses();
+    // The offers of one rule are one box with a button each.
+    std::vector<bool> drawn(offers.size(), false);
     for (std::size_t i = 0; i < offers.size(); ++i) {
+        if (drawn[i]) continue;
         const RollOffer& o = offers[i];
-        const bool main = space_uses && i == 0;
         ImGui::PushID(static_cast<int>(500 + i));
-        ImGui::PushStyleColor(ImGuiCol_Border, main ? theme::kAmber : theme::kLine);
+        ImGui::PushStyleColor(ImGuiCol_Border, space_uses && i == 0 ? theme::kAmber : theme::kLine);
         if (ImGui::BeginChild("##offer", ImVec2(0.0f, 0.0f), ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders)) {
             {
                 const theme::FontScope bold(theme::fonts().bold, 1.05f);
@@ -676,8 +683,17 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) 
                 }
             }
             const ImVec2 size(ImGui::GetContentRegionAvail().x, height);
-            const bool pressed = main ? theme::main_button(o.what, "Space", size) : theme::quiet_button(o.what.c_str(), size);
-            if (pressed) answer = o.action;
+            for (std::size_t k = i; k < offers.size(); ++k) {
+                const RollOffer& same = offers[k];
+                if (drawn[k] || same.name != o.name || same.price != o.price) continue;
+                drawn[k] = true;
+                ImGui::PushID(static_cast<int>(k));
+                if (space_uses && k == 0 ? theme::main_button(same.what, "Space", size)
+                                         : theme::quiet_button(same.what.c_str(), size)) {
+                    answer = same.action;
+                }
+                ImGui::PopID();
+            }
             if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) g_offer_hovered_frame = ImGui::GetFrameCount();
         }
         ImGui::EndChild();
@@ -685,11 +701,35 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) 
         ImGui::PopID();
         ImGui::Dummy(ImVec2(0.0f, em * 0.15f));
     }
-    const ImVec2 size(ImGui::GetContentRegionAvail().x, height);
-    const bool keep = space_uses ? theme::quiet_button(picks.decline_label(), "Esc", size)
-                                 : theme::main_button(picks.decline_label(), "Space", size);
-    // A card taller than the panel opens at its foot, where the dice and these answers are.
-    if (ImGui::IsWindowAppearing()) ImGui::SetScrollHereY(1.0f);
+    // "Keep the roll" stays at the panel's foot, over the offers when they are taller than the panel (their place under
+    // it is kept, so they scroll clear).
+    const float pad = ImGui::GetStyle().WindowPadding.y;
+    const float foot = height + pad;
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float bottom = ImGui::GetWindowPos().y + ImGui::GetWindowHeight() - pad;
+    const float width = ImGui::GetContentRegionAvail().x;
+    ImGui::Dummy(ImVec2(width, foot));
+    // A card taller than the panel opens at its foot, where the dice and these answers are; and again once a die's
+    // offers come in.
+    static std::size_t offers_shown = 0;
+    if (ImGui::IsWindowAppearing() || offers.size() > offers_shown) ImGui::SetScrollHereY(1.0f);
+    offers_shown = offers.size();
+    const ImVec2 after = ImGui::GetCursorScreenPos();
+    ImGui::SetCursorScreenPos(ImVec2(at.x, std::max(bottom - foot, ImGui::GetWindowPos().y)));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, theme::kPanel);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    bool keep = false;
+    if (ImGui::BeginChild("##keep", ImVec2(width, foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollbar)) {
+        ImGui::SetCursorPosY(pad);
+        const ImVec2 size(width, height);
+        keep = space_uses ? theme::quiet_button(picks.decline_label(), "Esc", size)
+                          : theme::main_button(picks.decline_label(), "Space", size);
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor();
+    ImGui::SetCursorScreenPos(after);
+    ImGui::Dummy(ImVec2(0.0f, 0.0f));
     const bool space = enter_or_space();
     if (keep || (keys && esc && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) || (space && !space_uses)) {
         answer = StratagemPicks::decline();

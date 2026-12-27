@@ -166,6 +166,8 @@ public:
     // A die some offer can change: Command Re-roll's, or a record's re-roll or roll change (D-190 part 23).
     [[nodiscard]] bool pickable(std::size_t die) const;
     // Whether the player picked the die themselves (false for the only pickable one, picked already).
+    // Space uses the first offer (the player picked its die), instead of keeping the roll.
+    [[nodiscard]] bool space_uses() const;
     [[nodiscard]] bool picked_by_hand() const noexcept { return picked_by_hand_ && picked_.has_value(); }
     // The offers to show on the roll's card now: those on the picked die, and those that need no pick (a whole roll, a
     // rule's several dice, a rule's only answer), the picked die's own first. Every answer but the decline can be

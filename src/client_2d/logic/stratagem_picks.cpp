@@ -2715,6 +2715,12 @@ std::vector<RollOffer> StratagemPicks::roll_offers() const {
     return out;
 }
 
+bool StratagemPicks::space_uses() const {
+    if (!picked_by_hand()) return false;
+    const std::vector<RollOffer> offers = roll_offers();
+    return !offers.empty() && offers.front().on_picked;
+}
+
 bool StratagemPicks::needs_pick() const {
     if (!info_ || reaction_window() || info_->whole_roll || picked_) return false;
     for (std::size_t i = 0; i < info_->faces.size(); ++i) {

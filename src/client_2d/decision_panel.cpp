@@ -49,6 +49,8 @@ std::size_t g_pin_step = 0;          // the session's step the panel was drawn f
 std::size_t g_pin_clicked_step = 0;  // the step the pinned button was clicked at
 bool g_pin_had = false;
 bool g_pin_disabled = false;  // the main action can't be taken yet (its tooltip says why)
+bool g_pin_quiet = false;    // pinned but not Space's, and not amber
+bool g_after_reset = false;  // the last thing done was a Reset (primary_button)
 // D-190 part 23: the quiet actions beside it, answered as it is.
 struct PinSide {
     std::string label;
@@ -243,13 +245,19 @@ void headline(const core::GameState& gs, core::Side side, const std::string& tex
     ImGui::Spacing();
 }
 
+// Whether the pinned button is drawn quiet, without Space (primary_button).
+bool quiet_now(bool quiet) { return quiet || g_after_reset; }
+
 // The bar's main action: full column width and taller than the other buttons. Look A part 7 (D-190): the one that Space
 // answers (`keyed`) is the amber main action with its key on it ("Fire   [Space]"); another (ending the phase while a
 // plan is open) is a plain full-width button, so only one button ever looks like the main action.
-bool primary_button(const std::string& label, bool keyed, const char* tooltip = nullptr) {
+// `quiet`: pinned at the foot but neither amber nor Space's (ending a move in which nothing has moved; and every main
+// action just after a Reset, so Z then Space never ends the phase: the recheck of 2026-12-27).
+bool primary_button(const std::string& label, bool keyed, const char* tooltip = nullptr, bool quiet = false) {
     if (keyed && g_pin_label.empty()) {
         g_pin_label = label;
         g_pin_tooltip = tooltip != nullptr ? tooltip : "";
+        g_pin_quiet = quiet_now(quiet);
         const bool pressed = g_pin_clicked == label && g_pin_clicked_step == g_pin_step;
         g_pin_clicked.clear();
         return pressed;
@@ -281,7 +289,7 @@ bool side_button(const std::string& label, const std::string& key, const std::st
 // keyboard. The App turns the keys off while another window answers them (a dice card, a notice, the round summary:
 // DecisionPanel::set_keys). One press acts once: the caller asks for one button per frame.
 bool primary_key(bool keys) {
-    if (!keys || ImGui::GetIO().WantTextInput) return false;
+    if (!keys || g_after_reset || ImGui::GetIO().WantTextInput) return false;
     return ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
            ImGui::IsKeyPressed(ImGuiKey_Space, false);
 }
@@ -391,6 +399,7 @@ void DecisionPanel::clear_headline() {
     g_pin_label.clear();
     g_pin_tooltip.clear();
     g_pin_disabled = false;
+    g_pin_quiet = false;
     g_pin_sides.clear();
 }
 
@@ -408,7 +417,7 @@ std::vector<std::pair<std::string, std::string>> DecisionPanel::pinned_keys() {
     };
     std::vector<std::pair<std::string, std::string>> keys;
     for (const PinSide& side : g_pin_sides) keys.push_back({side.key, short_name(side.label)});
-    if (!g_pin_label.empty() && !g_pin_disabled) keys.push_back({"Space", short_name(g_pin_label)});
+    if (!g_pin_label.empty() && !g_pin_disabled && !g_pin_quiet) keys.push_back({"Space", short_name(g_pin_label)});
     return keys;
 }
 
@@ -435,7 +444,9 @@ void DecisionPanel::draw_pinned_main() {
     }
     const float main_w = width - static_cast<float>(n) * (side_w + gap);
     ImGui::BeginDisabled(g_pin_disabled);
-    if (theme::main_button(g_pin_label, "Space", ImVec2(main_w, height))) {
+    const ImVec2 main_size(main_w, height);
+    if (g_pin_quiet ? theme::quiet_button(g_pin_label.c_str(), main_size)
+                    : theme::main_button(g_pin_label, "Space", main_size)) {
         g_pin_clicked = g_pin_label;
         g_pin_clicked_step = g_pin_step;
     }
@@ -484,6 +495,9 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
         return {};
     }
     sync(session);
+    // Reset puts the unit back and asks for a unit again, where Space would end the phase: not until something else is done.
+    g_after_reset = !move_card_ && !session.history().empty() &&
+                    std::holds_alternative<core::action::ResetUnitMove>(session.history().back().action);
     if (move_card_) return draw_move(session, *move_card_);
     if (board != nullptr && board->active()) return draw_board_mode(session, *board, selected_model);
     if (auto a = draw_sidebar_mode(session, selected_model)) return {*a};
@@ -571,13 +585,15 @@ std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& sessio
             auto_place();
         }
     } else if (commit) {
-        const std::string label = card.targets.empty() ? "Confirm move" : "Confirm";
-        const bool pressed = primary_button(label, true);
+        // Nothing dragged yet: the move can end as it is, but that isn't what to do next, so it isn't amber or Space's.
+        const bool idle = !card.started && !can_auto;
+        const std::string label = idle ? "Stay here" : card.targets.empty() ? "Confirm move" : "Confirm";
+        const bool pressed = primary_button(label, true, nullptr, idle);
         if (blocked) {
             g_pin_disabled = true;
             g_pin_tooltip = "The move can't end here yet:";
             for (const std::string& p : card.problems) g_pin_tooltip += "\n\u2022 " + plain_text(p);
-        } else if (pressed || key) {
+        } else if (pressed || (key && !idle)) {
             chosen = {*commit};
         }
     }

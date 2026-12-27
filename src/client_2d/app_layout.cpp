@@ -1099,6 +1099,8 @@ void App::draw_next_bar() {
             for (std::size_t i = 0; i < picks->info().faces.size(); ++i) any = any || picks->pickable(i);
             if (any) keys.push_back({"1-9", "pick a die"});
         }
+        const StratagemPicks* offered = panel_.stratagem_picks(*session_);
+        if (offered != nullptr && offered->space_uses()) keys.push_back({"Space", "use it"});
         keys.push_back({"Esc", "keep the roll"});
     } else if (!t.result && (roll_prompt_card() || window_prompt_card())) {
         keys = {{"Space", "roll"}};
