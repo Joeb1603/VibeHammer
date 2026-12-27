@@ -16,11 +16,18 @@ namespace {
 
 Fonts g_fonts;  // the client's one atlas (ImGui's own state is global too)
 
-// Where the next tooltip opens, for an item of the action panel: to the panel's left (theme.hpp).
-void place_tooltip() {
+constexpr float kTextWidth = 24.0f;  // a text tooltip's wrap, in font sizes
+
+// Where the next tooltip, up to `ems` font sizes wide, opens for an item of the action panel: to the panel's left
+// (theme.hpp).
+void place_tooltip(float ems) {
     const ImGuiViewport* screen = ImGui::GetMainViewport();
     const ImVec2 panel = ImGui::GetWindowPos();
     if (panel.x <= screen->Pos.x + screen->Size.x * 0.5f) return;
+    // At a large UI scale the room there may be too narrow: then over the panel as far as it needs, not off the window's
+    // left edge.
+    const float width = ImGui::GetFontSize() * ems + ImGui::GetStyle().WindowPadding.x * 2.0f;
+    const float right = std::max(panel.x - ImGui::GetFontSize() * 0.5f, screen->Pos.x + std::min(width, screen->Size.x));
     // Beside the item, as far down the tooltip as the item is down the window: its height isn't known yet, and so placed
     // any tooltip no taller than the window lies wholly in it (ImGui keeps a placed window where it is put). An item
     // scrolled partly out of view may have its middle outside the window: from the window's edge then.
@@ -28,14 +35,14 @@ void place_tooltip() {
     const float middle = item ? (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) * 0.5f : ImGui::GetMousePos().y;
     const float height = std::max(1.0f, screen->Size.y);
     const float down = std::clamp((middle - screen->Pos.y) / height, 0.0f, 1.0f);
-    ImGui::SetNextWindowPos(ImVec2(panel.x - ImGui::GetFontSize() * 0.5f, screen->Pos.y + down * height), ImGuiCond_Always,
+    ImGui::SetNextWindowPos(ImVec2(right, screen->Pos.y + down * height), ImGuiCond_Always,
                             ImVec2(1.0f, down));
 }
 
 void show_tooltip(const char* fmt, va_list args) {
-    place_tooltip();
+    place_tooltip(kTextWidth);
     if (!ImGui::BeginTooltipEx(ImGuiTooltipFlags_OverridePrevious, ImGuiWindowFlags_None)) return;
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ImGui::GetFontSize() * 24.0f);
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ImGui::GetFontSize() * kTextWidth);
     ImGui::TextV(fmt, args);
     ImGui::PopTextWrapPos();
     ImGui::EndTooltip();
@@ -49,12 +56,12 @@ ImFont* add_font(const fs::path& file, float size) {
 
 }  // namespace
 
-bool begin_tooltip() {
-    place_tooltip();
+bool begin_tooltip(float ems) {
+    place_tooltip(ems);
     return ImGui::BeginTooltip();
 }
 
-bool begin_item_tooltip() { return ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip) && begin_tooltip(); }
+bool begin_item_tooltip(float ems) { return ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip) && begin_tooltip(ems); }
 
 void item_tooltip(const char* fmt, ...) {
     if (!ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) return;

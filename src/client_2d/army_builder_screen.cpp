@@ -479,7 +479,7 @@ void ArmyBuilderScreen::draw_import_report(ArmyBuilder& b, Side side) {
     } else {
         ImGui::TextColored(kErrorColour, "%s", line.c_str());
     }
-    if (app::theme::begin_item_tooltip()) {
+    if (app::theme::begin_item_tooltip(40.0f)) {
         ImGui::PushTextWrapPos(em * 40.0f);
         ImGui::Text("%s (%s), matched by BSData ids.", r->file.c_str(),
                     std::string(core::roster_format_name(r->format)).c_str());
