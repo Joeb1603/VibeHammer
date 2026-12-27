@@ -22,7 +22,8 @@ bool about_a_roll(const core::GameState& state) {
     return w && (w->timing == core::WindowTiming::AfterRoll || w->timing == core::WindowTiming::BeforeRoll);
 }
 
-std::vector<DrawerUse> uses_of(const core::GameState& state, const std::vector<core::GameAction>& legal, core::Stratagem s) {
+std::vector<DrawerUse> uses_of(const core::GameState& state, core::Side side, const std::vector<core::GameAction>& legal,
+                               core::Stratagem s) {
     std::vector<DrawerUse> out;
     for (const core::GameAction& a : legal) {
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
@@ -30,7 +31,12 @@ std::vector<DrawerUse> uses_of(const core::GameState& state, const std::vector<c
         const bool again = std::any_of(out.begin(), out.end(), [&](const DrawerUse& u) { return u.unit == use->unit; });
         // Another price, mode or model for the same unit, or one with more units: told apart in full.
         const bool plain = !again && use->also.empty() && !use->mode && !use->model && !use->discount;
-        out.push_back(DrawerUse{use->unit, plain ? "Use on " + unit_display_name(state, use->unit) : action_label(state, a), a});
+        std::string label = plain ? "Use on " + unit_display_name(state, use->unit) : action_label(state, a);
+        if (plain) {  // the card's chip is the stated cost: another one (Striding Colossus, Malign Presence) is said here
+            const int cost = core::stratagem_use_total(state, side, s, use->mode, {use->unit}, use->discount);
+            if (cost != core::stratagem_base_cost(state, s, use->mode)) label += " (" + std::to_string(cost) + " CP)";
+        }
+        out.push_back(DrawerUse{use->unit, std::move(label), a});
     }
     return out;
 }
@@ -62,7 +68,7 @@ StratagemDrawer stratagem_drawer(const core::GameState& state, core::Side side) 
         const bool to_come = core::stratagem_still_to_come(state, side, row.stratagem);
         const bool poor = out.command_points <
                           core::stratagem_base_cost(state, row.stratagem, std::nullopt) - core::best_discount(state, side);
-        if (row.usable && !on_roll) card.uses = uses_of(state, legal, row.stratagem);
+        if (row.usable && !on_roll) card.uses = uses_of(state, side, legal, row.stratagem);
         const bool now = row.usable && (on_roll || !card.uses.empty());
         const bool faction = row.faction;
         const bool reroll = row.stratagem == core::Stratagem::CommandReroll;
@@ -74,6 +80,8 @@ StratagemDrawer stratagem_drawer(const core::GameState& state, core::Side side) 
             card.note = "Already used this phase. " + when;
         } else if (poor) {
             card.note = "You have " + std::to_string(out.command_points) + " CP. " + when;
+        } else if (row.refused) {  // it could be used at this moment, but for this
+            card.note = plain_text(row.why) + (row.why.ends_with('.') ? " " : ". ") + when;
         } else if (row.usable) {
             card.note = "No unit would gain from it now. " + when;
         } else {

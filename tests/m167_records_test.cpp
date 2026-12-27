@@ -412,6 +412,8 @@ TEST(AR_StridingColossus, TheWarhoundDoublesTheStatedCostOfAStratagemThatTargets
     EXPECT_EQ(stated_cost(gs, Side::A, 2, {titan}), 4);
     EXPECT_EQ(stated_cost(gs, Side::A, 1, {other}), 1);
     EXPECT_EQ(stated_cost(gs, Side::A, 0, {titan}), 0);
+    EXPECT_EQ(stratagem_use_total(gs, Side::A, Stratagem::CommandReroll, std::nullopt, {titan}, std::nullopt), 2);
+    EXPECT_EQ(stratagem_use_total(gs, Side::A, Stratagem::CommandReroll, std::nullopt, {other}, std::nullopt), 1);
     // Only its own side's stratagems target it.
     EXPECT_EQ(stated_cost_multiplier(gs, Side::B, {titan}), 1);
 }

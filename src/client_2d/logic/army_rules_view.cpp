@@ -552,10 +552,14 @@ std::vector<StratagemRow> stratagem_list(const core::GameState& state, core::Sid
                 sets.empty() ? core::faction_when_problem(state, side, s, moment)
                              : core::faction_stratagem_problem(state, side, s, moment, sets.front(), std::nullopt);
             row.why = problem ? *problem : std::string("Not offered here: no unit can be its target now (15.01)");
+            row.refused = !sets.empty() || !problem;
         } else if (window_for_side && window->unit) {
             const std::optional<std::string> problem =
                 core::forecast_stratagem_problem(state, side, s, window->timing, window->unit, *window->unit);
             row.why = problem ? *problem : std::string("Not offered in this window");
+            const bool on_roll = window->timing == core::WindowTiming::AfterRoll || window->timing == core::WindowTiming::BeforeRoll;
+            // A roll's unit is the only one its stratagem can target: 15.01's limits on it, or 01.07's.
+            row.refused = on_roll && (row.why.starts_with("15.01: ") || row.why.starts_with("01.07: "));
         } else {
             std::string when = row.card.when;
             if (!when.empty() && when.front() >= 'A' && when.front() <= 'Z') {

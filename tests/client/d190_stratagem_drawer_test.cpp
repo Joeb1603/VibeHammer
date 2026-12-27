@@ -14,6 +14,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
 #include "core/rules/record_stratagems.hpp"
+#include "dice_cards.hpp"
 #include "reaction_card.hpp"
 #include "stratagem_drawer.hpp"
 #include "test_helpers.hpp"
@@ -155,6 +156,36 @@ TEST(D190_StratagemDrawer, AUsedOneSaysSo_1501) {
         }
     }
     EXPECT_GT(used, 0);
+}
+
+// 15.01: at the moment of a stratagem's WHEN, what stops it is said: here its unit was already targeted this phase.
+TEST(D190_StratagemDrawer, AtItsMomentARefusedOneSaysWhy_1501) {
+    const Timeline t = game("m151_army_rules");
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    int refused = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        const std::optional<WindowInfo> w = window_info(gs);
+        if (!w || w->timing == WindowTiming::AfterRoll || w->timing == WindowTiming::BeforeRoll) continue;
+        const StratagemDrawer before = stratagem_drawer(gs, w->side);
+        for (const DrawerCard& c : before.now) {
+            if (!c.row.faction) continue;
+            GameState stopped = gs;
+            for (const Unit& u : stopped.units) {
+                stopped.stratagems[side_index(w->side)].targeted_this_phase.push_back(u.id);
+            }
+            const StratagemDrawer d = stratagem_drawer(stopped, w->side);
+            for (const DrawerCard* other : all_cards(d)) {
+                if (other->row.stratagem != c.row.stratagem) continue;
+                ++refused;
+                EXPECT_TRUE(other->uses.empty());
+                EXPECT_TRUE(other->row.refused) << other->note;
+                EXPECT_FALSE(other->note.starts_with(plain_text(other->row.card.when))) << other->note;
+                EXPECT_EQ(other->note.find("15.01"), std::string::npos) << other->note;
+            }
+        }
+    }
+    EXPECT_GT(refused, 0);
 }
 
 TEST(D190_StratagemDrawer, EmptyWithArmyRulesOff) {

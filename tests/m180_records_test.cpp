@@ -474,6 +474,12 @@ TEST(AR_Cherub, CommandRerollFor0CPEvenIfUsedOnAnotherUnitThisPhase) {
     GameState spent = s;
     spent.rule_uses.push_back(RuleUse{d[0].record, d[0].effect, Side::A, std::nullopt, RuleLimit::OncePerBattle});
     EXPECT_FALSE(validate_action(spent, Side::A, cherub).ok());
+    // D-190 part 28: so in the turn's last phase, Command Re-roll used in it can come again, until the Cherub is spent.
+    GameState last = s;
+    last.flow.stage = Stage::Fight;
+    EXPECT_TRUE(stratagem_still_to_come(last, Side::A, Stratagem::CommandReroll));
+    last.rule_uses = spent.rule_uses;
+    EXPECT_FALSE(stratagem_still_to_come(last, Side::A, Stratagem::CommandReroll));
     // The Sisters of Battle Squad's Incensor Cherub is the same rule.
     const RuleRecord incensor = parsed(ag("incensor_cherub"));
     EXPECT_TRUE(incensor.effects.front().cost_regardless);
