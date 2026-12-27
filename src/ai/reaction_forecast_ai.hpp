@@ -12,7 +12,8 @@
 
 namespace wh40k::ai {
 
-// nullopt when no attacks wait, the answer's unit isn't one of their targets, or the answer can't be tried.
+// nullopt when no attacks wait or some are already resolved, the answer's unit isn't one of their targets, or the answer
+// can't be tried.
 [[nodiscard]] std::optional<client::ReactionForecast> forecast_reaction(const core::GameState& state,
                                                                         const core::GameAction& answer);
 

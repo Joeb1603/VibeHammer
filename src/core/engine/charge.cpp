@@ -32,7 +32,6 @@ const ChargeInProgress& charge_of(const GameState& state) {
 std::optional<UnitId> harpooned_unit(const GameState& state) {
     return state.flow.charge ? state.flow.charge->harpooned : std::nullopt;
 }
-constexpr int kHarpoonBonus = 2;
 
 int charge_roll_of(const Unit& u) {
     if (!u.phase_flags.charge_roll) {

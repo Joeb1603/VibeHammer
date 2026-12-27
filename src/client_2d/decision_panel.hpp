@@ -105,10 +105,13 @@ public:
         sync(session);
         return stratagems_.active() ? &stratagems_ : nullptr;
     }
+    // The terrain areas the session's decision offers by name (named_terrain_areas), for the board's labels; none once the
+    // game has moved on from the decision the panel was last drawn for (the bot's decisions aren't drawn).
+    [[nodiscard]] std::vector<std::size_t> named_areas(const GameSession& session) const {
+        return synced_step_ == session.history().size() ? named_areas_ : std::vector<std::size_t>{};
+    }
     // M96 (D-097): the unit of the window's stratagem button under the mouse (last frame), for the board's outline.
     // D-099 (M97): also an Explosives button's unit at the Shoot step.
-    // The terrain areas the pending decision offers by name (named_terrain_areas), for the board's labels.
-    [[nodiscard]] const std::vector<std::size_t>& named_areas() const noexcept { return named_areas_; }
     [[nodiscard]] std::optional<core::UnitId> hovered_reaction_unit() const noexcept { return hovered_reaction_unit_; }
     // D-099 (M97): the enemy unit and the model of the selection button under the mouse (last frame), for the board.
     [[nodiscard]] const std::optional<EffectChoice>& hovered_effect() const noexcept { return hovered_effect_; }
@@ -171,7 +174,8 @@ private:
     std::optional<ReactionCard> reaction_;
     std::optional<ReactionPick> reaction_pick_;
     std::map<std::pair<std::size_t, std::size_t>, std::optional<ReactionForecast>> reaction_forecasts_;
-    double reaction_since_ = 0.0;  // when the window was first shown (ImGui's clock)
+    double reaction_since_ = 0.0;  // when the card came into view (ImGui's clock)
+    int reaction_frame_ = -2;      // the frame it was drawn last
     std::optional<FightOrder> fight_order_;
     std::vector<std::size_t> named_areas_;
     std::map<core::UnitId, core::GameAction> fighters_;

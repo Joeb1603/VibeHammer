@@ -8,6 +8,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/model/dice_expr.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 #include "unit_style.hpp"
 
@@ -74,13 +75,6 @@ LabelParts split_label(const std::string& label) {
     } else if (const std::size_t plain = label.find(": "); plain != std::string::npos) {
         head = label.substr(0, plain);
         p.own = label.substr(plain + 2);
-    }
-    if (head.rfind("Use ", 0) == 0) {  // a rule's: "Use Chance for Glory (Legionaries 1)"
-        head.erase(0, 4);
-        if (const std::size_t open = head.rfind(" ("); open != std::string::npos && head.back() == ')' && p.own.empty()) {
-            p.own = head.substr(open + 2, head.size() - open - 3);
-            head.resize(open);
-        }
     }
     if (const std::size_t open = head.rfind(" ("); open != std::string::npos && head.find("CP", open) != std::string::npos) {
         p.price = head.substr(open + 2, head.size() - open - 3);
@@ -178,7 +172,14 @@ std::optional<ReactionCard> reaction_card(const core::GameState& state, const St
         all.push_back(ReactionChoice{r.action, r.label, unit});
     }
     for (ReactionChoice& c : all) {
-        const LabelParts p = split_label(c.label);
+        // A rule's from the answer itself: its label's brackets can hold a side too ("Legionaries 1 (Side A)").
+        LabelParts p;
+        if (const auto* use = std::get_if<core::action::UseRule>(&c.action)) {
+            p.name = core::record_name(state, use->record);
+            if (use->unit) p.own = unit_player_name(state, *use->unit);
+        } else {
+            p = split_label(c.label);
+        }
         const std::string name = title_case(p.name);
         auto it = std::find_if(card.offers.begin(), card.offers.end(),
                                [&](const ReactionOffer& o) { return o.name == name && o.price == p.price; });

@@ -174,6 +174,11 @@ TEST(D190_ReactionForecast, TheAnswerIsTriedOnACopy) {
             EXPECT_EQ(gs, before);
             if (!f) continue;
             ++forecasts;
+            // Only while none of the attacks is resolved yet: the losses are those still to come.
+            if (gs.flow.attack) {
+                EXPECT_FALSE(gs.flow.attack->current.has_value());
+                for (const bool done : gs.flow.attack->batch_done) EXPECT_FALSE(done);
+            }
             const Unit* target = gs.find_unit(f->target);
             ASSERT_NE(target, nullptr);
             for (const client::ReactionSide& side : {f->before, f->after}) {

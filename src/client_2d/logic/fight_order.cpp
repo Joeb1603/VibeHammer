@@ -58,9 +58,10 @@ std::optional<FightOrder> fight_order(const core::GameState& state, std::optiona
     if (now) {
         if (const core::Unit* u = state.find_unit(*now)) add(*u, FightTurn::Now, "fighting now");
     }
-    // Who picks next: the players alternate, so after the unit fighting now its opponent does.
+    // Who picks next: the players alternate, so after the unit fighting now its opponent does. A forced fight (12.08, or
+    // app 05.04.05's destroyed models) is no pick: the sequence already names who picks after it.
     core::Side next = seq.selecting;
-    if (now) {
+    if (now && !state.flow.fight->forced) {
         if (const core::Unit* u = state.find_unit(*now)) next = core::opponent(u->side);
     }
     std::vector<const core::Unit*> first;
