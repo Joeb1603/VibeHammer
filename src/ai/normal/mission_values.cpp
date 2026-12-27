@@ -183,4 +183,43 @@ double CardPositions::vp(std::span<const core::Position> ends, double survive) {
     return now + share * next + late_ * share * end;
 }
 
+std::vector<CardSpot> card_spots(const core::GameState& origin, const core::Unit& us) {
+    constexpr float kSpacingMm = 4.0f * core::MM_PER_INCH;
+    constexpr float kMarginMm = 3.0f * core::MM_PER_INCH;
+    std::vector<CardSpot> out;
+    const int round = origin.flow.battle_round;
+    if (us.models.empty() || round >= origin.battle_rounds) return out;
+    const std::vector<core::ScoringPoint> points = core::scorings_after_turn(origin, us.side, round + 1);
+    if (points.empty()) return out;
+    core::GameState s = origin;
+    core::Unit& u = *s.find_unit(us.id);
+    // The models gathered about the unit's centre, so that it can stand wholly within a zone.
+    core::Position centre{};
+    float widest = 0.0f;
+    for (const core::Model& m : u.models) {
+        centre.x += m.position.x / static_cast<float>(u.models.size());
+        centre.y += m.position.y / static_cast<float>(u.models.size());
+        widest = std::max(widest, std::max(m.base.diameter_mm, m.base.length_mm));
+    }
+    float spread = 0.0f;
+    for (const core::Model& m : u.models) spread = std::max(spread, core::centre_distance(centre, m.position));
+    const float gathered = widest * 0.75f * std::sqrt(static_cast<float>(u.models.size()));
+    const float scale = spread > gathered ? gathered / spread : 1.0f;
+    std::vector<core::Position> offsets;
+    for (const core::Model& m : u.models) {
+        offsets.push_back(core::Position{(m.position.x - centre.x) * scale, (m.position.y - centre.y) * scale});
+    }
+    const int base = core::forecast_vp(s, us.side, points);
+    for (float y = kMarginMm; y <= s.battlefield.depth_mm - kMarginMm + 1.0f; y += kSpacingMm) {
+        for (float x = kMarginMm; x <= s.battlefield.width_mm - kMarginMm + 1.0f; x += kSpacingMm) {
+            for (std::size_t i = 0; i < offsets.size(); ++i) {
+                u.models[i].position = core::Position{x + offsets[i].x, y + offsets[i].y};
+            }
+            const int gain = core::forecast_vp(s, us.side, points) - base;
+            if (gain > 0) out.push_back(CardSpot{core::Position{x, y}, static_cast<double>(gain)});
+        }
+    }
+    return out;
+}
+
 }  // namespace wh40k::ai::normal

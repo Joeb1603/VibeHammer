@@ -339,11 +339,6 @@ struct MoveWeights {
     // scores at least that much better; and above 0 the move's candidates also take two ranks wherever they took a
     // line abreast (beside a partner, on an objective area beyond the move, in and behind terrain). At 0 as before.
     double ranks = 0.05;
-    // D-293 (the playtest of 2026-12-26), 0 or 1: at the End of Turn step's discard (D-129) the bot discards, for the
-    // step's 1CP, the active secondary card held longest of those that score nothing now or next turn
-    // (normal/card_picks.hpp); at 0 it discards none, as before. Off: it measured weaker (a card the forecast reads as
-    // dead, the bot's units not yet where it scores, is lost for 1CP; D-293 section 7).
-    double discard_cards = 0.0;
     // D-293, 0 or more: in a mission-pack game read from its cards, the VP the cards score for destroying an enemy unit
     // (core::kill_values: No Prisoners, Overwhelming Force, Bring It Down, a primary's kills, ...) count in the shooting
     // aim and the charges, x the chance the attack wipes it out, at the VP rate x kill_cards; at 0 as before.
@@ -356,7 +351,19 @@ struct MoveWeights {
     // (normal/mission_actions.hpp): at the Shoot step an action worth more, at the VP rate x mission_actions, than its
     // unit's shooting and charge, and in the move score the best action open from where the unit ends; at 0 none.
     double mission_actions = 1.0;
+    // D-293, 0 to 1 each: in a mission-pack game read from its cards the bot plays `aggression` at at least
+    // mission_aggression and `objective_charge` at at least mission_charge (mission_weights): it goes for the VP and
+    // counts the objective a charge ends on. At 0 the same weights as any other game.
+    double mission_aggression = 1.0;
+    double mission_charge = 1.0;
+    // D-293, 0 or more: the move score's card_reach term: the best spot our active cards would pay for at the end of our
+    // next turn or later (normal/mission_values.hpp's card_spots), its VP x the VP rate x card_reach, x 0.6 per turn of
+    // walking left to it beyond the next one; at 0 only the cards that this turn's end scores draw a unit.
+    double card_reach = 0.0;
 };
+
+// D-293: `given` as the bot plays it in `state` (mission_aggression and mission_charge applied).
+[[nodiscard]] MoveWeights mission_weights(const core::GameState& state, const MoveWeights& given);
 
 // M87 (D-086): the objective terms are on: a mission, and an objective weight (objective, objective_approach or
 // objective_fire) above 0.
@@ -615,6 +622,8 @@ public:
     // D-182 (card_positions): the cards' VP for where the unit ends, and its rate in shares (null: off, or no card reads
     // where a unit stands).
     [[nodiscard]] CardPositions* card_positions() noexcept { return card_positions_ ? &*card_positions_ : nullptr; }
+    // D-293 (card_reach): the term of the unit ending with its models at `ends`, in shares (0: off, or no spot).
+    [[nodiscard]] double card_reach_term(std::span<const core::Position> ends, double survive) const;
     [[nodiscard]] double card_rate() const noexcept { return card_rate_; }
     // D-293 (mission_actions): the actions open to the unit where it ends, and their VP rate in shares (null: off).
     [[nodiscard]] ActionPositions* action_positions() noexcept { return action_positions_ ? &*action_positions_ : nullptr; }
@@ -789,6 +798,7 @@ private:
     std::optional<ObjectiveOutlook> objectives_;
     bool area_spots_ = false;
     std::optional<CardPositions> card_positions_;  // D-182
+    std::vector<CardSpot> card_spots_;             // D-293
     std::optional<ActionPositions> action_positions_;  // D-293
     double action_rate_ = 0.0;
     double card_rate_ = 0.0;

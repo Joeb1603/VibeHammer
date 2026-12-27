@@ -232,10 +232,6 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         return normal::decide_pre_battle(cache, gs, side, legal, seed, weights);
     }
     // D-182: a mission card's selection by the scoring forecast of each answer.
-    // D-293 (discard_cards): the End of Turn step's discard, for its 1CP.
-    if (std::holds_alternative<decision::ResolveSecondary>(kind) && weights.discard_cards > 0.0) {
-        if (auto r = normal::decide_secondary_discard(gs, side, legal)) return r;
-    }
     if (std::holds_alternative<decision::SelectCardItems>(kind) && weights.card_picks > 0.0) {
         return normal::decide_card_items(gs, side, legal, seed, cache.records());
     }
@@ -282,7 +278,8 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
 }  // namespace
 
 PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vector<GameAction>& legal,
-                           std::uint64_t seed, const normal::MoveWeights& weights) {
+                           std::uint64_t seed, const normal::MoveWeights& given) {
+    const normal::MoveWeights weights = normal::mission_weights(gs, given);  // D-293
     std::optional<PolicyResult> r = normal_answer(gs, side, legal, seed, weights);
     if (!r) r = normal::default_answer(gs, side, legal, seed);
     // M168b (D-175): a rule's set-up, marker and shooting (positional, not weighed): the defaults' answer where the

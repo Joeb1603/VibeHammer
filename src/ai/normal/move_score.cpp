@@ -335,7 +335,7 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
     // D-182 (card_positions): the cards that score where the unit stands (added only then, as the objective terms).
     if (CardPositions* c = ctx.card_positions()) {
         const double survive = us_now > 0.0 ? us_left / us_now : 0.0;
-        s.cards = ctx.card_rate() * c->vp(plan.positions, survive);
+        s.cards = ctx.card_rate() * c->vp(plan.positions, survive) + ctx.card_reach_term(plan.positions, survive);
         s.total += s.cards;
     }
     // D-293 (mission_actions): the action the unit could start from there, in place of its shooting and charge.
@@ -396,6 +396,14 @@ bool aim_terrain_on(const core::GameState& state, const MoveWeights& weights) {
 
 bool hold_fire_on(const core::GameState& state, const MoveWeights& weights) {
     return cover_on(state, weights) && weights.hold_fire > 0.0;
+}
+
+MoveWeights mission_weights(const core::GameState& state, const MoveWeights& given) {
+    MoveWeights w = given;
+    if (!cards_on(state, given)) return w;
+    w.aggression = std::max(w.aggression, given.mission_aggression);
+    w.objective_charge = std::max(w.objective_charge, given.mission_charge);
+    return w;
 }
 
 bool objective_charge_on(const core::GameState& state, const MoveWeights& weights) {
@@ -573,6 +581,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             if (weights_.card_positions > 0.0 && cards_on(origin, weights_) && cards_read_positions(origin)) {
                 card_rate_ = vp_share(origin) * weights_.card_positions;
                 if (card_rate_ > 0.0) card_positions_.emplace(origin, us_, weights_.late_cards);  // D-188: late_cards
+                if (weights_.card_reach > 0.0) card_spots_ = card_spots(origin, us_);            // D-293
             }
         }
         if (on && mission_actions_on(origin, weights_) && core::turn_side(origin) == us_.side) {
@@ -594,6 +603,22 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
         // M156 (D-162): the Aggressive preset: the survival term counts less with our losses.
         survival_weight_ *= 1.0 - std::clamp(weights_.aggression, 0.0, 1.0);
     }
+}
+
+double MoveScoreContext::card_reach_term(std::span<const core::Position> ends, double survive) const {
+    if (card_spots_.empty() || ends.empty() || !(us_threat_.move_mm > 0.0f)) return 0.0;
+    core::Position at{};
+    for (const core::Position& p : ends) {
+        at.x += p.x / static_cast<float>(ends.size());
+        at.y += p.y / static_cast<float>(ends.size());
+    }
+    constexpr double kPerTurn = 0.6;
+    double best = 0.0;
+    for (const CardSpot& spot : card_spots_) {
+        const float beyond = std::max(0.0f, core::centre_distance(at, spot.at) - us_threat_.move_mm);
+        best = std::max(best, spot.vp * std::pow(kPerTurn, static_cast<double>(beyond / us_threat_.move_mm)));
+    }
+    return card_rate_ * weights_.card_reach * std::clamp(survive, 0.0, 1.0) * best;
 }
 
 // M156 (D-162, MoveWeights::purpose): no group, no area set and no lone approach. The unit heads for whichever it reaches

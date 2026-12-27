@@ -1,7 +1,6 @@
-// D-293 (the playtest of 2026-12-26): the bot's secondary cards and charges. A dead Tactical card is discarded for the
-// End of Turn step's 1CP (normal/card_picks.hpp, `discard_cards`, off by default), what destroying an enemy unit scores
-// on the cards (core::kill_values) counts in the shooting aim and the charges (`kill_cards`), and the charge decisions
-// weigh our own losses as the move score does (`charge_aggression`). Each is a key of MoveWeights; at 0 as before.
+// D-293 (the playtest of 2026-12-26): the bot's secondary cards and charges. What destroying an enemy unit scores on the
+// cards (core::kill_values) counts in the shooting aim and the charges (`kill_cards`), and the charge decisions
+// weigh our own losses as the move score does (`charge_aggression`), and a mission-pack game is played aggressively (`mission_weights`). Each is a key of MoveWeights; at 0 as before.
 
 #include <gtest/gtest.h>
 
@@ -99,17 +98,6 @@ std::size_t activate(GameState& gs, const std::string& file, Side side = Side::A
 }
 
 // Side A's End of Turn discard, its answers listed by hand: none, then each active card of Side A's.
-std::vector<GameAction> discard_pending(GameState& gs) {
-    gs.pending = PendingDecision{Side::A, decision::ResolveSecondary{SecondaryStep::Discard, ""}};
-    std::vector<GameAction> legal{action::ResolveSecondary{SecondaryStep::Discard, ""}};
-    for (const ScoringCard& c : gs.mission->cards) {
-        if (c.active && c.side == Side::A && c.kind == CardKind::Secondary) {
-            legal.emplace_back(action::ResolveSecondary{SecondaryStep::Discard, c.name});
-        }
-    }
-    return legal;
-}
-
 // The fixture as the bot reads its cards (D-136): a mission-pack game whose units have points (the VP rate, vp_share).
 GameState pack_fixture() {
     GameState gs = fixture();
@@ -209,40 +197,20 @@ TEST(D293_KillCards, AChargeAtTwoUnitsCountsTheBetterOneOnly) {
     EXPECT_DOUBLE_EQ(charge_kill_card_value(cache, gs, a, bs, 1.0), best);
 }
 
-TEST(D293_Discard, ADeadCardIsDiscardedForTheCpAndAScoringOneKept) {
-    GameState gs = fixture();
-    const std::vector<UnitId> a = units_of(gs, Side::A);
-    put(gs, a[0], 22.0f, 30.0f);  // within 3" of the centre, no enemy unit within 6": Centre Ground scores
-    (void)activate(gs, "centre_ground.json");
-    (void)activate(gs, "assassination.json");  // no CHARACTER model destroyed: nothing
-    const std::vector<GameAction> legal = discard_pending(gs);
-    const std::optional<PolicyResult> r = decide_secondary_discard(gs, Side::A, legal);
-    ASSERT_TRUE(r.has_value());
-    EXPECT_EQ(std::get<action::ResolveSecondary>(r->action).card, gs.mission->cards.back().name) << r->reason;
-    // The step's CP already gained: no more is discarded.
-    gs.mission->secondaries->hands[side_index(Side::A)].discard_cp_gained = true;
-    EXPECT_FALSE(decide_secondary_discard(gs, Side::A, legal).has_value());
-}
-
-TEST(D293_Discard, EveryCardScoringIsKept) {
-    GameState gs = fixture();
-    put(gs, units_of(gs, Side::A)[0], 22.0f, 30.0f);
-    (void)activate(gs, "centre_ground.json");
-    EXPECT_FALSE(decide_secondary_discard(gs, Side::A, discard_pending(gs)).has_value());
-}
-
-TEST(D293_Keys, DiscardOnDiscardsAndAtZeroTheFirstListedAnswer) {
+TEST(D293_MissionWeights, AMissionPackGameIsPlayedAggressivelyAndAnyOtherAsBefore) {
     MoveWeights w;
-    EXPECT_EQ(w.discard_cards, 0.0);  // off by default: it measured weaker (D-293 section 7)
     EXPECT_EQ(w.kill_cards, 1.0);
     EXPECT_EQ(w.charge_aggression, 1.0);
-    w.discard_cards = 1.0;
-    GameState gs = fixture();
-    (void)activate(gs, "assassination.json");
-    const std::vector<GameAction> legal = discard_pending(gs);
-    EXPECT_NE(normal_policy(gs, Side::A, legal, 1, w).action, legal.front());
-    const PolicyResult off = normal_policy(gs, Side::A, legal, 1, wh40k::test::without_d293(w));
-    EXPECT_EQ(off.action, legal.front());
+    const GameState pack = pack_fixture();
+    EXPECT_EQ(mission_weights(pack, w).aggression, 1.0);
+    EXPECT_EQ(mission_weights(pack, w).objective_charge, 1.0);
+    GameState other = pack;
+    other.mission->pack.reset();
+    EXPECT_EQ(mission_weights(other, w).aggression, w.aggression);
+    EXPECT_EQ(mission_weights(other, w).objective_charge, w.objective_charge);
+    const MoveWeights older = wh40k::test::without_d293(w);
+    EXPECT_EQ(mission_weights(pack, older).aggression, older.aggression);
+    EXPECT_EQ(mission_weights(pack, older).objective_charge, 0.0);
 }
 
 TEST(D293_ChargeAggression, OurLossesCountAsTheMoveScoreCountsThem) {
