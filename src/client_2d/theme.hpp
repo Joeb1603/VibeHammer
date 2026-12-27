@@ -60,10 +60,11 @@ bool quiet_button(const char* label, const ImVec2& size);
 bool quiet_button(const std::string& label, const char* key, const ImVec2& size);
 
 // The tooltips of every screen, in place of ImGui's: in the action panel (the window's right half) they open to its left,
-// over the board, so they neither run off the window nor cover the buttons under the item. When these return true, end
-// with ImGui::EndTooltip.
-bool begin_tooltip();
-bool begin_item_tooltip();  // while the last item is hovered
+// over the board, so they neither run off the window nor cover the buttons under the item (where there is too
+// little room for them, only as far as they need). `ems`: the widest the tooltip gets (its wrap), in font sizes. When
+// these return true, end with ImGui::EndTooltip.
+bool begin_tooltip(float ems = 34.0f);
+bool begin_item_tooltip(float ems = 34.0f);  // while the last item is hovered
 // A text, wrapped, in place of a tooltip already shown this frame (as ImGui::SetTooltip).
 void item_tooltip(const char* fmt, ...) IM_FMTARGS(1);  // the last item's, while it is hovered
 void tooltip(const char* fmt, ...) IM_FMTARGS(1);       // now

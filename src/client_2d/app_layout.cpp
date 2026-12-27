@@ -1586,7 +1586,7 @@ void App::draw_plan_marks() {
 }
 
 void App::draw_card_tooltip(const StratagemCard& card, const std::string& summary) {
-    theme::begin_tooltip();
+    theme::begin_tooltip(28.0f);
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
     if (!summary.empty()) {  // D-181 section 10: the sentence first
         ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", summary.c_str());
