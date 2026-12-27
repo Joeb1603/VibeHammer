@@ -207,6 +207,9 @@ TEST(D190_StratagemDrawer, AfterARollARefusedCommandRerollSaysWhy_1501) {
         gs.stratagems[side_index(w->side)].targeted_this_phase.push_back(*w->unit);
         const StratagemRow r = row_of(gs);
         ++refused;
+        for (const StratagemRow& other : stratagem_list(gs, w->side)) {  // not its moment: its WHEN, never a limit
+            if (other.stratagem == Stratagem::InsaneBravery) EXPECT_FALSE(other.refused) << other.why;
+        }
         EXPECT_FALSE(r.usable);
         EXPECT_TRUE(r.refused) << r.why;
         EXPECT_NE(r.why.find("already been targeted"), std::string::npos) << r.why;
