@@ -83,7 +83,8 @@ std::vector<RollChip> roll_chips(const core::GameState& state, std::span<const c
     } else {
         const std::string skill = kind == core::WeaponKind::Ranged ? "BS " : "WS ";
         const std::optional<int> needed = hit_needed(profile);
-        const bool cover_shows = covered > 0 && values.skill->value > values.skill->base;
+        // 15.09: a snap shot hits on its unmodified roll, whatever the skill.
+        const bool cover_shows = !values.snap_shooting && covered > 0 && values.skill->value > values.skill->base;
         if (cover_shows) {
             RollChip cover{"Cover: " + skill + plus(values.skill->base) + " \u2192 " + plus(values.skill->value),
                            ChipTone::Worse, "The target has the benefit of cover."};
@@ -94,7 +95,9 @@ std::vector<RollChip> roll_chips(const core::GameState& state, std::span<const c
         }
         // With cover the only change, its chip already says the roll.
         if (!cover_shows || needed != std::optional<int>(values.skill->value)) {
-            out.push_back(roll_chip("Hit", needed, values.skill->base, "The hit roll or its skill is modified."));
+            out.push_back(roll_chip("Hit", needed, values.skill->base,
+                                    values.snap_shooting ? "Snap shooting hits on an unmodified roll only."
+                                                         : "The hit roll or its skill is modified."));
         }
     }
 

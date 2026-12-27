@@ -139,6 +139,18 @@ TEST(D190_RollChips, WhatEachRollNeeds_0501) {
     EXPECT_EQ(chips[2].text, "Save " + std::to_string(*gant.characteristics.save - w.armour_penetration) + "+");
 }
 
+// 15.09: a snap shot hits on an unmodified 6, whatever its BS or the cover.
+TEST(D190_RollChips, ASnapShotNeedsASix_1509) {
+    for (const bool cover : {false, true}) {
+        Volley v = v1_volley(cover);
+        v.context = shooting_context(v.state, v.state.units[0], ShootingType::Snap);
+        const std::vector<RollChip> chips = roll_chips(v.state, v.selections, v.context, WeaponKind::Ranged);
+        ASSERT_FALSE(chips.empty());
+        EXPECT_EQ(chips[0].text, "Hit 6+");
+        EXPECT_EQ(chips[0].tone, ChipTone::Worse);
+    }
+}
+
 // 13.08: the benefit of cover worsens the BS by 1, and the chip says how many of the shots it is.
 TEST(D190_RollChips, CoverIsNamedWithTheShotsItAffects_1308) {
     const Volley v = v1_volley(true);
