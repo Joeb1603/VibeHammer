@@ -17,6 +17,7 @@
 #include "core/data/rules_inventory.hpp"
 #include "core/model/unit_ability.hpp"
 #include "datasheet_view.hpp"
+#include "new_battle.hpp"
 #include "pregame_notice.hpp"
 #include "roster_file.hpp"
 #include "word_case.hpp"
@@ -78,6 +79,8 @@ std::string joined(const std::vector<std::string>& v) {
 
 // A datasheet without list-building data: docs/dev/coverage/datasheets.md says what the fetch tool couldn't read.
 constexpr const char* kNoListData = "D-079: its models and weapons can't be chosen in the builder yet";
+// A datasheet the engine doesn't load, or one with no file: the same report has the loader's reason.
+constexpr const char* kNotLoaded = "D-142: the engine can't load this datasheet yet: some of its data is missing";
 
 std::string counted(std::size_t n, const char* one, const char* many) {
     return std::to_string(n) + " " + (n == 1 ? one : many);
@@ -1226,9 +1229,9 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
                     v.refusal = limit_text(battle_size_, v.limit, sheet.name);
                 }
             }
-        } catch (const std::exception& e) {
+        } catch (const std::exception&) {
             v.name = file;
-            v.refusal = std::string("D-079: ") + e.what();
+            v.refusal = kNotLoaded;
         }
         const SheetInfo& info = sheet_info(file);  // M140 (D-142)
         v.loads = info.loads;
@@ -1414,7 +1417,7 @@ const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_fi
             }
         }
         for (const core::Weapon& w : sheet.weapons) {
-            if (const auto why = core::weapon_refusal(sheet, w.name)) info.refused.push_back(w.name + " (" + plain_first(*why) + ")");
+            if (const auto why = core::weapon_refusal(sheet, w.name)) info.refused.push_back(w.name + " (" + problem_line(*why) + ")");
         }
         for (const core::AbilityText& a : sheet.abilities) {
             // Abilities without a typed core ability (a record may apply them: add_view reads the records), and a core
@@ -1424,13 +1427,8 @@ const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_fi
                 info.abilities.push_back(a.name);
             }
         }
-    } catch (const std::exception& e) {
-        info.problem = e.what();
-        // The loader names the file by its full path: the repo-relative one reads the same on every machine.
-        const std::string full = (data_root_ / unit_file).string();
-        if (const std::size_t at = info.problem.find(full); at != std::string::npos) {
-            info.problem.replace(at, full.size(), unit_file);
-        }
+    } catch (const std::exception&) {
+        // It doesn't load: `loads` stays false (kNotLoaded).
     }
     return sheet_info_.emplace(unit_file, std::move(info)).first->second;
 }
@@ -1484,7 +1482,7 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
     }
     v.coverage = joined(parts);
     if (!info.loads) {
-        v.refusal = "D-142: the engine can't load this datasheet: " + info.problem;
+        v.refusal = kNotLoaded;
         return v;
     }
     v.name = info.name;
@@ -1539,7 +1537,7 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side, const AddUnitFilter& f
                 AddUnitView v;
                 v.name = d.name;
                 v.loads = false;
-                v.refusal = "D-137: not converted from BSData: " + d.error.value_or("no file");
+                v.refusal = kNotLoaded;
                 all.push_back(std::move(v));
                 continue;
             }

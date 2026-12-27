@@ -156,8 +156,42 @@ ReplayCard replay_card(const std::filesystem::path& root, const std::string& fil
     return card;
 }
 
+namespace {
+
+// The length of the citation at `at`, "D-141" or "25.04" ("24.24.01"); 0: none.
+std::size_t citation_at(const std::string& text, std::size_t at) {
+    const auto digits = [&](std::size_t from, std::size_t n) {
+        if (from + n > text.size()) return false;
+        return std::all_of(text.begin() + static_cast<std::ptrdiff_t>(from), text.begin() + static_cast<std::ptrdiff_t>(from + n),
+                           [](char c) { return c >= '0' && c <= '9'; });
+    };
+    if (text.compare(at, 2, "D-") == 0) return digits(at + 2, 3) ? 5 : 0;
+    if (!digits(at, 2)) return 0;
+    std::size_t n = 2;
+    while (at + n < text.size() && text[at + n] == '.' && digits(at + n + 1, 2)) n += 3;
+    return n > 2 ? n : 0;
+}
+
+// The citations inside a reason's brackets: " (D-139)" goes, "(25.04: each once)" keeps its words.
+void drop_inner_citations(std::string& text) {
+    for (std::size_t open = text.find('('); open != std::string::npos; open = text.find('(', open + 1)) {
+        const std::size_t n = citation_at(text, open + 1);
+        if (n == 0) continue;
+        const std::size_t after = open + 1 + n;
+        if (text.compare(after, 2, ": ") == 0) {
+            text.erase(open + 1, n + 2);
+        } else if (open > 0 && text[open - 1] == ' ' && after < text.size() - 1 && text[after] == ')') {
+            text.erase(open - 1, n + 3);
+            open -= 2;  // the next search starts where the bracket was
+        }
+    }
+}
+
+}  // namespace
+
 std::string problem_line(const std::string& problem) {
     std::string text = plain_first(problem);
+    drop_inner_citations(text);
     if (text.empty() || text.back() != ')') return text;
     // The bracket the last one closes: plain_first nests a rule's decision, "Too many (25.04 (D-141))".
     std::size_t open = text.size();

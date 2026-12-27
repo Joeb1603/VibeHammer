@@ -224,6 +224,10 @@ TEST(D190_StartScreen, AStartProblemIsShownWithoutItsDecision) {
     EXPECT_EQ(problem_line("(D-079)"), "(D-079)");
     EXPECT_EQ(problem_line("Side A: Legionaries (10 models)"), "Side A: Legionaries (10 models)");
     EXPECT_EQ(problem_line("Side A: Legionaries (10)"), "Side A: Legionaries (10)");
+    // Part 36: nor a number inside its brackets.
+    EXPECT_EQ(problem_line("D-143: selected twice (25.04: each once); kept once"), "Selected twice (each once); kept once");
+    EXPECT_EQ(problem_line("25.04 (D-146): on the other units (D-139); not checked"), "On the other units; not checked");
+    EXPECT_EQ(problem_line("(D-139) a (D-140) b"), "(D-139) a b");
 }
 
 TEST(D190_StartScreen, TheFirstBattlesFlagIsKept) {

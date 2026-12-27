@@ -59,7 +59,7 @@ struct ReplayCard {
 [[nodiscard]] ReplayCard replay_card(const std::filesystem::path& root, const std::string& file);
 
 // D-190 part 35: a problem as the start page shows it: plain_first without the rule and decision numbers at its end
-// (the hover keeps the whole).
+// (the hover keeps the whole), nor those in its brackets: "kept once (25.04: each once)" -> "kept once (each once)".
 [[nodiscard]] std::string problem_line(const std::string& problem);
 
 // D-190 part 35: what loading a list for another battle size did to the battle, or "" when the size is the same: "Now an
