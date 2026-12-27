@@ -1663,7 +1663,11 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             } else if (is_unit_trigger(t.kind)) {
                 if (!t.unit) continue;
                 const Unit* u = state.find_unit(*t.unit);
-                if (u == nullptr || is_destroyed(*u)) continue;
+                // M206 (D-236): a model_destroyed trigger of a unit with no model left (its last, or one lost with it) is
+                // heard by a friendly unit's rule alone (friend_lost_model below).
+                const bool wiped_out = t.kind == RecordTrigger::ModelDestroyed && u != nullptr && is_destroyed(*u);
+                if (u == nullptr || (is_destroyed(*u) && !wiped_out)) continue;
+                if (wiped_out && (holder == nullptr || holder->id == u->id)) continue;
                 if (holder != nullptr ? holder->id != u->id : u->side != a.side) {
                     // M167 (D-173): an enemy unit selected to fight, where the trigger names enemy units ("each time an
                     // enemy unit within Engagement Range of this unit is selected to fight": Mischief Makers), is the
@@ -1700,8 +1704,8 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                                                  u->side == a.side && o.units &&
                                                  o.units->friendly == std::optional<bool>(true);
                     // M206 (D-236): "if a friendly ... VEHICLE model is destroyed within 12\" of this model" (Vengeance
-                    // for the Omnissiah): the rule's unit hears another friendly unit lose a model (not its last: that
-                    // is `destroyed`), measured to where the model was (05.04.06), about that unit.
+                    // for the Omnissiah): the rule's unit hears another friendly unit lose a model (its last too, and
+                    // each lost with it), measured to where the model was (05.04.06), about that unit.
                     const bool friend_lost_model = t.kind == RecordTrigger::ModelDestroyed && holder != nullptr &&
                                                    u->side == a.side && o.units &&
                                                    o.units->friendly == std::optional<bool>(true);
@@ -2117,6 +2121,18 @@ std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
 
 }  // namespace
 
+namespace {
+
+// M206 (D-236): a model_destroyed trigger of a unit with no model left: no stratagem's moment (D-165: its last model's
+// is `destroyed`), only a friendly unit's rule hears it.
+bool model_of_wiped_out_unit(const GameState& state, const Trigger& t) {
+    if (t.kind != RecordTrigger::ModelDestroyed || !t.unit) return false;
+    const Unit* u = state.find_unit(*t.unit);
+    return u != nullptr && is_destroyed(*u);
+}
+
+}  // namespace
+
 bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     if (!records_in_play(state)) return false;
     const std::vector<TriggeredRule> found = triggered_rules(state, t);
@@ -2125,7 +2141,7 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     // M150 (D-152): a redeploy's trigger (before the battle) opens no window.
     // M164 (D-170): a rule's use opens one only for an optional rule it triggers (Unholy Bloodshed).
     const bool window = t.kind != RecordTrigger::Deployed &&
-                        (t.kind != RecordTrigger::RuleUsed ||
+                        ((t.kind != RecordTrigger::RuleUsed && !model_of_wiped_out_unit(state, t)) ||
                          std::any_of(found.begin(), found.end(),
                                      [&state](const TriggeredRule& r) { return effect_of(state, r).optional; }));
     bool stratagem = false;
@@ -2362,9 +2378,10 @@ void model_destroyed_triggers(GameState& state, const Unit& before, const Model&
         state.flow.attack->destroyed.push_back(AttackVictim{before.id, model});  // "if those attacks destroyed ..."
     }
     // M159 (D-165, own decision): every model but the last: a unit these casualties leave with no model is destroyed
-    // (its models' deaths are D-150's `destroyed`), for a rule and a stratagem alike.
+    // (its models' deaths are D-150's `destroyed`), for a rule and a stratagem alike. M206 (D-236): but a friendly unit's
+    // rule about "a friendly ... model" hears every one (triggered_rules).
     const Unit* now = state.find_unit(before.id);
-    if (now != nullptr && !is_destroyed(*now) && trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
+    if (now != nullptr && trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
         Trigger t;
         t.kind = RecordTrigger::ModelDestroyed;
         t.unit = before.id;

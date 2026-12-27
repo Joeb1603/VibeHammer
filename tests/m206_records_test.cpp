@@ -612,6 +612,35 @@ TEST(AR_VengeanceForTheOmnissiah, AFriendlyVehicleModelDestroyedWithinTwelveInch
     EXPECT_TRUE(triggered_effects(now, t, rec).empty());
 }
 
+// Every VEHICLE model counts, one lost together with the rest of its unit too: two Scout Sentinels destroyed at once, the
+// first within 12" of the Enginseer and the last beyond it.
+TEST(AR_VengeanceForTheOmnissiah, AModelLostWithItsWholeUnitIsHeardFromWhereItWas) {
+    Json sentinels = am("scout_sentinels", 40.0f);
+    sentinels["models"][0]["count"] = 2;
+    const GameState start = at(battle({am("tech_priest_enginseer", 20.0f), sentinels}), Stage::Shoot, Side::B);
+    const std::uint32_t rec = record_index(start, "Vengeance for the Omnissiah");
+    // The rule's uses queued once both are destroyed by mortal wounds, the nearer first, its gap to the Enginseer `gap_in`.
+    const auto heard = [&](float gap_in) {
+        GameState gs = start;
+        Unit& e = unit_with(gs, Side::A, "Tech-Priest Enginseer");
+        Unit& s = unit_with(gs, Side::A, "Scout Sentinel");
+        row_at(e, 10.0f, 5.0f);
+        Model& near = s.models.at(0);
+        Model& far = s.models.at(1);
+        near.position = Position{in(10.0f), in(5.0f) + e.models.front().base.diameter_mm / 2.0f + in(gap_in) +
+                                                near.base.diameter_mm / 2.0f};
+        far.position = Position{near.position.x, near.position.y + near.base.diameter_mm + in(1.5f)};
+        const int wounds = near.wounds_remaining + far.wounds_remaining;
+        std::vector<GameEvent> events;
+        detail::inflict_mortal_wounds_by_priority(gs, s, wounds, {near.id, far.id}, events);
+        EXPECT_TRUE(is_destroyed(*gs.find_unit(s.id)));
+        return std::count_if(gs.flow.rule_queue.begin(), gs.flow.rule_queue.end(),
+                             [rec](const QueuedRule& q) { return !q.offer && q.rule.record == rec; });
+    };
+    EXPECT_EQ(heard(11.0f), 1);  // the last is more than 12" away
+    EXPECT_EQ(heard(13.0f), 0);  // both are
+}
+
 namespace {
 
 // An Enginseer (the bearer of Engine Speaker, or not) within 3" of both models of a Scout Sentinels unit, the second

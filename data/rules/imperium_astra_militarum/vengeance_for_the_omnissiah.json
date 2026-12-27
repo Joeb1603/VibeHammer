@@ -34,34 +34,6 @@
           }
         }
       ]
-    },
-    {
-      "when": {
-        "on": "destroyed",
-        "units": {
-          "side": "friendly",
-          "keywords": [
-            "ASTRA MILITARUM",
-            "VEHICLE"
-          ],
-          "within_in": 12
-        }
-      },
-      "who": "unit",
-      "for": "battle",
-      "do": [
-        {
-          "modify": {
-            "value": "A",
-            "set": 6,
-            "attacks": {
-              "weapons": [
-                "Enginseer Axe"
-              ]
-            }
-          }
-        }
-      ]
     }
   ]
 }

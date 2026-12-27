@@ -1526,7 +1526,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - M206's forms (D-236): a triggered core ability granted to `"who": "unit"` for any lifetime of its entry but the
   battle (`check_triggered` in `core/state/rule_record.cpp`; written and removed with the entry), and a `model_destroyed`
   WHEN's friendly `"units"` (`on_of`; `triggered_rules`' `friend_lost_model`, measured from the rule's models to the
-  destroyed model where it was), and `RecordSelectModel::as` (a select step reading that name keeps the model selected:
+  destroyed model where it was; every model, a wiped-out unit's too), and `RecordSelectModel::as` (a select step reading that name keeps the model selected:
   `named_selection_models` in `engine/triggered_rules.cpp`). A model's OFFICER keyword BSData puts on the model entry
   isn't read yet: a record reads OFFICER as the keyword or the COMMAND SQUAD model types (D-236 section 4).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
