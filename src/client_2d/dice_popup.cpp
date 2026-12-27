@@ -720,6 +720,13 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
     bool keep = false;
     if (ImGui::BeginChild("##keep", ImVec2(width, foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollbar)) {
+        // Its ground covers the panel to the edge, so nothing scrolled under it shows below the button.
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 from(at.x, bottom - foot);
+        const ImVec2 to(at.x + width, bottom + pad - 2.0f);
+        dl->PushClipRect(from, to, false);
+        dl->AddRectFilled(from, to, ImGui::GetColorU32(theme::kPanel));
+        dl->PopClipRect();
         ImGui::SetCursorPosY(pad);
         const ImVec2 size(width, height);
         keep = space_uses ? theme::quiet_button(picks.decline_label(), "Esc", size)

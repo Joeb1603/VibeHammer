@@ -30,6 +30,8 @@ struct MissionRowView {
     std::string when;      // "end of your turn", "end of your Command phase", ...
     int vp = 0;            // what it gives were it scored now (Scored: what it gave)
     RowStatus status = RowStatus::Later;
+    std::string offer;     // the VP its words state, for a row that gives nothing now: "3", "4 ea" (part 24)
+    std::string reason;    // At risk: what is missing in a few words: "Centre is theirs", "Nobody holds Centre"
     std::string counting;  // what it counts now: "West, Centre" (objectives) or units' names; empty for other sets
     // Look A part 11 (D-190): the objectives it is about now: those it counts (on track), or those whose control would
     // achieve it (at risk: core's objectives_for_row); Mission::objectives indices.
@@ -37,6 +39,10 @@ struct MissionRowView {
     bool this_turn = false;  // its next moment is in the turn in progress, the card's player's (core's block_due)
     friend bool operator==(const MissionRowView&, const MissionRowView&) = default;
 };
+
+// The VP still open this turn in a card's rows: the best of each group of alternatives ("or instead"), what it gives
+// now or, giving nothing yet, what its words state (one item of a "for each" row).
+[[nodiscard]] int open_vp(const std::vector<MissionRowView>& rows);
 
 // One mission card a player holds, with the VP it has scored in each battle round so far.
 struct CardVpView {

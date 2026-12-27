@@ -922,7 +922,7 @@ void App::unit_swatch(core::UnitId id) {
     ImFont* font = ImGui::GetFont();
     const float size = ImGui::GetFontSize() * scale;
     const ImVec2 t = font->CalcTextSizeA(size, FLT_MAX, 0.0f, style->label.c_str());
-    dl->AddText(font, size, ImVec2(p.x + (em - t.x) * 0.5f, p.y + (em - t.y) * 0.5f), IM_COL32(255, 255, 255, 255),
+    dl->AddText(font, size, ImVec2(p.x + (em - t.x) * 0.5f, p.y + (em - t.y) * 0.5f), ImGui::GetColorU32(theme::kBg),
                 style->label.c_str());
     ImGui::Dummy(ImVec2(em, em));
     ImGui::SameLine();
@@ -1093,15 +1093,21 @@ void App::draw_next_bar() {
     // The keys on the right; the sentence takes what is left and is cut with "..." (its full text on the hover).
     // D-190 part 23: the keys that do something now, by what they do ("Z reset", "Space confirm move"), not "main action".
     std::vector<std::pair<std::string, std::string>> keys;
-    if (!t.result && (window_popup_card() != nullptr || card_window_picks() != nullptr)) {
+    if (!t.result && dice_.current() != nullptr && !dice_.revealed() && shown_card() != ShownCard::Bots) {
+        keys = {{"Space", "roll"}};  // a window's re-rolled dice wait for their Roll too
+    } else if (!t.result && (window_popup_card() != nullptr || card_window_picks() != nullptr)) {
         if (const StratagemPicks* picks = panel_.stratagem_picks(*session_)) {
             bool any = false;  // a charge roll is re-rolled whole: no die to pick
             for (std::size_t i = 0; i < picks->info().faces.size(); ++i) any = any || picks->pickable(i);
             if (any) keys.push_back({"1-9", "pick a die"});
         }
         const StratagemPicks* offered = panel_.stratagem_picks(*session_);
-        if (offered != nullptr && offered->space_uses()) keys.push_back({"Space", "use it"});
-        keys.push_back({"Esc", "keep the roll"});
+        if (offered != nullptr && offered->space_uses()) {
+            keys.push_back({"Space", "use it"});
+            keys.push_back({"Esc", "keep the roll"});
+        } else {
+            keys.push_back({"Space", "keep the roll"});
+        }
     } else if (!t.result && (roll_prompt_card() || window_prompt_card())) {
         keys = {{"Space", "roll"}};
     } else if (!t.result) {
@@ -1168,7 +1174,12 @@ void App::draw_sidebar() {
     const float em = ImGui::GetFontSize();
     const float footer = std::round(em * 3.0f);
     const core::GameState& s = state();
-    ImGui::BeginChild("##column", ImVec2(0.0f, -footer), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
+    // D-190 part 24: the armies keep their place at the column's foot (up to 45% of it), and the mission above scrolls
+    // when it needs more than the rest: the army list was pushed off the screen by a hand of cards.
+    const float column = ImGui::GetContentRegionAvail().y - footer;
+    const float armies = std::min(armies_height_ > 0.0f ? armies_height_ : column * 0.3f, column * 0.45f);
+    ImGui::BeginChild("##column", ImVec2(0.0f, std::max(1.0f, column - armies)), ImGuiChildFlags_None,
+                      ImGuiWindowFlags_NoBackground);
     const std::optional<MissionPanelView>& mission = mission_view_now();
     if (mission) {
         draw_mission_panel(*mission, card_forecasts_now(), human_side());
@@ -1177,7 +1188,8 @@ void App::draw_sidebar() {
         draw_mission_info(s);
         draw_points_and_terrain(s);
     }
-    ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
+    ImGui::EndChild();
+    ImGui::BeginChild("##armies", ImVec2(0.0f, armies), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_unit_list(s);
     // M153 (D-155): each side's stratagems (15.01), with army rules on.
     if (s.army_rules) {
@@ -1185,6 +1197,7 @@ void App::draw_sidebar() {
         if (stratagems_open_) ImGui::SetNextItemOpen(true, ImGuiCond_Once);
         if (ImGui::CollapsingHeader("Stratagems")) draw_stratagem_list();
     }
+    armies_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y;  // for the next frame
     ImGui::EndChild();
     // The foot: a rule, then "LOG", the last line (or a new status message) and the L key.
     ImDrawList* dl = ImGui::GetWindowDrawList();

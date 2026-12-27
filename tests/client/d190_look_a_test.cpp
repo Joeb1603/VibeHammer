@@ -675,3 +675,52 @@ TEST(D190_MoveCard, TheMovesWorthKeepsTheCapsTheCardsShare) {
 TEST(D190_PlainText, AnArrowIsDrawnAsOne) {
     EXPECT_EQ(plain_text("Save 3+ -> 4+"), "Save 3+ \u2192 4+");
 }
+
+TEST(D190_MissionRows, TheOpenVpIsTheBestOfEachGroupOfAlternatives) {
+    const auto row = [](RowStatus status, const char* text, int vp, const char* offer) {
+        MissionRowView r;
+        r.status = status;
+        r.text = text;
+        r.vp = vp;
+        r.offer = offer;
+        return r;
+    };
+    // Two alternatives count once, at the better one; what is scored or comes later isn't open; "5 ea" is one item's.
+    EXPECT_EQ(open_vp({row(RowStatus::AtRisk, "exactly one", 0, "2"), row(RowStatus::AtRisk, "or instead: two", 0, "5")}), 5);
+    EXPECT_EQ(open_vp({row(RowStatus::OnTrack, "a", 4, "3"), row(RowStatus::AtRisk, "b", 0, "5 ea"),
+                       row(RowStatus::Scored, "c", 3, "3"), row(RowStatus::Later, "d", 0, "8")}),
+              9);
+    EXPECT_EQ(open_vp({}), 0);
+}
+
+TEST(D190_MissionRows, ARowAtRiskSaysItsVpAndWhoHoldsItsObjectives) {
+    const Timeline t = m134_timeline();
+    int offers = 0;
+    int reasons = 0;
+    for (std::size_t f = 0; f < t.size(); f += 40) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        for (const SideMissionView& side : view->sides) {
+            for (const CardVpView& c : side.primaries) {
+                for (const MissionRowView& r : c.rows) {
+                    if (r.status != RowStatus::AtRisk) continue;
+                    if (!r.offer.empty()) {
+                        ++offers;
+                        EXPECT_TRUE(r.offer[0] >= '1' && r.offer[0] <= '9') << r.offer;
+                        EXPECT_EQ(r.offer.find("VP"), std::string::npos) << r.offer;
+                    }
+                    EXPECT_EQ(r.reason.empty(), r.objectives.empty()) << r.reason;
+                    if (!r.reason.empty()) ++reasons;
+                }
+            }
+        }
+    }
+    EXPECT_GT(offers, 0);
+    EXPECT_GT(reasons, 0);
+}
+
+TEST(D190_Colours, TheScreensDrawASideInTheMockupsColours) {
+    EXPECT_EQ(look_rgb(Side::A), (Rgb{91, 147, 211}));
+    EXPECT_EQ(look_rgb(Side::B), (Rgb{208, 88, 60}));
+}

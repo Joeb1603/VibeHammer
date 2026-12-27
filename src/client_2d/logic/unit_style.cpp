@@ -46,6 +46,8 @@ constexpr std::array<Rgb, kUnitShades> kShadesB{{
 
 Rgb side_rgb(core::Side side) { return side_shade(side, 1); }
 
+Rgb look_rgb(core::Side side) { return side == core::Side::A ? Rgb{91, 147, 211} : Rgb{208, 88, 60}; }
+
 Rgb side_shade(core::Side side, int index) {
     const auto& shades = side == core::Side::A ? kShadesA : kShadesB;
     const int i = index < 1 ? 0 : (index - 1) % kUnitShades;

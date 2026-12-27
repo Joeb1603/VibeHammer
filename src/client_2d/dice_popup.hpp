@@ -81,6 +81,7 @@ public:
     bool draw_prompt(Rectangle area, float ui_scale, const DiceCard& card);
 
     // The card being shown, if any (the action bar follows its roller while dice show, D-033).
+    [[nodiscard]] bool revealed() const noexcept { return revealed_; }  // the current card's faces show
     [[nodiscard]] const DiceCard* current() const noexcept { return queue_.empty() ? nullptr : &queue_.front(); }
     // D-096: whether the card being shown is the last one queued (a window waits just after the last roll).
     [[nodiscard]] bool showing_last() const noexcept { return queue_.size() == 1; }
