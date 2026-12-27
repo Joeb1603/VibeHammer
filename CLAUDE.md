@@ -542,7 +542,8 @@ and in terrain), on at 0.05; tests pin the older bot with `wh40k::test::without_
 measure: VP scored, not win rate): it performs the mission's actions (`mission_actions`, `normal/mission_actions.hpp`),
 counts its cards' VP for destroying a unit (`kill_cards`, core's `kill_values`), and plays such a game at full aggression
 with the objective a charge ends on counted (`mission_aggression`, `mission_charge`, through `mission_weights`);
-`charge_aggression` weighs its charges' own losses as its move score does; `wh40k::test::without_d293`. The whole-codebase review's fixes (D-183): write a file the player keeps through
+`charge_aggression` weighs its charges' own losses as its move score does; `wh40k::test::without_d293`. D-296 has such a
+game's pile-ins and consolidations count the objectives too (`mission_fight`, on); `wh40k::test::without_d296`. The whole-codebase review's fixes (D-183): write a file the player keeps through
 `write_text_file` (`core/data/text_file.hpp`), look a datasheet up in a catalogue with `offered_at` / `offered_by_path`
 (a frozen path is the file it was copied from), and use `point_around` for a point round a centre, never the standard
 library's sine and cosine. M174 added psychic levels, tokens, terrain and the other conditions (D-187): a psyker level

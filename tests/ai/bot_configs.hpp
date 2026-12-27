@@ -113,6 +113,12 @@ inline wh40k::ai::BotConfig without_d194(wh40k::ai::BotConfig c = {}) {
     return c;
 }
 
+// D-296: the bot before a mission-pack game's pile-ins and consolidations counted the objectives.
+inline wh40k::ai::normal::MoveWeights without_d296(wh40k::ai::normal::MoveWeights w) {
+    w.mission_fight = 0.0;
+    return w;
+}
+
 // D-293 (the playtest of 2026-12-26): the bot before it discarded dead secondary cards, counted the cards' VP for
 // destroying a unit and weighed its charges' own losses as its move score does. Pins replays recorded before it.
 inline wh40k::ai::normal::MoveWeights without_d293(wh40k::ai::normal::MoveWeights w) {
@@ -121,6 +127,7 @@ inline wh40k::ai::normal::MoveWeights without_d293(wh40k::ai::normal::MoveWeight
     w.mission_actions = 0.0;
     w.mission_aggression = 0.0;
     w.mission_charge = 0.0;
+    w = without_d296(w);
     return w;
 }
 inline wh40k::ai::BotConfig without_d293(wh40k::ai::BotConfig c = {}) {

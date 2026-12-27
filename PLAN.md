@@ -1842,6 +1842,16 @@ changed) and moving units to score the secondary cards held.
 **Done when:** the VP gained a turn on D-294's tuning scenarios is up by more than twice the error, the held-out ones agree,
 and one run of full games over the matrix confirms it; `wh40k::test::without_d293` for older pins; the full `ctest` green.
 
+### Late home defence for the bot (D-296)
+
+The next of the user's bot fixes (D-293), from the failures D-294's scenarios found; the bot, its tests and one scenario.
+
+**Scope.** Why the bot loses a home objective in the last rounds, and what it doesn't weigh there: `mission_fight` (a
+mission-pack game's pile-ins and consolidations count the objectives). Two other fixes tried and dropped.
+
+**Done when:** full games over the matrix show more VP for the bot, conceding no more; the held-out scenarios no worse;
+`wh40k::test::without_d296` for older pins; the full `ctest` green.
+
 ### M226: the Imperial Knights' texts with no new form (D-256)
 
 Batch 4.6 (D-250, the coordinator's approval of 2026-12-26): the survey's 49 rows "M226" (the draft's 50 but Magos

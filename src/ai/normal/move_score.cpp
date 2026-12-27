@@ -434,6 +434,7 @@ MoveWeights mission_weights(const core::GameState& state, const MoveWeights& giv
     if (!cards_on(state, given)) return w;
     w.aggression = std::max(w.aggression, given.mission_aggression);
     w.objective_charge = std::max(w.objective_charge, given.mission_charge);
+    w.objective_fight = std::max(w.objective_fight, given.mission_fight);  // D-296
     return w;
 }
 
