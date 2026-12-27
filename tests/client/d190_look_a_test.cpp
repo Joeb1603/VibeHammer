@@ -19,6 +19,7 @@
 #include "core/rules/scoring_forecast.hpp"
 #include "attack_forecast.hpp"
 #include "mission_view.hpp"
+#include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
 #include "timeline.hpp"
@@ -703,6 +704,45 @@ TEST(D190_MoveCard, ADragAwayFromTheTargetCrossesTheEndNotTheBases_1104) {
         }
     }
     EXPECT_GT(seen, 0u);
+}
+
+// ... and a drag's distance is judged by the M the model has where it stands, as core judges the drop, not by the M it
+// would have where it is dropped: an enemy aura (22.01) of -2" to M that it is dragged into or out of.
+TEST(D190_MoveCard, ADragIntoOrOutOfAnAuraOnMIsJudgedWhereTheModelStands_2201) {
+    using wh40k::test::unit_json;
+    for (const bool into : {true, false}) {
+        nlohmann::json scenario = wh40k::test::with_stock_rules(wh40k::test::small_battle(
+            {unit_json("chaos_chaos_space_marines/legionaries.json",
+                       {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                        {"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                       30.0f)},
+            {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f)}));
+        wh40k::test::add_test_record(scenario, Side::B, "d190_quagmire", {"Termagants"});
+        GameState gs = wh40k::test::build(scenario);
+        Unit& gants = wh40k::test::unit_with(gs, Side::B, "Termagants");
+        Unit& legion = wh40k::test::unit_with(gs, Side::A, "Aspiring Champion");
+        const UnitId mover = legion.id;
+        gants.models.resize(1);
+        legion.models.resize(1);
+        gants.models.front().position = Position{inches_to_mm(20.0f), inches_to_mm(30.0f), 0.0f};
+        // About 9" from the Termagant, or 4": outside its aura, or within it.
+        legion.models.front().position = Position{inches_to_mm(20.0f), inches_to_mm(into ? 20.0f : 25.0f), 0.0f};
+        (void)start_game(gs);
+        const GameAction start = action::StartMove{mover, MoveType::Normal, std::nullopt};
+        for (int i = 0; i < 50 && !validate_action(gs, Side::A, start).ok(); ++i) {
+            const std::vector<GameAction> legal = legal_actions(gs, gs.pending->side);
+            ASSERT_FALSE(legal.empty());
+            (void)apply_action(gs, gs.pending->side, legal.front());
+        }
+        ASSERT_TRUE(validate_action(gs, Side::A, start).ok());
+        (void)apply_action(gs, Side::A, start);
+        const Model& m = gs.find_unit(mover)->models.front();
+        const Position to{m.position.x, m.position.y + inches_to_mm(into ? 5.0f : -5.0f), 0.0f};
+        ASSERT_EQ(validate_action(gs, Side::A, action::ProposeModelMove{m.id, {to}}).ok(), into);  // M 6", and 4" in it
+        const std::optional<MoveCard> card = move_card(gs, {{m.id, to}});
+        ASSERT_TRUE(card);
+        EXPECT_EQ(card->checks.front().state, into ? CheckState::Good : CheckState::Bad) << card->checks.front().text;
+    }
 }
 
 // The move's worth reads who would hold each objective where the models stand now, not the control stored as the last

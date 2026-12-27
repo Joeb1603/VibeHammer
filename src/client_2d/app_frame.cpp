@@ -442,12 +442,16 @@ void App::sync_board() {
     // D-099 (M97): the answers the deciding side is offered (no Explosives button when it declines the stratagem).
     board_ = mode_ == Mode::Play && session_->pending() ? BoardInteraction(session_->state(), session_->legal_offered())
                                                          : BoardInteraction();
-    if (keep_aim_) {  // D-190 part 30: a stratagem used from the drawer with a target picked
-        const auto [shooter, target, kept_in] = *keep_aim_;
+    if (keep_aim_ && !(mode_ == Mode::Play && session_ && session_->pending() && keep_aim_->generation == generation_ &&
+                       keep_aim_->stage == session_->state().flow.stage)) {
         keep_aim_.reset();
-        const bool same_game = mode_ == Mode::Play && session_ && kept_in == generation_;
-        if (const ClickResult r = same_game ? board_.aim_again(session_->state(), shooter, target) : ClickResult{};
-            !r.menu.empty()) {
+    }
+    // D-190 part 30: a stratagem used from the drawer with a target picked, once its own selections are made (Explosives').
+    if (keep_aim_ && std::holds_alternative<core::decision::Shoot>(session_->pending()->kind)) {
+        const core::action::Shoot shooter = keep_aim_->shooter;
+        const core::UnitId target = keep_aim_->target;
+        keep_aim_.reset();
+        if (const ClickResult r = board_.aim_again(session_->state(), shooter, target); !r.menu.empty()) {
             selected_unit_ = shooter.unit;
             menu_unit_ = target;
             apply(r);

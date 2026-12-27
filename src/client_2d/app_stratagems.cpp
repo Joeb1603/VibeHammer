@@ -142,7 +142,7 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
         if (const ShotPlan* plan = board_.custom_shot() ? board_.shot_plan() : nullptr; plan != nullptr && plan->unit_default()) {
             target = plan->unit_default()->target;
         }
-        if (target) keep_aim_ = KeptAim{*shooter, *target, generation_};
+        if (target) keep_aim_ = KeptAim{*shooter, *target, generation_, session_->state().flow.stage};
     }
     const std::size_t before = session_->history().size();
     submit_all({*chosen});

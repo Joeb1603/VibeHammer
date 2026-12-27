@@ -992,6 +992,7 @@ private:
         core::action::Shoot shooter;
         core::UnitId target;
         std::uint64_t generation = 0;  // the board's when it was kept: another game or an undo drops it
+        core::Stage stage{};           // and the step: kept through the stratagem's own selections (15.05), not past it
     };
     std::optional<KeptAim> keep_aim_;  // the shooter and target to pick again
     double dragged_at_ = 0.0;                                                  // and when

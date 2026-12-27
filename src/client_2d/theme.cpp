@@ -21,16 +21,15 @@ void place_tooltip() {
     const ImGuiViewport* screen = ImGui::GetMainViewport();
     const ImVec2 panel = ImGui::GetWindowPos();
     if (panel.x <= screen->Pos.x + screen->Size.x * 0.5f) return;
-    // Down from the item, or up from it in the lower half: its height isn't known yet. An item scrolled partly out of
-    // view starts or ends outside the window: from the window's edge then (ImGui keeps a placed window where it is put).
+    // Beside the item, as far down the tooltip as the item is down the window: its height isn't known yet, and so placed
+    // any tooltip no taller than the window lies wholly in it (ImGui keeps a placed window where it is put). An item
+    // scrolled partly out of view may have its middle outside the window: from the window's edge then.
     const bool item = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
-    const float first = screen->Pos.y;
-    const float last = screen->Pos.y + screen->Size.y;
-    const float top = std::clamp(item ? ImGui::GetItemRectMin().y : ImGui::GetMousePos().y, first, last);
-    const float bottom = std::clamp(item ? ImGui::GetItemRectMax().y : ImGui::GetMousePos().y, first, last);
-    const bool down = top < screen->Pos.y + screen->Size.y * 0.5f;
-    ImGui::SetNextWindowPos(ImVec2(panel.x - ImGui::GetFontSize() * 0.5f, down ? top : bottom), ImGuiCond_Always,
-                            ImVec2(1.0f, down ? 0.0f : 1.0f));
+    const float middle = item ? (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) * 0.5f : ImGui::GetMousePos().y;
+    const float height = std::max(1.0f, screen->Size.y);
+    const float down = std::clamp((middle - screen->Pos.y) / height, 0.0f, 1.0f);
+    ImGui::SetNextWindowPos(ImVec2(panel.x - ImGui::GetFontSize() * 0.5f, screen->Pos.y + down * height), ImGuiCond_Always,
+                            ImVec2(1.0f, down));
 }
 
 void show_tooltip(const char* fmt, va_list args) {
