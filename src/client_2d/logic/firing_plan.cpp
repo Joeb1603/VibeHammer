@@ -34,14 +34,6 @@ struct Why {
 Why why_not(const core::GameState& state, const core::Unit& shooter, const core::Model& m, std::size_t weapon,
             core::ShootingType type, const core::Unit& target) {
     const std::string name = unit_player_name(state, target.id);
-    const core::VisibilityProblem seen = core::visibility_problem(state, m, target);
-    switch (seen.kind) {
-        case core::VisibilityProblemKind::Terrain:
-        case core::VisibilityProblemKind::Models: return {"can't see " + name, plain_text(seen.text)};
-        case core::VisibilityProblemKind::Hidden: return {name + " is hidden from it", plain_text(seen.text)};
-        case core::VisibilityProblemKind::LoneOperative: return {"too far from " + name, plain_text(seen.text)};
-        case core::VisibilityProblemKind::None: break;
-    }
     std::string reason;
     for (std::size_t p = 0; weapon < m.weapons.size() && p < m.weapons[weapon].profiles.size(); ++p) {
         if (m.weapons[weapon].profiles[p].kind != core::WeaponKind::Ranged) continue;
@@ -50,7 +42,21 @@ Why why_not(const core::GameState& state, const core::Unit& shooter, const core:
             core::shot_problems(state, shooter, type, std::span<const core::ShotDeclaration>(&d, 1));
         if (!problems.empty() && reason.empty()) reason = plain_text(problems.front());
     }
-    const bool range = reason.find("range") != std::string::npos;
+    const core::VisibilityProblem seen = core::visibility_problem(state, m, target);
+    // 10.07: an [INDIRECT FIRE] weapon in indirect shooting needs no line of sight: the engine's reason is another one.
+    const bool sight = type != core::ShootingType::Indirect || reason == plain_text(seen.text);
+    switch (seen.kind) {
+        case core::VisibilityProblemKind::Terrain:
+        case core::VisibilityProblemKind::Models:
+            if (sight) return {"can't see " + name, plain_text(seen.text)};
+            break;
+        case core::VisibilityProblemKind::Hidden:
+            if (sight) return {name + " is hidden from it", plain_text(seen.text)};
+            break;
+        case core::VisibilityProblemKind::LoneOperative: return {"too far from " + name, plain_text(seen.text)};
+        case core::VisibilityProblemKind::None: break;
+    }
+    const bool range = reason.find("is not within range") != std::string::npos;
     return {(range ? "out of range of " : "can't fire at ") + name, reason};
 }
 
@@ -185,7 +191,10 @@ FiringPlanView plan_view(const core::GameState& state, const ShotPlan& plan, boo
     int number = 0;
     for (const core::Model& m : shooter->models) {
         ++number;
-        const std::vector<ShotOption> options = plan.options_for(m.id);
+        std::vector<ShotOption> options = plan.options_for(m.id);
+        if (plan.one_target() && view.aimed) {  // 15.09: another unit is picked on the board, for them all
+            std::erase_if(options, [&](const ShotOption& o) { return o.declaration.target != *view.aimed; });
+        }
         const std::vector<core::ShotDeclaration> firing = plan.declarations_for(m.id);
         std::vector<std::size_t> weapons;
         for (std::size_t w = 0; w < m.weapons.size(); ++w) {

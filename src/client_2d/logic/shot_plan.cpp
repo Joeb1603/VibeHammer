@@ -5,6 +5,7 @@
 
 #include "core/model/keywords.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/state/queries.hpp"
 #include "core/state/transports.hpp"
 #include "unit_style.hpp"
 
@@ -88,6 +89,20 @@ void ShotPlan::set_firing_deck(const core::GameState& state, std::vector<core::F
     if (default_) next.default_ = default_;
     next.own_weapons_ = next.own_weapons_ && own_weapons_;
     next.every_weapon_ = every_weapon_;
+    // The player's edits of the models' own weapons stay; the lent ones (after them, 24.14) start from the default.
+    const core::Unit* u = state.find_unit(unit_);
+    for (const auto& [model, edited] : overrides_) {
+        const core::Model* m = u != nullptr ? core::find_model(*u, model) : nullptr;
+        if (m == nullptr) continue;
+        const std::size_t own = m->weapons.size();
+        const std::vector<core::ShotDeclaration> now = next.declarations_for(model);
+        std::vector<core::ShotDeclaration> kept = edited;
+        std::erase_if(kept, [&](const core::ShotDeclaration& d) { return d.weapon_index >= own; });
+        next.overrides_[model] = std::move(kept);
+        for (const core::ShotDeclaration& d : now) {
+            if (d.weapon_index >= own) next.set_weapon(model, d.weapon_index, d);
+        }
+    }
     *this = std::move(next);
 }
 
@@ -138,6 +153,7 @@ std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, co
                                                          std::optional<bool> close_quarters) const {
     std::vector<const ShotOption*> mine;
     for (const ShotOption& o : options_) {
+        if (one_target() && o.declaration.target != target) continue;  // 15.09: the others hold fire
         if (o.declaration.model == model && !o.hazardous) mine.push_back(&o);
     }
     if (mine.empty()) return {};
@@ -189,23 +205,29 @@ std::vector<core::ShotDeclaration> ShotPlan::declarations_for(core::ModelId mode
     }
     if (!default_) return {};
     if (own_weapons_) return own_weapons(model, default_->target);  // D-071: a mixed loadout's default
+    // The choice on each of the model's weapons of that name (a model can carry two).
+    std::vector<core::ShotDeclaration> chosen;
+    bool close_quarters = false;
     for (const ShotOption& o : options_) {
         if (o.declaration.model == model && o.weapon == default_->weapon &&
             o.declaration.profile_index == default_->profile_index && o.declaration.target == default_->target) {
             if (!every_weapon_) return {o.declaration};
-            // D-190 part 29: with it, the model's other weapons (of the same set, 24.07).
-            std::vector<core::ShotDeclaration> all;
-            bool in = false;
-            for (const core::ShotDeclaration& d : own_weapons(model, default_->target, o.close_quarters)) {
-                if (!in && d.weapon_index >= o.declaration.weapon_index) {
-                    all.push_back(o.declaration);
-                    in = true;
-                }
-                if (d.weapon_index != o.declaration.weapon_index) all.push_back(d);
-            }
-            if (!in) all.push_back(o.declaration);
-            return all;
+            chosen.push_back(o.declaration);
+            close_quarters = o.close_quarters;
         }
+    }
+    if (!chosen.empty()) {
+        // D-190 part 29: with it, the model's other weapons (of the same set, 24.07), in weapon order.
+        for (const core::ShotDeclaration& d : own_weapons(model, default_->target, close_quarters)) {
+            const bool there = std::any_of(chosen.begin(), chosen.end(), [&](const core::ShotDeclaration& c) {
+                return c.weapon_index == d.weapon_index;
+            });
+            if (!there) chosen.push_back(d);
+        }
+        std::sort(chosen.begin(), chosen.end(), [](const core::ShotDeclaration& x, const core::ShotDeclaration& y) {
+            return x.weapon_index < y.weapon_index;
+        });
+        return chosen;
     }
     if (mixed_ || every_weapon_) return own_weapons(model, default_->target);  // D-071: a model without the chosen weapon
     return {};  // e.g. out of range: this model doesn't fire

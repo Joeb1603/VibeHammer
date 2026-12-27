@@ -96,7 +96,7 @@ App::FiringPanel* App::firing_panel() {
     f.blocked.clear();
     std::vector<core::ModelId> looked;
     for (const FiringRow& r : f.view.rows) {
-        if (!f.view.aimed || r.why.empty()) continue;
+        if (!f.view.aimed || !r.why.starts_with("can't see")) continue;  // not one it needs no line of sight to (10.07)
         for (const FiringWeapon& w : r.weapons) {
             if (std::find(looked.begin(), looked.end(), w.model) != looked.end()) continue;
             looked.push_back(w.model);

@@ -9,9 +9,11 @@
 #include <variant>
 #include <vector>
 
+#include "board_interaction.hpp"
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/terrain_shape.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/rules/terrain.hpp"
 #include "core/state/transports.hpp"
 #include "firing_plan.hpp"
@@ -172,4 +174,104 @@ TEST(D190_FiringPlan, FiringDecksLentWeapons) {
     EXPECT_FALSE(view.rows.back().stats.empty());
     EXPECT_TRUE(view.rows.back().target.has_value());
     EXPECT_TRUE(validate_action(gs, Side::A, plan.expand()).ok());
+    // The player's edits stay when another weapon is lent: a weapon of its own that holds fire still does.
+    ASSERT_GT(before, 0u);
+    ASSERT_TRUE(view.rows[0].target.has_value());
+    set_firing_row(plan, view.rows[0], std::nullopt);
+    plan.set_firing_deck(gs, {});
+    EXPECT_FALSE(firing_plan_view(gs, plan, false).rows.at(0).target.has_value());
+    plan.set_firing_deck(gs, {options[0]});
+    const FiringPlanView again = firing_plan_view(gs, plan, false);
+    EXPECT_FALSE(again.rows.at(0).target.has_value());
+    EXPECT_TRUE(again.rows.back().target.has_value()) << "the lent weapon fires";
+    EXPECT_TRUE(validate_action(gs, Side::A, plan.expand()).ok());
+}
+
+// "Split fire..." aims at the unit clicked, though the first model can't see it and fires elsewhere.
+TEST(D190_FiringPlan, TheBoardOpensItAtTheUnitClicked) {
+    const GameState gs = walled();
+    BoardInteraction board(gs, legal_actions(gs, Side::B));
+    ClickResult picked = board.click(gs, kGants);
+    for (const MenuEntry& e : picked.menu) {  // several shooting types: the normal one
+        const auto* s = std::get_if<action::Shoot>(&e.action);
+        if (s == nullptr || e.cancel || s->type != ShootingType::Normal) continue;
+        (void)board.choose(gs, e);
+        break;
+    }
+    const ClickResult r = board.click(gs, kHidden);
+    const auto custom = std::find_if(r.menu.begin(), r.menu.end(), [](const MenuEntry& e) { return e.custom; });
+    ASSERT_NE(custom, r.menu.end());
+    ASSERT_EQ(std::get<action::Shoot>(custom->action).shots.front().target, kOpen) << "the first model's shot";
+    (void)board.choose(gs, *custom);
+    ASSERT_TRUE(board.custom_shot());
+    const FiringPlanView view = firing_plan_view(gs, *board.shot_plan(), false);
+    EXPECT_EQ(view.aimed, kHidden);
+    ASSERT_EQ(view.rows.size(), 3u);
+    EXPECT_TRUE(view.rows[0].switched);
+    EXPECT_FALSE(view.rows[1].switched);
+}
+
+// 10.04: a model with two of the weapon fires both with the profile chosen.
+TEST(D190_FiringPlan, TwoOfAWeaponFireTheProfileChosen) {
+    GameState gs = wh40k::test::shoot_step_state();
+    Model& m = gs.units[0].models[0];
+    const auto rifle = std::find_if(m.weapons.begin(), m.weapons.end(), [](const Weapon& w) { return w.profiles.size() > 1; });
+    ASSERT_NE(rifle, m.weapons.end());
+    const Weapon twin = *rifle;
+    m.weapons.push_back(twin);
+    ShotPlan plan(gs, gs.units[0].id, ShootingType::Normal);
+    plan.fire_every_weapon();
+    plan.set_default(ShotChoice{twin.name, 1, gs.units[1].id});
+    const std::vector<ShotDeclaration> shots = plan.declarations_for(m.id);
+    EXPECT_EQ(std::count_if(shots.begin(), shots.end(), [](const ShotDeclaration& d) { return d.profile_index == 1; }), 2);
+    EXPECT_TRUE(validate_action(gs, Side::A, plan.expand()).ok());
+}
+
+// 10.07: an [INDIRECT FIRE] weapon needs no line of sight, so out of its range is why it can't fire over the wall.
+TEST(D190_FiringPlan, AnIndirectWeaponIsOutOfRangeNotOutOfSight) {
+    GameState gs = walled();
+    for (Weapon& w : gs.units[1].models[0].weapons) {
+        for (WeaponProfile& p : w.profiles) {
+            if (p.kind != WeaponKind::Ranged) continue;
+            p.abilities.push_back(ability::IndirectFire{});
+            p.range_mm = 100.0f;
+        }
+    }
+    ShotPlan plan(gs, kGants, ShootingType::Indirect);
+    plan.fire_every_weapon();
+    for (const ShotOption& o : plan.options()) {
+        if (o.declaration.target == kHidden) plan.set_default(ShotChoice{o.weapon, o.declaration.profile_index, kHidden});
+    }
+    const FiringPlanView view = firing_plan_view(gs, plan, false);
+    ASSERT_EQ(view.aimed, kHidden);
+    EXPECT_EQ(view.rows.at(0).why, "out of range of " + unit_player_name(gs, kHidden)) << view.rows.at(0).reason;
+    // Its weapon without the ability does need one.
+    for (Weapon& w : gs.units[1].models[0].weapons) {
+        for (WeaponProfile& p : w.profiles) {
+            if (p.kind == WeaponKind::Ranged) p.abilities.pop_back();
+        }
+    }
+    EXPECT_EQ(firing_plan_view(gs, plan, false).rows.at(0).why, "can't see " + unit_player_name(gs, kHidden));
+}
+
+// 15.09: snap shooting can only target one enemy unit: a model that can't see it holds fire, and no row offers another.
+TEST(D190_FiringPlan, SnapShootingKeepsToOneUnit) {
+    const GameState gs = walled();
+    ShotPlan plan(gs, kGants, ShootingType::Snap);
+    plan.fire_every_weapon();
+    for (const ShotOption& o : plan.options()) {
+        if (o.declaration.target != kHidden) continue;
+        plan.set_default(ShotChoice{o.weapon, o.declaration.profile_index, kHidden});
+        break;
+    }
+    const std::vector<ShotDeclaration> shots = plan.expand().shots;
+    ASSERT_EQ(shots.size(), 2u);
+    EXPECT_TRUE(shot_problems(gs, *gs.find_unit(kGants), ShootingType::Snap, shots).empty());
+    const FiringPlanView view = firing_plan_view(gs, plan, false);
+    ASSERT_EQ(view.rows.size(), 3u);
+    EXPECT_FALSE(view.rows[0].target.has_value());
+    EXPECT_EQ(view.rows[0].why, "can't see " + unit_player_name(gs, kHidden));
+    for (const FiringRow& r : view.rows) {
+        for (const FiringOption& o : r.options) EXPECT_EQ(o.target, kHidden);
+    }
 }

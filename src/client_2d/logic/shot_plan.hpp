@@ -47,7 +47,8 @@ public:
     ShotPlan(const core::GameState& state, core::UnitId unit, core::ShootingType type,
              std::vector<core::FiringDeckWeapon> firing_deck = {});
     [[nodiscard]] const std::vector<core::FiringDeckWeapon>& firing_deck() const noexcept { return firing_deck_; }
-    // The plan rebuilt with these embarked models' weapons, its unit-wide choice kept.
+    // The plan rebuilt with these embarked models' weapons, its unit-wide choice and the edits of the
+    // models' own weapons kept.
     void set_firing_deck(const core::GameState& state, std::vector<core::FiringDeckWeapon> firing_deck);
 
     [[nodiscard]] core::UnitId unit() const noexcept { return unit_; }
@@ -84,6 +85,11 @@ public:
     // D-190 part 29: one weapon of a model at `choice` (one of its options; nullopt: it holds fire), its other weapons as
     // they were, except those of 24.07's other set.
     void set_weapon(core::ModelId model, std::size_t weapon_index, std::optional<core::ShotDeclaration> choice);
+    // 15.09: snap shooting can only target one enemy unit, so a board's plan (fire_every_weapon) keeps to the unit-wide
+    // choice's.
+    [[nodiscard]] bool one_target() const noexcept {
+        return every_weapon_ && type_ == core::ShootingType::Snap;
+    }
     // 24.07 applies to the model: its [CLOSE-QUARTERS] and [PISTOL] weapons, or its others.
     [[nodiscard]] bool one_set(core::ModelId model) const;
     [[nodiscard]] bool is_overridden(core::ModelId model) const { return overrides_.count(model) > 0; }
