@@ -236,5 +236,106 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 60
+      },
+      {
+        "min_models": 6,
+        "points": 120
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 5
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Rough Rider w/ Hunting lance",
+        "fixed": [
+          "Laspistol",
+          "Lasgun",
+          "Hunting lance",
+          "Steed's hooves"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Rough Rider w/ Goad lance",
+        "fixed": [
+          "Laspistol",
+          "Lasgun",
+          "Goad lance",
+          "Steed's hooves"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Rough Rider Sergeant",
+        "fixed": [
+          "Lasgun",
+          "Laspistol",
+          "Steed's hooves"
+        ],
+        "slots": [
+          {
+            "name": "Power sabre",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Power sabre",
+                "weapons": [
+                  "Power sabre"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Hunting Lance",
+            "default": "Hunting lance",
+            "options": [
+              {
+                "name": "Goad lance",
+                "weapons": [
+                  "Goad lance"
+                ]
+              },
+              {
+                "name": "Hunting lance",
+                "weapons": [
+                  "Hunting lance"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "weapons": [
+          "Goad lance"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

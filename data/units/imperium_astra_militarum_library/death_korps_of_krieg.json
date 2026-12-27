@@ -29,10 +29,830 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Death Korps of Krieg Medi-pack",
+      "text": "At the start of your Command phase, if the bearer’s unit is below its Starting Strength, you can return up to D3 destroyed Death Korps Troopers to this unit (if this unit contains two models equipped with a Death Korps medi-pack, return up to D3+1 destroyed Death Korps Troopers to this unit instead).",
+      "wargear": "Death Korps of Krieg Medi-pack",
+      "model_types": [
+        "Death Korps Trooper w/ Death Korps medi-pack"
+      ],
+      "carried": [
+        "Death Korps Trooper w/ Death Korps medi-pack"
+      ]
+    },
+    {
+      "name": "Vox-caster",
+      "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly **^^Officer^^** models within 6\": on a 5+, you gain 1CP",
+      "wargear": "Vox-caster",
+      "model_types": [
+        "Death Korps Trooper w/ Vox-caster"
+      ],
+      "carried": [
+        "Death Korps Trooper w/ Vox-caster"
+      ]
+    }
+  ],
   "composition": {
-    "min_models": 1,
-    "max_models": 0
+    "min_models": 10,
+    "max_models": 20
   },
-  "model_types": [],
-  "weapons": {}
+  "model_types": [
+    {
+      "name": "Death Korps Trooper",
+      "min": 5,
+      "max": 18,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Lasgun",
+        "Close combat weapon"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Lasgun"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Death Korps medi-pack",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Lasgun",
+        "Close combat weapon"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Lasgun"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Vox-caster",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Lasgun",
+        "Close combat weapon"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Lasgun"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Flamer",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Flamer"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Flamer"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Grenade launcher",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Grenade launcher"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Grenade launcher"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Long-las",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Long-las"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Long-las"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Meltagun",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Meltagun"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Meltagun"
+      ]
+    },
+    {
+      "name": "Death Korps Trooper w/ Plasma gun",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Plasma gun"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Plasma gun"
+      ]
+    },
+    {
+      "name": "Death Korps Watchmaster",
+      "min": 1,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Chainsword",
+        "Laspistol"
+      ],
+      "weapon_options": [
+        "Bolt pistol",
+        "Boltgun",
+        "Chainsword",
+        "Close combat weapon",
+        "Laspistol",
+        "Plasma pistol",
+        "Power weapon"
+      ]
+    }
+  ],
+  "weapons": {
+    "Lasgun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Lasgun",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Rapid Fire 1"
+          ]
+        }
+      ]
+    },
+    "Close combat weapon": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Close combat weapon",
+          "range_in": null,
+          "A": 1,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Flamer": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Flamer",
+          "range_in": 12,
+          "A": "D6",
+          "skill": "N/A",
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Ignores Cover",
+            "Torrent"
+          ]
+        }
+      ]
+    },
+    "Grenade launcher": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Grenade launcher - frag",
+          "range_in": 24,
+          "A": "D3",
+          "skill": 4,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Blast"
+          ]
+        },
+        {
+          "name": "Grenade launcher - krak",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 9,
+          "AP": -2,
+          "D": "D3",
+          "abilities": []
+        }
+      ]
+    },
+    "Long-las": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Long-las",
+          "range_in": 36,
+          "A": 1,
+          "skill": 4,
+          "S": 4,
+          "AP": -2,
+          "D": 2,
+          "abilities": [
+            "Heavy",
+            "Precision"
+          ]
+        }
+      ]
+    },
+    "Meltagun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Meltagun",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 9,
+          "AP": -4,
+          "D": "D6",
+          "abilities": [
+            "Melta 2"
+          ]
+        }
+      ]
+    },
+    "Plasma gun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Plasma gun - standard",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 7,
+          "AP": -2,
+          "D": 1,
+          "abilities": [
+            "Rapid Fire 1"
+          ]
+        },
+        {
+          "name": "Plasma gun - supercharge",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 8,
+          "AP": -3,
+          "D": 2,
+          "abilities": [
+            "Rapid Fire 1",
+            "Hazardous"
+          ]
+        }
+      ]
+    },
+    "Boltgun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Boltgun",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Rapid Fire 1"
+          ]
+        }
+      ]
+    },
+    "Chainsword": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Chainsword",
+          "range_in": null,
+          "A": 3,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Power weapon": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Power weapon",
+          "range_in": null,
+          "A": 2,
+          "skill": 4,
+          "S": 4,
+          "AP": -2,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Laspistol": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Laspistol",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Pistol"
+          ]
+        }
+      ]
+    },
+    "Bolt pistol": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Bolt pistol",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Pistol"
+          ]
+        }
+      ]
+    },
+    "Plasma pistol": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Plasma pistol - standard",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 7,
+          "AP": -2,
+          "D": 1,
+          "abilities": [
+            "Pistol"
+          ]
+        },
+        {
+          "name": "Plasma pistol - supercharge",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 8,
+          "AP": -3,
+          "D": 2,
+          "abilities": [
+            "Hazardous",
+            "Pistol"
+          ]
+        }
+      ]
+    }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 70
+      },
+      {
+        "min_models": 20,
+        "points": 135
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Death Korps Trooper",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Death Korps medi-pack",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Vox-caster",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Grenade launcher",
+        "fixed": [
+          "Close combat weapon",
+          "Grenade launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Long-las",
+        "fixed": [
+          "Close combat weapon",
+          "Long-las"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Meltagun",
+        "fixed": [
+          "Close combat weapon",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Plasma gun",
+        "fixed": [
+          "Close combat weapon",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Death Korps Watchmaster",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear Options",
+            "default": "Chainsword and Laspistol",
+            "options": [
+              {
+                "name": "Boltgun and close combat weapon",
+                "weapons": [
+                  "Close combat weapon",
+                  "Boltgun"
+                ]
+              },
+              {
+                "name": "Chainsword and Laspistol",
+                "weapons": [
+                  "Chainsword",
+                  "Laspistol"
+                ]
+              },
+              {
+                "name": "Chainsword and Bolt pistol",
+                "weapons": [
+                  "Chainsword",
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Chainsword and Plasma pistol",
+                "weapons": [
+                  "Chainsword",
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Power weapon and Laspistol",
+                "weapons": [
+                  "Power weapon",
+                  "Laspistol"
+                ]
+              },
+              {
+                "name": "Power weapon and Bolt pistol",
+                "weapons": [
+                  "Power weapon",
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Power weapon and Plasma pistol",
+                "weapons": [
+                  "Power weapon",
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Death Korps Trooper w/ Flamer",
+          "Death Korps Trooper w/ Grenade launcher",
+          "Death Korps Trooper w/ Long-las",
+          "Death Korps Trooper w/ Meltagun",
+          "Death Korps Trooper w/ Plasma gun"
+        ],
+        "max": 10,
+        "below_models": {
+          "models": 20,
+          "max": 2
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper",
+        "max": 18,
+        "below_models": {
+          "models": 20,
+          "max": 9
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Death Korps medi-pack",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Vox-caster",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Flamer",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Grenade launcher",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Long-las",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Meltagun",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Trooper w/ Plasma gun",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Death Korps Watchmaster",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_types": [
+          "Death Korps Trooper w/ Flamer",
+          "Death Korps Trooper w/ Grenade launcher",
+          "Death Korps Trooper w/ Long-las",
+          "Death Korps Trooper w/ Meltagun",
+          "Death Korps Trooper w/ Plasma gun"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Death Korps Trooper",
+          "Death Korps Trooper w/ Death Korps medi-pack",
+          "Death Korps Trooper w/ Vox-caster",
+          "Death Korps Trooper w/ Flamer",
+          "Death Korps Trooper w/ Grenade launcher",
+          "Death Korps Trooper w/ Long-las",
+          "Death Korps Trooper w/ Meltagun",
+          "Death Korps Trooper w/ Plasma gun",
+          "Death Korps Watchmaster"
+        ],
+        "max": 34,
+        "below_models": {
+          "models": 20,
+          "max": 10
+        }
+      },
+      {
+        "model_types": [
+          "Death Korps Trooper w/ Death Korps medi-pack",
+          "Death Korps Trooper w/ Vox-caster",
+          "Death Korps Trooper w/ Flamer",
+          "Death Korps Trooper w/ Grenade launcher",
+          "Death Korps Trooper w/ Long-las",
+          "Death Korps Trooper w/ Meltagun",
+          "Death Korps Trooper w/ Plasma gun",
+          "Death Korps Watchmaster"
+        ],
+        "max": 10,
+        "below_models": {
+          "models": 20,
+          "max": 16
+        }
+      },
+      {
+        "model_types": [
+          "Death Korps Trooper",
+          "Death Korps Trooper w/ Death Korps medi-pack",
+          "Death Korps Trooper w/ Vox-caster",
+          "Death Korps Trooper w/ Flamer",
+          "Death Korps Trooper w/ Grenade launcher",
+          "Death Korps Trooper w/ Long-las",
+          "Death Korps Trooper w/ Meltagun",
+          "Death Korps Trooper w/ Plasma gun"
+        ],
+        "max": 18,
+        "below_models": {
+          "models": 20,
+          "max": 32
+        }
+      }
+    ]
+  }
 }

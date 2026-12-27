@@ -6,7 +6,7 @@
     "datasheets": 1087,
     "converted": 1087,
     "loads": 1035,
-    "list_building": 869,
+    "list_building": 884,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
@@ -20,9 +20,9 @@
       "sourced": 74,
       "unsourced": 50
     },
-    "without_list_building_reported": 166,
+    "without_list_building_reported": 151,
     "points_crosscheck": {
-      "agree": 861,
+      "agree": 876,
       "differ": 3,
       "not_in_wahapedia": 5
     }
@@ -40,7 +40,7 @@
       "excluded_missing": 0,
       "converted": 82,
       "loads": 77,
-      "list_building": 53,
+      "list_building": 54,
       "not_converted": 0,
       "written_here": 0
     },
@@ -56,7 +56,7 @@
       "excluded_missing": 0,
       "converted": 39,
       "loads": 39,
-      "list_building": 28,
+      "list_building": 29,
       "not_converted": 0,
       "written_here": 0
     },
@@ -200,7 +200,7 @@
       "excluded_missing": 0,
       "converted": 103,
       "loads": 89,
-      "list_building": 65,
+      "list_building": 74,
       "not_converted": 0,
       "written_here": 27
     },
@@ -296,7 +296,7 @@
       "excluded_missing": 0,
       "converted": 136,
       "loads": 124,
-      "list_building": 107,
+      "list_building": 119,
       "not_converted": 0,
       "written_here": 0
     },
@@ -376,7 +376,7 @@
       "excluded_missing": 0,
       "converted": 90,
       "loads": 83,
-      "list_building": 72,
+      "list_building": 74,
       "not_converted": 0,
       "written_here": 29
     },
@@ -900,18 +900,15 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Corsair Skyreavers/Skyreaver w/ blaster': its maximum raised to 2 under conditions; read without it (D-179)",
         "note: D-079: 'Corsair Skyreavers/Skyreaver w/ flamer': its maximum raised to 2 under conditions; read without it (D-179)",
         "note: D-079: 'Corsair Skyreavers/Skyreaver w/ fusion gun': its maximum raised to 2 under conditions; read without it (D-179)",
-        "note: D-079: 'Corsair Skyreavers/Skyreaver w/ shredder': its maximum raised to 2 under conditions; read without it (D-179)",
-        "warning: D-079: Corsair Skyreavers/Skyreavers w/ alternative weapons: modifier {'field': 'bef9-e65b-4cab-66df', 'type': 'set', 'value': 4, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'atLeast', 'value': 10}]}",
-        "warning: D-079: 'Corsair Skyreavers': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Corsair Skyreavers/Skyreavers w/ alternative weapons: modifier {'field': 'bef9-e65b-4cab-66df', 'type': 'set', 'value': 4, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'atLeast', 'value': 10}]}"
+        "note: D-079: 'Corsair Skyreavers/Skyreaver w/ shredder': its maximum raised to 2 under conditions; read without it (D-179)"
+      ]
     },
     {
       "path": "data/units/aeldari_aeldari_library/corsair_voidreavers.json",
@@ -6500,7 +6497,6 @@
         "warning: D-079: Chaos Terminators: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 paired accursed weapons per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '32bc-0724-a7cf-f17c', 'field': 'selections', 'includeChildSelections",
         "warning: D-079: Chaos Terminators: modifier {'field': 'error', 'type': 'add', 'value': 'Max 3 power fists per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'a1b4-80b4-e85e-96ec', 'field': 'selections', 'includeChildSelections': True, 'sc",
         "warning: D-079: Chaos Terminators: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 chainfist per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'd2a3-be7e-4ec8-f9f6', 'field': 'selections', 'includeChildSelections': True, 'scop",
-        "warning: D-079: Chaos Terminators/Heavy weapon: constraint {'id': '6dfe-76a0-6932-8f99', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue': False, 'scope': '45f6-8429-a1d9-2a51', 'shared': True, 'type': 'max', 'value': 2}",
         "warning: D-079: 'Chaos Terminators': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Chaos Terminators: modifier {'field': 'error', 'type': 'add', 'value': 'Max 1 paired accursed weapons per 5 models', 'conditionGroups': [{'type': 'or', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '32bc-0724-a7cf-f17c', 'field': 'selections', 'includeChildSelections"
@@ -6684,15 +6680,15 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: 'Jakhals/8 chainblades': an optional unit-level upgrade of models taken together (Jakhal), none of them a model type; not offered (D-231)",
+        "note: D-079: 'Jakhals/2 mauler chainblades, 15 chainblades': an optional unit-level upgrade of models taken together (Jakhal w/ mauler chainblade and Jakhal), none of them a model type; not offered (D-231)",
+        "note: D-079: 'Jakhals/17 chainblades': an optional unit-level upgrade of models taken together (Jakhal), none of them a model type; not offered (D-231)",
+        "note: D-079: 'Jakhals/1 mauler chainblade, 7 chainblades': an optional unit-level upgrade of models taken together (Jakhal w/ mauler chainblade and Jakhal), none of them a model type; not offered (D-231)",
+        "note: D-079: 'Jakhals/1 mauler chainblade, 16 chainblades': an optional unit-level upgrade of models taken together (Jakhal w/ mauler chainblade and Jakhal), none of them a model type; not offered (D-231)",
         "note: D-079: 'Jakhals': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Jakhals/Icon of Khorne': an optional unit-level upgrade, not offered (D-179)",
         "note: D-079: Jakhals: size bracket {'min_models': 11, 'points': 120} is above the composition's 2 models; left out (D-170)",
         "warning: D-079: Jakhals/Jakhals: a unit-level group without model types",
-        "warning: D-079: Jakhals/8 chainblades: a unit-level entry",
-        "warning: D-079: Jakhals/2 mauler chainblades, 15 chainblades: a unit-level entry",
-        "warning: D-079: Jakhals/17 chainblades: a unit-level entry",
-        "warning: D-079: Jakhals/1 mauler chainblade, 7 chainblades: a unit-level entry",
-        "warning: D-079: Jakhals/1 mauler chainblade, 16 chainblades: a unit-level entry",
         "warning: D-079: Jakhals/Dishonoured: modifier {'field': '8665-285f-d6b8-3c73', 'type': 'set', 'value': 2, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': 'c2d6-b088-fddb-cca6', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue': False, 's",
         "warning: D-079: Jakhals/Dishonoured: modifier {'field': 'a3cf-4206-5e1b-262f', 'type': 'set', 'value': 2, 'conditionGroups': [{'type': 'or', 'conditions': [{'childId': 'c2d6-b088-fddb-cca6', 'field': 'selections', 'includeChildForces': False, 'includeChildSelections': True, 'percentValue': False, 's",
         "warning: D-079: Jakhals/Dishonoured: a group's minimum a modifier changes",
@@ -6876,7 +6872,6 @@
       },
       "notes": [
         "warning: D-079: Acolyte Hybrids with Autopistols: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7b",
-        "warning: D-079: Acolyte Hybrids with Autopistols/Acolyte Hybrid w/ Cult Icon: constraint {'id': '8a02-4f5f-231a-4ef5', 'field': 'selections', 'includeChildSelections': True, 'scope': '04cc-6196-1755-ad58', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Acolyte Hybrids with Autopistols/Acolyte Hybrid w/ Heavy Mining Tool/Heavy mining tool: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 3 heavy mining tools with less than 10 models in unit', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '75e3-460c",
         "warning: D-079: 'Acolyte Hybrids with Autopistols': no list_building written (unrecognised data above)"
       ],
@@ -6894,7 +6889,6 @@
       "notes": [
         "note: 'Acolyte Hybrids with Hand Flamers' model type 'Acolyte Hybrid w/ Hand Flamer': no maximum in BSData; 9 from the composition (D-138)",
         "warning: D-079: Acolyte Hybrids with Hand Flamers: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7",
-        "warning: D-079: Acolyte Hybrids with Hand Flamers/Acolyte Hybrid w/ Cult Icon: constraint {'id': 'bf02-dac2-df39-95a6', 'field': 'selections', 'includeChildSelections': True, 'scope': 'a197-f6c3-5d4a-5326', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: Acolyte Hybrids with Hand Flamers/Acolyte Hybrid w/ Demolition Charge, and Cult Claws and Knife/Demolition charge: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 2 Demolition charges per 5 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '36",
         "warning: D-079: 'Acolyte Hybrids with Hand Flamers': no list_building written (unrecognised data above)"
       ],
@@ -7087,7 +7081,6 @@
         "note: 'Hybrid Metamorphs' model type 'Hybrid Metamorph w/ Autopistol': no maximum in BSData; 9 from the composition (D-138)",
         "note: 'Hybrid Metamorphs' model type 'Hybrid Metamorph w/ Hand Flamer': no maximum in BSData; 9 from the composition (D-138)",
         "warning: D-079: Hybrid Metamorphs: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName",
-        "warning: D-079: Hybrid Metamorphs/Hybrid Metamorph w/ Cult Icon: constraint {'id': '5489-d26b-ae5d-71db', 'field': 'selections', 'includeChildSelections': True, 'scope': '8a84-a8fd-977e-9118', 'shared': True, 'type': 'max', 'value': 1}",
         "warning: D-079: 'Hybrid Metamorphs': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Hybrid Metamorphs: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName"
@@ -7155,14 +7148,8 @@
         "warning: D-079: Neophyte Hybrids: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName'",
         "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Heavy Weapon: constraint {'id': 'b8f2-5de8-5e67-82ce', 'field': 'selections', 'includeChildSelections': True, 'scope': 'b5d2-8681-6bba-f05b', 'shared': True, 'type': 'max', 'value': 4}",
         "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Heavy Weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take more than 2 Heavy weapons with less than 20 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelectio",
-        "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Heavy Weapon/Heavy Weapon Selection/Mining laser: modifier {'field': 'a432-e9eb-246a-6e40', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'sco",
-        "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Heavy Weapon/Heavy Weapon Selection/Seismic cannon: modifier {'field': '6111-6bbe-a2a3-af12', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 's",
-        "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Heavy Weapon/Heavy Weapon Selection/Heavy stubber: modifier {'field': '57da-2b35-9ccf-6571', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'sc",
         "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Special Weapon: constraint {'id': 'd9ce-9855-8087-065b', 'field': 'selections', 'includeChildSelections': True, 'scope': 'b5d2-8681-6bba-f05b', 'shared': True, 'type': 'max', 'value': 4}",
         "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Special Weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take more than 2 special weapons with less than 20 models', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSele",
-        "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Special Weapon/Special Weapon Selection/Webber: modifier {'field': '44dd-6d6c-ae05-a129', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'scope",
-        "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Special Weapon/Special Weapon Selection/Flamer: modifier {'field': '5aff-d50e-bed3-d4a5', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': True, 'scope",
-        "warning: D-079: Neophyte Hybrids/Neophyte Hybrid w/ Special Weapon/Special Weapon Selection/Grenade launcher: modifier {'field': '435f-7c0d-d810-7151', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections': Tr",
         "warning: D-079: 'Neophyte Hybrids': no list_building written (unrecognised data above)"
       ],
       "list_building_reason": "Neophyte Hybrids: modifier {'comment': 'Crusade content', 'field': 'error', 'type': 'add', 'value': 'Can only have 1 CHARACTER attached due to In The Shadow Of Your Betters Battle Scar', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'b425-2b44-54ef-7bc9', 'childName'"
@@ -9678,14 +9665,10 @@
       "id": "2299-bed9-3e-2b60",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Attilan Rough Riders/Rough Rider w/ Goad lance: constraint {'id': 'c58b-9915-bc95-9533', 'field': 'selections', 'scope': '2299-bed9-3e-2b60', 'shared': True, 'type': 'max', 'value': 2}",
-        "warning: D-079: 'Attilan Rough Riders': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Attilan Rough Riders/Rough Rider w/ Goad lance: constraint {'id': 'c58b-9915-bc95-9533', 'field': 'selections', 'scope': '2299-bed9-3e-2b60', 'shared': True, 'type': 'max', 'value': 2}"
+      "notes": []
     },
     {
       "path": "data/units/imperium_astra_militarum_library/augmented_bone_ead_crucible.json",
@@ -9849,14 +9832,13 @@
       "id": "4d28-f2a7-67c1-eb2e",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Cadian Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLe",
-        "warning: D-079: 'Cadian Command Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Cadian Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLe"
+        "note: D-079: 'Cadian Command Squad/Cadian Veteran Guardsman w/ Master vox': carries 'Master vox', no weapon; not listed (D-179)",
+        "note: D-079: 'Cadian Command Squad/Cadian Veteran Guardsman w/ Medi-pack': carries 'Medi-pack', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/cadian_heavy_weapons_squad.json",
@@ -9875,19 +9857,15 @@
       "id": "05de-5701-33a0-b23d",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "warning: 'Cadian Recon Squad' ability 'Signal Flares': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '1aca-af79-006f-bf56', 'childName': 'Designation Force', 'field': 'selections', 'inclu",
-        "warning: D-079: Cadian Recon Squad/9 Recon Troopers: modifier {'field': 'b698-2196-078e-5bcb-min', 'type': 'set', 'value': 8, 'conditions': [{'childId': '6805-e14f-c1bc-b8e3', 'childName': 'Weapons Team', 'field': 'selections', 'includeChildSelections': False, 'scope': 'parent', 'shared': True, 'typ",
-        "warning: D-079: Cadian Recon Squad/9 Recon Troopers: modifier {'field': 'b698-2196-078e-5bcb-max', 'type': 'set', 'value': 8, 'conditions': [{'childId': '6805-e14f-c1bc-b8e3', 'childName': 'Weapons Team', 'field': 'selections', 'includeChildSelections': False, 'scope': 'parent', 'shared': True, 'typ",
-        "warning: D-079: Cadian Recon Squad/Weapons Team: a unit-level entry",
-        "warning: D-079: Cadian Recon Squad/Recon Trooper w/ Long-las: modifier {'field': '168b-be04-4b6f-45e9', 'type': 'set', 'value': 1, 'conditions': [{'childId': '6805-e14f-c1bc-b8e3', 'childName': 'Weapons Team', 'field': 'selections', 'scope': 'parent', 'shared': True, 'type': 'atLeast', 'value': 1}]}",
-        "warning: D-079: Cadian Recon Squad/Recon Trooper w/ Long-las: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot have 2 Recon Troopers equipped with Long-las and also a Weapons Team in the unit.', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': '6805-e14f-c1bc-b8e3', 'childNa",
-        "warning: D-079: 'Cadian Recon Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Cadian Recon Squad/9 Recon Troopers: modifier {'field': 'b698-2196-078e-5bcb-min', 'type': 'set', 'value': 8, 'conditions': [{'childId': '6805-e14f-c1bc-b8e3', 'childName': 'Weapons Team', 'field': 'selections', 'includeChildSelections': False, 'scope': 'parent', 'shared': True, 'typ"
+        "note: D-079: 'Cadian Recon Squad/Weapons Team': an optional unit-level upgrade of models taken together (Recon Trooper w/ Missile launcher and Recon Trooper w/ Laspistol), none of them a model type; not offered (D-231)",
+        "note: D-079: 'Cadian Recon Squad/Recon Trooper w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: 'Cadian Recon Squad/Recon Trooper w/ Vox-caster': carries 'Vox-relay beacon', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/cadian_shock_troops.json",
@@ -9895,20 +9873,16 @@
       "id": "a2aa-7688-dcb1-4132",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "note: D-079: Cadian Shock Troops: size bracket {'min_models': 11, 'points': 145} is above the composition's 0 models; left out (D-170)",
-        "warning: D-079: Cadian Shock Troops/Unit Composition: a unit-level group without model types",
-        "warning: D-079: Cadian Shock Troops/1 Shock Trooper Sergeant and 9 Shock Troopers: a unit-level entry",
-        "warning: D-079: Cadian Shock Troops/2 Shock Trooper Sergeants and 18 Shock Troopers: a unit-level entry",
-        "warning: D-079: Cadian Shock Troops/9 Shock Troopers: a group's minimum 9 the composition doesn't hold",
-        "warning: D-079: Cadian Shock Troops/18 Shock Troopers: a group's minimum 18 the composition doesn't hold",
-        "warning: D-079: Cadian Shock Troops: size brackets [{'min_models': 1, 'points': 70}] don't fit 1-0 models",
-        "warning: D-079: 'Cadian Shock Troops': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Cadian Shock Troops/Unit Composition: a unit-level group without model types"
+        "note: D-079: Cadian Shock Troops: size bracket {'min_models': 11, 'points': 145} is above the composition's 10 models; left out (D-170)",
+        "note: D-079: 'Cadian Shock Troops/Shock Trooper w/ Vox Caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: Cadian Shock Troops: the size bracket {'min_models': 11, 'points': 145} below its 20 models is its cost (D-231)",
+        "note: D-079: 'Cadian Shock Troops/Shock Trooper w/ Vox Caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: 'Cadian Shock Troops': its sizes ['1 Shock Trooper Sergeant and 9 Shock Troopers', '2 Shock Trooper Sergeants and 18 Shock Troopers'] read as one datasheet of 10-20 models (D-203)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/catachan_command_squad.json",
@@ -9916,14 +9890,14 @@
       "id": "7d22-9fb6-a7e0-c21b",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Catachan Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'at",
-        "warning: D-079: 'Catachan Command Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Catachan Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'at"
+        "note: D-079: 'Catachan Command Squad/Veteran Guardsman w/ Master vox': carries 'Master vox', no weapon; not listed (D-179)",
+        "note: D-079: 'Catachan Command Squad/Veteran Guardsman w/ Regimental standard': carries 'Regimental standard', no weapon; not listed (D-179)",
+        "note: D-079: 'Catachan Command Squad/Veteran Guardsman w/ Medi-pack': carries 'Medi-pack', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/catachan_heavy_weapons_squad.json",
@@ -9942,20 +9916,16 @@
       "id": "fe5a-764e-37ed-7cef",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "note: D-079: Catachan Jungle Fighters: size bracket {'min_models': 11, 'points': 135} is above the composition's 0 models; left out (D-170)",
-        "warning: D-079: Catachan Jungle Fighters/Unit Composition: a unit-level group without model types",
-        "warning: D-079: Catachan Jungle Fighters/1 Jungle Fighter Sergeant and 9 Jungle Fighters: a unit-level entry",
-        "warning: D-079: Catachan Jungle Fighters/2 Jungle Fighter Sergeants and 18 Jungle Fighters: a unit-level entry",
-        "warning: D-079: Catachan Jungle Fighters/9 Jungle Fighters: a group's minimum 9 the composition doesn't hold",
-        "warning: D-079: Catachan Jungle Fighters/18 Jungle Fighters: a group's minimum 18 the composition doesn't hold",
-        "warning: D-079: Catachan Jungle Fighters: size brackets [{'min_models': 1, 'points': 70}] don't fit 1-0 models",
-        "warning: D-079: 'Catachan Jungle Fighters': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Catachan Jungle Fighters/Unit Composition: a unit-level group without model types"
+        "note: D-079: Catachan Jungle Fighters: size bracket {'min_models': 11, 'points': 135} is above the composition's 10 models; left out (D-170)",
+        "note: D-079: 'Catachan Jungle Fighters/Jungle Fighter w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: Catachan Jungle Fighters: the size bracket {'min_models': 11, 'points': 135} below its 20 models is its cost (D-231)",
+        "note: D-079: 'Catachan Jungle Fighters/Jungle Fighter w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: 'Catachan Jungle Fighters': its sizes ['1 Jungle Fighter Sergeant and 9 Jungle Fighters', '2 Jungle Fighter Sergeants and 18 Jungle Fighters'] read as one datasheet of 10-20 models (D-203)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/centaur_rsv.json",
@@ -10002,16 +9972,13 @@
       "id": "a979-5b21-dc69-b949",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "warning: 'Commissar' Leading 'Bullgryn Squad': conditions not evaluated; left out (D-109)",
-        "warning: 'Commissar' Leading 'Ogryn Squad': conditions not evaluated; left out (D-109)",
-        "warning: D-079: Commissar: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLeast', 'valu",
-        "warning: D-079: 'Commissar': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Commissar: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLeast', 'valu"
+        "warning: 'Commissar' Leading 'Ogryn Squad': conditions not evaluated; left out (D-109)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/commissar_graves.json",
@@ -10079,20 +10046,21 @@
       "id": "ade0-fa44-d4cf-4fc8",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "note: D-079: Death Korps of Krieg: size bracket {'min_models': 11, 'points': 135} is above the composition's 0 models; left out (D-170)",
-        "warning: D-079: Death Korps of Krieg/Unit Composition: a unit-level group without model types",
-        "warning: D-079: Death Korps of Krieg/1 Death Korps Watchmaster and 9 Death Korps Troopers: a unit-level entry",
-        "warning: D-079: Death Korps of Krieg/2 Death Korps Watchmaster and 18 Death Korps Troopers: a unit-level entry",
-        "warning: D-079: Death Korps of Krieg/9 Death Korps Troopers: a group's minimum 9 the composition doesn't hold",
-        "warning: D-079: Death Korps of Krieg/18 Death Korps Troopers: a group's minimum 18 the composition doesn't hold",
-        "warning: D-079: Death Korps of Krieg: size brackets [{'min_models': 1, 'points': 70}] don't fit 1-0 models",
-        "warning: D-079: 'Death Korps of Krieg': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Death Korps of Krieg/Unit Composition: a unit-level group without model types"
+        "note: D-079: Death Korps of Krieg: size bracket {'min_models': 11, 'points': 135} is above the composition's 10 models; left out (D-170)",
+        "note: D-079: 'Death Korps of Krieg/Death Korps Trooper w/ Death Korps medi-pack': carries 'Death Korps of Krieg Medi-pack', no weapon; not listed (D-179)",
+        "note: D-079: 'Death Korps of Krieg/Death Korps Trooper w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: 'Death Korps of Krieg/Death Korps Watchmaster/Wargear Options/Laspistol and chainsword/Chainsword': slot 'Chainsword': its default c588-2dce-360c-ec98 is a link to it (D-203)",
+        "warning: D-079: 'Death Korps of Krieg/Death Korps Watchmaster': the slot defaults differ from default_weapons",
+        "note: D-079: Death Korps of Krieg: the size bracket {'min_models': 11, 'points': 135} below its 20 models is its cost (D-231)",
+        "note: D-079: 'Death Korps of Krieg/Death Korps Trooper w/ Death Korps medi-pack': carries 'Death Korps of Krieg Medi-pack', no weapon; not listed (D-179)",
+        "note: D-079: 'Death Korps of Krieg/Death Korps Trooper w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)",
+        "note: D-079: 'Death Korps of Krieg/Death Korps Watchmaster': default weapons ['Chainsword', 'Laspistol'], as its wargear's slots give them in every size (D-231)",
+        "note: D-079: 'Death Korps of Krieg': its sizes ['1 Death Korps Watchmaster and 9 Death Korps Troopers', '2 Death Korps Watchmaster and 18 Death Korps Troopers'] read as one datasheet of 10-20 models (D-203)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/death_riders.json",
@@ -10289,18 +10257,13 @@
       "id": "abe4-ca71-d5a7-3883",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
-        "warning: D-079: Kasrkin/Kasrkin Trooper w/ Flamer: constraint {'id': '4ff8-8f19-f3f0-4c11', 'field': 'selections', 'includeChildSelections': True, 'scope': 'abe4-ca71-d5a7-3883', 'shared': True, 'type': 'max', 'value': 2}",
-        "warning: D-079: Kasrkin/Kasrkin Trooper w/ Plasma gun: constraint {'id': '76e4-adac-5ac3-351e', 'field': 'selections', 'scope': 'abe4-ca71-d5a7-3883', 'shared': True, 'type': 'max', 'value': 2}",
-        "warning: D-079: Kasrkin/Kasrkin Trooper w/ Hot-shot volley gun: constraint {'id': 'cb98-fa5f-adaa-bf06', 'field': 'selections', 'scope': 'abe4-ca71-d5a7-3883', 'shared': True, 'type': 'max', 'value': 2}",
-        "warning: D-079: Kasrkin/Kasrkin Trooper w/ Meltagun: constraint {'id': 'e630-c724-149f-7f1', 'field': 'selections', 'scope': 'abe4-ca71-d5a7-3883', 'shared': True, 'type': 'max', 'value': 2}",
-        "warning: D-079: Kasrkin/Kasrkin Trooper w/ Grenade launcher: constraint {'id': '8873-a033-a9a9-5b11', 'field': 'selections', 'scope': 'abe4-ca71-d5a7-3883', 'shared': True, 'type': 'max', 'value': 2}",
-        "warning: D-079: 'Kasrkin': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Kasrkin/Kasrkin Trooper w/ Flamer: constraint {'id': '4ff8-8f19-f3f0-4c11', 'field': 'selections', 'includeChildSelections': True, 'scope': 'abe4-ca71-d5a7-3883', 'shared': True, 'type': 'max', 'value': 2}"
+        "note: D-079: 'Kasrkin/Kasrkin Trooper w/ Hot-shot laspistol and melta mine': carries 'Melta mine', no weapon; not listed (D-179)",
+        "note: D-079: 'Kasrkin/Kasrkin Trooper w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/krieg_combat_engineers.json",
@@ -10322,16 +10285,17 @@
       "id": "fbcd-274b-0196-b4f6",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Krieg Command Squad/Bolt pistol': 'Plasma pistol' not offered (an exclusion read strictly, D-179)",
         "warning: D-079: 'Krieg Command Squad/Veteran Guardsman w/ Chainsword': the slots don't cover the weapon options exactly",
-        "warning: D-079: Krieg Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLea",
-        "warning: D-079: 'Krieg Command Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Krieg Command Squad: modifier {'field': 'error', 'type': 'add', 'value': 'Can only take 1 Enhancement per character.', 'conditions': [{'childId': 'any', 'childName': 'any', 'field': 'f759-1bc4-cb3a-f0d2', 'includeChildSelections': True, 'scope': 'self', 'shared': True, 'type': 'atLea"
+        "note: D-079: 'Krieg Command Squad/Veteran Guardsman w/ Alchemyk counteragents': carries 'Alchemyk Counteragents', no weapon; not listed (D-179)",
+        "note: D-079: 'Krieg Command Squad/Veteran Guardsman w/ Alchemyk counteragents': carries 'Servo-scribes', no weapon; not listed (D-179)",
+        "note: D-079: 'Krieg Command Squad/Veteran Guardsman w/ Master vox': carries 'Master vox', no weapon; not listed (D-179)",
+        "note: D-079: 'Krieg Command Squad/Veteran Guardsman w/ Regimental standard': carries 'Regimental standard', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/krieg_heavy_weapons_squad.json",
@@ -10612,18 +10576,13 @@
       "id": "8293-a070-2c87-de30",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
         "note: D-079: 'Ratlings': a detachment's modifier group, left to its muster rule (D-172)",
-        "note: D-079: 'Ratlings/Ratling Battlemutt': an optional unit-level upgrade, not offered (D-179)",
-        "note: D-079: 'Ratlings/Demolition Gear': an optional unit-level upgrade, not offered (D-179)",
-        "warning: D-079: Ratlings/Wargear Options: a unit-level group without model types",
-        "warning: D-079: Ratlings/Ratling w/ tankstopper rifle: modifier {'field': '95fe-8c72-d235-0bd8', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 10}]}",
-        "warning: D-079: 'Ratlings': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Ratlings/Wargear Options: a unit-level group without model types"
+        "note: D-079: 'Ratlings/Wargear Options': optional unit-level upgrades at no cost, not offered (D-203)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/rogal_dorn_battle_tank.json",
@@ -10850,20 +10809,14 @@
       "id": "679b-f37f-2388-748",
       "catalogue": "Imperium - Astra Militarum - Library",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
       "notes": [
+        "note: D-079: Tempestus Scions: a modifier's conditions that the force is not another game mode's always hold in matched play (D-231)",
         "note: D-079: 'Tempestus Scions': a detachment's modifier group, left to its muster rule (D-172)",
-        "warning: D-079: Tempestus Scions/Tempestus Scions w/ Special weapons: modifier {'field': 'dd33-0a2e-98f9-f9e8', 'type': 'set', 'value': 4, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'atLeast', 'value': 10}]}",
-        "warning: D-079: Tempestus Scions/Tempestus Scion w/ Flamer/Flamer: modifier {'field': 'c7db-68cd-25ee-6a21', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'equalTo', 'value': 10}]} ",
-        "warning: D-079: Tempestus Scions/Tempestus Scion w/ Grenade launcher/Grenade launcher: modifier {'field': 'ca69-cf7c-d166-8144', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'equal",
-        "warning: D-079: Tempestus Scions/Tempestus Scion w/ Hot-shot volley gun/Hot-shot volley gun: modifier {'field': 'e23c-7699-d5d9-e081', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': ",
-        "warning: D-079: Tempestus Scions/Tempestus Scion w/ Meltagun/Meltagun: modifier {'field': '3d51-7f31-e992-bf61', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'equalTo', 'value': 10",
-        "warning: D-079: Tempestus Scions/Tempestus Scion w/ Plasma gun/Plasma gun: modifier {'field': 'ed8b-6723-7ce3-3b3d', 'type': 'increment', 'value': 1, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'equalTo', 'value'",
-        "warning: D-079: 'Tempestus Scions': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Tempestus Scions/Tempestus Scions w/ Special weapons: modifier {'field': 'dd33-0a2e-98f9-f9e8', 'type': 'set', 'value': 4, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'atLeast', 'value': 10}]}"
+        "note: D-079: 'Tempestus Scions/Tempestus Scion w/ Vox-caster': carries 'Vox-caster', no weapon; not listed (D-179)"
+      ]
     },
     {
       "path": "data/units/imperium_astra_militarum_library/ursula_creed.json",
@@ -11592,12 +11545,11 @@
         "note: D-079: 'Brotherhood Terminator Squad': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Brotherhood Terminator Squad/Terminator': its maximum less the Terminator with Ancient's Banner, Terminator with Heavy Weapon, Terminator with Narthecium is the composition's (D-179)",
         "note: D-079: 'Brotherhood Terminator Squad/Terminator with Heavy Weapon': its maximum raised to 2 under conditions; read without it (D-179)",
-        "warning: D-079: Brotherhood Terminator Squad/Terminator with Heavy Weapon: modifier {'field': '702-d447-314b-a3f6', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 5}]}",
         "warning: D-079: Brotherhood Terminator Squad/Terminator with Heavy Weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Requires at least 5 models in unit to take a heavy weapon', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'sha",
         "warning: D-079: Brotherhood Terminator Squad/3-9 Terminators: a group's minimum a modifier changes",
         "warning: D-079: 'Brotherhood Terminator Squad': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Brotherhood Terminator Squad/Terminator with Heavy Weapon: modifier {'field': '702-d447-314b-a3f6', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 5}]}"
+      "list_building_reason": "Brotherhood Terminator Squad/Terminator with Heavy Weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Requires at least 5 models in unit to take a heavy weapon', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'sha"
     },
     {
       "path": "data/units/imperium_grey_knights/castellan_crowe.json",
@@ -11786,14 +11738,10 @@
         "flags": [
           "FLY"
         ],
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Interceptor Squad/Heavy weapons: modifier {'id': '5298-bd3c-110f-6d0', 'field': '2177-38f8-8e2b-c881', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'atLeast', 'value': 10",
-        "warning: D-079: 'Interceptor Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Interceptor Squad/Heavy weapons: modifier {'id': '5298-bd3c-110f-6d0', 'field': '2177-38f8-8e2b-c881', 'type': 'set', 'value': 2, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'atLeast', 'value': 10"
+      "notes": []
     },
     {
       "path": "data/units/imperium_grey_knights/land_raider.json",
@@ -11879,12 +11827,11 @@
         "note: D-079: 'Paladin Squad': a detachment's modifier group, left to its muster rule (D-172)",
         "note: D-079: 'Paladin Squad/Paladin': its maximum less the Paladin with Ancient's Banner, Paladin with Heavy Weapon, Paladin with Narthecium is the composition's (D-179)",
         "note: D-079: 'Paladin Squad/Paladin with Heavy Weapon': its maximum raised to 4 under conditions; read without it (D-179)",
-        "warning: D-079: Paladin Squad/Paladin with Heavy Weapon: modifier {'field': '702-d447-314b-a3f6', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 5}]}",
         "warning: D-079: Paladin Squad/Paladin with Heavy Weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Requires at least 5 models in unit to take a heavy weapon', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type'",
         "warning: D-079: Paladin Squad/3-9 Paladins: a group's minimum a modifier changes",
         "warning: D-079: 'Paladin Squad': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Paladin Squad/Paladin with Heavy Weapon: modifier {'field': '702-d447-314b-a3f6', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 5}]}"
+      "list_building_reason": "Paladin Squad/Paladin with Heavy Weapon: modifier {'field': 'error', 'type': 'add', 'value': 'Requires at least 5 models in unit to take a heavy weapon', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type'"
     },
     {
       "path": "data/units/imperium_grey_knights/purgation_squad.json",
@@ -11907,14 +11854,10 @@
       "id": "8865-df22-1629-bf02",
       "catalogue": "Imperium - Grey Knights",
       "engine": {
-        "list_building": false,
+        "list_building": true,
         "loads": true
       },
-      "notes": [
-        "warning: D-079: Purifier Squad/Heavy weapons: modifier {'id': '4419-42c9-afdb-4583', 'field': '2014-f03a-8c3-8c83', 'type': 'set', 'value': 4, 'conditions': [{'id': '8ee1-8db8-b65-2c1c', 'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '8865-df22-1629-bf02', 'share",
-        "warning: D-079: 'Purifier Squad': no list_building written (unrecognised data above)"
-      ],
-      "list_building_reason": "Purifier Squad/Heavy weapons: modifier {'id': '4419-42c9-afdb-4583', 'field': '2014-f03a-8c3-8c83', 'type': 'set', 'value': 4, 'conditions': [{'id': '8ee1-8db8-b65-2c1c', 'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': '8865-df22-1629-bf02', 'share"
+      "notes": []
     },
     {
       "path": "data/units/imperium_grey_knights/razorback.json",
@@ -17494,11 +17437,13 @@
         "loads": true
       },
       "notes": [
+        "note: D-079: Ethereal: a modifier's conditions that the force is not another game mode's always hold in matched play (D-231)",
         "warning: D-079: 'Ethereal/Ethereal': the slots don't cover the weapon options exactly",
+        "warning: D-079: Ethereal: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take COMMANDER FARSIGHT and an ETHEREAL in the same army.', 'conditions': [{'id': 'db1c-233d-9f15-0e77', 'childId': 'a1ff-64a0-bc3d-177a', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections'",
         "warning: D-079: Ethereal/Ethereal/Wargear/Drones (0-2): a group with min None and max 2",
         "warning: D-079: 'Ethereal': no list_building written (unrecognised data above)"
       ],
-      "list_building_reason": "Ethereal/Ethereal/Wargear/Drones (0-2): a group with min None and max 2"
+      "list_building_reason": "Ethereal: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take COMMANDER FARSIGHT and an ETHEREAL in the same army.', 'conditions': [{'id': 'db1c-233d-9f15-0e77', 'childId': 'a1ff-64a0-bc3d-177a', 'field': 'selections', 'includeChildForces': True, 'includeChildSelections'"
     },
     {
       "path": "data/units/tau_empire/firesight_team.json",
@@ -18126,11 +18071,8 @@
         "warning: 'Vespid Stingwings' ability 'Harnessed Alien Instincts': 'hidden' modifier not applied (its conditions depend on more than the datasheet): {'field': 'hidden', 'type': 'set', 'value': True, 'conditions': [{'childId': '97bc-1349-fb9d-c04f', 'childName': 'Auxiliary Cadre', 'field': 'selections",
         "warning: D-079: Vespid Stingwings/Vespid Strain Leader/Wargear/Oversight Drone: modifier {'field': '81f9-7d77-5348-4a4f', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value'",
         "warning: D-079: Vespid Stingwings/Vespid Strain Leader/Wargear/Oversight Drone: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take {this} with less than 10 models in unit', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelec",
-        "warning: D-079: Vespid Stingwings/Vespid Stingwings w/ T'au Flamer: modifier {'field': '857d-c8ff-dc8e-c658', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 10}]}",
         "warning: D-079: Vespid Stingwings/Vespid Stingwings w/ T'au Flamer: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take {this} with less than 10 models in unit', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True",
-        "warning: D-079: Vespid Stingwings/Vespid Stingwings w/ Neutron Grenade Launcher: modifier {'field': '1d80-a05d-d75a-8c31', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value",
         "warning: D-079: Vespid Stingwings/Vespid Stingwings w/ Neutron Grenade Launcher: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take {this} with less than 10 models in unit', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSele",
-        "warning: D-079: Vespid Stingwings/Vespid Stingwings w/ Neutron Rail Rifle: modifier {'field': '4034-267a-47e6-e018', 'type': 'set', 'value': 0, 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections': True, 'scope': 'unit', 'shared': True, 'type': 'lessThan', 'value': 10}",
         "warning: D-079: Vespid Stingwings/Vespid Stingwings w/ Neutron Rail Rifle: modifier {'field': 'error', 'type': 'add', 'value': 'Cannot take {this} with less than 10 models in unit', 'conditionGroups': [{'type': 'and', 'conditions': [{'childId': 'model', 'field': 'selections', 'includeChildSelections",
         "warning: D-079: 'Vespid Stingwings': no list_building written (unrecognised data above)"
       ],
@@ -21136,7 +21078,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 861,
+    "agree": 876,
     "differ": [
       {
         "path": "data/units/imperium_space_marines/astraeus.json",
@@ -22034,6 +21976,20 @@
         "docs/wahapedia/Datasheets_keywords.csv: datasheet 000000539 (Triarch Praetorians): \"Triarch\" (D-210 own decision 3: two stratagems target TRIARCH units)"
       ],
       "status": "applied"
+    },
+    {
+      "id": "a8a0-8fe7-898-e0f3",
+      "entry": "Tech-Priest Enginseer: the bare Lone Operative link (Imperium - Astra Militarum - Library)",
+      "kind": "drop_links",
+      "expect": "Lone Operative",
+      "value": null,
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000001396 (Tech-Priest Enginseer, Astra Militarum) has the core ability 000008346 (Leader), Enginseer, Omnissiah's Blessing and Vengeance for the Omnissiah; no Lone Operative of its own",
+        "BSData's Enginseer (the same datasheet): \"While this model is within 3\\\" of one or more friendly Astra Militarum Vehicle units, this model has the Lone Operative ability\": the link is that ability's definition, not the model's own (as the Primaris Psyker's Feel No Pain, case X5, D-230); the datasheet ability's record applies it",
+        "M201 (D-231): with the link the model always has Lone Operative (24.24), whether or not a VEHICLE is near; M206 (D-236) found it"
+      ],
+      "status": "applied",
+      "links": 1
     }
   ]
 }

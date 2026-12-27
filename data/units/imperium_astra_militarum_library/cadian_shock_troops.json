@@ -30,10 +30,630 @@
       "core": true
     }
   ],
+  "entry_abilities": [
+    {
+      "name": "Vox-caster",
+      "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly **^^Officer^^** models within 6\": on a 5+, you gain 1CP",
+      "wargear": "Vox-caster",
+      "model_types": [
+        "Shock Trooper w/ Vox Caster"
+      ],
+      "carried": [
+        "Shock Trooper w/ Vox Caster"
+      ]
+    }
+  ],
   "composition": {
-    "min_models": 1,
-    "max_models": 0
+    "min_models": 10,
+    "max_models": 20
   },
-  "model_types": [],
-  "weapons": {}
+  "model_types": [
+    {
+      "name": "Shock Trooper Sergeant",
+      "min": 1,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Laspistol",
+        "Chainsword"
+      ],
+      "weapon_options": [
+        "Bolt pistol",
+        "Chainsword",
+        "Close combat weapon",
+        "Laspistol",
+        "Sergeant's autogun"
+      ]
+    },
+    {
+      "name": "Shock Trooper",
+      "min": 6,
+      "max": 18,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Lasgun",
+        "Close combat weapon"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Lasgun"
+      ]
+    },
+    {
+      "name": "Shock Trooper w/ Vox Caster",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Lasgun",
+        "Close combat weapon"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Lasgun"
+      ]
+    },
+    {
+      "name": "Shock Trooper w/ Flamer",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Flamer"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Flamer"
+      ]
+    },
+    {
+      "name": "Shock Trooper w/ Grenade Launcher",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Grenade launcher"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Grenade launcher"
+      ]
+    },
+    {
+      "name": "Shock Trooper w/ Meltagun",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Meltagun"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Meltagun"
+      ]
+    },
+    {
+      "name": "Shock Trooper w/ Plasma Gun",
+      "min": 0,
+      "max": 2,
+      "stats": {
+        "M": 6,
+        "T": 3,
+        "Sv": 5,
+        "InSv": null,
+        "W": 1,
+        "Ld": 7,
+        "OC": 2
+      },
+      "base": {
+        "shape": "round",
+        "diameter_mm": 25.0
+      },
+      "default_weapons": [
+        "Close combat weapon",
+        "Plasma gun"
+      ],
+      "weapon_options": [
+        "Close combat weapon",
+        "Plasma gun"
+      ]
+    }
+  ],
+  "weapons": {
+    "Bolt pistol": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Bolt pistol",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Pistol"
+          ]
+        }
+      ]
+    },
+    "Chainsword": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Chainsword",
+          "range_in": null,
+          "A": 3,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Laspistol": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Laspistol",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Pistol"
+          ]
+        }
+      ]
+    },
+    "Sergeant's autogun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Sergeant's autogun",
+          "range_in": 24,
+          "A": 2,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Close combat weapon": {
+      "type": "melee",
+      "profiles": [
+        {
+          "name": "Close combat weapon",
+          "range_in": null,
+          "A": 1,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": []
+        }
+      ]
+    },
+    "Lasgun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Lasgun",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 3,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Rapid Fire 1"
+          ]
+        }
+      ]
+    },
+    "Flamer": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Flamer",
+          "range_in": 12,
+          "A": "D6",
+          "skill": "N/A",
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Ignores Cover",
+            "Torrent"
+          ]
+        }
+      ]
+    },
+    "Grenade launcher": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Grenade launcher - frag",
+          "range_in": 24,
+          "A": "D3",
+          "skill": 4,
+          "S": 4,
+          "AP": 0,
+          "D": 1,
+          "abilities": [
+            "Blast"
+          ]
+        },
+        {
+          "name": "Grenade launcher - krak",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 9,
+          "AP": -2,
+          "D": "D3",
+          "abilities": []
+        }
+      ]
+    },
+    "Meltagun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Meltagun",
+          "range_in": 12,
+          "A": 1,
+          "skill": 4,
+          "S": 9,
+          "AP": -4,
+          "D": "D6",
+          "abilities": [
+            "Melta 2"
+          ]
+        }
+      ]
+    },
+    "Plasma gun": {
+      "type": "ranged",
+      "profiles": [
+        {
+          "name": "Plasma gun - standard",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 7,
+          "AP": -2,
+          "D": 1,
+          "abilities": [
+            "Rapid Fire 1"
+          ]
+        },
+        {
+          "name": "Plasma gun - supercharge",
+          "range_in": 24,
+          "A": 1,
+          "skill": 4,
+          "S": 8,
+          "AP": -3,
+          "D": 2,
+          "abilities": [
+            "Rapid Fire 1",
+            "Hazardous"
+          ]
+        }
+      ]
+    }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 70
+      },
+      {
+        "min_models": 20,
+        "points": 145
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Shock Trooper Sergeant",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Wargear Options",
+            "default": "Laspistol and chainsword",
+            "options": [
+              {
+                "name": "Bolt pistol and chainsword",
+                "weapons": [
+                  "Bolt pistol",
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Laspistol and chainsword",
+                "weapons": [
+                  "Laspistol",
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Sergeant's autogun and close combat weapon",
+                "weapons": [
+                  "Sergeant's autogun",
+                  "Close combat weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Shock Trooper",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Shock Trooper w/ Vox Caster",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Shock Trooper w/ Flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Shock Trooper w/ Grenade Launcher",
+        "fixed": [
+          "Close combat weapon",
+          "Grenade launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Shock Trooper w/ Meltagun",
+        "fixed": [
+          "Close combat weapon",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Shock Trooper w/ Plasma Gun",
+        "fixed": [
+          "Close combat weapon",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Shock Trooper w/ Flamer",
+          "Shock Trooper w/ Grenade Launcher",
+          "Shock Trooper w/ Meltagun",
+          "Shock Trooper w/ Plasma Gun"
+        ],
+        "max": 8,
+        "below_models": {
+          "models": 20,
+          "max": 2
+        }
+      },
+      {
+        "model_type": "Shock Trooper Sergeant",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Shock Trooper",
+        "max": 18,
+        "below_models": {
+          "models": 20,
+          "max": 9
+        }
+      },
+      {
+        "model_type": "Shock Trooper w/ Vox Caster",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Shock Trooper w/ Flamer",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Shock Trooper w/ Grenade Launcher",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Shock Trooper w/ Meltagun",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Shock Trooper w/ Plasma Gun",
+        "max": 2,
+        "below_models": {
+          "models": 20,
+          "max": 1
+        }
+      },
+      {
+        "model_types": [
+          "Shock Trooper w/ Flamer",
+          "Shock Trooper w/ Grenade Launcher",
+          "Shock Trooper w/ Meltagun",
+          "Shock Trooper w/ Plasma Gun"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Shock Trooper Sergeant",
+          "Shock Trooper",
+          "Shock Trooper w/ Vox Caster",
+          "Shock Trooper w/ Flamer",
+          "Shock Trooper w/ Grenade Launcher",
+          "Shock Trooper w/ Meltagun",
+          "Shock Trooper w/ Plasma Gun"
+        ],
+        "max": 30,
+        "below_models": {
+          "models": 20,
+          "max": 10
+        }
+      },
+      {
+        "model_types": [
+          "Shock Trooper",
+          "Shock Trooper w/ Vox Caster",
+          "Shock Trooper w/ Flamer",
+          "Shock Trooper w/ Grenade Launcher",
+          "Shock Trooper w/ Meltagun",
+          "Shock Trooper w/ Plasma Gun"
+        ],
+        "max": 18,
+        "below_models": {
+          "models": 20,
+          "max": 28
+        }
+      },
+      {
+        "model_types": [
+          "Shock Trooper Sergeant",
+          "Shock Trooper w/ Vox Caster",
+          "Shock Trooper w/ Flamer",
+          "Shock Trooper w/ Grenade Launcher",
+          "Shock Trooper w/ Meltagun",
+          "Shock Trooper w/ Plasma Gun"
+        ],
+        "max": 8,
+        "below_models": {
+          "models": 20,
+          "max": 12
+        }
+      }
+    ]
+  }
 }

@@ -379,5 +379,116 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 140
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Skyreaver Felarch",
+        "fixed": [
+          "Corsair Blade"
+        ],
+        "slots": [
+          {
+            "name": "Weapon",
+            "default": "Shuriken pistol",
+            "options": [
+              {
+                "name": "Neuro disruptor",
+                "weapons": [
+                  "Neuro disruptor"
+                ]
+              },
+              {
+                "name": "Shuriken pistol",
+                "weapons": [
+                  "Shuriken pistol"
+                ]
+              },
+              {
+                "name": "Blast Pistol",
+                "weapons": [
+                  "Blast Pistol"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Skyreaver w/ pistol and blade",
+        "fixed": [
+          "Corsair Blade",
+          "Shuriken Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skyreaver w/ blaster",
+        "fixed": [
+          "Corsair blaster",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skyreaver w/ flamer",
+        "fixed": [
+          "Flamer",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skyreaver w/ fusion gun",
+        "fixed": [
+          "Fusion gun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Skyreaver w/ shredder",
+        "fixed": [
+          "Shredder",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Skyreaver w/ blaster",
+          "Skyreaver w/ flamer",
+          "Skyreaver w/ fusion gun",
+          "Skyreaver w/ shredder"
+        ],
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      }
+    ]
   }
 }

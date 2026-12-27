@@ -515,5 +515,211 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 75
+      },
+      {
+        "min_models": 6,
+        "points": 150
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 10
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Tempestus Scion w/ Vox-caster",
+        "fixed": [
+          "Hot-shot laspistol",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion",
+        "fixed": [
+          "Hot-shot lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Grenade launcher",
+        "fixed": [
+          "Close combat weapon",
+          "Grenade launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Hot-shot volley gun",
+        "fixed": [
+          "Close combat weapon",
+          "Hot-shot volley gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Meltagun",
+        "fixed": [
+          "Close combat weapon",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestus Scion w/ Plasma gun",
+        "fixed": [
+          "Close combat weapon",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Tempestor",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Hot-shot Laspistol",
+            "default": "Hot-shot laspistol",
+            "options": [
+              {
+                "name": "Hot-shot laspistol",
+                "weapons": [
+                  "Hot-shot laspistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Chainsword",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Tempestus Scion w/ Flamer",
+          "Tempestus Scion w/ Grenade launcher",
+          "Tempestus Scion w/ Hot-shot volley gun",
+          "Tempestus Scion w/ Meltagun",
+          "Tempestus Scion w/ Plasma gun"
+        ],
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "weapons": [
+          "Flamer"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Grenade launcher"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Hot-shot volley gun"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Meltagun"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "weapons": [
+          "Plasma gun"
+        ],
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      }
+    ]
   }
 }

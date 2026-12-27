@@ -574,5 +574,165 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 105
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 15
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Kasrkin Trooper",
+        "fixed": [
+          "Hot-shot lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Hot-shot marksman rifle",
+        "fixed": [
+          "Hot-shot marksman rifle",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Hot-shot laspistol and melta mine",
+        "fixed": [
+          "Close combat weapon",
+          "Hot-shot laspistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Vox-caster",
+        "fixed": [
+          "Hot-shot lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Plasma gun",
+        "fixed": [
+          "Close combat weapon",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Hot-shot volley gun",
+        "fixed": [
+          "Close combat weapon",
+          "Hot-shot volley gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Meltagun",
+        "fixed": [
+          "Close combat weapon",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Trooper w/ Grenade launcher",
+        "fixed": [
+          "Close combat weapon",
+          "Grenade launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Kasrkin Sergeant",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Hot-shot Laspistol",
+            "default": "Hot-shot laspistol",
+            "options": [
+              {
+                "name": "Hot-shot laspistol",
+                "weapons": [
+                  "Hot-shot laspistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Chainsword",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Kasrkin Trooper w/ Flamer",
+          "Kasrkin Trooper w/ Plasma gun",
+          "Kasrkin Trooper w/ Hot-shot volley gun",
+          "Kasrkin Trooper w/ Meltagun",
+          "Kasrkin Trooper w/ Grenade launcher"
+        ],
+        "max": 4
+      }
+    ]
   }
 }

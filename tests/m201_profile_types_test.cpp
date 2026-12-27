@@ -285,6 +285,13 @@ TEST(D231_X5, LinksShownOnlyWithAnAttachedUnitOrStaleAreNotAbilities) {
     const Datasheet psyker = sheet("imperium_astra_militarum_library/primaris_psyker.json");
     EXPECT_TRUE(std::none_of(psyker.abilities.begin(), psyker.abilities.end(),
                              [](const AbilityText& a) { return a.name.rfind("Feel No Pain", 0) == 0; }));
+    // Part 3: the Enginseer's bare Lone Operative link is its Enginseer ability's definition (24.24 only near a
+    // VEHICLE), not its own.
+    const Datasheet enginseer = sheet("imperium_astra_militarum_library/tech_priest_enginseer.json");
+    EXPECT_TRUE(std::none_of(enginseer.abilities.begin(), enginseer.abilities.end(),
+                             [](const AbilityText& a) { return a.name == "Lone Operative"; }));
+    EXPECT_TRUE(std::any_of(enginseer.abilities.begin(), enginseer.abilities.end(),
+                            [](const AbilityText& a) { return a.name == "Enginseer"; }));
 }
 
 // "Units can disembark from this TRANSPORT after it has Advanced" (the Inquisitorial Chimera, now loading in the Space
@@ -336,4 +343,16 @@ TEST(AR_MowDownTheEnemy, DevastatingWoundsForTheGatlingCannonAgainstInfantry) {
         }
     }
     EXPECT_EQ(rows, 2);  // Astra Militarum and Genestealer Cults (its Brood Brothers)
+}
+
+// Part 3 (D-231 section 7): the sixth list-building pass gives twelve Astra Militarum infantry datasheets list building.
+TEST(D231_ListBuilding, TheInfantryDatasheetsHaveListBuilding) {
+    for (const char* f : {"attilan_rough_riders", "cadian_command_squad", "cadian_recon_squad", "cadian_shock_troops",
+                          "catachan_command_squad", "catachan_jungle_fighters", "commissar", "death_korps_of_krieg",
+                          "kasrkin", "krieg_command_squad", "ratlings", "tempestus_scions"}) {
+        SCOPED_TRACE(f);
+        const Json sheet =
+            read_json_file(repo_root() / "data/units/imperium_astra_militarum_library" / (std::string(f) + ".json"));
+        EXPECT_TRUE(sheet.contains("list_building"));
+    }
 }
