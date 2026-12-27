@@ -153,3 +153,14 @@ TEST(M104_Log, NotResolvedAndUnreadableLines) {
     EXPECT_TRUE(is_roll_event(event::DeadlyDemiseRolled{UnitId{3}, ModelId{9}, 2, {}}));
     EXPECT_TRUE(is_roll_event(event::FeelNoPainRolled{UnitId{3}, std::nullopt, 5, {1}}));
 }
+
+// M204 (D-234): a rule's "on a 4+ instead of a 6", and a model kept in play to shoot, in the log.
+TEST(D234_Text, ARollsOwnSuccessAndAShootOnDeath) {
+    const std::string made = format_event(event::DeadlyDemiseRolled{UnitId{3}, ModelId{9}, 4, {}, 4});
+    EXPECT_NE(made.find("a deadly demise, but no unit"), std::string::npos) << made;
+    const std::string missed = format_event(event::DeadlyDemiseRolled{UnitId{3}, ModelId{9}, 3, {}, 4});
+    EXPECT_NE(missed.find("needs a 4+"), std::string::npos) << missed;
+    const std::string shoots =
+        format_event(event::FightOnDeathRolled{"Final Duty", UnitId{3}, ModelId{9}, 5, 3, true, true});
+    EXPECT_NE(shoots.find("it shoots before it is removed"), std::string::npos) << shoots;
+}

@@ -1472,7 +1472,7 @@ void DecisionPanel::draw_shot_grid(const core::GameState& gs, ShotPlan& plan,
             bool on = std::find(plan.firing_deck().begin(), plan.firing_deck().end(), o) != plan.firing_deck().end();
             ImGui::PushID(static_cast<int>(1000 + i));
             if (ImGui::Checkbox(firing_deck_label(gs, o).c_str(), &on)) {
-                changed = toggle_firing_deck(plan.firing_deck(), o, *deck);
+                changed = toggle_firing_deck(gs, plan.unit(), plan.firing_deck(), o, *deck);
             }
             ImGui::PopID();
         }

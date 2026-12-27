@@ -508,6 +508,9 @@ struct FightOnDeathEntry {
     // Whether its unit had been selected to shoot this phase before it was kept in play (UnitPhaseFlags::selected_to_shoot,
     // put back once the model is removed: only the model shot). JSON omitted when false.
     bool had_shot = false;
+    // M204 (D-234, DD1): the success of its Deadly Demise's D6 as it was destroyed (the destroying weapon's "on a N+
+    // instead"), read once it is removed from play. JSON omitted when 6.
+    int demise_need = 6;
     friend bool operator==(const FightOnDeathEntry&, const FightOnDeathEntry&) = default;
 };
 

@@ -147,5 +147,10 @@ private:
 [[nodiscard]] std::string firing_deck_label(const core::GameState& state, const core::FiringDeckWeapon& option);
 [[nodiscard]] std::vector<core::FiringDeckWeapon> toggle_firing_deck(std::vector<core::FiringDeckWeapon> selected,
                                                                      const core::FiringDeckWeapon& option, int x);
+// M204 (D-234): the same with each model counted as many times as its weapon does against `x` within `transport`
+// (core's firing_deck_weight), as the engine counts them.
+[[nodiscard]] std::vector<core::FiringDeckWeapon> toggle_firing_deck(const core::GameState& state, core::UnitId transport,
+                                                                     std::vector<core::FiringDeckWeapon> selected,
+                                                                     const core::FiringDeckWeapon& option, int x);
 
 }  // namespace wh40k::client

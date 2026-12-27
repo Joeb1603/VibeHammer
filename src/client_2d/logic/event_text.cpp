@@ -401,10 +401,12 @@ std::string later_body(const T& x) {
         // removed" (app 05.04.05).
         return x.rule + ": " + model(x.model) + " of " + unit(x.unit) + " is destroyed: D6 -> " +
                std::to_string(x.roll) + " (" + std::to_string(x.on) + "+): " +
-               (x.stays ? "it fights with its unit before it is removed" : "it is removed");
+               (!x.stays   ? "it is removed"
+                : x.shoots ? "it shoots before it is removed"  // M204 (D-234)
+                           : "it fights with its unit before it is removed");
     } else if constexpr (std::is_same_v<T, ev::FightingDeadRemoved>) {
         // M151 (D-153): app 05.04.05.
-        return model(x.model) + " of " + unit(x.unit) + " has fought and is removed from play (05.04.05)";
+        return model(x.model) + " of " + unit(x.unit) + (x.shot ? " is removed from play (D-234)" : " has fought and is removed from play (05.04.05)");
     } else if constexpr (std::is_same_v<T, ev::UnitPlacedInReserves>) {
         // M160 (D-166, R1): "WARP PORTALS: Side A's unit 4 is removed from the battlefield and placed into
         // strategic reserves".
@@ -822,7 +824,9 @@ std::string body(const core::GameEvent& e) {
                 // M104 (D-106): "Deadly Demise roll for model 9 of unit 10: 6 -> a deadly demise: unit 3, unit 4 within 6\"".
                 std::string text = "Deadly Demise roll for " + model(x.model) + " of " + unit(x.unit) + ": " +
                                    std::to_string(x.roll) + " -> ";
-                if (x.roll < 6) return text + "no deadly demise (needs a 6)";
+                if (x.roll < x.need) {  // M204 (D-234): a rule's "on a N+ instead"
+                    return text + "no deadly demise (needs a " + std::to_string(x.need) + (x.need < 6 ? "+)" : ")");
+                }
                 if (x.units.empty()) return text + "a deadly demise, but no unit is within 6\"";
                 std::string units;
                 for (const auto u : x.units) units += (units.empty() ? "" : ", ") + unit(u);

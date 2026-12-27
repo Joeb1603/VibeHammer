@@ -475,7 +475,10 @@ void make_mortal_wounds_feel_no_pain_roll(GameState& state, DiceSource& dice, Ev
 // its removal's rules wait too); on a success it is back in its unit (FlowState::fighting_dead), which is forced to fight
 // next, and removed once the unit's attacks are resolved, its fight ends or the phase ends.
 [[nodiscard]] bool queue_fight_on_death(GameState& state, const Unit& before, const Model& model);
-void model_removed(GameState& state, const Unit& before, const Model& model, Events& events);
+// M204 (D-234, DD1): `need`: its Deadly Demise's success kept when it was destroyed (a model kept in play first).
+void model_removed(GameState& state, const Unit& before, const Model& model, Events& events, int need = 6);
+// M204 (D-234, DD1): that success as `model` is destroyed now (its own rules', or the attacking weapon's).
+[[nodiscard]] int destroyed_demise_need(const GameState& state, const Unit& before, const Model& model);
 // M204 (D-234, SD1): a shoot on death queued for `model` (true when queued; read by queue_fight_on_death first).
 [[nodiscard]] bool queue_shoot_on_death(GameState& state, const Unit& before, const Model& model);
 // M167 (D-173): the name of the profile a selection made its attacks with (empty if its model is gone).

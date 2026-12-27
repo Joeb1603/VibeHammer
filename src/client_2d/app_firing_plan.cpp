@@ -138,7 +138,7 @@ void App::draw_firing_deck(ShotPlan& plan) {
         bool on = std::find(lent.begin(), lent.end(), options[i]) != lent.end();
         ImGui::PushID(static_cast<int>(i));
         if (ImGui::Checkbox(firing_deck_label(state(), options[i]).c_str(), &on)) {
-            changed = toggle_firing_deck(lent, options[i], *deck);
+            changed = toggle_firing_deck(state(), plan.unit(), lent, options[i], *deck);
         }
         ImGui::PopID();
     }
