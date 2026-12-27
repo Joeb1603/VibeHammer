@@ -1998,7 +1998,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
     if (const std::vector<ReserveLine> lines = reserves_lines(s, side); !lines.empty()) {
         const std::string note = plain_text(reserves_note(s));
         ImGui::Spacing();
-        theme::section(s.flow.battle_round < core::kFirstIngressRound ? "IN RESERVES UNTIL ROUND 2" : "IN RESERVES");
+        theme::section(reserves_heading(s, side).c_str());
         theme::item_tooltip("%s", note.c_str());
         for (const ReserveLine& line : lines) {
             const core::Unit* u = core::find_in_reserves(s, line.unit);

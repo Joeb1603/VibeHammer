@@ -10,6 +10,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/rules/record_effects.hpp"
+#include "deploy_plan.hpp"
 #include "stratagem_picks.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "test_helpers.hpp"
@@ -66,4 +67,26 @@ TEST(M160_Cards, EveryTestRecordOfM160IsWordedWithoutRawJson) {
           "ivide its M by 2, rounding up"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;
     }
+}
+
+// D-190 part 38: a unit a rule may bring in from battle round 1 isn't headed as in reserves until round 2.
+TEST(M160_Panel, AUnitThatCanArriveInTheFirstRoundIsNotInReservesUntilRoundTwo) {
+    Json reserve = unit_json("chaos_chaos_space_marines/legionaries.json",
+                             {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                              {"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                             0.0f);
+    reserve.erase("formation");
+    reserve["reserves"] = true;
+    reserve["points"] = 90;
+    Json scenario = with_stock_rules(small_battle(
+        {unit_json("chaos_chaos_space_marines/chaos_terminator_squad.json",
+                   {{"Terminator Champion", 1, {"Accursed weapon", "Combi-bolter"}},
+                    {"Accursed weapon and combi-bolter", 4, {"Combi-bolter", "Accursed weapon"}}},
+                   30.0f),
+         reserve},
+        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f)}));
+    scenario["points_limit"] = 2000;
+    EXPECT_EQ(reserves_heading(build(scenario), Side::A), "IN RESERVES UNTIL ROUND 2");
+    add_test_record(scenario, Side::A, "d166_raiders", {"Legionaries"});
+    EXPECT_EQ(reserves_heading(build(scenario), Side::A), "IN RESERVES");
 }

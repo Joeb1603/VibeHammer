@@ -235,6 +235,11 @@ TEST(M110_Panel, TheUnitsInReserves) {
     EXPECT_EQ(a[0], (ReserveLine{kReserveMarines, "Intercessor Squad 2: 5 models, 90 pts"}));
     EXPECT_EQ(a[1], (ReserveLine{kTerminators, "Chaos Terminator Squad 3: 5 models, 185 pts, Deep Strike"}));
     EXPECT_EQ(reserves_lines(gs, Side::B).size(), 1u);
+    // The heading over them: they can't arrive before battle round 2 (20.03).
+    EXPECT_EQ(reserves_heading(gs, Side::A), "IN RESERVES UNTIL ROUND 2");
+    GameState later = gs;
+    later.flow.battle_round = 2;
+    EXPECT_EQ(reserves_heading(later, Side::A), "IN RESERVES");
     EXPECT_TRUE(contains(reserves_note(gs), "from battle round 2"));
     // D-065: the units in reserves have their numbers and shades (Side A's Intercessors 1 and 2).
     EXPECT_EQ(unit_display_name(gs, UnitId{1}), "Intercessor Squad 1");

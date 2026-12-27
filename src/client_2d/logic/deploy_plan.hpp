@@ -148,6 +148,9 @@ struct ReserveLine {
     friend bool operator==(const ReserveLine&, const ReserveLine&) = default;
 };
 [[nodiscard]] std::vector<ReserveLine> reserves_lines(const core::GameState& state, core::Side side);
+// D-190 part 38: the heading over those rows: "IN RESERVES UNTIL ROUND 2" while 20.03 keeps every one of them there, plain
+// "IN RESERVES" from then on, or when a rule may bring one in sooner (a record's set-up permission, D-166).
+[[nodiscard]] std::string reserves_heading(const core::GameState& state, core::Side side);
 // M110 (D-112): when they arrive, for the panel: "Units in strategic reserves arrive by an ingress move from battle round
 // 2 (20.03, 20.04); those not arrived by the end of battle round 3 are destroyed." with the battle round's part.
 [[nodiscard]] std::string reserves_note(const core::GameState& state);
