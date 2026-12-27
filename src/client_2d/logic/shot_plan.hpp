@@ -36,7 +36,8 @@ struct ShotOption {
     core::ShotDeclaration declaration;
     std::string weapon;
     std::string profile;
-    bool hazardous = false;       // 24.15: never part of a default (D-071)
+    bool hazardous = false;       // 24.15, a rule's grant included (D-148): never part of a default (D-071)
+    bool own_hazardous = false;   // the profile's own ability: what D-071's plans (the bot's) read
     bool close_quarters = false;  // 24.07 / 24.27: a [CLOSE-QUARTERS] or [PISTOL] profile
     bool one_shot = false;        // 24.26: with fire_every_weapon, fired only when picked
 };
@@ -68,9 +69,11 @@ public:
     }
     // D-190 part 29: a model making the unit-wide choice fires its other weapons too (10.04: every ranged weapon it can,
     // 24.07's one set), at the same target where they reach it, and a model that can't make it fires its own weapons.
-    // [HAZARDOUS] (24.15) and [ONE SHOT] (24.26) weapons still fire only when picked. The board's plans do; the others (the fallback editor's, the bot's) keep D-071's.
+    // [HAZARDOUS] (24.15, a rule's grant too) and [ONE SHOT] (24.26) weapons still fire only when picked. The board's
+    // plans do, called before set_default; the others (the fallback editor's, the bot's) keep D-071's.
     void fire_every_weapon() {
         every_weapon_ = true;
+        pick_default();
     }
     // D-071: the models' different ranged weapons (by name).
     [[nodiscard]] bool mixed_loadout() const noexcept { return mixed_; }
@@ -108,6 +111,12 @@ public:
     [[nodiscard]] std::optional<core::ShotDeclaration> declaration_for(core::ModelId model) const;
 
 private:
+    // The unit-wide choice the plan opens with: the first option that isn't held.
+    void pick_default();
+    // Whether an option fires only when the player picks it (D-071, D-190 part 29).
+    [[nodiscard]] bool held(const ShotOption& o) const noexcept {
+        return every_weapon_ ? o.hazardous || o.one_shot : o.own_hazardous;
+    }
     std::vector<core::FiringDeckWeapon> firing_deck_;
     // D-071: `model`'s own non-Hazardous weapons, at `target` where they can reach it, keeping 24.07.
     // `with`: the set it must be of (nullopt: the one with more weapons reaching the target).

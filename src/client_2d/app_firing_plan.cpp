@@ -80,6 +80,8 @@ App::FiringPanel* App::firing_panel() {
     core::action::Shoot shot = plan->expand();
     const std::pair<std::size_t, std::uint64_t> at{session_->history().size(), generation_};
     if (!opened && f.at == at && f.shot == shot && f.seen_whole_unit == f.whole_unit) return &f;
+    std::optional<FiringWeapon> picked;  // the picked row's, which can stand elsewhere in the view made now
+    if (!opened && f.row < f.view.rows.size()) picked = f.view.rows[f.row].weapons.front();
     f.view = firing_plan_view(state(), *plan, f.whole_unit);
     if (opened) {
         // A small unit model by model, a big one by weapon: whichever fits the panel.
@@ -87,8 +89,11 @@ App::FiringPanel* App::firing_panel() {
         f.whole_unit = each.rows.size() > 6;
         if (!f.whole_unit) f.view = each;
     }
-    if (opened || f.seen_whole_unit != f.whole_unit) f.row = first_firing_row(f.view);
-    if (f.row >= f.view.rows.size()) f.row = 0;
+    if (opened || f.seen_whole_unit != f.whole_unit) {
+        f.row = first_firing_row(f.view);
+    } else {
+        f.row = picked ? firing_row_of(f.view, *picked) : 0;
+    }
     f.at = at;
     f.shot = std::move(shot);
     f.seen_whole_unit = f.whole_unit;

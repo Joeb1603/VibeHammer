@@ -389,9 +389,54 @@ TEST(D190_FiringPlan, AGrantedHazardousWeaponFiresOnlyWhenPicked) {
     };
     for (const bool granted : {false, true}) {
         const GameState gs = battle(granted);
-        const ShotPlan plan(gs, gs.units[0].id, ShootingType::Normal);
+        ShotPlan plan(gs, gs.units[0].id, ShootingType::Normal);
         ASSERT_FALSE(plan.options().empty());
+        // The bot's plans keep D-071's reading: the profile's own ability.
+        EXPECT_TRUE(plan.unit_default().has_value());
+        EXPECT_FALSE(plan.every_weapon_at(gs.units[1].id).shots.empty());
+        plan.fire_every_weapon();
         for (const ShotOption& o : plan.options()) EXPECT_EQ(o.hazardous, granted);
         EXPECT_EQ(plan.unit_default().has_value(), !granted) << "D-071: no default when every option is hazardous";
     }
+}
+
+// A held weapon the player sends elsewhere is their choice: the row doesn't say it was forced there.
+TEST(D190_FiringPlan, AHazardousWeaponSentElsewhereByThePlayerIsNotSwitched) {
+    GameState gs = walled();
+    gs.terrain.clear();
+    for (Weapon& w : gs.units[1].models[0].weapons) {
+        if (w.profiles.empty() || w.profiles.front().kind != WeaponKind::Ranged) continue;
+        w.name = "Plasma gun";  // not the unit-wide choice
+        for (WeaponProfile& p : w.profiles) {
+            p.range_mm = 1200.0f;
+            p.abilities.push_back(ability::Hazardous{});
+        }
+    }
+    ShotPlan plan = aimed_plan(gs);
+    const FiringPlanView before = firing_plan_view(gs, plan, false);
+    const FiringRow& held = before.rows.at(0);
+    EXPECT_FALSE(held.target.has_value());
+    const auto open = std::find_if(held.options.begin(), held.options.end(),
+                                   [](const FiringOption& o) { return o.target == kOpen; });
+    ASSERT_NE(open, held.options.end());
+    set_firing_row(plan, held, *open);
+    const FiringRow row = firing_plan_view(gs, plan, false).rows.at(0);
+    EXPECT_EQ(row.target, kOpen);
+    EXPECT_TRUE(row.elsewhere);
+    EXPECT_FALSE(row.switched);
+    EXPECT_EQ(row.why, "");
+}
+
+// Holding a row's fire can merge it into another: the picked row is found by its weapon.
+TEST(D190_FiringPlan, ThePickedRowIsFoundAgainAfterRowsMerge) {
+    const GameState gs = walled();
+    ShotPlan plan = aimed_plan(gs);
+    const FiringPlanView each = firing_plan_view(gs, plan, false);
+    for (std::size_t i = 0; i < 2; ++i) set_firing_row(plan, each.rows.at(i), std::nullopt);
+    const FiringPlanView merged = firing_plan_view(gs, plan, true);
+    for (const FiringRow& r : each.rows) {
+        const FiringRow& found = merged.rows.at(firing_row_of(merged, r.weapons.front()));
+        EXPECT_NE(std::find(found.weapons.begin(), found.weapons.end(), r.weapons.front()), found.weapons.end());
+    }
+    EXPECT_EQ(firing_row_of(merged, FiringWeapon{ModelId{999}, 0}), 0u);
 }

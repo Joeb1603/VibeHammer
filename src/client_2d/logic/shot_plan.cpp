@@ -62,16 +62,22 @@ ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::Shootin
         // The abilities in play: a rule can grant or remove one (D-148).
         const core::WeaponAbilities in_play = core::weapon_abilities(state, u, m, p);
         options_.push_back(ShotOption{d, w.name, p.name, in_play.has<core::ability::Hazardous>(),
-                                      in_play.has<core::ability::CloseQuarters>(), in_play.has<core::ability::OneShot>()});
+                                      p.has<core::ability::Hazardous>(), in_play.has<core::ability::CloseQuarters>(),
+                                      in_play.has<core::ability::OneShot>()});
     }
+    pick_default();
+}
+
+void ShotPlan::pick_default() {
+    default_.reset();
     if (!options_.empty()) {
-        // The first option; D-071: if it is [HAZARDOUS], the same weapon's first other profile at the same
-        // target, else the first option that isn't [HAZARDOUS] (none: no default).
+        // The first option; D-071: if it is held ([HAZARDOUS]), the same weapon's first other profile at the same
+        // target, else the first option that isn't held (none: no default).
         const ShotOption& first = options_.front();
-        const ShotOption* pick = first.hazardous ? nullptr : &first;
+        const ShotOption* pick = held(first) ? nullptr : &first;
         for (const ShotOption& o : options_) {
             if (pick != nullptr) break;
-            if (!o.hazardous && o.declaration.model == first.declaration.model &&
+            if (!held(o) && o.declaration.model == first.declaration.model &&
                 o.declaration.weapon_index == first.declaration.weapon_index &&
                 o.declaration.target == first.declaration.target) {
                 pick = &o;
@@ -79,7 +85,7 @@ ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::Shootin
         }
         for (const ShotOption& o : options_) {
             if (pick != nullptr) break;
-            if (!o.hazardous) pick = &o;
+            if (!held(o)) pick = &o;
         }
         if (pick != nullptr) default_ = ShotChoice{pick->weapon, pick->declaration.profile_index, pick->declaration.target};
     }
@@ -168,8 +174,7 @@ std::vector<core::ShotDeclaration> ShotPlan::own_weapons(core::ModelId model, co
     std::vector<const ShotOption*> mine;
     for (const ShotOption& o : options_) {
         if (one_target() && o.declaration.target != target) continue;  // 15.09: the others hold fire
-        if (every_weapon_ && o.one_shot) continue;  // 24.26: spent for the battle, so only when the player picks it
-        if (o.declaration.model == model && !o.hazardous) mine.push_back(&o);
+        if (o.declaration.model == model && !held(o)) mine.push_back(&o);
     }
     if (mine.empty()) return {};
     // The model's target: the unit default's if any of its weapons reaches it, else the first it can reach.

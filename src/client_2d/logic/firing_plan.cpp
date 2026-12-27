@@ -111,7 +111,11 @@ FiringRow weapon_row(const core::GameState& state, const core::Unit& shooter, co
     }
     if (now) row.target = now->target;
     row.elsewhere = now && aimed != nullptr && now->target != aimed->id;
-    row.switched = row.elsewhere && !reaches_safely;
+    // A held weapon the player sent elsewhere is their choice; one that fires there unasked couldn't reach the aimed unit.
+    const bool held_now = std::any_of(options.begin(), options.end(), [&](const ShotOption& o) {
+        return now == o.declaration && (o.hazardous || o.one_shot);
+    });
+    row.switched = row.elsewhere && !reaches_safely && !held_now;
     if (aimed != nullptr && !reaches_aimed) {
         const Why why = why_not(state, shooter, m, weapon, plan.type(), *aimed);
         row.why = why.words;
@@ -284,6 +288,14 @@ std::size_t first_firing_row(const FiringPlanView& view) {
         if (!fires && view.rows[i].target) fires = i;
     }
     return fires.value_or(0);
+}
+
+std::size_t firing_row_of(const FiringPlanView& view, const FiringWeapon& weapon) {
+    for (std::size_t i = 0; i < view.rows.size(); ++i) {
+        const std::vector<FiringWeapon>& in = view.rows[i].weapons;
+        if (std::find(in.begin(), in.end(), weapon) != in.end()) return i;
+    }
+    return 0;
 }
 
 std::size_t next_firing_row(const FiringPlanView& view, std::size_t row) {
