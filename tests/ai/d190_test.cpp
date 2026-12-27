@@ -17,6 +17,7 @@
 #include "reaction_forecast_ai.hpp"
 #include "test_helpers.hpp"
 #include "timeline.hpp"
+#include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
 
 using namespace wh40k::core;
@@ -212,4 +213,47 @@ TEST(D190_ReactionForecast, APartOfASplitFightCounts) {
     ASSERT_EQ(out.size(), 1u);
     EXPECT_EQ(out.front().target, gs.units[0].id);
     EXPECT_GT(out.front().outcome.model_equivalents, 0.0);
+}
+
+// 05.03 (D-167, D-187): a save that holds against some attacks only counts in the losses, as the engine reads it: a
+// Judiciar's 4+ invulnerable save against melee attacks, at an AP his armour can't answer.
+TEST(D190_ReactionForecast, ASaveAgainstMeleeAttacksCounts) {
+    using namespace wh40k::test;
+    nlohmann::json scenario = small_battle(
+        {unit_json("imperium_space_marines/judiciar.json", {{"Judiciar", 1, {"Absolvor bolt pistol", "Executioner Relic Blade"}}}, 30)},
+        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 30)});
+    scenario = with_stock_rules(scenario);
+    const std::string file = "data/rules/imperium_space_marines/invulnerable_save_judiciar.json";
+    const RuleRecord r = parse_rule_record(read_json_file(repo_root() / file), file);
+    const InventoryRule rule{r.key, "Invulnerable Save", r.hash, {"Judiciar"}, RuleStatus::Record, "D-148: by its record"};
+    scenario["army_rules"]["A"]["rules"].push_back(nlohmann::json(rule));
+    if (!scenario["army_rules"].contains("records")) scenario["army_rules"]["records"] = nlohmann::json::array();
+    scenario["army_rules"]["records"].push_back(r.json);
+    GameState gs = build(scenario);
+    Unit& judiciar = unit_with(gs, Side::A, "Judiciar");
+    Unit& gants = unit_with(gs, Side::B, "Termagants");
+    row_at(judiciar, 30.0f, 20.0f);
+    row_at(gants, 28.0f, 22.0f, 1);
+    for (Model& m : gants.models) {
+        for (Weapon& w : m.weapons) {
+            for (WeaponProfile& p : w.profiles) p.armour_penetration = -6;
+        }
+    }
+    std::vector<MeleeDeclaration> all;
+    for (const MeleeDeclaration& d : melee_options(gs, gants)) {
+        const auto same = [&](const MeleeDeclaration& x) { return x.model == d.model; };
+        if (std::none_of(all.begin(), all.end(), same)) all.push_back(d);
+    }
+    ASSERT_FALSE(all.empty());
+    analysis::OddsCache cache;
+    cache.set_records(analysis::records_view(gs, 1.0));
+    ASSERT_NE(cache.records(), nullptr);
+    const std::vector<WeaponSelection> selections = make_melee_selections(gs, all);
+    const auto batches = gather_attack_batches(gs, selections, fighting_context(gants));
+    const std::vector<analysis::TargetOutcome> with = analysis::evaluate_selections(cache, gs, selections, fighting_context(gants));
+    const std::vector<analysis::TargetOutcome> armour = analysis::evaluate_batches(cache, gs, batches);
+    ASSERT_EQ(with.size(), 1u);
+    ASSERT_EQ(armour.size(), 1u);
+    EXPECT_GT(with.front().outcome.models_destroyed, 0.0);
+    EXPECT_LT(with.front().outcome.models_destroyed, armour.front().outcome.models_destroyed);
 }

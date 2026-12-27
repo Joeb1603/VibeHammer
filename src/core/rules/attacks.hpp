@@ -84,6 +84,12 @@ struct RecordAttackEffects;
 [[nodiscard]] AttackValues selection_attack_values(const GameState& state, const WeaponSelection& selection,
                                                    const AttackContext& context);
 
+// M174 (D-187, SV1): the attacks 05.03's groups are read for: their type, and with records in play whether they are
+// Psychic Attacks (22.03), the attacking model (a batch's is its first selection's) and, M203 (D-233, AT3), their D where
+// it is fixed ("an attack with a Damage characteristic of 1"; `profile`: the batch's).
+[[nodiscard]] SaveAgainst save_against(const GameState& state, UnitId attacker, const WeaponSelection& selection,
+                                       const AttackProfile& profile, WeaponKind kind);
+
 // M145 (D-147): the source of a hit modifier the selection recorded.
 [[nodiscard]] CoreSource hit_modifier_source(HitModifierRule rule);
 

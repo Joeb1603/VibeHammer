@@ -726,6 +726,20 @@ void apply_dice_abilities(const RecordAttackEffects& fx, WeaponProfile& profile)
 
 }  // namespace
 
+SaveAgainst save_against(const GameState& state, UnitId attacker, const WeaponSelection& selection,
+                         const AttackProfile& profile, WeaponKind kind) {
+    SaveAgainst against{kind, false, {}, {}};
+    if (!records_in_play(state)) return against;
+    const WeaponProfile& weapon = selected_profile(state, selection);
+    against.psychic = std::any_of(weapon.abilities.begin(), weapon.abilities.end(), [](const WeaponAbility& a) {
+        return std::holds_alternative<ability::Psychic>(a);
+    });
+    against.attacker_unit = attacker.v;
+    against.attacker_model = selection.attacker.v;
+    if (profile.damage.is_fixed()) against.damage = profile.damage.fixed_value();
+    return against;
+}
+
 AttackValues selection_attack_values(const GameState& state, const WeaponSelection& selection,
                                     const AttackContext& context) {
     const WeaponProfile& wp = selected_profile(state, selection);

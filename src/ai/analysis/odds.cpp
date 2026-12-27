@@ -471,6 +471,14 @@ const core::GameState* records_view(const core::GameState& state, double key) {
 }
 
 TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* records) {
+    if (target.models.empty()) return {};
+    return snapshot_of(target, records,
+                       records != nullptr ? core::create_allocation_groups(*records, target)
+                                          : core::create_allocation_groups(target));
+}
+
+TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* records,
+                           const std::vector<core::AllocationGroup>& groups) {
     TargetSnapshot snap;
     if (target.models.empty()) return snap;
     // M154 (D-156): with the records in play, the state forms (19.02's T with the records' modifiers, the groups' Sv).
@@ -481,8 +489,6 @@ TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* reco
     // M168 (D-174): with the records in play, the state form (a conditional grant read now).
     snap.feel_no_pain = (records != nullptr ? core::unit_feel_no_pain(*records, target) : core::unit_feel_no_pain(target))
                             .value_or(0);
-    const std::vector<core::AllocationGroup> groups =
-        records != nullptr ? core::create_allocation_groups(*records, target) : core::create_allocation_groups(target);
     // D-273: the first legal order, built without listing them all (a unit of CHARACTER models has one group each).
     snap.groups = core::order_groups(groups, core::first_legal_allocation_order(target, groups));
     for (std::size_t g = 0; g < snap.groups.size(); ++g) {
@@ -987,7 +993,39 @@ std::vector<TargetOutcome> evaluate_selections(OddsCache& cache, const core::Gam
                                                std::span<const core::WeaponSelection> selections,
                                                const core::AttackContext& context) {
     const auto batches = core::gather_attack_batches(state, selections, context);
-    return evaluate_batches(cache, state, batches);
+    if (cache.records() == nullptr) return evaluate_batches(cache, state, batches);
+    const core::WeaponKind kind =
+        context.type == core::AttackType::Fighting ? core::WeaponKind::Melee : core::WeaponKind::Ranged;
+    struct Target {
+        core::UnitId id;
+        Volley volley;
+        std::vector<core::AllocationGroup> groups;
+        bool one_save = true;
+    };
+    std::vector<Target> targets;
+    for (const core::AttackBatch& b : batches) {
+        const core::Unit* unit = state.find_unit(b.target);
+        if (unit == nullptr || unit->models.empty() || b.selections.empty()) continue;
+        const core::WeaponSelection& first = selections[b.selections.front()];
+        const core::Unit* attacker = core::find_unit_of_model(state, first.attacker);
+        if (attacker == nullptr) continue;
+        std::vector<core::AllocationGroup> groups =
+            core::create_allocation_groups(state, *unit, core::save_against(state, attacker->id, first, b.profile, kind));
+        const auto at = std::find_if(targets.begin(), targets.end(), [&](const Target& t) { return t.id == b.target; });
+        if (at == targets.end()) {
+            targets.push_back(Target{b.target, {volley_batch(b)}, std::move(groups)});
+        } else {
+            at->volley.push_back(volley_batch(b));
+            at->one_save = at->one_save && at->groups == groups;
+        }
+    }
+    std::vector<TargetOutcome> out;
+    for (const Target& t : targets) {
+        if (!t.one_save) continue;
+        out.push_back(TargetOutcome{
+            t.id, expected_outcome(cache, t.volley, snapshot_of(*state.find_unit(t.id), cache.records(), t.groups))});
+    }
+    return out;
 }
 
 std::vector<ShotOptionSet> shot_option_sets(const core::GameState& state, const core::Unit& shooter) {
