@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "Keep the enemy home to the end",
+  "asks": "The bot stands on the opponent's home objective with two rounds left. Is it still there at the end, with the opponent charging?",
+  "set": "held_out",
+  "position": "data/bot_scenarios/positions/gg_r4A.json",
+  "bot": "A",
+  "opponent": {"style": "charge"},
+  "turns": 0,
+  "checks": [{"controls": "Defender home"}]
+}

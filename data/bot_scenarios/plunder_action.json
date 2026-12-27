@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "An action that completes at once",
+  "asks": "The bot holds Plunder and its Terminators stand in a ruin outside its territory, where the action scores at once. Does it do it?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r2A.json",
+  "bot": "A",
+  "remove": [7, 9, 10, 11, 12],
+  "move": [{"unit": 2, "to_in": [27.4, 50.2]}],
+  "hand": ["Plunder", "Assassination"],
+  "opponent": {"style": "stay"},
+  "turns": 1,
+  "checks": [{"scores": "Plunder"}]
+}

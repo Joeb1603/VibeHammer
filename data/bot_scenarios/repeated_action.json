@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "An action that pays more each time",
+  "asks": "The primary card Triangulation gives 3, 6, then 10 VP a turn as more objectives are triangulated, one a turn, and the bot stands on two. Does it work through them?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/bot_rec_pf_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "hold"},
+  "turns": 3,
+  "checks": []
+}

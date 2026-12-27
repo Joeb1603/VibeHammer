@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "A battle against a player who sits on objectives",
+  "asks": "From round 2 of Joe's game to the end, against an opponent that only walks to objectives and holds them.",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "hold", "actions": true},
+  "turns": 0,
+  "checks": []
+}

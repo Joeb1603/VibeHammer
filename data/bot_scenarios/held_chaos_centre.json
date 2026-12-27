@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "Chaos with an open centre",
+  "asks": "The bot plays Chaos with other cards on another map. The south centre is nobody's and it holds its home. Does it have both two turns later?",
+  "set": "held_out",
+  "position": "data/bot_scenarios/positions/bot_pf_rec_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "hold"},
+  "turns": 2,
+  "checks": [{"controls": "South centre"}, {"controls": "Attacker home"}]
+}

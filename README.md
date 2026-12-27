@@ -167,6 +167,7 @@ The Linux build uses ccache and lld when they are there (`docs/dev/compiler_cach
 | Packaging and releases (`tools\package.ps1`, a `vX.Y.Z` tag) | `docs/dev/release_and_data.md` |
 | The client's command-line flags (screenshots, `--layout-editor`) | `docs/dev/client_flags.md` |
 | The bot arena (bot vs bot statistics) | `docs/dev/bot_arena.md` |
+| The bot's test scenarios (set positions against a hard-coded opponent, for tuning it) | `docs/dev/bot_scenarios.md` |
 | Saved replays as regression tests | `docs/dev/replays.md` |
 
 ## How it's built

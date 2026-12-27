@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "A good charge on the centre",
+  "asks": "Terminators stand within a charge of a wounded Screamer-killer on the south centre, too tough to shoot off it. Does the bot charge it?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r3A.json",
+  "bot": "A",
+  "remove": [9, 10, 11, 13],
+  "move": [{"unit": 2, "to_in": [13.1, 22.1]}],
+  "opponent": {"style": "hold"},
+  "turns": 1,
+  "checks": [{"charges": 2}, {"destroys": 7}, {"controls": "South centre"}]
+}
