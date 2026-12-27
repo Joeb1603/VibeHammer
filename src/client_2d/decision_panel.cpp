@@ -1310,24 +1310,9 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     set_headline(card.prompt);
     ImGui::Spacing();
     ImGui::Spacing();
-    theme::section("CHECKS AS YOU DRAG");
-    for (const MoveCheck& c : card.checks) draw_check(c);
-    const DeployChoices choices = deploy_choices(view_.buttons, plan.unit());
-    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
     ButtonRow row(&hover_);
-    if (choices.cannot_set_up) {  // D-081: core finds no legal spot; the player still may
-        // Only in the deployment is it destroyed: a unit a rule sets up goes back to where it was, or isn't added (D-175).
-        const std::string text = deploying ? plain_text(cannot_set_up_text(gs, plan.unit()))
-                                           : plain_text(action_label(gs, *choices.cannot_set_up)) + ".";
-        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
-        ImGui::TextWrapped("%s Or find a spot by hand.", text.c_str());
-        ImGui::PopStyleColor();
-        if (row.button("Can't be set up")) request = DeployRequest::CannotSetUp;
-        app::theme::item_tooltip("%s", text.c_str());
-        row.restart();
-        ImGui::Spacing();
-    }
-    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now.
+    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now. Above the checks: their reasons come and
+    // go, and the buttons must stay under the mouse.
     if (const int models = static_cast<int>(plan.models().size()); models > 1) {
         theme::section("FORMATION");
         for (int r = 1; r <= std::min(4, models); ++r) {
@@ -1340,6 +1325,22 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
                                      r == 1 ? "line" : "ranks");
             ImGui::PopID();
         }
+        row.restart();
+        ImGui::Spacing();
+    }
+    theme::section("CHECKS AS YOU DRAG");
+    for (const MoveCheck& c : card.checks) draw_check(c);
+    const DeployChoices choices = deploy_choices(view_.buttons, plan.unit());
+    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
+    if (choices.cannot_set_up) {  // D-081: core finds no legal spot; the player still may
+        // Only in the deployment is it destroyed: a unit a rule sets up goes back to where it was, or isn't added (D-175).
+        const std::string text = deploying ? plain_text(cannot_set_up_text(gs, plan.unit()))
+                                           : plain_text(action_label(gs, *choices.cannot_set_up)) + ".";
+        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
+        ImGui::TextWrapped("%s Or find a spot by hand.", text.c_str());
+        ImGui::PopStyleColor();
+        if (row.button("Can't be set up")) request = DeployRequest::CannotSetUp;
+        app::theme::item_tooltip("%s", text.c_str());
         row.restart();
         ImGui::Spacing();
     }

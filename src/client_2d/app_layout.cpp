@@ -1193,12 +1193,12 @@ void App::draw_step_line() {
         ImGui::PopTextWrapPos();
     }
     // In a game the decision's heading names the side; the line stays for a replay and while the panel shows no decision.
-    if (t.waiting_for && (mode_ != Mode::Play || bot_deciding() || waiting_for_dice())) {
+    if (t.waiting_for && (mode_ != Mode::Play || waiting_for_dice())) {
         const theme::FontScope font(theme::fonts().heading, 1.05f);
         ImGui::TextColored(to_imvec(side_color(*t.waiting_for)), "WAITING FOR %s",
                            theme::upper(side_name(*t.waiting_for)).c_str());
     }
-    if (mode_ != Mode::Play || (t.waiting_for && (bot_deciding() || waiting_for_dice()))) ImGui::Separator();
+    if (mode_ != Mode::Play || (t.waiting_for && waiting_for_dice())) ImGui::Separator();
 }
 
 float App::next_bar_height() const {

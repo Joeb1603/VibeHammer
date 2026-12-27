@@ -66,9 +66,10 @@ public:
     // half, -y in the north), each model a base's width plus `gap_mm` from the next in its rank and a base's depth plus
     // `gap_mm` from the next rank, ovals at facing 0. Nothing is checked: core judges the spot as for any drag.
     void arrange_in_ranks(int ranks, float gap_mm, bool front_is_north);
-    // The same with the front facing `toward` (the battlefield's centre) along the axis it is further away on: north or
-    // south as above, or east or west (a zone on a short edge), ovals then at facing 90.
-    void arrange_in_ranks(int ranks, float gap_mm, const core::Position& toward);
+    // The same with the front facing away from the side's own battlefield edge (`home`): north or south as above, or east
+    // or west (a zone on a short edge), ovals then at facing 90. The edge, not the way to the battlefield's centre: a unit
+    // off to one side of its zone is as far from the centre sideways as forwards (D-190 part 37).
+    void arrange_in_ranks(int ranks, float gap_mm, core::BattlefieldEdge home);
 
     // The model whose base (at its facing) holds `p`, if any; the last in model order when bases overlap.
     [[nodiscard]] std::optional<core::ModelId> model_at(const core::Position& p) const;

@@ -180,4 +180,9 @@ std::optional<std::string> BotDriver::pending_reason() const {
     return job_->result->reason;
 }
 
+std::optional<core::GameAction> BotDriver::pending_action() const {
+    if (!job_ || !job_->result || job_->delivered || job_->generation != generation_) return std::nullopt;
+    return job_->result->action;
+}
+
 }  // namespace wh40k::ai
