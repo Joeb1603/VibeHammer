@@ -57,6 +57,8 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.ingress_marker.reset();      // D-187
     state.flow.embark.reset();              // D-113
     state.flow.embark_rule_in = 0;          // D-189
+    state.flow.embark_rule.reset();         // D-234
+    state.flow.embark_clears_charge.reset();
     state.flow.disembark.reset();
     state.flow.disembarked_move.reset();
     state.flow.emergency_disembarks.clear();
@@ -356,7 +358,10 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
                 state.pending = std::move(d);
                 return;
             }
+            const RuleShooting lapsed = *state.flow.rule_shooter;
             state.flow.rule_shooter.reset();
+            // M204 (D-234, SD1): a shoot on death that can't shoot: its models kept in play are removed now.
+            if (!lapsed.models.empty()) remove_fighting_dead(state, lapsed.unit, events);
             continue;
         }
         if (surge_offer_pending(state)) {

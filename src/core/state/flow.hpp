@@ -444,6 +444,8 @@ struct DeadlyDemiseInProgress {
     // automatic (no D6: as on a 6). JSON "offered" / "automatic", omitted when false.
     bool offered = false;
     bool automatic = false;
+    // M204 (D-234, DD1): the D6's success (24.08's 6, or a rule's "on a N+ instead"). JSON "need", omitted when 6.
+    int need = 6;
     friend bool operator==(const DeadlyDemiseInProgress&, const DeadlyDemiseInProgress&) = default;
 };
 
@@ -460,6 +462,8 @@ struct SetBackUpEntry {
     Model model;  // as it was when destroyed
     int on = 2;
     int wounds = 0;  // M176 (D-192, F4): "with N wounds remaining" (0: its full wounds); JSON omitted when 0
+    // M204 (D-234): "with D3 wounds remaining": rolled once the D6 succeeds (Tough to Kill). JSON omitted when unset.
+    std::optional<DiceExpr> wounds_dice{};
     friend bool operator==(const SetBackUpEntry&, const SetBackUpEntry&) = default;
 };
 
@@ -475,7 +479,8 @@ struct RuleShooting {
     bool normal = false;
     bool normal_only = false;
     // M203 (D-233, ST3): any target (`target` not read: Servo-sentry), and only these models, with these weapons (by name
-    // or stem; empty: any). JSON "any_target", "models", "weapons", omitted when false / empty.
+    // or stem; empty: any). M204 (D-234, SD1): a shoot on death's `models` are the destroyed ones back in their unit
+    // (without `any_target`, at the destroyer alone). JSON "any_target", "models", "weapons", omitted when false / empty.
     bool any_target = false;
     std::vector<ModelId> models;
     std::vector<std::string> weapons;
@@ -492,6 +497,14 @@ struct FightOnDeathEntry {
     // M175 (D-191, F2): the model stays with its unit, which is not made to fight next: it is removed once its unit has
     // fought or at the end of the phase (RecordFightOnDeath::with_unit).
     bool with_unit = false;
+    // M204 (D-234, SD1): a shoot on death (Final Duty, Death Befitting An Officer): the model stays to shoot, once the
+    // attacking unit (`destroyer`) has finished making its attacks, with `record`'s RuleShoot (only at the destroyer with
+    // `at_destroyer`; normal shooting only with `normal_only`), then it is removed. JSON omitted when false.
+    bool shoot = false;
+    std::uint32_t record = 0;
+    UnitId destroyer{};
+    bool at_destroyer = false;
+    bool normal_only = false;
     friend bool operator==(const FightOnDeathEntry&, const FightOnDeathEntry&) = default;
 };
 
@@ -594,6 +607,12 @@ struct FlowState {
     // M174b (D-189, TP1): with `embark`, a rule's embark step: the unit embarks within a TRANSPORT it is wholly within
     // this many inches of, instead of 18.02's 3", and can't decline while one can take it. Omitted from JSON when 0.
     int embark_rule_in = 0;
+    // M204 (D-234, EM1): with `embark`, a rule's embark step of 18.02's form ("every model within 3\" of an ASTRA
+    // MILITARUM TRANSPORT ... it can embark within it"): the step (its record, effect and step index as `block`), read for
+    // its distance and its TRANSPORTs' filter; the unit can decline. With `embark_clears_charge`, the charging enemy unit
+    // whose charge targets are cleared once it embarks (HASTY EXTRACTION). JSON omitted when absent.
+    std::optional<RuleBlockRef> embark_rule{};
+    std::optional<UnitId> embark_clears_charge{};
     // M115 (D-117): 24.35: the unit whose move with MOBILE gained has just ended, owing its D6 (RollDice{Mobile}), before
     // 18.02's Embark decision. JSON omitted when absent.
     std::optional<UnitId> mobile_roll{};

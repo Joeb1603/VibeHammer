@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0004",
+    "name": "Final Duty",
+    "hash": "fnv1a64:d234000000000004"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "models": {
+        "types": [
+          "Legionary w/ boltgun"
+        ]
+      },
+      "do": [
+        {
+          "shoot_on_death": {
+            "on": 3
+          }
+        }
+      ]
+    }
+  ]
+}

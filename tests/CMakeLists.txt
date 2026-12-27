@@ -152,6 +152,7 @@ add_executable(wh40k_tests
     m200_batch45_test.cpp
     m201_profile_types_test.cpp
     m202_orders_test.cpp
+    m204_death_transports_test.cpp
     m205_records_test.cpp
     m206_records_test.cpp
     m207_records_test.cpp

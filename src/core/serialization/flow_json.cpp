@@ -899,6 +899,7 @@ void from_json(const Json& j, PendingFeelNoPain& v) {
 void to_json(Json& j, const SetBackUpEntry& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"model", v.model}, {"on", v.on}};
     if (v.wounds != 0) j["wounds"] = v.wounds;  // M176 (D-192, F4)
+    if (v.wounds_dice) j["wounds_dice"] = *v.wounds_dice;  // M204 (D-234)
 }
 void from_json(const Json& j, SetBackUpEntry& v) {
     j.at("record").get_to(v.record);
@@ -906,6 +907,8 @@ void from_json(const Json& j, SetBackUpEntry& v) {
     j.at("model").get_to(v.model);
     j.at("on").get_to(v.on);
     v.wounds = j.value("wounds", 0);
+    v.wounds_dice.reset();
+    if (const auto it = j.find("wounds_dice"); it != j.end()) v.wounds_dice = it->get<DiceExpr>();  // M204 (D-234)
 }
 void to_json(Json& j, const RuleShooting& v) {
     j = Json{{"record", v.record}, {"unit", v.unit}, {"target", v.target}};
@@ -934,6 +937,13 @@ void to_json(Json& j, const FightOnDeathEntry& v) {
     j = Json{{"unit", v.unit}, {"model", v.model}, {"on", v.on}};
     if (v.roll) j["roll"] = *v.roll;
     if (v.with_unit) j["with_unit"] = true;  // D-191: omitted when false
+    if (v.shoot) {  // M204 (D-234, SD1): omitted when false
+        j["shoot"] = true;
+        j["record"] = v.record;
+        j["destroyer"] = v.destroyer;
+        if (v.at_destroyer) j["at_destroyer"] = true;
+        if (v.normal_only) j["normal_only"] = true;
+    }
 }
 void from_json(const Json& j, FightOnDeathEntry& v) {
     j.at("unit").get_to(v.unit);
@@ -942,6 +952,11 @@ void from_json(const Json& j, FightOnDeathEntry& v) {
     v.roll.reset();
     if (const auto it = j.find("roll"); it != j.end() && !it->is_null()) v.roll = it->get<int>();
     v.with_unit = j.value("with_unit", false);  // D-191
+    v.shoot = j.value("shoot", false);  // M204 (D-234, SD1)
+    v.record = v.shoot ? j.at("record").get<std::uint32_t>() : 0;
+    v.destroyer = v.shoot ? j.at("destroyer").get<UnitId>() : UnitId{};
+    v.at_destroyer = j.value("at_destroyer", false);
+    v.normal_only = j.value("normal_only", false);
 }
 
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {
@@ -953,6 +968,7 @@ void to_json(Json& j, const DeadlyDemiseInProgress& v) {
     if (v.next != 0) j["next"] = v.next;
     if (v.offered) j["offered"] = true;      // M168 (D-174)
     if (v.automatic) j["automatic"] = true;  // M168 (D-174)
+    if (v.need != 6) j["need"] = v.need;     // M204 (D-234, DD1)
 }
 void from_json(const Json& j, DeadlyDemiseInProgress& v) {
     j.at("unit").get_to(v.unit);
@@ -968,6 +984,8 @@ void from_json(const Json& j, DeadlyDemiseInProgress& v) {
     v.next = j.value("next", std::size_t{0});
     v.offered = j.value("offered", false);
     v.automatic = j.value("automatic", false);
+    v.need = j.value("need", 6);  // M204 (D-234, DD1)
+    if (v.need < 1 || v.need > 6) throw DataError("state JSON: D-234: a deadly demise's success is 1-6: " + j.dump());
     if (!v.mortal_wounds.empty() && v.mortal_wounds.size() != v.units.size()) {
         throw DataError("state JSON: D-106: one deadly demise mortal wound count per unit: " + j.dump());
     }
@@ -1056,6 +1074,8 @@ void to_json(Json& j, const FlowState& v) {
     // D-113 (M111): each omitted when absent or empty.
     if (v.embark) j["embark"] = *v.embark;
     if (v.embark_rule_in != 0) j["embark_rule_in"] = v.embark_rule_in;  // D-189: omitted when 0
+    if (v.embark_rule) j["embark_rule"] = *v.embark_rule;  // D-234: each omitted when absent
+    if (v.embark_clears_charge) j["embark_clears_charge"] = *v.embark_clears_charge;
     if (v.mobile_roll) j["mobile_roll"] = *v.mobile_roll;  // D-117 (24.35): omitted when absent
     if (v.mobile_rule) j["mobile_rule"] = *v.mobile_rule;  // D-166: omitted when absent
     if (v.disembark) j["disembark"] = *v.disembark;
@@ -1142,6 +1162,10 @@ void from_json(const Json& j, FlowState& v) {
     v.embark.reset();
     if (const auto it = j.find("embark"); it != j.end() && !it->is_null()) v.embark = it->get<UnitId>();
     v.embark_rule_in = j.value("embark_rule_in", 0);  // D-189
+    v.embark_rule.reset();  // D-234
+    if (const auto it = j.find("embark_rule"); it != j.end()) v.embark_rule = it->get<RuleBlockRef>();
+    v.embark_clears_charge.reset();
+    if (const auto it = j.find("embark_clears_charge"); it != j.end()) v.embark_clears_charge = it->get<UnitId>();
     v.mobile_roll.reset();
     if (const auto it = j.find("mobile_roll"); it != j.end() && !it->is_null()) v.mobile_roll = it->get<UnitId>();  // D-117
     v.mobile_rule.reset();

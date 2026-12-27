@@ -408,7 +408,7 @@ TEST(D189_Records, MalformedFormsAreRefusedWithTheirReason) {
         {passive({{"disembark_mode", {{"mode", "rapid"}, {"after", "normal"}}}}), "\"assault\" or \"shock\""},
         {passive({{"disembark_mode", {{"mode", "assault"}, {"after", "fall_back"}}}}), "\"normal\" or \"advance\""},
         {passive({{"disembark_within", true}}), "is a stratagem's"},
-        {passive({{"transport_spaces", {{"models", {{"keywords", {"INFANTRY"}}}}, {"spaces", 4}}}}), "0-3 models"},
+        {passive({{"transport_spaces", {{"models", {{"keywords", {"INFANTRY"}}}}, {"spaces", 13}}}}), "0-12 models"},
         {stratagem(has_shot, self, {{{"do", {{{"no_embark", true}}}}}}), "passive blocks with no condition"},
         {stratagem(has_shot, {{"units", {{"side", "friendly"}}}, {"embarked", true}}, {{{"do", {{{"disembark_within", true}}}}}}),
          "the trigger's unit"},

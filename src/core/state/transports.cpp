@@ -64,11 +64,12 @@ const Unit* find_unit_anywhere(const GameState& state, UnitId id) {
 
 // ---- 18.01 ----
 
-int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model, const GameState* state) {
+int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model, const GameState* state,
+                 const Unit* transport) {
     // M174b (D-189, TP2): "takes up 0 transport capacity", "takes up the space of 2 models" (a record's, own decision:
-    // instead of the TRANSPORT's own count).
+    // instead of the TRANSPORT's own count). M204 (D-234, FD1): within a TRANSPORT of its filter only.
     if (state != nullptr && records_in_play(*state)) {
-        if (const std::optional<int> s = record_transport_spaces(*state, unit, model)) return *s;
+        if (const std::optional<int> s = record_transport_spaces(*state, unit, model, transport)) return *s;
     }
     int spaces = 1;
     for (const TransportCost& c : capacity.costs) {
@@ -107,7 +108,8 @@ bool in_also_pool(const TransportCapacity& cap, const Unit& unit, const Model& m
 
 }  // namespace
 
-TransportLoad unit_load(const TransportCapacity& capacity, const Unit& unit, const GameState* state) {
+TransportLoad unit_load(const TransportCapacity& capacity, const Unit& unit, const GameState* state,
+                        const Unit* transport) {
     TransportLoad load;
     if (capacity.units) {  // M185 (D-211): "1 NECRONS INFANTRY unit"
         load.main = 1;
@@ -117,14 +119,14 @@ TransportLoad unit_load(const TransportCapacity& capacity, const Unit& unit, con
         if (in_also_pool(capacity, unit, m)) {
             ++load.also;
         } else {
-            load.main += model_spaces(capacity, unit, m, state);
+            load.main += model_spaces(capacity, unit, m, state, transport);
         }
     }
     return load;
 }
 
-int unit_spaces(const TransportCapacity& capacity, const Unit& unit, const GameState* state) {
-    return unit_load(capacity, unit, state).main;
+int unit_spaces(const TransportCapacity& capacity, const Unit& unit, const GameState* state, const Unit* transport) {
+    return unit_load(capacity, unit, state, transport).main;
 }
 
 int spaces_used(const GameState& state, UnitId transport) { return load_used(state, transport).main; }
@@ -133,7 +135,7 @@ TransportLoad load_used(const GameState& state, UnitId transport) {
     const Unit* t = find_unit_anywhere(state, transport);
     if (t == nullptr || !t->transport) return {};
     TransportLoad used;
-    for (const Unit* u : embarked_units(state, transport)) used += unit_load(*t->transport, *u, &state);
+    for (const Unit* u : embarked_units(state, transport)) used += unit_load(*t->transport, *u, &state, t);
     return used;
 }
 
@@ -172,7 +174,18 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
             continue;
         }
         if (in_also_pool(cap, unit, m)) continue;  // M185 (D-211): the second pool's model
+        // M204 (D-234, FD1): "as if it were an INFANTRY model" (Compact), within a TRANSPORT of its filter.
+        std::vector<std::string> as;
+        if (records) {
+            if (const auto x = record_transport_space(*state, unit, m, &transport)) as = x->as_keywords;
+        }
         for (const std::string& k : cap.keywords) {
+            const auto same = [&k](const std::string& a) {
+                return a.size() == k.size() && std::equal(a.begin(), a.end(), k.begin(), [](char x, char y) {
+                           return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+                       });
+            };
+            if (std::any_of(as.begin(), as.end(), same)) continue;
             if (!capacity_keyword(unit, m, k)) {
                 return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where +
                        " (it is not " + k + ")";
@@ -185,7 +198,7 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
             }
         }
     }
-    const TransportLoad need = unit_load(cap, unit, state);
+    const TransportLoad need = unit_load(cap, unit, state, &transport);
     const int left = std::max(0, cap.capacity - used.main);
     if (need.main > left) {
         if (cap.units) {  // M185 (D-211)
@@ -215,7 +228,7 @@ bool revived_model_fits(const GameState& state, const Unit& unit, const Model& m
     if (t == nullptr || !t->transport) return true;
     TransportLoad used;
     for (const Unit* u : embarked_units(state, t->id)) {
-        if (u->id != unit.id) used += unit_load(*t->transport, *u, &state);
+        if (u->id != unit.id) used += unit_load(*t->transport, *u, &state, t);
     }
     Unit with = unit;
     with.models.push_back(model);
@@ -227,10 +240,28 @@ bool revived_model_fits(const GameState& state, const Unit& unit, const Model& m
 std::optional<std::string> embark_problem(const GameState& state, UnitId unit, UnitId transport) {
     // M174b (D-189, TP1): a rule's embark step: wholly within its range instead of within 3".
     const int rule_in = state.flow.embark == std::optional<UnitId>(unit) ? state.flow.embark_rule_in : 0;
+    // M204 (D-234, EM1): a rule's embark of 18.02's form: within its distance, within a TRANSPORT of its filter.
+    if (state.flow.embark == std::optional<UnitId>(unit) && state.flow.embark_rule && state.army_rules) {
+        const RuleBlockRef& ref = *state.flow.embark_rule;
+        const auto& recs = state.army_rules->records;
+        if (ref.record < recs.size() && ref.effect < recs[ref.record].effects.size() &&
+            ref.block < recs[ref.record].effects[ref.effect].steps.size()) {
+            if (const auto* st = std::get_if<RecordEmbarkStep>(&recs[ref.record].effects[ref.effect].steps[ref.block])) {
+                const Unit* t = state.find_unit(transport);
+                const Unit* u = state.find_unit(unit);
+                if (st->transports && t != nullptr && u != nullptr && !record_unit_matches(state, *st->transports, u->side, *t)) {
+                    return "D-234: " + unit_text(transport) + " is not a TRANSPORT " + recs[ref.record].key.name +
+                           " lets " + unit_text(unit) + " embark within";
+                }
+                return rule_embark_problem(state, unit, transport, 0, st->within_in);
+            }
+        }
+    }
     return rule_embark_problem(state, unit, transport, rule_in);
 }
 
-std::optional<std::string> rule_embark_problem(const GameState& state, UnitId unit, UnitId transport, int rule_in) {
+std::optional<std::string> rule_embark_problem(const GameState& state, UnitId unit, UnitId transport, int rule_in,
+                                               int within_in) {
     if (is_before_battle(state.flow.stage) || state.flow.battle_round < 1) {
         return "18.02: a unit embarks only once the first battle round has started";
     }
@@ -263,8 +294,10 @@ std::optional<std::string> rule_embark_problem(const GameState& state, UnitId un
             }
             continue;
         }
-        if (!within(base_distance(pose_of(m), pose_of(tm)), kEmbarkRangeMm)) {
-            return "18.02: " + model_text(m.id) + " of " + unit_text(unit) + " is not within 3\" of " + unit_text(transport);
+        const float range = within_in > 0 ? inches_to_mm(static_cast<float>(within_in)) : kEmbarkRangeMm;  // M204 (D-234)
+        if (!within(base_distance(pose_of(m), pose_of(tm)), range)) {
+            return "18.02: " + model_text(m.id) + " of " + unit_text(unit) + " is not within " +
+                   std::to_string(within_in > 0 ? within_in : 3) + "\" of " + unit_text(transport);
         }
     }
     // M162 (D-168): the Marks of Chaos: "A unit can only embark within ... a TRANSPORT if both of those units share the
@@ -318,7 +351,8 @@ std::optional<std::string> disembark_problem(const GameState& state, UnitId unit
     if (t == nullptr || is_destroyed(*t)) {
         return "18.04: " + unit_text(unit) + "'s TRANSPORT (" + unit_text(e->transport) + ") is not on the battlefield";
     }
-    if (t->turn_flags.advanced) {
+    // M204 (D-234, EM1): "can disembark from a TRANSPORT after it has Advanced" (Vanguard Honours).
+    if (t->turn_flags.advanced && !(records_in_play(state) && record_disembarks_after_advance(state, e->unit))) {
         return "18.04: " + unit_text(e->transport) + " has made an advance move this phase, so " + unit_text(unit) +
                " can't disembark from it";
     }
@@ -336,6 +370,9 @@ std::optional<DisembarkMode> required_disembark_mode(const GameState& state, Uni
     if (t != nullptr && (t->phase_flags.made_normal_move || made_ingress_move_this_phase(state, *t))) {
         return DisembarkMode::Rapid;
     }
+    // M204 (D-234, EM1): after its TRANSPORT Advanced (Vanguard Honours): as a Rapid disembark ("cannot declare a charge
+    // that turn").
+    if (t != nullptr && t->turn_flags.advanced) return DisembarkMode::Rapid;
     return DisembarkMode::Tactical;
 }
 
@@ -467,6 +504,17 @@ std::vector<FiringDeckWeapon> firing_deck_options(const GameState& state, UnitId
     return out;
 }
 
+int firing_deck_weight(const GameState& state, const Unit& transport, ModelId model) {
+    if (!records_in_play(state)) return 1;
+    for (const Unit* u : embarked_units(state, transport.id)) {
+        if (const Model* m = find_model(*u, model)) {
+            const auto x = record_transport_space(state, *u, *m, &transport);
+            return x ? x->firing_deck : 1;
+        }
+    }
+    return 1;
+}
+
 std::optional<std::string> firing_deck_problem(const GameState& state, const action::Shoot& a) {
     if (a.firing_deck.empty()) return std::nullopt;
     const std::string who = unit_text(a.unit);
@@ -478,9 +526,13 @@ std::optional<std::string> firing_deck_problem(const GameState& state, const act
     if (t == nullptr) return "24.14: " + who + " is not on the battlefield";
     const std::optional<int> x = firing_deck_x(*t);
     if (!x) return "24.14: " + who + " has no Firing Deck";
-    if (static_cast<int>(a.firing_deck.size()) > *x) {
+    // M204 (D-234, FD1): a model whose weapons count as N models' weapons counts N against X (Embarking).
+    int counted = 0;
+    for (const FiringDeckWeapon& f : a.firing_deck) counted += firing_deck_weight(state, *t, f.model);
+    if (counted > *x) {
         return "24.14: " + who + "'s Firing Deck " + std::to_string(*x) + " selects up to " + std::to_string(*x) +
-               " models embarked within it, not " + std::to_string(a.firing_deck.size());
+               " models embarked within it, not " + std::to_string(counted) +
+               (counted != static_cast<int>(a.firing_deck.size()) ? " (D-234: as models' weapons counted)" : "");
     }
     const std::vector<FiringDeckWeapon> options = firing_deck_options(state, a.unit);
     for (std::size_t i = 0; i < a.firing_deck.size(); ++i) {
