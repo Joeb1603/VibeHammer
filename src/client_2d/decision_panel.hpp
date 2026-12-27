@@ -115,6 +115,13 @@ public:
     }
     // M96 (D-097): the unit of the window's stratagem button under the mouse (last frame), for the board's outline.
     // D-099 (M97): also an Explosives button's unit at the Shoot step.
+    // D-190 part 26: the unit picked in "Who can charge", with the enemies it could reach (their rings on the board).
+    [[nodiscard]] const ChargeCard* picked_charge() const noexcept {
+        for (const ChargeCard& c : charges_) {
+            if (charger_ && c.unit == *charger_) return &c;
+        }
+        return nullptr;
+    }
     [[nodiscard]] std::optional<core::UnitId> hovered_reaction_unit() const noexcept { return hovered_reaction_unit_; }
     // D-099 (M97): the enemy unit and the model of the selection button under the mouse (last frame), for the board.
     [[nodiscard]] const std::optional<EffectChoice>& hovered_effect() const noexcept { return hovered_effect_; }

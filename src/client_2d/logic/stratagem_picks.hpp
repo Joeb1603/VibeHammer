@@ -145,6 +145,9 @@ struct RollOffer {
     friend bool operator==(const RollOffer&, const RollOffer&) = default;
 };
 
+// D-181 (item 3): " - 12 shots, about 2 hits (only 6s hit)", what Fire Overwatch with this unit is worth.
+[[nodiscard]] std::string overwatch_estimate(const core::GameState& state, core::UnitId unit);
+
 class StratagemPicks {
 public:
     StratagemPicks() = default;

@@ -14,6 +14,7 @@
 #include "core/engine/actions.hpp"
 #include "core/state/game_state.hpp"
 #include "melee_plan.hpp"
+#include "roll_chips.hpp"
 #include "rules_help.hpp"
 #include "shot_plan.hpp"
 #include "stratagem_picks.hpp"
@@ -43,7 +44,19 @@ struct MenuEntry {
     // `label` keeps the whole sentence (the tooltip, the tests). Empty for other entries.
     std::string short_label{};
     std::string with{};
+    // D-190 part 26: what the hit, wound and save rolls need, over the forecast of the choice in focus (roll_chips).
+    std::vector<RollChip> chips{};
 };
+
+// D-190 part 26 (the mockups' prompt bar, "Havocs: 4 lascannons at Tyrannofex."): the choice in focus in a sentence, its
+// lead ("Havocs 3: ") and the choice itself ("Havoc lascannon \u00d74 at Tyrannofex 9."). Empty for an entry that is no
+// weapon choice.
+struct AttackPrompt {
+    std::string lead;
+    std::string choice;
+    friend bool operator==(const AttackPrompt&, const AttackPrompt&) = default;
+};
+[[nodiscard]] AttackPrompt attack_prompt(const core::GameState& state, const MenuEntry& entry);
 
 // D-160: each weapon entry's expected outcome at its target from `forecaster` (nothing without one), and `best` on the
 // entry expected to destroy the most models there (then the most damage), when there are two or more.

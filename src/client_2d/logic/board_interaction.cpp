@@ -83,6 +83,7 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
     const auto selections = core::make_weapon_selections(state, *u, shoot.type, same);
     const core::AttackContext context = core::shooting_context(state, *u);
     entry.effects = effect_lines(*p, selections, context, shoot.type, state.find_unit(first.target));
+    entry.chips = roll_chips(state, selections, context, core::WeaponKind::Ranged);
     // D-073: 10.06 / 17.03 and the D-011 cap, with the net modifier gather_attack_batches would give the attacks.
     if (!selections.empty()) {
         // M145 (D-147): the attack's values through core's modifier pipeline.
@@ -136,6 +137,7 @@ void describe(const core::GameState& state, const a::Fight& fight, core::UnitId 
     const core::AttackContext context =
         attacker != nullptr ? core::fighting_context(*attacker) : core::AttackContext{core::AttackType::Fighting, false};
     entry.effects = effect_lines(*p, selections, context, std::nullopt, state.find_unit(target));
+    entry.chips = roll_chips(state, selections, context, core::WeaponKind::Melee);
     for (EffectLine& line : random_characteristic_lines(*p)) entry.effects.push_back(std::move(line));  // D-069
     // M153 (D-155): the army rules' modifiers of these attacks, each with its source (core's selection_attack_values).
     if (!selections.empty()) {
@@ -849,6 +851,7 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
         } else if (!profile.empty()) {
             label += " (" + profile + ")";
         }
+        const std::string weapon_label = label;
         label += ": " + std::to_string(at) + (at == 1 ? " model" : " models");
         // Models, not declarations: a model with [EXTRA ATTACKS] weapons declares those too (24.11, D-071).
         std::size_t fighting = 0;
@@ -857,6 +860,7 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
             label += " (+" + std::to_string(other) + " at another target)";
         }
         MenuEntry entry{label, fight};
+        entry.short_label = weapon_label + " \u00d7" + std::to_string(at);
         entry.target = unit;  // D-160
         describe(state, fight, unit, entry);
         result.menu.push_back(std::move(entry));
@@ -870,6 +874,15 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
     }
     add_cancel(result.menu);
     return result;
+}
+
+AttackPrompt attack_prompt(const core::GameState& state, const MenuEntry& entry) {
+    std::optional<core::UnitId> attacker;
+    if (const auto* shoot = std::get_if<a::Shoot>(&entry.action)) attacker = shoot->unit;
+    if (const auto* fight = std::get_if<a::Fight>(&entry.action)) attacker = fight->unit;
+    if (!attacker || !entry.target || entry.short_label.empty() || entry.custom || entry.cancel) return {};
+    return {unit_player_name(state, *attacker) + ": ",
+            entry.short_label + " at " + unit_player_name(state, *entry.target) + "."};
 }
 
 ClickResult BoardInteraction::choose(const core::GameState& state, const MenuEntry& entry) {

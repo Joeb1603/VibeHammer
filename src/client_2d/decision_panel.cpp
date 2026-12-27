@@ -1154,6 +1154,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         const ChargeRows rows = draw_charge_chances(gs, charges_, charger_);
         if (rows.hovered) hovered_reaction_unit_ = rows.hovered;
         if (rows.clicked) charger_ = charger_ == rows.clicked ? std::nullopt : rows.clicked;
+        if (charger_ && !hovered_reaction_unit_) hovered_reaction_unit_ = charger_;  // the picked one stays ringed
         if (charger_) {
             // A second way to charge ([HARPOONED]) stays a button of its own.
             ButtonRow row(&hover_);

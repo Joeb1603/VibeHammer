@@ -281,6 +281,13 @@ void App::draw_highlights(const core::GameState& gs) {
                         std::holds_alternative<core::decision::Charge>(kind))) {
             outline_unit(gs, *hovered, Color{227, 166, 60, 255});
         }
+        // D-190 part 26: the unit picked to charge, and the enemies its charge could be at (the ones 2D6 can reach).
+        if (const ChargeCard* c = panel_.picked_charge(); c != nullptr && std::holds_alternative<core::decision::Charge>(kind)) {
+            outline_unit(gs, c->unit, Color{227, 166, 60, 255});
+            for (const ChargeOption& o : c->options) {
+                if (o.percent > 0) outline_unit(gs, o.target, Color{236, 230, 214, 200});
+            }
+        }
         // M97 (D-099): the selection's button hovered: the enemy unit in gold, and the model with a gold ring.
         if (const auto& e = panel_.hovered_effect(); e && std::holds_alternative<core::decision::SelectModelAndEnemy>(kind)) {
             outline_unit(gs, e->enemy, Color{227, 166, 60, 255});

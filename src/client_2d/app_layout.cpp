@@ -23,7 +23,24 @@ std::string fit_one_line(const std::string& text, float width, bool* cut) {
     return text.substr(0, n) + "...";
 }
 
-bool App::menu_entry(const MenuEntry& e, bool* hovered) {
+std::vector<std::string> wrap_lines(const std::string& text, float width, std::size_t most) {
+    std::vector<std::string> lines;
+    std::string rest = text;
+    while (!rest.empty() && lines.size() + 1 < most && ImGui::CalcTextSize(rest.c_str()).x > width) {
+        std::size_t cut = 0;  // the last space the line can end at
+        for (std::size_t i = rest.find(' '); i != std::string::npos; i = rest.find(' ', i + 1)) {
+            if (ImGui::CalcTextSize(rest.c_str(), rest.c_str() + i).x > width) break;
+            cut = i;
+        }
+        if (cut == 0) break;
+        lines.push_back(rest.substr(0, cut));
+        rest.erase(0, cut + 1);
+    }
+    if (!rest.empty()) lines.push_back(fit_one_line(rest, width));
+    return lines;
+}
+
+bool App::menu_entry(const MenuEntry& e, bool* hovered) const {
     // Look A part 10 (D-190): the "AGAINST" block below the entries has the forecast's four numbers, so an entry says it
     // in short.
     const std::string forecast =
@@ -61,13 +78,22 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
         ImGui::EndTooltip();
     }
     const ImVec2 end = ImGui::GetCursorPos();
-    std::string side;
+    std::string side;  // what it is expected to do; beside the profile line when the target's chip takes the first
     if (e.forecast) {
         char buf[32];
         std::snprintf(buf, sizeof buf, "%s%.1f wnd", e.best ? "best  " : "", static_cast<double>(e.forecast->damage));
         side = buf;
     } else if (!e.effects.empty()) {
         side = "+" + std::to_string(e.effects.size());
+    }
+    // D-190 part 26: the mockups' "Tyrannofex 6" at the end of the weapon's line, in the target's colour.
+    const core::Unit* target = e.target && !e.detail.empty() ? state().find_unit(*e.target) : nullptr;
+    float chip_w = 0.0f;
+    std::string chip;
+    if (target != nullptr) {
+        const theme::FontScope text(theme::fonts().text, 0.9f);
+        chip = fit_one_line(unit_player_name(state(), *e.target), (right - start.x) * 0.45f);
+        chip_w = ImGui::CalcTextSize(chip.c_str()).x + em * 1.5f;
     }
     float side_w = 0.0f;
     if (!side.empty()) {
@@ -78,18 +104,35 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) {
     {
         const theme::FontScope bold(theme::fonts().bold);
         bool cut = false;
-        const std::string label = fit_one_line(title, right - start.x - side_w - em * 0.8f, &cut);
+        const std::string label = fit_one_line(title, right - start.x - (target != nullptr ? chip_w : side_w) - em * 0.8f, &cut);
         ImGui::TextUnformatted(label.c_str());
     }
+    if (target != nullptr) {
+        const theme::FontScope text(theme::fonts().text, 0.9f);
+        ImGui::SetCursorPos(ImVec2(right - chip_w, start.y + em * 0.1f));
+        const ImVec2 a = ImGui::GetCursorScreenPos();
+        const ImVec2 b(a.x + chip_w, a.y + line * 1.05f);
+        const ImVec4 colour = target->side == core::Side::A ? theme::kSideA : theme::kSideB;
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        dl->AddRectFilled(a, b, ImGui::GetColorU32(ImVec4(colour.x, colour.y, colour.z, 0.12f)));
+        dl->AddRect(a, b, ImGui::GetColorU32(ImVec4(colour.x, colour.y, colour.z, 0.7f)));
+        const float mid = (a.y + b.y) * 0.5f;
+        dl->AddCircleFilled(ImVec2(a.x + em * 0.55f, mid), em * 0.17f, ImGui::GetColorU32(colour));
+        dl->AddText(ImVec2(a.x + em * 1.0f, mid - ImGui::GetTextLineHeight() * 0.5f), ImGui::GetColorU32(theme::kText),
+                    chip.c_str());
+    }
     if (!side.empty()) {
-        const theme::FontScope mono(theme::fonts().mono, 0.9f);
-        ImGui::SetCursorPos(ImVec2(right - side_w, start.y + em * 0.2f));
+        const theme::FontScope mono(theme::fonts().mono, target != nullptr ? 0.85f : 0.9f);
+        const float w = ImGui::CalcTextSize(side.c_str()).x;
+        side_w = w;
+        ImGui::SetCursorPos(ImVec2(right - w, start.y + (target != nullptr ? line * 1.05f + em * 0.15f : em * 0.2f)));
         ImGui::TextColored(e.best ? theme::kBone : theme::kTextDim, "%s", side.c_str());
     }
     if (!e.detail.empty()) {
         const theme::FontScope mono(theme::fonts().mono, 0.85f);
         ImGui::SetCursorPos(ImVec2(start.x, start.y + line * 1.05f + em * 0.15f));
-        ImGui::TextColored(theme::kTextDim, "%s", e.detail.c_str());
+        const float room = right - start.x - (target != nullptr ? side_w + em * 0.6f : 0.0f);
+        ImGui::TextColored(theme::kTextDim, "%s", fit_one_line(e.detail, room).c_str());  // whole on the hover
     }
     if (!e.with.empty()) {
         // Where the unit's other weapons go, one dim line (the whole of it on hover).
@@ -134,6 +177,31 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
         const theme::FontScope mono(theme::fonts().mono, 0.85f);
         ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(stats.c_str()).x);
         ImGui::TextColored(theme::kTextDim, "%s", stats.c_str());
+    }
+    // D-190 part 26: what the rolls need, as the mockups' chips, going onto a second row when they don't fit.
+    if (!e.chips.empty()) {
+        const theme::FontScope text(theme::fonts().text, 0.9f);
+        const float em = ImGui::GetFontSize();
+        const float end = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+        for (std::size_t i = 0; i < e.chips.size(); ++i) {
+            const RollChip& c = e.chips[i];
+            const ImVec2 size(ImGui::CalcTextSize(c.text.c_str()).x + em * 0.9f, ImGui::GetTextLineHeight() * 1.35f);
+            if (i > 0) {
+                ImGui::SameLine(0.0f, em * 0.45f);
+                if (ImGui::GetCursorScreenPos().x + size.x > end) ImGui::NewLine();
+            }
+            const ImVec2 a = ImGui::GetCursorScreenPos();
+            const ImVec2 b(a.x + size.x, a.y + size.y);
+            const ImVec4 ink = c.tone == ChipTone::Worse ? theme::kSideB : c.tone == ChipTone::Better ? theme::kGood
+                                                                                                     : theme::kText;
+            ImDrawList* chips = ImGui::GetWindowDrawList();
+            chips->AddRect(a, b, ImGui::GetColorU32(c.tone == ChipTone::Plain ? theme::kLine : ink));
+            chips->AddText(ImVec2(a.x + em * 0.45f, a.y + (size.y - ImGui::GetTextLineHeight()) * 0.5f),
+                           ImGui::GetColorU32(ink), c.text.c_str());
+            ImGui::Dummy(size);
+            if (!c.why.empty()) ImGui::SetItemTooltip("%s", c.why.c_str());
+        }
+        ImGui::Spacing();
     }
     // Four tiles in a row, the damage in rust.
     const float avail = ImGui::GetContentRegionAvail().x;
@@ -1129,6 +1197,8 @@ void App::draw_next_bar() {
     const PhaseTrack t = phase_track(state());
     std::string step = t.result ? std::string("GAME OVER") : theme::upper(plain_text(t.step));
     std::string what;
+    std::string lead;  // "Havocs 3: ", the choice in bold after it; `what` is then the sentence's end
+    std::string bold;
     if (t.result) {
         what = plain_text(state().result->reason);
     } else if (shown_card() == ShownCard::Bots) {
@@ -1141,8 +1211,13 @@ void App::draw_next_bar() {
         what = "The bot is deciding for " + side_name(state().pending->side) + ".";
     } else if (!menu_.empty()) {
         what = !menu_footer_shown() ? "Pick one in the panel on the right, or press Esc to close it."
-               : menu_is_melee()    ? "Press Fight for the weapon in focus, Split attacks to choose per model, or click another target."
-                                    : "Press Fire for the weapon in focus, Split fire to choose per model, or click another target.";
+               : menu_is_melee()    ? "Press Fight, or click another target."
+                                    : "Press Fire, or click another target.";
+        if (menu_footer_shown() && menu_focus_ && *menu_focus_ < menu_.size()) {
+            const AttackPrompt p = attack_prompt(state(), menu_[*menu_focus_]);
+            lead = p.lead;
+            bold = p.choice;
+        }
     } else if (!DecisionPanel::last_headline().empty()) {
         what = DecisionPanel::last_headline();
     } else if (state().pending) {
@@ -1150,7 +1225,7 @@ void App::draw_next_bar() {
     }
     ImGui::SetCursorPosY((h - ImGui::GetFrameHeight()) * 0.5f);
     {
-        const theme::FontScope font(theme::fonts().heading, 1.05f);
+        const theme::FontScope font(theme::fonts().heading, 1.2f);
         ImGui::AlignTextToFramePadding();
         ImGui::TextColored(theme::kAmber, "%s", step.c_str());
     }
@@ -1190,19 +1265,52 @@ void App::draw_next_bar() {
     }
     ImGui::SameLine(0.0f, ImGui::GetFontSize());
     const float room = ImGui::GetWindowWidth() - ImGui::GetCursorPosX() - keys_w - style.WindowPadding.x;
-    std::string shown = what;
-    if (room > 0.0f && ImGui::CalcTextSize(shown.c_str()).x > room) {
-        // Cut whole UTF-8 code points (the names' accents, "·"), never half of one.
-        const auto pop_code_point = [](std::string& s) {
-            while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0u) == 0x80u) s.pop_back();
-            if (!s.empty()) s.pop_back();
+    // D-190 part 26: the sentence in the mockups' larger type; where it doesn't fit, smaller, then without its end ("Press
+    // Fire, ..."; the button says it), then on two lines. Only what two lines can't hold is cut, whole on the hover.
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float middle = ImGui::GetWindowPos().y + h * 0.5f;
+    if (room > 0.0f) {
+        const auto width_of = [&](float scale, bool end) {
+            float w = 0.0f;
+            {
+                const theme::FontScope text(theme::fonts().text, scale);
+                w += ImGui::CalcTextSize(lead.c_str()).x;
+                if (end) w += ImGui::CalcTextSize((bold.empty() ? what : " " + what).c_str()).x;
+            }
+            const theme::FontScope heavy(theme::fonts().bold, scale);
+            return w + ImGui::CalcTextSize(bold.c_str()).x;
         };
-        while (!shown.empty() && ImGui::CalcTextSize((shown + "...").c_str()).x > room) pop_code_point(shown);
-        shown += "...";
+        float scale = 1.1f;
+        bool end = true;
+        if (width_of(scale, true) > room) scale = 1.0f;
+        if (width_of(scale, true) > room && !bold.empty()) end = false;
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImU32 ink = ImGui::GetColorU32(theme::kText);
+        if (width_of(scale, end) <= room) {
+            float x = at.x;
+            const auto put = [&](ImFont* font, const std::string& text) {
+                if (text.empty()) return;
+                const theme::FontScope f(font, scale);
+                dl->AddText(ImVec2(x, middle - ImGui::GetTextLineHeight() * 0.5f), ink, text.c_str());
+                x += ImGui::CalcTextSize(text.c_str()).x;
+            };
+            put(theme::fonts().text, lead);
+            put(theme::fonts().bold, bold);
+            if (end) put(theme::fonts().text, bold.empty() ? what : " " + what);
+        } else {
+            const theme::FontScope text(theme::fonts().text, 0.92f);
+            const std::string whole = lead + bold + (end ? (bold.empty() ? "" : " ") + what : std::string());
+            const std::vector<std::string> lines = wrap_lines(whole, room, 2);
+            float y = middle - ImGui::GetTextLineHeight() * 0.5f * static_cast<float>(lines.size());
+            for (const std::string& each : lines) {
+                dl->AddText(ImVec2(at.x, y), ink, each.c_str());
+                y += ImGui::GetTextLineHeight();
+            }
+            ImGui::Dummy(ImVec2(room, ImGui::GetFrameHeight()));
+            ImGui::SetItemTooltip("%s", (lead + bold + (bold.empty() ? "" : " ") + what).c_str());
+            ImGui::SameLine();
+        }
     }
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(room > 0.0f ? shown.c_str() : "");
-    if (shown != what) ImGui::SetItemTooltip("%s", what.c_str());
     ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowWidth() - keys_w - style.WindowPadding.x));
     for (const auto& k : keys) {
         ImGui::PushStyleColor(ImGuiCol_Button, theme::kRaised);

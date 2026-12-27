@@ -209,7 +209,9 @@ inline constexpr ImGuiWindowFlags kFixed = ImGuiWindowFlags_NoMove | ImGuiWindow
 
 // Look A (D-190): `text` cut to `width` in the current font with "..." at its end, never splitting a UTF-8 character;
 // `*cut` (nullptr: not wanted) says whether it was cut (the caller puts the whole text on hover).
-[[nodiscard]] std::string fit_one_line(const std::string& text, float width, bool* cut);
+[[nodiscard]] std::string fit_one_line(const std::string& text, float width, bool* cut = nullptr);
+// D-190 part 26: `text` on at most `most` lines of `width`, broken at spaces; the last one cut as fit_one_line cuts.
+[[nodiscard]] std::vector<std::string> wrap_lines(const std::string& text, float width, std::size_t most);
 
 class App {
 public:
@@ -576,6 +578,9 @@ private:
     static AttackForecaster forecaster();
     // Look A (D-190): the head-to-head of the selected unit with a hovered enemy unit, in its hover.
     void draw_head_to_head(core::UnitId hovered);
+    // D-190 part 26: the VP the selected unit's side would add by destroying a hovered enemy unit this turn (kept until
+    // the game changes; core's destroy_value copies the state).
+    int hover_vp(const core::Unit& target);
     const std::optional<HeadToHead>& head_to_head_now(core::UnitId yours, core::UnitId theirs);
 
     // D-160: while picking a target, the hovered target's best weapon choice and its expected outcome there.
@@ -674,7 +679,7 @@ private:
 
     // D-037: one menu choice: its label, then a weapon's stats and what its abilities do to this volley
     // (green: applies, grey: doesn't), with the abilities' help on hover. True if it was clicked.
-    static bool menu_entry(const MenuEntry& e, bool* hovered = nullptr);
+    bool menu_entry(const MenuEntry& e, bool* hovered = nullptr) const;
 
     // D-029: the menu a board click offers (move types, weapons, fight types).
     void draw_unit_menu();
@@ -995,6 +1000,7 @@ private:
         friend bool operator==(const HeadToHeadKey&, const HeadToHeadKey&) = default;
     };
     std::optional<HeadToHeadKey> head_to_head_key_;
+    std::optional<std::pair<HeadToHeadKey, int>> hover_vp_;
     std::optional<HeadToHead> head_to_head_;
     std::map<std::uint32_t, std::pair<core::Unit, std::optional<UnitScores>>> scores_;  // D-190 part 5, by unit id
     std::vector<CardForecast> forecasts_;
