@@ -195,17 +195,9 @@ void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, bool front_is_north) 
     arrange(ranks, gap_mm, false, front_is_north);
 }
 
-void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, const core::Position& toward) {
-    // The front faces `toward` along whichever axis is the further from the block's centre: north or south for a zone
-    // on a long edge, east or west for one on a short edge (Dawn of War, Sweeping Engagement).
-    const core::Position c = centre();
-    const float dx = toward.x - c.x;
-    const float dy = toward.y - c.y;
-    if (std::abs(dx) > std::abs(dy)) {
-        arrange(ranks, gap_mm, true, dx > 0.0f);
-    } else {
-        arrange(ranks, gap_mm, false, dy > 0.0f);
-    }
+void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, core::BattlefieldEdge home) {
+    const bool along_x = home == core::BattlefieldEdge::East || home == core::BattlefieldEdge::West;
+    arrange(ranks, gap_mm, along_x, home == core::BattlefieldEdge::South || home == core::BattlefieldEdge::West);
 }
 
 void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_positive) {
