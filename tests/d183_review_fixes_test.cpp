@@ -102,11 +102,14 @@ fs::path scratch(const std::string& name) {
 // ---- 1. The package ----
 
 TEST(D183_Package, EveryDataFolderTheGameReadsIsCopied) {
-    // data/bsdata is the fetch tool's alone. The script checks the files themselves as it runs.
+    // The game never reads data/bsdata (the fetch tool's alone) or data/bot_scenarios (wh40k_bot_scenarios', D-294). The
+    // script checks the files themselves as it runs.
+    const std::set<std::string> not_the_games{"bot_scenarios", "bsdata"};
     const std::string script = read_text(repo_root() / "tools" / "package.ps1");
     std::set<std::string> folders;
     for (const fs::directory_entry& e : fs::directory_iterator(repo_root() / "data")) {
-        if (e.is_directory() && e.path().filename() != "bsdata") folders.insert(e.path().filename().string());
+        const std::string name = e.path().filename().string();
+        if (e.is_directory() && !not_the_games.contains(name)) folders.insert(name);
     }
     EXPECT_TRUE(folders.contains("rules"));
     for (const std::string& f : folders) {

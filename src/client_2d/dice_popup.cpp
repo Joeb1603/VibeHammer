@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <string>
 #include <string_view>
@@ -46,13 +47,16 @@ void draw_die_face(ImDrawList* dl, ImVec2 p, float size, const DieFace& die, Die
     const float edge_w = 1.5f;
     int face = die.value;
     if (look == Look::FaceDown) {
-        fill = rgba(70, 74, 84);
-        edge = rgba(130, 135, 150);
+        // Look A (D-190): a die still to roll is an empty slot, as the mockups'.
+        fill = rgba(28, 29, 32);
+        edge = rgba(78, 82, 76);
     } else if (look == Look::Tumbling) {
         face = tumble_face;
     } else if (!die.neutral) {
-        fill = die.pass ? rgba(60, 160, 85) : rgba(95, 95, 100);
-        pip = die.pass ? rgba(255, 255, 255) : rgba(200, 200, 200);
+        // The mockups' dice: a pass white, a critical that does something amber, a fail an outline with dim pips.
+        fill = !die.pass ? rgba(24, 25, 28) : die.critical ? rgba(227, 166, 60) : rgba(236, 233, 226);
+        pip = die.pass ? rgba(17, 18, 20) : rgba(120, 118, 112);
+        edge = die.pass ? fill : rgba(78, 82, 76);
     }
     // M95: a critical hit or wound (an unmodified 6, DieFace::critical) has a gold border once its face shows.
     const bool gold = look == Look::Shown && die.critical;
@@ -66,12 +70,7 @@ void draw_die_face(ImDrawList* dl, ImVec2 p, float size, const DieFace& die, Die
         const ImVec2 ts = ImGui::CalcTextSize(mark);
         dl->AddText(ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), rgba(20, 20, 30), mark);
     }
-    if (look == Look::FaceDown) {
-        const char* text = "?";
-        const ImVec2 ts = ImGui::CalcTextSize(text);
-        dl->AddText(ImVec2(p.x + (size - ts.x) * 0.5f, p.y + (size - ts.y) * 0.5f), rgba(200, 200, 210), text);
-        return;
-    }
+    if (look == Look::FaceDown) return;
     if (face <= 0 || face > 6) {
         const char* text = "A";  // an automatic hit: no roll was made
         const ImVec2 ts = ImGui::CalcTextSize(text);
@@ -89,11 +88,24 @@ void draw_die_face(ImDrawList* dl, ImVec2 p, float size, const DieFace& die, Die
 namespace {
 
 bool big_button(const char* label, bool green) {
+    // Look A (D-190): the card's main answer amber with dark text, as the panel's main button; every other answer a
+    // raised button with a light edge, so none fades into the panel (Joe's playtest of 2026-12-26: "decline button
+    // blends into background").
+    namespace theme = app::theme;
     if (green) {
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.55f, 0.30f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.25f, 0.65f, 0.36f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.18f, 0.48f, 0.26f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.949f, 0.737f, 0.373f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
+        ImGui::PushStyleColor(ImGuiCol_Border, theme::kAmber);
+    } else {
+        ImGui::PushStyleColor(ImGuiCol_Button, theme::kHover);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.24f, 0.245f, 0.27f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kLine);
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kText);
+        ImGui::PushStyleColor(ImGuiCol_Border, theme::kTextDim);
     }
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
     ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
     // D-181 (item 10): a label too long for the button wraps onto more lines instead of being cut off.
     const float avail = ImGui::GetContentRegionAvail().x;
@@ -126,7 +138,8 @@ bool big_button(const char* label, bool green) {
     const std::string id = text + "###" + std::string(label);
     const bool pressed = ImGui::Button(id.c_str(), ImVec2(avail, std::max(ImGui::GetFrameHeight() * 1.3f, text_h)));
     ImGui::PopFont();
-    if (green) ImGui::PopStyleColor(3);
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(5);
     return pressed;
 }
 
@@ -147,7 +160,22 @@ void dim_button_row(const char* text) {
     ImGui::Dummy(ImVec2(avail, std::max(row_h, text_h)));
 }
 
+// Look A (D-190): "Roll 8 dice   [Space]", as the mockups' button ("Draw" for a card drawn, D-158).
+std::string roll_label(const DiceCard& card) {
+    if (card.card_draw) return "Draw  (Space)";
+    // A re-roll of some of the dice rolls those alone.
+    const auto again = static_cast<std::size_t>(
+        std::count_if(card.dice.begin(), card.dice.end(), [](const DieFace& d) { return d.rerolled; }));
+    const std::size_t n = again > 0 ? again : card.dice.size();
+    if (n == 0) return "Roll  (Space)";
+    return "Roll " + std::to_string(n) + (n == 1 ? " die" : " dice") + "  (Space)";
+}
+
+// A popup over the game (a datasheet, a question) has the keyboard.
+bool popup_over() { return ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel); }
+
 bool enter_or_space() {
+    if (popup_over()) return false;
     return ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false) ||
            ImGui::IsKeyPressed(ImGuiKey_Space, false);
 }
@@ -179,8 +207,25 @@ void draw_keyword_tokens(const std::string& keywords, const CardPlacement& place
         h.title = keywords.substr(open, close - open + 1);
         if (placement.hover) h.summary = placement.hover(h.title);
         h.in_this_game = true;
-        tokens.push_back(std::move(h));
         i = close + 1;
+        // Look A (D-190): a granted ability's source after it ("[LETHAL HITS] (Onslaught)") stays on its token.
+        // Its parentheses balanced: a core source's name has its rule number in its own ("Plunging Fire (22.05)").
+        if (keywords.compare(i, 2, " (") == 0) {
+            std::size_t end = std::string::npos;
+            int depth = 0;
+            for (std::size_t k = i + 1; k < keywords.size(); ++k) {
+                if (keywords[k] == '(') ++depth;
+                if (keywords[k] == ')' && --depth == 0) {
+                    end = k;
+                    break;
+                }
+            }
+            if (end != std::string::npos) {
+                h.title += keywords.substr(i, end - i + 1);
+                i = end + 1;
+            }
+        }
+        tokens.push_back(std::move(h));
     }
     if (tokens.empty()) {
         ImGui::TextDisabled("%s", keywords.c_str());
@@ -189,10 +234,20 @@ void draw_keyword_tokens(const std::string& keywords, const CardPlacement& place
     draw_help_tokens(tokens, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
 }
 
-void draw_stat_block(const StatBlock& b, const CardPlacement& placement) {
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(ImVec4(0.85f, 0.88f, 0.95f, 1.0f), "%s", b.title.c_str());
-    ImGui::PopTextWrapPos();
+// Look A (D-190, Joe's playtest of 2026-12-26: "these are uneven"): side by side, the matchup draws each part in its own
+// table row (titles, then stats, then keywords), so both sides' stats stand on one line whatever their titles' lengths.
+enum StatParts : unsigned { kStatTitle = 1u, kStatValues = 2u, kStatKeywords = 4u, kStatAll = 7u };
+
+void draw_stat_block(const StatBlock& b, const CardPlacement& placement, unsigned parts = kStatAll) {
+    if ((parts & kStatTitle) != 0u) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(ImVec4(0.85f, 0.88f, 0.95f, 1.0f), "%s", b.title.c_str());
+        ImGui::PopTextWrapPos();
+    }
+    if ((parts & kStatValues) == 0u) {
+        if ((parts & kStatKeywords) != 0u && !b.keywords.empty()) draw_keyword_tokens(b.keywords, placement);
+        return;
+    }
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImU32 gold = IM_COL32(240, 195, 60, 255);
     for (std::size_t i = 0; i < b.stats.size(); ++i) {
@@ -227,7 +282,7 @@ void draw_stat_block(const StatBlock& b, const CardPlacement& placement) {
             dl->AddRect(ImVec2(lo.x - pad, lo.y - pad * 0.5f), ImVec2(hi.x + pad, hi.y + pad * 0.5f), gold, pad, 0, 2.0f);
         }
     }
-    if (!b.keywords.empty()) draw_keyword_tokens(b.keywords, placement);
+    if ((parts & kStatKeywords) != 0u && !b.keywords.empty()) draw_keyword_tokens(b.keywords, placement);
 }
 
 // The width a stat block's one line of stat columns takes, as draw_stat_block lays it out.
@@ -248,11 +303,52 @@ float stat_row_width(const StatBlock& b) {
 // D-181 (item 12): the attacker's weapon and the target's profile side by side, then the working. A box too narrow
 // for both rows of stats side by side (the fallback width when no strip beside the board fits) stacks them instead,
 // so no highlighted stat is clipped.
+// Look A (D-190, Joe's playtest of 2026-12-26): the working as base | modifier | result, the values under their headings,
+// and a save's invulnerable save on its own line under it, lit while it is the one used. The words are its hover.
+void draw_working_table(const WorkingTable& t, const std::string& words) {
+    namespace theme = app::theme;
+    if (ImGui::BeginTable("##working", 3, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersInnerV |
+                                              ImGuiTableFlags_SizingStretchSame)) {
+        ImGui::TableNextRow();
+        const char* heads[3] = {nullptr, "Modifier", "Needs"};
+        const std::string base_head = t.base_label;
+        for (int i = 0; i < 3; ++i) {
+            ImGui::TableSetColumnIndex(i);
+            theme::FontScope label_font(theme::fonts().text, 0.85f);
+            ImGui::TextColored(theme::kTextDim, "%s", i == 0 ? base_head.c_str() : heads[i]);
+        }
+        ImGui::TableNextRow();
+        const std::string* values[3] = {&t.base, &t.modifier, &t.result};
+        for (int i = 0; i < 3; ++i) {
+            ImGui::TableSetColumnIndex(i);
+            theme::FontScope mono(theme::fonts().mono, 1.3f);
+            const bool used = i == 2 && !t.invuln_used;
+            ImGui::TextColored(used ? theme::kAmber : (i == 1 && *values[i] == "none" ? theme::kTextDim : theme::kText),
+                               "%s", values[i]->c_str());
+        }
+        if (t.invuln) {
+            ImGui::TableNextRow();
+            if (t.invuln_used) ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0, ImGui::GetColorU32(theme::kAmberDark));
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextColored(t.invuln_used ? theme::kText : theme::kTextDim, "Invulnerable");
+            ImGui::TableSetColumnIndex(1);
+            ImGui::TextColored(theme::kTextDim, "ignores AP");
+            ImGui::TableSetColumnIndex(2);
+            theme::FontScope mono(theme::fonts().mono, 1.3f);
+            ImGui::TextColored(t.invuln_used ? theme::kAmber : theme::kTextDim, "%s", t.invuln->c_str());
+        }
+        ImGui::EndTable();
+    }
+    if (!words.empty()) ImGui::SetItemTooltip("%s", words.c_str());
+}
+
 void draw_matchup(const Matchup& m, const CardPlacement& placement) {
     const ImGuiStyle& style = ImGui::GetStyle();
     const float cell_pad = style.CellPadding.x * 2.0f + style.ItemSpacing.x;
     const float needed = 2.0f * (std::max(stat_row_width(m.attacker), stat_row_width(m.target)) + cell_pad);
-    if (ImGui::GetContentRegionAvail().x < needed) {
+    // A scroll bar that comes in (offers under the dice) doesn't stack the blocks: they would jump while being read.
+    const float bar = ImGui::GetScrollMaxY() > 0.0f ? style.ScrollbarSize : 0.0f;
+    if (ImGui::GetContentRegionAvail().x + bar < needed) {
         ImGui::TextDisabled("ATTACKER");
         draw_stat_block(m.attacker, placement);
         ImGui::Separator();
@@ -263,22 +359,36 @@ void draw_matchup(const Matchup& m, const CardPlacement& placement) {
         ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);
         ImGui::TextDisabled("ATTACKER");
-        draw_stat_block(m.attacker, placement);
+        draw_stat_block(m.attacker, placement, kStatTitle);
         ImGui::TableSetColumnIndex(1);
         ImGui::TextDisabled("TARGET");
-        draw_stat_block(m.target, placement);
+        draw_stat_block(m.target, placement, kStatTitle);
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        draw_stat_block(m.attacker, placement, kStatValues);
+        ImGui::TableSetColumnIndex(1);
+        draw_stat_block(m.target, placement, kStatValues);
+        if (!m.attacker.keywords.empty() || !m.target.keywords.empty()) {
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            draw_stat_block(m.attacker, placement, kStatKeywords);
+            ImGui::TableSetColumnIndex(1);
+            draw_stat_block(m.target, placement, kStatKeywords);
+        }
         ImGui::EndTable();
     }
-    if (!m.working.empty()) {
-        ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.1f);
+    if (m.table) {
+        draw_working_table(*m.table, m.working);
+    } else if (!m.working.empty()) {
         ImGui::PushTextWrapPos(0.0f);
-        ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", m.working.c_str());
+        ImGui::TextColored(app::theme::kTextDim, "%s", m.working.c_str());
         ImGui::PopTextWrapPos();
-        ImGui::PopFont();
     }
-    // Look A (D-190): a wound roll's table (05.02), the row for this S against this T lit.
+    // Look A (D-190): a wound roll's table (05.02), the row for this S against this T lit. Joe's playtest of 2026-12-26:
+    // the lit row is what each die needs, known before the roll, so it says so ("needed"), never a result.
+    if (!m.wound_table.empty()) app::theme::section("What each die needs");
     if (!m.wound_table.empty() &&
-        ImGui::BeginTable("##wound_table", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
+        ImGui::BeginTable("##wound_table", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp)) {
         ImGui::TableSetupColumn("##when", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableSetupColumn("##need", ImGuiTableColumnFlags_WidthFixed);
         for (const WoundTableRow& row : m.wound_table) {
@@ -290,8 +400,12 @@ void draw_matchup(const Matchup& m, const CardPlacement& placement) {
             ImGui::TableSetColumnIndex(0);
             ImGui::TextColored(colour, "%s", row.when.c_str());
             ImGui::TableSetColumnIndex(1);
-            app::theme::FontScope mono(app::theme::fonts().mono);
-            ImGui::TextColored(colour, "%d+", row.need);
+            {
+                app::theme::FontScope mono(app::theme::fonts().mono);
+                ImGui::TextColored(colour, "%d+", row.need);
+            }
+            ImGui::TableSetColumnIndex(2);
+            if (row.applies) ImGui::TextColored(app::theme::kAmber, "needed");
         }
         ImGui::EndTable();
     }
@@ -301,10 +415,10 @@ void draw_matchup(const Matchup& m, const CardPlacement& placement) {
 void draw_rerolled(const DiceCard& card, Look look, float die, float gap, int tick) {
     if (card.rerolled_from.empty()) return;
     const bool after = !card.rerolled_to.empty();
-    ImGui::TextDisabled("%s", after ? "Re-rolled dice (before -> after):" : "The dice being re-rolled:");
+    ImGui::TextDisabled("%s", after ? "Re-rolled dice (before \u2192 after):" : "The dice being re-rolled:");
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 origin = ImGui::GetCursorScreenPos();
-    const float arrow = ImGui::CalcTextSize("->").x + gap * 2.0f;
+    const float arrow = ImGui::CalcTextSize("\u2192").x + gap * 2.0f;
     const float pair = after ? die * 2.0f + arrow : die;
     const float inner = ImGui::GetContentRegionAvail().x;
     const int per_row = std::max(1, static_cast<int>((inner + gap * 2.0f) / (pair + gap * 2.0f)));
@@ -315,7 +429,7 @@ void draw_rerolled(const DiceCard& card, Look look, float die, float gap, int ti
                        origin.y + static_cast<float>(i / per_row) * (die + gap));
         draw_die_face(dl, p, die, card.rerolled_from[static_cast<std::size_t>(i)], Look::Shown);
         if (!after) continue;
-        dl->AddText(ImVec2(p.x + die + gap, p.y + (die - ImGui::GetFontSize()) * 0.5f), IM_COL32(200, 200, 210, 255), "->");
+        dl->AddText(ImVec2(p.x + die + gap, p.y + (die - ImGui::GetFontSize()) * 0.5f), IM_COL32(200, 200, 210, 255), "\u2192");
         DieFace to = card.rerolled_to[static_cast<std::size_t>(std::min(i, static_cast<int>(card.rerolled_to.size()) - 1))];
         to.rerolled = false;
         draw_die_face(dl, ImVec2(p.x + die + arrow, p.y), die, to, look, (tick + i * 5) % 6 + 1);
@@ -360,7 +474,9 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
         ImGui::SetNextWindowFocus();
         focus_pending = false;
     }
-    ImGui::PushStyleColor(ImGuiCol_Border, side_colour);
+    // Look A (D-190): in the action panel the card is the panel's own (its edge the panel's line); beside the board it
+    // keeps its roller's colour.
+    ImGui::PushStyleColor(ImGuiCol_Border, in_panel ? app::theme::kLine : side_colour);
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetStyleColorVec4(ImGuiCol_WindowBg));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, (in_panel ? 2.0f : 3.0f) * ui_scale);
     ImGui::Begin("##dice", nullptr,
@@ -370,26 +486,59 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
     ImGui::PopStyleVar();
     ImGui::PopStyleColor(2);
 
-    // Who rolls, what for, and what it needs.
-    ImGui::PushStyleColor(ImGuiCol_Button, side_colour);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, side_colour);
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, side_colour);
-    // D-158: a secondary card drawn is a draw, not a roll.
-    ImGui::SmallButton(card.card_draw ? (card.roller == core::Side::A ? "Side A draws" : "Side B draws")
-                                      : (card.roller == core::Side::A ? "Side A rolls" : "Side B rolls"));
-    ImGui::PopStyleColor(3);
-    ImGui::SameLine();
-    ImGui::TextDisabled("%s", counter.c_str());
-    if (!card.rule.empty()) ImGui::SetItemTooltip("Rule %s", card.rule.c_str());
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.5f);
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(plain_text(card.title).c_str());
-    ImGui::PopTextWrapPos();
-    ImGui::PopFont();
+    // Who rolls, what for, and what it needs. Look A (D-190): the roll's name small and in capitals with who rolls in
+    // their colour, then, on an attack's card, "Attacker -> Target" large in their sides' colours, as the mockups'.
+    {
+        namespace theme = app::theme;
+        // In capitals once plain_text has named its units and dropped its codes (it reads them in their own case).
+        std::string head = plain_text(card.title);
+        for (char& ch : head) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        theme::FontScope label_font(theme::fonts().heading, 0.9f);
+        ImGui::TextColored(theme::kTextDim, "%s", head.c_str());
+        ImGui::SameLine();
+        // D-158: a secondary card drawn is a draw, not a roll.
+        ImGui::TextColored(side_colour, "%s",
+                           card.card_draw ? (card.roller == core::Side::A ? "Side A draws" : "Side B draws")
+                                          : (card.roller == core::Side::A ? "Side A rolls" : "Side B rolls"));
+        ImGui::SameLine();
+        ImGui::TextColored(theme::kTextDim, "%s", counter.c_str());
+        if (!card.rule.empty()) ImGui::SetItemTooltip("Rule %s", card.rule.c_str());
+    }
+    if (card.matchup) {
+        namespace theme = app::theme;
+        const auto unit_part = [](const std::string& title) {
+            const std::size_t colon = title.find(':');
+            return colon == std::string::npos ? title : title.substr(0, colon);
+        };
+        // The save (and Feel No Pain) rolls are the target's player's: the attacker is the other side. The hit, wound
+        // and damage rolls are the attacker's.
+        const bool target_rolls = card.roll && (*card.roll == core::RollKind::Save || *card.roll == core::RollKind::FeelNoPain);
+        const core::Side attacker_side = target_rolls ? (card.roller == core::Side::A ? core::Side::B : core::Side::A)
+                                                      : card.roller;
+        const core::Side target_side = attacker_side == core::Side::A ? core::Side::B : core::Side::A;
+        const Color ac = side_color(attacker_side);
+        const Color tc = side_color(target_side);
+        theme::FontScope big(theme::fonts().heading, 1.6f);
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(ImVec4(ac.r / 255.0f, ac.g / 255.0f, ac.b / 255.0f, 1.0f), "%s",
+                           plain_text(unit_part(card.matchup->attacker.title)).c_str());
+        ImGui::SameLine();
+        ImGui::TextColored(theme::kTextDim, "\u2192");
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(tc.r / 255.0f, tc.g / 255.0f, tc.b / 255.0f, 1.0f), "%s",
+                           plain_text(card.matchup->target.title).c_str());
+        ImGui::PopTextWrapPos();
+    } else {
+        ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.5f);
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(plain_text(card.title).c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::PopFont();
+    }
     hover_tip(placement, card.title);  // D-181 section 10: a rule's re-roll is titled by its rule
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - pad);
-    if (!card.purpose.empty()) ImGui::TextUnformatted(plain_text(card.purpose).c_str());
-    if (!card.need.empty()) ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(card.need).c_str());
+    if (!card.purpose.empty()) ImGui::TextColored(app::theme::kTextDim, "%s", plain_text(card.purpose).c_str());
+    if (!card.need.empty()) ImGui::TextColored(app::theme::kAmber, "%s", plain_text(card.need).c_str());
     ImGui::PopTextWrapPos();
     // D-181 (item 13): the rule behind a re-roll, in its own box: its text where a datasheet carries it, else (a
     // detachment rule, an enhancement) its stored summary (section 10).
@@ -448,7 +597,7 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
             const bool hovered = ImGui::IsItemHovered();
             ImGui::PopID();
             ImGui::SetCursorScreenPos(cursor);
-            if (clicked) picks->pick(k);
+            if (clicked) picks->click(k);
             const ImVec2 q(p.x + die, p.y + die);
             const float ring = 3.0f * ui_scale;
             if (picks->picked() == k) {
@@ -490,32 +639,114 @@ void draw_verdict(const DiceCard& card) {
     ImGui::PopFont();
 }
 
-// D-096 (M95): a window's line and buttons, under the card's result: Command Re-roll (once a die is picked; a charge
-// roll needs none), then the decline, green, which Enter / Space press too. The answer, when one is pressed.
-std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
+// D-096 (M95): a window's offers, under the card's result. The review of 2026-12-26 (D-190 part 23), as the mockup's: a
+// die is clicked, then each offer on it is one box (what gives it, its price, what it does), with the decline always
+// first in the last row, so it can't run off the panel. Space answers the amber button: the offer on a die the player
+// picked, else the decline (a CP is never spent by pressing Space through the dice); Esc always declines.
+// The last frame the mouse rested on an offer (dice_offer_hovered): a frame, not a flag, so an answered window's offer
+// isn't still hovered while the next dice card shows.
+int g_offer_hovered_frame = -2;
+
+// `esc`: Esc keeps the roll (false while the Menu or Settings answers it).
+std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) {
+    namespace theme = app::theme;
     std::optional<core::GameAction> answer;
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(picks.headline() + " " + picks.hint()).c_str());
-    ImGui::PopTextWrapPos();
-    if (picks.offers(core::Stratagem::CommandReroll)) {
-        ImGui::BeginDisabled(!picks.reroll_ready());
-        if (big_button(picks.reroll_label().c_str(), false)) answer = picks.command_reroll();
-        ImGui::EndDisabled();
+    const float em = ImGui::GetFontSize();
+    const float height = std::round(ImGui::GetFrameHeight() * 1.45f);
+    const bool keys = !ImGui::GetIO().WantTextInput && !popup_over();
+    // 1 to 9 pick a die, as a click on it does.
+    for (std::size_t k = 0; keys && k < 9; ++k) {
+        if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + static_cast<int>(k)), false)) picks.click(k);
     }
-    // M149 (D-151): a stratagem with a 15.01.01 cost change (Command Re-roll's on the picked die).
-    const std::vector<ReactionChoice> cheaper = picks.discounted();
-    for (std::size_t i = 0; i < cheaper.size(); ++i) {
-        ImGui::PushID(static_cast<int>(700 + i));
-        if (big_button(cheaper[i].label.c_str(), false)) answer = cheaper[i].action;
-        ImGui::PopID();
+    const std::vector<RollOffer> offers = picks.roll_offers();
+    ImGui::Spacing();
+    if (picks.needs_pick()) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(theme::kTextDim, "Click a die to see what can change it.");
+        ImGui::PopTextWrapPos();
     }
-    // M147 (D-149): the records' optional re-rolls and roll changes, one button per answer.
-    for (std::size_t i = 0; i < picks.rule_choices().size(); ++i) {
+    const bool space_uses = picks.space_uses();
+    // The offers of one rule are one box with a button each.
+    std::vector<bool> drawn(offers.size(), false);
+    for (std::size_t i = 0; i < offers.size(); ++i) {
+        if (drawn[i]) continue;
+        const RollOffer& o = offers[i];
         ImGui::PushID(static_cast<int>(500 + i));
-        if (big_button(picks.rule_choices()[i].label.c_str(), false)) answer = picks.rule_choices()[i].action;
+        ImGui::PushStyleColor(ImGuiCol_Border, space_uses && i == 0 ? theme::kAmber : theme::kLine);
+        if (ImGui::BeginChild("##offer", ImVec2(0.0f, 0.0f), ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders)) {
+            {
+                const theme::FontScope bold(theme::fonts().bold, 1.05f);
+                ImGui::TextWrapped("%s", o.name.c_str());
+            }
+            if (!o.price.empty()) {
+                const bool cp = o.price.find("CP") != std::string::npos;
+                ImGui::TextColored(theme::kAmber, "%s", o.price.c_str());
+                if (cp) {
+                    ImGui::SameLine();
+                    ImGui::TextColored(theme::kTextDim, "you have %d", picks.info().command_points);
+                }
+            }
+            const ImVec2 size(ImGui::GetContentRegionAvail().x, height);
+            for (std::size_t k = i; k < offers.size(); ++k) {
+                const RollOffer& same = offers[k];
+                if (drawn[k] || same.name != o.name || same.price != o.price) continue;
+                drawn[k] = true;
+                ImGui::PushID(static_cast<int>(k));
+                if (space_uses && k == 0 ? theme::main_button(same.what, "Space", size)
+                                         : theme::quiet_button(same.what.c_str(), size)) {
+                    answer = same.action;
+                }
+                ImGui::PopID();
+            }
+            if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) g_offer_hovered_frame = ImGui::GetFrameCount();
+        }
+        ImGui::EndChild();
+        ImGui::PopStyleColor();
         ImGui::PopID();
+        ImGui::Dummy(ImVec2(0.0f, em * 0.15f));
     }
-    if (big_button(picks.decline_label().c_str(), true) || enter_or_space()) answer = StratagemPicks::decline();
+    // "Keep the roll" stays at the panel's foot, over the offers when they are taller than the panel (their place under
+    // it is kept, so they scroll clear).
+    const float pad = ImGui::GetStyle().WindowPadding.y;
+    const float foot = height + pad;
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float bottom = ImGui::GetWindowPos().y + ImGui::GetWindowHeight() - pad;
+    const float width = ImGui::GetContentRegionAvail().x;
+    ImGui::Dummy(ImVec2(width, foot));
+    // A card taller than the panel opens at its foot, where the dice and these answers are; and again once a die's
+    // offers come in.
+    static std::size_t offers_shown = 0;
+    if (ImGui::IsWindowAppearing() || offers.size() > offers_shown) ImGui::SetScrollHereY(1.0f);
+    offers_shown = offers.size();
+    const ImVec2 after = ImGui::GetCursorScreenPos();
+    ImGui::SetCursorScreenPos(ImVec2(at.x, std::max(bottom - foot, ImGui::GetWindowPos().y)));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, theme::kPanel);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    bool keep = false;
+    if (ImGui::BeginChild("##keep", ImVec2(width, foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollbar)) {
+        // Its ground covers the panel to the edge, so nothing scrolled under it shows below the button.
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 from(at.x, bottom - foot);
+        const ImVec2 to(at.x + width, bottom + pad - 2.0f);
+        dl->PushClipRect(from, to, false);
+        dl->AddRectFilled(from, to, ImGui::GetColorU32(theme::kPanel));
+        dl->PopClipRect();
+        ImGui::SetCursorPosY(pad);
+        const ImVec2 size(width, height);
+        keep = space_uses ? theme::quiet_button(picks.decline_label(), "Esc", size)
+                          : theme::main_button(picks.decline_label(), "Space", size);
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor();
+    ImGui::SetCursorScreenPos(after);
+    ImGui::Dummy(ImVec2(0.0f, 0.0f));
+    const bool space = enter_or_space();
+    if (keep || (keys && esc && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) || (space && !space_uses)) {
+        answer = StratagemPicks::decline();
+    } else if (space && space_uses) {
+        answer = offers.front().action;
+    }
     return answer;
 }
 
@@ -550,7 +781,7 @@ bool DicePopup::draw_prompt(Rectangle area, float ui_scale, const DiceCard& card
     }
     begin_card_window(area, ui_scale, card, Look::FaceDown, card.card_draw ? "Not drawn yet" : "Not rolled yet", now,
                       prompt_focus_, placement_);
-    const bool roll = big_button(card.card_draw ? "Draw" : "Roll", true) || enter_or_space();  // D-158
+    const bool roll = big_button(roll_label(card).c_str(), true) || enter_or_space();  // D-158
     ImGui::End();
     if (roll) prompt_shown_ = false;
     return roll;
@@ -570,7 +801,7 @@ std::optional<core::GameAction> DicePopup::draw_window(Rectangle area, float ui_
     ImGui::PopTextWrapPos();
     ImGui::PopFont();
     draw_verdict(card);
-    const std::optional<core::GameAction> answer = window_buttons(picks);
+    const std::optional<core::GameAction> answer = window_buttons(picks, window_esc_);
     ImGui::End();
     if (answer) window_shown_ = false;
     return answer;
@@ -588,10 +819,11 @@ WindowPromptChoice DicePopup::draw_window_prompt(Rectangle area, float ui_scale,
     ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(picks.headline() + " " + picks.hint()).c_str());
     ImGui::PopTextWrapPos();
     WindowPromptChoice choice = WindowPromptChoice::None;
-    if (picks.offers(core::Stratagem::InsaneBravery) && big_button(picks.insane_bravery_label().c_str(), false)) {
-        choice = WindowPromptChoice::Stratagem;
+    if (picks.offers(core::Stratagem::InsaneBravery)) {
+        if (big_button(picks.insane_bravery_label().c_str(), false)) choice = WindowPromptChoice::Stratagem;
+        if (ImGui::IsItemHovered()) g_offer_hovered_frame = ImGui::GetFrameCount();  // its card, as a roll's offers
     }
-    if (big_button("Roll", true) || enter_or_space()) choice = WindowPromptChoice::Roll;
+    if (big_button(roll_label(card).c_str(), true) || enter_or_space()) choice = WindowPromptChoice::Roll;
     ImGui::End();
     if (choice != WindowPromptChoice::None) prompt_shown_ = false;
     return choice;
@@ -677,7 +909,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
         const bool last = queue_.size() == 1;
         const char* label = last ? (needs_roll(card) ? "Done" : "OK") : "Continue";
         if (window != nullptr) {
-            answer = window_buttons(*window);  // D-096: the window's answer closes the card
+            answer = window_buttons(*window, window_esc_);  // D-096: the window's answer closes the card
             advance = answer.has_value();
         } else if (continue_button) {
             if (big_button(label, true) || enter_or_space()) advance = true;
@@ -687,7 +919,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
         }
     } else if (buttons) {
         ImGui::BeginDisabled(rolling_since_.has_value());
-        if ((big_button("Roll", true) || enter_or_space()) && !rolling_since_) rolling_since_ = now;
+        if ((big_button(roll_label(card).c_str(), true) || enter_or_space()) && !rolling_since_) rolling_since_ = now;
         ImGui::EndDisabled();
     } else {
         dim_button_row("The bot rolls its own dice. Pause the bots to roll them yourself.");
@@ -710,6 +942,11 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     }
     if (advance || auto_advance) next();
     return answer;
+}
+
+bool dice_offer_hovered() {
+    // The cards are drawn before the dice card, so this frame reads the last one's.
+    return ImGui::GetFrameCount() - g_offer_hovered_frame <= 1;
 }
 
 }  // namespace wh40k::client

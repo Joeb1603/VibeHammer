@@ -1536,14 +1536,17 @@ where play changes, the full `ctest` and both identity sets, and a PR merged int
       wargear keyed in the rules inventory and attached to its bearers, for a wargear option a model's loadout took
       and for required wargear a model type carries (BSData's entries that are no weapon), for every catalogue; with
       it Thunderhawk Cluster Bombs' record (D-200 section 4). Part 2: list building for the 31 datasheets D-200
-      section 5 left without it, each form read in a fourth pass that runs only for a datasheet the first three can't
+      section 5 left without it, each form read in a fifth pass that runs only for a datasheet the first four can't
       read (D-179's rule: a legal subset of the options, never wider; every datasheet that builds reads as before), a
       sourced footprint for the Drop Pod and the Invader ATVs or a data absence (never a guess), the records of the
       wargear abilities part 1 shows and of the rules the newly loading datasheets bring, or each its reason.
-    - Acceptance: the inventory's new key and its bearers tested (`D203_*`, `AR_ThunderhawkClusterBombs`); each fourth
+    - Acceptance: the inventory's new key and its bearers tested (`D203_*`, `AR_ThunderhawkClusterBombs`); each fifth
       pass form tested on synthetic BSData (`D203_*` in `tools/test_fetch_bsdata.py`); `git diff` of `data/units/`
       shows no list building that existed before changed; the coverage reports regenerated; the identity sets; the
       soak with army rules on; the full `ctest`.
+    - Results: part 1 (PR 183, D-203 sections 1-3); part 2 (D-203 sections 4-7): all 31 datasheets build (two
+      of them by M185's fourth pass, which merged first) and 8 of other catalogues, no earlier list building changed, the Soul Grinders' shared surcharge, the Drop Pod loads
+      with its three records, five more wargear records; the Invader ATVs and the Immolator stay data absences.
 12. **M182: the client and the bot** (xhigh). Words for every new case, the doctrines and psychic levels in the client,
     the bot's answers to the new decisions, and the chooser's budget (ruling 6); the builder's attach picker reading
     `roster_bodyguards` (D-189 section 3); the Pile In decision weighed by the chooser (D-198 section 4: a pile_in_step
@@ -1636,7 +1639,15 @@ the coverage report rather than merging it.
    and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
    Crucible's newly keyed rows.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
-4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1.
+   - Acceptance: every Orders form read strictly with its refusals and played on test-only records (`D232_*`,
+     `tests/data/rules/d232_*.json`), the JSON round trips, each form worded without raw JSON (`M153_Cards`,
+     `M169_Cards`), the bot's issuing (`D232_Bot`) and the identity set unchanged; the full `ctest`.
+   - Results: an Order is a definition beside D-180's doctrines (OR1), an OFFICER's allowance and the `issue_order` step
+     (OR2), the blocks that change issuing (OR3) and an Order's lasting (OR4); the bot's `orders` key on; every
+     identity set line as before; M207's handoff in the project files.
+4. **M203: conditions, attacks and stratagems** (xhigh, D-233). CV1, CN4, CN5, AT3, AT4, ST3, MD1, GR1, MU1. ✅ Done: D-233;
+   the forms on test-only records (`tests/data/rules/d233_*.json`, `D233_*`), with the Necrons' and the Knights'
+   variants that cost little (D-233 section 9 names those left to their milestones); no shipped record uses them.
 5. **M204: death, transports and rolls** (xhigh, D-234). SD1, DD1, FD1, EM1, AR1, RS1.
 6. **M205: the detachments' records** (high, D-235). The 60 detachment texts with no new case (eleven detachments).
    - Acceptance: one record per row (`AR_<Rule>` each, `D235_Survey`: every M205 row's key reads as a record), the
@@ -1695,13 +1706,17 @@ writes its own rows' records** (D-210 section 3).
    Triarch Stalker (or data absences), list building for the 17 non-Crucible datasheets without it, the Crypteks'
    Support and the Overlord's Leader conditions, the Night Scythe's and Ghost Ark's capacities, the Transcendent C'tan's
    enhancement bar, TRIARCH on the Triarch Praetorians, the four Necrodermal Bindings into the catalogue (a sourced
-   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13).
+   correction), and the 6 rows that need only them (Weapon Sentinels' unit built: X13). ✅ Done: D-211; the Triarch
+   Stalker's footprint (the other two data absences), 21 datasheets with list building by the fetch tool's fourth pass
+   (18 Necrons), the two transport forms, the C'tan's bar as a record, and the six records.
 3. **M186: the detachments' texts with no new case** (high, D-212): 69 rows (the four army rules left and eleven
    detachments; Pantheon of Woe's are all engine milestones'), and `load_rule_records` rejecting trailing content (the
    coordinator's ruling 5). ✅ Done: D-212; 69 records, each tested as `AR_<Rule>`, `D212_Survey` and `D212_Loader`.
 4. **M187: the datasheets' texts with no new case** (high, D-213): 53 rows (five handed back, D-210 own decision 8); done: 53 records (55
    keys), each tested in play (`tests/m187_necrons_abilities_{1..5}_test.cpp`, `D213_Survey`), no engine change.
-5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows.
+5. **M188: Reanimation Protocols and heals** (xhigh, D-214): RP1-RP3, HL1, SM1 and their 10 rows. ✅ Done: D-214; 11
+   records (the survey's eleventh row is M181d's Nanoscarab Projector), each tested in play as `AR_<Rule>`, the forms as
+   `D214_*` (`tests/m188_necrons_reanimation_test.cpp`).
 6. **M189: conditions, choices and costs** (xhigh, D-215): CN6-CN8, CN10-CN14, CH2, MS1 and their 16 rows.
 7. **M190: Pantheon of Woe, the Power Matrix and the Eternity Gate** (xhigh, D-216): UN1-UN4, AU1, PM1, EG1-EG3, LT17
    and their 16 rows (needs M188 for one row, M185 for the bindings).
@@ -1843,7 +1858,13 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
      M223 43, M224 31; records by milestone M225 40, M226 49, M227 34, M228 56, M229 4, M230 3.
 2. **M221: data** (high): the four Acastus Knights' hull footprints (sourced, for the user's spot-check), Sir Hekhtur's
    datasheet from Wahapedia 000002770, the Chaos Magaera's faction keywords, bearer and tag corrections (D-250 section
-   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2).
+   5), and the infoGroups if M201 doesn't read them (the coordinator's ruling 2). ✅ Done: D-251. The Acastus kit's
+   210 x 115 mm oval (a forum lead, for the user's spot-check): all four load, and the texts they bring into the
+   finished batches' catalogues have records (Damaged, Sunderer of Fortresses, Bastion of
+   Firepower: M229's, brought forward); Sir Hekhtur's datasheet by the new correction kind `add_datasheet` (no
+   catalogue offers him); the Magaera's faction keyword, Cruel Lashmaster's and Iconoclast Idol's bearers, Hunting
+   Warpack's WAR DOGS tag, the Tech-Priest Manipulus' and Dominus' Feel No Pain dropped (Lords of the Forge's) and the
+   Knight Defender's "Defender's Duty (Bondsman)" name; the infoGroups are M201's (PF1).
 3. **M222: Oaths and Dread** (xhigh): KR1, KO1-KO3, KD1, KD2 on test-only records.
 4. **M223: Bondsman, the defensive line and Malefic Surge** (xhigh): KB1, KL1, KS1 on test-only records.
 5. **M224: conditions, auras, grants and stratagems** (xhigh): KA1, KH1, KG1, KM1, KT1-KT3, KC1, KW1 ([CONVERSION]),
@@ -1857,7 +1878,8 @@ Shared engine forms are built once across batches 4.4-4.6 (the handoff folder's 
 9. **M228: Imperial Knights records on the new cases** (high): 56 texts (Magos Questoris from M226) (needs M222-M224, the infoGroups' keys, and
    the siblings' M189, M190, M191, M203, M204).
 10. **M229: the Acastus' abilities and Code Chivalric's Deed and Quality keys** (medium): 4 texts, and the Deed and
-    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5).
+    Quality profiles' keys if a fetch keys them (M201 doesn't, D-250 section 5). M221 wrote the 3 X7 texts' records
+    (D-251 section 2), the Imperial Porphyrion's Bastion of Firepower among them (PF1 reads it).
 11. **M230: the long tail** (xhigh): Sir Hekhtur, Tyrant's Shadow, Animalistic Rage.
 12. **M231: the client and the bot for batch 4.6** (xhigh): D-176's pattern (the Oath and Dread pickers, Bondsman and
     the defensive line on the board, the bot's Oath, Dread, Bondsman and foundation choices).
@@ -1871,6 +1893,13 @@ army rules off every game plays byte for byte as before; the coverage table show
 catalogues but the rules not in play; the review has proposed batch 4.7.
 
 ---
+
+### Test scenarios for the bot (D-294)
+The user's request of 2026-12-26: set positions against a hard-coded opponent, to see how the bot reacts and to tune it
+on VP. `wh40k_bot_scenarios` and `data/bot_scenarios/` (`docs/dev/bot_scenarios.md`).
+- **Acceptance:** one command plays every scenario repeatably and prints VP gained and conceded, checks, and a script's
+  VP on the same positions; it compares two bots' settings or two builds; it tunes on one set and checks on another that
+  shares no position; no bot decision changes.
 
 ## Later (post-V1, rough order)
 The long-range map from here to a full game with any army on any mission (phases, order, open questions) is

@@ -232,3 +232,26 @@ TEST(D280_Headlines, RuleDecisionsAreNamed) {
         EXPECT_FALSE(std::regex_search(headline, std::regex("unit [0-9]")));
     }
 }
+
+// Codex on PR 204 (D-233): a shoot step's snap or normal shooting (D-189 section 6) keeps its words beside M203's "at".
+TEST(D233_Words, AShootStepsSnapShootingAndWhenItCanShootNormallyAreWorded) {
+    Json scenario = with_stock_rules(small_battle(
+        {unit_json("chaos_chaos_space_marines/legionaries.json",
+                   {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                    {"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                   30.0f)},
+        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f)}));
+    const std::filesystem::path f = repo_root() / "data/rules/imperium_iron_hands/power_of_the_machine_spirit.json";
+    const RuleRecord r = parse_rule_record(read_json_file(f), f.string());
+    InventoryRule rule{r.key, "d233:machine_spirit", r.hash, {}, RuleStatus::Record, "D-148: by its record"};
+    scenario["army_rules"]["A"]["rules"].push_back(Json(rule));
+    scenario["army_rules"]["records"].push_back(r.json);
+    const GameState gs = build(scenario);
+    std::optional<StratagemCard> card;
+    for (std::uint32_t i = 0; i < gs.army_rules->records.size(); ++i) {
+        if (record_name(gs, i) == "d233:machine_spirit") card = stratagem_card(gs, record_stratagem(i));
+    }
+    ASSERT_TRUE(card.has_value());
+    EXPECT_NE(card->effect.find("snap shooting (or normal shooting if it"), std::string::npos) << card->effect;
+    EXPECT_NE(card->effect.find("but only at that enemy unit"), std::string::npos) << card->effect;
+}

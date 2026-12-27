@@ -44,6 +44,18 @@ struct StatBlock {
     friend bool operator==(const StatBlock&, const StatBlock&) = default;
 };
 
+// Look A (D-190, Joe's playtest of 2026-12-26: "base | modifier | result with each underneath"): a roll's working as a
+// small table, the characteristic the roll starts from, what changes it and the roll it needs; a save's invulnerable
+// save on its own line under it, lit while it is the save used.
+struct WorkingTable {
+    std::string base_label;  // "BS", "S 5 vs T 12", "Sv"
+    std::string base;        // "3+"
+    std::string modifier;    // "-1", "AP -2", "none"
+    std::string result;      // "4+"
+    std::optional<std::string> invuln{};  // "5+"
+    bool invuln_used = false;
+    friend bool operator==(const WorkingTable&, const WorkingTable&) = default;
+};
 // D-181 (item 12): an attack roll's two datasheet lines side by side, the attacker's weapon and the target's profile,
 // and the working in words ("S4 is lower than T5, so each wound roll needs a 5+.").
 struct Matchup {
@@ -52,6 +64,8 @@ struct Matchup {
     std::string working;
     // Look A (D-190): a wound roll's table (05.02), the row that applies lit; empty on every other roll.
     std::vector<WoundTableRow> wound_table{};
+    // Look A (D-190): the working as a table (hit, wound and save rolls); `working` stays its words (the table's hover).
+    std::optional<WorkingTable> table{};
     friend bool operator==(const Matchup&, const Matchup&) = default;
 };
 

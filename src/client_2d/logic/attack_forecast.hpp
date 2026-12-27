@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "core/engine/actions.hpp"
+#include "core/model/weapon.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
@@ -45,5 +46,25 @@ struct BestChoice {
 };
 [[nodiscard]] std::optional<BestChoice> best_choice(const std::vector<core::GameAction>& choices, core::UnitId target,
                                                     const core::GameState& state, const AttackForecaster& forecaster);
+
+// Look A part 10 (D-190): the shooting panel's "AGAINST <target>" block, as the mockups draw it: the target's name, its
+// T as the wound rolls read it (05.02, 19.02), its first model's Sv (and invulnerable save) and W, the wounds and models
+// it has left, and the VP its side's opponent would add by destroying it now (core's read-only destroy_value; 0 when
+// nothing reads it). `kind` is the attacks' type, so Sv and InSv are read as the save rolls against them read them
+// (M161, D-167: a record's save against ranged or melee attacks).
+struct TargetPanelView {
+    std::string name;
+    int toughness = 0;
+    int save = 0;                     // 0: none
+    std::optional<int> invulnerable;
+    int wounds = 0;                   // W
+    int wounds_left = 0;              // in the whole unit
+    int models = 0;
+    int vp_if_destroyed = 0;
+    friend bool operator==(const TargetPanelView&, const TargetPanelView&) = default;
+};
+[[nodiscard]] std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
+                                                               std::optional<core::UnitId> attacker,
+                                                               std::optional<core::WeaponKind> kind = std::nullopt);
 
 }  // namespace wh40k::client

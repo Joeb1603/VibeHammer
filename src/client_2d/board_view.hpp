@@ -26,13 +26,15 @@ namespace wh40k::client {
 // M76 (D-082 part 2): `highlighted_zone`, the deployment zone of the side setting a unit up by hand (D-081), is shaded
 // more strongly and outlined in its side's colour; the other zone is drawn as before.
 // Look A part 6 (D-190): `visible`, the part of the window the board shows through (between the columns, under the top
-// bar): the labels and tags stay inside it where they can.
+// bar): the labels and tags stay inside it where they can. `named_areas`: the terrain areas whose names are written
+// (indices of GameState::terrain, named_terrain_areas), none otherwise.
 void draw_board(const core::GameState& state, const BoardCamera& camera,
                 const std::function<bool(core::UnitId)>& dimmed = {},
                 std::optional<core::UnitId> emphasised = std::nullopt, float ui_scale = 1.0f,
                 const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed = {},
                 std::optional<core::Side> highlighted_zone = std::nullopt,
-                std::optional<Rectangle> visible = std::nullopt);
+                std::optional<Rectangle> visible = std::nullopt,
+                const std::vector<std::size_t>& named_areas = {});
 
 // M76 (D-082 part 2): a unit being placed by hand, drawn as a ghost: each base translucent in the unit's shade, a base
 // that makes the placement illegal (core's reasons name it) tinted and outlined red, an emphasised one (under the

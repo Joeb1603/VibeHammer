@@ -13,6 +13,7 @@
 #include "core/engine/events.hpp"
 #include "core/engine/validation.hpp"
 #include "core/rules/attack_sequence.hpp"
+#include "core/rules/orders.hpp"
 #include "core/rules/scoring.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/rule_record.hpp"
@@ -639,7 +640,19 @@ void end_action(GameState& state, Unit& unit, std::string reason, Events& events
 // 16.01 Completing an Action: a committed move of `type` by `unit` (excluding pile-in and consolidation moves).
 void action_after_move(GameState& state, UnitId unit, MoveType type, Events& events);
 // 01.07 / FAQ Q16: the unit has just made a battle-shock roll; battle-shocked, it stops performing its action.
+// M202 (D-232, OR1): and the Orders affecting it cease (orders_after_battle_shock).
 void action_after_battle_shock(GameState& state, Unit& unit, Events& events);
+// M202 (D-232): engine/orders.cpp. The Order `d` made to affect `units` (OR1, OR4: renewed, replacing the oldest beyond
+// the unit's limit unless `in_addition`, with the Orders that come with it), with its OrderIssued event; an Order
+// counted against its OFFICER's allowance (OR2, OR3: GameState::orders_issued, the once-per blocks it spends); limited
+// Orders blocks spent (their effect's limit, or once per battle for "next" ones); a battle-shocked unit's Orders ended
+// (OR1, unless OR4's "order_lasting" keeps them).
+void make_order_active(GameState& state, Side side, const OrderRef& d, const std::vector<UnitId>& units, bool in_addition,
+                       const std::string& rule, std::optional<UnitId> issuer, std::optional<ModelId> officer,
+                       Events& events);
+void record_issued_order(GameState& state, Side side, const OrderIssue& issue, bool uncounted);
+void spend_order_blocks(GameState& state, Side side, UnitId unit, const std::vector<RuleBlockRef>& blocks, bool next);
+void orders_after_battle_shock(GameState& state, const Unit& unit, Events& events);
 // 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
 void complete_actions_at_end_of_turn(GameState& state, Events& events);
 // M120 (D-122): in the End of Turn step, after 03.03, the first unit (in unit order) whose completing action's EFFECT
@@ -806,6 +819,7 @@ struct Trigger {
     std::vector<AttackVictim> destroyed;
     std::vector<std::pair<ModelId, UnitId>> psychic_hits;  // has_shot / has_fought: the hits of [PSYCHIC] attacks
     std::vector<std::string> hit_profiles;  // M167 (D-173): the profile's name of each of `hits`, in its order
+    std::vector<std::vector<WeaponAbility>> hit_abilities;  // M203 (D-233, AT3): the profile's own abilities, likewise
     std::vector<UnitId> wounded;            // M168 (D-174): has_shot: the units that lost wounds to the attacks
     std::string weapon;                     // M168 (D-174) destroys_model: the destroying attack's weapon (profile name)
     std::vector<UnitId> moved_over;         // M168b (D-175) ends_move: the enemy units the move passed over
@@ -905,6 +919,11 @@ bool heal_progress(GameState& state, Events& events);
 [[nodiscard]] bool heal_roll_running(const GameState& state);
 void roll_heal_amount(GameState& state, DiceSource& dice, Events& events);
 void describe_heal_roll(const GameState& state, RollDiceInfo& info);
+// M188 (D-214, RP2): an activation's heal, rolled, whose dice its player can re-roll (the ChooseRuleOption: 0 keep them,
+// 1 re-roll them); and the answer to its ChooseRuleOptions: an optional change's use before the roll (0 not, 1 use it),
+// or that re-roll.
+[[nodiscard]] bool heal_reroll_offered(const GameState& state);
+void choose_heal_option(GameState& state, std::uint32_t option, Events& events);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::HealWound& d);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::ReturnModel& d);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::HealWound& a);
@@ -952,7 +971,8 @@ void apply_details(GameState& state, Side side, const action::PlaceMarker& a, Di
 void remove_markers_after_move(GameState& state, UnitId mover, Events& events);
 // "each time this unit or an enemy unit ends a move" (EndsAnyMove: Floating Death) and the markers a move removes, after
 // any move of `unit` ends (every move type, an ingress and a disembark). Nothing without records in play.
-void any_move_ended(GameState& state, UnitId unit, Events& events);
+// M203 (D-233, CN5): `move`: the move's type (none: a set-up), for an ends_any_move trigger's "moves".
+void any_move_ended(GameState& state, UnitId unit, Events& events, std::optional<MoveType> move = std::nullopt);
 // M168b (D-175): a moment's optional rules and stratagems offered at once in one window for both sides in 01.03.02's
 // order (a moment that can't wait for the queue: "just before ... makes a surge move", "when ... suffers a mortal
 // wound"). False when nobody can use anything there.

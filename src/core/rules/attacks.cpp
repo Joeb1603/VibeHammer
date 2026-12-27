@@ -118,6 +118,13 @@ WeaponSelection select_weapon_target(const GameState& state, ModelId attacker, s
         const auto d = closest_distance(std::span<const PosedModel>(&from, 1), std::span<const PosedModel>(targets));
         sel.target_within_half_range = d.has_value() && within(*d, *range * 0.5f);
     }
+    // M203 (D-233, AT3): "that target is always considered to be within half range of that weapon" (a half_range block).
+    if (!sel.target_within_half_range && records_in_play(state)) {
+        if (const Unit* own = find_unit_of_model(state, attacker);
+            own != nullptr && record_attack_effects(state, *own, model, wp, target_unit).always_half_range) {
+            sel.target_within_half_range = true;
+        }
+    }
     // M117 (D-119): the app's 24.39 Damaged: "While a model is damaged, that model's attacks have -1 to hit rolls", for
     // every attack it makes, ranged or melee, decided when its targets are selected (own decision: the attacking model's
     // wounds can't change before its own hit rolls). 24.29 [PSYCHIC] ignores it, as 10.06's and 17.03's -1.
@@ -719,13 +726,29 @@ void apply_dice_abilities(const RecordAttackEffects& fx, WeaponProfile& profile)
 
 }  // namespace
 
+SaveAgainst save_against(const GameState& state, UnitId attacker, const WeaponSelection& selection,
+                         const AttackProfile& profile, WeaponKind kind) {
+    SaveAgainst against{kind, false, {}, {}};
+    if (!records_in_play(state)) return against;
+    const WeaponProfile& weapon = selected_profile(state, selection);
+    against.psychic = std::any_of(weapon.abilities.begin(), weapon.abilities.end(), [](const WeaponAbility& a) {
+        return std::holds_alternative<ability::Psychic>(a);
+    });
+    against.attacker_unit = attacker.v;
+    against.attacker_model = selection.attacker.v;
+    if (profile.damage.is_fixed()) against.damage = profile.damage.fixed_value();
+    return against;
+}
+
 AttackValues selection_attack_values(const GameState& state, const WeaponSelection& selection,
                                     const AttackContext& context) {
     const WeaponProfile& wp = selected_profile(state, selection);
     const Unit& target = require_unit(state, selection.target);
     if (!records_in_play(state)) return attack_values(wp, selection, context, &target);
     const Unit& attacker = *find_unit_of_model(state, selection.attacker);
-    const RecordAttackEffects fx = record_attack_effects(state, attacker, require_model(state, selection.attacker), wp, target);
+    const AttackFacts facts{selection.target_within_half_range, selection.benefit_of_cover};  // M203 (D-233, AT3)
+    const RecordAttackEffects fx =
+        record_attack_effects(state, attacker, require_model(state, selection.attacker), wp, target, &facts);
     return attack_values(wp, selection, context, &target, &fx);
 }
 
@@ -742,8 +765,9 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         // M146 (D-148): with the records' effects on the attack (decided here, once its targets are selected).
         std::optional<RecordAttackEffects> fx;
         if (records_in_play(state)) {
+            const AttackFacts facts{sel.target_within_half_range, sel.benefit_of_cover};  // M203 (D-233, AT3)
             fx = record_attack_effects(state, *find_unit_of_model(state, sel.attacker), require_model(state, sel.attacker),
-                                       wp, require_unit(state, sel.target));
+                                       wp, require_unit(state, sel.target), &facts);
         }
         const AttackProfile profile =
             to_attack_profile(fx ? attack_values(wp, sel, context, &require_unit(state, sel.target), &*fx)
@@ -752,7 +776,8 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         std::optional<WeaponProfile> modified;
         if (records_in_play(state)) {
             const Unit& attacker = *find_unit_of_model(state, sel.attacker);
-            if (auto modified_a = record_weapon_attacks(state, attacker, require_model(state, sel.attacker), wp)) {
+            const AttackFacts facts{sel.target_within_half_range, sel.benefit_of_cover};  // M203 (D-233, AT3)
+            if (auto modified_a = record_weapon_attacks(state, attacker, require_model(state, sel.attacker), wp, &facts)) {
                 modified = wp;
                 modified->attacks = *modified_a;
             }

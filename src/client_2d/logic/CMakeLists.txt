@@ -31,6 +31,14 @@ add_library(wh40k_client_logic STATIC
     unit_status.cpp
     wound_table.cpp
     pregame_notice.cpp
+    move_card.cpp
+    charge_card.cpp
+    fight_order.cpp
+    reaction_card.cpp
+    roll_chips.cpp
+    secondary_choice.cpp
+    turn_story.cpp
+    word_case.cpp
     move_plan.cpp
     ring_outline.cpp
     overlay_plan.cpp

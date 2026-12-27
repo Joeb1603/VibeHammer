@@ -101,15 +101,26 @@ std::vector<UnitId> retarget_options(const GameState& state, const AttackFlow& f
                unit.phase_flags.cannot_target.end();
     };
     if (f.context.type == AttackType::Fighting) {
+        // M203 (D-233, ST3; Codex on PR 204): a new target an "only_target" block allows for this profile (ENGINE OF
+        // WRATH's attacks stay on their unit once it is destroyed).
+        const WeaponProfile* profile =
+            records_in_play(state) && sel.weapon_index < model->weapons.size() &&
+                    sel.profile_index < model->weapons[sel.weapon_index].profiles.size()
+                ? &model->weapons[sel.weapon_index].profiles[sel.profile_index]
+                : nullptr;
         for (const UnitId id : enemy_units_engaged_with_model(state, unit, *model, model->position)) {
             const Unit* t = state.find_unit(id);
-            if (t != nullptr && !is_destroyed(*t) && !forbidden(id)) out.push_back(id);
+            if (t == nullptr || is_destroyed(*t) || forbidden(id)) continue;
+            if (profile != nullptr && melee_only_target_reason(state, unit, *model, *profile, id)) continue;
+            out.push_back(id);
         }
         return out;
     }
     // M168b (D-175, Codex review): a rule's shooting targets only its enemy unit (Guns Blazing), so it gets no other.
     std::optional<UnitId> only;
-    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker) only = state.flow.rule_shooter->target;
+    if (state.flow.rule_shooter && state.flow.rule_shooter->unit == f.attacker && !state.flow.rule_shooter->any_target) {
+        only = state.flow.rule_shooter->target;  // M203 (D-233): not a rule's shooting at any target
+    }
     for (const Unit& t : state.units) {
         if (t.side == unit.side || is_destroyed(t)) continue;
         if (only && t.id != *only) continue;
@@ -208,16 +219,10 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     // M161 (D-167, G3): with the Sv and InSv against the batch's type of attacks.
     const WeaponKind kind = f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
     // M174 (D-187, SV1): and whether they are Psychic Attacks (22.03), and the attacking model (the batch's first).
-    SaveAgainst against{kind, false, {}, {}};
-    if (records_in_play(state) && !f.batches[index].selections.empty()) {
-        const WeaponSelection& sel = f.selections[f.batches[index].selections.front()];
-        const WeaponProfile& profile = selected_profile(state, sel);
-        against.psychic = std::any_of(profile.abilities.begin(), profile.abilities.end(), [](const WeaponAbility& a) {
-            return std::holds_alternative<ability::Psychic>(a);
-        });
-        against.attacker_unit = f.attacker.v;
-        against.attacker_model = sel.attacker.v;
-    }
+    const std::vector<std::size_t>& selections = f.batches[index].selections;
+    const SaveAgainst against = selections.empty() ? SaveAgainst{kind, false, {}, {}}
+                                                   : save_against(state, f.attacker, f.selections[selections.front()],
+                                                                  f.batches[index].profile, kind);
     BatchInProgress b{index, split.saves, create_allocation_groups(state, target, against), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)
@@ -419,6 +424,20 @@ std::optional<std::pair<std::uint32_t, UnitId>> mortal_thralls_for(const GameSta
     return std::nullopt;
 }
 
+// M203 (D-233, AT3): the selected profile's own abilities, read as its name is (none for a model no longer in its unit:
+// require_model would throw once the attacking model is destroyed, by its own rule or a hazard roll).
+static std::vector<WeaponAbility> selected_profile_abilities(const GameState& state, UnitId attacker,
+                                                             const WeaponSelection& sel) {
+    const Unit* u = find_unit_anywhere(state, attacker);
+    if (u == nullptr) return {};
+    for (const Model& m : u->models) {
+        if (m.id != sel.attacker || sel.weapon_index >= m.weapons.size()) continue;
+        const Weapon& w = m.weapons[sel.weapon_index];
+        if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].abilities;
+    }
+    return {};
+}
+
 // 05.02 for the batch being rolled, one per hit (none with no hits); then the batch is no longer being rolled. A
 // [TWIN-LINKED] batch with a failed wound roll waits for its attacker's re-roll choice (24.38, D-072); every other
 // batch goes straight on to 05.03.
@@ -462,6 +481,14 @@ void make_batch_wound_rolls(GameState& state, DiceSource& dice, Events& events) 
     if (r.hits->hits() > 0 && records_in_play(state) &&
         std::find(f.hit_batches.begin(), f.hit_batches.end(), r.batch) == f.hit_batches.end()) {
         f.hit_batches.push_back(r.batch);
+        // M203 (D-233, AT3; Codex on PR 204): the hitting profiles' abilities as they hit, for a selection of the units
+        // hit by weapons of some abilities once the unit has shot (its model can be gone by then).
+        if (any_record(state, &RuleRecord::reads_hit_abilities)) {
+            if (f.hit_abilities.size() < f.selections.size()) f.hit_abilities.resize(f.selections.size());
+            for (const std::size_t si : batch.selections) {
+                f.hit_abilities[si] = selected_profile_abilities(state, f.attacker, f.selections[si]);
+            }
+        }
     }
     const WoundRolls wounds = judge_wound_rolls(batch.profile, toughness, faces, f.automatic_wounds);
     // M151 (D-153): Hive Predators: the hits the attacks that scored a critical hit scored (with their sustained hits).
@@ -789,6 +816,9 @@ void finish_attacks(GameState& state, Events& events) {
             for (const std::size_t si : f.batches[b].selections) {
                 t.hits.emplace_back(f.selections[si].attacker, f.batches[b].target);
                 t.hit_profiles.push_back(selected_profile_name(state, f.attacker, f.selections[si]));  // M167 (D-173)
+                t.hit_abilities.push_back(si < f.hit_abilities.size() ? f.hit_abilities[si]  // D-233: as they hit
+                                                                      : selected_profile_abilities(state, f.attacker,
+                                                                                                   f.selections[si]));
             }
         }
         shot = std::move(t);

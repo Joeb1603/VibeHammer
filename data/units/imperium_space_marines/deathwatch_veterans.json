@@ -635,5 +635,247 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 115
+      },
+      {
+        "min_models": 6,
+        "points": 220
+      }
+    ],
+    "max_copies": {
+      "default": 6,
+      "incursion": 4
+    },
+    "wargear": [
+      {
+        "model_type": "Veteran w/ boltgun and power weapon",
+        "fixed": [
+          "Boltgun",
+          "Power weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ heavy thunder hammer",
+        "fixed": [
+          "Heavy thunder hammer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ frag cannon and CCW",
+        "fixed": [
+          "Knives and Fists",
+          "Frag cannon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ infernus heavy bolter and CCW",
+        "fixed": [
+          "Knives and Fists",
+          "Infernus heavy bolter"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ Storm shield and boltgun",
+        "fixed": [
+          "Boltgun",
+          "Knives and Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ Storm shield and power weapon",
+        "fixed": [
+          "Power weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ stalker-pattern boltgun and CCW",
+        "fixed": [
+          "Stalker-pattern boltgun",
+          "Knives and Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ Deathwatch shotgun and CCW",
+        "fixed": [
+          "Deathwatch shotgun",
+          "Knives and Fists"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran w/ Black Shield blades",
+        "fixed": [
+          "Black Shield blades"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sgt w/ Storm shield and xenophase blade",
+        "fixed": [
+          "Xenophase blade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sgt w/ boltgun and xenophase blade",
+        "fixed": [
+          "Boltgun",
+          "Xenophase blade"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sgt w/ combi-weapon and power weapon",
+        "fixed": [
+          "Power weapon",
+          "Combi-weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sgt w/ combi-weapon and xenophase blade",
+        "fixed": [
+          "Xenophase blade",
+          "Combi-weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Sgt w/ Storm shield and combi-weapon",
+        "fixed": [
+          "Combi-weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Veteran w/ boltgun and power weapon",
+          "Veteran w/ heavy thunder hammer",
+          "Veteran w/ frag cannon and CCW",
+          "Veteran w/ infernus heavy bolter and CCW",
+          "Veteran w/ Storm shield and boltgun",
+          "Veteran w/ Storm shield and power weapon",
+          "Veteran w/ stalker-pattern boltgun and CCW",
+          "Veteran w/ Deathwatch shotgun and CCW",
+          "Veteran w/ Black Shield blades",
+          "Sgt w/ Storm shield and xenophase blade",
+          "Sgt w/ boltgun and xenophase blade",
+          "Sgt w/ combi-weapon and power weapon",
+          "Sgt w/ combi-weapon and xenophase blade",
+          "Sgt w/ Storm shield and combi-weapon"
+        ],
+        "max": 10,
+        "below_models": {
+          "models": 10,
+          "max": 5
+        }
+      },
+      {
+        "model_type": "Veteran w/ heavy thunder hammer",
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "model_type": "Veteran w/ frag cannon and CCW",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Veteran w/ infernus heavy bolter and CCW",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Veteran w/ Storm shield and boltgun",
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "model_types": [
+          "Veteran w/ Storm shield and boltgun",
+          "Veteran w/ Storm shield and power weapon",
+          "Sgt w/ Storm shield and xenophase blade",
+          "Sgt w/ Storm shield and combi-weapon"
+        ],
+        "max": 4
+      },
+      {
+        "model_types": [
+          "Veteran w/ Storm shield and boltgun",
+          "Veteran w/ Storm shield and power weapon",
+          "Sgt w/ Storm shield and xenophase blade",
+          "Sgt w/ Storm shield and combi-weapon"
+        ],
+        "max": 0,
+        "per_models": {
+          "models": 5,
+          "add": 2
+        }
+      },
+      {
+        "model_type": "Veteran w/ Storm shield and power weapon",
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      },
+      {
+        "model_type": "Veteran w/ stalker-pattern boltgun and CCW",
+        "max": 2,
+        "below_models": {
+          "models": 10,
+          "max": 1
+        }
+      },
+      {
+        "model_type": "Veteran w/ Deathwatch shotgun and CCW",
+        "max": 4,
+        "below_models": {
+          "models": 10,
+          "max": 2
+        }
+      }
+    ]
   }
 }

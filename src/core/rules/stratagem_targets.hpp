@@ -5,6 +5,7 @@
 // something), the SMOKE units, and Smokescreen's benefit of cover for one attacking model and one target unit.
 // Read-only: the engine, the client and the bots use the same functions (D-024).
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -61,5 +62,15 @@ inline constexpr float kEpicChallengeReachInches = 5.0f;
 // groups).
 [[nodiscard]] std::optional<std::uint32_t> selfless_protector(const GameState& state, const Unit& attacking,
                                                              const Unit& target, const Model* model = nullptr);
+
+// M203 (D-233, CV1): the records' "screen" blocks, for a ranged attack of `attacker` (a model of `attacking`) at
+// `target`: whether the target has the benefit of cover against it. A block of a unit of the target's side (the
+// effect's unit, other than the target unless "self") screens a model of its `models` filter: without "per_model",
+// 15.10's reading (the target is the effect's unit itself with "self", or one or more of its models of `models` is not
+// fully visible to `attacker` because of the effect's models); with "per_model", Selfless Protector's (D-198: every
+// model of `target` is one of `models` not fully visible to one or more models of `attacking` because of the effect's
+// models, or meets 13.08's own conditions, `meets_cover`, and one at least is screened).
+[[nodiscard]] bool record_screen_cover(const GameState& state, const Unit& attacking, const Model& attacker,
+                                       const Unit& target, const std::function<bool(const Model&)>& meets_cover);
 
 }  // namespace wh40k::core

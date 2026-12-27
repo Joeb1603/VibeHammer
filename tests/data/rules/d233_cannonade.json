@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0017",
+    "name": "Cannonade",
+    "hash": "fnv1a64:d233000000000017"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "close_quarters": {
+            "weapons": "all",
+            "no_hit_penalty": {
+              "except": [
+                "Indirect Fire"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

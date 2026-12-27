@@ -1277,6 +1277,21 @@ TEST(R09_05_NormalMoves, ARulesMoveEndsCloserToTheTriggersUnit) {
     EXPECT_EQ(refusal(b.gs, Side::B, action::ProposeModelMove{f.id, {Position{f.position.x, f.position.y - in(2.0f), 0}}}), "");
 }
 
+// M203 (D-233, CN4; Codex on PR 204): an ends_move rule's "wholly_within_in" is measured from the rule's models: every
+// model of the unit that ended its move wholly within that distance of one of them (D-009).
+TEST(D233_Triggers, AnEndsMoveRulesWhollyWithinIsMeasuredFromItsModels) {
+    for (const float dy : {5.0f, 6.0f}) {
+        SCOPED_TRACE(dy);
+        Battle b = battle({B("d233_stalk_wholly")}, 12.0f);
+        to_move_units(b.gs);
+        paced(b.gs, action::StartMove{b.legion, MoveType::Normal, std::nullopt});
+        propose_all(b.gs, b.legion, 0.0f, dy);  // ends 7" (within 8", not wholly) or 6" from the Termagants
+        paced(b.gs, action::CommitUnitMove{});
+        EXPECT_EQ(offers_rule(b.gs, Side::B, "d233_stalk_wholly"), dy == 6.0f)
+            << (b.gs.pending ? describe(b.gs, *b.gs.pending) : std::string("no decision"));
+    }
+}
+
 // ==== M5: pile-in and consolidation distances ====
 
 TEST(R12_03_PileInMoves, ARuleSetsOrAddsToThePileInAndConsolidationDistances) {

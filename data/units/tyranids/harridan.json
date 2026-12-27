@@ -42,7 +42,19 @@
       "core": true
     }
   ],
-  "transport_text": "This model has a transport capacity of 20 GARGOYLES models and 1 WINGED TYRANID PRIME model.",
+  "transport": {
+    "capacity": 20,
+    "keywords": [
+      "Gargoyles"
+    ],
+    "also": {
+      "capacity": 1,
+      "keywords": [
+        "Winged Tyranid Prime"
+      ]
+    },
+    "text": "This model has a transport capacity of 20 GARGOYLES models and 1 WINGED TYRANID PRIME model."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

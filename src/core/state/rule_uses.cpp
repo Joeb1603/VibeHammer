@@ -78,6 +78,7 @@ void to_json(nlohmann::json& j, const TriggeredRule& v) {
     if (v.about_model) j["about_model"] = *v.about_model;  // M168 (D-174)
     if (v.count != 0) j["count"] = v.count;                 // M168 (D-174)
     if (!v.doctrines.empty()) j["doctrines"] = v.doctrines;  // M173 (D-180)
+    if (v.activation_add != 0) j["activation_add"] = v.activation_add;  // M188 (D-214)
 }
 void from_json(const nlohmann::json& j, TriggeredRule& v) {
     v = TriggeredRule{};
@@ -91,6 +92,7 @@ void from_json(const nlohmann::json& j, TriggeredRule& v) {
     if (const auto it = j.find("about_model"); it != j.end()) v.about_model = it->get<Model>();  // M168 (D-174)
     v.count = j.value("count", 0);
     v.doctrines = j.value("doctrines", std::vector<std::string>{});  // M173 (D-180)
+    v.activation_add = j.value("activation_add", 0);                 // M188 (D-214)
 }
 
 void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
@@ -106,6 +108,7 @@ void to_json(nlohmann::json& j, const ActiveRuleEffect& v) {
     if (v.in_addition) j["in_addition"] = true;  // M173 (D-180)
     if (v.objective) j["objective"] = *v.objective;  // M174 (D-187)
     if (v.feature) j["feature"] = nlohmann::json::array({v.feature->first, v.feature->second});  // M174 (D-187)
+    if (!v.selected_models.empty()) j["selected_models"] = v.selected_models;  // M188 (D-214)
 }
 
 void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
@@ -125,6 +128,7 @@ void from_json(const nlohmann::json& j, ActiveRuleEffect& v) {
     if (const auto it = j.find("feature"); it != j.end()) {  // M174 (D-187)
         v.feature = std::pair<std::uint32_t, std::uint32_t>{it->at(0).get<std::uint32_t>(), it->at(1).get<std::uint32_t>()};
     }
+    if (const auto it = j.find("selected_models"); it != j.end()) it->get_to(v.selected_models);  // M188 (D-214)
     const std::optional<RuleLifetime> l = rule_lifetime_from_string(j.at("until").get<std::string>());
     if (!l) json_detail::bad_enum("RuleLifetime", j.at("until"));
     v.until = *l;
@@ -186,6 +190,49 @@ void from_json(const nlohmann::json& j, RuleUse& v) {
     }
     v.option.reset();
     if (const auto it = j.find("option"); it != j.end()) v.option = it->get<std::uint32_t>();  // M158 (D-164)
+}
+
+// M202 (D-232): an Order issued, its counts' record.
+void to_json(nlohmann::json& j, const IssuedOrder& v) {
+    j = nlohmann::json{{"side", v.side}, {"unit", v.unit}, {"round", v.round}};
+    if (v.model) j["model"] = *v.model;
+    if (v.counted) {
+        j["allowance"] = nlohmann::json{{"record", v.allowance.record}, {"effect", v.allowance.effect},
+                                        {"block", v.allowance.block}};
+    } else {
+        j["counted"] = false;
+    }
+    if (v.command_phase) j["command_phase"] = true;
+    if (v.command_only) j["command_only"] = true;
+    if (v.funded_by) {
+        j["funded_by"] = nlohmann::json{{"record", v.funded_by->record}, {"effect", v.funded_by->effect},
+                                        {"block", v.funded_by->block}};
+    }
+}
+
+void from_json(const nlohmann::json& j, IssuedOrder& v) {
+    j.at("side").get_to(v.side);
+    j.at("unit").get_to(v.unit);
+    j.at("round").get_to(v.round);
+    v.model.reset();
+    if (const auto it = j.find("model"); it != j.end()) v.model = it->get<ModelId>();
+    v.counted = j.value("counted", true);
+    v.allowance = RuleBlockRef{};
+    if (const auto it = j.find("allowance"); it != j.end()) {
+        it->at("record").get_to(v.allowance.record);
+        it->at("effect").get_to(v.allowance.effect);
+        it->at("block").get_to(v.allowance.block);
+    }
+    v.command_phase = j.value("command_phase", false);
+    v.command_only = j.value("command_only", false);
+    v.funded_by.reset();
+    if (const auto it = j.find("funded_by"); it != j.end()) {
+        RuleBlockRef b;
+        it->at("record").get_to(b.record);
+        it->at("effect").get_to(b.effect);
+        it->at("block").get_to(b.block);
+        v.funded_by = b;
+    }
 }
 
 }  // namespace wh40k::core

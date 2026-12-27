@@ -826,6 +826,14 @@ std::vector<ArmyProblem> selection_problems(const ArmyList& list, std::span<cons
                 }
                 for (const ArmyModelGroup& g : list.units[i].models) taken += g.count;
             }
+            // M203 (D-233, MU1): "any": no cap; "exactly": N units, neither fewer nor more.
+            if (s.exactly > 0 && taken != s.exactly) {
+                out.push_back({std::nullopt, "25.04 (D-233): " + m->rule + " selects exactly " + std::to_string(s.exactly) +
+                                                 (s.models ? " models" : " units") + " of its kind, not " +
+                                                 std::to_string(taken)});
+                continue;
+            }
+            if (s.any) continue;
             const int cap = list.battle_size == BattleSize::StrikeForce ? s.up_to_strike_force : s.up_to_incursion;
             if (taken > cap) {
                 out.push_back({std::nullopt, "25.04 (D-174): " + m->rule + " selects up to " + std::to_string(cap) +
@@ -962,6 +970,25 @@ std::vector<ArmyProblem> split_problems(const ArmyList& list, const Catalogue& c
         if (second < 1 || second >= all) {
             out.push_back({i, "25.04 (D-199): " + sheets[i]->name + " can't be split into two units of one or more "
                               "models each"});
+        }
+    }
+    return out;
+}
+
+bool unit_no_enhancements(const Catalogue& c, const RuleRecords* records, const std::string& unit_file,
+                          const Datasheet& sheet) {
+    bool out = false;
+    for_unit_muster(c, records, unit_file, sheet, [&out](const RecordMuster& m) { out = out || m.no_enhancements; });
+    return out;
+}
+
+std::vector<ArmyProblem> no_enhancement_problems(const ArmyList& list, const Catalogue& c, const RuleRecords* records,
+                                                 std::span<const Datasheet* const> sheets) {
+    std::vector<ArmyProblem> out;
+    for (std::size_t i = 0; i < list.units.size() && i < sheets.size(); ++i) {
+        if (!list.units[i].enhancement || sheets[i] == nullptr) continue;
+        if (unit_no_enhancements(c, records, list.units[i].unit_file, *sheets[i])) {
+            out.push_back({i, "25.04 (D-211): " + sheets[i]->name + " cannot be given Enhancements (its datasheet)"});
         }
     }
     return out;
@@ -1181,9 +1208,10 @@ std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& 
     detachment_checks(list, c, out);  // 25.03, 25.04
     std::vector<int> points(list.units.size(), 0);  // each unit's, its enhancement's included (D-076)
     {
-        std::map<std::string, int> copies;
+        CopyCounter copies;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
-            const int earlier = copies[list.units[i].unit_file]++;
+            const int earlier = copies.earlier(sheets[i], list.units[i].unit_file);
+            copies.add(sheets[i], list.units[i].unit_file);
             if (sheets[i] == nullptr || !sheets[i]->list_building) continue;
             points[i] = unit_points(*sheets[i], list.units[i], earlier, c.name);  // M181c (D-200)
             if (const Enhancement* e = roster_enhancement(c, list, i)) points[i] += e->points;

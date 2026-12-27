@@ -16,6 +16,7 @@ void App::frame() {
         open_menu();
     }
     apply_scale();
+    esc_used_ = false;
     if (mode_ == Mode::Menu) {
         ClearBackground(Color{theme::kBgRgb.r, theme::kBgRgb.g, theme::kBgRgb.b, 255});
         draw_menu();
@@ -69,7 +70,9 @@ void App::frame() {
     draw_board(
         state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
         [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone,
-        board_area());
+        board_area(),
+        mode_ == Mode::Play && session_ && !bot_deciding() ? panel_.named_areas(*session_) : std::vector<std::size_t>{});
+    draw_plan_marks();  // Look A part 11 (D-190)
     std::vector<Ring> rings = plan_overlays(state(), selected_model_, overlays_);
     // M106 (D-108): placing a unit with Infiltrators by hand: the part of the battlefield more than 8" from the
     // enemy's zone, and 8" round each enemy model (24.20).
@@ -270,12 +273,12 @@ void App::watch_round() {
 void App::draw_round_summary() {
     if (!round_summary_) return;
     const RoundSummary& r = *round_summary_;
-    const Rectangle area = board_area();
+    // Look A part 9 (D-190): nothing floats over the board: the summary takes the top of the action panel.
+    const Rectangle area = action_area();
     const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.35f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(em * 30.0f, 0.0f));
-    ImGui::SetNextWindowFocus();
+    ImGui::SetNextWindowPos(ImVec2(area.x, area.y), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(area.width, 0.0f));
+    if (!open_sheet_) ImGui::SetNextWindowFocus();  // taking the focus would close the datasheet's popup each frame
     ImGui::Begin("##round_summary", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
@@ -328,46 +331,30 @@ void App::draw_round_summary() {
     const bool clicked = ImGui::Button("Continue  (Enter)",
                                        ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
     ImGui::PopStyleColor(4);
-    const bool ok = clicked ||
-                    ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+    const bool ok = clicked || (!open_sheet_ && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+                                                 ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false)));
     ImGui::End();
     if (ok) round_summary_.reset();
 }
 
 void App::draw_phase_notice() {
+    // D-190 part 25: the notice is the action panel's whole content until Continue (its foot), instead of a window over
+    // the panel's own.
     if (!phase_notice_) return;
-    const Rectangle area = board_area();
-    const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(area.x + area.width * 0.5f, area.y + area.height * 0.3f), ImGuiCond_Always,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(em * 26.0f, 0.0f));
-    ImGui::SetNextWindowFocus();
-    ImGui::Begin("##phase_notice", nullptr,
-                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
-                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse);
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.4f);
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(to_imvec(side_color(core::turn_side(state()))), "%s", phase_notice_->title.c_str());
-    ImGui::PopTextWrapPos();
-    ImGui::PopFont();
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(phase_notice_->body.c_str());
-    ImGui::PopTextWrapPos();
+    theme::section("THEIR TURN");
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.7f);
+        ImGui::PushStyleColor(ImGuiCol_Text, to_imvec(side_color(core::turn_side(state()))));
+        ImGui::TextWrapped("%s", phase_notice_->title.c_str());
+        ImGui::PopStyleColor();
+    }
+    ImGui::Spacing();
+    ImGui::TextWrapped("%s", phase_notice_->body.c_str());
+    ImGui::Spacing();
     ImGui::Spacing();
     bool keep = settings_.phase_notices;
-    if (ImGui::Checkbox("Show this at the start of each of the bot's phases", &keep)) settings_.phase_notices = keep;
-    ImGui::Spacing();
-    ImGui::PushStyleColor(ImGuiCol_Button, theme::kAmber);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.74f, 0.34f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kAmberDark);
-    ImGui::PushStyleColor(ImGuiCol_Text, theme::kBg);
-    const bool clicked = ImGui::Button("Continue  (Enter)",
-                                       ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.3f));
-    ImGui::PopStyleColor(4);
-    const bool ok = clicked ||
-                    ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
-    ImGui::End();
-    if (ok) phase_notice_.reset();
+    if (ImGui::Checkbox("Show this each phase", &keep)) settings_.phase_notices = keep;
+    ImGui::SetItemTooltip("Show this at the start of each of the bot's phases.");
 }
 
 ShownCard App::shown_card() const {

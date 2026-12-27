@@ -19,6 +19,7 @@
 #include "core/model/unit.hpp"
 #include "core/rules/attack_types.hpp"
 #include "core/rules/shooting_types.hpp"
+#include "core/state/rule_uses.hpp"
 #include "core/state/stratagems.hpp"
 #include "core/types/ids.hpp"
 
@@ -34,6 +35,14 @@ struct QueuedRule {
     // triggered). JSON "after_shooting", omitted when false.
     bool after_shooting = false;
     friend bool operator==(const QueuedRule&, const QueuedRule&) = default;
+};
+
+// M188 (D-214, RP2): an optional change to an activation its player has answered: its record and the unit of the bearer
+// asked (none: the army's), since each bearer's use is its own. JSON "unit", omitted when absent.
+struct ActivationAsked {
+    std::uint32_t record = 0;
+    std::optional<UnitId> unit;
+    friend bool operator==(const ActivationAsked&, const ActivationAsked&) = default;
 };
 
 // The triggered rule being resolved: its steps in order (RecordEffect::steps), each a decision of its player's or a
@@ -91,6 +100,25 @@ struct RuleResolution {
     // range of as the rule started (Codex on PR 141: its other steps may destroy the unit first). Omitted from JSON
     // when empty.
     std::vector<std::uint32_t> state_objectives;
+    // M188 (D-214): a select_model step's model (SM1: `selected` holds its unit), and the mortal wounds the effect's last
+    // set inflicted (HL1: a heal "dice": "mortal_wounds" reads them). Each omitted from JSON when unset.
+    std::vector<ModelId> selected_models;
+    int inflicted = 0;
+    // M188 (D-214, RP2): an activation's heal: the optional changes its player has answered (used or not) and the wounds
+    // the used ones add. Each omitted from JSON when unset.
+    std::vector<ActivationAsked> activation_asked;
+    int activation_added = 0;
+    // M202 (D-232, OR2): an issue_order step's Orders issued so far, and the Order being issued: its officer model (none:
+    // the unit's own, "by": "unit") and name once chosen (ChooseRuleOption), then the unit first issued it, waiting for
+    // the others an "order_also" issues it to (SelectRuleTargets). Each omitted from JSON when unset.
+    int orders_issued = 0;
+    std::optional<ModelId> order_officer;
+    std::string order;
+    std::optional<UnitId> order_unit;
+    // OR3: the "order_also" blocks already resolved for the Order being issued, and the units it was also issued to by
+    // them: every block that applies is resolved in turn (Codex on PR 196). Each omitted from JSON when empty.
+    std::vector<RuleBlockRef> order_also_done;
+    std::vector<UnitId> order_also_units;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

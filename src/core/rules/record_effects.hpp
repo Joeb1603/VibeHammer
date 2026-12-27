@@ -137,6 +137,9 @@ struct RecordAttackEffects {
     // [Heavy]"), and [RAPID FIRE] up to its maximum range (24.30's half range read as its range).
     std::vector<WeaponAbility> removed;
     bool rapid_fire_full_range = false;
+    // M203 (D-233, AT3): a "half_range" block holds for the attack: its target is always within half range (24.25,
+    // 24.30: Close-range Titan Killer), read by make_weapon_selection.
+    bool always_half_range = false;
     [[nodiscard]] bool removes(const WeaponAbility& kind) const;
     template <typename T>
     [[nodiscard]] bool removes() const {
@@ -156,9 +159,15 @@ struct RecordAttackEffects {
         return false;
     }
 };
+// M203 (D-233, AT3): what an attack filter's "half_range" and "cover" parts read of the attack (its WeaponSelection's,
+// decided at Select Targets: 24.25 / 24.30's half range, 13.08's cover). Without them (null) those parts never match.
+struct AttackFacts {
+    bool half_range = false;
+    bool cover = false;
+};
 [[nodiscard]] RecordAttackEffects record_attack_effects(const GameState& state, const Unit& attacker,
                                                         const Model& model, const WeaponProfile& profile,
-                                                        const Unit& target);
+                                                        const Unit& target, const AttackFacts* facts = nullptr);
 
 // M158 (D-164): `m` of `unit` is of a model filter of keywords, types and "bodyguard" (an effect's "models").
 [[nodiscard]] bool record_model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m);
@@ -184,8 +193,11 @@ struct RecordAttackEffects {
                                          const WeaponProfile& profile);
 [[nodiscard]] std::optional<float> record_weapon_range_mm(const GameState& state, const Unit& unit, const Model& model,
                                                           const WeaponProfile& profile);
+// M203 (D-233, AT3): with `facts`, a modifier of the attacks within half range or at a target with the benefit of cover
+// holds as they say (without them, it doesn't).
 [[nodiscard]] std::optional<DiceExpr> record_weapon_attacks(const GameState& state, const Unit& unit, const Model& model,
-                                                            const WeaponProfile& profile);
+                                                            const WeaponProfile& profile,
+                                                            const AttackFacts* facts = nullptr);
 
 // The weapon abilities the records grant `profile` (one of `model`'s weapons) now, added to `out`.
 void add_record_weapon_abilities(const GameState& state, const Unit& unit, const Model& model,
@@ -353,6 +365,43 @@ struct RecordExplosivesRange {
 [[nodiscard]] bool warlord_has_keyword(const GameState& state, Side side, const std::vector<std::string>& keywords);
 // M168 (D-174): the models of `unit` a destroy_model step can destroy (of its filter), in model order.
 [[nodiscard]] std::vector<ModelId> destroy_candidates(const RecordDestroyModel& step, const Unit& unit);
+// M188 (D-214, RP1): the definition of activation `name` (RecordEffect::activation) that `unit` has: a record of its
+// side attached to it (one of its parts', 19.04) with an effect of that activation; nullopt where it has none (it then
+// doesn't activate: own decision, D-214).
+struct ActivationRef {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+};
+[[nodiscard]] std::optional<ActivationRef> unit_activation(const GameState& state, const Unit& unit, std::string_view name);
+// M188 (D-214, RP2): what the "on_activation" blocks of activation `name` that hold for `unit` (its own side's rules:
+// its own, while led, in an aura) change in its heal: the dice added, the number added to its roll, whether its dice can
+// be re-rolled, and the records that change it (in record order, once each).
+// An optional change (its player's use, "decision": "optional", within its once-per limit) is listed apart, its addition
+// counted only once used: once for each unit its rule is attached to (`source`; none: the army's) from which it holds,
+// since "the bearer can use this ability" is each bearer's own use (01.03.01; the PR's review).
+struct ActivationOption {
+    std::uint32_t record = 0;
+    std::uint32_t effect = 0;
+    int add = 0;
+    std::optional<UnitId> source;
+    friend bool operator==(const ActivationOption&, const ActivationOption&) = default;
+};
+struct ActivationChanges {
+    DiceExpr heal = DiceExpr::fixed(0);
+    int add = 0;
+    bool reroll = false;
+    std::vector<std::uint32_t> records;
+    std::vector<ActivationOption> optional;
+};
+[[nodiscard]] ActivationChanges activation_changes(const GameState& state, const Unit& unit, std::string_view name);
+// M188 (D-214, RP2): the optional change the running activation's heal asks about now (before its roll): the first of
+// its subject's optional changes whose limit is not spent and that this heal has not asked about.
+[[nodiscard]] std::optional<ActivationOption> pending_activation_option(const GameState& state);
+// M188 (D-214, SM1): the models a select_model step of triggered rule `rule` can select now, in unit then model order:
+// see RecordSelectModel.
+[[nodiscard]] std::vector<std::pair<UnitId, ModelId>> select_model_candidates(const GameState& state,
+                                                                              const TriggeredRule& rule,
+                                                                              const RecordSelectModel& step);
 // M168 (D-174): how many times `unit` can be selected by a "once_each" selection named `as` (1 without a
 // "selected_up_to" block for it).
 [[nodiscard]] int record_selection_times(const GameState& state, const Unit& unit, const std::string& as);
@@ -532,6 +581,23 @@ struct DatasheetSwitch {
 // M181 (D-198, F8): a triggered effect's "lose_rule": "Lone Operative" holds for `unit` (Dead-shot's "Enemy units do not
 // have Lone Operative"): it has no Lone Operative while the entry holds.
 [[nodiscard]] bool record_lone_operative_lost(const GameState& state, const Unit& unit);
+// M203 (D-233, AT4): the attacks with `profile` keep 10.06's -1 to hit for an engaged MONSTER/VEHICLE model despite a
+// close_quarters block's "no_hit_penalty" (its "except" abilities: Ceaseless Cannonade's [INDIRECT FIRE] weapons).
+[[nodiscard]] bool record_close_quarters_penalty_kept(const RecordCloseQuarters& cq, const WeaponProfile& profile);
+// M203 (D-233, ST3): an "only_target" block in force for `unit` for attacks of `kind`: its models can only target the
+// units of `units` (its selection's, of the record's side); with `if_eligible`, only while one of them is an eligible
+// target (MERCILESS FUSILLADE). Nullopt: no restriction.
+struct OnlyTargets {
+    std::vector<UnitId> units;
+    bool if_eligible = false;
+    std::uint32_t record = 0;
+};
+[[nodiscard]] std::optional<OnlyTargets> record_only_targets(const GameState& state, const Unit& unit, WeaponKind kind);
+// M203 (D-233, CV1): the "screen" blocks in force for `unit` (its models screen others), each with its record.
+[[nodiscard]] std::vector<std::pair<std::uint32_t, RecordScreen>> record_screens(const GameState& state, const Unit& unit);
+// M203 (D-233, ST3): a "shocked_target" block holds for `unit`: its player can target it with stratagems while it is
+// battle-shocked (01.07's bar waived: Grim Determination).
+[[nodiscard]] bool record_shocked_target(const GameState& state, const Unit& unit);
 // "fortification": `unit` is within Engagement Range only of enemy FORTIFICATION units with the rule (and of one at least).
 [[nodiscard]] bool fortification_engaged_only(const GameState& state, const Unit& unit);
 // "close_quarters": `model`'s `profile` is a weapon its block names, and `target` (engaged with `unit`) is engaged with
@@ -567,5 +633,14 @@ struct DoctrineRef {
 [[nodiscard]] bool doctrine_selectable(const GameState& state, Side side, std::string_view name);
 // AS3: `side`'s army includes a unit of `filter` (keywords and datasheet names; wherever it is, or destroyed).
 [[nodiscard]] bool army_includes(const GameState& state, Side side, const RecordUnitFilter& filter);
+
+// ---- M202 (D-232): Orders ----
+// An Orders block (RecordOrders) of its own side's rules that holds for `unit` (and `model`; nullptr: the unit as a
+// whole): its record's effect and block, and the block. In the order the effects are read (for_each_effect's).
+struct OrderBlockRef {
+    RuleBlockRef ref;
+    const RecordOrders* block = nullptr;
+};
+[[nodiscard]] std::vector<OrderBlockRef> order_blocks(const GameState& state, const Unit& unit, const Model* model);
 
 }  // namespace wh40k::core

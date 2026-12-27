@@ -157,6 +157,13 @@ inline constexpr float kPassRangeInches = 5.0f;              // Appendix: Eligib
 [[nodiscard]] std::optional<std::string> random_attack_weapons_problem(const GameState& state, const Unit& unit,
                                                                        std::span<const MeleeWeaponChoice> weapons);
 
+// M203 (D-233, ST3): why `model` of `unit`, making melee attacks with `profile`, can't target `target` under its unit's
+// "only_target" block of melee attacks (ENGINE OF WRATH: only the units it lists; with "if_eligible", only while one of
+// them is an eligible target for that profile), or nullopt. Read at the declaration and for 04.03.03's new targets.
+[[nodiscard]] std::optional<std::string> melee_only_target_reason(const GameState& state, const Unit& unit,
+                                                                  const Model& model, const WeaponProfile& profile,
+                                                                  UnitId target);
+
 // 04.02 Select Targets: the WeaponSelections for valid declarations (one per target; split attacks
 // recorded as declared_attacks). Precondition: melee_problems is empty.
 [[nodiscard]] std::vector<WeaponSelection> make_melee_selections(const GameState& state,

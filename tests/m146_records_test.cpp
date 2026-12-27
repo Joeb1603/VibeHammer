@@ -127,11 +127,16 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // more (the long tail, part 2, and four keys M178 left); M184 (D-210): 1 more (the Necrons' Crucible, not in play);
     // M200 (D-230): 3 more (Astra Militarum's Crucible texts, not in play); M225 (D-255): 40 more (the Chaos Knights'
     // detachments); M226 (D-256): 49 more (Imperial Knights with no new form); M181d (D-203): 36 more (the wargear
-    // abilities its non-weapon wargear form brings into play, Thunderhawk Cluster Bombs among them); M201 (D-231): 33
-    // more (the keys PF1 adds to finished catalogues); M187 (D-213): 53 more (the Necrons' datasheet abilities); M186
-    // (D-212): 69 more (the Necrons' detachments); M205 (D-235): 60 more (the Astra Militarum detachments)
-    ASSERT_EQ(records.records.size(), 1645u);
-    ASSERT_EQ(records.files.size(), 1645u);
+    // abilities its non-weapon wargear form brings into play, Thunderhawk Cluster Bombs among them); M201 (D-231): 35
+    // more (the keys PF1 adds to finished catalogues, Rapid Deployment, Mow Down the Enemy); M187 (D-213): 53 more (the
+    // Necrons' datasheet abilities); M186 (D-212): 69 more (the Necrons' detachments); M205 (D-235): 60 more (the Astra
+    // Militarum detachments); M185 (D-211): 7 more (the Necrons rows of the datasheets' data, and Dispersion Shield, the
+    // wargear ability its list building brings in); M221 (D-251): 6 more (the Acastus Knights' Sunderer of Fortresses,
+    // Damaged and Bastion of Firepower, twice each); M188 (D-214): 11 more (Reanimation Protocols and heals); M181d part 2
+    // (D-203): 7 more (the Drop Pod's three rules and the wargear abilities of the datasheets it gives list building);
+    // M206 (D-236): 51 more (the Astra Militarum army rules' and datasheet abilities' records)
+    ASSERT_EQ(records.records.size(), 1678u);
+    ASSERT_EQ(records.files.size(), 1678u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

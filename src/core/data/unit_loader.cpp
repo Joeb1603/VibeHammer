@@ -355,7 +355,16 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
     }
     if (j.contains("copy_surcharge")) {
         const Json& sc = j.at("copy_surcharge");
-        lb.surcharge = CopySurcharge{int_at_least(sc, "earlier_copies", 1, where), int_at_least(sc, "points", 1, where)};
+        lb.surcharge = CopySurcharge{int_at_least(sc, "earlier_copies", 1, where), int_at_least(sc, "points", 1, where),
+                                     std::nullopt};
+        if (sc.contains("keyword")) {
+            // M181d (D-203): the keyword whose units the copies count, one of the datasheet's own
+            lb.surcharge->keyword = require_string(sc, "keyword", where);
+            if (std::find(ds.keywords.begin(), ds.keywords.end(), *lb.surcharge->keyword) == ds.keywords.end()) {
+                list_fail(where, "'copy_surcharge' counts the keyword '" + *lb.surcharge->keyword +
+                                     "', which is not one of the datasheet's keywords (D-203)");
+            }
+        }
     }
     const Json& copies = require(j, "max_copies", where);
     lb.max_copies_default = int_at_least(copies, "default", 1, where);
@@ -445,6 +454,10 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                         list_fail(slot_where, "its default '" + d + "' is not one of its options");
                     }
                     slot.default_option = d;
+                }
+                if (sj.contains("identical")) {
+                    if (sj.at("identical") != true) list_fail(slot_where, "\"identical\" is true or omitted (D-211)");
+                    slot.identical = true;
                 }
                 mw.slots.push_back(std::move(slot));
             }

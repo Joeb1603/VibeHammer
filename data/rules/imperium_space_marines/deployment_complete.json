@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4d57-c5c8-c1a1-e8a6",
+    "name": "Deployment Complete",
+    "hash": "fnv1a64:65b1e06a8cd19f58"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "no_embark": true
+        }
+      ]
+    }
+  ]
+}

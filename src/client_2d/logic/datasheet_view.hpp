@@ -57,6 +57,9 @@ struct DatasheetView {
     std::vector<std::string> parts;
     std::string side;        // "Side A"
     std::string models;      // "5/5 models"
+    // D-190 part 26: the wounds left: "12/16 wounds" for a single model, "a model has 1 of 3 wounds left" for a unit with
+    // damaged models; empty for a unit whose models are all whole.
+    std::string wounds;
     bool battle_shocked = false;
     std::vector<DatasheetStatRow> stats;
     std::vector<DatasheetWeaponRow> ranged;

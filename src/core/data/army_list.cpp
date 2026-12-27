@@ -241,6 +241,17 @@ DeploymentZone custom_zone(Side side) {
 
 // ---- Random units ----
 
+// M185 (D-211): the names of the slots marked "identical" by any model type of the datasheet.
+std::set<std::string> identical_slot_names(const ListBuilding& lb) {
+    std::set<std::string> out;
+    for (const ModelWargear& w : lb.wargear) {
+        for (const WargearSlot& slot : w.slots) {
+            if (slot.identical) out.insert(slot.name);
+        }
+    }
+    return out;
+}
+
 struct TypeChoices {
     const ModelTypeSheet* sheet = nullptr;
     const ModelWargear* wargear = nullptr;
@@ -266,9 +277,40 @@ std::optional<ArmyUnit> random_unit_once(const Datasheet& ds, const std::string&
         }
         return !unit_limit_problem(lb, models, n);
     };
+    // M185 (D-211): a slot "identical" binds every model of the unit with a slot of that name (another model type's
+    // too, the Aggressor Sergeant's with the Aggressors'): each takes the option of the same name as the first one drawn.
+    const std::set<std::string> same = identical_slot_names(lb);
+    const auto same_as_first = [&](std::size_t t, std::size_t l) {
+        const ModelWargear& w = *types[t].wargear;
+        for (std::size_t s = 0; s < w.slots.size(); ++s) {
+            if (same.count(w.slots[s].name) == 0) continue;
+            const std::string& option = w.slots[s].options[types[t].loadouts[l].options[s]].name;
+            for (const auto& [t2, l2] : picks) {
+                const ModelWargear& w2 = *types[t2].wargear;
+                for (std::size_t s2 = 0; s2 < w2.slots.size(); ++s2) {
+                    if (w2.slots[s2].name == w.slots[s].name &&
+                        w2.slots[s2].options[types[t2].loadouts[l2].options[s2]].name != option) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    };
     const auto try_add = [&](std::size_t t) {
         if (types[t].loadouts.empty() || counts[t] >= types[t].sheet->max) return false;
-        picks.emplace_back(t, rng.below(types[t].loadouts.size()));
+        const bool identical = std::any_of(types[t].wargear->slots.begin(), types[t].wargear->slots.end(),
+                                           [&](const WargearSlot& s) { return same.count(s.name) != 0; });
+        if (identical) {
+            std::vector<std::size_t> fitting;
+            for (std::size_t l = 0; l < types[t].loadouts.size(); ++l) {
+                if (same_as_first(t, l)) fitting.push_back(l);
+            }
+            if (fitting.empty()) return false;
+            picks.emplace_back(t, fitting[rng.below(fitting.size())]);
+        } else {
+            picks.emplace_back(t, rng.below(types[t].loadouts.size()));
+        }
         if (!limits_ok()) {
             picks.pop_back();
             return false;
@@ -713,6 +755,22 @@ int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies
     return points;
 }
 
+int CopyCounter::earlier(const Datasheet* sheet, const std::string& unit_file) const {
+    if (sheet != nullptr && sheet->list_building && sheet->list_building->surcharge &&
+        sheet->list_building->surcharge->keyword) {
+        const auto it = keywords_.find(*sheet->list_building->surcharge->keyword);
+        return it == keywords_.end() ? 0 : it->second;
+    }
+    const auto it = files_.find(unit_file);
+    return it == files_.end() ? 0 : it->second;
+}
+
+void CopyCounter::add(const Datasheet* sheet, const std::string& unit_file) {
+    ++files_[unit_file];
+    if (sheet == nullptr) return;
+    for (const std::string& k : sheet->keywords) ++keywords_[k];
+}
+
 std::string_view army_catalogue(const Faction& faction) {
     return faction.loaded.data ? std::string_view(faction.loaded.data->name) : std::string_view();
 }
@@ -721,14 +779,15 @@ namespace {
 
 int units_points(const ArmyList& list, const DatasheetResolver& resolve, std::string_view catalogue) {
     int total = 0;
-    std::map<std::string, int> copies;
+    CopyCounter copies;  // M181d (D-203)
     for (const ArmyUnit& u : list.units) {
-        const int earlier = copies[u.unit_file]++;
         try {
             const Datasheet sheet = resolve(u.unit_file);
-            if (sheet.list_building) total += unit_points(sheet, u, earlier, catalogue);
+            if (sheet.list_building) total += unit_points(sheet, u, copies.earlier(&sheet, u.unit_file), catalogue);
+            copies.add(&sheet, u.unit_file);
         } catch (const DataError&) {
             // army_problems reports a datasheet that can't be loaded.
+            copies.add(nullptr, u.unit_file);
         }
     }
     return total;
@@ -772,13 +831,16 @@ bool in_reserves(const ArmyList& list, std::size_t i) {
 namespace {
 
 // M168b (D-175, Codex review): whether a format-2 list's unit of `unit_file` holds a datasheet ability whose record
-// starts it in Strategic Reserves uncounted (Aerial Seeding: the faction's records, as the inventory reads them: the
-// datasheet's BSData id, the ability's name, its text's hash).
-bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
-    if (!faction.loaded.data || !faction.loaded.records) return false;
+// starts it in Strategic Reserves (the faction's records, as the inventory reads them: the datasheet's BSData id, the
+// ability's name, its text's hash): true uncounted (Aerial Seeding), false counted (M181d, D-203: Drop Pod Assault),
+// nullopt when none does.
+std::optional<bool> record_reserves(const std::string& unit_file, const DatasheetResolver& resolve,
+                                    const Faction& faction) {
+    if (!faction.loaded.data || !faction.loaded.records) return std::nullopt;
     const CatalogueDatasheet* offered = offered_at(*faction.loaded.data, unit_file);  // D-145: a frozen copy too
-    if (offered == nullptr) return false;
+    if (offered == nullptr) return std::nullopt;
     const std::string& id = offered->id;
+    std::optional<bool> out;
     try {
         const Datasheet sheet = resolve(unit_file);
         for (const AbilityText& a : sheet.abilities) {
@@ -787,14 +849,40 @@ bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver
             for (const RecordEffect& e : r->effects) {
                 for (const RecordBlock& b : e.blocks) {
                     const auto* x = std::get_if<RecordStartInReserves>(&b);
-                    if (x != nullptr && x->uncounted) return true;
+                    if (x == nullptr) continue;
+                    if (x->uncounted) return true;
+                    out = false;
                 }
             }
         }
     } catch (const DataError&) {
         // army_problems reports a datasheet that can't be loaded.
     }
-    return false;
+    return out;
+}
+
+bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver& resolve, const Faction& faction) {
+    return record_reserves(unit_file, resolve, faction) == std::optional<bool>(true);
+}
+
+// M181d (D-203): whether a format-2 list's unit i starts the battle in Strategic Reserves counted toward 20.01's limit
+// by a record of its carrier's datasheet (Drop Pod Assault), whatever its own flag: attach_records puts it there when the
+// game is built, so the list's check and the scenario's points limit count it as a unit placed there.
+bool counted_in_reserves_by_record(const ArmyList& list, std::size_t i, const DatasheetResolver& resolve,
+                                   const Faction* faction) {
+    return faction != nullptr && list.roster &&
+           record_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction) == std::optional<bool>(false);
+}
+
+// M181d (D-203): the list with the reserves flag set on each unit a counted record starts in Strategic Reserves (Drop Pod
+// Assault), so the auto-layout keeps no room for it and the scenario places it there; its passengers go with it (D-113).
+ArmyList with_record_reserves(ArmyList list, const DatasheetResolver& resolve, const Faction& faction) {
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        if (carrier_of(list, i) == i && counted_in_reserves_by_record(list, i, resolve, &faction)) {
+            list.units[i].reserves = true;
+        }
+    }
+    return list;
 }
 
 // M110 (D-112) / M139 (D-141): the points of the units in strategic reserves, each with its enhancement's when `faction`
@@ -802,22 +890,24 @@ bool uncounted_in_reserves(const std::string& unit_file, const DatasheetResolver
 // uncounted (Aerial Seeding), with the units embarked within it, is not counted.
 int reserves_points_of(const ArmyList& list, const DatasheetResolver& resolve, const Faction* faction) {
     int total = 0;
-    std::map<std::string, int> copies;
+    CopyCounter copies;  // M181d (D-203)
     for (std::size_t i = 0; i < list.units.size(); ++i) {
         const ArmyUnit& u = list.units[i];
-        const int earlier = copies[u.unit_file]++;
-        if (!in_reserves(list, i)) continue;
+        std::optional<Datasheet> sheet;
+        try {
+            sheet = resolve(u.unit_file);
+        } catch (const DataError&) {
+        }
+        const int earlier = copies.earlier(sheet ? &*sheet : nullptr, u.unit_file);
+        copies.add(sheet ? &*sheet : nullptr, u.unit_file);
+        if (!in_reserves(list, i) && !counted_in_reserves_by_record(list, i, resolve, faction)) continue;
         if (faction != nullptr && list.roster &&
             uncounted_in_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction)) {
             continue;
         }
-        try {
-            const Datasheet sheet = resolve(u.unit_file);
-            // M181c (D-200): at the army's price, as army_points counts it
-            if (sheet.list_building) {
-                total += unit_points(sheet, u, earlier, faction != nullptr ? army_catalogue(*faction) : std::string_view());
-            }
-        } catch (const DataError&) {
+        // M181c (D-200): at the army's price, as army_points counts it
+        if (sheet && sheet->list_building) {
+            total += unit_points(*sheet, u, earlier, faction != nullptr ? army_catalogue(*faction) : std::string_view());
         }
         if (faction != nullptr) total += enhancement_points(list, i, *faction);
     }
@@ -854,6 +944,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         }
     }
     std::vector<int> used(n, 0);
+    std::vector<int> used_also(n, 0);  // M185 (D-211): the second pool's
     std::vector<bool> carries(n, false);
     const std::vector<std::vector<std::size_t>> formed = formed_units(list);
     for (std::size_t i = 0; i < n; ++i) {
@@ -890,12 +981,17 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             continue;
         }
         const TransportCapacity& cap = *ts.transport;
+        // M185 (D-211): a capacity's keyword, the datasheet's name too (app 02.01.01: "10 NECRON WARRIOR models").
+        const auto cap_keyword = [](const Datasheet& d, const std::string& k) {
+            return has_sheet_keyword(d, k) || iequals(d.name, k);
+        };
         // The unit and its leader / support parts, each model by its own datasheet's keywords (D-109).
         std::vector<std::size_t> parts{i};
         for (const std::vector<std::size_t>& f : formed) {
             if (f.front() == i) parts = f;
         }
         int spaces = 0;
+        int also_spaces = 0;  // M185 (D-211)
         bool eligible = true;
         const Catalogue* data = faction != nullptr ? faction->loaded.data.get() : nullptr;
         const RuleRecords* records = faction != nullptr ? faction->loaded.records.get() : nullptr;
@@ -909,25 +1005,33 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
                 break;
             }
             const bool keywords_ok = std::all_of(cap.keywords.begin(), cap.keywords.end(),
-                                                 [&](const std::string& k) { return has_sheet_keyword(ps, k); }) &&
+                                                 [&](const std::string& k) { return cap_keyword(ps, k); }) &&
                                      std::none_of(cap.excluded_keywords.begin(), cap.excluded_keywords.end(),
-                                                  [&](const std::string& k) { return has_sheet_keyword(ps, k); });
+                                                  [&](const std::string& k) { return cap_keyword(ps, k); });
             if (p == i) bodyguard_eligible = keywords_ok;
             // M180 (D-197; D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that
             // its Bodyguard unit can embark within" (Authority of the Inquisition), as the engine's
             // embark_problem: a leader part with the record is eligible where its bodyguard is.
             const bool as_bodyguard = p != i && bodyguard_eligible && data != nullptr &&
                                       roster_embarks_as_bodyguard(*data, records, list.units[p], ps);
+            // M185 (D-211): a part not eligible for the capacity's keywords that has every keyword of its second pool
+            // ("and 1 NECRONS INFANTRY CHARACTER model": the Ghost Ark) takes one of that pool's spaces per model.
+            if (cap.also && !keywords_ok && !as_bodyguard &&
+                std::all_of(cap.also->keywords.begin(), cap.also->keywords.end(),
+                            [&](const std::string& k) { return cap_keyword(ps, k); })) {
+                for (const ArmyModelGroup& g : list.units[p].models) also_spaces += g.count;
+                continue;
+            }
             static const std::vector<std::string> kNone;
             for (const std::string& k : as_bodyguard ? kNone : cap.keywords) {
-                if (!has_sheet_keyword(ps, k)) {
+                if (!cap_keyword(ps, k)) {
                     out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
                                       "' (it is not " + k + ")"});
                     eligible = false;
                 }
             }
             for (const std::string& k : as_bodyguard ? kNone : cap.excluded_keywords) {
-                if (has_sheet_keyword(ps, k)) {
+                if (cap_keyword(ps, k)) {
                     out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
                                       "' (it can't transport " + k + " models)"});
                     eligible = false;
@@ -948,6 +1052,18 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         }
         if (!eligible) continue;
         carries[t] = true;
+        if (cap.units) spaces = 1;  // M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit"
+        if (cap.also && used_also[t] + also_spaces > cap.also->capacity) {
+            out.push_back({i, "18.01 (D-211): it has " + std::to_string(also_spaces) + " model(s) for '" + ts.name +
+                              "''s capacity of " + std::to_string(cap.also->capacity) + " such model(s), with " +
+                              std::to_string(std::max(0, cap.also->capacity - used_also[t])) + " left"});
+            continue;
+        }
+        if (cap.units && used[t] + spaces > cap.capacity) {
+            out.push_back({i, "18.01: '" + ts.name + "' has a transport capacity of " + std::to_string(cap.capacity) +
+                              " unit(s), and " + std::to_string(used[t]) + " already embarked"});
+            continue;
+        }
         if (used[t] + spaces > cap.capacity) {
             out.push_back({i, "18.01: it takes up the space of " + std::to_string(spaces) + " models, and '" + ts.name +
                               "' has " + std::to_string(std::max(0, cap.capacity - used[t])) +
@@ -955,6 +1071,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             continue;
         }
         used[t] += spaces;
+        used_also[t] += also_spaces;
     }
     for (std::size_t t = 0; t < n; ++t) {
         if (sheets[t] && has_sheet_keyword(*sheets[t], "Dedicated Transport") && !carries[t]) {
@@ -1137,6 +1254,23 @@ std::vector<std::string> unit_problems(const Datasheet& ds, const ArmyUnit& unit
                       std::to_string(ds.max_models));
     }
     if (auto p = unit_limit_problem(lb, counted, total)) out.push_back(*p);
+    // M185 (D-211): a slot "identical": every model of the unit with a slot of that name takes the option of the same
+    // name ("all models in this unit must be equipped identically"; the Aggressor Sergeant's slot with the Aggressors').
+    for (const std::string& name : identical_slot_names(lb)) {
+        std::set<std::string> taken;
+        for (std::size_t i = 0; i < unit.models.size(); ++i) {
+            const ModelWargear* w = lb.find_wargear(unit.models[i].type);
+            // A group skipped above (no such model type, a count below 1, a loadout that doesn't fit) has no options.
+            if (w == nullptr) continue;
+            for (std::size_t s = 0; s < w->slots.size() && s < option_names[i].size(); ++s) {
+                if (w->slots[s].name == name) taken.insert(option_names[i][s]);
+            }
+        }
+        if (taken.size() > 1) {
+            out.push_back("D-211: every model takes the same option of slot '" + name +
+                          "' (the unit's models must be equipped identically)");
+        }
+    }
     return out;
 }
 
@@ -1284,29 +1418,35 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
             out.push_back(std::move(p));
             clean_units = false;
         }
+        for (ArmyProblem& p : no_enhancement_problems(list, *catalogue, faction.loaded.records.get(), own)) {  // D-211
+            out.push_back(std::move(p));
+        }
         // M173 (D-180, AS1, AS2): the units the army can't include, and the allies' limits (each unit's points as
         // D-076 counts them: its copies earlier in the list and its enhancement).
         std::vector<int> unit_costs;
-        std::map<std::string, int> earlier;
+        CopyCounter earlier;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             int cost = 0;
+            const Datasheet* sheet = resolved[i] ? &sheets[i] : nullptr;
             if (resolved[i] && sheets[i].list_building) {
                 try {
-                    cost = unit_points(sheets[i], list.units[i], earlier[list.units[i].unit_file],
+                    cost = unit_points(sheets[i], list.units[i], earlier.earlier(sheet, list.units[i].unit_file),
                                        army_catalogue(faction)) +
                            enhancement_points(list, i, faction);
                 } catch (const DataError&) {
                     cost = 0;  // unit_problems reports it
                 }
             }
-            ++earlier[list.units[i].unit_file];
+            earlier.add(sheet, list.units[i].unit_file);
             unit_costs.push_back(cost);
         }
         const std::vector<MusterPart> parts = roster_muster_parts(faction, list);
         for (ArmyProblem& p : inclusion_problems(list, *catalogue, parts, own, unit_costs)) out.push_back(std::move(p));
     }
     if (clean_units && !list.units.empty()) {
-        const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
+        const ArmyList placed = with_record_reserves(list, resolve, faction);  // M181d (D-203): a Drop Pod needs no room
+        const ZoneLayout layout =
+            layout_zone(formed_footprints(placed, sheets), custom_field(), custom_zone(Side::A));
         if (!layout.fits()) out.push_back({std::nullopt, layout.problem});
     }
     return out;
@@ -1542,17 +1682,19 @@ ArmyList random_army_within(const Faction& faction, const DatasheetResolver& res
         if (stats != nullptr) ++stats->attempts;
         ArmyList list{faction.name, faction.id, {}, size, std::nullopt};
         std::map<std::string, int> copies;
+        CopyCounter counted;  // M181d (D-203): the copies a surcharge counts
         int points = 0;
         const auto try_add = [&](const std::string& file) {
             const Datasheet& ds = sheets.at(file);
             if (copies[file] >= unit_limit(ds, size)) return false;  // M116 (D-118): 25.03
             const std::optional<ArmyUnit> unit = detail::random_unit(ds, file, rng);
             if (!unit) return false;
-            const int cost = unit_points(ds, *unit, copies[file], army_catalogue(faction));
+            const int cost = unit_points(ds, *unit, counted.earlier(&ds, file), army_catalogue(faction));
             if (points + cost > points_limit) return false;
             list.units.push_back(*unit);
             points += cost;
             ++copies[file];
+            counted.add(&ds, file);
             return true;
         };
         if (!try_add(characters[rng.below(characters.size())])) continue;
@@ -1682,13 +1824,14 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
     std::vector<std::string> names;
     bool any_reserves_in_battle = false;  // M110 (D-112)
     for (const Side side : {Side::A, Side::B}) {
-        const ArmyList& list = side == Side::A ? a : b;
+        const ArmyList& given = side == Side::A ? a : b;
         const std::string sname = side == Side::A ? "A" : "B";
-        const Faction* faction = find_faction(factions, list.faction);
-        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + list.faction + "'");
-        if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
+        const Faction* faction = find_faction(factions, given.faction);
+        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + given.faction + "'");
+        if (const auto p = army_problems(given, *faction, resolve); !p.empty()) {
             throw DataError("custom battle: side " + sname + ": " + p.front().reason);
         }
+        const ArmyList list = with_record_reserves(given, resolve, *faction);  // M181d (D-203): Drop Pod Assault
         const DeploymentZone zone = custom_zone(side);
         std::vector<Datasheet> sheets;
         for (const ArmyUnit& u : list.units) sheets.push_back(resolve(u.unit_file));
@@ -1714,11 +1857,13 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
         }
         any_reserves_in_battle = any_reserves_in_battle || any_reserves;
         Json units = Json::array();
-        std::map<std::string, int> copies;
+        CopyCounter copies;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
+            const int earlier = copies.earlier(&sheets[i], u.unit_file);
+            copies.add(&sheets[i], u.unit_file);
             Json unit{{"unit_file", u.unit_file},
-                      {"points", unit_points(sheets[i], u, copies[u.unit_file]++, army_catalogue(*faction))},
+                      {"points", unit_points(sheets[i], u, earlier, army_catalogue(*faction))},
                       {"models", u.models}};
             add_roster_fields(unit, list, i, *faction, sheets[i],
                               u.attached_to && *u.attached_to < sheets.size() ? &sheets[*u.attached_to] : nullptr,
@@ -1794,13 +1939,14 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
     std::vector<std::string> names;
     bool any_reserves = false;  // M110 (D-112)
     for (const Side side : {Side::A, Side::B}) {
-        const ArmyList& list = side == Side::A ? a : b;
+        const ArmyList& given = side == Side::A ? a : b;
         const std::string sname = side == Side::A ? "A" : "B";
-        const Faction* faction = find_faction(factions, list.faction);
-        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + list.faction + "'");
-        if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
+        const Faction* faction = find_faction(factions, given.faction);
+        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + given.faction + "'");
+        if (const auto p = army_problems(given, *faction, resolve); !p.empty()) {
             throw DataError("custom battle: side " + sname + ": " + p.front().reason);
         }
+        const ArmyList list = with_record_reserves(given, resolve, *faction);  // M181d (D-203): Drop Pod Assault
         // M139 (D-141): the Companion's step 1: a format-2 roster plays a disposition its detachments give. M157 (D-163):
         // not for the arena's stock lists on the matrix (the pairing's disposition overrides the roster's).
         if (const auto p = pack.disposition_free[side_index(side)]
@@ -1809,12 +1955,14 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
             throw DataError("custom battle: side " + sname + ": " + *p);
         }
         Json units = Json::array();
-        std::map<std::string, int> copies;
+        CopyCounter copies;  // M181d (D-203)
         for (std::size_t i = 0; i < list.units.size(); ++i) {
             const ArmyUnit& u = list.units[i];
             const Datasheet sheet = resolve(u.unit_file);
+            const int earlier = copies.earlier(&sheet, u.unit_file);
+            copies.add(&sheet, u.unit_file);
             Json unit{{"unit_file", u.unit_file},
-                      {"points", unit_points(sheet, u, copies[u.unit_file]++, army_catalogue(*faction))},
+                      {"points", unit_points(sheet, u, earlier, army_catalogue(*faction))},
                       {"models", u.models}};
             const Datasheet bodyguard =
                 u.attached_to && *u.attached_to < list.units.size() ? resolve(list.units[*u.attached_to].unit_file) : Datasheet{};

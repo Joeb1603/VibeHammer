@@ -34,11 +34,6 @@
       "name": "Leader",
       "text": "Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it. Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it.",
       "core": true
-    },
-    {
-      "name": "Feel No Pain",
-      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
-      "core": true
     }
   ],
   "bodyguards": [

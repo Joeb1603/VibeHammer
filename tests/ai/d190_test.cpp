@@ -3,12 +3,21 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <optional>
+#include <vector>
 
 #include "analysis/odds.hpp"
 #include "core/engine/engine.hpp"
+#include "core/rules/attacks.hpp"
+#include "core/rules/fight.hpp"
 #include "core/state/queries.hpp"
 #include "head_to_head_ai.hpp"
+#include "core/engine/replay.hpp"
+#include "reaction_forecast_ai.hpp"
+#include "test_helpers.hpp"
+#include "timeline.hpp"
+#include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
 
 using namespace wh40k::core;
@@ -152,4 +161,99 @@ TEST(D190_HeadToHead, NoChargeTo_OrBy_Aircraft_2304) {
     EXPECT_FALSE(h->they_charge.possible);    // an AIRCRAFT unit never charges
     EXPECT_FALSE(h->you_hit_back.possible);
     EXPECT_NE(client::head_to_head_verdict(*h).rfind("Charge them", 0), 0u);
+}
+
+// D-190 part 25: a reaction's forecast, tried on a scratch copy: the attacks waiting at the unit, before and after the
+// answer; the game's state (its dice included) is never changed.
+TEST(D190_ReactionForecast, TheAnswerIsTriedOnACopy) {
+    const client::Timeline t = client::Timeline::from_replay(
+        load_replay(test::repo_root() / "tests/replays/m151_army_rules.json"), test::repo_root(), "m151");
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    int forecasts = 0;
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        const GameState& gs = t.frame(i).state;
+        if (!window_pending(gs)) continue;
+        const GameState before = gs;
+        for (const GameAction& a : legal_actions(gs, gs.pending->side)) {
+            const std::optional<client::ReactionForecast> f = ai::forecast_reaction(gs, a);
+            EXPECT_EQ(gs, before);
+            if (!f) continue;
+            ++forecasts;
+            // Only while none of the attacks is resolved yet: the losses are those still to come.
+            if (gs.flow.attack) {
+                EXPECT_FALSE(gs.flow.attack->current.has_value());
+                for (const bool done : gs.flow.attack->batch_done) EXPECT_FALSE(done);
+            }
+            const Unit* target = gs.find_unit(f->target);
+            ASSERT_NE(target, nullptr);
+            for (const client::ReactionSide& side : {f->before, f->after}) {
+                EXPECT_GE(side.models_lost, 0.0);
+                EXPECT_LE(side.models_lost, static_cast<double>(target->models.size()) + 1e-9);
+            }
+        }
+    }
+    EXPECT_GT(forecasts, 0);
+}
+
+// Attacks split between targets: the ones at one target are no whole declaration (12.05), and are still counted.
+TEST(D190_ReactionForecast, APartOfASplitFightCounts) {
+    const GameState gs = v1_with_gap(1.0f);
+    const Unit& gants = gs.units[1];
+    std::vector<MeleeDeclaration> all;
+    for (const MeleeDeclaration& d : melee_options(gs, gants)) {
+        const auto same = [&](const MeleeDeclaration& x) { return x.model == d.model; };
+        if (std::none_of(all.begin(), all.end(), same)) all.push_back(d);
+    }
+    ASSERT_GT(all.size(), 1u);
+    const std::vector<MeleeDeclaration> part(all.begin(), all.begin() + 1);
+    analysis::OddsCache cache;
+    ASSERT_TRUE(analysis::evaluate_melee(cache, gs, gants.id, part).empty());  // not a legal Fight on its own
+    const std::vector<analysis::TargetOutcome> out =
+        analysis::evaluate_selections(cache, gs, make_melee_selections(gs, part), fighting_context(gants));
+    ASSERT_EQ(out.size(), 1u);
+    EXPECT_EQ(out.front().target, gs.units[0].id);
+    EXPECT_GT(out.front().outcome.model_equivalents, 0.0);
+}
+
+// 05.03 (D-167, D-187): a save that holds against some attacks only counts in the losses, as the engine reads it: a
+// Judiciar's 4+ invulnerable save against melee attacks, at an AP his armour can't answer.
+TEST(D190_ReactionForecast, ASaveAgainstMeleeAttacksCounts) {
+    using namespace wh40k::test;
+    nlohmann::json scenario = small_battle(
+        {unit_json("imperium_space_marines/judiciar.json", {{"Judiciar", 1, {"Absolvor bolt pistol", "Executioner Relic Blade"}}}, 30)},
+        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 30)});
+    scenario = with_stock_rules(scenario);
+    const std::string file = "data/rules/imperium_space_marines/invulnerable_save_judiciar.json";
+    const RuleRecord r = parse_rule_record(read_json_file(repo_root() / file), file);
+    const InventoryRule rule{r.key, "Invulnerable Save", r.hash, {"Judiciar"}, RuleStatus::Record, "D-148: by its record"};
+    scenario["army_rules"]["A"]["rules"].push_back(nlohmann::json(rule));
+    if (!scenario["army_rules"].contains("records")) scenario["army_rules"]["records"] = nlohmann::json::array();
+    scenario["army_rules"]["records"].push_back(r.json);
+    GameState gs = build(scenario);
+    Unit& judiciar = unit_with(gs, Side::A, "Judiciar");
+    Unit& gants = unit_with(gs, Side::B, "Termagants");
+    row_at(judiciar, 30.0f, 20.0f);
+    row_at(gants, 28.0f, 22.0f, 1);
+    for (Model& m : gants.models) {
+        for (Weapon& w : m.weapons) {
+            for (WeaponProfile& p : w.profiles) p.armour_penetration = -6;
+        }
+    }
+    std::vector<MeleeDeclaration> all;
+    for (const MeleeDeclaration& d : melee_options(gs, gants)) {
+        const auto same = [&](const MeleeDeclaration& x) { return x.model == d.model; };
+        if (std::none_of(all.begin(), all.end(), same)) all.push_back(d);
+    }
+    ASSERT_FALSE(all.empty());
+    analysis::OddsCache cache;
+    cache.set_records(analysis::records_view(gs, 1.0));
+    ASSERT_NE(cache.records(), nullptr);
+    const std::vector<WeaponSelection> selections = make_melee_selections(gs, all);
+    const auto batches = gather_attack_batches(gs, selections, fighting_context(gants));
+    const std::vector<analysis::TargetOutcome> with = analysis::evaluate_selections(cache, gs, selections, fighting_context(gants));
+    const std::vector<analysis::TargetOutcome> armour = analysis::evaluate_batches(cache, gs, batches);
+    ASSERT_EQ(with.size(), 1u);
+    ASSERT_EQ(armour.size(), 1u);
+    EXPECT_GT(with.front().outcome.models_destroyed, 0.0);
+    EXPECT_LT(with.front().outcome.models_destroyed, armour.front().outcome.models_destroyed);
 }

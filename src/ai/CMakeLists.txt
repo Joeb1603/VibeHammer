@@ -8,6 +8,7 @@ add_library(wh40k_ai STATIC
     arena.cpp
     attack_forecast_ai.cpp
     head_to_head_ai.cpp
+    reaction_forecast_ai.cpp
     attach_plan.cpp
     bot.cpp
     bot_driver.cpp
@@ -30,15 +31,19 @@ add_library(wh40k_ai STATIC
     normal/objectives.cpp
     normal/reserves.cpp
     normal/rule_chooser.cpp
+    normal/orders.cpp
     normal/rule_answers.cpp
     normal/doctrines.cpp
     normal/rule_positions.cpp
     normal/transports.cpp
     normal/shooting.cpp
     normal/value.cpp
+    scenario_suite.cpp
+    scripted_player.cpp
     simulator.cpp
     soak.cpp
-    state_hash.cpp)
+    state_hash.cpp
+    weights.cpp)
 
 target_include_directories(wh40k_ai PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(wh40k_ai PUBLIC wh40k_client_logic)
@@ -65,4 +70,12 @@ target_link_libraries(wh40k_bot_arena PRIVATE wh40k_ai)
 target_compile_definitions(wh40k_bot_arena PRIVATE WH40K_REPO_ROOT="${PROJECT_SOURCE_DIR}")
 if(MSVC)
     target_compile_options(wh40k_bot_arena PRIVATE /W4 /WX /permissive- /utf-8 /bigobj)
+endif()
+
+# wh40k_bot_scenarios (D-294): the bot in set positions against a hard-coded opponent, scored on VP.
+add_executable(wh40k_bot_scenarios scenarios_main.cpp)
+target_link_libraries(wh40k_bot_scenarios PRIVATE wh40k_ai)
+target_compile_definitions(wh40k_bot_scenarios PRIVATE WH40K_REPO_ROOT="${PROJECT_SOURCE_DIR}")
+if(MSVC)
+    target_compile_options(wh40k_bot_scenarios PRIVATE /W4 /WX /permissive- /utf-8 /bigobj)
 endif()

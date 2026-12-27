@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d214-test-0001",
+    "name": "Heard",
+    "hash": "fnv1a64:d214000000000001"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "rule_used",
+        "rule": "Reanimation Protocols"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "cp": 1
+        }
+      ]
+    }
+  ]
+}

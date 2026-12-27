@@ -63,6 +63,8 @@ public:
     void set_panel(Rectangle panel) { placement_.panel = panel; }
     // D-181 section 10: where hover summaries come from.
     void set_hover(std::function<std::string(std::string_view)> hover) { placement_.hover = std::move(hover); }
+    // D-190 part 23: whether Esc keeps a window's roll this frame (not while it closes the Menu or Settings, D-281).
+    void set_window_esc(bool on) noexcept { window_esc_ = on; }
     void clear();
     [[nodiscard]] bool active() const noexcept { return !queue_.empty(); }
     // Show the current card's faces at once (the --dice 2 screenshot flag).
@@ -79,6 +81,7 @@ public:
     bool draw_prompt(Rectangle area, float ui_scale, const DiceCard& card);
 
     // The card being shown, if any (the action bar follows its roller while dice show, D-033).
+    [[nodiscard]] bool revealed() const noexcept { return revealed_; }  // the current card's faces show
     [[nodiscard]] const DiceCard* current() const noexcept { return queue_.empty() ? nullptr : &queue_.front(); }
     // D-096: whether the card being shown is the last one queued (a window waits just after the last roll).
     [[nodiscard]] bool showing_last() const noexcept { return queue_.size() == 1; }
@@ -116,6 +119,10 @@ private:
     bool prompt_focus_ = false;
     bool window_shown_ = false;            // D-096: a window's pop-up is up (it takes the focus once)
     bool window_focus_ = false;
+    bool window_esc_ = true;
 };
+
+// D-190 part 23: whether the mouse rests on one of the open window's offers: its card then shows beside the panel.
+[[nodiscard]] bool dice_offer_hovered();
 
 }  // namespace wh40k::client

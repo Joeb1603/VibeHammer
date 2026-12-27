@@ -31,6 +31,8 @@
 #include "mission_view.hpp"
 #include "attack_forecast.hpp"
 #include "attack_forecast_ai.hpp"
+#include "reaction_forecast_ai.hpp"
+#include "turn_story.hpp"
 #include "head_to_head_ai.hpp"
 #include "attack_view.hpp"
 #include "auto_actions.hpp"
@@ -93,8 +95,8 @@ namespace fs = std::filesystem;
 inline constexpr int kWindowWidth = 1400;
 inline constexpr int kWindowHeight = 860;
 // Sizes at UI scale 1 (D-028); multiplied by ui_scale().
-inline constexpr float kPanelWidth = 380.0f;
-inline constexpr float kRightWidth = 400.0f;
+inline constexpr float kPanelWidth = 320.0f;
+inline constexpr float kRightWidth = 380.0f;
 inline constexpr float kHandlePx = 11.0f;
 inline constexpr float kDragThresholdPx = 3.0f;
 inline constexpr float kRulerText = 18.0f;
@@ -203,6 +205,12 @@ struct Measure {
 inline constexpr ImGuiWindowFlags kFixed = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
                                     ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
                                     ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoBringToFrontOnFocus;
+
+// Look A (D-190): `text` cut to `width` in the current font with "..." at its end, never splitting a UTF-8 character;
+// `*cut` (nullptr: not wanted) says whether it was cut (the caller puts the whole text on hover).
+[[nodiscard]] std::string fit_one_line(const std::string& text, float width, bool* cut = nullptr);
+// D-190 part 26: `text` on at most `most` lines of `width`, broken at spaces; the last one cut as fit_one_line cuts.
+[[nodiscard]] std::vector<std::string> wrap_lines(const std::string& text, float width, std::size_t most);
 
 class App {
 public:
@@ -333,7 +341,7 @@ public:
     // --open-stratagems (M153, D-155): the sidebar's Stratagems panel open on that side's list.
     void open_stratagems(std::optional<core::Side> side);
     // D-190 part 5: --open-sheet: the unit's datasheet open from the first frame.
-    void cli_open_sheet(core::UnitId unit) { open_sheets_.push_back(unit); }
+    void cli_open_sheet(core::UnitId unit) { open_sheet_ = unit; }
     // --open-add, --open-detachments (M140): open a side's add-unit list or detachment list in the builder.
     void open_builder_lists(const std::optional<std::pair<core::Side, std::string>>& add,
                             std::optional<core::Side> detachments);
@@ -408,6 +416,9 @@ private:
     void draw_round_summary();
 
     void draw_phase_notice();
+    [[nodiscard]] bool phase_notice_shown() const;
+    void draw_turn_story();
+    void draw_command_head();
 
     // M48 (D-059): the dice card showing, if any, and whether a bot rolls it.
     ShownCard shown_card() const;
@@ -566,6 +577,9 @@ private:
     static AttackForecaster forecaster();
     // Look A (D-190): the head-to-head of the selected unit with a hovered enemy unit, in its hover.
     void draw_head_to_head(core::UnitId hovered);
+    // D-190 part 26: the VP the selected unit's side would add by destroying a hovered enemy unit this turn (kept until
+    // the game changes; core's destroy_value copies the state).
+    int hover_vp(const core::Unit& target);
     const std::optional<HeadToHead>& head_to_head_now(core::UnitId yours, core::UnitId theirs);
 
     // D-160: while picking a target, the hovered target's best weapon choice and its expected outcome there.
@@ -588,26 +602,33 @@ private:
     // M76 audit: a unit not set up yet (D-081) has its datasheet too.
     const core::Unit* sheet_unit(core::UnitId id) const;
 
-    std::string sheet_title(core::UnitId id) const;
-
     // M145 (D-147): the pre-game notice, as a battle starts: what of each army's rules the game applies.
     void draw_notice();
 
+    // D-190 part 26: the open unit's datasheet as one flat panel over the dimmed game (Esc, a click outside or its
+    // button closes it; a right-click on another unit opens that unit's).
     void draw_datasheets();
-
-    // M153 (D-155): `in_effect`: the army rules in effect on the unit now (army_rule_lines; empty with them off).
-    // `summary`: an ability's one-sentence summary by its name (D-190), empty when it has none; none in the builder.
-    // `scores`: the unit's rough scores (D-190 part 5), shown under its models when given.
-    // `unit_rules`: its Combat Doctrines and psychic levels now (M182a, D-201: unit_doctrine_lines, unit_psychic_lines),
-    // shown at the top.
-    static void draw_datasheet(const DatasheetView& v, const std::vector<std::string>& in_effect = {},
-                               const std::function<std::string(std::string_view)>& summary = {},
-                               const std::optional<UnitScores>& scores = std::nullopt,
-                               const std::vector<std::string>& unit_rules = {});
+    // What the game adds to a unit's datasheet; the builder's has only the scores.
+    struct SheetNotes {
+        std::string badge;  // the unit's number
+        ImVec4 colour = theme::kLine;
+        std::string army;
+        std::vector<std::string> in_effect;  // the army rules in effect on it now (army_rule_lines, D-155)
+        std::vector<UsedRule> used;
+        // An ability's one-sentence summary by its name (D-190), empty when it has none.
+        std::function<std::string(std::string_view)> summary;
+        std::optional<UnitScores> scores;     // part 5
+        std::vector<std::string> unit_rules;  // its Combat Doctrines and psychic levels now (D-201)
+        std::vector<std::string> mission;     // the cards' tags on it and the VP it is worth
+    };
+    // False once the player closes it.
+    static bool draw_sheet_panel(const DatasheetView& v, const SheetNotes& notes);
+    static bool draw_datasheet(const DatasheetView& v, const SheetNotes& notes);
+    static void draw_sheet_abilities(const DatasheetView& v, const SheetNotes& notes);
     // D-190 part 5: a unit's rough scores, kept while the unit is unchanged.
     const std::optional<UnitScores>& scores_of(const core::Unit& unit);
 
-    static void weapon_table(const char* title, const char* skill, const std::vector<DatasheetWeaponRow>& rows);
+    static void weapon_table(const DatasheetView& v);
 
     // M76 (D-082 part 2): the unit being placed by hand, as a ghost where it would be dropped: core's verdict on that
     // spot marks the models at fault in red, with the first reason under (or over) the unit; the diamond moves it.
@@ -623,8 +644,9 @@ private:
     void draw_ruler(Vector2 at, const std::optional<Ruler>& r);
 
     // D-159 (playtest item 5): who is attacking whom: a line from each attacking model to the target unit, coloured by
-    // weapon (the batch resolved now bright, the rest faint), and a banner over the board naming the attacker, its
-    // targets and the weapon now; kept up while the attack's dice cards still show (the bot's too).
+    // weapon (the batch resolved now bright, the rest faint), and, with several weapons, a colour key over the board
+    // (Look A, D-190: no banner; the dice card names the attacker, the target and the weapon); kept up while the
+    // attack's dice cards still show (the bot's too).
     void draw_attack_lines();
     void draw_fire_preview(const core::GameState& gs);  // D-190: the hovered weapon choice's shots
 
@@ -656,10 +678,15 @@ private:
 
     // D-037: one menu choice: its label, then a weapon's stats and what its abilities do to this volley
     // (green: applies, grey: doesn't), with the abilities' help on hover. True if it was clicked.
-    static bool menu_entry(const MenuEntry& e, bool* hovered = nullptr);
+    bool menu_entry(const MenuEntry& e, bool* hovered = nullptr) const;
 
     // D-029: the menu a board click offers (move types, weapons, fight types).
     void draw_unit_menu();
+    // Look A part 9 (D-190): the unit menu (a target's weapons, a unit's choices) in the action panel, not over the board.
+    void draw_panel_menu();
+    void draw_target_block(std::optional<std::size_t> focus);
+    void draw_command_plan();
+    void close_unit_menu();
 
     void draw_ui();
 
@@ -667,7 +694,7 @@ private:
     void draw_top_bar(float w);
     void draw_top_bar_end(float controls_x);
     [[nodiscard]] float top_bar_controls_width() const;  // CP, Undo, Settings and Menu
-    [[nodiscard]] std::string top_bar_cp() const;
+    [[nodiscard]] std::optional<core::Side> human_side() const;
     // The Settings window (rings, play options, view), opened from the top bar.
     void draw_menu_popups();
     // The step and whose input the game waits for, at the top of the action panel.
@@ -677,6 +704,16 @@ private:
     [[nodiscard]] float next_bar_height() const;
     // The selected unit under the decision in the action panel.
     void draw_selected_unit();
+    [[nodiscard]] bool menu_footer_shown() const;
+    [[nodiscard]] bool menu_is_melee() const;
+    // The heights the left column's two parts need, as drawn last frame (D-190 part 24).
+    float armies_height_ = 0.0f;
+    float mission_height_ = 0.0f;
+    float they_want_height_ = 0.0f;  // the mission panel's box of what they want, as last drawn
+    [[nodiscard]] bool move_panel_shown() const;
+    void draw_menu_footer();
+    // The click menu's entry chosen: the menu closes and the board takes the choice (D-029, D-041, D-043).
+    void choose_menu_entry(MenuEntry picked);
     // The rings' toggles, in Settings.
     void draw_rings();
 
@@ -707,7 +744,7 @@ private:
     // A label on a coloured background that does nothing when clicked.
     static void chip(const char* label, ImVec4 colour);
 
-    void draw_phase_bar();
+    void draw_phase_bar(float controls_x);
 
     void draw_sidebar();
     void draw_log_window();       // D-185 (item 3)
@@ -719,6 +756,12 @@ private:
 
     // Look A (D-190): the Mission panel's forecast per card, made again only when the game has moved on.
     const std::vector<CardForecast>& card_forecasts_now();
+    // Look A part 11 (D-190): the Command phase's plan of the human player whose turn it is (nullopt otherwise), made
+    // again only when the game has moved on, as card_forecasts_now.
+    const std::optional<CommandPlan>& command_plan_now();
+    // The Mission panel's view (mission_panel_view), made again only when the game has moved on.
+    const std::optional<MissionPanelView>& mission_view_now();
+    void draw_plan_marks();
 
     static void draw_card_tooltip(const StratagemCard& card, const std::string& summary = {});
 
@@ -740,9 +783,9 @@ private:
     void draw_game_info();
 
     // The deployment map, VP, secured objectives and the rules that secure objectives or allow a surge move.
-    void draw_mission_info(const core::GameState& s);
+    void draw_mission_info(const core::GameState& s, bool in_tooltip = false);
 
-    void draw_points_and_terrain(const core::GameState& s);
+    void draw_points_and_terrain(const core::GameState& s, bool in_tooltip = false);
 
     // The units on the battlefield, not set up yet, in strategic reserves and embarked.
     void draw_unit_list(const core::GameState& s);
@@ -822,7 +865,6 @@ private:
     struct LogLine {
         std::string text;
         bool label = false;  // a step header (drawn dimmed)
-        bool roll = false;   // shown on the Dice tab
         const ai::BotLogNote* bot = nullptr;  // M45: a line of the bot's note (its side's colour, the reason's tooltip)
     };
 
@@ -831,12 +873,22 @@ private:
 
     void refresh_log_cache();
 
-    void draw_log_lines(bool dice_only);
+    void draw_log_lines();
 
     // M45: a line of the bot's note, in its side's colour; the tooltip has the full reason.
     static void draw_bot_log_line(const LogLine& line);
 
+    // D-190 part 26, the mockups' battle log: a drawer over the left of the window, a line per thing that happened with
+    // its rolls behind "dice", newest first, by turn and phase; the engine's own steps, with the bot's notes, under "Every
+    // step".
     void draw_logs();
+    float log_drawer_width() const;
+    void draw_log_story(StoryFilter filter);
+    void draw_log_line(const StoryLine& line, std::size_t index, bool open_dice);
+    // The whole game's lines, made again only when the log moves on (it stops before a roll whose dice still show).
+    const std::vector<StoryLine>& battle_log_now();
+    // The army list's word for what a unit did this turn, with the units that stayed still from the log.
+    std::string activity_word(core::UnitId unit);
 
     struct LogKey {
         std::uint64_t generation = 0;
@@ -851,7 +903,6 @@ private:
     std::uint64_t generation_ = 0;  // bumped whenever the session or replay is replaced or rebuilt
     std::optional<LogKey> log_key_;
     std::vector<LogLine> log_lines_;
-    std::vector<std::size_t> dice_lines_;
     std::optional<GameSession> session_;
     Timeline timeline_;
     std::size_t frame_ = 0;
@@ -867,6 +918,7 @@ private:
     BoardInteraction board_;            // D-029: clicks on the board for the current decision
     std::optional<BoardKey> board_key_;  // the decision board_ was built for
     std::vector<MenuEntry> menu_;        // the open click menu's entries
+    std::optional<std::size_t> menu_focus_;          // D-190 layout pass 2: the weapon choice "Fire" fires
     std::optional<std::size_t> menu_hovered_;  // D-190: the entry under the mouse last frame, drawn on the board
     bool open_menu_ = false;
     std::optional<core::UnitId> menu_unit_;  // D-043: the unit whose click opened the menu
@@ -883,7 +935,10 @@ private:
         std::optional<core::UnitId> unit;  // the unit under the cursor when the right button went down
     };
     std::optional<RightPress> right_press_;  // D-034: a right-click opens a datasheet, a right-drag pans
-    std::vector<core::UnitId> open_sheets_;  // D-034: the open datasheet windows
+    std::optional<core::UnitId> open_sheet_;  // D-034: the unit whose datasheet is open
+    bool esc_used_ = false;  // this frame's Esc closed the datasheet or the battle log: it answers nothing else
+    std::optional<std::tuple<std::uint32_t, std::uint64_t, std::size_t, bool>> sheet_worth_key_;  // the bool: showing_held_state
+    int sheet_worth_ = 0;  // the VP destroying it now is worth
     std::vector<std::string> reasons_;  // the last rejection, rule-cited
     DicePopup dice_;                    // D-033: the rolls waiting to be shown
     Summaries summaries_ = Summaries::load(kRepoRoot);  // D-181 section 10
@@ -892,6 +947,15 @@ private:
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
     std::tuple<int, int, int> phase_seen_{-1, -1, -1};
     std::optional<PhaseNotice> phase_notice_;
+    // D-190 part 25: the turn told in lines, made again when the shown log grows; the Command phase's own start.
+    std::optional<std::pair<std::uint64_t, std::size_t>> story_key_;
+    std::vector<StoryLine> story_;
+    std::optional<std::pair<std::uint64_t, std::size_t>> battle_log_key_;
+    std::vector<StoryLine> battle_log_;
+    std::vector<core::UnitId> stationary_;  // the units that remained stationary this turn, by the same key
+    std::optional<StoryFilter> log_filter_ = StoryFilter::All;  // nullopt: "Every step"
+    std::map<std::size_t, bool> log_dice_open_;  // the lines whose dice a click opened (true) or closed
+    CommandStart command_start_;
     // D-181 (item 9): the snapshot at the current battle round's start, the summary showing, and whether the battle's
     // end has had its summary.
     std::optional<RoundSnapshot> round_start_;
@@ -940,10 +1004,19 @@ private:
         friend bool operator==(const HeadToHeadKey&, const HeadToHeadKey&) = default;
     };
     std::optional<HeadToHeadKey> head_to_head_key_;
+    std::optional<std::pair<HeadToHeadKey, int>> hover_vp_;
+    float hover_card_width_ = 0.0f;   // D-190 part 26: the hover card as it was drawn last, to keep it off the panels
+    float hover_card_height_ = 0.0f;
     std::optional<HeadToHead> head_to_head_;
     std::map<std::uint32_t, std::pair<core::Unit, std::optional<UnitScores>>> scores_;  // D-190 part 5, by unit id
     std::vector<CardForecast> forecasts_;
+    std::optional<ForecastKey> plan_key_;
+    std::optional<CommandPlan> plan_;
+    std::optional<ForecastKey> mission_view_key_;
+    std::optional<MissionPanelView> mission_view_;
     float bar_height_ = 0.0f;     // the top bar's height, measured each frame
+    std::string status_seen_;     // look A (D-190): the status message the log's foot last saw, and since when
+    double status_since_ = 0.0;
     float auto_scale_ = 1.0f;     // the screen's scale (D-028)
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for
     ImGuiStyle base_style_;

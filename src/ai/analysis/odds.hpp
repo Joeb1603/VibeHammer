@@ -148,6 +148,9 @@ struct TargetSnapshot {
 // M154 (D-156): with `records` (an OddsCache's records()), its T and allocation groups from the state forms
 // (target_toughness and create_allocation_groups with the records' modifiers); without, the datasheets' (as before).
 [[nodiscard]] TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* records = nullptr);
+// The same with these allocation groups (create_allocation_groups for some attacks: their type, psychic or not).
+[[nodiscard]] TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* records,
+                                         const std::vector<core::AllocationGroup>& groups);
 // A hypothetical version with only `models` unwounded models left (for M44's chain over models left). Keeps the
 // first `models` models of the unit.
 [[nodiscard]] TargetSnapshot snapshot_with_models(const core::Unit& target, int models);
@@ -285,6 +288,14 @@ struct TargetOutcome {
 [[nodiscard]] std::vector<TargetOutcome> evaluate_melee(OddsCache& cache, const core::GameState& state,
                                                         core::UnitId attacker,
                                                         std::span<const core::MeleeDeclaration> declarations);
+
+// D-190 part 25: what attacks already declared are worth, from the engine's own selections and context (a split unit's
+// attacks at one target are no whole declaration, so they aren't checked as one). The target's saves are those against
+// these attacks, as the engine reads them (05.03: melee, psychic, the attacking model); a target whose saves differ from
+// one batch to the next has no one outcome here and is left out.
+[[nodiscard]] std::vector<TargetOutcome> evaluate_selections(OddsCache& cache, const core::GameState& state,
+                                                             std::span<const core::WeaponSelection> selections,
+                                                             const core::AttackContext& context);
 
 struct ShootingPlan {
     core::ShootingType type = core::ShootingType::Normal;

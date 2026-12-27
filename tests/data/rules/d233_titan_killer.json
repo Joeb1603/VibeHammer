@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0013",
+    "name": "Titan Killer",
+    "hash": "fnv1a64:d233000000000013"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "half_range": {
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "INFANTRY"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

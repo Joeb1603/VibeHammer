@@ -99,7 +99,7 @@ void App::start_session(GameSession session) {
     drag_.reset();
     reset_deployment_editor();  // M76: the placement and "Auto-place the rest" belong to the old game
     quiet_windows_.clear();     // D-282: the old game's windows
-    open_sheets_.clear();  // D-034
+    open_sheet_.reset();  // D-034
     notice_open_ = false;  // M145 (D-147): opened again by a new game only
     fit_pending_ = true;
     scroll_log_ = true;
@@ -204,7 +204,7 @@ const DiceCard* App::window_popup_card() {
 
 StratagemPicks* App::take_cli_picks(StratagemPicks* picks) {
     if (picks == nullptr) return nullptr;
-    for (const std::size_t i : cli_dice_picks_) picks->pick(i);
+    for (const std::size_t i : cli_dice_picks_) picks->click(i);
     cli_dice_picks_.clear();
     return picks;
 }

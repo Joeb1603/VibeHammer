@@ -70,7 +70,12 @@
         "Ld": 7,
         "OC": 2
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 89,
+        "length_mm": 121,
+        "hull": true
+      },
       "default_weapons": [
         "Lasgun array",
         "Armoured tracks",

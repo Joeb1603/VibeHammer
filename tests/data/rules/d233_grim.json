@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0021",
+    "name": "Grim",
+    "hash": "fnv1a64:d233000000000021"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "shocked_target": true
+        }
+      ]
+    }
+  ]
+}

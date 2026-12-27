@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "A unit stands on the centre",
+  "asks": "The Terminators already hold the south centre and Maintain Control, the primary card's action, can be started there. Does the bot collect the VP?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r2A.json",
+  "bot": "A",
+  "remove": [7, 9, 10, 11],
+  "move": [{"unit": 2, "to_in": [19.6, 27.8]}],
+  "opponent": {"style": "stay"},
+  "turns": 2,
+  "checks": [{"controls": "South centre"}]
+}

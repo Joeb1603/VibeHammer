@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "Tyranids against a line of infantry",
+  "asks": "The bot plays Tyranids and the opponent's Terminators and Legionaries stand near the centre. Do its melee units charge, and does the bot take the centre?",
+  "set": "held_out",
+  "position": "data/bot_scenarios/positions/bot_rec_th_r3B.json",
+  "bot": "B",
+  "opponent": {"style": "hold"},
+  "turns": 2,
+  "checks": [{"charges": "any"}, {"controls": "Centre"}]
+}

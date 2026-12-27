@@ -719,6 +719,11 @@ TEST(M16_BoardInteraction, AtTheStartOnlyTheIntercessorsAreClickableAndOfferThei
     ASSERT_EQ(r.menu.size(), 3u);  // Normal and Advance, in legal order, then Cancel (D-038)
     EXPECT_EQ(r.menu[0].label, "Normal: Intercessor Squad");
     EXPECT_EQ(r.menu[1].label, "Advance: Intercessor Squad");
+    // D-190 part 26: the panel's rows: the move, and how far under it.
+    EXPECT_EQ(r.menu[0].short_label, "Normal move");
+    EXPECT_EQ(r.menu[0].detail, "Up to 6\"");
+    EXPECT_EQ(r.menu[1].short_label, "Advance");
+    EXPECT_EQ(r.menu[1].detail, "6\" + D6\", rolled when you pick it");
     EXPECT_EQ(r.menu[2].label, "Cancel");
     EXPECT_TRUE(r.menu[2].cancel);
     const ClickResult chosen = board.choose(session.state(), r.menu[0].action);
@@ -1347,7 +1352,14 @@ TEST(M12_NoRulesInTheClient, OnlyTheSessionAndTimelineApplyActions) {
     // surge_offer_distance).
     // scoring_forecast (D-190): the Mission panel's lines read core's read-only forecast of each active card
     // (forecast_vp, D-136), so the client works out no VP itself.
-    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems|modifier_pipeline|surging|scoring_forecast)\.hpp")");
+    // scoring (D-190 part 8): "YOUR MISSION"'s rows read core's read-only evaluate_block and block_due, so the client
+    // works out neither what a row gives now nor when its block is scored.
+    // charge, aircraft (D-190 part 25): the charge card reads who a unit can charge, the roll it needs and how far it goes
+    // (kChargeRangeInches, may_select_as_charge_target, charge_roll_needed, charge_reach_in); the fight order reads
+    // is_fights_first_unit.
+    // unit_strength (D-190 part 25): the Command phase's head says when no unit needs a battle-shock test
+    // (at_or_below_half_strength).
+    const std::regex allowed_logic_rules(R"(#\s*include\s*"core/rules/(shooting|fight)(_types)?\.hpp"|#\s*include\s*"core/rules/(move_types|attack_types|attack_sequence|attacks|characteristics|core_abilities|terrain|stratagem_effects|securing|flying|super_heavy_walker|unit_actions|card_rules|secondaries|record_effects|record_stratagems|modifier_pipeline|surging|scoring_forecast|scoring|charge|aircraft|unit_strength)\.hpp")");
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(client)) {
         const auto ext = entry.path().extension();
@@ -1592,6 +1604,10 @@ TEST(M21_Datasheet, AbilityTextHasNoGlyphsTheFontLacksOrMarkup) {
         }
     }
     EXPECT_EQ(clean_ability_text("If **^^Tyranids^^**,\xC2\xA0\n\xE2\x96\xAA Each"), "If Tyranids,\n- Each");
+    // D-211: an enhancement added from Wahapedia's export keeps its HTML; it is shown as plain text.
+    EXPECT_EQ(clean_ability_text("<span class=\"kwb\">VEHICLE</span> only.<br><br><b>Lord:</b> x"
+                                 "<ul><li>Stealth</li></ul> S < T"),
+              "VEHICLE only.\n\nLord: x\n- Stealth S < T");
 }
 
 TEST(M21_Datasheet, ModelCountFollowsCasualties) {

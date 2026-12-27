@@ -52,10 +52,17 @@ GameAction neutral(const GameState& gs) {
 }
 
 // Side A's Shoot step: the Havocs (with the test-only record `record`) 12" from the Termagants, their four lascannons
-// fired (no CP): the hit roll pending.
-GameState volley(const std::string& record) {
+// fired (no CP): the hit roll pending. `save_as_hit`: the record's re-rolls of save rolls are of hit rolls instead.
+GameState volley(const std::string& record, bool save_as_hit = false) {
     Json scenario = with_m147_rules(small_battle({havocs()}, {termagants()}));
     add_test_record(scenario, Side::A, record, {"Havocs"});
+    if (save_as_hit) {
+        for (Json& effect : scenario["army_rules"]["records"].back()["effects"]) {
+            for (Json& block : effect["do"]) {
+                if (block["reroll"]["roll"] == "save") block["reroll"]["roll"] = "hit";
+            }
+        }
+    }
     GameState gs = build(scenario);
     Unit& gants = unit_with(gs, Side::B, "Termagants");
     row_at(gants, 20, 30, +1);
@@ -127,6 +134,25 @@ TEST(M147_DiceCards, AMandatoryRerollHasItsPromptButtonCardAndLogLine) {
     EXPECT_EQ(card->rerolled_from[0].value, 1);
     ASSERT_EQ(card->rerolled_to.size(), 1u);
     EXPECT_EQ(card->rerolled_to[0].value, 5);
+}
+
+// D-190 part 23: Space uses the first offer once a die is picked by hand, so the picked die's own comes first, before the
+// rule's re-roll of every failed die.
+TEST(D190_RollOffers, ThePickedDiesOwnOfferComesFirst) {
+    GameState gs = volley("d149_relentless", true);
+    roll(gs, {2, 2, 5, 4});
+    ASSERT_TRUE(window_pending(gs));
+    StratagemPicks picks(gs);
+    ASSERT_EQ(picks.roll_offers().size(), 1u);  // every failed die: it needs no pick
+    EXPECT_FALSE(picks.roll_offers().front().on_picked);
+    picks.click(2);
+    const std::vector<RollOffer> offers = picks.roll_offers();
+    ASSERT_EQ(offers.size(), 2u);
+    EXPECT_TRUE(offers[0].on_picked);
+    EXPECT_EQ(offers[0].what, "Re-roll the 5");
+    EXPECT_EQ(std::get<action::UseRule>(offers[0].action).dice, std::vector<std::size_t>{2});
+    EXPECT_FALSE(offers[1].on_picked);
+    EXPECT_EQ(offers[1].what, "Re-roll the 2 and the 2");
 }
 
 TEST(M147_Picks, ARecordsRollChangeIsAButtonPerAnswerAndNeverDeclinedByTheStratagemList) {

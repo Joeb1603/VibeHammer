@@ -1,0 +1,13 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "276e-bc21-e1d0-3c41",
+    "name": "C'tan Shard",
+    "hash": "fnv1a64:3950d550699ad94e"
+  },
+  "muster": {
+    "name": "C'tan Shard",
+    "no_enhancements": true
+  }
+}

@@ -3,6 +3,8 @@
 #include "army_rules_view.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <type_traits>
 #include <variant>
 
@@ -10,8 +12,10 @@
 #include "casualty_plan.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
 #include "unit_style.hpp"
@@ -81,8 +85,9 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
         if (q != nullptr && q->name == p->name && d.target == first.target) same.push_back(d);
     }
     const auto selections = core::make_weapon_selections(state, *u, shoot.type, same);
-    const core::AttackContext context = core::shooting_context(state, *u);
+    const core::AttackContext context = core::shooting_context(state, *u, shoot.type);
     entry.effects = effect_lines(*p, selections, context, shoot.type, state.find_unit(first.target));
+    entry.chips = roll_chips(state, selections, context, core::WeaponKind::Ranged);
     // D-073: 10.06 / 17.03 and the D-011 cap, with the net modifier gather_attack_batches would give the attacks.
     if (!selections.empty()) {
         // M145 (D-147): the attack's values through core's modifier pipeline.
@@ -136,6 +141,7 @@ void describe(const core::GameState& state, const a::Fight& fight, core::UnitId 
     const core::AttackContext context =
         attacker != nullptr ? core::fighting_context(*attacker) : core::AttackContext{core::AttackType::Fighting, false};
     entry.effects = effect_lines(*p, selections, context, std::nullopt, state.find_unit(target));
+    entry.chips = roll_chips(state, selections, context, core::WeaponKind::Melee);
     for (EffectLine& line : random_characteristic_lines(*p)) entry.effects.push_back(std::move(line));  // D-069
     // M153 (D-155): the army rules' modifiers of these attacks, each with its source (core's selection_attack_values).
     if (!selections.empty()) {
@@ -154,6 +160,34 @@ void add_cancel(std::vector<MenuEntry>& menu) {
     menu.push_back(std::move(cancel_entry));
 }
 
+// D-190 part 26: a move as the panel's row draws it: "Advance", under it how far ("5\" + D6\""). The whole label stays the
+// hover's. The slowest model's M (03.01: each model moves up to its own).
+void describe_move(const core::GameState& state, const core::Unit& unit, core::MoveType type, MenuEntry& entry) {
+    if (type != core::MoveType::Normal && type != core::MoveType::Advance && type != core::MoveType::FallBack) return;
+    std::optional<float> slowest;
+    for (const core::Model& m : unit.models) {
+        const float mm = m.characteristics.move_mm ? core::model_move(state, unit, m).value_mm : 0.0f;
+        slowest = slowest ? std::min(*slowest, mm) : mm;
+    }
+    if (!slowest) return;
+    char text[16];
+    std::snprintf(text, sizeof text, "%g\"", static_cast<double>(std::round(core::mm_to_inches(*slowest) * 100.0f) / 100.0f));
+    const std::string m = text;
+    entry.short_label = type == core::MoveType::Normal    ? "Normal move"
+                        : type == core::MoveType::Advance ? "Advance"
+                                                          : "Fall back";
+    if (type != core::MoveType::Advance) {
+        entry.detail = "Up to " + m;
+    } else if (const std::optional<core::RecordAdvanceInstead> instead =
+                   core::records_in_play(state) ? core::record_advance_instead(state, unit) : std::nullopt) {
+        entry.detail = m + " + " + std::to_string(instead->inches) + "\", without a roll";  // D-166 (M160)
+    } else if (unit.phase_flags.advance_roll) {
+        entry.detail = m + " + " + std::to_string(*unit.phase_flags.advance_roll) + "\", the roll kept";
+    } else {
+        entry.detail = m + " + D6\", rolled when you pick it";
+    }
+}
+
 // A menu entry for an action; a shooting type gets its help (D-037), and a MONSTER/VEHICLE unit's Normal or Advance
 // move the help for 17.01 (D-073, core's moves_through_non_monster_enemies).
 MenuEntry action_entry(const core::GameState& state, const core::GameAction& action) {
@@ -166,6 +200,7 @@ MenuEntry action_entry(const core::GameState& state, const core::GameAction& act
             })) {
             entry.help.push_back(monsters_moving_help());
         }
+        if (u != nullptr) describe_move(state, *u, m->move_type, entry);
     }
     return entry;
 }
@@ -494,13 +529,12 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
                        "choose per model). Snap shooting hits only on an unmodified 6 (15.09).";
             }
             if (choices.empty()) return name + " has no target in range. Click it again to pick another unit.";
-            return "Click a target for the " + name + ", then pick a weapon (or Custom... to choose per model). "
-                   "Click the " + name + " again to pick another unit.";
+            return "Click an enemy to fire at. Click the " + name + " again to pick another unit.";
         }
         case Mode::CustomShot:
             return "Choose each model's weapon and target, then Shoot. Esc or Back returns to picking a target.";
         case Mode::Melee:
-            return "Click an engaged enemy unit, then pick a melee weapon (or Custom... to choose per model).";
+            return "Click an enemy unit it is fighting.";
         case Mode::CustomMelee:
             return "Choose each model's melee weapon and target (every model that can fight must), then Fight. "
                    "Esc or Back returns to picking a target.";
@@ -710,6 +744,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                         }
                     }
                 }
+                const std::string weapon_label = label;
                 label += ": " + std::to_string(at) + (at == 1 ? " model" : " models");
                 // "(+2 with Havoc lascannon at Screamer-killer 7)": the target named, so no shot goes where the player
                 // didn't look.
@@ -720,6 +755,8 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 }
                 if (!rest.empty()) label += " (" + rest + ")";
                 MenuEntry entry{label, shoot};
+                entry.short_label = weapon_label + " \u00d7" + std::to_string(at);
+                entry.with = rest;
                 entry.target = unit;  // D-160: the target whose expected outcome the client adds
                 describe(state, shoot, entry, &c);
                 result.menu.push_back(std::move(entry));
@@ -846,6 +883,7 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
         } else if (!profile.empty()) {
             label += " (" + profile + ")";
         }
+        const std::string weapon_label = label;
         label += ": " + std::to_string(at) + (at == 1 ? " model" : " models");
         // Models, not declarations: a model with [EXTRA ATTACKS] weapons declares those too (24.11, D-071).
         std::size_t fighting = 0;
@@ -854,6 +892,7 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
             label += " (+" + std::to_string(other) + " at another target)";
         }
         MenuEntry entry{label, fight};
+        entry.short_label = weapon_label + " \u00d7" + std::to_string(at);
         entry.target = unit;  // D-160
         describe(state, fight, unit, entry);
         result.menu.push_back(std::move(entry));
@@ -867,6 +906,15 @@ ClickResult BoardInteraction::melee_menu(const core::GameState& state, core::Uni
     }
     add_cancel(result.menu);
     return result;
+}
+
+AttackPrompt attack_prompt(const core::GameState& state, const MenuEntry& entry) {
+    std::optional<core::UnitId> attacker;
+    if (const auto* shoot = std::get_if<a::Shoot>(&entry.action)) attacker = shoot->unit;
+    if (const auto* fight = std::get_if<a::Fight>(&entry.action)) attacker = fight->unit;
+    if (!attacker || !entry.target || entry.short_label.empty() || entry.custom || entry.cancel) return {};
+    return {unit_player_name(state, *attacker) + ": ",
+            entry.short_label + " at " + unit_player_name(state, *entry.target) + "."};
 }
 
 ClickResult BoardInteraction::choose(const core::GameState& state, const MenuEntry& entry) {

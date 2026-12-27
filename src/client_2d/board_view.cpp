@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cmath>
 #include <string>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -19,6 +20,7 @@
 #include "mission_view.hpp"
 #include "unit_status.hpp"
 #include "phase_track.hpp"
+#include "move_plan.hpp"
 #include "terrain_view.hpp"
 
 namespace wh40k::client {
@@ -55,32 +57,42 @@ public:
         return !visible_ || (r.x >= visible_->x && r.y >= visible_->y && r.x + r.width <= visible_->x + visible_->width &&
                              r.y + r.height <= visible_->y + visible_->height);
     }
-    [[nodiscard]] bool free(const Rectangle& r) const {
-        return inside(r) &&
-               std::none_of(taken_.begin(), taken_.end(), [&r](const Rectangle& t) { return CheckCollisionRecs(r, t); });
-    }
     void take(const Rectangle& r) { taken_.push_back(r); }
-    // The first of `options` that is clear, taken; else the first inside the visible area (else the first).
+    // A model's base: a label moves clear of it when it can, and covers it before it covers another label.
+    void take_base(const Rectangle& r) {
+        taken_.push_back(r);
+        bases_.push_back(r);
+    }
+    // The first of `options` that is clear, taken; else the one inside the visible area that covers least (a label
+    // counting ten times a base); else the first.
     Rectangle place(const std::vector<Rectangle>& options) {
+        const Rectangle* best = nullptr;
+        float least = 0.0f;
         for (const Rectangle& r : options) {
-            if (free(r)) {
-                take(r);
-                return r;
+            if (!inside(r)) continue;
+            float covered = 0.0f;
+            for (const Rectangle& t : taken_) covered += 10.0f * overlap(r, t);
+            for (const Rectangle& t : bases_) covered -= 9.0f * overlap(r, t);  // in both lists
+            if (best == nullptr || covered < least - 0.5f) {
+                best = &r;
+                least = covered;
             }
         }
-        for (const Rectangle& r : options) {
-            if (inside(r)) {
-                take(r);
-                return r;
-            }
-        }
-        take(options.front());
-        return options.front();
+        const Rectangle chosen = best != nullptr ? *best : options.front();
+        take(chosen);
+        return chosen;
     }
 
 private:
     std::optional<Rectangle> visible_;
     std::vector<Rectangle> taken_;
+    std::vector<Rectangle> bases_;
+
+    static float overlap(const Rectangle& a, const Rectangle& b) {
+        const float w = std::min(a.x + a.width, b.x + b.width) - std::max(a.x, b.x);
+        const float h = std::min(a.y + a.height, b.y + b.height) - std::max(a.y, b.y);
+        return w > 0.0f && h > 0.0f ? w * h : 0.0f;
+    }
 };
 
 void draw_grid(const core::Battlefield& field, const BoardCamera& cam) {
@@ -223,41 +235,14 @@ void draw_label(Vector2 c, float radius_px, const std::string& label, bool dimme
     board_text(label.c_str(), tx, ty, size, dimmed ? Color{185, 185, 190, 255} : RAYWHITE);
 }
 
-// Look A (D-190): a unit in combat (03.04) says so under its number, in the rust of a fight, so it can be told at a
-// glance from one standing just out of Engagement Range (Joe's playtest of 2026-12-22).
-void draw_in_combat_tag(const core::GameState& state, const core::Unit& unit, const BoardCamera& cam, float ui_scale,
-                        LabelSpace& space) {
-    if (unit.models.empty() || !core::is_engaged(state, unit)) return;
-    float x = 0.0f;
-    float y = 0.0f;
-    float radius_mm = 0.0f;
-    for (const core::Model& m : unit.models) {
-        x += m.position.x;
-        y += m.position.y;
-        radius_mm = std::max(radius_mm, m.base.diameter_mm * 0.5f);
-    }
-    const float n = static_cast<float>(unit.models.size());
-    const Vector2 c = cam.to_screen(x / n, y / n);
-    const float r = cam.to_px(radius_mm);
-    if (r < 4.0f) return;  // zoomed far out, as the number
-    const char* text = "IN COMBAT";
-    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
-    const int w = board_text_width(text, size);
-    const int pad = static_cast<int>(std::lround(3.0f * ui_scale));
-    const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
-    const int ty = static_cast<int>(std::lround(c.y + std::clamp(r * 0.8f, 10.0f * ui_scale, 18.0f * ui_scale)));
-    const Rectangle plate{static_cast<float>(tx - pad), static_cast<float>(ty - 1), static_cast<float>(w + 2 * pad),
-                          static_cast<float>(size + 2)};
-    space.take(plate);
-    DrawRectangleRec(plate, Color{208, 88, 60, 235});
-    board_text(text, tx, ty, size, kInk);
-}
-
 // D-065, look A: the unit's per-side number on a small tag in its side's colour just above its models (the mockups),
-// moved below or beside them when another label holds that place; the unit under the cursor also shows its name.
+// moved below or beside them when another label holds that place; the unit under the cursor also shows its name, and the
+// one the game is busy with its name and what it does ("3 Terminators \u00b7 charging", D-190 part 24: one label a unit,
+// never a second one piled on it). `doing`: that word, else empty. A unit in combat (03.04) says so with a rust bar
+// beside its number (Joe's playtest of 2026-12-22: told at a glance from one just out of Engagement Range).
 void draw_unit_tag(const core::Unit& unit, const UnitStyle& style, Color tint, const BoardCamera& cam, bool dimmed,
-                   bool named, float ui_scale, LabelSpace& space) {
-    if (unit.models.empty() || (style.label.empty() && !named)) return;
+                   bool named, const std::string& doing, bool in_combat, float ui_scale, LabelSpace& space) {
+    if (unit.models.empty() || (style.label.empty() && !named && !in_combat && doing.empty())) return;
     float x = 0.0f;
     float top = 1e9f;
     float bottom = -1e9f;
@@ -274,10 +259,15 @@ void draw_unit_tag(const core::Unit& unit, const UnitStyle& style, Color tint, c
         left = std::min(left, c.x - r);
         right = std::max(right, c.x + r);
     }
-    if (radius_px < 3.0f && !named) return;  // zoomed far out: a tag would cover the unit
+    if (radius_px < 3.0f && !named && doing.empty()) return;  // zoomed far out: a tag would cover the unit
     x /= static_cast<float>(unit.models.size());
     const std::string number = style.label;
-    const std::string name = named ? style.display_name : std::string();
+    std::string name = named || !doing.empty() ? style.display_name : std::string();
+    if (!doing.empty()) {
+        name += " \u00b7 " + doing;
+    } else if (in_combat) {
+        name += name.empty() ? "in combat" : " \u00b7 in combat";
+    }
     const int size = static_cast<int>(std::lround(13.0f * ui_scale));
     const float pad = 4.0f * ui_scale;
     const float h = static_cast<float>(size) + 2.0f * ui_scale;
@@ -286,22 +276,28 @@ void draw_unit_tag(const core::Unit& unit, const UnitStyle& style, Color tint, c
     const float w = num_w + name_w;
     const float gap = 3.0f * ui_scale;
     const float mid_y = 0.5f * (top + bottom) - 0.5f * h;
-    const Rectangle r = space.place({Rectangle{x - 0.5f * w, top - gap - h, w, h},
-                                     Rectangle{x - 0.5f * w, bottom + gap, w, h},
-                                     Rectangle{right + gap, mid_y, w, h},
-                                     Rectangle{left - gap - w, mid_y, w, h}});
+    std::vector<Rectangle> options{Rectangle{x - 0.5f * w, top - gap - h, w, h}, Rectangle{x - 0.5f * w, bottom + gap, w, h},
+                                   Rectangle{right + gap, mid_y, w, h}, Rectangle{left - gap - w, mid_y, w, h}};
+    for (const float ty : {top - gap - h, bottom + gap}) {  // off its corners, then one label further out
+        options.push_back(Rectangle{right - 0.5f * w, ty, w, h});
+        options.push_back(Rectangle{left - 0.5f * w, ty, w, h});
+    }
+    options.push_back(Rectangle{x - 0.5f * w, top - 2.0f * (gap + h), w, h});
+    options.push_back(Rectangle{x - 0.5f * w, bottom + 2.0f * gap + h, w, h});
+    const Rectangle r = space.place(options);
     const Color fill = dimmed ? mix(tint, kGrey, 0.35f) : tint;
     if (num_w > 0.0f) {
         DrawRectangleRec(Rectangle{r.x, r.y, num_w, h}, fill);
         const int tw = board_text_width(number.c_str(), size);
         board_text(number.c_str(), static_cast<int>(std::lround(r.x + 0.5f * (num_w - static_cast<float>(tw)))),
                    static_cast<int>(std::lround(r.y + 0.5f * (h - static_cast<float>(size)))), size,
-                   dimmed ? Color{220, 220, 222, 255} : RAYWHITE);
+                   kInk);
     }
     if (name_w > 0.0f) {
         const Rectangle plate{r.x + num_w, r.y, name_w, h};
         DrawRectangleRec(plate, kPlate);
-        DrawRectangleLinesEx(plate, 1.0f, dimmed ? kPlateEdge : tint);
+        const Color rust = side_color(core::Side::B);
+        DrawRectangleLinesEx(plate, 1.0f, !doing.empty() ? kAmberC : in_combat ? rust : dimmed ? kPlateEdge : tint);
         board_text(name.c_str(), static_cast<int>(std::lround(plate.x + pad)),
                    static_cast<int>(std::lround(r.y + 0.5f * (h - static_cast<float>(size)))), size, kBoneText);
     }
@@ -312,47 +308,41 @@ void fill_terrain_shape(const BoardCamera& cam, const core::TerrainShape& shape,
 // M133 (D-135): the cards' operation markers and tags, stacked under the middle of their objective, terrain area or
 // unit: a marker as a diamond in its owner's colour (with the count when there are several), a tag as a small label
 // on a dark plate edged in its owner's colour. Hover the place for the details (mission_tooltip, the unit's hover box).
-void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
-    const std::vector<MissionMark> marks = mission_marks(state);
+// Placed last, each in the first place clear of the other labels round its subject's centre (above it first).
+void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, float ui_scale, LabelSpace& space) {
     const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
     const float line = static_cast<float>(size) + 6.0f * ui_scale;
-    std::vector<std::pair<core::MissionSubject, int>> stacked;  // marks drawn per subject so far
-    for (const MissionMark& m : marks) {
-        int k = 0;
-        const auto it = std::find_if(stacked.begin(), stacked.end(), [&m](const auto& p) { return p.first == m.subject; });
-        if (it == stacked.end()) {
-            stacked.emplace_back(m.subject, 1);
-        } else {
-            k = it->second++;
-        }
+    for (const MissionMark& m : mission_marks(state)) {
         const Vector2 c = cam.to_screen(m.at);
-        // D-282: above the subject's centre, stacking upwards: an objective's name is drawn below its centre, and a
-        // marker drawn there covered it ("Cen[marker] 0 / 0").
-        const float y = c.y - line * (1.0f + static_cast<float>(k));
         const Color owner = m.owner ? side_color(*m.owner) : Color{200, 200, 205, 255};
-        if (m.marker) {
-            const float r = 7.0f * ui_scale;
-            const Vector2 top{c.x - 20.0f * ui_scale, y - r};
-            const Vector2 left{top.x - r, y};
-            const Vector2 bottom{top.x, y + r};
-            const Vector2 right{top.x + r, y};
-            DrawTriangle(top, left, bottom, owner);
-            DrawTriangle(top, bottom, right, owner);
-            DrawLineV(top, left, BLACK);
-            DrawLineV(left, bottom, BLACK);
-            DrawLineV(bottom, right, BLACK);
-            DrawLineV(right, top, BLACK);
-        }
         const std::string text = m.marker ? (m.count > 1 ? std::to_string(m.count) + " markers" : std::string("marker"))
                                           : m.text;
-        const int w = board_text_width(text.c_str(), size);
-        const float x = m.marker ? c.x - 10.0f * ui_scale : c.x - static_cast<float>(w) * 0.5f;
-        const Rectangle plate{x - 3.0f * ui_scale, y - static_cast<float>(size) * 0.5f - 2.0f * ui_scale,
-                              static_cast<float>(w) + 6.0f * ui_scale, static_cast<float>(size) + 4.0f * ui_scale};
-        DrawRectangleRec(plate, Color{20, 20, 24, 200});
-        DrawRectangleLinesEx(plate, 1.5f * ui_scale, owner);
-        board_text(text.c_str(), static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)) - size / 2, size,
-                 RAYWHITE);
+        const float pad = 3.0f * ui_scale;
+        const float gem = m.marker ? 7.0f * ui_scale : 0.0f;  // the diamond before a marker's words
+        const float w = static_cast<float>(board_text_width(text.c_str(), size)) + 2.0f * pad + (m.marker ? 2.0f * gem + pad : 0.0f);
+        const float h = static_cast<float>(size) + 4.0f * ui_scale;
+        std::vector<Rectangle> options;
+        for (const float k : {1.0f, -1.0f, 2.0f, -2.0f, 3.0f, -3.0f}) {
+            options.push_back(Rectangle{c.x - 0.5f * w, c.y - k * line - 0.5f * h, w, h});
+        }
+        options.push_back(Rectangle{c.x + line, c.y - 0.5f * h, w, h});
+        options.push_back(Rectangle{c.x - line - w, c.y - 0.5f * h, w, h});
+        const Rectangle plate = space.place(options);
+        DrawRectangleRec(plate, kPlate);
+        DrawRectangleLinesEx(plate, 1.0f, owner);
+        float x = plate.x + pad;
+        if (m.marker) {
+            const float y = plate.y + 0.5f * h;
+            const Vector2 top{x + gem, y - gem};
+            const Vector2 left{x, y};
+            const Vector2 bottom{x + gem, y + gem};
+            const Vector2 right{x + 2.0f * gem, y};
+            DrawTriangle(top, left, bottom, owner);
+            DrawTriangle(top, bottom, right, owner);
+            x += 2.0f * gem + pad;
+        }
+        board_text(text.c_str(), static_cast<int>(std::lround(x)),
+                   static_cast<int>(std::lround(plate.y + 0.5f * (h - static_cast<float>(size)))), size, kBoneText);
     }
 }
 
@@ -374,25 +364,37 @@ void draw_rule_markers(const core::GameState& state, const BoardCamera& cam, flo
 
 // D-181 (item 20): the centre of the battlefield, a small cross with a dot; and, when an active mission card counts
 // units within (or not within) X" of it, a dashed circle of each such X with its distance.
-void draw_centre(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
+// The distances are written with the other labels (`space`), clear of them; the cross and the circles without it.
+void draw_centre(const core::GameState& state, const BoardCamera& cam, float ui_scale, LabelSpace* space) {
     const CentreMarks marks = centre_marks(state);
     const Vector2 c = cam.to_screen(marks.centre);
-    const float arm = 9.0f * ui_scale;
-    const Color colour{235, 235, 240, 200};
-    DrawLineEx(Vector2{c.x - arm, c.y}, Vector2{c.x + arm, c.y}, 2.0f * ui_scale, colour);
-    DrawLineEx(Vector2{c.x, c.y - arm}, Vector2{c.x, c.y + arm}, 2.0f * ui_scale, colour);
-    DrawCircleV(c, 2.5f * ui_scale, colour);
-    const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
+    if (space == nullptr) {
+        const float arm = 9.0f * ui_scale;
+        const Color colour{231, 226, 215, 150};
+        DrawLineEx(Vector2{c.x - arm, c.y}, Vector2{c.x + arm, c.y}, 1.5f * ui_scale, colour);
+        DrawLineEx(Vector2{c.x, c.y - arm}, Vector2{c.x, c.y + arm}, 1.5f * ui_scale, colour);
+    }
+    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
     for (const float mm : marks.radii_mm) {
         const float r = cam.to_px(mm);
-        constexpr int kDashes = 48;
-        for (int i = 0; i < kDashes; i += 2) {
-            const float a0 = 360.0f * static_cast<float>(i) / kDashes;
-            DrawRing(c, std::max(0.0f, r - 1.5f * ui_scale), r, a0, a0 + 360.0f / kDashes, 4, Color{255, 225, 120, 200});
+        if (space == nullptr) {
+            constexpr int kDashes = 48;
+            for (int i = 0; i < kDashes; i += 2) {
+                const float a0 = 360.0f * static_cast<float>(i) / kDashes;
+                DrawRing(c, std::max(0.0f, r - ui_scale), r, a0, a0 + 360.0f / kDashes, 4, Color{216, 200, 155, 110});
+            }
+            continue;
         }
         const std::string text = std::to_string(static_cast<int>(std::lround(mm / core::MM_PER_INCH))) + "\" of centre";
-        board_text(text.c_str(), static_cast<int>(std::lround(c.x + r * 0.71f + 4.0f * ui_scale)),
-                 static_cast<int>(std::lround(c.y - r * 0.71f)) - size, size, Color{255, 225, 120, 230});
+        const float w = static_cast<float>(board_text_width(text.c_str(), size));
+        const float h = static_cast<float>(size);
+        const float d = r * 0.71f + 3.0f * ui_scale;
+        const Rectangle at = space->place({Rectangle{c.x + d, c.y - d - h, w, h}, Rectangle{c.x - d - w, c.y - d - h, w, h},
+                                           Rectangle{c.x + d, c.y + d, w, h}, Rectangle{c.x - d - w, c.y + d, w, h},
+                                           Rectangle{c.x - 0.5f * w, c.y - r - h - 2.0f * ui_scale, w, h},
+                                           Rectangle{c.x - 0.5f * w, c.y + r + 2.0f * ui_scale, w, h}});
+        board_text(text.c_str(), static_cast<int>(std::lround(at.x)), static_cast<int>(std::lround(at.y)), size,
+                   Color{216, 200, 155, 200});
     }
 }
 
@@ -407,15 +409,15 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         const float r = cam.to_px(m.radius_mm);
         const Color tint = m.controller ? side_color(*m.controller) : Color{200, 200, 205, 255};
         // Look A: an objective nobody holds is a faint range ring; a held one is ringed in its controller's colour.
-        const float thick = (m.secured ? 4.0f : m.controller ? 2.0f : 1.5f) * ui_scale;
-        const float ring_alpha = m.controller ? 0.9f : 0.45f;
+        const float thick = (m.secured ? 3.0f : 1.0f) * ui_scale;
+        const float ring_alpha = m.controller ? 0.55f : 0.35f;
         float below_centre = 0.0f;  // Look A (D-190): the label goes inside the area, under its marker
         if (!labels && m.shape) {
             // M129 (D-131): a terrain objective: its polygon.
-            fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.16f : 0.07f));
+            fill_terrain_shape(cam, *m.shape, ColorAlpha(tint, m.controller ? 0.07f : 0.03f));
             draw_world_loop(cam, m.shape->vertices, thick, ColorAlpha(tint, ring_alpha));
         } else if (!labels) {
-            DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.16f : 0.07f));
+            DrawCircleV(c, r, ColorAlpha(tint, m.controller ? 0.07f : 0.03f));
             DrawRing(c, std::max(0.0f, r - thick), r, 0.0f, 360.0f, 96, ColorAlpha(tint, ring_alpha));
         }
         if (m.marker_radius_mm > 0.0f) {  // M93 (D-094): the 40 mm marker itself, inside its 3" range
@@ -453,14 +455,15 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         }
         if (m.consolidating && !labels) {  // M90 (D-091): the Objective Consolidation's area, outlined in gold
             if (m.shape) {
-                draw_world_loop(cam, m.shape->vertices, thick + 3.0f * ui_scale, Color{240, 200, 60, 230});
+                draw_world_loop(cam, m.shape->vertices, thick + 3.0f * ui_scale, kAmberC);
             } else {
-                DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, Color{240, 200, 60, 230});
+                DrawRing(c, r, r + 3.0f * ui_scale, 0.0f, 360.0f, 96, kAmberC);
             }
         }
-        // Look A (D-190): the name inside the objective's own area, under its marker, so two areas close together never
-        // carry each other's names (Joe's playtest: South centre's name was drawn over North centre). The text shrinks
-        // to the area's width, and is left out when the area is too small on screen to hold it.
+        // Look A (D-190): the name inside the objective's own area, under its marker (or beside it while that place is
+        // held), so two areas close together never carry each other's names (Joe's playtest: South centre's name was
+        // drawn over North centre). The text shrinks to the area's width, and is left out when the area is too small
+        // on screen to hold it.
         if (!labels) continue;
         // Look A: in capitals on a dark plate edged in the controller's colour (the mockups' "WEST · HELD 10 : 0"), and
         // taken in the labels' space first, so the units' tags move clear of it.
@@ -495,13 +498,46 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
         const int w = width_at(size);
         if (static_cast<float>(w) <= room || m.shape) {
             const float gap = 3.0f * ui_scale;
-            const int tx = static_cast<int>(std::lround(c.x)) - w / 2;
-            const int ty = below_centre > 0.0f ? static_cast<int>(std::lround(c.y + below_centre + gap))
-                                               : static_cast<int>(std::lround(c.y)) - size / 2;
             const float pad = 4.0f * ui_scale;
-            const Rectangle plate{static_cast<float>(tx) - pad, static_cast<float>(ty) - 2.0f * ui_scale,
-                                  static_cast<float>(w) + 2.0f * pad, static_cast<float>(size) + 4.0f * ui_scale};
-            labels->take(plate);
+            const float pw = static_cast<float>(w) + 2.0f * pad;
+            const float ph = static_cast<float>(size) + 4.0f * ui_scale;
+            // Look A (D-190, the board pass): the plate beside its marker as the mockups', in the first place clear of the
+            // other labels and of every base: under the marker, above it, to its right, to its left (else the first of
+            // them inside the board's visible area). A place beside the marker is offered only while the plate stays
+            // inside the objective's own range, so two areas close together never carry each other's names.
+            std::vector<Rectangle> places;
+            if (below_centre > 0.0f) {
+                places.push_back(Rectangle{c.x - pw * 0.5f, c.y + below_centre + gap - 2.0f * ui_scale, pw, ph});
+                if (m.shape || below_centre + gap + ph <= r) {
+                    places.push_back(Rectangle{c.x - pw * 0.5f, c.y - below_centre - gap - ph, pw, ph});
+                }
+                if (!m.shape && below_centre + gap + pw <= r) {
+                    places.push_back(Rectangle{c.x + below_centre + gap, c.y - ph * 0.5f, pw, ph});
+                    places.push_back(Rectangle{c.x - below_centre - gap - pw, c.y - ph * 0.5f, pw, ph});
+                }
+            } else {
+                places.push_back(Rectangle{c.x - pw * 0.5f, c.y - ph * 0.5f, pw, ph});
+            }
+            if (m.shape) {
+                // D-190 part 26: models often stand on the marker, so elsewhere on the objective's own ground, the nearest
+                // to its marker first.
+                std::vector<std::pair<float, Rectangle>> more;
+                const core::Rect box = core::shape_bounds(*m.shape);
+                const Vector2 lo = cam.to_screen(box.min_x, box.max_y);
+                const Vector2 hi = cam.to_screen(box.max_x, box.min_y);
+                for (float y = lo.y + 0.5f * ph; y <= hi.y; y += 0.5f * ph) {
+                    for (float x = lo.x; x <= hi.x; x += 0.25f * pw) {
+                        const core::Position at = cam.to_world(Vector2{x, y});
+                        if (core::point_shape_signed_distance({at.x, at.y}, *m.shape) > 0.0) continue;
+                        more.emplace_back(std::hypot(x - c.x, y - c.y), Rectangle{x - 0.5f * pw, y - 0.5f * ph, pw, ph});
+                    }
+                }
+                std::stable_sort(more.begin(), more.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+                for (const auto& [distance, place] : more) places.push_back(place);
+            }
+            const Rectangle plate = labels->place(places);
+            const int tx = static_cast<int>(std::lround(plate.x + pad));
+            const int ty = static_cast<int>(std::lround(plate.y + 2.0f * ui_scale));
             DrawRectangleRec(plate, kPlate);
             DrawRectangleLinesEx(plate, 1.0f, m.controller ? tint : kPlateEdge);
             int x = tx;
@@ -524,9 +560,10 @@ void draw_objectives(const core::GameState& state, const BoardCamera& cam, float
 const Color kAreaFill{120, 116, 100, 255};
 const Color kAreaEdge{150, 146, 128, 255};
 const Color kExposedFill{96, 82, 62, 255};
-const Color kLightFill{92, 92, 86, 255};
-const Color kDenseFill{58, 59, 55, 255};
-const Color kDenseEdge{216, 206, 180, 255};
+// Dense walls solid bone bars and light obstacles a darker solid (D-190 part 24: an outline drew each wall as two bright
+// lines, and pieces that meet as a tangle).
+const Color kLightFill{118, 114, 102, 255};
+const Color kDenseFill{201, 193, 170, 255};
 
 // A convex polygon or a circle (world mm) filled on the screen.
 void fill_terrain_shape(const BoardCamera& cam, const core::TerrainShape& shape, Color colour) {
@@ -573,24 +610,65 @@ void draw_terrain_features(const core::GameState& state, const BoardCamera& cam,
                 break;
             case core::TerrainCategory::Light:
                 fill_terrain_shape(cam, m.shape, kLightFill);
-                outline_terrain_shape(cam, m.shape, 1.0f * ui_scale, ColorAlpha(kDenseEdge, 0.55f));
                 break;
             case core::TerrainCategory::Dense:
                 fill_terrain_shape(cam, m.shape, kDenseFill);
-                outline_terrain_shape(cam, m.shape, 2.0f * ui_scale, kDenseEdge);
                 break;
         }
     }
-    // The areas' names, at the top of each area (objective areas carry the objective's label already).
-    const int size = static_cast<int>(std::lround(11.0f * ui_scale));
-    for (const core::TerrainArea& a : state.terrain) {
-        if (a.objective) continue;
+}
+
+// Holds the places the models of a move in progress left, and their paths; whether any has moved.
+bool hold_move(const core::GameState& state, const BoardCamera& cam, LabelSpace& space) {
+    const core::Unit* unit = state.flow.move ? state.find_unit(state.flow.move->unit) : nullptr;
+    if (unit == nullptr) return false;
+    bool moved = false;
+    for (const core::Model& m : unit->models) {
+        const std::vector<core::Position> path = model_path(state, m.id);
+        if (path.size() < 2) continue;
+        moved = true;
+        const Vector2 from = cam.to_screen(path.front());
+        const float r = cam.to_px(std::max(m.base.diameter_mm, m.base.length_mm) * 0.5f);
+        space.take_base(Rectangle{from.x - r, from.y - r, 2.0f * r, 2.0f * r});
+        for (std::size_t i = 1; i < path.size(); ++i) {
+            const Vector2 a = cam.to_screen(path[i - 1]);
+            const Vector2 b = cam.to_screen(path[i]);
+            constexpr int kSteps = 8;  // a slanted path as a row of small boxes
+            for (int k = 0; k < kSteps; ++k) {
+                const float t = (static_cast<float>(k) + 0.5f) / static_cast<float>(kSteps);
+                const float w = std::max(4.0f, std::abs(b.x - a.x) / static_cast<float>(kSteps));
+                const float h = std::max(4.0f, std::abs(b.y - a.y) / static_cast<float>(kSteps));
+                space.take_base(Rectangle{a.x + (b.x - a.x) * t - 0.5f * w, a.y + (b.y - a.y) * t - 0.5f * h, w, h});
+            }
+        }
+    }
+    return moved;
+}
+
+// Look A (D-190, the board pass): no area names on the board, as the mockups; hovering an area names it with its
+// features and rules (terrain_tooltip). Only the areas a decision offers by name (named_terrain_areas) carry theirs, on
+// a plate clear of the other labels, so the player can find the one the list names.
+void draw_area_names(const core::GameState& state, const BoardCamera& cam, const std::vector<std::size_t>& named,
+                     float ui_scale, LabelSpace& space) {
+    const int size = static_cast<int>(std::lround(12.0f * ui_scale));
+    const float pad = 3.0f * ui_scale;
+    for (const std::size_t i : named) {
+        if (i >= state.terrain.size()) continue;
+        const core::TerrainArea& a = state.terrain[i];
+        if (a.objective) continue;  // the objective's plate names it
         const core::Rect b = core::shape_bounds(a.shape);
         const Vector2 top = cam.to_screen(0.5f * (b.min_x + b.max_x), b.max_y);
-        const int w = board_text_width(a.name.c_str(), size);
-        const int tx = static_cast<int>(std::lround(top.x)) - w / 2;
-        const int ty = static_cast<int>(std::lround(top.y)) + 2;
-        board_text(a.name.c_str(), tx, ty, size, ColorAlpha(kAreaEdge, 0.7f));
+        const Vector2 bottom = cam.to_screen(0.5f * (b.min_x + b.max_x), b.min_y);
+        const float w = static_cast<float>(board_text_width(a.name.c_str(), size)) + 2.0f * pad;
+        const float h = static_cast<float>(size) + 2.0f * pad;
+        const float x = top.x - 0.5f * w;
+        const Rectangle r = space.place({Rectangle{x, 0.5f * (top.y + bottom.y - h), w, h}, Rectangle{x, top.y, w, h},
+                                         Rectangle{x, bottom.y - h, w, h}, Rectangle{x, top.y - h, w, h},
+                                         Rectangle{x, bottom.y, w, h}});
+        DrawRectangleRec(r, kPlate);
+        DrawRectangleLinesEx(r, 1.0f, kPlateEdge);
+        board_text(a.name.c_str(), static_cast<int>(std::lround(r.x + pad)), static_cast<int>(std::lround(r.y + pad)), size,
+                   kBoneText);
     }
 }
 
@@ -654,7 +732,7 @@ void draw_base_cross(const BoardCamera& cam, const core::BasePose& pose, float t
 
 Color to_color(Rgb rgb) { return Color{rgb.r, rgb.g, rgb.b, 255}; }
 
-Color side_color(core::Side side) { return to_color(side_rgb(side)); }
+Color side_color(core::Side side) { return to_color(look_rgb(side)); }
 
 // Look A: one colour a side (the mockups); the unit's number tells its units apart (D-065).
 // A unit not on the battlefield (being set up, in reserves or embarked) has its side's colour too.
@@ -671,7 +749,7 @@ void fill_map_zones(const core::GameState& state, const BoardCamera& cam, std::o
     for (const ZoneView& z : zone_views(state)) {
         // D-185: neutral until the roll-off decides whose zone it is.
         const Color base = z.decided ? side_color(z.side) : Color{200, 200, 190, 255};
-        const Color colour = ColorAlpha(base, highlighted_zone == z.side ? 0.26f : 0.09f);
+        const Color colour = ColorAlpha(base, highlighted_zone == z.side ? 0.26f : 0.05f);
         for (const std::vector<core::Position>& piece : z.fill) {
             std::vector<Vector2> fan;
             fan.reserve(piece.size() + 1);
@@ -741,13 +819,13 @@ void draw_role_labels(const core::GameState& state, const BoardCamera& cam, floa
 
 }  // namespace
 
-void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale,
-                    LabelSpace& space);  // below (D-190)
+void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale);  // below (D-190)
 
 void draw_board(const core::GameState& state, const BoardCamera& cam,
                 const std::function<bool(core::UnitId)>& dimmed, std::optional<core::UnitId> emphasised,
                 float ui_scale, const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed,
-                std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible) {
+                std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible,
+                const std::vector<std::size_t>& named_areas) {
     const core::Rect board{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     DrawRectangleRec(cam.to_screen(board), kBoardFill);
     if (state.deployment_map) {
@@ -757,13 +835,13 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             const core::Rect zone = core::zone_rect(state.battlefield, state.side(side).deployment_zone.value());
             // M76: the zone a side is setting a unit up in, more strongly (D-082 part 2).
             DrawRectangleRec(cam.to_screen(zone),
-                             ColorAlpha(side_color(side), highlighted_zone == side ? 0.26f : 0.09f));
+                             ColorAlpha(side_color(side), highlighted_zone == side ? 0.26f : 0.05f));
         }
     }
     draw_terrain_areas(state, cam, ui_scale);  // M88 (D-087)
     draw_objectives(state, cam, ui_scale, nullptr);  // D-084 (M86)
     draw_grid(state.battlefield, cam);
-    draw_centre(state, cam, ui_scale);            // D-181 (item 20)
+    draw_centre(state, cam, ui_scale, nullptr);            // D-181 (item 20)
     draw_terrain_features(state, cam, ui_scale);  // M88: over the grid, under the bases
     draw_rule_markers(state, cam, ui_scale);      // M168b (D-175): under the bases
     DrawRectangleLinesEx(cam.to_screen(board), 1.0f, kEdge);
@@ -786,34 +864,52 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
     }
     // Every label over every base (Joe's playtest of 2026-12-26), each clear of the ones before it: the busy unit's
     // ("Shooting"), the objectives' and the roles' first, then the units' tags, which move round them.
+    // Every base is held too, so a label looks for a place clear of the models first.
     LabelSpace space(visible);
-    draw_busy_unit(state, cam, ui_scale, space);  // Look A (D-190)
-    draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
-    if (state.deployment_map) draw_role_labels(state, cam, ui_scale, space);
-    // The "in combat" tags stand at fixed places under their units, so they are taken before any unit's tag is placed.
+    draw_busy_unit(state, cam, ui_scale);  // Look A (D-190): its rings
     for (const core::Unit& unit : state.units) {
-        if (unit_style(state, unit.id)) draw_in_combat_tag(state, unit, cam, ui_scale, space);
+        for (const core::Model& model : unit.models) {
+            const Vector2 mc = cam.to_screen(model.position);
+            const float mr = cam.to_px(std::max(model.base.diameter_mm, model.base.length_mm) * 0.5f);
+            space.take_base(Rectangle{mc.x - mr, mc.y - mr, 2.0f * mr, 2.0f * mr});
+        }
     }
-    for (const core::Unit& unit : state.units) {
-        if (const auto style = unit_style(state, unit.id)) {
-            draw_unit_tag(unit, *style, side_color(unit.side), cam, dimmed && dimmed(unit.id), emphasised == unit.id,
+    // A move in progress: the places its models left and their paths are drawn over the board too (draw_move_in_progress),
+    // so the labels keep clear of them (the recheck of 2026-12-27).
+    const bool mid_move = hold_move(state, cam, space);
+    if (state.deployment_map) draw_role_labels(state, cam, ui_scale, space);
+    draw_objectives(state, cam, ui_scale, &space);  // D-281: the names over the walls
+    // One tag a unit: the busy unit's first, then those with words, then the plain numbers.
+    const std::optional<BusyUnit> busy = busy_unit(state);
+    for (int pass = 0; pass < 3; ++pass) {
+        for (const core::Unit& unit : state.units) {
+            const auto style = unit_style(state, unit.id);
+            if (!style || unit.models.empty()) continue;
+            const bool doing = busy && busy->unit == unit.id;
+            const bool engaged = core::is_engaged(state, unit);
+            const bool named = emphasised == unit.id;
+            if (pass != (doing ? 0 : engaged || named ? 1 : 2)) continue;
+            // Mid-move the amber rings and the panel say whose move it is: its tag is the number alone.
+            std::string word = doing && !(mid_move && state.flow.move->unit == unit.id) ? busy->doing : std::string();
+            if (!word.empty()) word[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(word[0])));
+            draw_unit_tag(unit, *style, side_color(unit.side), cam, !doing && dimmed && dimmed(unit.id), named, word, engaged,
                           ui_scale, space);
         }
     }
-    draw_mission_marks(state, cam, ui_scale);  // M133 (D-135): over everything
+    draw_area_names(state, cam, named_areas, ui_scale, space);
+    draw_mission_marks(state, cam, ui_scale, space);  // M133 (D-135)
+    draw_centre(state, cam, ui_scale, &space);
 }
 
 // Look A (D-190): the unit the game is busy with (either side's: Joe's ask, to see which unit the enemy selected), each
-// base ringed in amber and "Moving", "Charging", "Shooting" ... above the unit.
-void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale, LabelSpace& space) {
+// base ringed in amber; its tag says what it is doing (draw_unit_tag).
+void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
     const std::optional<BusyUnit> busy = busy_unit(state);
     if (!busy) return;
     const core::Unit* unit = state.find_unit(busy->unit);
     if (unit == nullptr || unit->models.empty()) return;
-    const Color amber{227, 166, 60, 255};
-    const float ring = 3.0f * ui_scale;
-    float top = 1e9f;
-    float x = 0.0f;
+    const Color amber = kAmberC;
+    const float ring = 2.0f * ui_scale;
     for (const core::Model& m : unit->models) {
         const Vector2 c = cam.to_screen(m.position);
         const float r = cam.to_px(m.base.diameter_mm * 0.5f);
@@ -822,19 +918,7 @@ void draw_busy_unit(const core::GameState& state, const BoardCamera& cam, float 
         } else {
             draw_base_outline(cam, core::pose_of(m), ring * 0.5f, ring, amber);
         }
-        top = std::min(top, c.y - cam.to_px(std::max(m.base.diameter_mm, m.base.length_mm) * 0.5f));
-        x += c.x;
     }
-    x /= static_cast<float>(unit->models.size());
-    const int size = static_cast<int>(std::lround(14.0f * ui_scale));
-    const int w = board_text_width(busy->doing.c_str(), size);
-    const int pad = static_cast<int>(std::lround(4.0f * ui_scale));
-    const int tx = static_cast<int>(std::lround(x)) - w / 2;
-    const int ty = static_cast<int>(std::lround(top - ring * 2.0f)) - size - pad;
-    space.take(Rectangle{static_cast<float>(tx - pad), static_cast<float>(ty - pad / 2), static_cast<float>(w + 2 * pad),
-                         static_cast<float>(size + pad)});
-    DrawRectangle(tx - pad, ty - pad / 2, w + 2 * pad, size + pad, amber);
-    board_text(busy->doing.c_str(), tx, ty, size, Color{17, 18, 20, 255});
 }
 
 void draw_ghost_unit(const BoardCamera& cam, const std::vector<GhostBase>& bases, Color tint, const std::string& label,

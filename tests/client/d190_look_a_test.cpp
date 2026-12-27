@@ -3,22 +3,29 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <span>
+#include <string>
 #include <vector>
 
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/units.hpp"
+#include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/engine/replay.hpp"
 #include "core/rules/scoring_forecast.hpp"
+#include "attack_forecast.hpp"
 #include "mission_view.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
 #include "timeline.hpp"
 #include "datasheet_view.hpp"
 #include "head_to_head.hpp"
+#include "move_card.hpp"
+#include "stratagem_picks.hpp"
 #include "action_text.hpp"
 #include "board_interaction.hpp"
 #include "choice_groups.hpp"
@@ -366,4 +373,425 @@ TEST(D190_UnitScores, TheLineNamesEachScoreOutOfTen) {
     EXPECT_EQ(unit_scores_line(UnitScores{4, std::nullopt, 7}),
               "Shooting 4/10  \u00b7  Melee -  \u00b7  Toughness 7/10");
     EXPECT_NE(unit_scores_explained().find("out of 10"), std::string::npos);
+}
+
+// Look A part 8 (D-190): an active card's ways to score this battle round, each with its status. A row "on track"
+// gives what core's evaluate_block gives it now; "at risk" scores in its player's turn and gives nothing now; a card no
+// longer active has no rows; the brief drops the VP the panel shows beside it.
+TEST(D190_MissionRows, EachRowsStatusFollowsWhatItWouldGiveNow) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t rows = 0;
+    bool on_track = false;
+    bool at_risk = false;
+    for (std::size_t f = 0; f < t.size(); f += 25) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        for (const SideMissionView& s : view->sides) {
+            for (const std::vector<CardVpView>* cards : {&s.primaries, &s.secondaries}) {
+                for (const CardVpView& c : *cards) {
+                    if (!c.active || gs.flow.battle_round < 1 || gs.result) {
+                        EXPECT_TRUE(c.rows.empty()) << c.name << " frame " << f;
+                        continue;
+                    }
+                    for (const MissionRowView& r : c.rows) {
+                        ++rows;
+                        EXPECT_FALSE(r.text.empty());
+                        EXPECT_FALSE(r.brief.empty());
+                        EXPECT_EQ(r.brief.find(" VP if "), std::string::npos) << r.brief;
+                        if (r.status == RowStatus::OnTrack) {
+                            on_track = true;
+                            EXPECT_GT(r.vp, 0) << r.text;
+                        }
+                        if (r.status == RowStatus::AtRisk) {
+                            at_risk = true;
+                            EXPECT_EQ(r.vp, 0) << r.text;
+                            EXPECT_EQ(turn_side(gs), s.side) << r.text;
+                        }
+                        if (r.status == RowStatus::Later) EXPECT_EQ(r.vp, 0) << r.text;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(rows, 50u);
+    EXPECT_TRUE(on_track);
+    EXPECT_TRUE(at_risk);
+}
+
+// D-190 part 8 (Codex on PR 201): with the session's log, a scored row shows what it gave (core's MissionVpScored for
+// its card, block and row), so a card's rows add up to what the card scored this round; the tally counts every card.
+TEST(D190_MissionRows, ScoredRowsShowWhatEachRowGaveFromTheLog) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::vector<LogEntry> log;
+    std::size_t scored_rows = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        log.push_back(LogEntry{t.frame(f).label, t.frame(f).events});
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs, &log);
+        if (!view || gs.flow.battle_round < 1 || gs.result) continue;
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        for (const SideMissionView& s : view->sides) {
+            int round_vp = 0;
+            for (const ScoringCard& c : gs.mission->cards) {
+                if (c.side == s.side && r < c.vp_by_round.size()) round_vp += c.vp_by_round[r];
+            }
+            EXPECT_EQ(s.scored_this_round, round_vp) << "frame " << f;
+            for (const std::vector<CardVpView>* cards : {&s.primaries, &s.secondaries}) {
+                for (const CardVpView& c : *cards) {
+                    int rows_vp = 0;
+                    bool any_passed = false;
+                    for (const MissionRowView& row : c.rows) {
+                        if (row.status != RowStatus::Scored) continue;
+                        ++scored_rows;
+                        any_passed = true;
+                        EXPECT_GT(row.vp, 0) << row.text;
+                        rows_vp += row.vp;
+                    }
+                    if (any_passed && r < c.vp_by_round.size()) {
+                        EXPECT_LE(rows_vp, c.vp_by_round[r]) << c.name << " frame " << f;
+                    }
+                }
+            }
+        }
+    }
+    EXPECT_GT(scored_rows, 0u);
+}
+
+// D-190 part 8 (Codex on PR 201): a side's open VP share the allowances, as score_block applies them: each source's
+// battle and battle-round caps across its cards, a card's cap across its blocks. With the caps cut to 2 VP a source,
+// no side shows more than 2 VP open from either source, and a row that can gain nothing is never "at risk".
+TEST(D190_MissionRows, OpenRowsShareTheSourceAllowanceAcrossCards) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t capped_frames = 0;
+    for (std::size_t f = 0; f < t.size(); f += 5) {
+        GameState gs = t.frame(f).state;
+        if (!gs.mission || gs.flow.battle_round < 1 || gs.result) continue;
+        // Room for 2 VP more from each source this battle round, for the side that has scored the most.
+        std::array<std::array<int, 2>, 2> used{};  // [side][primary, secondary] scored this round
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        for (const ScoringCard& c : gs.mission->cards) {
+            if (r < c.vp_by_round.size()) used[side_index(c.side)][c.kind == CardKind::Primary ? 0 : 1] += c.vp_by_round[r];
+        }
+        const int top = std::max({used[0][0], used[0][1], used[1][0], used[1][1]});
+        gs.mission->vp_caps.primary.round = top + 2;
+        gs.mission->vp_caps.secondary.round = top + 2;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        ASSERT_TRUE(view.has_value());
+        for (const SideMissionView& s : view->sides) {
+            const std::size_t si = side_index(s.side);
+            int open_primary = 0;
+            int open_secondary = 0;
+            for (const CardVpView& c : s.primaries) {
+                for (const MissionRowView& row : c.rows) open_primary += row.status == RowStatus::OnTrack ? row.vp : 0;
+            }
+            for (const CardVpView& c : s.secondaries) {
+                for (const MissionRowView& row : c.rows) open_secondary += row.status == RowStatus::OnTrack ? row.vp : 0;
+            }
+            EXPECT_LE(open_primary, top + 2 - used[si][0]) << "frame " << f;
+            EXPECT_LE(open_secondary, top + 2 - used[si][1]) << "frame " << f;
+            if (open_primary + open_secondary > 0) ++capped_frames;
+        }
+    }
+    EXPECT_GT(capped_frames, 0u);
+}
+
+// D-190 part 10: the "AGAINST" block reads the target's own characteristics and core's destroy_value.
+TEST(D190_TargetPanel, ReadsTheTargetAndWhatDestroyingItIsWorth) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    const GameState& gs = t.frame(t.size() / 2).state;
+    std::size_t checked = 0;
+    for (const Unit& u : gs.units) {
+        if (u.models.empty()) continue;
+        const std::optional<TargetPanelView> v = target_panel_view(gs, u.id, std::nullopt);
+        ASSERT_TRUE(v.has_value());
+        EXPECT_EQ(v->models, static_cast<int>(u.models.size()));
+        EXPECT_GT(v->toughness, 0);
+        EXPECT_GT(v->wounds, 0);
+        EXPECT_GE(v->wounds_left, v->models);
+        EXPECT_EQ(v->vp_if_destroyed, destroy_value(gs, opponent(u.side), u.id, std::nullopt));
+        ++checked;
+    }
+    EXPECT_GT(checked, 0u);
+    EXPECT_FALSE(target_panel_view(gs, UnitId{999999}, std::nullopt).has_value());
+}
+
+// D-190 part 11: the Command phase's plan reads the panel's rows: what scores as the phase ends (on track), the rows to
+// do this turn (at risk, with the VP their words state) and to keep (on track at the end of the turn), and the opponent's
+// cards that would score.
+TEST(D190_CommandPlan, ThePlanIsTheRowsOfThisTurn) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t items = 0;
+    for (std::size_t f = 0; f < t.size(); f += 10) {
+        const GameState& gs = t.frame(f).state;
+        if (phase_of(gs.flow.stage) != Phase::Command || gs.result) continue;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        const Side side = turn_side(gs);
+        const std::vector<CardForecast> forecasts = card_forecasts(gs);
+        const CommandPlan plan = command_plan(gs, *view, side, forecasts);
+        int phase_end = 0;
+        for (const std::vector<CardVpView>* cards : {&view->sides[side_index(side)].primaries,
+                                                     &view->sides[side_index(side)].secondaries}) {
+            for (const CardVpView& c : *cards) {
+                for (const MissionRowView& r : c.rows) {
+                    if (r.status == RowStatus::OnTrack && r.when.find("Command phase") != std::string::npos) {
+                        phase_end += r.vp;
+                    }
+                }
+            }
+        }
+        EXPECT_EQ(plan.phase_end_vp, phase_end) << "frame " << f;
+        bool keeping = false;
+        for (const PlanItem& item : plan.plan) {
+            ++items;
+            EXPECT_FALSE(item.text.empty());
+            EXPECT_NE(item.text.rfind("Or: ", 0), 0u) << item.text;  // an item stands alone
+            if (item.keep) keeping = true;
+            if (!item.keep && !item.warning) EXPECT_FALSE(keeping) << "the rows to do come before the rows to keep";
+            if (item.warning) EXPECT_NE(item.text.find("They score"), std::string::npos);
+        }
+    }
+    EXPECT_GT(items, 0u);
+}
+
+// Look A (D-190, layout pass 2): a row's brief in the mockups' short words; the whole wording stays its text.
+TEST(D190_MissionRows, BriefsUseTheShortWords) {
+    EXPECT_EQ(short_words("You control at least one central objective"), "Hold a central objective");
+    EXPECT_EQ(short_words("You control at least one expansion objective"), "Hold an expansion objective");
+    EXPECT_EQ(short_words("You control two or more objectives in No Man's Land"), "Hold 2+ objectives in No Man's Land");
+    EXPECT_EQ(short_words("You control your opponent's home objective"), "Hold their home objective");
+    EXPECT_EQ(short_words("There is exactly one objective cleansed this turn"), "Exactly one objective cleansed this turn");
+    EXPECT_EQ(short_words("there are no expansion objectives you don't control"), "no expansion objectives you don't control");
+    EXPECT_EQ(short_words("there is at least one of your units within 6\" of the centre"),
+              "at least one of your units within 6\" of the centre");
+}
+
+// Look A (D-190, layout pass 2): a row's brief starts with "Hold", not "You hold".
+TEST(D190_MissionRows, ABriefStartsWithHold) {
+    EXPECT_EQ(short_words("you control at least one central objective"), "hold a central objective");
+}
+
+// ==== D-190 part 23 (the review of 2026-12-26) ====
+
+// The move card: its checks are open before anything moves, then ticked or crossed by core's own reasons.
+TEST(D190_MoveCard, TheChecksAreCoresReasonsSortedByWhatTheyAreAbout) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t open = 0;
+    std::size_t good = 0;
+    std::size_t bad = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MoveCard> card = move_card(gs);
+        const bool moving = gs.pending && std::holds_alternative<decision::MoveModels>(gs.pending->kind);
+        EXPECT_EQ(card.has_value(), moving && gs.flow.move.has_value()) << "frame " << f;
+        if (!card) continue;
+        EXPECT_FALSE(card->heading.empty());
+        EXPECT_EQ(card->started, !gs.flow.move->paths.empty());
+        EXPECT_EQ(card->problems, move_end_problems(gs));
+        std::size_t crossed = 0;
+        for (const MoveCheck& c : card->checks) {
+            EXPECT_EQ(c.text.find("D-0"), std::string::npos) << c.text;
+            if (c.state == CheckState::Open) ++open;
+            if (c.state == CheckState::Good) ++good;
+            if (c.state == CheckState::Bad && c.text.find("points") == std::string::npos) ++crossed;
+            if (!card->started) EXPECT_EQ(c.state, CheckState::Open) << c.text;
+        }
+        // Once a model has moved, a problem always crosses a check, and only a problem does.
+        if (card->started) EXPECT_EQ(crossed > 0, !card->problems.empty()) << "frame " << f;
+        bad += crossed;
+    }
+    EXPECT_GT(open, 0u);
+    EXPECT_GT(good, 0u);
+    EXPECT_GT(bad, 0u);
+}
+
+// The move's worth reads who would hold each objective where the models stand now, not the control stored as the last
+// phase ended (14.02): a unit moved onto an objective its side doesn't hold yet is told it scores.
+TEST(D190_MoveCard, MovingOntoAnObjectiveScoresBeforeThePhaseEnds_1402) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t taken = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MoveCard> card = move_card(gs);
+        if (!card || !card->started || !card->problems.empty()) continue;
+        const Unit& unit = *gs.find_unit(card->unit);
+        if (turn_side(gs) != unit.side) continue;
+        const bool scores = std::any_of(card->checks.begin(), card->checks.end(),
+                                        [](const MoveCheck& c) { return c.state == CheckState::Points; });
+        // The objectives this side would take with the models where they stand, and doesn't control yet.
+        const bool takes = std::any_of(
+            gs.mission->objectives.begin(), gs.mission->objectives.end(), [&](const ObjectiveArea& area) {
+                return area.controller != unit.side &&
+                       determine_control(area, level_of_control(gs, area), true).controller == unit.side;
+            });
+        if (scores && takes) ++taken;
+    }
+    EXPECT_GT(taken, 0u);
+}
+
+// Codex on PR 215: the cards of one source share its cap, so a move is never told more than they can score together.
+TEST(D190_MoveCard, TheMovesWorthKeepsTheCapsTheCardsShare) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t capped = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        const std::optional<MoveCard> plain = move_card(gs);
+        if (!plain || !plain->started) continue;
+        const Side side = gs.find_unit(plain->unit)->side;
+        // Every card of this side twice, and room for 1 VP more this battle round from each source.
+        std::array<int, 2> used{};
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        const std::vector<ScoringCard> cards = gs.mission->cards;
+        for (const ScoringCard& c : cards) {
+            if (c.side != side) continue;
+            ScoringCard again = c;
+            again.vp_by_round.clear();
+            gs.mission->cards.push_back(again);
+            if (r < c.vp_by_round.size()) used[c.kind == CardKind::Primary ? 0 : 1] += c.vp_by_round[r];
+        }
+        gs.mission->vp_caps.primary.round = used[0] + 1;
+        gs.mission->vp_caps.secondary.round = used[1] + 1;
+        const std::optional<MoveCard> card = move_card(gs);
+        ASSERT_TRUE(card.has_value());
+        for (const MoveCheck& c : card->checks) {
+            if (c.state != CheckState::Points) continue;
+            const std::size_t arrow = c.detail.find("\u2192 ");
+            ASSERT_NE(arrow, std::string::npos) << c.detail;
+            EXPECT_LE(std::stoi(c.detail.substr(arrow + std::string("\u2192 ").size())), 2) << "frame " << f << ": " << c.detail;
+            ++capped;
+        }
+    }
+    EXPECT_GT(capped, 0u);
+}
+
+TEST(D190_PlainText, AnArrowIsDrawnAsOne) {
+    EXPECT_EQ(plain_text("Save 3+ -> 4+"), "Save 3+ \u2192 4+");
+}
+
+TEST(D190_MissionRows, TheOpenVpIsTheBestOfEachGroupOfAlternatives) {
+    const auto row = [](RowStatus status, const char* text, int vp, const char* offer) {
+        MissionRowView r;
+        r.status = status;
+        r.text = text;
+        r.vp = vp;
+        r.offer = offer;
+        return r;
+    };
+    // Two alternatives count once, at the better one; what is scored or comes later isn't open; "5 ea" is one item's.
+    EXPECT_EQ(open_vp({row(RowStatus::AtRisk, "exactly one", 0, "2"), row(RowStatus::AtRisk, "or instead: two", 0, "5")}), 5);
+    EXPECT_EQ(open_vp({row(RowStatus::OnTrack, "a", 4, "3"), row(RowStatus::AtRisk, "b", 0, "5 ea"),
+                       row(RowStatus::Scored, "c", 3, "3"), row(RowStatus::Later, "d", 0, "8")}),
+              9);
+    EXPECT_EQ(open_vp({}), 0);
+}
+
+TEST(D190_MissionRows, ARowAtRiskSaysItsVpAndWhoHoldsItsObjectives) {
+    const Timeline t = m134_timeline();
+    int offers = 0;
+    int reasons = 0;
+    for (std::size_t f = 0; f < t.size(); f += 40) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        for (const SideMissionView& side : view->sides) {
+            for (const CardVpView& c : side.primaries) {
+                for (const MissionRowView& r : c.rows) {
+                    if (r.status != RowStatus::AtRisk) continue;
+                    if (!r.offer.empty()) {
+                        ++offers;
+                        EXPECT_TRUE(r.offer[0] >= '1' && r.offer[0] <= '9') << r.offer;
+                        EXPECT_EQ(r.offer.find("VP"), std::string::npos) << r.offer;
+                    }
+                    EXPECT_EQ(r.reason.empty(), r.objectives.empty()) << r.reason;
+                    if (!r.reason.empty()) ++reasons;
+                }
+            }
+        }
+    }
+    EXPECT_GT(offers, 0);
+    EXPECT_GT(reasons, 0);
+}
+
+// The rows at risk share what the source's caps leave, so "open" is never more than the cards can score.
+TEST(D190_MissionRows, TheOpenVpStaysWithinTheCaps) {
+    const Timeline t = m134_timeline();
+    int open_rows = 0;
+    for (std::size_t f = 0; f < t.size(); f += 40) {
+        GameState gs = t.frame(f).state;
+        if (!gs.mission || gs.result || gs.flow.battle_round < 1) continue;
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        for (const Side side : {Side::A, Side::B}) {
+            int used = 0;
+            for (const ScoringCard& c : gs.mission->cards) {
+                if (c.side == side && c.kind == CardKind::Primary && r < c.vp_by_round.size()) used += c.vp_by_round[r];
+            }
+            GameState capped = gs;
+            capped.mission->vp_caps.primary.round = used + 1;  // room for 1 VP more this battle round
+            const std::optional<MissionPanelView> view = mission_panel_view(capped);
+            ASSERT_TRUE(view.has_value());
+            int open = 0;
+            for (const CardVpView& c : view->sides[side_index(side)].primaries) open += open_vp(c.rows);
+            EXPECT_LE(open, 1) << "frame " << f;
+            open_rows += open;
+        }
+    }
+    EXPECT_GT(open_rows, 0);
+}
+
+// A row whose moment has passed this battle round (the end of the Command phase, later in that turn) offers no VP.
+TEST(D190_MissionRows, ARowWhoseMomentHasPassedOffersNothing) {
+    const Timeline t = m134_timeline();
+    int passed = 0;
+    for (std::size_t f = 0; f < t.size(); f += 40) {
+        const GameState& gs = t.frame(f).state;
+        const Phase phase = phase_of(gs.flow.stage);
+        if (phase == Phase::None || phase == Phase::Command) continue;
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        for (const CardVpView& c : view->sides[side_index(turn_side(gs))].primaries) {
+            for (const MissionRowView& r : c.rows) {
+                if (r.when != "end of your Command phase") continue;
+                EXPECT_TRUE(r.offer.empty()) << "frame " << f << ": " << r.text << " offers " << r.offer;
+                ++passed;
+            }
+        }
+    }
+    EXPECT_GT(passed, 0);
+}
+
+// 14.02: an objective neither player controls may be contested, so its row never says it is empty.
+TEST(D190_MissionRows, AnObjectiveNobodyControlsIsHeldByNobody) {
+    const Timeline t = m134_timeline();
+    int nobody = 0;
+    for (std::size_t f = 0; f < t.size(); f += 40) {
+        GameState gs = t.frame(f).state;
+        if (!gs.mission) continue;
+        for (ObjectiveArea& o : gs.mission->objectives) o.controller.reset();
+        const std::optional<MissionPanelView> view = mission_panel_view(gs);
+        if (!view) continue;
+        for (const SideMissionView& side : view->sides) {
+            for (const CardVpView& c : side.primaries) {
+                for (const MissionRowView& r : c.rows) {
+                    if (r.reason.empty()) continue;
+                    EXPECT_EQ(r.reason.rfind("Nobody holds ", 0), 0u) << r.reason;
+                    ++nobody;
+                }
+            }
+        }
+    }
+    EXPECT_GT(nobody, 0);
+}
+
+TEST(D190_Colours, TheScreensDrawASideInTheMockupsColours) {
+    EXPECT_EQ(look_rgb(Side::A), (Rgb{91, 147, 211}));
+    EXPECT_EQ(look_rgb(Side::B), (Rgb{208, 88, 60}));
 }

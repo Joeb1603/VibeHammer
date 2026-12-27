@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "58e9-5212-f5a6-c12d",
+    "name": "Their Number is Legion",
+    "hash": "fnv1a64:8ae279df5382bba5"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "on_activation": {
+            "name": "Reanimation Protocols",
+            "reroll": true
+          }
+        }
+      ]
+    }
+  ]
+}

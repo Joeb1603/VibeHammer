@@ -6,7 +6,8 @@ namespace wh40k::client::app {
 
 void App::draw_aura_marks() {
     if (auras_.empty()) return;
-    const Color colour = ring_color(RingKind::Aura);
+    Color colour = ring_color(RingKind::Aura);
+    colour.a = 200;  // the ring's own colour is faint: a small dot in it wouldn't show on a base
     for (const core::Unit& u : state().units) {
         if (!in_an_aura(auras_, u.id)) continue;
         for (const core::Model& m : u.models) {
@@ -27,27 +28,52 @@ void App::draw_ring_tooltip(const core::Position& at) {
     for (std::string& line : mission_tooltip(state(), at)) objectives.push_back(std::move(line));  // M133 (D-135)
     const std::vector<std::string> auras = aura_tooltip(state(), auras_, at);  // M153 (D-155)
     if (kinds.empty() && terrain.empty() && objectives.empty() && auras.empty()) return;
+    // The review of 2026-12-26 (D-190 part 23): the board is read, not covered. Resting on it says in one dim line what
+    // is there; the rules behind it show only while Alt is held.
+    if (!ImGui::GetIO().KeyAlt) {
+        std::string what;
+        const auto add = [&what](std::string line) {
+            line = plain_text(line);
+            if (const std::size_t colon = line.find(": "); colon != std::string::npos) line.resize(colon);
+            if (line.empty() || what.find(line) != std::string::npos) return;
+            what += (what.empty() ? "" : " \u00b7 ") + line;
+        };
+        for (const std::string& line : objectives) {
+            if (line.rfind("  ", 0) != 0) add(line);
+        }
+        if (!terrain.empty()) add(terrain.front());
+        for (const std::string& line : auras) {
+            if (line.rfind("  ", 0) != 0) add(line);
+        }
+        if (what.empty()) return;  // only a range ring: nothing by default
+        ImGui::BeginTooltip();
+        ImGui::TextUnformatted(what.c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("Alt: rules");
+        ImGui::EndTooltip();
+        return;
+    }
     ImGui::BeginTooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
     for (const RingKind k : kinds) {
         ImGui::TextColored(to_imvec(ring_color(k)), "%s", std::string(ring_name(k)).c_str());
-        ImGui::TextUnformatted(std::string(ring_meaning(k)).c_str());
+        ImGui::TextUnformatted(plain_text(std::string(ring_meaning(k))).c_str());
     }
     for (const std::string& line : auras) {  // M153 (D-155): each aura's name, what it does and who is in it
         if (line.rfind("  ", 0) == 0) {
-            ImGui::TextUnformatted(line.c_str());
+            ImGui::TextUnformatted(plain_text(line).c_str());
         } else {
-            ImGui::TextColored(to_imvec(ring_color(RingKind::Aura)), "%s", line.c_str());
+            ImGui::TextColored(to_imvec(ring_color(RingKind::Aura)), "%s", plain_text(line).c_str());
         }
     }
     for (const std::string& line : objectives) {
-        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", line.c_str());
+        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", plain_text(line).c_str());
     }
     for (std::size_t i = 0; i < terrain.size(); ++i) {
         if (i == 0 || terrain[i].rfind("  ", 0) != 0) {
-            ImGui::TextColored(ImVec4(0.85f, 0.8f, 0.6f, 1.0f), "%s", terrain[i].c_str());
+            ImGui::TextColored(ImVec4(0.85f, 0.8f, 0.6f, 1.0f), "%s", plain_text(terrain[i]).c_str());
         } else {
-            ImGui::TextUnformatted(terrain[i].c_str());
+            ImGui::TextUnformatted(plain_text(terrain[i]).c_str());
         }
     }
     ImGui::PopTextWrapPos();
@@ -126,56 +152,112 @@ std::optional<std::string> App::cant_shoot_text(core::UnitId unit) {
     return cant_shoot_cache_->second;
 }
 
+int App::hover_vp(const core::Unit& target) {
+    // For the side answering now, or the turn's: destroying an enemy unit of its own is what its cards count.
+    const core::GameState& gs = state();
+    const core::Side side = gs.pending ? gs.pending->side : core::turn_side(gs);
+    if (target.side == side) return 0;
+    const std::optional<core::UnitId> by = board_.actor() ? board_.actor() : selected_unit_;
+    const core::Unit* killer = by ? gs.find_unit(*by) : nullptr;
+    const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
+    const HeadToHeadKey key{killer != nullptr ? killer->id.v : 0u, target.id.v, generation_, step, showing_held_state()};
+    if (!hover_vp_ || hover_vp_->first != key) {
+        const std::optional<core::UnitId> own =
+            killer != nullptr && killer->side == side ? std::optional<core::UnitId>(killer->id) : std::nullopt;
+        hover_vp_ = std::pair{key, core::destroy_value(gs, side, target.id, own)};
+    }
+    return hover_vp_->second;
+}
+
 void App::draw_tooltip(const HoveredModel& h) {
+    // D-190 part 26, the mockups' hover card: an edge in the side's colour, the unit's name large with the model's wounds
+    // left on the right, its characteristics on one dim line, then what matters now, each line in its own colour.
     const core::Model& m = *h.model;
+    const core::Unit& u = *h.unit;
+    const float em = ImGui::GetFontSize();
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(em * 0.9f, em * 0.8f));
+    ImGui::PushStyleColor(ImGuiCol_PopupBg, theme::kPanel);
+    // Below the mouse, or above it near the board's foot, and over the board only: the action panel's forecast is read
+    // with the target hovered. By the size it was drawn at last.
+    const Rectangle board = board_area();
+    const ImVec2 mouse = ImGui::GetIO().MousePos;
+    const float w = std::max(hover_card_width_, em * 24.5f);
+    const float x = std::max(board.x, std::min(mouse.x + em, board.x + board.width - w));
+    const bool below = mouse.y + em * 1.2f + hover_card_height_ <= board.y + board.height;
+    const float y = below ? mouse.y + em * 1.2f : std::max(0.0f, mouse.y - em * 0.8f - hover_card_height_);
+    ImGui::SetNextWindowPos(ImVec2(x, y));
     ImGui::BeginTooltip();
-    unit_swatch(h.unit->id);  // D-065
-    ImGui::Text("%s (%s)", unit_display_name(state(), h.unit->id).c_str(), side_name(h.unit->side).c_str());
+    ImGui::PushTextWrapPos(em * 23.0f);
+    const auto line = [](const ImVec4& colour, const std::string& text) {
+        ImGui::PushStyleColor(ImGuiCol_Text, colour);
+        ImGui::TextUnformatted(text.c_str());  // wrapped at the pushed width
+        ImGui::PopStyleColor();
+    };
+    const std::string wounds = std::to_string(m.wounds_remaining) + "/" + std::to_string(m.characteristics.wounds) + " W";
+    float wounds_w = 0.0f;
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.95f);
+        wounds_w = ImGui::CalcTextSize(wounds.c_str()).x;
+    }
+    float name_end = 0.0f;
+    {
+        const theme::FontScope heading(theme::fonts().heading, 1.3f);
+        ImGui::TextUnformatted(unit_display_name(state(), u.id).c_str());
+        name_end = ImGui::GetItemRectSize().x;
+    }
+    ImGui::SameLine(ImGui::GetStyle().WindowPadding.x + std::max(name_end + em, em * 23.0f - ImGui::GetStyle().WindowPadding.x - wounds_w));
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.95f);
+        ImGui::PushTextWrapPos(-1.0f);  // on one line past a long name, which ends at the wrap position
+        ImGui::TextColored(m.wounds_remaining < m.characteristics.wounds ? theme::kAmber : theme::kTextDim, "%s",
+                           wounds.c_str());
+        ImGui::PopTextWrapPos();
+    }
+    {
+        const theme::FontScope mono(theme::fonts().mono, 0.88f);
+        line(theme::kTextDim, stat_line(m.characteristics));  // D-034
+    }
     // Look A (D-190): the model's id, position, base size and facing are left out (Joe's decision of 2026-12-22; the
     // base size is on the datasheet).
-    ImGui::Text("%s: wounds %d/%d", m.type_name.c_str(), m.wounds_remaining, m.characteristics.wounds);
-    ImGui::TextUnformatted(stat_line(m.characteristics).c_str());  // D-034
-    if (const std::optional<UnitStatus> status = unit_status(state(), h.unit->id)) {  // D-190: in combat, or how far
-        ImGui::TextColored(status->engaged() ? theme::kAmber : theme::kTextDim, "%s",
-                           unit_status_text(state(), *status).c_str());
+    line(theme::kTextDim, m.type_name + " \u00b7 " + std::to_string(u.models.size()) +
+                              (u.models.size() == 1 ? " model" : " models") + " \u00b7 " + side_name(u.side));
+    ImGui::Spacing();
+    if (u.battle_shocked) line(theme::kBad, "Battle-shocked");
+    if (const std::optional<std::string> refused = refused_target_text(u.id)) {  // M88; D-181: no rule codes
+        line(theme::kSideB, std::string(board_.picking_effect() ? "Can't be picked: " : "Can't be targeted: ") +
+                                plain_text(*refused));
     }
-    if (h.unit->battle_shocked) ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "Battle-shocked");
-    if (const std::optional<std::string> doing = performing_text(state(), *h.unit)) {  // M108 (D-110)
-        ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", doing->c_str());
+    if (const std::optional<std::string> cant = cant_shoot_text(u.id)) {  // D-181 (item 15)
+        line(theme::kSideB, "Can't shoot: " + plain_text(*cant));
     }
-    for (const std::string& tag : unit_tag_lines(state(), h.unit->id)) {  // M133 (D-135): the cards' tags
-        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "Tag: %s", tag.c_str());
+    if (board_.idle_fighter(u.id)) {  // D-185: a unit that can be selected to fight but has nothing to attack
+        if (const std::optional<std::string> idle = idle_fighter_reason(state(), u.id)) line(theme::kSideB, *idle);
     }
-    if (const std::optional<std::string> secures = secure_rules_text(state(), *h.unit)) {  // M109 (D-111)
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
-        ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", secures->c_str());
-        ImGui::PopTextWrapPos();
+    if (const std::optional<std::string> best = best_weapon_text(u.id)) line(theme::kGood, *best);  // D-160
+    if (const int vp = hover_vp(u); vp > 0) {
+        line(theme::kBone, "+" + std::to_string(vp) + " VP if destroyed this turn");
     }
-    if (const std::optional<std::string> best = best_weapon_text(h.unit->id)) {  // D-160
-        ImGui::TextColored(ImVec4(0.55f, 0.95f, 0.55f, 1.0f), "%s", best->c_str());
+    if (const std::optional<UnitStatus> status = unit_status(state(), u.id)) {  // D-190: in combat, or how far
+        line(status->engaged() ? theme::kAmber : theme::kTextDim, unit_status_text(state(), *status));
     }
-    if (const std::optional<std::string> refused = refused_target_text(h.unit->id)) {  // M88
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
-        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "%s: %s",
-                           board_.picking_effect() ? "Can't be picked" : "Can't be targeted",
-                           plain_text(*refused).c_str());  // D-181: no rule codes
-        ImGui::PopTextWrapPos();
+    if (const std::optional<std::string> doing = performing_text(state(), u)) line(theme::kText, *doing);  // M108
+    for (const std::string& tag : unit_tag_lines(state(), u.id)) line(theme::kBone, "Tag: " + tag);  // M133 (D-135)
+    if (const std::optional<std::string> secures = secure_rules_text(state(), u)) {  // M109 (D-111)
+        line(theme::kText, plain_text(*secures));
     }
-    if (const std::optional<std::string> cant = cant_shoot_text(h.unit->id)) {  // D-181 (item 15)
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
-        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "Can't shoot: %s", plain_text(*cant).c_str());
-        ImGui::PopTextWrapPos();
-    }
-    if (board_.idle_fighter(h.unit->id)) {  // D-185: a unit that can be selected to fight but has nothing to attack
-        if (const std::optional<std::string> idle = idle_fighter_reason(state(), h.unit->id)) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
-            ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.45f, 1.0f), "%s", idle->c_str());
-            ImGui::PopTextWrapPos();
-        }
-    }
-    draw_head_to_head(h.unit->id);  // D-190
+    draw_head_to_head(u.id);  // D-190
+    ImGui::Spacing();
     ImGui::TextDisabled("Right-click: datasheet");
+    ImGui::PopTextWrapPos();
+    const ImVec2 p = ImGui::GetWindowPos();
+    hover_card_width_ = ImGui::GetWindowWidth();
+    hover_card_height_ = ImGui::GetWindowHeight();
+    const ImVec4 edge = u.side == core::Side::A ? theme::kSideA : theme::kSideB;
+    ImGui::GetWindowDrawList()->AddRectFilled(p, ImVec2(p.x + ImGui::GetWindowWidth(), p.y + 3.0f * ui_scale()),
+                                              ImGui::GetColorU32(edge));
     ImGui::EndTooltip();
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar();
 }
 
 const std::optional<HeadToHead>& App::head_to_head_now(core::UnitId yours, core::UnitId theirs) {

@@ -21,6 +21,7 @@
 #include "core/state/queries.hpp"
 #include "action_text.hpp"
 #include "card_text.hpp"
+#include "charge_card.hpp"
 #include "datasheet_view.hpp"
 #include "event_text.hpp"
 #include "unit_style.hpp"
@@ -41,6 +42,22 @@ core::Side side_of(const core::GameState& state, core::UnitId id, core::Side fal
 }
 
 core::Side other(core::Side s) { return s == core::Side::A ? core::Side::B : core::Side::A; }
+
+// D-190 part 25: who a Charge roll can reach, with what and how likely: before the roll, while it can be re-rolled and once
+// it has failed (the unit hasn't moved). Only what the roll is once the unit moves, with nobody in reach, or when a failed
+// charge's [HARPOONED] or taking to the skies (`skies`) is no longer in the state to be counted.
+std::string charge_need(const core::GameState& state, core::UnitId unit, bool skies = false) {
+    std::string need = "2D6: how far the charge can move (it must end in engagement range)";
+    const core::Unit* u = state.find_unit(unit);
+    if (u == nullptr || state.flow.move || u->turn_flags.made_charge_move) return need;
+    const bool in_progress = state.flow.charge && state.flow.charge->unit == unit;
+    if (!in_progress && (skies || !u->turn_flags.harpooned.empty())) return need;
+    const std::vector<std::string> lines = charge_need_lines(state, unit);
+    if (lines.empty()) return need;
+    need = "2D6: " + lines.front();
+    for (std::size_t i = 1; i < lines.size(); ++i) need += "; " + lines[i];
+    return need;
+}
 
 std::string plural(int n, const std::string& one, const std::string& many) {
     return std::to_string(n) + " " + (n == 1 ? one : many);
@@ -234,6 +251,22 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
     for (const core::WeaponAbility& a : p->abilities) {
         m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(a);
     }
+    // Look A (D-190, Joe's playtest of 2026-12-26): an ability a rule grants the weapon, beside its own with the rule
+    // that grants it ("[LETHAL HITS] (Onslaught)"), as core's weapon_abilities has it for this model now.
+    if (const core::Unit* attacker = c.attacker ? state.find_unit(*c.attacker) : nullptr) {
+        if (const core::Model* model = core::find_model(state, sel.attacker)) {
+            const core::WeaponAbilities in_play = core::weapon_abilities(state, *attacker, *model, *p);
+            for (const core::SourcedAbility& g : in_play.granted()) {
+                // The same ability with another X ([ANTI-VEHICLE 4+] beside [ANTI-INFANTRY 4+]) is a grant to show.
+                const bool own = std::any_of(p->abilities.begin(), p->abilities.end(),
+                                             [&g](const core::WeaponAbility& a) { return a == g.ability; });
+                if (own) continue;
+                const std::string source = modifier_source_name(state, g.source);
+                m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(g.ability) +
+                                       (source.empty() ? std::string() : " (" + source + ")");
+            }
+        }
+    }
 
     // The target's profile: the first group in allocation order when known (its Sv, InSv and W), else its first model.
     const core::Model& first = target->models.front();
@@ -281,6 +314,14 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
                              " hits.";
             }
             const int need = std::clamp(skill - applied, 2, 6);
+            const int base = p->skill.value_or(skill);
+            // The modifier: the characteristic's change and the roll's, as applied (before the 2+/6+ bounds, as the
+            // wound table shows its own); the result: what a die needs, Indirect shooting's floor included (10.07).
+            const int modifier = (base - skill) + applied;
+            const int shown = ap.unmodified_hit_fails_to > 1 ? std::max(need, ap.unmodified_hit_fails_to + 1) : need;
+            WorkingTable t{melee ? "WS" : "BS", plus(base), modifier == 0 ? "none" : signed_text(modifier),
+                           plus(std::min(shown, 6))};
+            m.table = t;
             if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
                 // 10.07: Indirect shooting fails an unmodified roll up to N whatever the BS and its modifiers.
                 m.working += " Indirect shooting: an unmodified roll of " + std::to_string(ap.unmodified_hit_fails_to) +
@@ -296,6 +337,15 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
         m.working = strength_vs_toughness(ap.strength, toughness);
         const int applied = core::cap_hit_wound_modifier(ap.wound_modifier);
         if (applied != 0) m.working += " With " + signed_text(applied) + " to the roll.";
+        int base = 0;
+        for (const WoundTableRow& r : m.wound_table) {
+            if (r.applies) base = r.need;
+        }
+        if (base > 0) {
+            const int need = std::clamp(base - applied, 2, 6);
+            m.table = WorkingTable{"S " + std::to_string(ap.strength) + " vs T " + std::to_string(toughness), plus(base),
+                                   applied == 0 ? "none" : signed_text(applied), plus(need)};
+        }
     } else if (save) {
         const int ap_value = ap.armour_penetration;
         if (sv) {
@@ -310,6 +360,18 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
             m.working = "No armour save; the invulnerable save " + plus(*inv) + " is used.";
         } else {
             m.working = "No save.";
+        }
+        if (sv || inv) {
+            WorkingTable t;
+            t.base_label = "Sv";
+            t.base = sv ? plus(*sv) : std::string("-");
+            t.modifier = ap_value == 0 ? std::string("none") : "AP " + std::to_string(ap_value);
+            t.result = sv ? plus(std::max(2, *sv - ap_value)) : std::string("-");
+            if (inv) {
+                t.invuln = plus(*inv);
+                t.invuln_used = !sv || *inv < std::max(2, *sv - ap_value);
+            }
+            m.table = t;
         }
         if (sv || inv) m.working += " A 1 always fails.";
     } else if (damage) {
@@ -892,7 +954,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                     } else if constexpr (std::is_same_v<T, ev::ChargeRolled>) {
                         if (!show) return;
                         DiceCard card{"Charge roll", unit_name(state, e.unit) + " charging",
-                                      "2D6: how far the charge can move (it must end in engagement range)", "",
+                                      charge_need(state, e.unit, e.skies_distance.has_value()), "",
                                       "11.02", side_of(state, e.unit, core::Side::A),
                                       two_dice(e.roll, true, true)};
                         card.result = std::to_string(e.roll.total()) + "\" charge";
@@ -1196,7 +1258,7 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             break;
         case core::RollKind::Charge: {
             card.purpose = unit + " charging";
-            card.need = "2D6: how far the charge can move (it must end in engagement range)";
+            card.need = charge_need(state, info->unit);
             // M153 (D-155): the records' modifiers for the enemy units it could charge.
             std::vector<core::UnitId> enemies;
             for (const core::Unit& u : state.units) {
@@ -1519,7 +1581,9 @@ std::string name_ids(std::string_view text, const core::GameState& now, const co
 }
 
 std::string plain_text(std::string_view text) {
-    const std::string stripped = plain_text_codes(text);
+    std::string stripped = plain_text_codes(text);
+    // An arrow is written "->" in the log and the cards, and shown as one (D-190 part 23).
+    for (std::size_t at = 0; (at = stripped.find("->", at)) != std::string::npos; at += 3) stripped.replace(at, 2, "\u2192");
     if (t_names == nullptr || !t_names->now_) return stripped;
     const core::GameState* now = t_names->now_();
     if (now == nullptr) return stripped;

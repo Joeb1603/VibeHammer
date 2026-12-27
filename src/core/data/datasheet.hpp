@@ -52,6 +52,9 @@ struct WargearSlot {
     std::string name;
     std::vector<WargearOption> options;
     std::optional<std::string> default_option;
+    // M185 (D-211): every model of the type takes the same option of this slot (BSData's "must be equipped
+    // identically": the Immortals' gauss blaster or tesla carbine). JSON "identical": true, omitted otherwise.
+    bool identical = false;
 
     [[nodiscard]] const WargearOption* find_option(std::string_view option_name) const;
 };
@@ -94,6 +97,9 @@ struct PointsBracket {  // a unit of at least `min_models` models (up to the nex
 struct CopySurcharge {  // a copy costs `points` more when `earlier_copies` copies come earlier in the army
     int earlier_copies = 0;
     int points = 0;
+    // M181d (D-203): the copies counted are the units of any datasheet with this keyword (BSData's category several
+    // datasheets share: the four Soul Grinders'), not the datasheet's own
+    std::optional<std::string> keyword;
 };
 
 // M181c (D-200): the points a unit costs in an army whose catalogue is not the datasheet's own (BSData's "primary

@@ -135,7 +135,7 @@ TEST(M88_Shoot, TheCoverLineSaysWhatBsTheAttacksNeed) {
     const std::vector<EffectLine> all = cover_lines(sels, 3);
     ASSERT_EQ(all.size(), 1u);
     EXPECT_EQ(all[0].text, "Benefit of cover: BS 3+ worsened to 4+ (13.08)");
-    EXPECT_EQ(all[0].kind, EffectKind::Active);
+    EXPECT_EQ(all[0].kind, EffectKind::Hurts);
     sels[1].benefit_of_cover = false;
     EXPECT_EQ(cover_lines(sels, 4)[0].text, "Benefit of cover: BS 4+ worsened to 5+ (13.08) (1 of 2 models)");
     EXPECT_TRUE(cover_lines(sels, std::nullopt).empty());  // [TORRENT]
@@ -224,4 +224,26 @@ TEST(M88_Settings, TheTerrainScenarioIsTheDefaultAndInTheList) {
     EXPECT_EQ(info.name, "Incursion terrain - Chaos Space Marines vs Tyranids (44x60 portrait)");
     EXPECT_EQ(info.sides[0], "Chaos Space Marines");
     EXPECT_EQ(info.sides[1], "Tyranids");
+}
+
+// Look A (D-190, the board pass): the board names terrain areas only while a decision picks one by name.
+TEST(D190_TerrainNames, OnlyWhileADecisionPicksAnAreaByName) {
+    GameState gs = terrain_scenario();
+    (void)core::start_game(gs);
+    ASSERT_TRUE(gs.pending.has_value());
+    EXPECT_TRUE(named_terrain_areas(gs, {}).empty());
+    gs.pending->kind = core::decision::Shoot{};
+    core::ActionDefinition plunder;
+    plunder.name = "Plunder";
+    plunder.subject = core::ActionSubject::TerrainArea;
+    gs.actions.push_back(plunder);
+    EXPECT_TRUE(named_terrain_areas(gs, {}).empty());  // no unit can start it
+    const core::UnitId unit = gs.units.front().id;
+    const std::vector<core::GameAction> legal{core::action::StartAction{unit, 0, core::area_subject(1)},
+                                              core::action::StartAction{gs.units.back().id, 0, core::area_subject(1)}};
+    EXPECT_EQ(named_terrain_areas(gs, legal), (std::vector<std::size_t>{1}));  // the area on offer, once
+    gs.actions.front().subject = core::ActionSubject::Objective;
+    EXPECT_TRUE(named_terrain_areas(gs, legal).empty());
+    gs.terrain.clear();
+    EXPECT_TRUE(named_terrain_areas(gs, legal).empty());
 }

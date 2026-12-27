@@ -138,9 +138,11 @@ add_executable(wh40k_tests
     m180_records_test.cpp
     m181_records_test.cpp
     m181b_records_test.cpp
+    m203_records_test.cpp
     m226_records_test.cpp
     m181c_datasheets_test.cpp
     m184_batch44_test.cpp
+    m185_necrons_data_test.cpp
     m187_necrons_survey_test.cpp
     m187_necrons_abilities_1_test.cpp
     m187_necrons_abilities_2_test.cpp
@@ -149,16 +151,20 @@ add_executable(wh40k_tests
     m187_necrons_abilities_5_test.cpp
     m200_batch45_test.cpp
     m201_profile_types_test.cpp
+    m202_orders_test.cpp
     m205_records_test.cpp
     m206_records_test.cpp
     m220_batch46_test.cpp
+    m221_knights_data_test.cpp
     m225_records_test.cpp
+    m181d_list_building_test.cpp
     m181d_records_test.cpp
     m181d_wargear_records_test.cpp
     m186_necrons_a_test.cpp
     m186_necrons_b_test.cpp
     m186_necrons_c_test.cpp
-    m186_necrons_d_test.cpp)
+    m186_necrons_d_test.cpp
+    m188_necrons_reanimation_test.cpp)
 
 target_link_libraries(wh40k_tests PRIVATE wh40k_core GTest::gtest_main)
 wh40k_test_pch(wh40k_tests)

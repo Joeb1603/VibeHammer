@@ -66,6 +66,7 @@ struct HelpEntry {
 // What one of a weapon's abilities does to a volley.
 enum class EffectKind {
     Active,     // it changes these attacks (extra attacks, +1 to hit, hits automatically)
+    Hurts,      // it changes these attacks for the worse (the target's cover, -1 to hit): shown "-" in red
     Inactive,   // it could, but its condition isn't met here (shown red)
     Info,       // it acts elsewhere (e.g. [ASSAULT] lets the unit shoot after Advancing)
     NotInGame,  // the engine doesn't implement it yet

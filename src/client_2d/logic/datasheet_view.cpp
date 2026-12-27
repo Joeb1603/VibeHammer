@@ -11,6 +11,7 @@
 
 #include "core/geometry/units.hpp"
 #include "core/model/dice_expr.hpp"
+#include "core/rules/characteristics.hpp"
 #include "pregame_notice.hpp"
 
 namespace wh40k::client {
@@ -158,12 +159,46 @@ std::string weapon_ability_label(const core::WeaponAbility& ability) {
         ability);
 }
 
+namespace {
+
+// An HTML tag at the start of `rest` ("<br>", "<span class=\"kwb\">", "</b>", "<ins>"): its length, or 0. M185's
+// enhancements added from Wahapedia's export (D-211) keep its HTML (their text is the hash the survey keys).
+std::size_t html_tag_length(std::string_view rest) {
+    if (rest.size() < 3 || rest[0] != '<') return 0;
+    const unsigned char first = static_cast<unsigned char>(rest[1] == '/' ? rest[2] : rest[1]);
+    if (std::isalpha(first) == 0) return 0;
+    const std::size_t end = rest.find('>');
+    if (end == std::string_view::npos || end > 80 || rest.substr(1, end).find('<') != std::string_view::npos) return 0;
+    return end + 1;
+}
+
+// The tag's name, lower case ("br", "li", "/b").
+std::string html_tag_name(std::string_view tag) {
+    std::string name;
+    for (std::size_t i = 1; i < tag.size(); ++i) {
+        const char c = tag[i];
+        if (c == '>' || c == ' ' || (c == '/' && i > 1)) break;
+        name += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return name;
+}
+
+}  // namespace
+
 std::string clean_ability_text(std::string_view text) {
     std::string out;
     out.reserve(text.size());
     for (std::size_t i = 0; i < text.size();) {
         const std::string_view rest = text.substr(i);
-        if (rest.starts_with("\xC2\xA0")) {  // U+00A0 no-break space
+        if (const std::size_t tag = html_tag_length(rest); tag > 0) {  // D-211: Wahapedia's HTML, as plain text
+            const std::string name = html_tag_name(rest.substr(0, tag));
+            if (name == "br") {
+                out += '\n';
+            } else if (name == "li") {
+                out += "\n- ";
+            }
+            i += tag;
+        } else if (rest.starts_with("\xC2\xA0")) {  // U+00A0 no-break space
             out += ' ';
             i += 2;
         } else if (rest.starts_with("\xE2\x96\xAA") || rest.starts_with("\xE2\x96\xA0")) {  // U+25AA, U+25A0
@@ -260,6 +295,20 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
     row.label = "Not applied: " + rule_reason_words("D-147: not in the army's rules");
 }
 
+// Adds `row` to a part's abilities (from index `first`), one row to a name: a datasheet's Leader (the units it can lead)
+// and the core ability Leader (24.22) are one, with both texts and the core ability's help and label.
+void add_ability(std::vector<DatasheetAbility>& rows, std::size_t first, DatasheetAbility row) {
+    const auto same = std::find_if(rows.begin() + static_cast<std::ptrdiff_t>(first), rows.end(),
+                                   [&](const DatasheetAbility& o) { return o.name == row.name; });
+    if (same == rows.end() || same->help.has_value() == row.help.has_value()) {
+        rows.push_back(std::move(row));
+        return;
+    }
+    const std::string text = same->text + "\n" + row.text;
+    if (row.help) *same = std::move(row);
+    same->text = text;
+}
+
 }  // namespace
 
 DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState* army_rules) {
@@ -282,6 +331,17 @@ DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState*
     v.side = unit.side == core::Side::A ? "Side A" : "Side B";
     v.models = std::to_string(unit.models.size()) + "/" + std::to_string(unit.starting_strength) + " models";
     v.battle_shocked = unit.battle_shocked;
+    if (unit.models.size() == 1 && unit.starting_strength == 1) {
+        const core::Model& m = unit.models.front();
+        v.wounds = std::to_string(m.wounds_remaining) + "/" + std::to_string(core::wounds_characteristic(unit, m)) + " wounds";
+    } else {
+        for (const core::Model& m : unit.models) {
+            const int full = core::wounds_characteristic(unit, m);
+            if (m.wounds_remaining >= full) continue;
+            v.wounds += (v.wounds.empty() ? "" : ", ") + ("one " + m.type_name) + " has " +
+                        std::to_string(m.wounds_remaining) + " of " + std::to_string(full) + " wounds left";
+        }
+    }
 
     // One stat row per model type and characteristics, in the order the models appear.
     std::vector<const core::Model*> row_models;
@@ -329,15 +389,22 @@ DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState*
         DatasheetAbility row{clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt, false, {}};
         if (a.ability) row.help = unit_ability_help(*a.ability);  // M103 (D-105)
         label_ability(row, a, unit.name, unit.side, army_rules);
-        v.abilities.push_back(std::move(row));
+        add_ability(v.abilities, 0, std::move(row));
     }
     // M107 (D-109): each leading part's abilities after the bodyguard's (19.04: each model has its own datasheet's).
     for (const core::AttachedUnit& p : unit.attached) {
+        const std::size_t first = v.abilities.size();
         for (const core::AbilityText& a : p.abilities) {
             DatasheetAbility row{p.name + ": " + clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt, false, {}};
             if (a.ability) row.help = unit_ability_help(*a.ability);
             label_ability(row, a, p.name, unit.side, army_rules);
-            v.abilities.push_back(std::move(row));
+            // The bodyguard's own already says it (Dark Pacts).
+            const std::string name = clean_ability_text(a.name);
+            const bool said = std::any_of(v.abilities.begin(), v.abilities.begin() + static_cast<std::ptrdiff_t>(first),
+                                          [&](const DatasheetAbility& o) {
+                                              return o.name == name && o.text == row.text && o.label == row.label;
+                                          });
+            if (!said) add_ability(v.abilities, first, std::move(row));
         }
     }
     // 19.03: an attached unit has every keyword of its parts (each listed once, the bodyguard's first).

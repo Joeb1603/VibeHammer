@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "core/engine/actions.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/rules/shooting_types.hpp"
 #include "core/state/game_state.hpp"
@@ -52,5 +53,11 @@ struct TerrainMark {
 // D-181 (item 8): whether the unit could be selected to shoot but no kind of shooting is open to it now (engaged, or
 // advanced without [ASSAULT] weapons): a refusal a stratagem may lift (Point-blank Destruction's [PISTOL]).
 [[nodiscard]] bool shooting_type_only_refusal(const core::GameState& state, core::UnitId unit);
+
+// Look A (D-190, the board pass, review): the terrain areas the pending decision offers by name, as indices of
+// GameState::terrain: every area for a card's selection of terrain areas, else the subjects of the actions among `legal`
+// (16.01's start at the Shoot step). The board names those, and only those.
+[[nodiscard]] std::vector<std::size_t> named_terrain_areas(const core::GameState& state,
+                                                           const std::vector<core::GameAction>& legal);
 
 }  // namespace wh40k::client

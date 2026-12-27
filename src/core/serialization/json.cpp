@@ -377,6 +377,8 @@ void to_json(Json& j, const UnitTurnFlags& v) {
     if (v.cannot_arrive) j["cannot_arrive"] = true;      // D-175: omitted when false
     if (v.no_charge_bonus) j["no_charge_bonus"] = true;  // D-175: omitted when false
     if (v.made_normal_move) j["made_normal_move"] = true;  // D-187: omitted when false
+    if (v.was_charged) j["was_charged"] = true;                                 // D-233: omitted when false
+    if (v.disembarked_from) j["disembarked_from"] = *v.disembarked_from;        // D-233: omitted when absent
 }
 void from_json(const Json& j, UnitTurnFlags& v) {
     j.at("advanced").get_to(v.advanced);
@@ -396,6 +398,9 @@ void from_json(const Json& j, UnitTurnFlags& v) {
     v.cannot_arrive = j.value("cannot_arrive", false);      // D-175
     v.no_charge_bonus = j.value("no_charge_bonus", false);  // D-175
     v.made_normal_move = j.value("made_normal_move", false);  // D-187
+    v.was_charged = j.value("was_charged", false);  // D-233
+    v.disembarked_from.reset();
+    if (const auto it = j.find("disembarked_from"); it != j.end()) v.disembarked_from = it->get<UnitId>();  // D-233
 }
 
 // M168b (D-175): a rule's marker.
@@ -423,6 +428,8 @@ void to_json(Json& j, const TransportCapacity& v) {
     if (!v.excluded_keywords.empty()) j["excluded_keywords"] = v.excluded_keywords;
     if (!v.costs.empty()) j["costs"] = v.costs;
     if (!v.text.empty()) j["text"] = v.text;
+    if (v.units) j["units"] = true;  // M185 (D-211)
+    if (v.also) j["also"] = Json{{"capacity", v.also->capacity}, {"keywords", v.also->keywords}};
 }
 void from_json(const Json& j, TransportCapacity& v) {
     j.at("capacity").get_to(v.capacity);
@@ -433,6 +440,27 @@ void from_json(const Json& j, TransportCapacity& v) {
     v.costs.clear();
     if (j.contains("costs")) j.at("costs").get_to(v.costs);
     v.text = j.contains("text") ? j.at("text").get<std::string>() : std::string{};
+    // M185 (D-211): a capacity of units, and a second pool.
+    v.units = false;
+    if (j.contains("units")) {
+        if (j.at("units") != true) throw DataError("18.01 (D-211): a transport's \"units\" is true or omitted");
+        v.units = true;
+    }
+    v.also.reset();
+    if (j.contains("also")) {
+        const Json& a = j.at("also");
+        TransportPool p;
+        a.at("capacity").get_to(p.capacity);
+        a.at("keywords").get_to(p.keywords);
+        if (p.capacity < 1 || p.capacity > kMaxTransportCapacity || p.keywords.empty()) {
+            throw DataError("18.01 (D-211): a transport's second pool is 1 to " + std::to_string(kMaxTransportCapacity) +
+                            " models of its keywords");
+        }
+        v.also = std::move(p);
+    }
+    if (v.units && (!v.costs.empty() || v.also)) {
+        throw DataError("18.01 (D-211): a capacity of units has no model costs and no second pool");
+    }
     if (v.capacity < 1 || v.capacity > kMaxTransportCapacity) {
         throw DataError("18.01 (D-113): a transport capacity is 1 to " + std::to_string(kMaxTransportCapacity) +
                         " models, not " + std::to_string(v.capacity));
@@ -1342,6 +1370,7 @@ void to_json(Json& j, const GameState& v) {
     if (v.army_rules) j["army_rules"] = *v.army_rules;  // M145 (D-147): omitted with army rules off
     if (!v.rule_uses.empty()) j["rule_uses"] = v.rule_uses;  // M147 (D-149): omitted when empty
     if (!v.rule_effects.empty()) j["rule_effects"] = v.rule_effects;  // M148 (D-150): omitted when empty
+    if (!v.orders_issued.empty()) j["orders_issued"] = v.orders_issued;  // M202 (D-232): omitted when empty
     if (!v.markers.empty()) j["markers"] = v.markers;  // M168b (D-175): omitted when empty
 }
 void from_json(const Json& j, GameState& v) {
@@ -1397,6 +1426,8 @@ void from_json(const Json& j, GameState& v) {
     if (const auto it = j.find("rule_uses"); it != j.end()) it->get_to(v.rule_uses);  // M147 (D-149)
     v.rule_effects.clear();
     if (const auto it = j.find("rule_effects"); it != j.end()) it->get_to(v.rule_effects);  // M148 (D-150)
+    v.orders_issued.clear();
+    if (const auto it = j.find("orders_issued"); it != j.end()) it->get_to(v.orders_issued);  // M202 (D-232)
     v.markers.clear();
     if (const auto it = j.find("markers"); it != j.end()) it->get_to(v.markers);  // M168b (D-175)
     check_battlefield_roles_data(v, "state JSON");

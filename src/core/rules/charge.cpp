@@ -3,12 +3,14 @@
 #include "core/rules/unit_actions.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 #include "core/geometry/closest.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/flying.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
 
@@ -21,7 +23,54 @@ std::string unit_label(UnitId id) { return "unit " + std::to_string(id.v); }
 
 bool contains(std::span<const UnitId> ids, UnitId id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }
 
+// The unit's charge in progress; nullptr when it has none.
+const ChargeInProgress* charge_in_progress(const GameState& state, const Unit& unit) {
+    return state.flow.charge && state.flow.charge->unit == unit.id ? &*state.flow.charge : nullptr;
+}
+
+// What is added to its Charge roll for a charge at `targets`: a record's modifier (D-152) and [HARPOONED]'s (D-172).
+int charge_bonus_at(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
+    const ChargeInProgress* c = charge_in_progress(state, unit);
+    return record_charge_bonus(state, unit, targets) + (c != nullptr && c->harpooned ? kHarpoonBonus : 0);
+}
+
+// The charge's distance in inches with the bonus its targets give (02.02.01: never more than 12; Into the Fray, 15.11: 6),
+// as the engine adds it to a roll that already has Into the Fray's change and 21.03's 2" in it.
+int with_charge_bonus(int roll, int bonus, bool into_the_fray) {
+    return bonus == 0 ? roll : std::clamp(roll + bonus, 0, into_the_fray ? 6 : 12);
+}
+
 }  // namespace
+
+std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
+    float gap = 0.0f;  // the farthest target's
+    for (const UnitId id : targets) {
+        const Unit* target = state.find_unit(id);
+        const std::optional<float> d = target != nullptr ? unit_distance(unit, *target) : std::nullopt;
+        if (!d) return std::nullopt;
+        gap = std::max(gap, *d);
+    }
+    if (targets.empty()) return std::nullopt;
+    const ChargeInProgress* c = charge_in_progress(state, unit);
+    const bool fray = c != nullptr && c->heroic == StratagemMode::IntoTheFray;
+    const int skies = c != nullptr && c->take_to_the_skies.value_or(false) && !has_hover(unit) ? 2 : 0;  // 21.03, 24.17
+    const int bonus = charge_bonus_at(state, unit, targets);
+    // In the engine's order: Into the Fray's 6, 21.03's 2", the bonus. A cap can't be undone from the distance alone, so
+    // each total is tried.
+    for (int total = 2; total <= 12; ++total) {
+        const int distance = with_charge_bonus(std::max(0, (fray ? std::min(total, 6) : total) - skies), bonus, fray);
+        if (within(gap, inches_to_mm(static_cast<float>(distance)))) return total;
+    }
+    return 13;  // no roll reaches it
+}
+
+std::optional<int> charge_reach_in(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
+    if (!unit.phase_flags.charge_roll) return std::nullopt;
+    const ChargeInProgress* c = charge_in_progress(state, unit);
+    // Into the Fray's change and 21.03's 2" are in the recorded roll already.
+    return with_charge_bonus(*unit.phase_flags.charge_roll, charge_bonus_at(state, unit, targets),
+                             c != nullptr && c->heroic == StratagemMode::IntoTheFray);
+}
 
 std::optional<std::string> declare_charge_problem(const GameState& state, const Unit& unit) {
     const std::string who = unit_label(unit.id);

@@ -272,5 +272,108 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 110
+      },
+      {
+        "min_models": 6,
+        "points": 220
+      }
+    ],
+    "copy_surcharge": {
+      "earlier_copies": 2,
+      "points": 20
+    },
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Vanguard Veteran with Jump Packs",
+        "fixed": [
+          "Master-crafted Power Weapon",
+          "Heavy Bolt Pistol"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vanguard Veteran Sergeant with Jump Pack",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Pistol Option",
+            "default": "Heavy Bolt Pistol",
+            "options": [
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              },
+              {
+                "name": "Heavy Bolt Pistol",
+                "weapons": [
+                  "Heavy Bolt Pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Weapon",
+            "default": "Relic Blade",
+            "options": [
+              {
+                "name": "Relic Blade",
+                "weapons": [
+                  "Relic Blade"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Thunder Hammer",
+                "weapons": [
+                  "Thunder Hammer"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      },
+      {
+        "model_type": "Vanguard Veteran with Jump Pack w/ Plasma Pistol",
+        "fixed": [
+          "Plasma pistol",
+          "Master-crafted Power Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Vanguard Veteran wtih Jump Packs w/ Shield",
+        "fixed": [
+          "Master-crafted Power Weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Vanguard Veteran wtih Jump Packs w/ Shield",
+        "max": 0
+      }
+    ]
   }
 }

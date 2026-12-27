@@ -8,6 +8,13 @@ namespace wh40k::client::app {
 
 void App::apply(const ClickResult& r) {
     if (r.submit) submit(*r.submit);
+    if (r.menu.size() == 2) {
+        // D-190 part 25: a unit with one way to charge is picked in the panel, whose main action rolls (D-045: still asked).
+        if (const auto* d = std::get_if<core::action::DeclareCharge>(&r.menu.front().action);
+            d != nullptr && !d->harpooned && panel_.pick_charger(d->unit)) {
+            return;
+        }
+    }
     if (!r.menu.empty()) {
         menu_ = r.menu;
         annotate_forecasts(menu_, state(), forecaster());  // D-160
@@ -343,6 +350,10 @@ void App::draw_measure() {
 }
 
 void App::press(Vector2 mouse, const std::optional<HoveredModel>& hovered) {
+    if (!menu_.empty()) {  // look A part 9: a click off the panel's menu closes it, as a click off the popup did
+        close_unit_menu();
+        return;
+    }
     if (deploy_press(mouse)) return;  // M76: the unit being placed by hand
     const auto moving = moving_unit();
     if (const auto handle = unit_handle_screen(); handle && distance_px(*handle, mouse) <= kHandlePx * ui_scale()) {
@@ -480,11 +491,23 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_Q) || IsKeyPressedRepeat(KEY_Q)) turn_deploy_drag(kTurnStepDeg);
         if (IsKeyPressed(KEY_E) || IsKeyPressedRepeat(KEY_E)) turn_deploy_drag(-kTurnStepDeg);
     }
-    // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's.
-    const bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
+    // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's; D-190 part 26: then
+    // the datasheet's, then the battle log's.
+    bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
+    if (!esc_for_ui && (open_sheet_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
+        if (open_sheet_) {
+            open_sheet_.reset();
+        } else {
+            log_window_ = false;
+        }
+        esc_for_ui = true;
+        esc_used_ = true;
+    }
     if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
     if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
-    if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
+    if (mode_ == Mode::Play && !esc_for_ui && !menu_.empty() && IsKeyPressed(KEY_ESCAPE)) {
+        close_unit_menu();  // look A part 9: Esc closes the panel's menu first, as it closed the popup
+    } else if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
         board_.cancel();
         if (!moving_unit()) clear_selection();  // D-041: as Cancel
     }

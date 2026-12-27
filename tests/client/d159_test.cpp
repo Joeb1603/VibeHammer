@@ -75,6 +75,8 @@ TEST(D159_SnapShootOnTheBoard, TheBoardPicksTheTargetWithTheShooterFixed) {
     ASSERT_NE(shoot, nullptr);
     EXPECT_EQ(shoot->type, ShootingType::Snap);
     EXPECT_FALSE(shoot->shots.empty());
+    ASSERT_FALSE(first.chips.empty());
+    EXPECT_EQ(first.chips.front().text, "Hit 6+");  // 15.09, not the weapon's BS (D-190 part 26)
     const ClickResult picked = board.choose(s.state(), first);
     ASSERT_TRUE(picked.submit);
     ASSERT_TRUE(s.submit(*picked.submit).ok());

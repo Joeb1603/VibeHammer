@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -208,6 +209,19 @@ void save_army(const ArmyList& list, const std::filesystem::path& path);
 // of the two, so a points limit is never passed by a cheaper reading.
 [[nodiscard]] int unit_points(const Datasheet& sheet, const ArmyUnit& unit, int earlier_copies,
                               std::string_view army_catalogue = {});
+// M181d (D-203): the copies earlier in a list, as a copy surcharge counts them: the units of the same datasheet (its
+// file), or, for a surcharge with a keyword, the units of every datasheet with that keyword. Count the units in list
+// order: earlier() for a unit, then add() it. A null sheet (a datasheet that can't be resolved) counts by its file.
+class CopyCounter {
+public:
+    [[nodiscard]] int earlier(const Datasheet* sheet, const std::string& unit_file) const;
+    void add(const Datasheet* sheet, const std::string& unit_file);
+
+private:
+    std::map<std::string, int> files_;
+    std::map<std::string, int> keywords_;
+};
+
 // M181c (D-200): the name of the faction's catalogue (its BSData name), empty when the faction has none loaded.
 [[nodiscard]] std::string_view army_catalogue(const Faction& faction);
 // Every unit's points, earlier copies counted in list order. A unit whose datasheet can't be resolved or has no list

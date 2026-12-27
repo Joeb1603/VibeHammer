@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7c45-2aab-7526-febe",
+    "name": "Nanoscarab Reanimation Beam (Aura)",
+    "hash": "fnv1a64:585e5684626a69a3"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "NECRONS"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "on_activation": {
+            "name": "Reanimation Protocols",
+            "heal": "D3"
+          }
+        }
+      ]
+    }
+  ]
+}

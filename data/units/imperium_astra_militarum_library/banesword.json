@@ -51,7 +51,12 @@
         "Ld": 7,
         "OC": 8
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 180,
+        "length_mm": 240,
+        "hull": true
+      },
       "default_weapons": [
         "Quake cannon",
         "Armoured tracks",
