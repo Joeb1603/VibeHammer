@@ -211,3 +211,19 @@ TEST(D190_Deployment, AnArrivalsReasonsAreCountedToo_2004_1804_2420) {
                 "Reserves cannot be set up within 8\")", 0)});
     EXPECT_NE(denied.checks.front().detail.find("Stand-in Rule"), std::string::npos) << denied.checks.front().detail;
 }
+
+// Two different reasons with no short form are both told; the same one said of another model is counted (Codex, PR 228).
+TEST(D190_Deployment, EveryKindOfReasonWithoutAShortFormIsTold_D175) {
+    const GameState gs = deploying();
+    const std::optional<DeployPlan> plan = DeployPlan::start(gs, deploy_chooser(gs)->rows.front().unit);
+    ASSERT_TRUE(plan);
+    const core::ModelId m = plan->models().front().model;
+    const DeployCard card = deploy_card(gs, *plan,
+                                        {{"D-175: model 1 is not wholly within 6\" of the rule's unit", {m}},
+                                         {"D-175: model 2 is not wholly within 6\" of the rule's unit", {m}},
+                                         {"D-175: model 3 is within 9\" of an enemy model", {m}}});
+    const std::string& detail = card.checks.front().detail;
+    EXPECT_NE(detail.find("within 6\" of the rule's unit (+1 more)\n"), std::string::npos) << detail;
+    EXPECT_NE(detail.find("within 9\" of an enemy model"), std::string::npos) << detail;
+    EXPECT_EQ(std::count(detail.begin(), detail.end(), '\n'), 1) << detail;
+}

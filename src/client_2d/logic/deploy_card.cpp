@@ -1,6 +1,7 @@
 #include "deploy_card.hpp"
 
 #include <algorithm>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -42,6 +43,22 @@ std::string in_few_words(const std::string& reason) {
     return {};
 }
 
+// A reason without which model it is said of (or measured to), so that the same thing said of ten models is one kind.
+std::string kind_of(const std::string& reason) {
+    static constexpr std::string_view kModel = "model ";
+    std::string out;
+    for (std::size_t i = 0; i < reason.size();) {
+        if (reason.compare(i, kModel.size(), kModel) == 0) {
+            out += kModel;
+            i += kModel.size();
+            while (i < reason.size() && reason[i] >= '0' && reason[i] <= '9') ++i;
+        } else {
+            out += reason[i++];
+        }
+    }
+    return out;
+}
+
 // One check from the reasons that are about it: ticked without any, else crossed with what is wrong, each thing once with
 // how many models it is said of.
 MoveCheck check(std::string text, const Problems& problems) {
@@ -49,11 +66,22 @@ MoveCheck check(std::string text, const Problems& problems) {
     c.state = problems.empty() ? CheckState::Good : CheckState::Bad;
     c.text = std::move(text);
     std::vector<std::pair<std::string, std::vector<core::ModelId>>> counted;
-    std::vector<const std::string*> whole;
+    struct Whole {
+        std::string kind;
+        const std::string* first = nullptr;
+        int more = 0;
+    };
+    std::vector<Whole> whole;  // each kind of reason with no short form, told whole once
     for (const core::SetUpProblem* p : problems) {
         const std::string words = in_few_words(p->reason);
         if (words.empty() || p->models.empty()) {
-            whole.push_back(&p->reason);
+            std::string kind = kind_of(p->reason);
+            const auto same = std::find_if(whole.begin(), whole.end(), [&](const Whole& w) { return w.kind == kind; });
+            if (same == whole.end()) {
+                whole.push_back({std::move(kind), &p->reason, 0});
+            } else {
+                ++same->more;
+            }
             continue;
         }
         auto it = std::find_if(counted.begin(), counted.end(), [&](const auto& k) { return k.first == words; });
@@ -67,9 +95,8 @@ MoveCheck check(std::string text, const Problems& problems) {
         const std::size_t n = models.size();
         add(std::to_string(n) + (n == 1 ? " model is " : " models are ") + words);
     }
-    if (!whole.empty()) {
-        add(sentence(plain_text(*whole.front())) +
-            (whole.size() > 1 ? " (+" + std::to_string(whole.size() - 1) + " more)" : std::string()));
+    for (const Whole& w : whole) {
+        add(sentence(plain_text(*w.first)) + (w.more > 0 ? " (+" + std::to_string(w.more) + " more)" : std::string()));
     }
     return c;
 }
