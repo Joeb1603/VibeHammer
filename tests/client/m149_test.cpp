@@ -415,6 +415,17 @@ TEST(M149_Picks, ACoreStratagemPaidOnlyWithACostChangeIsThatChangesButton) {
     EXPECT_EQ(cheaper.front().label.rfind("Command Re-roll (0 CP, Lord of Chaos): ", 0), 0u) << cheaper.front().label;
     EXPECT_TRUE(validate_action(gs, Side::A, cheaper.front().action).ok());
     EXPECT_TRUE(picks.reactions(gs).empty());  // a roll's window: no reaction buttons
+    // D-190 part 23: a click on the die picked already takes it by hand (Space may then use its offer), a second drops it.
+    EXPECT_FALSE(picks.picked_by_hand());
+    picks.click(0);
+    EXPECT_TRUE(picks.picked_by_hand());
+    ASSERT_FALSE(picks.roll_offers().empty());
+    EXPECT_EQ(picks.roll_offers().front().name, "Command Re-roll");
+    EXPECT_EQ(picks.roll_offers().front().price, "0 CP, Lord of Chaos");
+    EXPECT_TRUE(picks.roll_offers().front().on_picked);
+    picks.click(0);
+    EXPECT_FALSE(picks.picked().has_value());
+    picks.pick(0);
     picks.pick(0);  // unpicked: no die, no button
     EXPECT_TRUE(picks.discounted().empty());
 }

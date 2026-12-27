@@ -588,7 +588,7 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
             const bool hovered = ImGui::IsItemHovered();
             ImGui::PopID();
             ImGui::SetCursorScreenPos(cursor);
-            if (clicked) picks->pick(k);
+            if (clicked) picks->click(k);
             const ImVec2 q(p.x + die, p.y + die);
             const float ring = 3.0f * ui_scale;
             if (picks->picked() == k) {
@@ -634,11 +634,12 @@ void draw_verdict(const DiceCard& card) {
 // die is clicked, then each offer on it is one box (what gives it, its price, what it does), with the decline always
 // first in the last row, so it can't run off the panel. Space answers the amber button: the offer on a die the player
 // picked, else the decline (a CP is never spent by pressing Space through the dice); Esc always declines.
-// Whether the mouse rested on an offer the last time a window's buttons were drawn (dice_offer_hovered).
-bool g_offer_hovered = false;
+// The last frame the mouse rested on an offer (dice_offer_hovered): a frame, not a flag, so an answered window's offer
+// isn't still hovered while the next dice card shows.
+int g_offer_hovered_frame = -2;
 
-std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
-    g_offer_hovered = false;
+// `esc`: Esc keeps the roll (false while the Menu or Settings answers it).
+std::optional<core::GameAction> window_buttons(StratagemPicks& picks, bool esc) {
     namespace theme = app::theme;
     std::optional<core::GameAction> answer;
     const float em = ImGui::GetFontSize();
@@ -646,7 +647,7 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
     const bool keys = !ImGui::GetIO().WantTextInput;
     // 1 to 9 pick a die, as a click on it does.
     for (std::size_t k = 0; keys && k < 9; ++k) {
-        if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + static_cast<int>(k)), false)) picks.pick(k);
+        if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_1 + static_cast<int>(k)), false)) picks.click(k);
     }
     const std::vector<RollOffer> offers = picks.roll_offers();
     ImGui::Spacing();
@@ -655,7 +656,7 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
         ImGui::TextColored(theme::kTextDim, "Click a die to see what can change it.");
         ImGui::PopTextWrapPos();
     }
-    const bool space_uses = picks.picked_by_hand() && !offers.empty();
+    const bool space_uses = picks.picked_by_hand() && !offers.empty() && offers.front().on_picked;
     for (std::size_t i = 0; i < offers.size(); ++i) {
         const RollOffer& o = offers[i];
         const bool main = space_uses && i == 0;
@@ -677,7 +678,7 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
             const ImVec2 size(ImGui::GetContentRegionAvail().x, height);
             const bool pressed = main ? theme::main_button(o.what, "Space", size) : theme::quiet_button(o.what.c_str(), size);
             if (pressed) answer = o.action;
-            if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) g_offer_hovered = true;
+            if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) g_offer_hovered_frame = ImGui::GetFrameCount();
         }
         ImGui::EndChild();
         ImGui::PopStyleColor();
@@ -690,7 +691,7 @@ std::optional<core::GameAction> window_buttons(StratagemPicks& picks) {
     // A card taller than the panel opens at its foot, where the dice and these answers are.
     if (ImGui::IsWindowAppearing()) ImGui::SetScrollHereY(1.0f);
     const bool space = enter_or_space();
-    if (keep || (keys && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) || (space && !space_uses)) {
+    if (keep || (keys && esc && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) || (space && !space_uses)) {
         answer = StratagemPicks::decline();
     } else if (space && space_uses) {
         answer = offers.front().action;
@@ -749,7 +750,7 @@ std::optional<core::GameAction> DicePopup::draw_window(Rectangle area, float ui_
     ImGui::PopTextWrapPos();
     ImGui::PopFont();
     draw_verdict(card);
-    const std::optional<core::GameAction> answer = window_buttons(picks);
+    const std::optional<core::GameAction> answer = window_buttons(picks, window_esc_);
     ImGui::End();
     if (answer) window_shown_ = false;
     return answer;
@@ -767,8 +768,9 @@ WindowPromptChoice DicePopup::draw_window_prompt(Rectangle area, float ui_scale,
     ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", plain_text(picks.headline() + " " + picks.hint()).c_str());
     ImGui::PopTextWrapPos();
     WindowPromptChoice choice = WindowPromptChoice::None;
-    if (picks.offers(core::Stratagem::InsaneBravery) && big_button(picks.insane_bravery_label().c_str(), false)) {
-        choice = WindowPromptChoice::Stratagem;
+    if (picks.offers(core::Stratagem::InsaneBravery)) {
+        if (big_button(picks.insane_bravery_label().c_str(), false)) choice = WindowPromptChoice::Stratagem;
+        if (ImGui::IsItemHovered()) g_offer_hovered_frame = ImGui::GetFrameCount();  // its card, as a roll's offers
     }
     if (big_button(roll_label(card).c_str(), true) || enter_or_space()) choice = WindowPromptChoice::Roll;
     ImGui::End();
@@ -856,7 +858,7 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
         const bool last = queue_.size() == 1;
         const char* label = last ? (needs_roll(card) ? "Done" : "OK") : "Continue";
         if (window != nullptr) {
-            answer = window_buttons(*window);  // D-096: the window's answer closes the card
+            answer = window_buttons(*window, window_esc_);  // D-096: the window's answer closes the card
             advance = answer.has_value();
         } else if (continue_button) {
             if (big_button(label, true) || enter_or_space()) advance = true;
@@ -891,6 +893,9 @@ std::optional<core::GameAction> DicePopup::draw(Rectangle area, float ui_scale, 
     return answer;
 }
 
-bool dice_offer_hovered() { return g_offer_hovered; }
+bool dice_offer_hovered() {
+    // The cards are drawn before the dice card, so this frame reads the last one's.
+    return ImGui::GetFrameCount() - g_offer_hovered_frame <= 1;
+}
 
 }  // namespace wh40k::client

@@ -141,6 +141,7 @@ struct RollOffer {
     std::string name;
     std::string price;
     std::string what;
+    bool on_picked = false;  // it changes the picked die (what Space may use once the player picked it)
     friend bool operator==(const RollOffer&, const RollOffer&) = default;
 };
 
@@ -159,13 +160,16 @@ public:
 
     // The die to change: a click picks a pickable die, or drops it again; others are ignored.
     void pick(std::size_t die);
+    // A click on a die (or its number key): as pick, but on the die picked already for the player it takes it by hand.
+    void click(std::size_t die);
     [[nodiscard]] std::optional<std::size_t> picked() const noexcept { return picked_; }
     // A die some offer can change: Command Re-roll's, or a record's re-roll or roll change (D-190 part 23).
     [[nodiscard]] bool pickable(std::size_t die) const;
     // Whether the player picked the die themselves (false for the only pickable one, picked already).
     [[nodiscard]] bool picked_by_hand() const noexcept { return picked_by_hand_ && picked_.has_value(); }
     // The offers to show on the roll's card now: those on the picked die, and those that need no pick (a whole roll, a
-    // rule's several dice, a rule's only answer). Every answer but the decline can be reached by picking a die.
+    // rule's several dice, a rule's only answer), the picked die's own first. Every answer but the decline can be
+    // reached by picking a die.
     [[nodiscard]] std::vector<RollOffer> roll_offers() const;
     // Whether some die has to be picked to see its offers, and none is.
     [[nodiscard]] bool needs_pick() const;

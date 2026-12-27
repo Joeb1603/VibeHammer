@@ -2744,6 +2744,14 @@ void StratagemPicks::pick(std::size_t die) {
     picked_by_hand_ = picked_.has_value();
 }
 
+void StratagemPicks::click(std::size_t die) {
+    if (picked_ == die && !picked_by_hand_) {
+        picked_by_hand_ = true;
+        return;
+    }
+    pick(die);
+}
+
 std::vector<RollOffer> StratagemPicks::roll_offers() const {
     std::vector<RollOffer> out;
     if (!info_ || reaction_window()) return out;
@@ -2761,7 +2769,8 @@ std::vector<RollOffer> StratagemPicks::roll_offers() const {
                                     : picked_        ? "Re-roll the " + face(*picked_)
                                                      : std::string();
     if (const auto plain = command_reroll()) {
-        out.push_back({*plain, "Command Re-roll", std::to_string(cost(core::Stratagem::CommandReroll)) + " CP", reroll_what});
+        out.push_back({*plain, "Command Re-roll", std::to_string(cost(core::Stratagem::CommandReroll)) + " CP", reroll_what,
+                       picked_.has_value()});
     }
     for (const ReactionChoice& c : discounted()) {
         // "Command Re-roll (0 CP, Lord of Chaos): re-roll die 2 (a 1)": the price is what its brackets say.
@@ -2771,7 +2780,8 @@ std::vector<RollOffer> StratagemPicks::roll_offers() const {
         const bool cut = open != std::string::npos && close != std::string::npos;
         out.push_back({c.action, cut ? c.label.substr(0, open) : c.label,
                        cut ? c.label.substr(open + 2, close - open - 2) : std::string(),
-                       u.stratagem == core::Stratagem::CommandReroll ? reroll_what : std::string("Use it")});
+                       u.stratagem == core::Stratagem::CommandReroll ? reroll_what : std::string("Use it"),
+                       picked_ && u.die == picked_});
     }
     // A rule's answers on one die wait for that die's pick, unless it is the rule's only answer.
     std::vector<RollOffer> on_other_dice;
@@ -2786,7 +2796,7 @@ std::vector<RollOffer> StratagemPicks::roll_offers() const {
             if (o.ref == core::RuleBlockRef{use.record, use.effect, use.block}) option = &o;
         }
         const std::size_t colon = c.label.find(": ");
-        RollOffer offer{c.action, option != nullptr ? option->name : c.label.substr(0, colon), "", ""};
+        RollOffer offer{c.action, option != nullptr ? option->name : c.label.substr(0, colon), "", "", false};
         if (option != nullptr && option->limit != core::RuleLimit::None) offer.price = std::string(core::limit_words(option->limit));
         if (option != nullptr && option->set_to) {
             offer.what = "Change the " + dice_words(use.dice) + " to a " + std::to_string(*option->set_to);
@@ -2799,6 +2809,8 @@ std::vector<RollOffer> StratagemPicks::roll_offers() const {
         }
         const bool only = std::count_if(rules_.begin(), rules_.end(), same_rule) == 1;
         const bool picked = picked_ && std::find(use.dice.begin(), use.dice.end(), *picked_) != use.dice.end();
+        // Every die of a whole roll is changed with it; several dice re-rolled one by one aren't the picked die's answer.
+        offer.on_picked = picked_ && ((picked && use.dice.size() == 1) || (option != nullptr && option->whole_roll));
         if (use.dice.size() != 1 || only || picked) {
             out.push_back(std::move(offer));
         } else {
@@ -2807,6 +2819,7 @@ std::vector<RollOffer> StratagemPicks::roll_offers() const {
     }
     // Several dice added together are one answer, named by its first die: a pick of another of them shows every answer.
     if (picked_ && out.empty()) out = std::move(on_other_dice);
+    std::stable_partition(out.begin(), out.end(), [](const RollOffer& o) { return o.on_picked; });
     return out;
 }
 
