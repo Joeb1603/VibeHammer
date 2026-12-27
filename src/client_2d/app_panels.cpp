@@ -119,14 +119,19 @@ void App::sync_dragged_card() {
     // D-190 part 30: the move's checks as they would be were the models let go here, made again when they have moved on,
     // at most every 0.1 s (they forecast the VP twice).
     // A press that hasn't moved or turned the model is still a click (release): it changes nothing.
-    const bool dragging = drag_ && (drag_->scripted || drag_->turned() ||
-                                    distance_px(drag_->grab_screen, GetMousePosition()) >= kDragThresholdPx * ui_scale());
-    if (!dragging || !state().flow.move) {
+    const bool moved = drag_ && (drag_->scripted ||
+                                 distance_px(drag_->grab_screen, GetMousePosition()) >= kDragThresholdPx * ui_scale());
+    if (!drag_ || !(moved || drag_->turned()) || !state().flow.move) {
         dragged_to_.reset();
         panel_.set_dragged_card(std::nullopt);
         return;
     }
-    const std::pair<PositionOverrides, FacingOverrides> to{drag_overrides(), drag_facings()};
+    std::pair<PositionOverrides, FacingOverrides> to{drag_overrides(), drag_facings()};
+    if (!moved) {  // turned only: let go now, it is a turn in place (release), not a move to the cursor
+        for (auto& [id, place] : to.first) {
+            if (const core::Model* m = core::find_model(state(), id)) place = m->position;
+        }
+    }
     const double now = GetTime();
     if (dragged_to_ == to || (dragged_to_ && now - dragged_at_ < 0.1)) return;
     dragged_to_ = to;

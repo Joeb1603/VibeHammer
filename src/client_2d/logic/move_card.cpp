@@ -112,32 +112,39 @@ core::GameState with_models_at(core::GameState state, const PositionOverrides& t
     return state;
 }
 
-// `refused`: core's reasons against the way a dragged model would go there.
-std::optional<MoveCard> card_of(const core::GameState& state, const std::vector<std::string>& refused);
+// The card of `state`. `limits`: the state core judges the distances in: the one before the drop, for M can depend on
+// where the unit stands (an aura, 22.01). While dragging, `refused`: core's reasons against the way a dragged model would
+// go there; `over`: a dragged model would go further than it can.
+std::optional<MoveCard> card_of(const core::GameState& state, const core::GameState& limits,
+                                const std::vector<std::string>& refused, bool over);
 
 }  // namespace
 
 std::optional<MoveCard> move_card(const core::GameState& state, const PositionOverrides& to, const FacingOverrides& facings) {
-    if (to.empty()) return card_of(state, {});
+    if (to.empty()) return card_of(state, state, {}, false);
     if (!state.pending || !state.flow.move || state.find_unit(state.flow.move->unit) == nullptr) return std::nullopt;
+    const bool over = std::any_of(to.begin(), to.end(), [&](const auto& x) {
+        const std::optional<Ruler> r = ruler(state, x.first, x.second);
+        return r && r->over;
+    });
     // One model dragged: core may refuse the way there (through a model or a wall, 03.01), not only the place.
     std::vector<std::string> refused;
     if (to.size() == 1) {
         const auto& [model, place] = to.front();
         const core::Model* m = core::find_model(state, model);
         const float facing = !facings.empty() ? facings.front().second : m != nullptr ? m->facing_deg : 0.0f;
-        const std::optional<Ruler> r = ruler(state, model, place);
         // The side the decision waits for, not 01.03's active one: a scout move of the second player's (24.32).
         core::ValidationResult ok =
             core::validate_action(state, state.pending->side, turned_drop(state, model, place, facing).action);
-        if (!ok.ok() && !(r && r->over)) refused = std::move(ok.reasons);
+        if (!ok.ok() && !over) refused = std::move(ok.reasons);
     }
-    return card_of(with_models_at(state, to, facings), refused);
+    return card_of(with_models_at(state, to, facings), state, refused, over);
 }
 
 namespace {
 
-std::optional<MoveCard> card_of(const core::GameState& state, const std::vector<std::string>& refused) {
+std::optional<MoveCard> card_of(const core::GameState& state, const core::GameState& limits,
+                                const std::vector<std::string>& refused, bool over) {
     if (!state.flow.move || !state.pending || !std::holds_alternative<core::decision::MoveModels>(state.pending->kind)) {
         return std::nullopt;
     }
@@ -157,18 +164,12 @@ std::optional<MoveCard> card_of(const core::GameState& state, const std::vector<
     std::optional<float> high;
     float furthest = 0.0f;
     for (const core::Model& m : unit->models) {
-        if (const std::optional<float> max = core::max_move_distance_mm(state, m.id)) {
+        if (const std::optional<float> max = core::max_move_distance_mm(limits, m.id)) {
             low = low ? std::min(*low, *max) : *max;
             high = high ? std::max(*high, *max) : *max;
         }
     }
-    bool over = false;  // only while dragging: core refuses such a move
-    for (const core::ModelPath& p : mv.paths) {
-        const float gone = core::path_length(p.points);
-        furthest = std::max(furthest, gone);
-        const std::optional<float> max = core::max_move_distance_mm(state, p.model);
-        over = over || (max && core::more_than(gone, *max));
-    }
+    for (const core::ModelPath& p : mv.paths) furthest = std::max(furthest, core::path_length(p.points));
     std::string limit;
     if (low && high) limit = core::more_than(*high, *low) ? inches(*low) + " to " + inches(*high) : inches(*high);
     card.line = std::to_string(unit->models.size()) + " of " + std::to_string(unit->starting_strength) + " models";
